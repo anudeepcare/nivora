@@ -30,6 +30,8 @@ import { ArrowRight, Sun, Moon, Check } from "lucide-react";
 import { readResource, resourceSnapshot } from "@/lib/resource-cache";
 import { accountCache, clearAccountCache } from "@/lib/account-cache";
 export type DemoData = {
+  homeFeed?: import("@/lib/home-feed").HomeFeed;
+  benchmarkQuotes?: Record<string, Research["quote"]>;
   /** Empty for authenticated synthetic-data beta; undefined for localhost preview. */
   routePrefix?: "";
   research: Record<string, Research>;

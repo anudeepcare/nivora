@@ -11,7 +11,9 @@ test("all workspace pages get one readable footer with support, disclosures and 
   )[1];
   assert.match(shell, /<ProductFooter\s*\/>/);
   assert.match(footer, /data-auryn-footer/);
-  assert.match(footer, /<summary>Guides &amp; legal<\/summary>/);
+  assert.match(footer, /aria-expanded=\{guidesOpen\}/);
+  assert.match(footer, /aria-controls=\{guidesId\}/);
+  assert.match(footer, /id=\{guidesId\} aria-label="Guides and legal" hidden=\{!guidesOpen\}/);
   assert.match(footer, /href|ContextLink/);
   assert.match(footer, /Research disclosure/);
   assert.doesNotMatch(footer, /className="footer-desktop"/);

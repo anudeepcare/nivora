@@ -227,4 +227,36 @@ const optionsPositioning = {
     ],
   },
 };
-export const demoData = { research, workspace, optionsPositioning };
+const benchmarkQuotes = {
+  SPY: { ...research.APP.quote, price: 585.21, changePct: -0.6 },
+  QQQ: { ...research.APP.quote, price: 508.42, changePct: 0.4 },
+};
+const homeFeed = {
+  events: [],
+  news: [
+    ["APP", "AppLovin expands self-serve advertising tools"],
+    ["NVDA", "Nvidia highlights networking demand in its latest update"],
+    ["MSFT", "Microsoft outlines new cloud infrastructure spending"],
+    ["AAPL", "Apple updates its services roadmap"],
+    ["ASTS", "AST SpaceMobile shares an update on its satellite program"],
+    ["IREN", "IREN provides an update on data center capacity"],
+  ].map(([symbol, title], index) => ({
+    symbol,
+    date: new Date(Date.parse(at) - (index + 1) * 90 * 60_000).toISOString(),
+    title,
+    url: `https://example.com/auryn-preview/${symbol.toLowerCase()}`,
+  })),
+  issues: [],
+  retrievedAt: at,
+  followed: 6,
+  newsFollowed: 6,
+  eventsReady: true,
+  newsReady: true,
+};
+export const demoData = {
+  research,
+  workspace,
+  optionsPositioning,
+  benchmarkQuotes,
+  homeFeed,
+};

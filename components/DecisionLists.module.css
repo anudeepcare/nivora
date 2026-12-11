@@ -472,3 +472,24 @@
 .queue .evidence small {
   font: 0.75rem/1.4 var(--font-ui);
 }
+
+.queue {
+  --watch-rail: clamp(12px, 1.3vw, 20px);
+}
+.queueHead,
+.queue li {
+  padding-inline: var(--watch-rail);
+  gap: 8px 14px;
+}
+.queue li {
+  min-height: 68px;
+  padding-block: 10px;
+}
+.expandedEvidence {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 0 2px;
+  border-block-start: 1px solid var(--line);
+  color: var(--ink);
+  max-width: 78ch;
+}

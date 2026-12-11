@@ -1,6 +1,5 @@
 "use client";
 import plaidDiscovery from "./PlaidDiscovery.module.css";
-import EvidenceDetails from "./EvidenceDetails";
 import DecisionAttention from "./DecisionAttention";
 import { customerText } from "@/lib/customer-language";
 import { useHomeFeed } from "./useHomeFeed";
@@ -49,7 +48,8 @@ export function Watchlist() {
     ),
     [error, setError] = useState(""),
     [removing, setRemoving] = useState<string | null>(null),
-    [removed, setRemoved] = useState<string | null>(null);
+    [removed, setRemoved] = useState<string | null>(null),
+    [expanded, setExpanded] = useState<string | null>(null);
   const setType = (value: string) => {
     updateType(value);
     watchCache.set("view:watchlist:type", { at: Date.now(), value });
@@ -281,14 +281,19 @@ export function Watchlist() {
                     </Link>
                     <div className={decisionStyles.evidence}>
                       {evidence.length > 140 ? (
-                        <EvidenceDetails
-                          reason={evidence}
-                          summary={
-                            condition
-                              ? "Your next condition"
-                              : "Evidence & next condition"
+                        <button
+                          className="auryn-inline-link"
+                          type="button"
+                          aria-expanded={expanded === symbol}
+                          aria-controls={`watch-evidence-${symbol}`}
+                          onClick={() =>
+                            setExpanded(expanded === symbol ? null : symbol)
                           }
-                        />
+                        >
+                          {condition
+                            ? "Your next condition"
+                            : "Evidence & next condition"}
+                        </button>
                       ) : (
                         <p>{evidence}</p>
                       )}
@@ -333,6 +338,15 @@ export function Watchlist() {
                     >
                       <Trash2 size={16} />
                     </button>
+                    {evidence.length > 140 && (
+                      <p
+                        id={`watch-evidence-${symbol}`}
+                        className={decisionStyles.expandedEvidence}
+                        hidden={expanded !== symbol}
+                      >
+                        {evidence}
+                      </p>
+                    )}
                   </li>
                 );
               })}

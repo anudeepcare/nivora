@@ -149,26 +149,42 @@ export default function SentiSensePanels({
         </header>
       )}
       <div className={compact ? s.datasetToolbar : undefined}>
-        <nav
-          className={`${s.tabs} auryn-detail-tabs`}
-          data-selection-navigation
-          data-nested-navigation
-          data-research-nav="detail"
-          onKeyDown={(event) => navigateSelection(event)}
-          aria-label={`${group} intelligence datasets`}
-        >
-          {choices.map(([id, label]) => (
-            <button
-              type="button"
-              key={id}
-              aria-pressed={dataset === id}
-              onClick={() => setSelection(id)}
+        {compact && choices.length > 3 ? (
+          <label className={s.datasetSelect}>
+            <span>Dataset</span>
+            <select
+              value={dataset}
+              onChange={(event) => setSelection(event.target.value)}
             >
-              <span aria-hidden="true" data-nav-icon={label} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
+              {choices.map(([id, label]) => (
+                <option value={id} key={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <nav
+            className={`${s.tabs} auryn-detail-tabs`}
+            data-selection-navigation
+            data-nested-navigation
+            data-research-nav="detail"
+            onKeyDown={(event) => navigateSelection(event)}
+            aria-label={`${group} intelligence datasets`}
+          >
+            {choices.map(([id, label]) => (
+              <button
+                type="button"
+                key={id}
+                aria-pressed={dataset === id}
+                onClick={() => setSelection(id)}
+              >
+                <span aria-hidden="true" data-nav-icon={label} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+        )}
         {compact && (
           <details className={s.provider} data-info-disclosure>
             <summary aria-label="Data source details">ⓘ</summary>

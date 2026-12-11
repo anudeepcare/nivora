@@ -986,3 +986,28 @@
   outline: 2px solid var(--plaid-focus, var(--blue));
   outline-offset: 2px;
 }
+
+.panel.panel.panel .technicalCurrent :global(.technical-summary-strip) {
+  gap: 0;
+  margin-block: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.panel.panel.panel .technicalCurrent :global(.technical-summary-strip > *) {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 0;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.panel.panel.panel
+  .technicalCurrent
+  :global(.technical-summary-strip > :nth-child(n + 3)) {
+  border-block-start: 1px solid var(--line);
+}

@@ -699,3 +699,15 @@
     margin-left: 0;
   }
 }
+
+.desk .commandBar {
+  row-gap: 8px;
+  padding-block: 6px;
+}
+.desk .commandBar > .views {
+  margin-block: 0;
+}
+.desk .marketLine {
+  border-block-start: 1px solid var(--line);
+  padding-block: 8px;
+}

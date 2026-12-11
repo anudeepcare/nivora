@@ -22,7 +22,10 @@ test('custom watchlist condition is preserved without inventing entry or holding
  assert.match(html,/Your next condition/);assert.match(html,/My custom condition/);assert.doesNotMatch(html,/<dl>/);
 });
 test('workspace cells use one reusable context disclosure instead of concatenated paragraphs',()=>{
- for(const f of ['Discover','SupportingViews','WatchlistPage'])assert.match(fs.readFileSync(`components/${f}.tsx`,'utf8'),/<EvidenceDetails/);
- assert.match(fs.readFileSync('components/WatchlistPage.tsx','utf8'),/evidence.length > 140/);
+ for(const f of ['Discover','SupportingViews'])assert.match(fs.readFileSync(`components/${f}.tsx`,'utf8'),/<EvidenceDetails/);
+ const watchlist=fs.readFileSync('components/WatchlistPage.tsx','utf8');
+ assert.match(watchlist,/evidence.length > 140/);
+ assert.match(watchlist,/aria-expanded=\{expanded === symbol\}/);
+ assert.match(watchlist,/hidden=\{expanded !== symbol\}/);
  assert.match(fs.readFileSync('components/EvidenceDetails.module.css','utf8'),/focus-visible/);
 });

@@ -346,6 +346,8 @@ export function Notice({
 }
 
 export function ProductFooter() {
+  const [guidesOpen, setGuidesOpen] = useState(false);
+  const guidesId = useId();
   const previewCommit =
     process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
       ? process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
@@ -371,10 +373,15 @@ export function ProductFooter() {
         <ContextLink page="help">Help</ContextLink>
         <ContextLink page="contact">Contact</ContextLink>
       </nav>
-      <details className="auryn-footer-guides">
-        <summary>Guides &amp; legal</summary>
-        <nav aria-label="Guides and legal">{links}</nav>
-      </details>
+      <button
+        type="button"
+        className="auryn-footer-guides"
+        aria-expanded={guidesOpen}
+        aria-controls={guidesId}
+        onClick={() => setGuidesOpen((open) => !open)}
+      >
+        Guides &amp; legal
+      </button>
       <Help label="Research disclosure" trigger="Research disclosure">
         <p>
           AURYN provides investment research and decision support. It does not
@@ -395,6 +402,9 @@ export function ProductFooter() {
           Preview build {previewCommit}
         </small>
       )}
+      <nav id={guidesId} aria-label="Guides and legal" hidden={!guidesOpen}>
+        {links}
+      </nav>
     </footer>
   );
 }

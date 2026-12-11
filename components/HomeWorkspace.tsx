@@ -321,7 +321,9 @@ function HomeOverview() {
         <dl className={homeStyles.marketTape} aria-label="ETF market proxies">
           {benchmarks.map((symbol) => {
             const quote = quoteHealth(
-              quotes.data[symbol]?.quote ?? marketQuotes.data?.[symbol]?.quote,
+              quotes.data[symbol]?.quote ??
+                marketQuotes.data?.[symbol]?.quote ??
+                demo?.benchmarkQuotes?.[symbol],
               today.getTime(),
             );
             const timestamp = Date.parse(quote?.asOf ?? "");
@@ -499,9 +501,12 @@ function HomeOverview() {
           </div>
         </div>
       </div>
-      {symbols.length > 0 &&
-        (headlines.length > 0 || feed.loading || feed.error) && (
-          <>
+      <div className={homeStyles.todayEditorial}>
+        {symbols.length > 0 &&
+          (headlines.length > 0 ||
+            feed.loading ||
+            feed.error ||
+            readiness.newsReady) && (
             <div className={homeStyles.updateFeed}>
               <section
                 className="home-evidence-panel home-news-panel"
@@ -551,7 +556,7 @@ function HomeOverview() {
                 {!feed.loading && symbols.length > 0 && (
                   <p className="home-source-note">
                     {demo
-                      ? "News is not simulated in this preview."
+                      ? "Illustrative headlines for this preview."
                       : `${feed.data?.newsFollowed ?? 0} of ${feedSymbols.length} followed stocks checked.${readiness.newsReady ? "" : " Some news coverage is unavailable."}`}
                     {symbols.length > feedSymbols.length
                       ? " Crypto news is available in individual research."
@@ -565,19 +570,19 @@ function HomeOverview() {
                 )}
               </section>
             </div>
-          </>
-        )}
+          )}
+        <HomeQuarterHighlights
+          research={loadedResearch}
+          asOf={today.toISOString()}
+          prefix={prefix}
+        />
+      </div>
       <HomeMarketCards
         symbols={symbols}
         quotes={quotes.data}
         research={loadedResearch}
         prefix={prefix}
         quoteContext={symbols.length ? <Coverage state={state} /> : null}
-      />
-      <HomeQuarterHighlights
-        research={loadedResearch}
-        asOf={today.toISOString()}
-        prefix={prefix}
       />
       <div className={homeStyles.briefContainer}>
         <section

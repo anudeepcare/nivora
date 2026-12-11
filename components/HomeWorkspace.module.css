@@ -1896,3 +1896,80 @@
     grid-column: 1 / -1;
   }
 }
+
+.home.home .todayHeading {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  border-block-end: 1px solid var(--line);
+}
+.home.home > .marketSnapshot {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.65fr) minmax(0, 3fr);
+  align-items: center;
+  column-gap: 18px;
+  padding: 8px 14px;
+  background: var(--plaid-ice, var(--card));
+}
+.home.home > .marketSnapshot .marketHead {
+  display: grid;
+  gap: 2px;
+}
+.home.home > .marketSnapshot .marketTape > div {
+  padding: 4px 12px;
+  border-inline-start: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.home.home > .marketSnapshot .marketTape dt a {
+  min-height: 36px;
+  color: var(--plaid-focus, var(--ink));
+}
+.home.home > .marketSnapshot .marketTape dd > strong {
+  font-size: clamp(1.125rem, 2vw, 1.45rem);
+}
+.todayEditorial {
+  display: grid;
+  gap: clamp(16px, 2.5vw, 32px);
+  align-items: start;
+  margin-block: 16px 24px;
+}
+.todayEditorial:empty {
+  display: none;
+}
+@media (min-width: 980px) {
+  .todayEditorial:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+  }
+}
+.todayEditorial > section {
+  margin: 4px 0 0;
+}
+.home.home.home.home .todayEditorial .updateFeed {
+  margin: 0;
+}
+.home.home.home.home .todayEditorial .updateFeed > :global(.home-news-panel) {
+  padding: 4px 0 10px;
+}
+.home.home.home.home .updateFeed :global(.home-news-list) .headlineRow {
+  padding-block: 10px;
+  max-width: 78ch;
+}
+@media (max-width: 760px) {
+  .home.home > .marketSnapshot {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  .home.home > .marketSnapshot .marketHead {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .home.home > .marketSnapshot .marketTape > div:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .home.home > .marketSnapshot .marketTape dt a {
+    min-height: 44px;
+  }
+}
