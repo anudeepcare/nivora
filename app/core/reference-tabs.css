@@ -416,3 +416,14 @@
 #auryn-app .approved-research-page > [data-research-nav="primary"] > button {
   border-radius: 10px;
 }
+
+#auryn-app
+  .approved-research-page
+  > [data-research-nav="primary"]
+  > button[aria-current="page"] {
+  background: color-mix(
+    in srgb,
+    var(--workspace-accent, var(--blue)) 18%,
+    var(--card)
+  );
+}

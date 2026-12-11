@@ -31,8 +31,6 @@ export function EventsLens({
 }) {
   return (
     <section className={s.lens} aria-label="Events lens">
-      <CompanyEventCalendar research={research} />
-      <EconomicContext symbol={research.company.symbol} preview={preview} />
       <div className={s.eventsSupporting}>
         <CompanyUpdates research={research} preview={preview} />
         <EarningsWorkspace research={research} />
@@ -43,6 +41,8 @@ export function EventsLens({
           group="events"
         />
       </div>
+      <CompanyEventCalendar research={research} />
+      <EconomicContext symbol={research.company.symbol} preview={preview} />
     </section>
   );
 }

@@ -254,3 +254,57 @@ html[data-theme="dark"]
     min-height: 44px;
   }
 }
+
+#auryn-app [data-auryn-footer] {
+  align-items: center;
+  padding: 12px 16px;
+  border: 1px solid var(--plaid-line, var(--line));
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  #auryn-app [data-auryn-footer] {
+    gap: 6px 12px;
+    padding: 12px;
+  }
+}
+
+/* Shared readability across account access and signed-in workspaces. */
+body .mp-auth .mp-auth-heading :is(h1, h2),
+#auryn-app .approved-workspace :is(h1, h2),
+#auryn-app .approved-research-page :is(h1, h2) {
+  text-wrap: balance;
+  line-height: 1.18;
+}
+
+body .mp-auth .mp-form-field label {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  font-weight: 650;
+}
+
+body .mp-auth .mp-form-field :is(input, select) {
+  font-size: 1rem;
+  min-height: 48px;
+  border-radius: 12px;
+}
+
+body .mp-auth .mp-auth-heading p,
+body .mp-auth .mp-auth-disclaimer,
+body .mp-auth .mp-switch-auth {
+  line-height: 1.55;
+}
+
+#auryn-app :is(.approved-workspace, .approved-research-page) :is(th, td) {
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+#auryn-app [data-auryn-footer] .auryn-preview-build {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}

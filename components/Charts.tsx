@@ -261,7 +261,7 @@ export function PriceChart({
   const price = new Intl.NumberFormat("en-US", {
     ...(/^[A-Z]{3}$/.test(currency ?? "") && { style: "currency", currency }),
     minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
+    maximumFractionDigits: point && Math.abs(point.close) < 1 ? 6 : 2,
   });
   return (
     <div className="chart-wrap" onPointerLeave={() => setHover(null)}>

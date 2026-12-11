@@ -976,3 +976,42 @@
   font-size: 0.8125rem;
   font-weight: 600;
 }
+
+.tape.tape {
+  gap: 12px;
+  border: 0;
+  background: transparent;
+}
+
+.tape.tape > button {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--card);
+  color: var(--ink);
+  grid-template-rows: minmax(2.5em, auto) auto minmax(3em, auto);
+}
+
+.tape.tape > button > span,
+.tape.tape > button > small {
+  color: var(--ink);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tape.tape > button[data-tone="teal"] {
+  background: color-mix(in srgb, var(--green) 6%, var(--card));
+}
+
+.tape.tape > button[data-tone="violet"] {
+  background: color-mix(in srgb, var(--blue) 7%, var(--card));
+}
+
+@media (max-width: 520px) {
+  .tape.tape {
+    gap: 8px;
+  }
+  .tape.tape > button {
+    padding: 10px;
+  }
+}

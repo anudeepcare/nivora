@@ -346,6 +346,10 @@ export function Notice({
 }
 
 export function ProductFooter() {
+  const previewCommit =
+    process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
+      ? process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
+      : undefined;
   const links = Object.entries({
     changelog: "What’s new",
     methodology: "Methodology",
@@ -386,6 +390,11 @@ export function ProductFooter() {
           unavailable.
         </p>
       </Help>
+      {previewCommit && (
+        <small className="auryn-preview-build">
+          Preview build {previewCommit}
+        </small>
+      )}
     </footer>
   );
 }

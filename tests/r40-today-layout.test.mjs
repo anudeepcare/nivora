@@ -64,12 +64,12 @@ test("Today removes hollow secondary UI while retaining quotes and access to wor
   assert.match(home, /href=\{[^\n]+\/monthly-plan/);
 });
 
-test("market quotes and calendars share a responsive primary briefing grid", () => {
+test("market quotes lead Today while calendars retain a responsive briefing grid", () => {
   const briefing = home.indexOf('aria-label="Daily market briefing"');
   const market = home.indexOf(">Market snapshot</h2>");
   const watch = home.indexOf("<TodayMacroWatch");
   const earnings = home.indexOf('id="home-earnings"');
-  assert.ok(briefing < market && market < watch && watch < earnings);
+  assert.ok(market < briefing && briefing < watch && watch < earnings);
   assert.match(
     home.slice(earnings),
     /<\/section>\s*<\/div>\s*\)\}\s*<\/section>/,

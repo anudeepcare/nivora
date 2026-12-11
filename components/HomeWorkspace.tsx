@@ -308,10 +308,98 @@ function HomeOverview() {
           <Link href={`${prefix}/portfolio`}>
             Portfolio <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
-          <a href="#today-market-snapshot">Market &amp; events</a>
+          <a href="#today-market-snapshot">Market snapshot</a>
         </nav>
       </header>
       {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
+      <section
+        className={homeStyles.marketSnapshot}
+        aria-labelledby="today-market-snapshot"
+      >
+        <div className={homeStyles.marketHead}>
+          <h2 id="today-market-snapshot">Market snapshot</h2>
+          <span>U.S. market ETF proxies</span>
+        </div>
+        <dl className={homeStyles.marketTape} aria-label="ETF market proxies">
+          {benchmarks.map((symbol) => {
+            const quote = quoteHealth(
+              quotes.data[symbol]?.quote ?? marketQuotes.data?.[symbol]?.quote,
+              today.getTime(),
+            );
+            const timestamp = Date.parse(quote?.asOf ?? "");
+            const price = quote?.price;
+            const available =
+              quote?.currency === "USD" &&
+              typeof price === "number" &&
+              Number.isFinite(price) &&
+              price > 0 &&
+              Number.isFinite(timestamp) &&
+              timestamp <= today.getTime();
+            const move =
+              available &&
+              typeof quote.changePct === "number" &&
+              Number.isFinite(quote.changePct)
+                ? quote.changePct
+                : null;
+            return (
+              <div key={symbol}>
+                <dt>
+                  <Link href={researchLink(symbol, prefix)}>{symbol}</Link>
+                  <span>
+                    {symbol === "SPY" ? "S&P 500 ETF" : "Nasdaq-100 ETF"}
+                  </span>
+                </dt>
+                <dd>
+                  {available ? (
+                    <>
+                      <strong
+                        data-direction={
+                          move == null || move === 0
+                            ? "flat"
+                            : move > 0
+                              ? "up"
+                              : "down"
+                        }
+                      >
+                        {move === null
+                          ? "Change unavailable"
+                          : percent(move, true)}
+                      </strong>
+                      <span>{amount(price, quote.currency)}</span>
+                      <small className={homeStyles.quoteMeta}>
+                        {quote.stale && (
+                          <span data-freshness="older">Older quote</span>
+                        )}
+                        {(!quote.stale ||
+                          (quote.session &&
+                            !/^last available quote$/i.test(
+                              quote.session,
+                            ))) && (
+                          <span>{quote.session || "Session not supplied"}</span>
+                        )}
+                        <time dateTime={quote.asOf ?? undefined}>
+                          {/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(quote.asOf ?? "")
+                            ? dateLabel(quote.asOf)
+                            : quoteTime(quote.asOf, !quote.stale, today)}
+                        </time>
+                      </small>
+                    </>
+                  ) : (
+                    <span>
+                      {demo
+                        ? "Not in this preview"
+                        : marketQuotes.loading ||
+                            (symbols.includes(symbol) && quotes.loading)
+                          ? "Checking quote…"
+                          : "Quote unavailable"}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
       {story && (
         <section className={homeStyles.narrative} aria-label="Today’s story">
           <div className={homeStyles.narrativeMain}>
@@ -493,102 +581,6 @@ function HomeOverview() {
           className={homeStyles.dailyBrief}
           aria-label="Daily market briefing"
         >
-          <section
-            className={homeStyles.marketSnapshot}
-            aria-labelledby="today-market-snapshot"
-          >
-            <div className={homeStyles.marketHead}>
-              <h2 id="today-market-snapshot">Market snapshot</h2>
-              <span>U.S. market ETF proxies</span>
-            </div>
-            <dl
-              className={homeStyles.marketTape}
-              aria-label="ETF market proxies"
-            >
-              {benchmarks.map((symbol) => {
-                const quote = quoteHealth(
-                  quotes.data[symbol]?.quote ??
-                    marketQuotes.data?.[symbol]?.quote,
-                  today.getTime(),
-                );
-                const timestamp = Date.parse(quote?.asOf ?? "");
-                const price = quote?.price;
-                const available =
-                  quote?.currency === "USD" &&
-                  typeof price === "number" &&
-                  Number.isFinite(price) &&
-                  price > 0 &&
-                  Number.isFinite(timestamp) &&
-                  timestamp <= today.getTime();
-                const move =
-                  available &&
-                  typeof quote.changePct === "number" &&
-                  Number.isFinite(quote.changePct)
-                    ? quote.changePct
-                    : null;
-                return (
-                  <div key={symbol}>
-                    <dt>
-                      <Link href={researchLink(symbol, prefix)}>{symbol}</Link>
-                      <span>
-                        {symbol === "SPY" ? "S&P 500 ETF" : "Nasdaq-100 ETF"}
-                      </span>
-                    </dt>
-                    <dd>
-                      {available ? (
-                        <>
-                          <strong
-                            data-direction={
-                              move == null || move === 0
-                                ? "flat"
-                                : move > 0
-                                  ? "up"
-                                  : "down"
-                            }
-                          >
-                            {move === null
-                              ? "Change unavailable"
-                              : percent(move, true)}
-                          </strong>
-                          <span>{amount(price, quote.currency)}</span>
-                          <small className={homeStyles.quoteMeta}>
-                            {quote.stale && (
-                              <span data-freshness="older">Older quote</span>
-                            )}
-                            {(!quote.stale ||
-                              (quote.session &&
-                                !/^last available quote$/i.test(
-                                  quote.session,
-                                ))) && (
-                              <span>
-                                {quote.session || "Session not supplied"}
-                              </span>
-                            )}
-                            <time dateTime={quote.asOf ?? undefined}>
-                              {/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(
-                                quote.asOf ?? "",
-                              )
-                                ? dateLabel(quote.asOf)
-                                : quoteTime(quote.asOf, !quote.stale, today)}
-                            </time>
-                          </small>
-                        </>
-                      ) : (
-                        <span>
-                          {demo
-                            ? "Not in this preview"
-                            : marketQuotes.loading ||
-                                (symbols.includes(symbol) && quotes.loading)
-                              ? "Checking quote…"
-                              : "Quote unavailable"}
-                        </span>
-                      )}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </section>
           <TodayMacroWatch today={day} preview={!!demo} />
           {symbols.length > 0 && (
             <div

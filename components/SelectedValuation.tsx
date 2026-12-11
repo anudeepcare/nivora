@@ -240,16 +240,6 @@ export default function SelectedValuation({
                   : `${projection.available && projection.basis === "revenue" ? "Conditional revenue sensitivity" : projection.available && projection.multipleSource === "price-implied" ? "Price-anchored earnings" : "Conditional earnings"} · ${dateLabel(v.end)}.`
                 : "No suitable model has qualified. Analyst consensus and historical price risk remain separate."}
           </p>
-          <details className={s.methodInfo}>
-            <summary aria-label="Why scenario ranges differ">
-              ⓘ Method &amp; comparison
-            </summary>
-            <p>
-              {lead
-                ? lead.detail
-                : "These are conditional business scenarios. Analyst targets are published opinions; historical price-risk cases describe past returns over their stated session horizon. Different methods are not interchangeable."}
-            </p>
-          </details>
         </div>
         {actions}
       </header>
@@ -343,7 +333,15 @@ export default function SelectedValuation({
             </div>
           </div>
           <details className={s.assumptions}>
-            <summary>See inputs, assumptions & limits</summary>
+            <summary>Model inputs, assumptions &amp; limits</summary>
+            <p>
+              <strong>Why scenario ranges differ</strong>
+            </p>
+            <p>
+              {lead
+                ? lead.detail
+                : "These are conditional business scenarios. Analyst targets are published opinions. Historical price-risk cases describe past returns over their stated horizon."}
+            </p>
             <p>{v.assumptions}</p>
             <p>
               Price reference: {amount(d.reference?.price, r.quote.currency)} ·{" "}

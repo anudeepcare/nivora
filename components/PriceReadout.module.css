@@ -84,3 +84,13 @@
     padding: 10px;
   }
 }
+
+.panel:has(.values > :only-child) {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.values:has(> :only-child) {
+  flex: 0 1 auto;
+  min-width: 7rem;
+}

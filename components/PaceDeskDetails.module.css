@@ -411,3 +411,18 @@
 .desk .chartHeading > span {
   font-weight: 650;
 }
+
+.desk.desk .observations {
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 22px);
+  background: color-mix(in srgb, var(--blue) 7%, var(--card));
+}
+
+.desk .stageScale {
+  gap: 6px;
+  border-radius: 0;
+}
+
+.desk .stageScale > span {
+  border-radius: 8px;
+}

@@ -1864,3 +1864,42 @@
     gap: 12px;
   }
 }
+
+.home.home > .marketSnapshot {
+  margin: 0 0 24px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  gap: 12px;
+}
+
+.home.home > .marketSnapshot .marketHead {
+  justify-content: space-between;
+}
+
+.home.home > .marketSnapshot .marketTape > div {
+  padding: 6px 12px 12px;
+  border-radius: 12px;
+}
+
+.home.home > .marketSnapshot .marketTape dd {
+  display: grid;
+  justify-items: start;
+  row-gap: 4px;
+}
+
+.home.home > .marketSnapshot .marketTape dd > strong {
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+}
+
+.home.home > .marketSnapshot .marketTape :is(dt, dd) > span {
+  color: var(--ink);
+}
+
+@media (max-width: 520px) {
+  .home.home > .marketSnapshot .marketTape dt {
+    display: grid;
+    gap: 0;
+  }
+}

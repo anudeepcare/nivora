@@ -423,6 +423,8 @@ export function NewsAndFilings({
     demoFilings,
     3600000,
   );
+  const newestFirst = (a: { date: string }, b: { date: string }) =>
+    (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0);
   const filingLabel = (filing: Filing) => {
     if (/^10-Q(?:\/A)?$/i.test(filing.form)) return "Quarterly report";
     if (/^10-K(?:\/A)?$/i.test(filing.form)) return "Annual report";
@@ -453,7 +455,7 @@ export function NewsAndFilings({
             role="region"
             aria-label="Recent coverage articles"
           >
-            {news.data.items.map((n, i) => (
+            {[...news.data.items].sort(newestFirst).map((n, i) => (
               <a
                 className="source-row"
                 key={n.url + i}
@@ -491,7 +493,7 @@ export function NewsAndFilings({
               role="region"
               aria-label="Source filing records"
             >
-              {filings.data.filings.map((f) => (
+              {[...filings.data.filings].sort(newestFirst).map((f) => (
                 <a
                   className="source-row"
                   key={f.url}
