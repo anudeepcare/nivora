@@ -28,7 +28,7 @@ export function PriceChart({
   levels = EMPTY_LEVELS,
   contrast = false,
   candleColors = EMPTY_COLORS,
-  compactLevelTitles = false,
+  referenceValuesInLegend = false,
   currency,
 }: {
   bars: Candle[];
@@ -37,10 +37,9 @@ export function PriceChart({
   levels?: { label: string; price: number; color?: string }[];
   contrast?: boolean;
   candleColors?: Record<string, string>;
-  compactLevelTitles?: boolean;
+  referenceValuesInLegend?: boolean;
   currency?: string;
 }) {
-  const [compact, setCompact] = useState(false);
   const [hover, setHover] = useState<{
     point: Reading;
     source: Candle[];
@@ -78,7 +77,7 @@ export function PriceChart({
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
         textColor: ink,
-        fontSize: 12,
+        fontSize: 13,
       },
       grid: {
         vertLines: { visible: false },
@@ -88,13 +87,13 @@ export function PriceChart({
         borderVisible: false,
         visible: !contrast,
         autoScale: true,
-        scaleMargins: { top: 0.1, bottom: 0.15 },
+        scaleMargins: { top: 0.07, bottom: 0.08 },
       },
       leftPriceScale: {
         borderVisible: false,
         visible: contrast,
         autoScale: true,
-        scaleMargins: { top: 0.1, bottom: 0.15 },
+        scaleMargins: { top: 0.07, bottom: 0.08 },
       },
       timeScale: {
         borderVisible: false,
@@ -162,7 +161,6 @@ export function PriceChart({
     let fitFrame = 0;
     const observer = new ResizeObserver(([entry]) => {
       const width = entry?.contentRect.width ?? 0;
-      if (width > 0) setCompact(width < 480);
       if (width > 0 && width !== previousWidth) {
         cancelAnimationFrame(fitFrame);
         fitFrame = requestAnimationFrame(() => api.timeScale().fitContent());
@@ -222,12 +220,12 @@ export function PriceChart({
       .map((l, index) =>
         series.current!.createPriceLine({
           price: l.price,
-          title: compactLevelTitles && compact ? "" : l.label,
+          title: referenceValuesInLegend ? "" : l.label,
           color:
             l.color ?? ["#68ae94", "#916bb8", "#809a39", "#b46f5a"][index % 4],
           lineWidth: 1,
           lineStyle: 2,
-          axisLabelVisible: true,
+          axisLabelVisible: !referenceValuesInLegend,
         }),
       );
     return () => {
@@ -244,8 +242,7 @@ export function PriceChart({
     levels,
     contrast,
     candleColors,
-    compactLevelTitles,
-    compact,
+    referenceValuesInLegend,
   ]);
   const active =
     hover?.source === bars

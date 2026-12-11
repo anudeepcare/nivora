@@ -112,7 +112,7 @@ export default function PriceStudyChart({
         range={range}
         style={style}
         contrast={contrast}
-        compactLevelTitles={!overlay}
+        referenceValuesInLegend={!overlay}
         levels={overlay ? levels : showReferences ? references : []}
       />
       {!overlay && references.length > 0 && (

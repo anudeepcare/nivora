@@ -1,96 +1,47 @@
 .panel {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  padding: 10px 12px;
-  margin-block: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
+  gap: 6px 20px;
+  margin-block: 8px 4px;
+  padding-block: 7px;
   color: var(--ink);
+  border-block-end: 1px solid var(--line);
 }
-.context {
+.context,
+.values,
+.values > div {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.context,
+.values dt {
   font-size: 0.875rem;
 }
-.context time,
-.values dt {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
 .context button {
-  color: var(--ink);
+  color: var(--plaid-focus, var(--ink));
   min-height: 36px;
 }
 .values {
-  flex: 1 1 15rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
-  gap: 6px 12px;
+  gap: 5px 16px;
   margin: 0;
-}
-.values div {
-  min-width: 0;
 }
 .values dt {
   text-transform: capitalize;
 }
 .values dd {
-  margin: 2px 0 0;
-  font-size: clamp(1rem, 2vw, 1.25rem);
+  margin: 0;
+  font-size: 1rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  color: var(--plaid-focus, var(--ink));
 }
-@media (max-width: 520px) {
-  .context {
-    flex: 1 0 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 10px;
-  }
+@media (max-width: 600px) {
   .values:has(> :nth-child(4)) {
+    flex-basis: 100%;
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-.panel {
-  padding: 14px 16px;
-  margin-block: 12px 18px;
-  border-radius: 16px;
-}
-
-.values {
-  gap: 8px;
-}
-
-.values div {
-  padding: 8px 10px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--blue) 7%, var(--card));
-}
-
-.context time,
-.values dt {
-  color: var(--ink);
-}
-
-@media (max-width: 520px) {
-  .panel {
-    padding: 10px;
-  }
-}
-
-.panel:has(.values > :only-child) {
-  width: fit-content;
-  max-width: 100%;
-}
-
-.values:has(> :only-child) {
-  flex: 0 1 auto;
-  min-width: 7rem;
 }

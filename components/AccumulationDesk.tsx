@@ -204,7 +204,7 @@ export default function AccumulationDesk({
           style="candles"
           candleColors={candleColors}
           levels={levels}
-          compactLevelTitles
+          referenceValuesInLegend
         />
         <div className="accumulation-legend" aria-label="Chart zone legend">
           <p className={detail.zoneKeyLabel}>

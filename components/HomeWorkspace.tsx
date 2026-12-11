@@ -199,9 +199,9 @@ function HomeOverview() {
       : [],
   });
   const spotlight = story?.kind === "headline" ? story.headline.url : null;
-  const secondaryHeadlines = spotlight
-    ? headlines.filter((item) => item.url !== spotlight)
-    : headlines;
+  const secondaryHeadlines = headlines
+    .filter((item) => item.url !== spotlight)
+    .sort((first, second) => Date.parse(second.date) - Date.parse(first.date));
 
   const pastPending = (feed.data?.events ?? []).filter(
     (event) =>
@@ -284,7 +284,6 @@ function HomeOverview() {
       <header className={`${todayStyles.hero} ${homeStyles.todayHeading}`}>
         <div className={homeStyles.todayIntro}>
           <h1>Today</h1>
-          <p>Your companies, market moves, and upcoming events.</p>
         </div>
         <span className={homeStyles.briefDate}>
           <time dateTime={day}>
@@ -308,7 +307,6 @@ function HomeOverview() {
           <Link href={`${prefix}/portfolio`}>
             Portfolio <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
-          <a href="#today-market-snapshot">Market snapshot</a>
         </nav>
       </header>
       {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
@@ -576,6 +574,11 @@ function HomeOverview() {
         prefix={prefix}
         quoteContext={symbols.length ? <Coverage state={state} /> : null}
       />
+      <HomeQuarterHighlights
+        research={loadedResearch}
+        asOf={today.toISOString()}
+        prefix={prefix}
+      />
       <div className={homeStyles.briefContainer}>
         <section
           className={homeStyles.dailyBrief}
@@ -751,11 +754,6 @@ function HomeOverview() {
           )}
         </section>
       </div>
-      <HomeQuarterHighlights
-        research={loadedResearch}
-        asOf={today.toISOString()}
-        prefix={prefix}
-      />
       <aside className={homeStyles.dailyThought} aria-label="Auryn thought">
         <Lightbulb size={18} aria-hidden="true" />
         <div>

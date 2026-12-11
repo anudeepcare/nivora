@@ -308,3 +308,29 @@ body .mp-auth .mp-switch-auth {
   font-size: 0.8125rem;
   color: var(--ink);
 }
+
+#auryn-app .research-page [data-selection-navigation] > button {
+  font-weight: 570;
+  color: var(--ink);
+}
+#auryn-app
+  .research-page
+  [data-selection-navigation]
+  > button:is(
+    [aria-selected="true"],
+    [aria-current="page"],
+    [aria-pressed="true"]
+  ) {
+  color: var(--plaid-focus, var(--ink));
+  background: color-mix(in srgb, var(--plaid-focus) 11%, var(--card));
+  border-color: color-mix(in srgb, var(--plaid-focus) 36%, var(--line));
+  font-weight: 700;
+}
+#auryn-app [data-auryn-footer] {
+  margin-block: 18px 0;
+  padding-block: 5px;
+  background: transparent;
+  border-inline: 0;
+  border-block-end: 0;
+  border-radius: 0;
+}

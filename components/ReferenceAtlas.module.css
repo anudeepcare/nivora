@@ -1015,3 +1015,22 @@
     padding: 10px;
   }
 }
+
+.tape.tape > button {
+  grid-template-rows: minmax(1.5em, auto) auto minmax(2.5em, auto);
+  row-gap: 5px;
+}
+.tape.tape > button > strong {
+  margin: 0;
+}
+.tape.tape > button > span {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.tape.tape > button > small {
+  font-size: 0.8125rem;
+}
+.tape.tape .metricTrend {
+  height: 30px;
+  margin-block: 2px;
+}

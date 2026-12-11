@@ -111,3 +111,30 @@
     gap: 5px;
   }
 }
+
+.root {
+  margin-block-start: 20px;
+  padding-block: 16px;
+}
+.root h3 {
+  font-size: 1.0625rem;
+}
+.root header span,
+.note,
+.readout span,
+.months small {
+  font-size: 0.8125rem;
+}
+.months button {
+  min-height: 80px;
+  border-radius: 10px;
+}
+.months button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--zone) 14%, var(--card));
+}
+.track {
+  height: 40px;
+}
+.readout {
+  font-size: 0.9375rem;
+}

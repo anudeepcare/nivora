@@ -859,8 +859,11 @@
     width: min(240px, 18vw);
   }
 }
-/* One bounded workspace pane owns scroll, including the disclosure footer.
-   Evidence keeps natural height rather than collapsing below fixed metrics. */
+/* Research uses one scroll container from the tabs through the footer. */
+:global(html):has(.shell[data-page="research"]),
+:global(body):has(.shell[data-page="research"]) {
+  overflow: hidden;
+}
 .shell[data-page="research"] {
   position: relative;
   height: var(--visual-height, 100dvh);
@@ -886,6 +889,7 @@
   min-height: 0;
   padding: 0;
   overflow: auto;
+  overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
 }
 .shell[data-page="research"] .content > :global(.research-page) {
@@ -1137,7 +1141,7 @@
     margin-inline: auto;
   }
   .shell[data-appearance="plaid"]:not([data-page="research"]) .content {
-    padding: 18px var(--workspace-inset) 48px;
+    padding: 18px var(--workspace-inset) 16px;
   }
   .shell[data-appearance="plaid"][data-page="research"] .content {
     scrollbar-gutter: auto;

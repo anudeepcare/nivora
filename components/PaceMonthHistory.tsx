@@ -73,7 +73,7 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
                 }
               >
                 <span className={s.track} aria-hidden="true">
-                  <i style={{ height: level == null ? 4 : 12 + level * 9 }} />
+                  <i style={{ height: level == null ? 4 : 12 + level * 7 }} />
                 </span>
                 <strong>{level == null ? "—" : `P${level}`}</strong>
                 <small>{label}</small>
