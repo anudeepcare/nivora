@@ -33,6 +33,7 @@ export type DemoData = {
   /** Empty for authenticated synthetic-data beta; undefined for localhost preview. */
   routePrefix?: "";
   research: Record<string, Research>;
+  optionsPositioning?: Record<string, unknown>;
   workspace: Workspace;
 };
 type Store = {

@@ -8,7 +8,7 @@ test("open interest uses accessible themed bar rather than native meter colors",
   );
   assert.doesNotMatch(source, /<meter/);
   assert.match(source, /role="meter"/);
-  assert.match(source, /aria-valuenow=\{wall.oi\}/);
+  assert.match(source, /aria-valuenow=\{value\}/);
   const css = fs.readFileSync(
     "components/OptionsPositioningOverview.module.css",
     "utf8",
@@ -21,7 +21,7 @@ test("open interest uses accessible themed bar rather than native meter colors",
     css,
     /\.wall\[data-side="Put"\] \.wallMeter > span\s*\{[^}]*background: var\(--option-put\)/s,
   );
-  assert.match(source, /data-side=\{wall.side\}/);
+  assert.match(source, /data-side=\{side\}/);
 });
 test("market overview opens with real loading state rather than a second browse action", () => {
   const source = fs.readFileSync(

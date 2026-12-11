@@ -6,13 +6,13 @@ const home = read("components/HomeWorkspace.tsx");
 const css = read("components/HomeWorkspace.module.css");
 const macro = read("components/TodayMacroWatch.module.css");
 
-test("benchmarks and calendars precede verified stories and the editorial note", () => {
+test("the verified story precedes market benchmarks and calendar context", () => {
   const glance = home.indexOf('aria-label="Daily market briefing"');
   const events = home.indexOf('id="home-earnings"');
   const story = home.indexOf('aria-label="Today’s story"');
   const thought = home.indexOf('aria-label="Auryn thought"');
   assert.ok(
-    glance >= 0 && glance < events && events < story && story < thought,
+    story >= 0 && story < glance && glance < events && events < thought,
   );
   assert.match(home, /\{story && \(\s*<section/);
   assert.doesNotMatch(

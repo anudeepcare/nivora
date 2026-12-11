@@ -4,14 +4,14 @@ import fs from "node:fs";
 import postcss from "postcss";
 const read = (name) =>
   fs.readFileSync(new URL(`../components/${name}`, import.meta.url), "utf8");
-test("Today puts events first and retains one compact portfolio summary and stock context", () => {
+test("Today presents stock context ahead of events and retains the portfolio shortcut", () => {
   const source = read("HomeWorkspace.tsx");
   assert.ok(
     source.indexOf('aria-label="Workspace shortcuts"') >
       source.indexOf('id="home-earnings"'),
   );
   assert.ok(
-    source.indexOf("<HomeMarketCards") > source.indexOf('id="home-earnings"'),
+    source.indexOf("<HomeMarketCards") < source.indexOf('id="home-earnings"'),
   );
   assert.equal(source.match(/aria-label="Workspace shortcuts"/g)?.length, 1);
   assert.equal(source.match(/<HomeMarketCards\b/g)?.length, 1);

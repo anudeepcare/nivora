@@ -348,3 +348,137 @@
     padding-inline: 8px 30px;
   }
 }
+
+.positionGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(18px, 2.7vw, 38px);
+  margin-block: 14px;
+}
+
+.positionGrid > section {
+  min-width: 0;
+  margin: 0;
+}
+
+.root > header {
+  justify-content: flex-start;
+}
+
+.root > header > span {
+  margin-inline-start: auto;
+}
+
+.root .metrics {
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--line);
+  margin: 4px 0 18px;
+}
+
+.root .metrics article {
+  padding: 14px clamp(10px, 1.6vw, 22px);
+  background: var(--card);
+}
+
+.root .metrics strong {
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-weight: 650;
+}
+
+.strikeHead,
+.strikeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  grid-template-areas: "puts strike calls";
+  gap: 10px;
+  align-items: center;
+}
+
+.strikeHead {
+  padding: 7px 0;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--muted);
+  text-align: center;
+}
+
+.strikeHead > :first-child {
+  color: var(--option-put);
+}
+
+.strikeHead > :last-child {
+  color: var(--option-call);
+}
+
+.strikeRow {
+  border-top: 1px solid var(--line);
+}
+
+.strike {
+  grid-area: strike;
+  min-width: 5ch;
+  text-align: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.strikeRow > .wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding-block: 5px;
+  font-size: 0.8125rem;
+}
+
+.strikeRow > .wall[data-side="Put"] {
+  grid-area: puts;
+}
+
+.strikeRow > .wall[data-side="Call"] {
+  grid-area: calls;
+}
+
+.wallReading {
+  display: grid;
+  grid-template-columns: minmax(3ch, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wall[data-side="Call"] .wallReading {
+  grid-template-columns: minmax(0, 1fr) minmax(3ch, max-content);
+}
+
+.wall[data-side="Call"] .wallMeter {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.wall[data-side="Put"] .wallMeter > span {
+  margin-inline-start: auto;
+}
+
+.unreported {
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 850px) {
+  .positionGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .strikeHead,
+  .strikeRow {
+    gap: 5px;
+  }
+  .root .metrics article {
+    padding: 10px;
+  }
+}

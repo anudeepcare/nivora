@@ -133,6 +133,9 @@ const AnalystRatings = dynamic(() => import("./AnalystRatings"), {
 });
 
 import OverviewContext from "./OverviewContext";
+const OptionsPositioningOverview = dynamic(
+  () => import("./OptionsPositioningOverview"),
+);
 const tabs = [
   "Snapshot",
   "Thesis",
@@ -911,7 +914,11 @@ export default function Research({ symbol }: { symbol: string }) {
                   views={[
                     {
                       title: "Positioning & history",
-                      content: (
+                      content: demo?.optionsPositioning?.[r.company.symbol] ? (
+                        <OptionsPositioningOverview
+                          data={demo.optionsPositioning[r.company.symbol]}
+                        />
+                      ) : (
                         <SentiSensePanels
                           symbol={r.company.symbol}
                           preview={!!demo}

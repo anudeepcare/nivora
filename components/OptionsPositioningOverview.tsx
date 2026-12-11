@@ -18,6 +18,14 @@ export default function OptionsPositioningOverview({
     0,
     ...p.contracts.flatMap((c) => (c.volume == null ? [] : [c.volume])),
   );
+  const wallMax = Math.max(1, ...p.walls.rows.map((row) => row.oi));
+  const strikeGroups = new Map<number, { Put: number[]; Call: number[] }>();
+  for (const row of p.walls.rows) {
+    const group = strikeGroups.get(row.strike) ?? { Put: [], Call: [] };
+    group[row.side === "Put" ? "Put" : "Call"].push(row.oi);
+    strikeGroups.set(row.strike, group);
+  }
+  const sides = ["Put", "Call"] as const;
   const tiles = [
     ["ATM implied volatility", p.metrics.atmIv, "%", Activity, "volatility"],
     ["Put / call volume", p.metrics.pcVol, "×", ArrowLeftRight, "volume"],
@@ -90,67 +98,146 @@ export default function OptionsPositioningOverview({
           </p>
         )}
       </section>
-      <section
-        className={styles.volume}
-        aria-label="Reported open-interest concentrations"
-      >
-        <header>
-          <h4>Open-interest concentrations</h4>
-          <span>
-            {p.walls.expiry
-              ? `Expiry ${dateLabel(p.walls.expiry)}`
-              : "Expiry not supplied"}
-          </span>
-        </header>
-        {p.walls.rows.length ? (
-          <div
-            className={styles.scroll}
-            tabIndex={0}
-            role="region"
-            aria-label="Reported strike open interest"
-          >
-            {p.walls.rows.map((wall, index) => (
-              <div
-                className={styles.wall}
-                data-side={wall.side}
-                key={`${wall.side}-${wall.strike}-${index}`}
-              >
-                <span>
-                  {wall.side} · ${number(wall.strike)}
-                </span>
-                <div
-                  className={styles.wallMeter}
-                  role="meter"
-                  aria-valuemin={0}
-                  aria-valuemax={Math.max(
-                    1,
-                    ...p.walls.rows.map((row) => row.oi),
-                  )}
-                  aria-valuenow={wall.oi}
-                  aria-label={`${wall.side} ${wall.strike} open interest`}
-                >
-                  <span
-                    style={{
-                      width: `${(wall.oi / Math.max(1, ...p.walls.rows.map((row) => row.oi))) * 100}%`,
-                    }}
-                  />
-                </div>
-                <strong>{number(wall.oi)}</strong>
+      <div className={styles.positionGrid}>
+        <section
+          className={styles.volume}
+          aria-label="Reported open-interest concentrations"
+        >
+          <header>
+            <h4>Open-interest concentrations</h4>
+            <span>
+              {p.walls.expiry
+                ? `Expiry ${dateLabel(p.walls.expiry)}`
+                : "Expiry not supplied"}
+            </span>
+          </header>
+          {p.walls.rows.length ? (
+            <div
+              className={styles.scroll}
+              tabIndex={0}
+              role="region"
+              aria-label="Reported strike open interest"
+            >
+              <div className={styles.strikeHead} aria-hidden="true">
+                <span>Puts</span>
+                <span>Strike</span>
+                <span>Calls</span>
               </div>
-            ))}
-          </div>
-        ) : (
-          <p>No dated strike-level concentrations supplied.</p>
-        )}
-        <p>
-          {p.walls.maxPain != null && (
-            <>Reported max pain ${number(p.walls.maxPain)} · </>
+              {[...strikeGroups].map(([strike, group]) => (
+                <div className={styles.strikeRow} key={strike}>
+                  <strong className={styles.strike}>${number(strike)}</strong>
+                  {sides.map((side) => (
+                    <div className={styles.wall} data-side={side} key={side}>
+                      {group[side].length ? (
+                        group[side].map((value, index) => (
+                          <div className={styles.wallReading} key={index}>
+                            <span>{number(value)}</span>
+                            <div
+                              className={styles.wallMeter}
+                              role="meter"
+                              aria-label={`${side} ${number(strike)} open interest`}
+                              aria-valuemin={0}
+                              aria-valuemax={wallMax}
+                              aria-valuenow={value}
+                            >
+                              <span
+                                style={{ width: `${(value / wallMax) * 100}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <span
+                          className={styles.unreported}
+                          aria-label={`${side} not supplied`}
+                        >
+                          —
+                        </span>
+                      )}
+                      <span className="sr-only">{side} open interest</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p>No dated strike-level concentrations supplied.</p>
           )}
-          Colors distinguish contract types, not trade direction. Reported
-          subset, not the full chain. Open interest is not dealer gamma or trade
-          direction.
-        </p>
-      </section>
+          <p>
+            {p.walls.maxPain != null && (
+              <>Reported max pain ${number(p.walls.maxPain)} · </>
+            )}
+            Colors distinguish contract types, not trade direction. Reported
+            subset, not the full chain. Open interest is not dealer gamma or
+            trade direction.
+          </p>
+        </section>
+        <section
+          className={styles.activity}
+          aria-label="Reported unusual contract activity"
+        >
+          <header>
+            <h4>Reported contract activity</h4>
+            <span>
+              {p.contracts.length} supplied{" "}
+              {p.contracts.length === 1 ? "contract" : "contracts"}
+            </span>
+          </header>
+          <p>Shading shows reported volume. This is not a full option chain.</p>
+          {p.contracts.length ? (
+            <div
+              className={styles.scroll}
+              tabIndex={0}
+              role="region"
+              aria-label="Contract activity list"
+            >
+              <ul className={styles.contractList}>
+                {p.contracts.map((c) => (
+                  <li key={c.contract}>
+                    <details>
+                      <summary
+                        style={{
+                          background:
+                            c.volume != null && maximum > 0
+                              ? `color-mix(in srgb, var(--plaid-violet, var(--blue)) ${Math.round((c.volume / maximum) * 6)}%, transparent)`
+                              : undefined,
+                        }}
+                      >
+                        <span>{dateLabel(c.expiry)}</span>
+                        <span
+                          className={styles.contractSide}
+                          data-side={c.type}
+                        >
+                          {c.type}
+                        </span>
+                        <strong>${number(c.strike)}</strong>
+                        <span>Volume {number(c.volume)}</span>
+                      </summary>
+                      <p>
+                        {c.contract}
+                        <br />
+                        Open interest {number(c.oi)}
+                      </p>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p>
+              No dated, unambiguous contract observations supplied. Missing
+              strikes, expiries, and Greeks are not estimated.
+            </p>
+          )}
+          {!!p.omitted && (
+            <small>
+              {p.omitted} incomplete or ambiguous contract records omitted from
+              the activity list; available source fields remain in the table
+              below.
+            </small>
+          )}
+        </section>
+      </div>
       <section
         className={styles.activity}
         aria-label="Published large-print summary"
@@ -179,68 +266,6 @@ export default function OptionsPositioningOverview({
             tape are not supplied by this summary.
           </p>
         </details>
-      </section>
-      <section
-        className={styles.activity}
-        aria-label="Reported unusual contract activity"
-      >
-        <header>
-          <h4>Reported contract activity</h4>
-          <span>
-            {p.contracts.length} supplied{" "}
-            {p.contracts.length === 1 ? "contract" : "contracts"}
-          </span>
-        </header>
-        <p>Shading shows reported volume. This is not a full option chain.</p>
-        {p.contracts.length ? (
-          <div
-            className={styles.scroll}
-            tabIndex={0}
-            role="region"
-            aria-label="Contract activity list"
-          >
-            <ul className={styles.contractList}>
-              {p.contracts.map((c) => (
-                <li key={c.contract}>
-                  <details>
-                    <summary
-                      style={{
-                        background:
-                          c.volume != null && maximum > 0
-                            ? `color-mix(in srgb, var(--plaid-violet, var(--blue)) ${Math.round((c.volume / maximum) * 6)}%, transparent)`
-                            : undefined,
-                      }}
-                    >
-                      <span>{dateLabel(c.expiry)}</span>
-                      <span className={styles.contractSide} data-side={c.type}>
-                        {c.type}
-                      </span>
-                      <strong>${number(c.strike)}</strong>
-                      <span>Volume {number(c.volume)}</span>
-                    </summary>
-                    <p>
-                      {c.contract}
-                      <br />
-                      Open interest {number(c.oi)}
-                    </p>
-                  </details>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <p>
-            No dated, unambiguous contract observations supplied. Missing
-            strikes, expiries, and Greeks are not estimated.
-          </p>
-        )}
-        {!!p.omitted && (
-          <small>
-            {p.omitted} incomplete or ambiguous contract records omitted from
-            the activity list; available source fields remain in the table
-            below.
-          </small>
-        )}
       </section>
     </section>
   );

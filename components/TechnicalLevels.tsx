@@ -115,7 +115,12 @@ export default function TechnicalLevels({
         </p>
       )}
       <div className="technical-layout">
-        <PriceChart bars={bars} range="126 sessions" levels={lines} />
+        <PriceChart
+          currency={r.quote.currency}
+          bars={bars}
+          range="126 sessions"
+          levels={lines}
+        />
         <div className="level-grid reference-grid">
           {levels
             .filter((x) => x.ratio !== 0 && x.ratio !== 1)

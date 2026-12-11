@@ -36,7 +36,11 @@ const units = (field: ScreenField) =>
       : field === "ANALYST_COUNT"
         ? "whole analysts"
         : "%";
-export default function StockScreener() {
+export default function StockScreener({
+  preview = false,
+}: {
+  preview?: boolean;
+}) {
   const [field, setField] = useState<ScreenField>("MARKET_CAP"),
     [op, setOp] = useState<"GTE" | "LTE">("GTE"),
     [threshold, setThreshold] = useState("");
@@ -50,7 +54,7 @@ export default function StockScreener() {
     [secondThreshold, setSecondThreshold] = useState("");
   const run = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || preview) return;
     const input =
       threshold.trim() && (!secondEnabled || secondThreshold.trim())
         ? screenInput({
@@ -130,6 +134,11 @@ export default function StockScreener() {
         a filter. Both conditions must match; sorting uses the first
         measurement.
       </p>
+      {preview && (
+        <p role="status">
+          Live stock screening requires a connected data session.
+        </p>
+      )}
       <form onSubmit={run} className={ui.form}>
         <fieldset disabled={busy} className={ui.condition}>
           <legend>Condition 1</legend>
@@ -241,6 +250,7 @@ export default function StockScreener() {
           className={ui.run}
           type="submit"
           disabled={
+            preview ||
             busy ||
             threshold.trim() === "" ||
             (secondEnabled && secondThreshold.trim() === "")

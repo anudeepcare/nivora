@@ -919,3 +919,60 @@
     margin-top: 6px;
   }
 }
+
+.actionReading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 9px;
+}
+
+.actionReading .eyebrow {
+  flex-basis: 100%;
+  font: 600 0.8125rem/1.4 var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.actionReading .zoneCode {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--atlas-cyan) 12%, var(--atlas-panel));
+  color: var(--atlas-cyan);
+  font: 650 0.8125rem/1.5 var(--font-ui);
+}
+
+.active p,
+.action p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.lower .eyebrow {
+  color: var(--atlas-ink);
+  font: 650 0.9375rem/1.4 var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tape.tape > button {
+  display: grid;
+  align-content: start;
+  grid-template-rows: minmax(2.5em, auto) auto minmax(3em, auto);
+}
+
+.tape.tape > button > strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.outcomeBasis {
+  margin: 12px 0 0;
+}
+
+.modelNotes > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}

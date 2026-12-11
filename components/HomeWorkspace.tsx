@@ -300,6 +300,181 @@ function HomeOverview() {
         </span>
       </header>
       {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
+      {story && (
+        <section className={homeStyles.narrative} aria-label="Today’s story">
+          <div className={homeStyles.narrativeMain}>
+            <p className={homeStyles.storyLabel}>
+              {story.kind === "report" ? (
+                <>
+                  Reported earnings ·{" "}
+                  <time dateTime={story.report.date}>
+                    {dateLabel(story.report.date)}
+                  </time>
+                </>
+              ) : (
+                <>
+                  {story.scope === "market"
+                    ? "SPY market coverage · Source headline"
+                    : `${story.headline.symbol} · Source headline`}{" "}
+                  · {story.source} ·{" "}
+                  <time dateTime={story.headline.date}>
+                    {dateLabel(story.headline.date)}
+                  </time>
+                </>
+              )}
+            </p>
+            <h2>
+              {story.kind === "report"
+                ? `${story.report.symbol} reported earnings`
+                : story.headline.title}
+            </h2>
+            {story.kind === "report" && (
+              <>
+                <dl className={homeStyles.storyFacts}>
+                  <div>
+                    <dt>Reported EPS</dt>
+                    <dd>{story.report.actual?.toFixed(2)}</dd>
+                  </div>
+                  {typeof story.report.estimate === "number" &&
+                    Number.isFinite(story.report.estimate) && (
+                      <div>
+                        <dt>Feed estimate</dt>
+                        <dd>{story.report.estimate.toFixed(2)}</dd>
+                      </div>
+                    )}
+                </dl>
+                <p className={homeStyles.storyNote}>
+                  From the earnings feed. Currency and EPS basis not supplied;
+                  verify the filing before comparing.
+                </p>
+              </>
+            )}
+            <p className={homeStyles.storyReason}>
+              <strong>Why it matters</strong> {story.why}
+            </p>
+            {story.kind === "headline" ? (
+              <a
+                className={homeStyles.storyAction}
+                href={story.headline.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read the source <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            ) : (
+              <Link
+                className={homeStyles.storyAction}
+                href={`${researchLink(story.report.symbol, prefix)}?tab=News`}
+              >
+                Open earnings evidence
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+          {story.next && (
+            <p className={homeStyles.storyCatalyst}>
+              <strong>
+                {story.next.date === day
+                  ? "Scheduled today"
+                  : "Next supplied event"}
+              </strong>{" "}
+              {story.next.kind} ·{" "}
+              <time dateTime={story.next.date}>
+                {dateLabel(story.next.date)}
+              </time>
+              {story.next.detail ? ` · ${story.next.detail}` : ""}
+            </p>
+          )}
+        </section>
+      )}
+      <div className={homeStyles.leadGrid}>
+        <div className={homeStyles.dayOverview}>
+          <div className={homeStyles.attentionColumn}>
+            <ResearchInbox
+              today={day}
+              events={(feed.data?.events ?? []).filter(
+                (event) =>
+                  event.date <= day &&
+                  !calendarKeys.has(`${event.symbol}:${event.date}`),
+              )}
+            />
+          </div>
+        </div>
+      </div>
+      {symbols.length > 0 && (
+        <>
+          <div className={homeStyles.updateFeed}>
+            <section
+              className="home-evidence-panel home-news-panel"
+              aria-label="What changed"
+            >
+              <SectionHead
+                title="What changed"
+                action={
+                  <div className={homeStyles.updateAction}>
+                    {headlines.length > 0 && (
+                      <span className="home-section-count">
+                        {headlines.length} updates
+                      </span>
+                    )}
+                    <Link href={`${prefix}/research`}>
+                      Open research{" "}
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </Link>
+                  </div>
+                }
+              />
+              {secondaryHeadlines.length ? (
+                <div className="home-news-list">
+                  {secondaryHeadlines.slice(0, 6).map(renderHeadline)}
+                </div>
+              ) : (
+                <p className={homeStyles.feedState} role="status">
+                  {feed.loading
+                    ? "Checking followed companies for updates…"
+                    : feed.error || !readiness.newsReady
+                      ? "News coverage is incomplete. Retry to check missing sources."
+                      : spotlight
+                        ? "The selected update is in today’s story."
+                        : "No recent company-matched headlines returned."}
+                </p>
+              )}
+              {secondaryHeadlines.length > 6 && (
+                <details className="home-more-updates">
+                  <summary>
+                    Show {secondaryHeadlines.length - 6} more updates
+                  </summary>
+                  <div className="home-news-list">
+                    {secondaryHeadlines.slice(6).map(renderHeadline)}
+                  </div>
+                </details>
+              )}
+              {!feed.loading && symbols.length > 0 && (
+                <p className="home-source-note">
+                  {demo
+                    ? "News is not simulated in this preview."
+                    : `${feed.data?.newsFollowed ?? 0} of ${feedSymbols.length} followed stocks checked.${readiness.newsReady ? "" : " Some news coverage is unavailable."}`}
+                  {symbols.length > feedSymbols.length
+                    ? " Crypto news is available in individual research."
+                    : ""}
+                </p>
+              )}
+              {(feed.error || (!feed.loading && !readiness.newsReady)) && (
+                <button className="text-link" onClick={feed.refresh}>
+                  Retry updates <RefreshCw size={14} />
+                </button>
+              )}
+            </section>
+          </div>
+        </>
+      )}
+      <HomeMarketCards
+        symbols={symbols}
+        quotes={quotes.data}
+        research={loadedResearch}
+        prefix={prefix}
+        quoteContext={symbols.length ? <Coverage state={state} /> : null}
+      />
       <div className={homeStyles.briefContainer}>
         <section
           className={homeStyles.dailyBrief}
@@ -571,181 +746,6 @@ function HomeOverview() {
           )}
         </section>
       </div>
-      {story && (
-        <section className={homeStyles.narrative} aria-label="Today’s story">
-          <div className={homeStyles.narrativeMain}>
-            <p className={homeStyles.storyLabel}>
-              {story.kind === "report" ? (
-                <>
-                  Reported earnings ·{" "}
-                  <time dateTime={story.report.date}>
-                    {dateLabel(story.report.date)}
-                  </time>
-                </>
-              ) : (
-                <>
-                  {story.scope === "market"
-                    ? "SPY market coverage · Source headline"
-                    : `${story.headline.symbol} · Source headline`}{" "}
-                  · {story.source} ·{" "}
-                  <time dateTime={story.headline.date}>
-                    {dateLabel(story.headline.date)}
-                  </time>
-                </>
-              )}
-            </p>
-            <h2>
-              {story.kind === "report"
-                ? `${story.report.symbol} reported earnings`
-                : story.headline.title}
-            </h2>
-            {story.kind === "report" && (
-              <>
-                <dl className={homeStyles.storyFacts}>
-                  <div>
-                    <dt>Reported EPS</dt>
-                    <dd>{story.report.actual?.toFixed(2)}</dd>
-                  </div>
-                  {typeof story.report.estimate === "number" &&
-                    Number.isFinite(story.report.estimate) && (
-                      <div>
-                        <dt>Feed estimate</dt>
-                        <dd>{story.report.estimate.toFixed(2)}</dd>
-                      </div>
-                    )}
-                </dl>
-                <p className={homeStyles.storyNote}>
-                  From the earnings feed. Currency and EPS basis not supplied;
-                  verify the filing before comparing.
-                </p>
-              </>
-            )}
-            <p className={homeStyles.storyReason}>
-              <strong>Why it matters</strong> {story.why}
-            </p>
-            {story.kind === "headline" ? (
-              <a
-                className={homeStyles.storyAction}
-                href={story.headline.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Read the source <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-            ) : (
-              <Link
-                className={homeStyles.storyAction}
-                href={`${researchLink(story.report.symbol, prefix)}?tab=News`}
-              >
-                Open earnings evidence
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-          {story.next && (
-            <p className={homeStyles.storyCatalyst}>
-              <strong>
-                {story.next.date === day
-                  ? "Scheduled today"
-                  : "Next supplied event"}
-              </strong>{" "}
-              {story.next.kind} ·{" "}
-              <time dateTime={story.next.date}>
-                {dateLabel(story.next.date)}
-              </time>
-              {story.next.detail ? ` · ${story.next.detail}` : ""}
-            </p>
-          )}
-        </section>
-      )}
-      <div className={homeStyles.leadGrid}>
-        <div className={homeStyles.dayOverview}>
-          <div className={homeStyles.attentionColumn}>
-            <ResearchInbox
-              today={day}
-              events={(feed.data?.events ?? []).filter(
-                (event) =>
-                  event.date <= day &&
-                  !calendarKeys.has(`${event.symbol}:${event.date}`),
-              )}
-            />
-          </div>
-        </div>
-      </div>
-      {symbols.length > 0 && (
-        <>
-          <div className={homeStyles.updateFeed}>
-            <section
-              className="home-evidence-panel home-news-panel"
-              aria-label="What changed"
-            >
-              <SectionHead
-                title="What changed"
-                action={
-                  <div className={homeStyles.updateAction}>
-                    {headlines.length > 0 && (
-                      <span className="home-section-count">
-                        {headlines.length} updates
-                      </span>
-                    )}
-                    <Link href={`${prefix}/research`}>
-                      Open research{" "}
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                    </Link>
-                  </div>
-                }
-              />
-              {secondaryHeadlines.length ? (
-                <div className="home-news-list">
-                  {secondaryHeadlines.slice(0, 6).map(renderHeadline)}
-                </div>
-              ) : (
-                <p className={homeStyles.feedState} role="status">
-                  {feed.loading
-                    ? "Checking followed companies for updates…"
-                    : feed.error || !readiness.newsReady
-                      ? "News coverage is incomplete. Retry to check missing sources."
-                      : spotlight
-                        ? "The selected update is in today’s story."
-                        : "No recent company-matched headlines returned."}
-                </p>
-              )}
-              {secondaryHeadlines.length > 6 && (
-                <details className="home-more-updates">
-                  <summary>
-                    Show {secondaryHeadlines.length - 6} more updates
-                  </summary>
-                  <div className="home-news-list">
-                    {secondaryHeadlines.slice(6).map(renderHeadline)}
-                  </div>
-                </details>
-              )}
-              {!feed.loading && symbols.length > 0 && (
-                <p className="home-source-note">
-                  {demo
-                    ? "News is not simulated in this preview."
-                    : `${feed.data?.newsFollowed ?? 0} of ${feedSymbols.length} followed stocks checked.${readiness.newsReady ? "" : " Some news coverage is unavailable."}`}
-                  {symbols.length > feedSymbols.length
-                    ? " Crypto news is available in individual research."
-                    : ""}
-                </p>
-              )}
-              {(feed.error || (!feed.loading && !readiness.newsReady)) && (
-                <button className="text-link" onClick={feed.refresh}>
-                  Retry updates <RefreshCw size={14} />
-                </button>
-              )}
-            </section>
-          </div>
-        </>
-      )}
-      <HomeMarketCards
-        symbols={symbols}
-        quotes={quotes.data}
-        research={loadedResearch}
-        prefix={prefix}
-        quoteContext={symbols.length ? <Coverage state={state} /> : null}
-      />
       <HomeQuarterHighlights
         research={loadedResearch}
         asOf={today.toISOString()}

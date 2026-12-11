@@ -547,3 +547,17 @@
     min-height: 44px;
   }
 }
+
+.holdingsScroll :global(.holdings-table) :is(th, td) {
+  font-variant-numeric: tabular-nums;
+}
+
+.holdingsScroll :global(.holdings-table) th {
+  font-weight: 650;
+}
+
+.history,
+.capitalOverview,
+.holdings {
+  padding: clamp(14px, 1.75vw, 24px);
+}

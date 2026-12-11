@@ -89,6 +89,7 @@ export default function Accumulation({ research }: { research: Research }) {
           <span className="muted small">Last 12 months</span>
         </header>
         <PriceChart
+          currency={research.quote.currency}
           bars={research.history.filter(
             (b) =>
               Date.parse(b.time) >=

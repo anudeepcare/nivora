@@ -237,7 +237,7 @@ export default function SelectedValuation({
               : v
                 ? v.basis === "cash-flow"
                   ? "Present model values from a ten-year cash-flow projection."
-                  : `${projection.available && projection.basis === "revenue" ? "Conditional revenue sensitivity" : projection.available && projection.multipleSource === "price-implied" ? "Price-anchored earnings" : "Conditional earnings"} · ${dateLabel(v.end)} · scenario prices, not independent fair value.`
+                  : `${projection.available && projection.basis === "revenue" ? "Conditional revenue sensitivity" : projection.available && projection.multipleSource === "price-implied" ? "Price-anchored earnings" : "Conditional earnings"} · ${dateLabel(v.end)}.`
                 : "No suitable model has qualified. Analyst consensus and historical price risk remain separate."}
           </p>
           <details className={s.methodInfo}>
@@ -260,7 +260,7 @@ export default function SelectedValuation({
             {dateLabel(d.reference?.asOf)}.
             {lead
               ? " Source-defined range; not a valuation forecast."
-              : " Conditional model, not an analyst target or probability."}
+              : " Conditional model, not independent fair value."}
           </p>
           <div className={s.reasons}>
             {(["bear", "base", "bull"] as const).map((name) => (

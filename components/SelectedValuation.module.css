@@ -556,3 +556,17 @@
   font-size: clamp(23px, 2.5vw, 30px);
   font-weight: 500;
 }
+
+.root.root .case {
+  font-variant-numeric: tabular-nums;
+}
+
+.root.root .referenceBasis {
+  width: fit-content;
+  max-width: 100%;
+  margin-block: 10px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  font-size: 0.8125rem;
+}

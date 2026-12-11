@@ -248,7 +248,8 @@ export default function ReferenceAtlas({
                 ? "Current forming Pace"
                 : "Last completed Pace"}
             </span>
-            <strong>{m.pace === null ? "—" : `P${m.pace}`}</strong>
+            <strong>{m.actionLabels.entry}</strong>
+            {m.pace !== null && <span className={s.zoneCode}>P{m.pace}</span>}
           </header>
           {m.pace === null && <p>More history needed for Pace.</p>}
           <p>{m.paceReason}</p>
@@ -340,11 +341,19 @@ export default function ReferenceAtlas({
             ))}
           </div>
           {modeled ? (
-            <p>
-              {m.outcome.method} · {m.outcome.caveat}
-              {m.outcome.asOf && <> Model dated {dateLabel(m.outcome.asOf)}.</>}
-              {m.outcome.end && <> Ends {dateLabel(m.outcome.end)}.</>}
-            </p>
+            <>
+              <p className={s.outcomeBasis}>
+                {m.outcome.method}
+                {m.outcome.asOf && (
+                  <> · Model dated {dateLabel(m.outcome.asOf)}</>
+                )}
+                {m.outcome.end && <> · Ends {dateLabel(m.outcome.end)}</>}
+              </p>
+              <details className={s.modelNotes}>
+                <summary>Model assumptions and limits</summary>
+                <p>{m.outcome.caveat}</p>
+              </details>
+            </>
           ) : referenceRange ? (
             <p>
               {referenceRange.note}

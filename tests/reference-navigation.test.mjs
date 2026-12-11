@@ -70,7 +70,7 @@ test("market options has its own lazy route without removing ticker options", as
   assert.match(product, /page === "options"/);
   assert.match(product, /import\("\.\/OptionsMarketPage"\)/);
   assert.match(page, /<OptionsMarketOverview standalone \/>/);
-  assert.match(page, /not included in this design\s+preview/);
+  assert.match(page, /<StockScreener preview \/>/);
   assert.match(shell, /mobileNavigation.some/);
   assert.equal(lensForSection("Options").label, "Options");
 });

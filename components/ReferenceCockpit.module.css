@@ -518,3 +518,20 @@
     color: LinkText;
   }
 }
+
+.root.root :global(.plot-section) > details > summary {
+  min-height: 44px;
+  align-content: center;
+  padding: 8px 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  font: 600 0.875rem/1.45 var(--font-ui);
+}
+
+.root.root :global(.plot-section .ranges) {
+  font-variant-numeric: tabular-nums;
+}

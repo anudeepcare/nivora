@@ -67,13 +67,11 @@ test("earnings refresh has a local 44px target and visible keyboard focus", () =
   );
 });
 
-test("Today presents one narrative after benchmarks and company events", () => {
+test("Today presents one narrative before benchmarks and company events", () => {
   const story = view.indexOf('aria-label="Today’s story"');
   const market = view.indexOf('aria-label="Daily market briefing"');
   assert.ok(
-    market > 0 &&
-      market < view.indexOf('id="home-earnings"') &&
-      view.indexOf('id="home-earnings"') < story,
+    market > 0 && market < view.indexOf('id="home-earnings"') && story < market,
   );
   assert.match(view, /\["SPY", "QQQ"\] as const/);
   assert.match(view, /useResource<QuoteRows>/);

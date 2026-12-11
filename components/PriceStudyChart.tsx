@@ -107,6 +107,7 @@ export default function PriceStudyChart({
         )}
       </div>
       <PriceChart
+        currency={research.quote.currency}
         bars={bars}
         range={range}
         style={style}

@@ -20,7 +20,7 @@ import OptionsMarketOverview from "./OptionsMarketOverview";
 /** Market observations are independent of the currently researched ticker. */
 export default function OptionsMarketPage() {
   const { demo } = useProduct();
-  const [view, setView] = useState("options");
+  const [view, setView] = useState("stocks");
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   return (
     <section
@@ -30,8 +30,7 @@ export default function OptionsMarketPage() {
       <header className={layout.pageHeader} data-plaid-tone="teal">
         <h1 id="market-options-title">Explore the market</h1>
         <p>
-          Screen stocks, inspect market-wide options, or open one categorized
-          tracker, sentiment snapshot or alternative index.
+          Screen stocks and ETFs, or explore market-wide options and events.
         </p>
         <p>
           <Link href={`${prefix}/research`}>
@@ -40,9 +39,7 @@ export default function OptionsMarketPage() {
         </p>
       </header>
       {demo ? (
-        <p role="status">
-          Market-wide observations are not included in this design preview.
-        </p>
+        <StockScreener preview />
       ) : (
         <>
           <label className={layout.mobileViewChoice}>

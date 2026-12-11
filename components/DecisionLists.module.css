@@ -448,3 +448,27 @@
     justify-content: center;
   }
 }
+
+.queue .queueHead {
+  font: 650 0.75rem/1.4 var(--font-ui);
+  letter-spacing: 0.035em;
+}
+
+.queue .today {
+  align-items: flex-end;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.queueHead > :nth-child(5) {
+  text-align: end;
+}
+
+.queue .today strong {
+  font: 650 0.9375rem/1.4 var(--font-ui);
+}
+
+.queue .company small,
+.queue .evidence small {
+  font: 0.75rem/1.4 var(--font-ui);
+}

@@ -179,4 +179,52 @@ const workspace: Workspace = {
     createdAt: at,
   })),
 };
-export const demoData = { research, workspace };
+const optionsPositioning = {
+  APP: {
+    asOf: "2026-10-16",
+    latest: {
+      atmIv: 0.58,
+      expectedMove1d: 0.047,
+      callVol: 18400,
+      putVol: 10800,
+      pcVol: 0.59,
+      pcOi: 0.81,
+    },
+    oiWalls: {
+      expiry: "2026-11-20",
+      maxPain: 270,
+      callWalls: [
+        { strike: 260, oi: 1225 },
+        { strike: 270, oi: 2480 },
+        { strike: 280, oi: 3150 },
+        { strike: 300, oi: 2100 },
+      ],
+      putWalls: [
+        { strike: 240, oi: 1870 },
+        { strike: 250, oi: 2520 },
+        { strike: 260, oi: 2050 },
+        { strike: 270, oi: 1675 },
+      ],
+    },
+    largePrintCount: 2,
+    unusual: [
+      {
+        expiry: "2026-11-20",
+        type: "Call",
+        strike: 280,
+        volume: 4200,
+        oi: 3150,
+        contract: "APP261120C00280000",
+      },
+      {
+        expiry: "2026-11-20",
+        type: "Put",
+        strike: 250,
+        volume: 1630,
+        oi: 2520,
+        contract: "APP261120P00250000",
+      },
+    ],
+  },
+};
+export const demoData = { research, workspace, optionsPositioning };

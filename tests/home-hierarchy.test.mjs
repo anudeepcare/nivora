@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const home = readFileSync("components/HomeWorkspace.tsx", "utf8");
-test("Today leads with attention and dated events before stock and portfolio context", () => {
+test("Today leads with followed-company evidence, then shows dated market context", () => {
   assert.ok(
     home.indexOf('aria-label="Workspace shortcuts"') >
       home.indexOf("<HomeMarketCards"),
   );
   assert.ok(
-    home.indexOf('id="home-earnings"') < home.indexOf("<HomeMarketCards"),
+    home.indexOf('id="home-earnings"') > home.indexOf("<HomeMarketCards"),
   );
   assert.doesNotMatch(home, /<PortfolioDay/);
   assert.match(home, /href=\{[^\n]+\/portfolio/);

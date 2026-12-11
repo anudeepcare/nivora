@@ -393,3 +393,21 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.desk .observations {
+  --fact-gap: clamp(12px, 2vw, 28px);
+  padding-block: 15px;
+}
+
+.desk .observations :global(.pace-period) > b {
+  color: var(--ink);
+  font: 650 clamp(0.875rem, 1.5vw, 1rem) / 1.4 var(--font-ui);
+}
+
+.desk .chartHeading {
+  padding-block: 5px;
+}
+
+.desk .chartHeading > span {
+  font-weight: 650;
+}

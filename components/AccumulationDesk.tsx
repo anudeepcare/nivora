@@ -198,11 +198,13 @@ export default function AccumulationDesk({
           </small>
         </figcaption>
         <PriceChart
+          currency={r.quote.currency}
           bars={monthly}
           range={weekly ? "weekly-policy-v1" : chosen.version}
           style="candles"
           candleColors={candleColors}
           levels={levels}
+          compactLevelTitles
         />
         <div className="accumulation-legend" aria-label="Chart zone legend">
           <p className={detail.zoneKeyLabel}>
