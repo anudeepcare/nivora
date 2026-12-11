@@ -1,5 +1,5 @@
 "use client";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { atlasTrends } from "@/lib/atlas-trends";
 import type { Research } from "@/lib/types";
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/lib/reference-atlas";
 import { amount, percent, dateLabel } from "@/lib/format";
 import s from "./ReferenceAtlas.module.css";
+import paceStyles from "./WorkspacePace.module.css";
 import PaceMonthHistory from "./PaceMonthHistory";
 const coordinates = [
   [150, 34],
@@ -32,9 +33,11 @@ function reading(signal: AtlasSignal, currency: string) {
 export default function ReferenceAtlas({
   research,
   onTab,
+  chart,
 }: {
   research: Research;
   onTab: (tab: AtlasTarget) => void;
+  chart?: ReactNode;
 }) {
   const m = useMemo(() => referenceAtlas(research), [research]);
   const { referenceRange } = m;
@@ -135,120 +138,27 @@ export default function ReferenceAtlas({
   ];
   return (
     <section className={s.atlas} aria-label="Decision Atlas">
-      <div className={s.stage}>
-        <section className={s.copy}>
-          <span className={s.eyebrow}>Decision Atlas</span>
-          <h2>{b.business.title}</h2>
-          <div className={s.active} aria-live="polite">
-            <small>{signal.label}</small>
-            <strong>{reading(signal, b.businessNumbers.currency)}</strong>
-            {signal.label === "Value" && signal.value === null ? (
-              <p>
-                A verified valuation range is not available from the supplied
-                inputs. See the evidence checks below; conditional scenarios
-                remain separate.
-              </p>
-            ) : (
-              <p>{signal.detail}</p>
-            )}
-            <button
-              className="auryn-inline-link"
-              type="button"
-              onClick={() => onTab(signal.target)}
-            >
-              Explore {signal.label.toLowerCase()}{" "}
-              <span aria-hidden="true">↗</span>
-            </button>
-          </div>
-        </section>
-        <section
-          className={s.graphic}
-          aria-label="Interactive evidence orbit, not a composite score"
+      <div className={s.decisionLead} data-chart={chart ? "true" : undefined}>
+        {chart && <div className={s.leadChart}>{chart}</div>}
+        <aside
+          className={`${s.action} ${paceStyles.featureWash}`}
+          aria-label="Pace and decision conditions"
         >
-          <div className={s.diagram}>
-            <svg
-              viewBox="0 0 300 300"
-              role="img"
-              aria-label="Six company evidence areas. Use the labeled buttons to inspect each area."
-            >
-              <defs>
-                <radialGradient id={glow}>
-                  <stop offset="0" stopColor="currentColor" stopOpacity=".18" />
-                  <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <circle cx="150" cy="145" r="122" fill={`url(#${glow})`} />
-              {[35, 68, 102].map((radius) => (
-                <circle
-                  key={radius}
-                  cx="150"
-                  cy="145"
-                  r={radius}
-                  className={s.ring}
-                />
-              ))}
-              {coordinates.map(([x, y], i) => (
-                <line
-                  key={i}
-                  x1="150"
-                  y1="145"
-                  x2={x}
-                  y2={y}
-                  className={s.axis}
-                />
-              ))}
-              {coordinates.map(([x, y], i) => (
-                <circle
-                  key={i}
-                  cx={x}
-                  cy={y}
-                  r="22"
-                  className={selected === i ? s.selectedNode : s.node}
-                />
-              ))}
-              <circle cx="150" cy="145" r="38" className={s.core} />
-              <text x="150" y="137" textAnchor="middle" className={s.coreLabel}>
-                {centerLabel}
-              </text>
-              <text
-                x="150"
-                y="157"
-                textAnchor="middle"
-                className={s.coreValue}
-                style={centerValue.length > 8 ? { fontSize: 10 } : undefined}
-              >
-                {centerValue}
-              </text>
-            </svg>
-            <div
-              className={s.orbitButtons}
-              role="group"
-              aria-label="Select evidence orbit"
-            >
-              {m.signals.map((item, i) => (
-                <button
-                  key={item.label}
-                  className={s[`orbit${i}`]}
-                  aria-pressed={selected === i}
-                  aria-label={`${item.label}: ${item.value === null && !item.valueLabel ? "review evidence" : reading(item, b.businessNumbers.currency)}`}
-                  onClick={() => setSelected(i)}
-                >
-                  <span>{reading(item, b.businessNumbers.currency)}</span>
-                  <small>{item.metricLabel ?? item.label}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-          <p className={s.graphicNote}>Evidence map · not a synthetic score</p>
-        </section>
-        <aside className={s.action} aria-label="Pace and decision conditions">
           <header className={s.actionReading}>
             <span className={s.eyebrow}>
               {m.paceState === "forming"
                 ? "Current forming Pace"
                 : "Last completed Pace"}
             </span>
-            <strong>{m.pace === null ? "—" : `P${m.pace}`}</strong>
+            <strong>{m.actionLabels.entry}</strong>
+            {m.pace !== null && (
+              <span
+                className={`${s.actionCode} ${paceStyles.palette}`}
+                data-pace-level={m.pace}
+              >
+                P{m.pace}
+              </span>
+            )}
           </header>
           {m.pace === null && <p>More history needed for Pace.</p>}
           <p>{m.paceReason}</p>
@@ -340,11 +250,17 @@ export default function ReferenceAtlas({
             ))}
           </div>
           {modeled ? (
-            <p>
-              {m.outcome.method} · {m.outcome.caveat}
-              {m.outcome.asOf && <> Model dated {dateLabel(m.outcome.asOf)}.</>}
-              {m.outcome.end && <> Ends {dateLabel(m.outcome.end)}.</>}
-            </p>
+            <>
+              <p>
+                {m.outcome.method}
+                {m.outcome.asOf && <> · {dateLabel(m.outcome.asOf)}</>}
+                {m.outcome.end && <> · Ends {dateLabel(m.outcome.end)}</>}
+              </p>
+              <details className={s.modelDetails} data-research-disclosure>
+                <summary>Model assumptions and limits</summary>
+                <p>{m.outcome.caveat}</p>
+              </details>
+            </>
           ) : referenceRange ? (
             <p>
               {referenceRange.note}
@@ -415,6 +331,127 @@ export default function ReferenceAtlas({
           </button>
         ))}
       </section>
+      <details className={s.evidenceMap} data-research-disclosure>
+        <summary>Business and evidence map</summary>
+        <div className={`${s.stage} ${s.evidenceStage}`}>
+          <section className={s.copy}>
+            <span className={s.eyebrow}>Decision Atlas</span>
+            <h2>{b.business.title}</h2>
+            <div className={s.active} aria-live="polite">
+              <small>{signal.label}</small>
+              <strong>{reading(signal, b.businessNumbers.currency)}</strong>
+              {signal.label === "Value" && signal.value === null ? (
+                <p>
+                  A verified valuation range is not available from the supplied
+                  inputs. See the evidence checks below; conditional scenarios
+                  remain separate.
+                </p>
+              ) : (
+                <p>{signal.detail}</p>
+              )}
+              <button
+                className="auryn-inline-link"
+                type="button"
+                onClick={() => onTab(signal.target)}
+              >
+                Explore {signal.label.toLowerCase()}{" "}
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </section>
+          <section
+            className={s.graphic}
+            aria-label="Interactive evidence orbit, not a composite score"
+          >
+            <div className={s.diagram}>
+              <svg
+                viewBox="0 0 300 300"
+                role="img"
+                aria-label="Six company evidence areas. Use the labeled buttons to inspect each area."
+              >
+                <defs>
+                  <radialGradient id={glow}>
+                    <stop
+                      offset="0"
+                      stopColor="currentColor"
+                      stopOpacity=".18"
+                    />
+                    <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="150" cy="145" r="122" fill={`url(#${glow})`} />
+                {[35, 68, 102].map((radius) => (
+                  <circle
+                    key={radius}
+                    cx="150"
+                    cy="145"
+                    r={radius}
+                    className={s.ring}
+                  />
+                ))}
+                {coordinates.map(([x, y], i) => (
+                  <line
+                    key={i}
+                    x1="150"
+                    y1="145"
+                    x2={x}
+                    y2={y}
+                    className={s.axis}
+                  />
+                ))}
+                {coordinates.map(([x, y], i) => (
+                  <circle
+                    key={i}
+                    cx={x}
+                    cy={y}
+                    r="22"
+                    className={selected === i ? s.selectedNode : s.node}
+                  />
+                ))}
+                <circle cx="150" cy="145" r="38" className={s.core} />
+                <text
+                  x="150"
+                  y="137"
+                  textAnchor="middle"
+                  className={s.coreLabel}
+                >
+                  {centerLabel}
+                </text>
+                <text
+                  x="150"
+                  y="157"
+                  textAnchor="middle"
+                  className={s.coreValue}
+                  style={centerValue.length > 8 ? { fontSize: 10 } : undefined}
+                >
+                  {centerValue}
+                </text>
+              </svg>
+              <div
+                className={s.orbitButtons}
+                role="group"
+                aria-label="Select evidence orbit"
+              >
+                {m.signals.map((item, i) => (
+                  <button
+                    key={item.label}
+                    className={s[`orbit${i}`]}
+                    aria-pressed={selected === i}
+                    aria-label={`${item.label}: ${item.value === null && !item.valueLabel ? "review evidence" : reading(item, b.businessNumbers.currency)}`}
+                    onClick={() => setSelected(i)}
+                  >
+                    <span>{reading(item, b.businessNumbers.currency)}</span>
+                    <small>{item.metricLabel ?? item.label}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className={s.graphicNote}>
+              Evidence map · not a synthetic score
+            </p>
+          </section>
+        </div>
+      </details>
       <PaceMonthHistory key={research.company.symbol} research={research} />
     </section>
   );

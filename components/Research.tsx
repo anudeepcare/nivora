@@ -689,7 +689,6 @@ export default function Research({ symbol }: { symbol: string }) {
             aria-current={tab === section ? "page" : undefined}
             onClick={() => switchTab(section)}
           >
-            <ResearchTabIcon section={section} />
             {tabPresentation[section].label}
           </button>
         ))}
@@ -845,6 +844,24 @@ export default function Research({ symbol }: { symbol: string }) {
           </button>
         ))}
       </nav>
+      <label className={cockpit.viewSelect}>
+        <span>Research view</span>
+        <select
+          value={activeLens.sections[0]}
+          onChange={(event) => {
+            const lens = availableLenses.find(
+              (item) => item.sections[0] === event.currentTarget.value,
+            );
+            if (lens) switchTab(lens.sections[0]);
+          }}
+        >
+          {availableLenses.map((lens) => (
+            <option key={lens.label} value={lens.sections[0]}>
+              {lens.label}
+            </option>
+          ))}
+        </select>
+      </label>
       {evidenceToolbar}
       <div id="research-overview" hidden={tab !== "Snapshot"}>
         {retainedCharts.includes("Snapshot") && (
@@ -852,8 +869,7 @@ export default function Research({ symbol }: { symbol: string }) {
             feature="overview"
             fallback={<FreeSnapshot research={r} />}
           >
-            <ReferenceAtlas research={r} onTab={switchTab} />
-            <div className={cockpit.primaryChart}>{chart}</div>
+            <ReferenceAtlas research={r} onTab={switchTab} chart={chart} />
           </FeatureGate>
         )}
       </div>

@@ -20,9 +20,12 @@ test("Atlas uses balanced zero-minimum tracks and all six actual metric tiles st
 });
 
 test("Atlas price chart uses the same outer gutter rather than double horizontal padding", () => {
-  const css = fs.readFileSync("components/ReferenceCockpit.module.css", "utf8");
-  assert.match(css, /\.primaryChart\s*\{[\s\S]*?margin: 16px 0/);
-  assert.match(css, /padding: 16px var\(--research-gutter\)/);
+  const css = fs.readFileSync("components/ReferenceAtlas.module.css", "utf8");
+  assert.match(css, /\.leadChart\s*\{[^}]*padding: clamp\(/);
+  assert.match(
+    css,
+    /\.leadChart > :global\(\.plot-section\)\s*\{[^}]*padding: 0/,
+  );
 });
 
 test("Outcome evidence keeps missing status visible and diagnostics accessible without tall prose rows", () => {
@@ -38,7 +41,10 @@ test("Outcome evidence keeps missing status visible and diagnostics accessible w
     /\.lower\s*\{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/,
   );
   assert.match(css, /\.evidenceCheck summary[\s\S]*?min-height: 44px/);
-  assert.match(source, /\{m.outcome.method\} · \{m.outcome.caveat\}/);
+  assert.match(
+    source,
+    /\{m.outcome.method\}[^<]*[\s\S]*?<summary>Model assumptions and limits<\/summary>\s*<p>\{m.outcome.caveat\}<\/p>/,
+  );
   const model = fs.readFileSync("lib/reference-atlas.ts", "utf8");
   assert.match(model, /Forecast-multiple sensitivity/);
   assert.match(
