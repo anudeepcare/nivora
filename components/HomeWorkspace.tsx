@@ -108,6 +108,7 @@ function EarningsNumbers({
 type BriefingView = "week" | "quarter" | "compare" | "radar" | "note";
 
 function HomeOverview() {
+  const [showFollowing, setShowFollowing] = useState(false);
   const [chosenCompany, setChosenCompany] = useState("");
   const [, setMarketDay] = useState("");
   const [openReview, setOpenReview] = useState<BriefingView | null>(null);
@@ -287,6 +288,9 @@ function HomeOverview() {
   const editionHeadlines = activeCompany
     ? secondaryHeadlines.filter((item) => item.symbol === activeCompany)
     : secondaryHeadlines;
+  const hasFeed =
+    symbols.length > 0 &&
+    (headlines.length > 0 || feed.loading || feed.error || readiness.newsReady);
   const companyCounts = new Map<string, number>();
   for (const item of headlines)
     companyCounts.set(item.symbol, (companyCounts.get(item.symbol) ?? 0) + 1);
@@ -656,123 +660,140 @@ function HomeOverview() {
           </div>
         </div>
       </div>
-      <div className={edition.editorial}>
-        {symbols.length > 0 &&
-          (headlines.length > 0 ||
-            feed.loading ||
-            feed.error ||
-            readiness.newsReady) && (
-            <div className={edition.feed}>
-              <section aria-label="What changed">
-                <div className={edition.feedHeader}>
-                  <div>
-                    <p className={edition.overline}>
-                      <BookOpen size={15} aria-hidden="true" />
-                      {storyCount} company{" "}
-                      {storyCount === 1 ? "story" : "stories"}
-                    </p>
-                    <h2>What changed</h2>
-                  </div>
-                  {newsCompanies.length > 0 && (
-                    <label className={edition.filter}>
-                      <span className="sr-only">Filter news by company</span>
-                      <select
-                        aria-label="Filter news by company"
-                        value={activeCompany}
-                        onChange={(event) =>
-                          setChosenCompany(event.target.value)
-                        }
-                      >
-                        <option value="">All tickers</option>
-                        {newsCompanies.map((sym) => (
-                          <option value={sym} key={sym}>
-                            {sym} · {companyCounts.get(sym)}{" "}
-                            {companyCounts.get(sym) === 1 ? "story" : "stories"}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+      {hasFeed && (
+        <div
+          className={edition.mobileSections}
+          role="group"
+          aria-label="Briefing view"
+        >
+          <button
+            type="button"
+            aria-pressed={!showFollowing}
+            onClick={() => setShowFollowing(false)}
+          >
+            <BookOpen size={16} aria-hidden="true" />
+            News
+          </button>
+          <button
+            type="button"
+            aria-pressed={showFollowing}
+            onClick={() => setShowFollowing(true)}
+          >
+            <Radar size={16} aria-hidden="true" />
+            Following
+          </button>
+        </div>
+      )}
+      <div
+        className={edition.editorial}
+        data-section={showFollowing || !hasFeed ? "following" : "news"}
+      >
+        {hasFeed && (
+          <div className={edition.feed}>
+            <section aria-label="What changed">
+              <div className={edition.feedHeader}>
+                <div>
+                  <p className={edition.overline}>
+                    <BookOpen size={15} aria-hidden="true" />
+                    {storyCount} company{" "}
+                    {storyCount === 1 ? "story" : "stories"}
+                  </p>
+                  <h2>What changed</h2>
+                </div>
+                {newsCompanies.length > 0 && (
+                  <label className={edition.filter}>
+                    <span className="sr-only">Filter news by company</span>
+                    <select
+                      aria-label="Filter news by company"
+                      value={activeCompany}
+                      onChange={(event) => setChosenCompany(event.target.value)}
+                    >
+                      <option value="">All tickers</option>
+                      {newsCompanies.map((sym) => (
+                        <option value={sym} key={sym}>
+                          {sym} · {companyCounts.get(sym)}{" "}
+                          {companyCounts.get(sym) === 1 ? "story" : "stories"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+              {coverageOrder.length > 1 && (
+                <div
+                  className={edition.coverageFilters}
+                  aria-label="Companies with the most coverage"
+                >
+                  {coverageOrder.slice(0, 4).map(([symbol, count]) => (
+                    <button
+                      key={symbol}
+                      type="button"
+                      aria-pressed={activeCompany === symbol}
+                      aria-label={`Filter ${symbol}, ${count} ${count === 1 ? "story" : "stories"}`}
+                      onClick={() =>
+                        setChosenCompany(activeCompany === symbol ? "" : symbol)
+                      }
+                    >
+                      {symbol}
+                      <span>{count}</span>
+                    </button>
+                  ))}
+                  {activeCompany && (
+                    <button
+                      type="button"
+                      className={edition.clear}
+                      onClick={() => setChosenCompany("")}
+                    >
+                      Clear filter
+                    </button>
                   )}
                 </div>
-                {coverageOrder.length > 1 && (
-                  <div
-                    className={edition.coverageFilters}
-                    aria-label="Companies with the most coverage"
-                  >
-                    {coverageOrder.slice(0, 4).map(([symbol, count]) => (
-                      <button
-                        key={symbol}
-                        type="button"
-                        aria-pressed={activeCompany === symbol}
-                        aria-label={`Filter ${symbol}, ${count} ${count === 1 ? "story" : "stories"}`}
-                        onClick={() =>
-                          setChosenCompany(
-                            activeCompany === symbol ? "" : symbol,
-                          )
-                        }
-                      >
-                        {symbol}
-                        <span>{count}</span>
-                      </button>
-                    ))}
-                    {activeCompany && (
-                      <button
-                        type="button"
-                        className={edition.clear}
-                        onClick={() => setChosenCompany("")}
-                      >
-                        Clear filter
-                      </button>
-                    )}
-                  </div>
-                )}
-                {feedStories.length ? (
+              )}
+              {feedStories.length ? (
+                <div className={edition.newsList}>
+                  {feedStories
+                    .slice(0, 6)
+                    .map((item, index) => renderHeadline(item, index === 0))}
+                </div>
+              ) : (
+                <p className={homeStyles.feedState} role="status">
+                  {feed.loading
+                    ? "Checking followed companies for updates…"
+                    : feed.error || !readiness.newsReady
+                      ? "News coverage is incomplete. Retry to check missing sources."
+                      : frontStory
+                        ? "The latest company story appears in the briefing above."
+                        : spotlight
+                          ? "The selected update is in today’s story."
+                          : "No recent company-matched headlines returned."}
+                </p>
+              )}
+              {feedStories.length > 6 && (
+                <details className={edition.more}>
+                  <summary>Show {feedStories.length - 6} more updates</summary>
                   <div className={edition.newsList}>
-                    {feedStories
-                      .slice(0, 6)
-                      .map((item, index) => renderHeadline(item, index === 0))}
+                    {feedStories.slice(6).map((item) => renderHeadline(item))}
                   </div>
-                ) : (
-                  <p className={homeStyles.feedState} role="status">
-                    {feed.loading
-                      ? "Checking followed companies for updates…"
-                      : feed.error || !readiness.newsReady
-                        ? "News coverage is incomplete. Retry to check missing sources."
-                        : frontStory
-                          ? "The latest company story appears in the briefing above."
-                          : spotlight
-                            ? "The selected update is in today’s story."
-                            : "No recent company-matched headlines returned."}
-                  </p>
-                )}
-                {feedStories.length > 6 && (
-                  <details className={edition.more}>
-                    <summary>
-                      Show {feedStories.length - 6} more updates
-                    </summary>
-                    <div className={edition.newsList}>
-                      {feedStories.slice(6).map((item) => renderHeadline(item))}
-                    </div>
-                  </details>
-                )}
-                {!feed.loading && symbols.length > 0 && (
-                  <p className="home-source-note">
-                    {demo
-                      ? "Illustrative headlines for this preview."
-                      : `${feed.data?.newsFollowed ?? 0} of ${feedSymbols.length} followed stocks checked.${readiness.newsReady ? "" : " Some news coverage is unavailable."}`}
-                    {symbols.length > feedSymbols.length
-                      ? " Crypto news is available in individual research."
-                      : ""}
-                  </p>
-                )}
-                {(feed.error || (!feed.loading && !readiness.newsReady)) && (
-                  <button className="text-link" onClick={feed.refresh}>
-                    Retry updates <RefreshCw size={14} />
-                  </button>
-                )}
-              </section>
-            </div>
-          )}
+                </details>
+              )}
+              {!feed.loading && symbols.length > 0 && (
+                <p className="home-source-note">
+                  {demo
+                    ? "Illustrative headlines for this preview."
+                    : `${feed.data?.newsFollowed ?? 0} of ${feedSymbols.length} followed stocks checked.${readiness.newsReady ? "" : " Some news coverage is unavailable."}`}
+                  {symbols.length > feedSymbols.length
+                    ? " Crypto news is available in individual research."
+                    : ""}
+                </p>
+              )}
+              {(feed.error || (!feed.loading && !readiness.newsReady)) && (
+                <button className="text-link" onClick={feed.refresh}>
+                  Retry updates <RefreshCw size={14} />
+                </button>
+              )}
+            </section>
+          </div>
+        )}
         <aside className={edition.rail}>
           <HomeMarketCards
             density="rail"

@@ -1,5 +1,5 @@
 diff --git a/PREVIEW-LOCALLY.md b/PREVIEW-LOCALLY.md
-index 0b855b4..343aed7 100644
+index 0b855b4..a6e6454 100644
 --- a/PREVIEW-LOCALLY.md
 +++ b/PREVIEW-LOCALLY.md
 @@ -1,49 +1,27 @@
@@ -7,7 +7,7 @@ index 0b855b4..343aed7 100644
 +# AURYN readability preview
  
 -This is the complete application source. It contains the unchanged research engines and the revised public and signed-in interfaces. The app uses its existing test data for local design review.
-+This source bundle uses the existing illustrative data for desktop and phone review. Account writes and live provider calls are disabled in fixture mode. The release marker is `auryn-reading-20261211` and the starting build is `cf59d29`.
++This source bundle uses the existing illustrative data for desktop and phone review. Account writes and live provider calls are disabled in fixture mode. The release marker is `auryn-studio-20261211` and the starting build is `cf59d29`.
  
 -## Run the interactive preview on your Mac
 +## Open the working app
@@ -28,7 +28,7 @@ index 0b855b4..343aed7 100644
  
 -This release is `auryn-finish-20261211`. Visit /auryn-release.json on the same origin as the page. The application sends this file with Cache-Control: no-store. It identifies the layout edition. The exact Git commit is available in the Vercel deployment details, and in the preview footer when Vercel supplies the public preview variables. A market quote date identifies an observation. It cannot establish which app version is running.
 +- In Research, type **a** and select the last result over the saved companies. Try Arrow Down, Enter and Escape.
-+- In Today, open **Compare contributions** or **Market radar**. On a phone, select a view from **More in Today**. Select **More in Today** again to close it.
++- On phones, select a company in News, open Following and return to News to see the selected company. In Today, open **Compare contributions** or **Market radar**. On a phone, select a view from **More in Today**. Select **More in Today** again to close it.
 +- In Watchlist, compare the move and timestamp, then read or expand the condition for the same company.
 +- In Portfolio, compare unrealized return against recorded cost. Holdings history uses current holdings at historical prices and requires a valid price series.
 +- In Screener, add and remove the second condition. In Research, switch the estimates view or select a historical Pace month.
@@ -65,9 +65,9 @@ index 0b855b4..343aed7 100644
 -## Verification scope
 -
 -The layout update is based on preprod commit 0c5f791. The app includes automated checks for the public landing theme, chart inspection and branding. The separate historical Pace calibration suite depends on external benchmark files that are not included in the source snapshot. Live providers, real account actions, billing and private administrator functions were not exercised in the local fixture review.
-+The complete source is at the root of this ZIP. SOURCE-SNAPSHOT-MANIFEST.sha256 covers the application files. AURYN-CHANGES.patch contains the changes against the preceding refined source. In a checkout of the matching starting build, `git apply --check /path/to/AURYN-CHANGES.patch` will verify applicability without modifying the checkout.
++The complete source is at the root of this ZIP. SOURCE-SNAPSHOT-MANIFEST.sha256 covers the application files. AURYN-CHANGES.patch contains the changes against the preceding refined source. The ZIP additionally includes both offline Pace test fixtures under verification/. In a checkout of the matching starting build, `git apply --check /path/to/AURYN-CHANGES.patch` will verify applicability without modifying the checkout.
 diff --git a/SOURCE-SNAPSHOT-MANIFEST.sha256 b/SOURCE-SNAPSHOT-MANIFEST.sha256
-index 596be6c..0826a4f 100644
+index 596be6c..d1f1918 100644
 --- a/SOURCE-SNAPSHOT-MANIFEST.sha256
 +++ b/SOURCE-SNAPSHOT-MANIFEST.sha256
 @@ -19,7 +19,7 @@ b6e3f3aab8a613d0f6c78daf4401e90ff0d1651d29bce0c129edbc32dc6dd2e9  MODERN-WORKSPA
@@ -75,7 +75,7 @@ index 596be6c..0826a4f 100644
  206168fc9875ef22140555f30840225723f15ed0b569d5026e4fafc965e18fb8  PREPROD-ENHANCEMENTS-20261108.md
  0f0a9086fd67e3d313bc45479c388b442d10fafc0b1f803d4147de45b5020cbd  PREPROD-RELEASE-NOTES.md
 -9464de947a1c9ac4902657eeed667305f51deaefb258322be7924e28025957ed  PREVIEW-LOCALLY.md
-+5d701e4314176d317f38c658b95c98bdb9afe9e841ca9a1a892bb1e02b65262f  PREVIEW-LOCALLY.md
++558e87f611ff7b6cf00eb5144b54170ea009fc43301ff8dee6eef9137d1e149e  PREVIEW-LOCALLY.md
  49d508f539c3cecf1bd42b6f67440d133cbc1f2acacc223b837ea8d81f4ff83d  PRODUCTION-FALLBACK-20261109.md
  c9356b6677e0a8ba147811fe5c682ea96cdaeaae942affc3b1b8f593090a7bfa  README.md
  44995e64669fff50da0ad559f3922ccca517c5bdd4b546fd2d1e4bbb543e2b5f  RELEASE-ANALYST-AND-PACE-20261112.md
@@ -86,7 +86,7 @@ index 596be6c..0826a4f 100644
 -2d95bd698969dedec7754d93cde40e9fceae30e2153f9885e6af94947f5574d1  app/core/auryn-controls.css
 -c713ad74e872fbb3f33706ac9dc440fcd045ffdc0a2bf24fc463db3a335d99d3  app/core/auryn-prism.css
 +4434ad26cb0abcaf8508601b56ef89412d6cee88cf1f9065f2cd366344026dbe  app/core/auryn-controls.css
-+4516a6b56a0eb53b461ba1be60efaef24f01dc5bee09f88772e1259942f6f11f  app/core/auryn-prism.css
++f6799c75ef8dbba2190f850233cdcf5d70a8d11ebfc2890eb57e4284b763d083  app/core/auryn-prism.css
  c6b802134390497812f98c0dfe6d8dc320a72094004e60dfc0c3eb38c53b27da  app/core/compatibility.css
  e4a9a02efee653e79645299bbb1ef8ad7bc601c12720f1c951844756b6cb563a  app/core/foundation.css
  e2b36253f7356d9ed2c5f244479dbae323fa992e749e0d8a1ad2694205823e3f  app/core/legacy-panels.css
@@ -139,7 +139,7 @@ index 596be6c..0826a4f 100644
  5cc6f4376b2d68138f3560bf21d44c9cd2cd3811acde2b55d18a0d3004b04dc4  components/HomeUpdates.tsx
  01a6634616d8f5af355fc8ac58ac68b30e8b74c3e21764877656278f238f03c5  components/HomeWorkspace.module.css
 -e7f6125bc6b88927cae408d0e9c7d063caef9dce51297c71862cb24deae2d3b7  components/HomeWorkspace.tsx
-+cb84391a30a1c896cbcda4f343ddc022116a19a4cf7d9983924fd44ef652ea5a  components/HomeWorkspace.tsx
++ad14c1bb61666fcece26f0dd7b721f94195fa942abb451ced47643232df519a7  components/HomeWorkspace.tsx
  dc4bf58b54eb1f1c3caa52a50662970783ce9b6cf6ccd1205740baf7220d1f13  components/IndicatorOverview.module.css
  0ad147302ff6c458ed08a1f387a83068cc64ce61885412d49bd253cfbd754b52  components/IndicatorOverview.tsx
  5729a9423a482af910748a08c74e1b7511ce4838c610da882b3d32265fb527ba  components/InsiderAnalystEvidence.tsx
@@ -205,7 +205,7 @@ index 596be6c..0826a4f 100644
  bad74a6765c9ee999c59e7c521432efc26245826f536a4e344c32e907b62f0c6  components/ThemeDaylightSync.tsx
  fa857c392e75cb6d9d45920c46cd7074275acad0a1f9bfa2ec4b0d6e25c25d27  components/TimingContext.tsx
 -3564d08bdf81653799b1dedacdec2e7b6f92dbc667faa09830c4a184bebfd67b  components/TodayEdition.module.css
-+7cf9254b899daf01e0b85fab0dadeab0a46c73a5c55b6fd9cb244c14f52795a2  components/TodayEdition.module.css
++de0c5e0c9cb65284314283e2ec7857fd787d238d7b1316e5e9dd9b50407c38d5  components/TodayEdition.module.css
  7199c8b44e5463c9251989d8a505c5dc04d7c7bfb1563eb9e5b2b2799afbea33  components/TodayMacroWatch.module.css
  eb897219ece3b720e2261d97d3f78b8147d55d2d9c237b8c9976bc49c61f7463  components/TodayMacroWatch.tsx
  fa4b87b9f40f69fd13970d8a5ebb32dddc3475d7b7f6609baad02f196f672974  components/TodaySequence.module.css
@@ -230,7 +230,7 @@ index 596be6c..0826a4f 100644
  e984d78e634ece0d9f0a84b94c1175b14c62fc6f19837d6eb010adbddf416f4e  public/auryn-facets.svg
  71a5abb3e68593750da2574e17d9e28b1da1ebbd19939be9b50a8b07d96738b6  public/auryn-prism-01.svg
 -2aad0ae8b7c4cf34e61d199030ce1c85e15f5921694fbd108f6651d0cc30c355  public/auryn-release.json
-+b82c1db1b307340c701dee39f90bd53410f84702b8a7f58971b8a6ee7802bbd0  public/auryn-release.json
++e36a372a8d335d2fdfe9486d9d41b5e68b614fef554d735a57f13ebad596a01c  public/auryn-release.json
  4a7d88c77b4bc39ff84f2e058ba8f015636c50ce33588a86d9da97defe519933  public/fonts/Commissioner-OFL.txt
  2bada5ea45c3c63b7f1ea1f88ce9672c9e4f0c42b2c3b7378949084fe55a3066  public/fonts/DM-Mono-OFL.txt
  58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b  public/fonts/Manrope-OFL.txt
@@ -297,6 +297,12 @@ index 596be6c..0826a4f 100644
  a28fc8e462ef2ada8fa89c8dfb21cfe968d3a26901b5ed3d1ed2d7610d54733c  tests/r42-mobile-entry.test.mjs
  b00a4240d88f89358589048dc76274bf2ee6788cba9b21185a30f1ecfd5ed0cb  tests/r42-research-phone.test.mjs
  4425d5cf62032d9116ffbf2b7975e6f9244093d759e4ff211893d2b50b1945f2  tests/r43-pwa-entry-surfaces.test.mjs
+@@ -2033,3 +2033,5 @@ f25da67c01eb26826aba5a8012419af60b0997bd897c40fc9e225a81000d7884  tests/workspac
+ c3926b5ac61d43a62705340cffde95134a2337c618cedf68764dc78e933eef15  tests/workspace-preferences.test.mjs
+ f974caf9db3c47545f9fb928be939884cfc3a825b7f1b271b032bfb4947aecaf  tsconfig.json
+ 1420234e5ebd9cf6a1e06832a471893b292cd56dccdfee2614aeb277c2fad634  vercel.json
++998423202ef0031e7bbfc78359a14e0083a1b67b828fda1ff2165d0c5b626741  verification/analyst-and-pace-20261112/candidate-study.json
++d76e2d4090a895e32881716ff57e8ea7b0357030e8cddfb6ab2aa4ed30f52156  verification/analyst-and-pace-20261112/features.json
 diff --git a/app/core/auryn-controls.css b/app/core/auryn-controls.css
 index 353f8e7..68d9011 100644
 --- a/app/core/auryn-controls.css
@@ -325,7 +331,7 @@ index 353f8e7..68d9011 100644
  #auryn-app [data-auryn-footer] > nav[aria-label="Guides and legal"] {
    flex: 1 0 100%;
 diff --git a/app/core/auryn-prism.css b/app/core/auryn-prism.css
-index fc9f890..d944c87 100644
+index fc9f890..74e8124 100644
 --- a/app/core/auryn-prism.css
 +++ b/app/core/auryn-prism.css
 @@ -47,6 +47,16 @@
@@ -345,6 +351,103 @@ index fc9f890..d944c87 100644
  #auryn-app .research-page nav[data-research-nav="primary"] {
    display: flex;
    gap: 3px;
+@@ -136,3 +146,96 @@
+     display: none;
+   }
+ }
++
++#auryn-app [data-shell="mobile-first"][data-appearance="plaid"] {
++  --paper-shadow: 0 1px 3px #211c4610, 0 8px 30px #211c4606;
++  --reading-gap: clamp(14px, 1.4vw, 22px);
++  --reading-soft: color-mix(in srgb, var(--card) 89%, #9a93e8);
++  --auryn-active: linear-gradient(120deg, #423373, #58489a 60%, #345788);
++  background-color: color-mix(in srgb, var(--card) 94%, #656c9f);
++  background-image:
++    radial-gradient(ellipse 85% 400px at 0 0, #8672df20, transparent),
++    radial-gradient(ellipse 75% 400px at 105% 0, #2cb3a321, transparent);
++}
++#auryn-app
++  [data-shell="mobile-first"]
++  nav[aria-label="Main navigation"]
++  a[aria-current="page"] {
++  background: var(--auryn-active);
++  color: #fff;
++  border-radius: 12px;
++}
++#auryn-app
++  [data-shell="mobile-first"]
++  header
++  button[aria-label="More tools and account"] {
++  background: var(--reading-soft);
++  font-weight: 700;
++}
++#auryn-app
++  [data-shell="mobile-first"]
++  :is(
++    .research-page > header[data-company-mast],
++    .approved-workspace > [data-workspace-heading],
++    [aria-labelledby="market-options-title"] > [data-workspace-heading],
++    .research-discovery-heading
++  ) {
++  background:
++    radial-gradient(ellipse 42% 230% at 107% 110%, #32c6ab47, transparent 80%),
++    radial-gradient(ellipse 50% 200% at 43% -75%, #ffc56f38, transparent 85%),
++    linear-gradient(
++      110deg,
++      color-mix(in srgb, var(--card) 81%, #a08def),
++      var(--card) 65%
++    );
++  padding: clamp(16px, 1.85vw, 28px);
++  border-radius: 18px;
++  box-shadow: var(--paper-shadow);
++  margin-block: 4px var(--reading-gap);
++}
++#auryn-app
++  [data-shell="mobile-first"]
++  :is(
++    [data-workspace-heading],
++    .research-discovery-heading,
++    header[data-company-mast]
++  )
++  h1 {
++  font-size: clamp(26px, 2.45vw, 36px);
++  letter-spacing: -0.04em;
++  line-height: 1.16;
++}
++#auryn-app
++  [data-shell="mobile-first"]
++  .research-page
++  nav[data-research-nav="primary"] {
++  background: var(--card);
++  padding: 5px;
++  gap: 4px;
++  border: 0;
++  border-radius: 14px;
++  box-shadow: var(--paper-shadow);
++}
++#auryn-app
++  [data-shell="mobile-first"]
++  :is([data-plaid-block="watch-queue"], [aria-label="Portfolio summary"]) {
++  border: 0;
++  background: var(--card);
++  border-radius: 16px;
++  box-shadow: var(--paper-shadow);
++}
++#auryn-app [data-shell="mobile-first"] [data-plaid-block="watch-queue"] {
++  padding: clamp(12px, 1.5vw, 22px);
++}
++#auryn-app [data-plaid-block="watch-queue"] ul > li:hover {
++  background: var(--reading-soft);
++}
++#auryn-app
++  [data-shell="mobile-first"]
++  :is(
++    [aria-label="Portfolio summary"],
++    [data-plaid-block="watch-queue"],
++    [aria-label="Company metric tape"]
++  ) {
++  font-variant-numeric: tabular-nums;
++}
 diff --git a/app/core/reading-density.css b/app/core/reading-density.css
 index b69d304..a975a7b 100644
 --- a/app/core/reading-density.css
@@ -676,7 +779,7 @@ index 890970f..789cfe6 100644
 +  }
 +}
 diff --git a/components/HomeWorkspace.tsx b/components/HomeWorkspace.tsx
-index bb8cc17..e69b36b 100644
+index bb8cc17..3edea36 100644
 --- a/components/HomeWorkspace.tsx
 +++ b/components/HomeWorkspace.tsx
 @@ -6,6 +6,7 @@ import {
@@ -687,13 +790,14 @@ index bb8cc17..e69b36b 100644
  } from "lucide-react";
  import { homeQuarterHighlights } from "@/lib/home-quarter-highlights";
  import { useResource } from "./Session";
-@@ -104,13 +105,12 @@ function EarningsNumbers({
+@@ -104,13 +105,13 @@ function EarningsNumbers({
    );
  }
  
 +type BriefingView = "week" | "quarter" | "compare" | "radar" | "note";
 +
  function HomeOverview() {
++  const [showFollowing, setShowFollowing] = useState(false);
    const [chosenCompany, setChosenCompany] = useState("");
 -  const [radarOpen, setRadarOpen] = useState(false);
    const [, setMarketDay] = useState("");
@@ -704,7 +808,17 @@ index bb8cc17..e69b36b 100644
    const { access } = useAccess();
    const state = useWorkspaceData("all", { scanPace: false }),
      { workspace, quotes, model, prefix, demo } = state;
-@@ -306,6 +306,56 @@ function HomeOverview() {
+@@ -287,6 +288,9 @@ function HomeOverview() {
+   const editionHeadlines = activeCompany
+     ? secondaryHeadlines.filter((item) => item.symbol === activeCompany)
+     : secondaryHeadlines;
++  const hasFeed =
++    symbols.length > 0 &&
++    (headlines.length > 0 || feed.loading || feed.error || readiness.newsReady);
+   const companyCounts = new Map<string, number>();
+   for (const item of headlines)
+     companyCounts.set(item.symbol, (companyCounts.get(item.symbol) ?? 0) + 1);
+@@ -306,6 +310,56 @@ function HomeOverview() {
      today.toISOString(),
    );
    const hasQuarter = quarterRows.length > 0;
@@ -761,7 +875,261 @@ index bb8cc17..e69b36b 100644
    const renderHeadline = (news: (typeof headlines)[number], lead = false) => (
      <article
        className={edition.newsItem}
-@@ -732,7 +782,16 @@ function HomeOverview() {
+@@ -606,123 +660,140 @@ function HomeOverview() {
+           </div>
+         </div>
+       </div>
+-      <div className={edition.editorial}>
+-        {symbols.length > 0 &&
+-          (headlines.length > 0 ||
+-            feed.loading ||
+-            feed.error ||
+-            readiness.newsReady) && (
+-            <div className={edition.feed}>
+-              <section aria-label="What changed">
+-                <div className={edition.feedHeader}>
+-                  <div>
+-                    <p className={edition.overline}>
+-                      <BookOpen size={15} aria-hidden="true" />
+-                      {storyCount} company{" "}
+-                      {storyCount === 1 ? "story" : "stories"}
+-                    </p>
+-                    <h2>What changed</h2>
+-                  </div>
+-                  {newsCompanies.length > 0 && (
+-                    <label className={edition.filter}>
+-                      <span className="sr-only">Filter news by company</span>
+-                      <select
+-                        aria-label="Filter news by company"
+-                        value={activeCompany}
+-                        onChange={(event) =>
+-                          setChosenCompany(event.target.value)
+-                        }
+-                      >
+-                        <option value="">All tickers</option>
+-                        {newsCompanies.map((sym) => (
+-                          <option value={sym} key={sym}>
+-                            {sym} · {companyCounts.get(sym)}{" "}
+-                            {companyCounts.get(sym) === 1 ? "story" : "stories"}
+-                          </option>
+-                        ))}
+-                      </select>
+-                    </label>
+-                  )}
++      {hasFeed && (
++        <div
++          className={edition.mobileSections}
++          role="group"
++          aria-label="Briefing view"
++        >
++          <button
++            type="button"
++            aria-pressed={!showFollowing}
++            onClick={() => setShowFollowing(false)}
++          >
++            <BookOpen size={16} aria-hidden="true" />
++            News
++          </button>
++          <button
++            type="button"
++            aria-pressed={showFollowing}
++            onClick={() => setShowFollowing(true)}
++          >
++            <Radar size={16} aria-hidden="true" />
++            Following
++          </button>
++        </div>
++      )}
++      <div
++        className={edition.editorial}
++        data-section={showFollowing || !hasFeed ? "following" : "news"}
++      >
++        {hasFeed && (
++          <div className={edition.feed}>
++            <section aria-label="What changed">
++              <div className={edition.feedHeader}>
++                <div>
++                  <p className={edition.overline}>
++                    <BookOpen size={15} aria-hidden="true" />
++                    {storyCount} company{" "}
++                    {storyCount === 1 ? "story" : "stories"}
++                  </p>
++                  <h2>What changed</h2>
+                 </div>
+-                {coverageOrder.length > 1 && (
+-                  <div
+-                    className={edition.coverageFilters}
+-                    aria-label="Companies with the most coverage"
+-                  >
+-                    {coverageOrder.slice(0, 4).map(([symbol, count]) => (
+-                      <button
+-                        key={symbol}
+-                        type="button"
+-                        aria-pressed={activeCompany === symbol}
+-                        aria-label={`Filter ${symbol}, ${count} ${count === 1 ? "story" : "stories"}`}
+-                        onClick={() =>
+-                          setChosenCompany(
+-                            activeCompany === symbol ? "" : symbol,
+-                          )
+-                        }
+-                      >
+-                        {symbol}
+-                        <span>{count}</span>
+-                      </button>
+-                    ))}
+-                    {activeCompany && (
+-                      <button
+-                        type="button"
+-                        className={edition.clear}
+-                        onClick={() => setChosenCompany("")}
+-                      >
+-                        Clear filter
+-                      </button>
+-                    )}
+-                  </div>
++                {newsCompanies.length > 0 && (
++                  <label className={edition.filter}>
++                    <span className="sr-only">Filter news by company</span>
++                    <select
++                      aria-label="Filter news by company"
++                      value={activeCompany}
++                      onChange={(event) => setChosenCompany(event.target.value)}
++                    >
++                      <option value="">All tickers</option>
++                      {newsCompanies.map((sym) => (
++                        <option value={sym} key={sym}>
++                          {sym} · {companyCounts.get(sym)}{" "}
++                          {companyCounts.get(sym) === 1 ? "story" : "stories"}
++                        </option>
++                      ))}
++                    </select>
++                  </label>
+                 )}
+-                {feedStories.length ? (
++              </div>
++              {coverageOrder.length > 1 && (
++                <div
++                  className={edition.coverageFilters}
++                  aria-label="Companies with the most coverage"
++                >
++                  {coverageOrder.slice(0, 4).map(([symbol, count]) => (
++                    <button
++                      key={symbol}
++                      type="button"
++                      aria-pressed={activeCompany === symbol}
++                      aria-label={`Filter ${symbol}, ${count} ${count === 1 ? "story" : "stories"}`}
++                      onClick={() =>
++                        setChosenCompany(activeCompany === symbol ? "" : symbol)
++                      }
++                    >
++                      {symbol}
++                      <span>{count}</span>
++                    </button>
++                  ))}
++                  {activeCompany && (
++                    <button
++                      type="button"
++                      className={edition.clear}
++                      onClick={() => setChosenCompany("")}
++                    >
++                      Clear filter
++                    </button>
++                  )}
++                </div>
++              )}
++              {feedStories.length ? (
++                <div className={edition.newsList}>
++                  {feedStories
++                    .slice(0, 6)
++                    .map((item, index) => renderHeadline(item, index === 0))}
++                </div>
++              ) : (
++                <p className={homeStyles.feedState} role="status">
++                  {feed.loading
++                    ? "Checking followed companies for updates…"
++                    : feed.error || !readiness.newsReady
++                      ? "News coverage is incomplete. Retry to check missing sources."
++                      : frontStory
++                        ? "The latest company story appears in the briefing above."
++                        : spotlight
++                          ? "The selected update is in today’s story."
++                          : "No recent company-matched headlines returned."}
++                </p>
++              )}
++              {feedStories.length > 6 && (
++                <details className={edition.more}>
++                  <summary>Show {feedStories.length - 6} more updates</summary>
+                   <div className={edition.newsList}>
+-                    {feedStories
+-                      .slice(0, 6)
+-                      .map((item, index) => renderHeadline(item, index === 0))}
++                    {feedStories.slice(6).map((item) => renderHeadline(item))}
+                   </div>
+-                ) : (
+-                  <p className={homeStyles.feedState} role="status">
+-                    {feed.loading
+-                      ? "Checking followed companies for updates…"
+-                      : feed.error || !readiness.newsReady
+-                        ? "News coverage is incomplete. Retry to check missing sources."
+-                        : frontStory
+-                          ? "The latest company story appears in the briefing above."
+-                          : spotlight
+-                            ? "The selected update is in today’s story."
+-                            : "No recent company-matched headlines returned."}
+-                  </p>
+-                )}
+-                {feedStories.length > 6 && (
+-                  <details className={edition.more}>
+-                    <summary>
+-                      Show {feedStories.length - 6} more updates
+-                    </summary>
+-                    <div className={edition.newsList}>
+-                      {feedStories.slice(6).map((item) => renderHeadline(item))}
+-                    </div>
+-                  </details>
+-                )}
+-                {!feed.loading && symbols.length > 0 && (
+-                  <p className="home-source-note">
+-                    {demo
+-                      ? "Illustrative headlines for this preview."
+-                      : `${feed.data?.newsFollowed ?? 0} of ${feedSymbols.length} followed stocks checked.${readiness.newsReady ? "" : " Some news coverage is unavailable."}`}
+-                    {symbols.length > feedSymbols.length
+-                      ? " Crypto news is available in individual research."
+-                      : ""}
+-                  </p>
+-                )}
+-                {(feed.error || (!feed.loading && !readiness.newsReady)) && (
+-                  <button className="text-link" onClick={feed.refresh}>
+-                    Retry updates <RefreshCw size={14} />
+-                  </button>
+-                )}
+-              </section>
+-            </div>
+-          )}
++                </details>
++              )}
++              {!feed.loading && symbols.length > 0 && (
++                <p className="home-source-note">
++                  {demo
++                    ? "Illustrative headlines for this preview."
++                    : `${feed.data?.newsFollowed ?? 0} of ${feedSymbols.length} followed stocks checked.${readiness.newsReady ? "" : " Some news coverage is unavailable."}`}
++                  {symbols.length > feedSymbols.length
++                    ? " Crypto news is available in individual research."
++                    : ""}
++                </p>
++              )}
++              {(feed.error || (!feed.loading && !readiness.newsReady)) && (
++                <button className="text-link" onClick={feed.refresh}>
++                  Retry updates <RefreshCw size={14} />
++                </button>
++              )}
++            </section>
++          </div>
++        )}
+         <aside className={edition.rail}>
+           <HomeMarketCards
+             density="rail"
+@@ -732,7 +803,16 @@ function HomeOverview() {
              prefix={prefix}
              quoteContext={symbols.length ? <Coverage state={state} /> : null}
            />
@@ -779,7 +1147,7 @@ index bb8cc17..e69b36b 100644
              <Link href={`${prefix}/watchlist`}>
                Watchlist <ArrowUpRight size={15} />
              </Link>
-@@ -748,40 +807,28 @@ function HomeOverview() {
+@@ -748,40 +828,28 @@ function HomeOverview() {
          aria-label="More in Today"
        >
          <div className={edition.reviewBar}>
@@ -842,7 +1210,7 @@ index bb8cc17..e69b36b 100644
              <button
                key={key}
                type="button"
-@@ -795,7 +842,7 @@ function HomeOverview() {
+@@ -795,7 +863,7 @@ function HomeOverview() {
              >
                <Icon size={17} aria-hidden="true" />
                <span>{label}</span>
@@ -851,7 +1219,7 @@ index bb8cc17..e69b36b 100644
                <span className={edition.reviewChevron} aria-hidden="true"></span>
              </button>
            ))}
-@@ -804,7 +851,7 @@ function HomeOverview() {
+@@ -804,7 +872,7 @@ function HomeOverview() {
            <div
              id="today-review-quarter"
              role="region"
@@ -860,7 +1228,7 @@ index bb8cc17..e69b36b 100644
              hidden={openReview !== "quarter"}
              className={edition.reviewPanel}
            >
-@@ -814,7 +861,7 @@ function HomeOverview() {
+@@ -814,7 +882,7 @@ function HomeOverview() {
          <div
            id="today-review-week"
            role="region"
@@ -869,7 +1237,7 @@ index bb8cc17..e69b36b 100644
            hidden={openReview !== "week"}
            className={edition.reviewPanel}
            data-week-ahead=""
-@@ -1003,55 +1050,42 @@ function HomeOverview() {
+@@ -1003,55 +1071,42 @@ function HomeOverview() {
          <div
            className={edition.reviewPanel}
            role="region"
@@ -1460,7 +1828,7 @@ index 2596c4f..0fe9843 100644
          className={`${styles.tabs} auryn-view-tabs`}
          data-selection-navigation
 diff --git a/components/TodayEdition.module.css b/components/TodayEdition.module.css
-index 74cb998..28339e4 100644
+index 74cb998..8c44781 100644
 --- a/components/TodayEdition.module.css
 +++ b/components/TodayEdition.module.css
 @@ -833,44 +833,6 @@
@@ -1508,7 +1876,7 @@ index 74cb998..28339e4 100644
  :global(#auryn-app) .reviewPanel [data-edition-note] {
    padding: 8px 0 0;
    margin: 4px 0 0;
-@@ -882,36 +844,73 @@
+@@ -882,36 +844,198 @@
  :global(html[data-theme="dark"]) .reviewControl:nth-child(2) > svg {
    color: #c0b1ff;
  }
@@ -1568,43 +1936,164 @@ index 74cb998..28339e4 100644
    .reviewBar {
 -    display: grid;
 -    gap: 0;
--  }
--  .reviewControl {
--    width: 100%;
--    border-radius: 0;
--    padding: 7px 2px;
 +    display: flex;
 +    padding: 6px 0;
-   }
--  .reviewControl + .reviewControl {
--    border-top: 1px solid var(--line);
++  }
 +  .mobileReview {
 +    display: inline-flex;
    }
--  .reviewControl small {
--    margin-inline-start: auto;
-+  .reviewControl {
+   .reviewControl {
+-    width: 100%;
+-    border-radius: 0;
+-    padding: 7px 2px;
 +    display: none;
    }
--  .reviewControl > span:not(.reviewChevron) {
--    flex: 0 1 auto;
+-  .reviewControl + .reviewControl {
+-    border-top: 1px solid var(--line);
 +  .mobileReview select {
 +    font-size: 1rem;
    }
+-  .reviewControl small {
+-    margin-inline-start: auto;
++  :global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"] {
++    grid-template-columns: 1fr;
++    gap: 16px;
+   }
+-  .reviewControl > span:not(.reviewChevron) {
+-    flex: 0 1 auto;
++}
++
++.mobileSections {
++  display: none;
++}
++.page .editorial {
++  gap: var(--reading-gap);
++  align-items: start;
++}
++.page .editorial .feed,
++.page .editorial .rail {
++  padding: clamp(16px, 1.7vw, 26px);
++  border: 0;
++  border-radius: 18px;
++  background: var(--card);
++  box-shadow: var(--paper-shadow);
++}
++.page .editorial .rail {
++  background: linear-gradient(
++    155deg,
++    color-mix(in srgb, var(--card) 89%, #68d4bc),
++    var(--card) 210px
++  );
++}
++.page .editorial :is(.feedHeader h2, .rail h2) {
++  font-size: clamp(22px, 1.8vw, 27px);
++  line-height: 1.2;
++  font-weight: 710;
++  letter-spacing: -0.035em;
++}
++.page .coverageFilters {
++  gap: 6px;
++  margin: 14px 0;
++}
++.page .coverageFilters button {
++  background: var(--reading-soft);
++  border-radius: 9px;
++  padding: 6px 10px;
++}
++.page .coverageFilters button:is(:hover, [aria-pressed="true"]) {
++  background: var(--auryn-active);
++  color: white;
++}
++.page .coverageFilters button:is(:hover, [aria-pressed="true"]) span {
++  background: transparent;
++  color: inherit;
++}
++.page .newsItem:hover .newsLink {
++  color: var(--plaid-focus);
++}
++@media (min-width: 1000px) {
++  .page .newsItem {
++    display: grid;
++    grid-template-columns: 105px minmax(0, 1fr);
++    align-items: center;
++    gap: 16px;
++    padding: 15px 0;
+   }
 -  :global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"],
 -  :global(#auryn-app) .reviewPanel[data-research-tools] > div {
-+  :global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"] {
-     grid-template-columns: 1fr;
+-    grid-template-columns: 1fr;
 -    gap: 8px;
--  }
--}
++  .page .newsMeta {
++    display: grid;
++    grid-template-columns: 24px 1fr;
++    gap: 4px 8px;
++  }
++  .page .newsMeta > span[aria-hidden="true"]:empty,
++  .page .newsMeta > span[aria-hidden="true"]:nth-last-child(2) {
++    display: none;
++  }
++  .page .newsMeta time {
++    grid-column: 1/-1;
++    font-size: 12px;
++  }
++  .page .newsItem[data-lead] .newsLink {
++    margin: 0;
++    font-size: 17px;
++    line-height: 1.42;
++    font-weight: 610;
+   }
+ }
 -@media (max-width: 350px) {
 -  .reviewControl {
 -    gap: 6px;
--  }
++@media (max-width: 850px) {
++  .page .mobileSections {
++    display: grid;
++    grid-template-columns: 1fr 1fr;
++    gap: 4px;
++    padding: 4px;
++    background: color-mix(in srgb, var(--card) 83%, #9489db);
++    border-radius: 14px;
++    margin: 12px 0;
+   }
 -  .reviewControl small {
 -    font-size: 0.75rem;
-+    gap: 16px;
++  .mobileSections button {
++    display: flex;
++    align-items: center;
++    justify-content: center;
++    gap: 8px;
++    background: transparent;
++    border: 0;
++    color: var(--ink);
++    min-height: 44px;
++    border-radius: 11px;
++    font: 640 15px/1.3 var(--font-ui);
++  }
++  .mobileSections button[aria-pressed="true"] {
++    background: var(--card);
++    color: var(--plaid-focus);
++    box-shadow: 0 1px 5px #23184a16;
++  }
++  .page .editorial[data-section="news"] .rail,
++  .page .editorial[data-section="following"] .feed {
++    display: none;
++  }
++  .page .editorial .feed,
++  .page .editorial .rail {
++    padding: 14px;
++  }
++  .page .feedHeader {
++    flex-wrap: wrap;
++    gap: 8px;
++  }
++  .page .editorial .filter select {
++    width: 124px;
++    padding-inline: 10px 26px;
++    min-width: 0;
++  }
++  .page .coverageFilters button {
++    min-height: 40px;
    }
  }
 diff --git a/components/WatchlistPage.tsx b/components/WatchlistPage.tsx
@@ -1678,7 +2167,7 @@ index b5dc4b7..3f0350c 100644
            }
          />
 diff --git a/public/auryn-release.json b/public/auryn-release.json
-index f6320c4..efca7da 100644
+index f6320c4..d80365b 100644
 --- a/public/auryn-release.json
 +++ b/public/auryn-release.json
 @@ -1,6 +1,6 @@
@@ -1687,8 +2176,8 @@ index f6320c4..efca7da 100644
 -  "layoutRelease": "auryn-finish-20261211",
 -  "check": "Today ends with compact disclosure controls. Public sign-in and password recovery open light on a fresh visit.",
 -  "baseCommit": "0c5f791"
-+  "layoutRelease": "auryn-reading-20261211",
-+  "check": "Research search results sit above saved companies. Today opens comparisons directly. Monthly Pace shows the full year on a phone.",
++  "layoutRelease": "auryn-studio-20261211",
++  "check": "Research search results sit above saved companies. Today switches between News and Following on phones. Monthly Pace shows the full year on a phone.",
 +  "baseCommit": "cf59d29"
  }
 diff --git a/tests/evidence-details.test.mjs b/tests/evidence-details.test.mjs

@@ -1,6 +1,6 @@
 {
   "product": "AURYN",
-  "layoutRelease": "auryn-reading-20261211",
-  "check": "Research search results sit above saved companies. Today opens comparisons directly. Monthly Pace shows the full year on a phone.",
+  "layoutRelease": "auryn-studio-20261211",
+  "check": "Research search results sit above saved companies. Today switches between News and Following on phones. Monthly Pace shows the full year on a phone.",
   "baseCommit": "cf59d29"
 }

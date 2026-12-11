@@ -146,3 +146,96 @@
     display: none;
   }
 }
+
+#auryn-app [data-shell="mobile-first"][data-appearance="plaid"] {
+  --paper-shadow: 0 1px 3px #211c4610, 0 8px 30px #211c4606;
+  --reading-gap: clamp(14px, 1.4vw, 22px);
+  --reading-soft: color-mix(in srgb, var(--card) 89%, #9a93e8);
+  --auryn-active: linear-gradient(120deg, #423373, #58489a 60%, #345788);
+  background-color: color-mix(in srgb, var(--card) 94%, #656c9f);
+  background-image:
+    radial-gradient(ellipse 85% 400px at 0 0, #8672df20, transparent),
+    radial-gradient(ellipse 75% 400px at 105% 0, #2cb3a321, transparent);
+}
+#auryn-app
+  [data-shell="mobile-first"]
+  nav[aria-label="Main navigation"]
+  a[aria-current="page"] {
+  background: var(--auryn-active);
+  color: #fff;
+  border-radius: 12px;
+}
+#auryn-app
+  [data-shell="mobile-first"]
+  header
+  button[aria-label="More tools and account"] {
+  background: var(--reading-soft);
+  font-weight: 700;
+}
+#auryn-app
+  [data-shell="mobile-first"]
+  :is(
+    .research-page > header[data-company-mast],
+    .approved-workspace > [data-workspace-heading],
+    [aria-labelledby="market-options-title"] > [data-workspace-heading],
+    .research-discovery-heading
+  ) {
+  background:
+    radial-gradient(ellipse 42% 230% at 107% 110%, #32c6ab47, transparent 80%),
+    radial-gradient(ellipse 50% 200% at 43% -75%, #ffc56f38, transparent 85%),
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--card) 81%, #a08def),
+      var(--card) 65%
+    );
+  padding: clamp(16px, 1.85vw, 28px);
+  border-radius: 18px;
+  box-shadow: var(--paper-shadow);
+  margin-block: 4px var(--reading-gap);
+}
+#auryn-app
+  [data-shell="mobile-first"]
+  :is(
+    [data-workspace-heading],
+    .research-discovery-heading,
+    header[data-company-mast]
+  )
+  h1 {
+  font-size: clamp(26px, 2.45vw, 36px);
+  letter-spacing: -0.04em;
+  line-height: 1.16;
+}
+#auryn-app
+  [data-shell="mobile-first"]
+  .research-page
+  nav[data-research-nav="primary"] {
+  background: var(--card);
+  padding: 5px;
+  gap: 4px;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: var(--paper-shadow);
+}
+#auryn-app
+  [data-shell="mobile-first"]
+  :is([data-plaid-block="watch-queue"], [aria-label="Portfolio summary"]) {
+  border: 0;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: var(--paper-shadow);
+}
+#auryn-app [data-shell="mobile-first"] [data-plaid-block="watch-queue"] {
+  padding: clamp(12px, 1.5vw, 22px);
+}
+#auryn-app [data-plaid-block="watch-queue"] ul > li:hover {
+  background: var(--reading-soft);
+}
+#auryn-app
+  [data-shell="mobile-first"]
+  :is(
+    [aria-label="Portfolio summary"],
+    [data-plaid-block="watch-queue"],
+    [aria-label="Company metric tape"]
+  ) {
+  font-variant-numeric: tabular-nums;
+}
