@@ -282,7 +282,10 @@ function HomeOverview() {
       className={`approved-workspace approved-home home-decision-view ${homeStyles.home}`}
     >
       <header className={`${todayStyles.hero} ${homeStyles.todayHeading}`}>
-        <h1>Today</h1>
+        <div className={homeStyles.todayIntro}>
+          <h1>Today</h1>
+          <p>Your companies, market moves, and upcoming events.</p>
+        </div>
         <span className={homeStyles.briefDate}>
           <time dateTime={day}>
             {new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, {
@@ -298,6 +301,15 @@ function HomeOverview() {
               : `${symbols.length} ${symbols.length === 1 ? "symbol" : "symbols"} followed`}
           </small>
         </span>
+        <nav className={homeStyles.todayActions} aria-label="Today shortcuts">
+          <Link href={`${prefix}/watchlist`}>
+            Watchlist <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+          <Link href={`${prefix}/portfolio`}>
+            Portfolio <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+          <a href="#today-market-snapshot">Market &amp; events</a>
+        </nav>
       </header>
       {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
       {story && (
@@ -401,73 +413,74 @@ function HomeOverview() {
           </div>
         </div>
       </div>
-      {symbols.length > 0 && (
-        <>
-          <div className={homeStyles.updateFeed}>
-            <section
-              className="home-evidence-panel home-news-panel"
-              aria-label="What changed"
-            >
-              <SectionHead
-                title="What changed"
-                action={
-                  <div className={homeStyles.updateAction}>
-                    {headlines.length > 0 && (
-                      <span className="home-section-count">
-                        {headlines.length} updates
-                      </span>
-                    )}
-                    <Link href={`${prefix}/research`}>
-                      Open research{" "}
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                    </Link>
-                  </div>
-                }
-              />
-              {secondaryHeadlines.length ? (
-                <div className="home-news-list">
-                  {secondaryHeadlines.slice(0, 6).map(renderHeadline)}
-                </div>
-              ) : (
-                <p className={homeStyles.feedState} role="status">
-                  {feed.loading
-                    ? "Checking followed companies for updates…"
-                    : feed.error || !readiness.newsReady
-                      ? "News coverage is incomplete. Retry to check missing sources."
-                      : spotlight
-                        ? "The selected update is in today’s story."
-                        : "No recent company-matched headlines returned."}
-                </p>
-              )}
-              {secondaryHeadlines.length > 6 && (
-                <details className="home-more-updates">
-                  <summary>
-                    Show {secondaryHeadlines.length - 6} more updates
-                  </summary>
+      {symbols.length > 0 &&
+        (headlines.length > 0 || feed.loading || feed.error) && (
+          <>
+            <div className={homeStyles.updateFeed}>
+              <section
+                className="home-evidence-panel home-news-panel"
+                aria-label="What changed"
+              >
+                <SectionHead
+                  title="What changed"
+                  action={
+                    <div className={homeStyles.updateAction}>
+                      {headlines.length > 0 && (
+                        <span className="home-section-count">
+                          {headlines.length} updates
+                        </span>
+                      )}
+                      <Link href={`${prefix}/research`}>
+                        Open research{" "}
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  }
+                />
+                {secondaryHeadlines.length ? (
                   <div className="home-news-list">
-                    {secondaryHeadlines.slice(6).map(renderHeadline)}
+                    {secondaryHeadlines.slice(0, 6).map(renderHeadline)}
                   </div>
-                </details>
-              )}
-              {!feed.loading && symbols.length > 0 && (
-                <p className="home-source-note">
-                  {demo
-                    ? "News is not simulated in this preview."
-                    : `${feed.data?.newsFollowed ?? 0} of ${feedSymbols.length} followed stocks checked.${readiness.newsReady ? "" : " Some news coverage is unavailable."}`}
-                  {symbols.length > feedSymbols.length
-                    ? " Crypto news is available in individual research."
-                    : ""}
-                </p>
-              )}
-              {(feed.error || (!feed.loading && !readiness.newsReady)) && (
-                <button className="text-link" onClick={feed.refresh}>
-                  Retry updates <RefreshCw size={14} />
-                </button>
-              )}
-            </section>
-          </div>
-        </>
-      )}
+                ) : (
+                  <p className={homeStyles.feedState} role="status">
+                    {feed.loading
+                      ? "Checking followed companies for updates…"
+                      : feed.error || !readiness.newsReady
+                        ? "News coverage is incomplete. Retry to check missing sources."
+                        : spotlight
+                          ? "The selected update is in today’s story."
+                          : "No recent company-matched headlines returned."}
+                  </p>
+                )}
+                {secondaryHeadlines.length > 6 && (
+                  <details className="home-more-updates">
+                    <summary>
+                      Show {secondaryHeadlines.length - 6} more updates
+                    </summary>
+                    <div className="home-news-list">
+                      {secondaryHeadlines.slice(6).map(renderHeadline)}
+                    </div>
+                  </details>
+                )}
+                {!feed.loading && symbols.length > 0 && (
+                  <p className="home-source-note">
+                    {demo
+                      ? "News is not simulated in this preview."
+                      : `${feed.data?.newsFollowed ?? 0} of ${feedSymbols.length} followed stocks checked.${readiness.newsReady ? "" : " Some news coverage is unavailable."}`}
+                    {symbols.length > feedSymbols.length
+                      ? " Crypto news is available in individual research."
+                      : ""}
+                  </p>
+                )}
+                {(feed.error || (!feed.loading && !readiness.newsReady)) && (
+                  <button className="text-link" onClick={feed.refresh}>
+                    Retry updates <RefreshCw size={14} />
+                  </button>
+                )}
+              </section>
+            </div>
+          </>
+        )}
       <HomeMarketCards
         symbols={symbols}
         quotes={quotes.data}

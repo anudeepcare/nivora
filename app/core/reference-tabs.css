@@ -405,3 +405,14 @@
   text-decoration: underline;
   text-underline-offset: 0.35em;
 }
+
+#auryn-app .approved-research-page > [data-research-nav="primary"] {
+  margin: 10px var(--research-gutter) 12px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+
+#auryn-app .approved-research-page > [data-research-nav="primary"] > button {
+  border-radius: 10px;
+}

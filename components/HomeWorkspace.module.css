@@ -1806,3 +1806,61 @@
   color: color-mix(in srgb, var(--amber) 86%, var(--plaid-ink, var(--ink)));
   font-weight: 650;
 }
+
+.home.home .todayHeading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 18px;
+  padding: clamp(18px, 3vw, 36px);
+  margin-block: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, var(--blue) 13%, transparent),
+      transparent 65%
+    ),
+    var(--card);
+  color: var(--ink);
+}
+
+.home.home .todayIntro h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+}
+
+.todayIntro p {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.todayActions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.todayActions > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+@media (max-width: 520px) {
+  .home.home .todayHeading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}

@@ -123,7 +123,7 @@ export default function AccumulationDesk({
           </span>
           <h2>AURYN Pace</h2>
           <div className={styles.paceMeta}>
-            <small>Model {chosen.version} · settled prices</small>
+            <small>Settled prices</small>
             <PaceHelp trigger="What does P mean?" />
           </div>
         </div>
@@ -348,6 +348,7 @@ export default function AccumulationDesk({
           better business or confirmed support.
         </p>
         <p>
+          <strong>Model {chosen.version}.</strong>{" "}
           {weekly
             ? "Weekly v1 uses 52 completed weeks and a robust fitted log-price trend. Its 2×/3×/4× gates use 12%/25%/40% drawdown and 0.7/1.35/2 robust spread units."
             : "The current monthly model uses a fixed technical classifier across monthly price position, daily trend, volatility and momentum. Existing extension rules remain in place. Earlier observations and insufficient-history cases retain their original policy version. Conditional price levels are local transitions, not guarantees for all prices beyond a threshold."}{" "}
