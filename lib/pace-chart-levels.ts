@@ -3,7 +3,7 @@ export const paceExtensionColour = "#ad5968";
 export const paceUnavailableColour = "#7c828c";
 export const paceChartColours: Record<number, string> = {
   0: "#a66d20",
-  1: "#3f6fba",
+  1: "#64748b",
   2: "#348579",
   3: "#437eae",
   4: "#8566b0",

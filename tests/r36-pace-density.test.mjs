@@ -25,11 +25,7 @@ test("Pace anchors the complete stage legend directly to its locally bounded pri
     source.indexOf("{!!levels.length"),
   );
   assert.match(chart, /<figure className="accumulation-chart">/);
-  assert.match(
-    chart,
-    /<figure className="accumulation-chart">\s*<figcaption className=\{detail\.accessibleLabel\}>/,
-  );
-  assert.match(chart, /<div className=\{detail\.chartHeading\}>/);
+  assert.match(chart, /<figcaption className=\{detail\.chartHeading\}>/);
   assert.match(
     chart,
     /<PriceChart[\s\S]*?bars=\{monthly\}[\s\S]*?candleColors=\{candleColors\}[\s\S]*?levels=\{levels\}/,

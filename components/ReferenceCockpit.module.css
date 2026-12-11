@@ -255,6 +255,14 @@
   }
 }
 
+.primaryChart {
+  min-width: 0;
+  margin: 16px 0;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--card);
+}
+
 :global([data-theme="dark"]) .root {
   --research-chrome: #0b121f;
   --research-tab-ink: #a6b2c5;
@@ -305,6 +313,9 @@
   }
   .lenses button {
     padding-inline: 12px;
+  }
+  .primaryChart {
+    padding: 10px;
   }
 }
 
@@ -505,63 +516,5 @@
   .root[data-active-lens] > .lenses button[aria-current="page"] {
     border: 1px solid Highlight;
     color: LinkText;
-  }
-}
-
-.viewSelect {
-  display: none;
-}
-
-@media (max-width: 720px) {
-  .root.root > .lenses {
-    display: none;
-  }
-
-  .viewSelect {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
-    margin: 0 var(--research-gutter, 12px) 8px;
-    font: 600 0.875rem/1.4 var(--font-ui);
-    color: var(--ink);
-  }
-
-  .viewSelect select {
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    padding: 6px 9px;
-    color: var(--ink);
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    font: inherit;
-    font-size: 1rem;
-  }
-
-  .viewSelect select:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 2px;
-  }
-}
-
-.root.root :global(.plot-section) > details > summary {
-  min-height: 40px;
-  padding: 8px 0;
-  align-content: center;
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  box-shadow: none;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-@media (max-width: 720px) {
-  .root.root :global(.plot-section) > details > summary {
-    min-height: 44px;
   }
 }

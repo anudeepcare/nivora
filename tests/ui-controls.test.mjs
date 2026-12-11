@@ -1387,7 +1387,7 @@ test("monthly chart distinguishes unavailable warm-up data from ordinary 1x cond
   assert.match(html, /No eligible signal/);
   assert.ok(html.includes(paceUnavailableColour));
   assert.notEqual(paceUnavailableColour, colours[1]);
-  assert.match(html, /Monthly price history/);
+  assert.match(html, /Cycle-relative/);
   assert.match(html, /confirmed/);
   assert.match(html, /forming/);
 });
@@ -1628,7 +1628,7 @@ test("weekly accumulation has its own history, date labels and no misleading mon
   const html = renderToStaticMarkup(
     React.createElement(View, { research: demoData.research.MSFT }),
   );
-  assert.match(html, /Weekly price history/);
+  assert.match(html, /Weekly conditions/);
   assert.match(html, /Accumulation time horizon/);
   assert.match(html, /Previous week closing zone/);
   assert.match(html, /52 completed weeks/);

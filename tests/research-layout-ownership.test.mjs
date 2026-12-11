@@ -39,11 +39,10 @@ test("Atlas keeps its observed price chart outside collapsed secondary evidence"
     source.indexOf('<div id="research-overview"'),
     source.indexOf("className={`signal-research-panel"),
   );
-  assert.match(atlas, /<ReferenceAtlas[^>]*chart=\{chart\}/);
-  const layout = fs.readFileSync("components/ReferenceAtlas.tsx", "utf8");
-  const chart = layout.indexOf("<div className={s.leadChart}>{chart}</div>");
-  const evidence = layout.indexOf("<details className={s.evidenceMap}");
-  assert.ok(chart >= 0 && chart < evidence);
+  assert.match(
+    atlas,
+    /<div className=\{cockpit.primaryChart\}>\{chart\}<\/div>/,
+  );
   const detail = atlas.slice(atlas.indexOf("<details"));
   assert.doesNotMatch(detail, /chart=\{chart\}/);
 });

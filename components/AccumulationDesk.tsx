@@ -110,135 +110,49 @@ export default function AccumulationDesk({
     [showEvaluation, r.history, r.retrievedAt, cost, market, weekly],
   );
   const [evidenceOpened, setEvidenceOpened] = useState(false);
-  const readings = pacePeriods(
-    { ...confirmed, forming: chosen.forming },
-    weekly,
-  );
-  const displayedLevel = readings.find((row) => row.level != null)?.level;
   return (
     <section
       className={`accumulation-desk ${styles.paceChartFirst} ${detail.desk}`}
     >
-      <figure className="accumulation-chart">
-        <figcaption className={detail.accessibleLabel}>
-          AURYN Pace · {weekly ? "weekly" : "monthly"} price history
-        </figcaption>
-        <div className={`${detail.paceLead} ${paceStyles.featureWash}`}>
-          <header className={detail.leadHeading}>
-            <div>
-              <h2>AURYN Pace</h2>
-              <div className={styles.paceMeta}>
-                <small>Model {chosen.version} · settled prices</small>
-                <PaceHelp trigger="What does P mean?" />
-              </div>
-            </div>
-          </header>
-          <div className={detail.observations}>
-            <div className={styles.paceReadings}>
-              <PaceReadings compact readings={readings} />
-              {displayedLevel == null && (
-                <p className={detail.awaiting}>Pace is not established yet.</p>
-              )}
-            </div>
-          </div>
-          <div className="accumulation-legend" aria-label="Chart zone legend">
-            <p className={detail.zoneKeyLabel}>
-              Pace zones · Price conditions, not recommendations
-            </p>
-            <div className={detail.stageScale}>
-              {[0, 1, 2, 3, 4].map((n) => (
-                <span
-                  key={n}
-                  className={paceStyles.palette}
-                  data-pace-level={n}
-                  data-leading={n === displayedLevel}
-                >
-                  <strong>
-                    <i style={{ background: colours[n] }} aria-hidden="true" />
-                    {paceCode(n)}
-                    {n === displayedLevel && (
-                      <span className={detail.accessibleLabel}>
-                        {" "}
-                        · Displayed reading
-                      </span>
-                    )}
-                  </strong>
-                  <small>
-                    {["Pause", "Watch", "Start small", "Build", "Deep zone"][n]}
-                  </small>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className={detail.chartHeading}>
-          <div>
-            <strong>{weekly ? "Weekly" : "Monthly"} price history</strong>
-            <small>
-              {monthly.length} displayed {weekly ? "weeks" : "months"} · Pace
-              colors, not price direction
-            </small>
-          </div>
-          <div
-            className="auryn-detail-tabs auryn-tab-inline"
-            aria-label="Accumulation time horizon"
-          >
-            {(["monthly", "weekly"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={cadence === v}
-                onClick={() => setCadence(v)}
-              >
-                {v === "monthly" ? "Monthly" : "Weekly"}
-              </button>
-            ))}
-          </div>
-        </div>
-        <PriceChart
-          bars={monthly}
-          range={weekly ? "weekly-policy-v1" : chosen.version}
-          style="candles"
-          candleColors={candleColors}
-          levels={levels}
-          compactLevelTitles
-        />
-        <div className={detail.chartNotes}>
-          <span>
-            <i style={{ background: paceExtensionColour }} aria-hidden="true" />
-            Price-extension review
+      <header className="accumulation-desk-head">
+        <div>
+          <span className="eyebrow">
+            {weekly
+              ? "Weekly conditions · separate time horizon"
+              : "Cycle-relative · monthly discipline"}
           </span>
-          <span>
-            <i
-              style={{ background: paceUnavailableColour }}
-              aria-hidden="true"
-            />
-            No eligible signal
-          </span>
+          <h2>AURYN Pace</h2>
+          <div className={styles.paceMeta}>
+            <small>Model {chosen.version} · settled prices</small>
+            <PaceHelp trigger="What does P mean?" />
+          </div>
         </div>
-      </figure>
-      {!!levels.length && (
-        <details open className={detail.levels}>
-          <summary>Conditional zone prices</summary>
-          <dl>
-            {levels.map((l) => (
-              <div key={l.label}>
-                <dt>
-                  <i
-                    className={detail.zoneSwatch}
-                    style={{ background: l.color }}
-                    aria-hidden="true"
-                  />
-                  {l.label}
-                </dt>
-                <dd>{amount(l.price, r.quote.currency)}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      )}
-      <details className={detail.observationSources} data-research-disclosure>
-        <summary>Chart close and quote sources</summary>
+        <div
+          className="auryn-detail-tabs auryn-tab-inline"
+          aria-label="Accumulation time horizon"
+        >
+          {(["monthly", "weekly"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={cadence === v}
+              onClick={() => setCadence(v)}
+            >
+              {v === "monthly" ? "Monthly" : "Weekly"}
+            </button>
+          ))}
+        </div>
+      </header>
+      <div className={detail.observations}>
+        <div className={styles.paceReadings}>
+          <PaceReadings
+            compact
+            readings={pacePeriods(
+              { ...confirmed, forming: chosen.forming },
+              weekly,
+            )}
+          />
+        </div>
         <div className={detail.priceBasis}>
           <dl aria-label="Price observation basis">
             <div>
@@ -274,7 +188,72 @@ export default function AccumulationDesk({
             The quote is not used to overwrite settled chart history.
           </small>
         </div>
-      </details>
+      </div>
+      <figure className="accumulation-chart">
+        <figcaption className={detail.chartHeading}>
+          <span>{weekly ? "Weekly" : "Monthly"} price landscape</span>
+          <small>
+            {monthly.length} displayed {weekly ? "weeks" : "months"} · Pace
+            colors, not price direction
+          </small>
+        </figcaption>
+        <PriceChart
+          bars={monthly}
+          range={weekly ? "weekly-policy-v1" : chosen.version}
+          style="candles"
+          candleColors={candleColors}
+          levels={levels}
+        />
+        <div className="accumulation-legend" aria-label="Chart zone legend">
+          <p className={detail.zoneKeyLabel}>
+            Pace zones · Price conditions, not recommendations
+          </p>
+          <div className={detail.stageScale}>
+            {[0, 1, 2, 3, 4].map((n) => (
+              <span key={n} className={paceStyles.palette} data-pace-level={n}>
+                <strong>
+                  <i style={{ background: colours[n] }} aria-hidden="true" />
+                  {paceCode(n)}
+                </strong>
+                <small>
+                  {["Pause", "Watch", "Start small", "Build", "Deep zone"][n]}
+                </small>
+              </span>
+            ))}
+          </div>
+          <span>
+            <i style={{ background: paceExtensionColour }} aria-hidden="true" />
+            Price-extension review
+          </span>
+          <span>
+            <i
+              style={{ background: paceUnavailableColour }}
+              aria-hidden="true"
+            />
+            No eligible signal
+          </span>
+        </div>
+      </figure>
+      {!!levels.length && (
+        <details open className={detail.levels}>
+          <summary>Conditional zone prices</summary>
+          <dl>
+            {levels.map((l) => (
+              <div key={l.label}>
+                <dt>
+                  <i
+                    className={detail.zoneSwatch}
+                    style={{ background: l.color }}
+                    aria-hidden="true"
+                  />
+                  {l.label}
+                </dt>
+                <dd>{amount(l.price, r.quote.currency)}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
       <div className="accumulation-summary">
         {chosen.forming && confirmed && (
           <div className={detail.formingContext}>

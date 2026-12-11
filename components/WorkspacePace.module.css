@@ -4,44 +4,44 @@
   --workspace-pace-ink: var(--ink);
 }
 .palette[data-pace-level="0"] {
-  --workspace-pace-fill: #f7eddf;
-  --workspace-pace-ink: #633b15;
+  --workspace-pace-fill: #f3e2e0;
+  --workspace-pace-ink: #693c3c;
 }
 .palette[data-pace-level="1"] {
-  --workspace-pace-fill: #e4edfd;
-  --workspace-pace-ink: #204c89;
+  --workspace-pace-fill: #efe8d4;
+  --workspace-pace-ink: #604c29;
 }
 .palette[data-pace-level="2"] {
-  --workspace-pace-fill: #e3f3eb;
-  --workspace-pace-ink: #185c4c;
+  --workspace-pace-fill: #e8e4f7;
+  --workspace-pace-ink: #48416f;
 }
 .palette[data-pace-level="3"] {
-  --workspace-pace-fill: #e3f0fa;
-  --workspace-pace-ink: #205879;
+  --workspace-pace-fill: #dce8f8;
+  --workspace-pace-ink: #2f4f78;
 }
 .palette[data-pace-level="4"] {
-  --workspace-pace-fill: #eee7f8;
-  --workspace-pace-ink: #5b3676;
+  --workspace-pace-fill: #d6eeec;
+  --workspace-pace-ink: #24585a;
 }
 :global(html[data-theme="dark"]) .palette[data-pace-level="0"] {
-  --workspace-pace-fill: #3a2e26;
-  --workspace-pace-ink: #f2d4b2;
+  --workspace-pace-fill: #382b33;
+  --workspace-pace-ink: #ecc5c5;
 }
 :global(html[data-theme="dark"]) .palette[data-pace-level="1"] {
-  --workspace-pace-fill: #202f4e;
-  --workspace-pace-ink: #c2d8ff;
+  --workspace-pace-fill: #373124;
+  --workspace-pace-ink: #efdbad;
 }
 :global(html[data-theme="dark"]) .palette[data-pace-level="2"] {
-  --workspace-pace-fill: #1c3b37;
-  --workspace-pace-ink: #b9e7d6;
+  --workspace-pace-fill: #312b44;
+  --workspace-pace-ink: #dcd1fa;
 }
 :global(html[data-theme="dark"]) .palette[data-pace-level="3"] {
-  --workspace-pace-fill: #243748;
-  --workspace-pace-ink: #c0e3fa;
+  --workspace-pace-fill: #26364e;
+  --workspace-pace-ink: #c6ddff;
 }
 :global(html[data-theme="dark"]) .palette[data-pace-level="4"] {
-  --workspace-pace-fill: #34293f;
-  --workspace-pace-ink: #e3cbf8;
+  --workspace-pace-fill: #243d42;
+  --workspace-pace-ink: #bbebe7;
 }
 .badge {
   display: inline-flex;
@@ -262,15 +262,4 @@
 .board button:disabled {
   opacity: 0.65;
   cursor: wait;
-}
-
-.featureWash {
-  background:
-    radial-gradient(ellipse at 90% 0%, #ece5fc, transparent 58%),
-    linear-gradient(115deg, #e8effb, #edf6f4 67%, var(--card));
-}
-:global(html[data-theme="dark"]) .featureWash {
-  background:
-    radial-gradient(ellipse at 90% 0%, #352945, transparent 58%),
-    linear-gradient(115deg, #202f4a, #1e343a 67%, var(--card));
 }
