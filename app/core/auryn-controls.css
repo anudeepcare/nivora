@@ -349,12 +349,20 @@ body .mp-auth .mp-switch-auth {
   font-weight: 550;
 }
 #auryn-app [data-auryn-footer] .auryn-footer-guides::after {
-  content: " +";
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  margin: 0 2px 3px 7px;
+  transform: rotate(45deg);
 }
 #auryn-app
   [data-auryn-footer]
   .auryn-footer-guides[aria-expanded="true"]::after {
-  content: " −";
+  transform: rotate(225deg);
+  margin-bottom: 0;
 }
 #auryn-app [data-auryn-footer] > nav[aria-label="Guides and legal"] {
   flex: 1 0 100%;

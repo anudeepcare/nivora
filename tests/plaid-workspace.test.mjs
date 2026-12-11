@@ -8,7 +8,7 @@ test("Today presents stock context ahead of events and retains the portfolio sho
   const source = read("HomeWorkspace.tsx");
   assert.ok(
     source.indexOf('aria-label="Workspace shortcuts"') >
-      source.indexOf('id="home-earnings"'),
+      source.indexOf('<HomeMarketCards'),
   );
   assert.ok(
     source.indexOf("<HomeMarketCards") < source.indexOf('id="home-earnings"'),

@@ -567,3 +567,31 @@
 .root[data-flat-analysts="true"] .panel {
   padding-top: 10px;
 }
+
+.mobileView {
+  display: none;
+}
+@media (max-width: 680px) {
+  .root .mobileView {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    max-width: 28rem;
+    margin: 6px 0 12px;
+    color: var(--muted);
+    font: 600 0.8125rem/1.4 var(--font-ui);
+  }
+  .root .mobileView select {
+    width: 100%;
+    min-height: 44px;
+    font: 550 1rem/1.35 var(--font-ui);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    background-color: var(--card);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  :global(#auryn-app) .root.root .tabs[role="tablist"][data-nested-navigation] {
+    display: none;
+  }
+}

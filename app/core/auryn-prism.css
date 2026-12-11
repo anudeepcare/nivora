@@ -47,6 +47,16 @@
   padding: clamp(15px, 2.1vw, 30px);
   margin-block: 6px 12px;
 }
+/* Lift the search container above its sibling cards while suggestions are open. */
+#auryn-app .research-discovery-heading:has(.search-results) {
+  z-index: 4;
+  overflow: visible;
+}
+#auryn-app
+  .research-discovery-heading
+  .approved-research-search:has(.search-results) {
+  overflow: visible;
+}
 #auryn-app .research-page nav[data-research-nav="primary"] {
   display: flex;
   gap: 3px;

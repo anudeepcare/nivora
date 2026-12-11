@@ -833,44 +833,6 @@
   min-height: 44px;
   min-width: 44px;
 }
-:global(#auryn-app) .reviewPanel [aria-label="Workspace shortcuts"] {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 0 0 4px;
-  padding: 0;
-  border: 0;
-}
-:global(#auryn-app) .reviewPanel [aria-label="Workspace shortcuts"] a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  font-size: 0.875rem;
-}
-:global(#auryn-app) .reviewPanel[data-research-tools] > div {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 20px;
-}
-:global(#auryn-app)
-  .reviewPanel[data-research-tools]
-  > div:has(:is(details[open], button[aria-expanded="true"])) {
-  grid-template-columns: 1fr;
-}
-:global(#auryn-app) .reviewPanel[data-research-tools] > div > * {
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: none;
-  padding: 0;
-  border-radius: 0;
-}
-:global(#auryn-app)
-  .reviewPanel[data-research-tools]
-  :is(summary, button[aria-expanded]) {
-  min-height: 44px;
-}
 :global(#auryn-app) .reviewPanel [data-edition-note] {
   padding: 8px 0 0;
   margin: 4px 0 0;
@@ -882,36 +844,73 @@
 :global(html[data-theme="dark"]) .reviewControl:nth-child(2) > svg {
   color: #c0b1ff;
 }
-@media (max-width: 700px) {
-  .reviewBar {
-    display: grid;
-    gap: 0;
-  }
-  .reviewControl {
-    width: 100%;
-    border-radius: 0;
-    padding: 7px 2px;
-  }
-  .reviewControl + .reviewControl {
-    border-top: 1px solid var(--line);
-  }
-  .reviewControl small {
-    margin-inline-start: auto;
-  }
-  .reviewControl > span:not(.reviewChevron) {
-    flex: 0 1 auto;
-  }
-  :global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"],
-  :global(#auryn-app) .reviewPanel[data-research-tools] > div {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
+
+.mobileReview {
+  display: none;
 }
-@media (max-width: 350px) {
-  .reviewControl {
-    gap: 6px;
+.page .editorial .filter,
+.mobileReview {
+  position: relative;
+  align-self: center;
+}
+.page .editorial .filter select,
+.mobileReview select {
+  appearance: none;
+  font: 600 0.875rem/1.35 var(--font-ui);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 44px;
+  width: auto;
+  max-width: 100%;
+  padding: 8px 32px 8px 12px;
+}
+.page .editorial .filter::after,
+.mobileReview::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+}
+.reviewBar {
+  gap: 2px 8px;
+  padding: 6px 0;
+}
+.reviewControl {
+  font-size: 0.875rem;
+  gap: 6px;
+}
+.reviewControl[aria-expanded="true"] {
+  color: var(--plaid-focus);
+}
+:global(#auryn-app) .reviewPanel [data-edition-note] {
+  padding: 6px 0;
+  margin: 0;
+  border: 0;
+}
+@media (max-width: 740px) {
+  .reviewBar {
+    display: flex;
+    padding: 6px 0;
   }
-  .reviewControl small {
-    font-size: 0.75rem;
+  .mobileReview {
+    display: inline-flex;
+  }
+  .reviewControl {
+    display: none;
+  }
+  .mobileReview select {
+    font-size: 1rem;
+  }
+  :global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"] {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 }

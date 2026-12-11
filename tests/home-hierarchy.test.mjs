@@ -26,12 +26,7 @@ test("Today leads with followed-company evidence, then shows dated market contex
   );
 });
 test("radar diagnostics remain reachable on demand without eager loading", () => {
-  assert.match(home, /\[radarOpen, setRadarOpen\] = useState\(false\)/);
-  assert.match(
-    home,
-    /onToggle=\{\(event\) => setRadarOpen\(event.currentTarget.open\)\}/,
-  );
-  assert.match(home, /<HomeRadar/);
+  assert.match(home, /openReview === "radar" && \([\s\S]*?<HomeRadar/);
   const radar = readFileSync("components/HomeRadar.tsx", "utf8");
   assert.match(radar, /<OpportunityMap/);
   assert.match(radar, /<MarketRadar/);
@@ -73,19 +68,8 @@ test("exposure highlights the existing actual portfolio weight, never a syntheti
 
 test("contribution planning and market radar follow all primary Today evidence", () => {
   const body = home.slice(home.indexOf("function HomeOverview()"));
-  assert.ok(
-    body.indexOf('aria-label="Workspace shortcuts"') >
-      body.indexOf("<HomeQuarterHighlights"),
-  );
-  assert.ok(
-    body.indexOf("<ContributionCompare") >
-      body.indexOf('aria-label="Workspace shortcuts"'),
-  );
-  assert.ok(
-    body.indexOf("Market radar") > body.indexOf("<ContributionCompare"),
-  );
-  assert.match(
-    body,
-    /onToggle=\{\(event\) => setRadarOpen\(event.currentTarget.open\)\}/,
-  );
+  assert.ok(body.indexOf("<ContributionCompare") > body.indexOf("<HomeQuarterHighlights"));
+  assert.ok(body.indexOf("<HomeRadar") > body.indexOf("<HomeQuarterHighlights"));
+  assert.ok(body.indexOf('aria-label="Workspace shortcuts"') > body.indexOf("<HomeMarketCards"));
+  assert.match(body, /expanded=\{openReview === "compare"\}/);
 });

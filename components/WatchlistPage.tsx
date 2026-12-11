@@ -289,7 +289,22 @@ export function Watchlist() {
                         loading={state.paceScan.loading}
                       />
                     </Link>
-                    <div className={decisionStyles.evidence}>
+                    <div
+                      className={decisionStyles.evidence}
+                      data-watch-evidence=""
+                    >
+                      {evidence.length > 140 && (
+                        <p
+                          className={
+                            expanded === symbol
+                              ? undefined
+                              : decisionStyles.evidencePreview
+                          }
+                          id={`watch-evidence-${symbol}`}
+                        >
+                          {evidence}
+                        </p>
+                      )}
                       {evidence.length > 140 ? (
                         <button
                           className="auryn-inline-link"
@@ -300,9 +315,9 @@ export function Watchlist() {
                             setExpanded(expanded === symbol ? null : symbol)
                           }
                         >
-                          {condition
-                            ? "Your next condition"
-                            : "Evidence & next condition"}
+                          {expanded === symbol
+                            ? "Show less"
+                            : "Read full condition"}
                           <ChevronDown size={15} aria-hidden="true" />
                         </button>
                       ) : (
@@ -349,15 +364,6 @@ export function Watchlist() {
                     >
                       <Trash2 size={16} />
                     </button>
-                    {evidence.length > 140 && (
-                      <p
-                        id={`watch-evidence-${symbol}`}
-                        className={decisionStyles.expandedEvidence}
-                        hidden={expanded !== symbol}
-                      >
-                        {evidence}
-                      </p>
-                    )}
                   </li>
                 );
               })}

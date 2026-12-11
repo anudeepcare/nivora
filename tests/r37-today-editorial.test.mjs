@@ -17,19 +17,13 @@ test("Today uses an inline calendar state and a genuine research link beside sou
   );
 });
 
-test("the research tools share a width as either expands so neither leaves an empty neighbor", () => {
-  const edition = readFileSync("components/TodayEdition.module.css", "utf8");
-  assert.match(jsx, /id="today-review-tools"/);
-  assert.match(jsx, /data-research-tools=""/);
-  assert.match(jsx, /className=\{homeStyles\.actionGrid\}/);
-  assert.match(
-    edition,
-    /\[data-research-tools\][^{}]*:has\(:is\(details\[open\], button\[aria-expanded="true"\]\)\)\s*\{\s*grid-template-columns: 1fr/,
-  );
-  assert.match(
-    jsx,
-    /onToggle=\{\(event\) => setRadarOpen\(event.currentTarget.open\)\}/,
-  );
+test("compare and radar are direct destinations in the desktop toolbar and the phone picker", () => {
+  assert.match(jsx, /id="today-review-compare"/);
+  assert.match(jsx, /id="today-review-radar"/);
+  assert.match(jsx, /<option value="">More in Today<\/option>/);
+  assert.match(jsx, /reviewItems.map\(\(\{ key, label, detail/);
+  assert.match(jsx, /expanded=\{openReview === "compare"\}/);
+  assert.doesNotMatch(jsx, /id="today-review-tools"/);
 });
 
 test("cached empty earnings cannot be reported as current after a failed refresh", () => {

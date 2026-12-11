@@ -26,6 +26,6 @@ test('workspace cells use one reusable context disclosure instead of concatenate
  const watchlist=fs.readFileSync('components/WatchlistPage.tsx','utf8');
  assert.match(watchlist,/evidence.length > 140/);
  assert.match(watchlist,/aria-expanded=\{expanded === symbol\}/);
- assert.match(watchlist,/hidden=\{expanded !== symbol\}/);
+ assert.match(watchlist,/expanded === symbol\s*\?\s*undefined\s*:\s*decisionStyles.evidencePreview/s);
  assert.match(fs.readFileSync('components/EvidenceDetails.module.css','utf8'),/focus-visible/);
 });

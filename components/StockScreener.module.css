@@ -327,3 +327,34 @@
 .root .table :is(th, td) {
   padding-block: 8px;
 }
+
+.root .form {
+  margin: 12px 0 16px;
+  padding: clamp(14px, 1.5vw, 20px);
+  gap: 16px;
+  background: var(--reading-soft);
+  border-radius: 12px;
+}
+.root .condition {
+  padding: 0;
+  column-gap: 16px;
+}
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.formActions .run {
+  width: auto;
+  min-width: 7rem;
+}
+@media (max-width: 600px) {
+  .formActions {
+    justify-content: flex-start;
+  }
+  .formActions button {
+    flex: 1 1 auto;
+  }
+}

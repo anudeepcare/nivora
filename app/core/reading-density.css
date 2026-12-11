@@ -326,3 +326,130 @@
     width: 100%;
   }
 }
+
+/* Keep related evidence on a common baseline and leave space between sections. */
+#auryn-app {
+  --section-space: clamp(18px, 2vw, 28px);
+  --column-space: clamp(14px, 1.5vw, 24px);
+}
+#auryn-app #research-content {
+  row-gap: var(--section-space);
+}
+#auryn-app
+  [data-research-section]
+  :is(
+    .technical-desk-groups,
+    .valuation-board-grid,
+    .context-highlights,
+    .desk-key-metrics,
+    .desk-secondary-metrics
+  ) {
+  column-gap: var(--column-space);
+  row-gap: 12px;
+}
+#auryn-app [data-research-section] :is(.section-head, [data-section-heading]) {
+  align-items: baseline;
+  margin-block: 0 10px;
+}
+#auryn-app .research-page [data-nested-navigation] {
+  align-items: center;
+  column-gap: 4px;
+}
+#auryn-app
+  .research-page
+  [data-research-nav="detail"]
+  > [aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+#auryn-app .research-page .analyst-workspace {
+  display: grid;
+  align-content: start;
+  align-items: start;
+  gap: 16px;
+}
+#auryn-app .research-page .analyst-opinions {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 0 0;
+}
+#auryn-app .research-page .analyst-opinions header {
+  display: block;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+}
+#auryn-app .research-page .analyst-opinions header h3 {
+  margin: 0 0 4px;
+}
+#auryn-app .research-page .analyst-opinions header p {
+  margin: 0;
+  max-width: 60ch;
+}
+#auryn-app .research-page .rating-distribution {
+  margin: 0;
+}
+#auryn-app [aria-label="Portfolio summary"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--line);
+  padding: 1px;
+  margin-block: var(--section-space);
+}
+#auryn-app [aria-label="Portfolio summary"] > [data-summary-metric] {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  border-radius: 0;
+  padding: 14px 16px;
+  background: var(--card);
+}
+#auryn-app [aria-label="Portfolio summary"] > [data-summary-metric] > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#auryn-app [aria-label="Portfolio summary"] > [data-summary-metric] > strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#auryn-app [data-summary-metric][data-tone="negative"] > strong {
+  color: var(--red);
+}
+#auryn-app [data-summary-metric][data-tone="green"] > strong {
+  color: var(--green);
+}
+#auryn-app [data-auryn-footer] {
+  align-items: center;
+  column-gap: 16px;
+}
+#auryn-app
+  [data-auryn-footer]
+  :is(.auryn-footer-guides, .auryn-footer-copy, .help-trigger, a) {
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+@media (max-width: 680px) {
+  #auryn-app [aria-label="Portfolio summary"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #auryn-app [aria-label="Portfolio summary"] > [data-summary-metric] {
+    padding: 12px 10px;
+  }
+  #auryn-app [aria-label="Portfolio summary"] > [data-summary-metric] > strong {
+    font-size: clamp(1rem, 4.8vw, 1.4rem);
+  }
+}
+@media (max-width: 340px) {
+  #auryn-app [aria-label="Portfolio summary"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -24,10 +24,12 @@ export default function ContributionCompare({
   symbols,
   prefix = "",
   defaultOpen = false,
+  expanded,
 }: {
   symbols: string[];
   prefix?: string;
   defaultOpen?: boolean;
+  expanded?: boolean;
 }) {
   const { owner } = useProduct();
   const choices = useMemo(
@@ -48,6 +50,7 @@ export default function ContributionCompare({
       choices={choices}
       prefix={prefix}
       defaultOpen={defaultOpen}
+      expanded={expanded}
     />
   );
 }
@@ -55,10 +58,12 @@ function Workbench({
   choices,
   prefix,
   defaultOpen,
+  expanded,
 }: {
   choices: string[];
   prefix: string;
   defaultOpen: boolean;
+  expanded?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen),
     [selection, setSelection] = useState<string[]>([]),
@@ -67,21 +72,23 @@ function Workbench({
   const selected = selection.length ? selection : choices.slice(0, 3);
   return (
     <section className={s.root} aria-label="Compare your next contribution">
-      <button
-        className={s.toggle}
-        type="button"
-        aria-controls={contentId}
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
-        <span>
-          {open
-            ? "Close contribution comparison"
-            : "Compare contribution choices"}
-        </span>
-        <ChevronDown size={18} aria-hidden="true" />
-      </button>
-      {open && (
+      {expanded === undefined && (
+        <button
+          className={s.toggle}
+          type="button"
+          aria-controls={contentId}
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+        >
+          <span>
+            {open
+              ? "Close contribution comparison"
+              : "Compare contribution choices"}
+          </span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </button>
+      )}
+      {(expanded ?? open) && (
         <div className={s.content} id={contentId}>
           {choices.length ? (
             <>

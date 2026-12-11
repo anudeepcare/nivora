@@ -59,8 +59,7 @@ test("Today removes hollow secondary UI while retaining quotes and access to wor
     /<aside\b[^>]*aria-label="Auryn thought"[\s\S]*?dailyPerspective\(day\)/,
   );
   assert.match(home, /preview \? undefined : watchMarketDay/);
-  assert.match(home, /setRadarOpen\] = useState\(false\)/);
-  assert.match(home, /radarOpen && \([\s\S]*?<HomeRadar/);
+  assert.match(home, /openReview === "radar" && \([\s\S]*?<HomeRadar/);
   assert.match(home, /href=\{[^\n]+\/monthly-plan/);
 });
 
@@ -107,7 +106,7 @@ test("the curated Auryn thought does not repeat every week", async () => {
 test("Today has a compact evidence lead and routes to Portfolio instead of repeating the holdings total", () => {
   assert.match(
     home,
-    /<nav\s+className=\{homeStyles.workspaceShortcuts\}[\s\S]*?href=\{[^\n]+\/portfolio/,
+    /<nav\s+className=\{edition.shortcuts\}[\s\S]*?href=\{[^\n]+\/portfolio/,
   );
   assert.doesNotMatch(home, /<PortfolioDay|Your workspace/);
   assert.match(home, /\{story && \(\s*<section/);

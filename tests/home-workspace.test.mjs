@@ -56,6 +56,7 @@ function load(name, bindings) {
     BookOpen: empty,
     CalendarDays: empty,
     SlidersHorizontal: empty,
+    Radar: empty,
     Layers3: empty,
     cockpit: { library: "library" },
     styles: new Proxy({}, { get: (_, k) => k }),
@@ -134,7 +135,7 @@ test("Watchlist-only Home avoids an irrelevant zero-value portfolio summary", ()
   let requested, radarProps;
   const loaded = { company: { symbol: symbols[0] } };
   const Home = load("HomeOverview", {
-    useState: () => [true, () => {}],
+    useState: (initial) => [initial === null ? "radar" : initial, () => {}],
     HomeRadar: (props) => {
       radarProps = props;
       return null;

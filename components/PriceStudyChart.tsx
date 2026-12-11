@@ -130,7 +130,7 @@ export default function PriceStudyChart({
           </div>
         </details>
       )}
-      <details className="chart-context" open>
+      <details className="chart-context">
         <summary>Price range & completed volume</summary>
         <StockFacts research={research} priceContext />
       </details>

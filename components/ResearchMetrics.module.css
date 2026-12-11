@@ -1090,3 +1090,17 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
+.technicalCurrent .sessionMetrics {
+  margin: 12px 0 16px;
+  gap: 0 16px;
+}
+.technicalCurrent .sessionMetrics > div {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  padding: 9px 0;
+}
+.technicalCurrent .sessionMetrics strong {
+  font-size: clamp(1.25rem, 1.65vw, 1.65rem);
+}

@@ -18,13 +18,10 @@ test("single reported quarter uses the available column and retains both sources
   );
 });
 
-test("Today groups lower actions together in the same width", () => {
-  assert.match(
-    source("HomeWorkspace.tsx"),
-    /className=\{homeStyles.actionGrid\}[\s\S]+<ContributionCompare[\s\S]+<HomeRadar/,
-  );
-  assert.match(
-    source("HomeWorkspace.module.css"),
-    /\.actionGrid\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)/,
-  );
+test("Today places selected lower actions in the same full-width panel slot", () => {
+  const home = source("HomeWorkspace.tsx");
+  assert.match(home, /id="today-review-compare"[\s\S]+?<ContributionCompare/);
+  assert.match(home, /id="today-review-radar"[\s\S]+?<HomeRadar/);
+  assert.match(home, /hidden=\{openReview !== "compare"\}/);
+  assert.match(home, /hidden=\{openReview !== "radar"\}/);
 });

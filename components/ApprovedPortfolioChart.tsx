@@ -320,7 +320,7 @@ export default function ApprovedPortfolioChart({
                 <div key={b.symbol} data-benchmark={b.symbol}>
                   <span>
                     {b.symbol === "HOLDINGS"
-                      ? "Your holdings"
+                      ? "Current holdings at past prices"
                       : b.symbol === "SPY"
                         ? "S&P 500 · SPY"
                         : "Nasdaq-100 · QQQ"}

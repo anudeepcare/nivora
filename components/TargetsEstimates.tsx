@@ -71,6 +71,19 @@ export default function TargetsEstimates({
           )}
         </div>
       </header>
+      <label className={styles.mobileView}>
+        <span>Estimate view</span>
+        <select
+          value={active}
+          onChange={(event) => setActive(Number(event.target.value))}
+        >
+          {views.map((label, index) => (
+            <option key={label} value={index}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
       <div
         className={`${styles.tabs} auryn-view-tabs`}
         data-selection-navigation

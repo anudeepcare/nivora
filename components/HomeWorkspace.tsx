@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Layers3,
   SlidersHorizontal,
+  Radar,
 } from "lucide-react";
 import { homeQuarterHighlights } from "@/lib/home-quarter-highlights";
 import { useResource } from "./Session";
@@ -104,13 +105,12 @@ function EarningsNumbers({
   );
 }
 
+type BriefingView = "week" | "quarter" | "compare" | "radar" | "note";
+
 function HomeOverview() {
   const [chosenCompany, setChosenCompany] = useState("");
-  const [radarOpen, setRadarOpen] = useState(false);
   const [, setMarketDay] = useState("");
-  const [openReview, setOpenReview] = useState<
-    "week" | "quarter" | "tools" | null
-  >(null);
+  const [openReview, setOpenReview] = useState<BriefingView | null>(null);
   const { access } = useAccess();
   const state = useWorkspaceData("all", { scanPace: false }),
     { workspace, quotes, model, prefix, demo } = state;
@@ -306,6 +306,56 @@ function HomeOverview() {
     today.toISOString(),
   );
   const hasQuarter = quarterRows.length > 0;
+  const reviewItems = [
+    ...(symbols.length ||
+    demo ||
+    (access.admitted && !access.sampleOnly && access.features.news)
+      ? [
+          {
+            key: "week" as const,
+            label: "Week ahead",
+            detail: nextEvent
+              ? nextEvent.symbol + " · " + dateLabel(nextEvent.date)
+              : "Events & releases",
+            Icon: CalendarDays,
+          },
+        ]
+      : []),
+    ...(hasQuarter
+      ? [
+          {
+            key: "quarter" as const,
+            label: "Quarterly results",
+            detail:
+              quarterRows.length +
+              (quarterRows.length === 1 ? " company" : " companies"),
+            Icon: Layers3,
+          },
+        ]
+      : []),
+    {
+      key: "compare" as const,
+      label: "Compare contributions",
+      detail: "",
+      Icon: SlidersHorizontal,
+    },
+    ...(symbols.length
+      ? [
+          {
+            key: "radar" as const,
+            label: "Market radar",
+            detail: "",
+            Icon: Radar,
+          },
+        ]
+      : []),
+    {
+      key: "note" as const,
+      label: "Auryn thought",
+      detail: "",
+      Icon: Lightbulb,
+    },
+  ];
   const renderHeadline = (news: (typeof headlines)[number], lead = false) => (
     <article
       className={edition.newsItem}
@@ -732,7 +782,16 @@ function HomeOverview() {
             prefix={prefix}
             quoteContext={symbols.length ? <Coverage state={state} /> : null}
           />
-          <nav className={edition.shortcuts} aria-label="Today shortcuts">
+          <nav className={edition.shortcuts} aria-label="Workspace shortcuts">
+            <Link href={`${prefix}/portfolio`}>
+              Portfolio <ArrowUpRight size={15} />
+            </Link>
+            <Link
+              href={`${prefix}/monthly-plan`}
+              aria-label="Build this month’s research plan"
+            >
+              Monthly plan <ArrowUpRight size={15} />
+            </Link>
             <Link href={`${prefix}/watchlist`}>
               Watchlist <ArrowUpRight size={15} />
             </Link>
@@ -748,40 +807,28 @@ function HomeOverview() {
         aria-label="More in Today"
       >
         <div className={edition.reviewBar}>
-          {[
-            ...(symbols.length ||
-            demo ||
-            (access.admitted && !access.sampleOnly && access.features.news)
-              ? [
-                  {
-                    key: "week" as const,
-                    label: "Week ahead",
-                    detail: nextEvent
-                      ? nextEvent.symbol + " · " + dateLabel(nextEvent.date)
-                      : "Events & releases",
-                    Icon: CalendarDays,
-                  },
-                ]
-              : []),
-            ...(hasQuarter
-              ? [
-                  {
-                    key: "quarter" as const,
-                    label: "Quarterly results",
-                    detail:
-                      quarterRows.length +
-                      (quarterRows.length === 1 ? " company" : " companies"),
-                    Icon: Layers3,
-                  },
-                ]
-              : []),
-            {
-              key: "tools" as const,
-              label: "Research tools",
-              detail: "Planning & notes",
-              Icon: SlidersHorizontal,
-            },
-          ].map(({ key, label, detail, Icon }) => (
+          <label className={edition.mobileReview}>
+            <span className="sr-only">More in Today</span>
+            <select
+              aria-label="More in Today"
+              value={openReview ?? ""}
+              onChange={(event) =>
+                setOpenReview(
+                  reviewItems.find((item) => item.key === event.target.value)
+                    ?.key ?? null,
+                )
+              }
+            >
+              <option value="">More in Today</option>
+              {reviewItems.map(({ key, label, detail }) => (
+                <option key={key} value={key}>
+                  {label}
+                  {detail ? " · " + detail : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          {reviewItems.map(({ key, label, detail, Icon }) => (
             <button
               key={key}
               type="button"
@@ -795,7 +842,7 @@ function HomeOverview() {
             >
               <Icon size={17} aria-hidden="true" />
               <span>{label}</span>
-              <small>{detail}</small>
+              {detail && <small>{detail}</small>}
               <span className={edition.reviewChevron} aria-hidden="true"></span>
             </button>
           ))}
@@ -804,7 +851,7 @@ function HomeOverview() {
           <div
             id="today-review-quarter"
             role="region"
-            aria-labelledby="today-trigger-quarter"
+            aria-label="Quarterly results"
             hidden={openReview !== "quarter"}
             className={edition.reviewPanel}
           >
@@ -814,7 +861,7 @@ function HomeOverview() {
         <div
           id="today-review-week"
           role="region"
-          aria-labelledby="today-trigger-week"
+          aria-label="Week ahead"
           hidden={openReview !== "week"}
           className={edition.reviewPanel}
           data-week-ahead=""
@@ -1003,55 +1050,42 @@ function HomeOverview() {
         <div
           className={edition.reviewPanel}
           role="region"
-          id="today-review-tools"
-          aria-labelledby="today-trigger-tools"
-          hidden={openReview !== "tools"}
-          data-research-tools=""
+          aria-label="Compare contributions"
+          id="today-review-compare"
+          hidden={openReview !== "compare"}
         >
-          <nav
-            className={homeStyles.workspaceShortcuts}
-            aria-label="Workspace shortcuts"
+          <ContributionCompare
+            symbols={symbols}
+            prefix={prefix}
+            expanded={openReview === "compare"}
+          />
+        </div>
+        {symbols.length > 0 && (
+          <div
+            className={edition.reviewPanel}
+            role="region"
+            aria-label="Market radar"
+            id="today-review-radar"
+            hidden={openReview !== "radar"}
           >
-            <Link
-              className={homeStyles.workspaceLink}
-              href={`${prefix}/portfolio`}
-            >
-              Portfolio <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-            <Link
-              className={homeStyles.workspaceLink}
-              href={`${prefix}/monthly-plan`}
-              aria-label="Build this month’s research plan"
-            >
-              Monthly plan <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </nav>
-          <div className={homeStyles.actionGrid}>
-            <ContributionCompare symbols={symbols} prefix={prefix} />
-            {symbols.length > 0 && (
-              <details
-                className={homeStyles.marketRadar}
-                open={radarOpen}
-                onToggle={(event) => setRadarOpen(event.currentTarget.open)}
-              >
-                <summary>
-                  Market radar{" "}
-                  <span>
-                    {symbols.length} held or watched · daily price history
-                  </span>
-                </summary>
-                {radarOpen && (
-                  <HomeRadar
-                    research={loadedResearch}
-                    requested={symbols}
-                    prefix={prefix}
-                    demo={!!demo}
-                    asOf={day}
-                  />
-                )}
-              </details>
+            {openReview === "radar" && (
+              <HomeRadar
+                research={loadedResearch}
+                requested={symbols}
+                prefix={prefix}
+                demo={!!demo}
+                asOf={day}
+              />
             )}
           </div>
+        )}
+        <div
+          className={edition.reviewPanel}
+          role="region"
+          aria-label="Daily note"
+          id="today-review-note"
+          hidden={openReview !== "note"}
+        >
           <aside
             className={homeStyles.dailyThought}
             data-edition-note=""

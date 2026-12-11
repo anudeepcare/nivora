@@ -255,7 +255,7 @@ export function WealthStrip({
           }
           note={
             model.returnPct != null
-              ? `${percent(model.returnPct, true)} · ${model.returnCovered}/${model.investmentCount} holdings with cost`
+              ? `${percent(model.returnPct, true)} vs. recorded cost · ${model.returnCovered}/${model.investmentCount} holdings with cost`
               : "Needs available price and recorded USD cost"
           }
         />

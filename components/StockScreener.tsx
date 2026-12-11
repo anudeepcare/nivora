@@ -184,84 +184,78 @@ export default function StockScreener({
             />
           </label>
         </fieldset>
-        <div
-          role="group"
-          aria-label="Additional condition"
-          className={ui.additional}
-        >
-          {!secondEnabled ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => setSecondEnabled(true)}
-            >
-              Add another condition
-            </button>
-          ) : (
-            <>
-              <span className={ui.conditionLabel}>Condition 2 · AND</span>
-              <label>
-                And measurement
-                <select
-                  value={secondField}
-                  disabled={busy}
-                  onChange={(e) => {
-                    setSecondField(e.target.value as ScreenField);
-                    setSecondThreshold("");
-                  }}
-                >
-                  {Object.entries(screenerFields).map(([key, v]) => (
-                    <option key={key} value={key}>
-                      {v.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                And comparison
-                <select
-                  value={secondOp}
-                  disabled={busy}
-                  onChange={(e) => setSecondOp(e.target.value as "GTE" | "LTE")}
-                >
-                  <option value="GTE">At least</option>
-                  <option value="LTE">At most</option>
-                </select>
-              </label>
-              <label>
-                Value · {units(secondField)}
-                <input
-                  type="number"
-                  required
-                  disabled={busy}
-                  min={screenerFields[secondField].min}
-                  step={secondField === "ANALYST_COUNT" ? "1" : "any"}
-                  value={secondThreshold}
-                  onChange={(e) => setSecondThreshold(e.target.value)}
-                />
-              </label>
-              <button
-                type="button"
+        {secondEnabled && (
+          <div
+            role="group"
+            aria-label="Additional condition"
+            className={ui.additional}
+          >
+            <span className={ui.conditionLabel}>Condition 2 · AND</span>
+            <label>
+              And measurement
+              <select
+                value={secondField}
                 disabled={busy}
-                onClick={() => setSecondEnabled(false)}
+                onChange={(e) => {
+                  setSecondField(e.target.value as ScreenField);
+                  setSecondThreshold("");
+                }}
               >
-                Remove additional condition
-              </button>
-            </>
-          )}
+                {Object.entries(screenerFields).map(([key, v]) => (
+                  <option key={key} value={key}>
+                    {v.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              And comparison
+              <select
+                value={secondOp}
+                disabled={busy}
+                onChange={(e) => setSecondOp(e.target.value as "GTE" | "LTE")}
+              >
+                <option value="GTE">At least</option>
+                <option value="LTE">At most</option>
+              </select>
+            </label>
+            <label>
+              Value · {units(secondField)}
+              <input
+                type="number"
+                required
+                disabled={busy}
+                min={screenerFields[secondField].min}
+                step={secondField === "ANALYST_COUNT" ? "1" : "any"}
+                value={secondThreshold}
+                onChange={(e) => setSecondThreshold(e.target.value)}
+              />
+            </label>
+          </div>
+        )}
+        <div className={ui.formActions}>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setSecondEnabled(!secondEnabled)}
+          >
+            {secondEnabled
+              ? "Remove additional condition"
+              : "Add another condition"}
+          </button>
+          <button
+            className={ui.run}
+            type="submit"
+            disabled={
+              preview ||
+              busy ||
+              threshold.trim() === "" ||
+              (secondEnabled && secondThreshold.trim() === "")
+            }
+          >
+            {busy ? "Running screen…" : "Run screen"}
+          </button>
         </div>
-        <button
-          className={ui.run}
-          type="submit"
-          disabled={
-            preview ||
-            busy ||
-            threshold.trim() === "" ||
-            (secondEnabled && secondThreshold.trim() === "")
-          }
-        >
-          {busy ? "Running screen…" : "Run screen"}
-        </button>
       </form>
       <ScreenerCatalog universe="STOCK" />
       {edited && (

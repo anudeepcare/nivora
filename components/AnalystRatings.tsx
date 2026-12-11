@@ -59,7 +59,6 @@ export default function AnalystRatings({
       </div>
       <div className="analyst-opinions">
         <header>
-          <span className="eyebrow">THE SPREAD OF OPINION</span>
           <h3>Recommendation distribution</h3>
           <p>
             See how published views are distributed, rather than treating one
