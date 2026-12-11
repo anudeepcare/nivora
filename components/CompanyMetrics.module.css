@@ -59,3 +59,21 @@
 .metrics :global(.metric-tone-neutral) {
   color: var(--ink);
 }
+
+.metrics.metrics {
+  gap: 8px 12px;
+}
+.metrics.metrics > div {
+  border: 0;
+  border-radius: 0;
+  border-block-start: 1px solid var(--line);
+  padding: 9px 0;
+  background: none;
+}
+.metrics.metrics strong {
+  font-weight: 660;
+}
+.metrics.metrics small {
+  margin-top: 2px;
+  line-height: 1.4;
+}

@@ -155,3 +155,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.page .inputs,
+.page .summary,
+.page .candidates {
+  gap: 8px 14px;
+  margin-block: 9px;
+}
+.page .summary {
+  padding: var(--reading-inset);
+}
+.page .notes {
+  margin-block: 8px;
+}

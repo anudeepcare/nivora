@@ -210,3 +210,14 @@
 .track i {
   top: 3px;
 }
+
+.map .levels {
+  gap: 5px 14px;
+}
+.map .detail {
+  margin-block: 5px;
+}
+.map .note {
+  margin: 6px 0 0;
+  line-height: 1.45;
+}

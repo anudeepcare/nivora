@@ -1,7 +1,5 @@
-/* Global literal: this ID is also the hero section's ARIA target. The dark
-   artwork is unchanged by root theme; its heading must always stay light. */
 #auryn-app .public-reading-layout h1#ap-hero-heading {
-  color: #f3f8ff;
+  color: var(--opening-ink, #f3f8ff);
 }
 #auryn-app .public-reading-layout [data-public-menu] {
   position: relative;

@@ -260,3 +260,15 @@
     padding: 12px;
   }
 }
+
+.grid.grid {
+  gap: var(--reading-gap);
+}
+.grid .panel {
+  padding: var(--reading-inset);
+  border-radius: 10px;
+}
+.panel header p {
+  line-height: 1.45;
+  margin-block: 3px;
+}

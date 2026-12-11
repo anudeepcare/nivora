@@ -312,3 +312,18 @@
   max-width: 64ch;
   line-height: 1.55;
 }
+
+.root .form {
+  gap: 8px 12px;
+}
+.root .condition {
+  padding: var(--reading-inset);
+  row-gap: 6px;
+}
+.root .results,
+.root .visualSummary {
+  margin-block: 10px;
+}
+.root .table :is(th, td) {
+  padding-block: 8px;
+}

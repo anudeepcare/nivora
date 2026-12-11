@@ -1,0 +1,167 @@
+/* Product content uses the same editorial spacing as the daily briefing.
+   Each plot keeps its native sizing and each status keeps its original meaning. */
+#auryn-app {
+  --reading-gap: clamp(10px, 1.05vw, 16px);
+  --reading-inset: clamp(10px, 1.15vw, 16px);
+  --reading-soft: color-mix(in srgb, var(--card) 93%, #aca1ee);
+}
+#auryn-app #content:not(:has(.approved-home)) {
+  padding-block-start: clamp(8px, 1.2vw, 16px);
+}
+#auryn-app
+  :is(
+    .approved-workspace:not(.approved-home),
+    .research-page,
+    [aria-labelledby="market-options-title"]
+  )
+  :is([data-workspace-heading], header[data-company-mast]) {
+  padding: clamp(12px, 1.4vw, 20px);
+  margin-block: 4px 8px;
+  min-height: 0;
+}
+#auryn-app #research-content {
+  gap: var(--reading-gap);
+}
+#auryn-app .research-page [data-research-nav="primary"] {
+  margin-block: 4px 6px;
+}
+#auryn-app .research-page [data-nested-navigation] {
+  gap: 3px 6px;
+  margin-block: 4px 7px;
+  padding-block: 0;
+}
+#auryn-app .research-page [data-nested-navigation] > button {
+  min-height: 44px;
+  padding-block: 5px;
+}
+#auryn-app
+  :is(
+    .approved-workspace:not(.approved-home),
+    .research-page,
+    [data-plaid-page]
+  )
+  :is(.section-head, [data-section-heading], .desk-heading) {
+  margin-block: 0 8px;
+  gap: 6px 12px;
+}
+#auryn-app
+  :is(.approved-workspace:not(.approved-home), .research-page)
+  :is(.section-head, [data-section-heading], .desk-heading)
+  p {
+  margin: 3px 0 0;
+  max-width: 76ch;
+  line-height: 1.45;
+}
+#auryn-app [data-summary-metric] {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  gap: 4px;
+  padding: var(--reading-inset);
+  border: 0;
+  border-radius: 10px;
+  background: var(--reading-soft);
+}
+#auryn-app [data-summary-metric] > strong {
+  font: 650 clamp(20px, 1.7vw, 27px) / 1.18 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+#auryn-app [data-summary-metric] small {
+  font-size: 13px;
+  line-height: 1.4;
+}
+#auryn-app [data-quick-read] {
+  margin-block: 6px 10px;
+}
+#auryn-app [data-quick-read] > h3 {
+  margin: 0 0 6px;
+}
+#auryn-app [data-quick-read] > div {
+  gap: 0 14px;
+  border-block: 1px solid var(--line);
+}
+#auryn-app [data-quick-read] article {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 10px 0;
+  gap: 8px;
+}
+#auryn-app [data-quick-read] article p {
+  margin: 3px 0 0;
+  line-height: 1.4;
+}
+#auryn-app
+  [data-research-section]
+  :is(
+    .durability-grid,
+    .funding-metrics,
+    .technical-summary-strip,
+    .desk-key-metrics,
+    .desk-secondary-metrics,
+    .context-highlights,
+    .valuation-board-grid,
+    .analyst-summary
+  ) {
+  gap: 8px 12px;
+}
+#auryn-app
+  [data-research-section]
+  :is(
+    .durability-grid,
+    .funding-metrics,
+    .technical-summary-strip,
+    .desk-key-metrics,
+    .desk-secondary-metrics,
+    .context-highlights,
+    .valuation-board-grid,
+    .analyst-summary
+  )
+  > * {
+  padding: var(--reading-inset);
+  min-height: 0;
+  border-radius: 10px;
+}
+#auryn-app
+  [data-research-section]
+  :is(.technical-summary-strip, .desk-key-metrics, .desk-secondary-metrics)
+  > * {
+  background: var(--reading-soft);
+}
+#auryn-app
+  :is(.research-page, .approved-workspace:not(.approved-home))
+  :is([data-numeric="true"], dd, time) {
+  font-variant-numeric: tabular-nums;
+}
+#auryn-app
+  [data-research-section]
+  :is(
+    .business-history,
+    .earnings-review,
+    .analyst-workspace,
+    .company-updates,
+    .financing-context
+  ) {
+  padding: var(--reading-inset);
+}
+#auryn-app
+  :is(.approved-workspace:not(.approved-home), .research-page)
+  .approved-table-toolbar {
+  gap: 8px 12px;
+  margin-block: 5px 9px;
+}
+#auryn-app #content [data-auryn-footer] {
+  margin-block-start: 14px;
+  padding-block: 4px;
+}
+@media (max-width: 650px) {
+  #auryn-app [data-quick-read] article + article {
+    border-top: 1px solid var(--line);
+  }
+  #auryn-app .research-page [data-mobile-view-switch] {
+    margin-block: 4px;
+  }
+  #auryn-app .research-page [data-mobile-view-switch] select {
+    min-height: 44px;
+  }
+}

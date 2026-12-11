@@ -378,3 +378,24 @@
 .eventsSupporting :global(.evidence-with-activity:has(> :only-child)) {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.lens .grid {
+  border: 0;
+  gap: 1px;
+  border-radius: 10px;
+}
+.lens .metric.metric {
+  padding: var(--reading-inset);
+}
+.events.events .eventColumns {
+  gap: var(--reading-gap);
+}
+.events .calendarPanel,
+.events .streamPanel {
+  padding: var(--reading-inset);
+  border: 0;
+  border-radius: 10px;
+}
+.eventFilters {
+  row-gap: 4px;
+}

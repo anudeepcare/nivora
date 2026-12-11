@@ -47,22 +47,6 @@
   padding: clamp(15px, 2.1vw, 30px);
   margin-block: 6px 12px;
 }
-#auryn-app .research-page > header[data-company-mast]::before,
-#auryn-app
-  :is(.approved-workspace, [aria-labelledby="market-options-title"])
-  > [data-workspace-heading]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  width: min(32%, 295px);
-  height: 100%;
-  inset-block: 0;
-  left: 47%;
-  transform: translateX(-10%);
-  background: url("/auryn-prism-01.svg") 50% 47% / contain no-repeat;
-  opacity: 0.27;
-}
 #auryn-app .research-page nav[data-research-nav="primary"] {
   display: flex;
   gap: 3px;

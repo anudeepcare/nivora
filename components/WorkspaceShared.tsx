@@ -69,6 +69,7 @@ export function SectionHead({
 }) {
   return (
     <div
+      data-section-heading=""
       className={
         className ? `${visual.sectionHead} ${className}` : visual.sectionHead
       }
@@ -105,6 +106,7 @@ export function Metric({
   return (
     <div
       className={visual.metric}
+      data-summary-metric=""
       data-kind={kind}
       data-tone={tone || undefined}
     >

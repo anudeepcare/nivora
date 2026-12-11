@@ -54,6 +54,8 @@ function load(name, bindings) {
     edition: new Proxy({}, { get: (_, key) => key }),
     homeQuarterHighlights: () => [],
     BookOpen: empty,
+    CalendarDays: empty,
+    SlidersHorizontal: empty,
     Layers3: empty,
     cockpit: { library: "library" },
     styles: new Proxy({}, { get: (_, k) => k }),

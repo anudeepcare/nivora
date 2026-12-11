@@ -728,3 +728,20 @@
   font-size: 14px;
   line-height: 1.35;
 }
+
+.desk .commandBar,
+.desk .contractFilters {
+  row-gap: 6px;
+  column-gap: 12px;
+  margin-block: 6px;
+}
+.desk .snapshotStrip {
+  gap: 5px 14px;
+  margin-block: 6px;
+}
+.desk .marketLine {
+  padding-block: 5px;
+}
+.desk .views button {
+  min-height: 44px;
+}

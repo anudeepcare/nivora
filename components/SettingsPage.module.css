@@ -534,3 +534,10 @@
     justify-self: end;
   }
 }
+
+.page :global(.section-head) {
+  margin-bottom: 8px;
+}
+.page :global(.settings-row) {
+  padding-block: 8px;
+}

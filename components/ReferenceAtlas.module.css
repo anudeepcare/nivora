@@ -1155,3 +1155,24 @@
     align-self: center;
   }
 }
+
+.atlas .stage .copy,
+.atlas .stage .action {
+  padding: clamp(13px, 1.6vw, 22px);
+}
+.atlas .stage .copy h2 {
+  margin: 10px 0;
+}
+.atlas .stage .active {
+  margin-top: 16px;
+}
+.atlas .stage .action dl {
+  margin-block: 12px;
+}
+.atlas .stage .action dl > div {
+  padding-block: 7px;
+}
+.atlas .lower {
+  gap: var(--reading-gap);
+  margin-top: var(--reading-gap);
+}

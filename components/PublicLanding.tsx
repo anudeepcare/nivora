@@ -7,7 +7,7 @@ import experience from "./IntegratedExperience.module.css";
 import landing from "./PublicLanding.module.css";
 import { PrivacyChoices } from "./AnalyticsConsent";
 import { SUPPORT_EMAIL } from "@/lib/site-metadata";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -843,21 +843,6 @@ export default function PublicLanding({
 }: {
   sampleOnly?: boolean;
 }) {
-  useEffect(() => {
-    if (!sampleOnly) return;
-    const tags = Array.from(
-      document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
-    );
-    const previous = tags.map((tag) => tag.content);
-    tags.forEach((tag) => {
-      tag.content = "#fafbf9";
-    });
-    return () =>
-      tags.forEach((tag, index) => {
-        tag.content = previous[index];
-      });
-  }, [sampleOnly]);
-
   return (
     <main
       className={`mp-public ap-public public-reading-layout ${experience.public} ${landing.page} ${sampleOnly ? "ap-sample-page" : ""}`}

@@ -1,7 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import edition from "./TodayEdition.module.css";
-import { BookOpen, Layers3 } from "lucide-react";
+import {
+  BookOpen,
+  CalendarDays,
+  Layers3,
+  SlidersHorizontal,
+} from "lucide-react";
 import { homeQuarterHighlights } from "@/lib/home-quarter-highlights";
 import { useResource } from "./Session";
 import { quoteHealth } from "@/lib/quote-health";
@@ -728,9 +733,6 @@ function HomeOverview() {
             <Link href={`${prefix}/watchlist`}>
               Watchlist <ArrowUpRight size={15} />
             </Link>
-            <Link href={`${prefix}/portfolio`}>
-              Portfolio <ArrowUpRight size={15} />
-            </Link>
             <Link href={`${prefix}/research`}>
               Research <ArrowUpRight size={15} />
             </Link>
@@ -746,237 +748,263 @@ function HomeOverview() {
           <HomeQuarterHighlights rows={quarterRows} prefix={prefix} />
         </div>
       )}
-      <div className={homeStyles.briefContainer}>
-        <section
-          className={homeStyles.dailyBrief}
-          aria-label="Daily market briefing"
-        >
-          <TodayMacroWatch today={day} preview={!!demo} />
-          {symbols.length > 0 && (
-            <div
-              className="home-evidence-layout"
-              data-calendar-empty={
-                !eventGroups.length && !brief.reported.length
-              }
-            >
-              <section
-                className="home-evidence-panel home-events-panel"
-                id="home-earnings"
-                aria-label="Company earnings and events"
+      <div className={edition.closing} data-today-closing="">
+        <div className={homeStyles.briefContainer} data-week-ahead="">
+          <h2 className={edition.closingTitle}>
+            <CalendarDays size={19} aria-hidden="true" />
+            Week ahead
+          </h2>
+          <section
+            className={homeStyles.dailyBrief}
+            aria-label="Daily market briefing"
+          >
+            <TodayMacroWatch today={day} preview={!!demo} />
+            {demo && (
+              <section aria-label="U.S. market watch" data-preview-calendar="">
+                <h3>Market watch</h3>
+                <p>The U.S. release calendar is unavailable in this preview.</p>
+              </section>
+            )}
+            {symbols.length > 0 && (
+              <div
+                className="home-evidence-layout"
+                data-calendar-empty={
+                  !eventGroups.length && !brief.reported.length
+                }
               >
-                <SectionHead
-                  title="Earnings & events"
-                  className={homeStyles.calendarHeader}
-                  action={
-                    <button
-                      className={homeStyles.calendarRefresh}
-                      onClick={feed.refresh}
-                      disabled={feed.loading}
-                      aria-label="Refresh company events"
-                      title={
-                        feed.data?.retrievedAt
-                          ? `Updated ${quoteTime(feed.data.retrievedAt)}`
-                          : "Refresh events"
-                      }
-                    >
-                      <RefreshCw size={18} />
-                    </button>
-                  }
-                />
-                {nextEvent ? (
-                  <Link
-                    className={homeStyles.nextEvent}
-                    href={`${researchLink(nextEvent.symbol, prefix)}?tab=News`}
-                  >
-                    <span>
-                      <strong>{nextEvent.symbol}</strong>
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </span>
-                    <span>
-                      {nextEvent.kind}
-                      {heldSymbols.has(nextEvent.symbol) ? " · Held" : ""}
-                    </span>
-                    <time dateTime={nextEvent.date}>
-                      {nextEvent.date === day
-                        ? "Scheduled today"
-                        : dateLabel(nextEvent.date)}
-                    </time>
-                  </Link>
-                ) : (
-                  <p className={homeStyles.calendarState} role="status">
-                    <span>
-                      {feed.loading
-                        ? "Checking upcoming events…"
-                        : !calendarReady
-                          ? "Calendar coverage is incomplete."
-                          : "No upcoming events returned for the next 7 days."}
-                    </span>
-                  </p>
-                )}
-                {(eventGroups.length > 0 || brief.reported.length > 0) && (
-                  <details className={homeStyles.calendarDetails}>
-                    <summary>Full company calendar</summary>
-                    <p className="home-source-note">
-                      Next 7 days · held companies first on each date. Recent
-                      earnings are listed separately.
-                    </p>
-                    {eventGroups.length ? (
-                      <div className="home-event-groups">
-                        {eventGroups.map((group) => (
-                          <div className="home-event-day" key={group.date}>
-                            <time dateTime={group.date}>
-                              {new Intl.DateTimeFormat("en-US", {
-                                weekday: "short",
-                                month: "short",
-                                day: "numeric",
-                                timeZone: "UTC",
-                              }).format(Date.parse(group.date))}
-                            </time>
-                            <div>
-                              {group.events.map((event) => (
-                                <Link
-                                  className="home-event-row"
-                                  key={`${event.symbol}:${event.kind}`}
-                                  href={researchLink(event.symbol, prefix)}
-                                >
-                                  <span>
-                                    <strong>{event.symbol}</strong>
-                                    <span>
-                                      {event.kind}
-                                      {heldSymbols.has(event.symbol)
-                                        ? " · Held"
-                                        : ""}
-                                    </span>
-                                    {/earnings/i.test(event.kind) && (
-                                      <b
-                                        className={`earnings-status earnings-${earningsEventState(event, day).status}`}
-                                      >
-                                        {earningsEventState(event, day).label}
-                                      </b>
-                                    )}
-                                    <small>
-                                      {event.detail || "Time not confirmed"}
-                                    </small>
-                                    {/earnings/i.test(event.kind) && (
-                                      <EarningsNumbers
-                                        event={event}
-                                        today={day}
-                                      />
-                                    )}
-                                  </span>
-                                  <ArrowUpRight size={16} />
-                                </Link>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : null}
-                    {brief.reported.length > 0 && (
-                      <div
-                        className="home-reported-results"
-                        aria-label="Recently reported earnings"
+                <section
+                  className="home-evidence-panel home-events-panel"
+                  id="home-earnings"
+                  aria-label="Company earnings and events"
+                >
+                  <SectionHead
+                    title="Earnings & events"
+                    className={homeStyles.calendarHeader}
+                    action={
+                      <button
+                        className={homeStyles.calendarRefresh}
+                        onClick={feed.refresh}
+                        disabled={feed.loading}
+                        aria-label="Refresh company events"
+                        title={
+                          feed.data?.retrievedAt
+                            ? `Updated ${quoteTime(feed.data.retrievedAt)}`
+                            : "Refresh events"
+                        }
                       >
-                        <h3>
-                          Recently reported <span>{brief.reported.length}</span>
-                        </h3>
-                        {brief.reported.map((event) => (
-                          <Link
-                            className="home-event-row"
-                            key={`${event.symbol}:${event.date}`}
-                            href={researchLink(event.symbol, prefix)}
-                          >
-                            <span>
-                              <strong>{event.symbol}</strong>
-                              <b className="earnings-status earnings-reported">
-                                Results reported
-                              </b>
-                              <small>{dateLabel(event.date)}</small>
-                              <EarningsNumbers event={event} today={day} />
-                            </span>
-                            <ArrowUpRight size={16} />
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </details>
-                )}
-                {!feed.loading &&
-                  eventGroups.length > 0 &&
-                  !readiness.eventsReady && (
-                    <p className="home-source-note">
-                      These dates are available. Some company events could not
-                      be checked.
+                        <RefreshCw size={18} />
+                      </button>
+                    }
+                  />
+                  {nextEvent ? (
+                    <Link
+                      className={homeStyles.nextEvent}
+                      href={`${researchLink(nextEvent.symbol, prefix)}?tab=News`}
+                    >
+                      <span>
+                        <strong>{nextEvent.symbol}</strong>
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </span>
+                      <span>
+                        {nextEvent.kind}
+                        {heldSymbols.has(nextEvent.symbol) ? " · Held" : ""}
+                      </span>
+                      <time dateTime={nextEvent.date}>
+                        {nextEvent.date === day
+                          ? "Scheduled today"
+                          : dateLabel(nextEvent.date)}
+                      </time>
+                    </Link>
+                  ) : (
+                    <p className={homeStyles.calendarState} role="status">
+                      <span>
+                        {feed.loading
+                          ? "Checking upcoming events…"
+                          : !calendarReady
+                            ? "Calendar coverage is incomplete."
+                            : "No upcoming events returned for the next 7 days."}
+                      </span>
                     </p>
                   )}
-                {eventGroups.length > 0 && (feed.loading || feed.error) && (
-                  <p className="home-source-note" role="status">
-                    {feed.loading
-                      ? "Checking events…"
-                      : "Some events could not be checked."}
-                  </p>
+                  {(eventGroups.length > 0 || brief.reported.length > 0) && (
+                    <details className={homeStyles.calendarDetails}>
+                      <summary>Full company calendar</summary>
+                      <p className="home-source-note">
+                        Next 7 days · held companies first on each date. Recent
+                        earnings are listed separately.
+                      </p>
+                      {eventGroups.length ? (
+                        <div className="home-event-groups">
+                          {eventGroups.map((group) => (
+                            <div className="home-event-day" key={group.date}>
+                              <time dateTime={group.date}>
+                                {new Intl.DateTimeFormat("en-US", {
+                                  weekday: "short",
+                                  month: "short",
+                                  day: "numeric",
+                                  timeZone: "UTC",
+                                }).format(Date.parse(group.date))}
+                              </time>
+                              <div>
+                                {group.events.map((event) => (
+                                  <Link
+                                    className="home-event-row"
+                                    key={`${event.symbol}:${event.kind}`}
+                                    href={researchLink(event.symbol, prefix)}
+                                  >
+                                    <span>
+                                      <strong>{event.symbol}</strong>
+                                      <span>
+                                        {event.kind}
+                                        {heldSymbols.has(event.symbol)
+                                          ? " · Held"
+                                          : ""}
+                                      </span>
+                                      {/earnings/i.test(event.kind) && (
+                                        <b
+                                          className={`earnings-status earnings-${earningsEventState(event, day).status}`}
+                                        >
+                                          {earningsEventState(event, day).label}
+                                        </b>
+                                      )}
+                                      <small>
+                                        {event.detail || "Time not confirmed"}
+                                      </small>
+                                      {/earnings/i.test(event.kind) && (
+                                        <EarningsNumbers
+                                          event={event}
+                                          today={day}
+                                        />
+                                      )}
+                                    </span>
+                                    <ArrowUpRight size={16} />
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                      {brief.reported.length > 0 && (
+                        <div
+                          className="home-reported-results"
+                          aria-label="Recently reported earnings"
+                        >
+                          <h3>
+                            Recently reported{" "}
+                            <span>{brief.reported.length}</span>
+                          </h3>
+                          {brief.reported.map((event) => (
+                            <Link
+                              className="home-event-row"
+                              key={`${event.symbol}:${event.date}`}
+                              href={researchLink(event.symbol, prefix)}
+                            >
+                              <span>
+                                <strong>{event.symbol}</strong>
+                                <b className="earnings-status earnings-reported">
+                                  Results reported
+                                </b>
+                                <small>{dateLabel(event.date)}</small>
+                                <EarningsNumbers event={event} today={day} />
+                              </span>
+                              <ArrowUpRight size={16} />
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </details>
+                  )}
+                  {!feed.loading &&
+                    eventGroups.length > 0 &&
+                    !readiness.eventsReady && (
+                      <p className="home-source-note">
+                        These dates are available. Some company events could not
+                        be checked.
+                      </p>
+                    )}
+                  {eventGroups.length > 0 && (feed.loading || feed.error) && (
+                    <p className="home-source-note" role="status">
+                      {feed.loading
+                        ? "Checking events…"
+                        : "Some events could not be checked."}
+                    </p>
+                  )}
+                </section>
+              </div>
+            )}
+          </section>
+        </div>
+        <aside
+          className={homeStyles.dailyThought}
+          data-edition-note=""
+          aria-label="Auryn thought"
+        >
+          <Lightbulb size={18} aria-hidden="true" />
+          <div>
+            <span>
+              <strong>Auryn thought</strong>{" "}
+              <time dateTime={day}>{dateLabel(day)}</time>
+            </span>
+            <p>{dailyPerspective(day)}</p>
+          </div>
+        </aside>
+        <section
+          className={homeStyles.researchTools}
+          aria-label="Research tools"
+        >
+          <div className={edition.toolHeading}>
+            <h2 className={edition.closingTitle}>
+              <SlidersHorizontal size={19} aria-hidden="true" />
+              Research tools
+            </h2>
+            <nav
+              className={homeStyles.workspaceShortcuts}
+              aria-label="Workspace shortcuts"
+            >
+              <Link
+                className={homeStyles.workspaceLink}
+                href={`${prefix}/portfolio`}
+              >
+                Portfolio <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+              <Link
+                className={homeStyles.workspaceLink}
+                href={`${prefix}/monthly-plan`}
+                aria-label="Build this month’s research plan"
+              >
+                Monthly plan <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </nav>
+          </div>
+          <div className={homeStyles.actionGrid}>
+            <ContributionCompare symbols={symbols} prefix={prefix} />
+            {symbols.length > 0 && (
+              <details
+                className={homeStyles.marketRadar}
+                open={radarOpen}
+                onToggle={(event) => setRadarOpen(event.currentTarget.open)}
+              >
+                <summary>
+                  Market radar{" "}
+                  <span>
+                    {symbols.length} held or watched · daily price history
+                  </span>
+                </summary>
+                {radarOpen && (
+                  <HomeRadar
+                    research={loadedResearch}
+                    requested={symbols}
+                    prefix={prefix}
+                    demo={!!demo}
+                    asOf={day}
+                  />
                 )}
-              </section>
-            </div>
-          )}
+              </details>
+            )}
+          </div>
         </section>
       </div>
-      <aside className={homeStyles.dailyThought} aria-label="Auryn thought">
-        <Lightbulb size={18} aria-hidden="true" />
-        <div>
-          <span>
-            <strong>Auryn thought</strong>{" "}
-            <time dateTime={day}>{dateLabel(day)}</time>
-          </span>
-          <p>{dailyPerspective(day)}</p>
-        </div>
-      </aside>
-      <section className={homeStyles.researchTools} aria-label="Research tools">
-        <nav
-          className={homeStyles.workspaceShortcuts}
-          aria-label="Workspace shortcuts"
-        >
-          <Link
-            className={homeStyles.workspaceLink}
-            href={`${prefix}/portfolio`}
-          >
-            Portfolio <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
-          <Link
-            className={homeStyles.workspaceLink}
-            href={`${prefix}/monthly-plan`}
-            aria-label="Build this month’s research plan"
-          >
-            Monthly plan <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
-        </nav>
-        <div className={homeStyles.actionGrid}>
-          <ContributionCompare symbols={symbols} prefix={prefix} />
-          {symbols.length > 0 && (
-            <details
-              className={homeStyles.marketRadar}
-              open={radarOpen}
-              onToggle={(event) => setRadarOpen(event.currentTarget.open)}
-            >
-              <summary>
-                Market radar{" "}
-                <span>
-                  {symbols.length} held or watched · daily price history
-                </span>
-              </summary>
-              {radarOpen && (
-                <HomeRadar
-                  research={loadedResearch}
-                  requested={symbols}
-                  prefix={prefix}
-                  demo={!!demo}
-                  asOf={day}
-                />
-              )}
-            </details>
-          )}
-        </div>
-      </section>
     </section>
   );
 }

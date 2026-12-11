@@ -318,3 +318,13 @@
   font-weight: 700;
   letter-spacing: 0.09em;
 }
+
+.auth .main form {
+  row-gap: 9px;
+}
+.auth .main form label {
+  line-height: 1.4;
+}
+.auth .main form input {
+  min-height: 44px;
+}

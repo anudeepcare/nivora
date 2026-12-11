@@ -57,3 +57,13 @@
 .metrics {
   gap: 12px 22px;
 }
+
+.metrics.metrics {
+  gap: 8px 16px;
+}
+.metrics dt {
+  line-height: 1.35;
+}
+.metrics dd {
+  line-height: 1.4;
+}

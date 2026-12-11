@@ -26,7 +26,7 @@ test("literal heading ID survives CSS compilation and matches the color rule in 
       css,
       (s) => s === "#auryn-app .public-reading-layout h1#ap-hero-heading",
     ).filter(([property]) => property === "color"),
-    [["color", "#f3f8ff"]],
+    [["color", "var(--opening-ink, #f3f8ff)"]],
   );
   assert.doesNotMatch(
     load("PublicPlaidOpening.module.css"),

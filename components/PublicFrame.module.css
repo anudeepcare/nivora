@@ -470,3 +470,13 @@
     gap: 2px 9px;
   }
 }
+
+.layout .intro {
+  padding-block: clamp(18px, 2.8vw, 38px);
+}
+.layout .intro h1 {
+  margin-block: 6px;
+}
+.layout :is(.steps, .levels, .summary, .weights) {
+  gap: 8px 14px;
+}

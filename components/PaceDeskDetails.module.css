@@ -478,3 +478,18 @@
 .desk .stageScale strong {
   font-size: 0.875rem;
 }
+
+.desk .priceBasis,
+.desk .formingContext {
+  gap: 7px 14px;
+  margin-block: 6px;
+}
+.desk .chartHeading {
+  margin-block: 8px 5px;
+}
+.desk .observations {
+  padding-block: 8px;
+}
+.desk .zoneKeyLabel {
+  margin-top: 5px;
+}

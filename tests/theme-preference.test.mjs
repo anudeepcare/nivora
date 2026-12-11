@@ -112,6 +112,8 @@ test("daylight clock updates after a foreground return and leaves explicit choic
     DAYLIGHT_EVENT,
     resolvedTheme: (value, dark) =>
       resolvedTheme(value, dark, new Date(2026, 10, 20, hour)),
+    usePathname: () => "/preview/overview",
+    useLayoutEffect: () => {}, // This check isolates the daylight timer from route initialization.
     useEffect: (effect) => {
       cleanup = effect();
     },

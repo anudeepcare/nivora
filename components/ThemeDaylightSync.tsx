@@ -1,8 +1,48 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
+import { usePathname } from "next/navigation";
 import { DAYLIGHT_EVENT, resolvedTheme } from "@/lib/theme-preference";
 
 export default function ThemeDaylightSync() {
+  const pathname = usePathname();
+  useLayoutEffect(() => {
+    const landing = pathname === "/" || pathname === "/sample";
+    const sync = () => {
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem("auryn-product-theme");
+      } catch {}
+      const chosen =
+        stored === "light" ||
+        stored === "dark" ||
+        stored === "system" ||
+        stored === "daylight"
+          ? stored
+          : landing
+            ? "light"
+            : "dark";
+      const theme = resolvedTheme(
+        chosen,
+        window.matchMedia("(prefers-color-scheme: dark)").matches,
+      );
+      const root = document.documentElement;
+      root.dataset.theme = theme;
+      root.style.colorScheme = theme;
+      document
+        .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+        .forEach((tag) => {
+          tag.content = theme === "dark" ? "#080d18" : "#f7f7f5";
+        });
+    };
+    sync();
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener("change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      media.removeEventListener("change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [pathname]);
   useEffect(() => {
     const update = () => {
       if (document.visibilityState === "hidden") return;

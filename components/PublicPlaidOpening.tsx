@@ -321,15 +321,33 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
             </a>
             <small>A product walkthrough. No invented live market data.</small>
           </div>
-          <div className={s.heroArt} aria-hidden="true">
-            <img
-              className={s.brandArtwork}
-              src="/auryn-prism-01.svg"
-              alt=""
-              width="180"
-              height="150"
-            />
-          </div>
+          <nav className={s.heroGuide} aria-label="Start exploring Auryn">
+            <p>Explore Auryn</p>
+            {[
+              [
+                "01",
+                "Company research",
+                "Read the business and its valuation.",
+                "#how-it-works",
+              ],
+              ["02", "Auryn Pace", "See the five price zones.", "#pace-public"],
+              [
+                "03",
+                "Portfolio check",
+                "Review your holdings and exposure.",
+                "/portfolio-check",
+              ],
+            ].map(([number, label, detail, href]) => (
+              <Link key={number} href={href}>
+                <span aria-hidden="true">{number}</span>
+                <div>
+                  <strong>{label}</strong>
+                  <small>{detail}</small>
+                </div>
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            ))}
+          </nav>
         </section>
       </div>
       <section

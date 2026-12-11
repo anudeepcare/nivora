@@ -1,5 +1,5 @@
 {
   "product": "AURYN",
-  "layoutRelease": "auryn-prism-20261211",
-  "check": "Today has one featured headline, counted ticker filters and a compact followed-company chart rail. Watchlist separates its evidence control from the earnings date."
+  "layoutRelease": "auryn-detail-20261211",
+  "check": "Week ahead and Research tools share the lower Today layout. The public homepage opens light by default and company headers have no decorative tiles."
 }
