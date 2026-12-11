@@ -11,6 +11,10 @@ test("the first paint uses daylight on the public landing, without overwriting a
   for (const [path, preference, dark, expected] of [
     ["/", null, true, "light"],
     ["/sample", null, true, "light"],
+    ["/login", null, true, "light"],
+    ["/login", "dark", false, "dark"],
+    ["/reset-password", null, true, "light"],
+    ["/pricing", null, true, "light"],
     ["/", "storage-blocked", true, "light"],
     ["/", "dark", false, "dark"],
     ["/", "light", true, "light"],

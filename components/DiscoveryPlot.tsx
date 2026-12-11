@@ -19,7 +19,7 @@ export default function DiscoveryPlot({
           financial metrics, not a valuation or quality score.
         </p>
       </header>
-      <div className={styles.plot}>
+      <div className={styles.plot} data-empty={!plot.points.length}>
         {plot.points.map((p) => (
           <Link
             key={p.symbol}
@@ -38,10 +38,15 @@ export default function DiscoveryPlot({
             generation. Missing evidence stays off the chart.
           </p>
         )}
-        <span className={styles.x}>
-          REVENUE GROWTH → {plot.x[0].toFixed(0)}% to {plot.x[1].toFixed(0)}%
-        </span>
-        <span className={styles.y}>FCF MARGIN →</span>
+        {plot.points.length > 0 && (
+          <>
+            <span className={styles.x}>
+              REVENUE GROWTH → {plot.x[0].toFixed(0)}% to {plot.x[1].toFixed(0)}
+              %
+            </span>
+            <span className={styles.y}>FCF MARGIN →</span>
+          </>
+        )}
       </div>
       <footer>
         {plot.points.length} plotted · {plot.omitted} omitted for incomplete

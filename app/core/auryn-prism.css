@@ -106,17 +106,6 @@
   background: transparent;
   padding-block: 5px;
 }
-#auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] {
-  background:
-    radial-gradient(ellipse at 84% 14%, #356367aa, transparent 51%),
-    linear-gradient(135deg, #1b203a, #3e315e 66%, #284351);
-}
-#auryn-app .mp-auth[data-plaid-page="access"] .auth-brand-facets {
-  width: min(60%, 24rem);
-  right: -6%;
-  top: 8%;
-  opacity: 0.93;
-}
 :root[data-theme="dark"] #auryn-app {
   --auryn-wash: linear-gradient(110deg, #292741, #282b36 57%, #1c3c3a);
   --auryn-active: linear-gradient(120deg, #51447b, #3c5a6d);

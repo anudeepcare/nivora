@@ -731,188 +731,187 @@
   }
 }
 
-/* A short planning section at the end of the briefing. */
+/* Only the selected part of the briefing is expanded. */
 .closing {
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-  grid-template-areas: "calendar tools" "note note";
-  align-items: start;
-  gap: 12px clamp(18px, 3vw, 42px);
-  border-top: 1px solid var(--line);
-  padding-block: 13px 0;
-  margin-top: 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  min-width: 0;
+  border-block-start: 1px solid var(--line);
 }
-.closing > [data-week-ahead] {
-  grid-area: calendar;
-}
-.closing > [aria-label="Research tools"] {
-  grid-area: tools;
-}
-.closing > [data-edition-note] {
-  grid-area: note;
-}
-.closingTitle {
+.reviewBar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  padding-block: 3px;
+}
+.reviewControl {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  font: 700 clamp(18px, 1.55vw, 23px) / 1.23 var(--font-ui);
-  letter-spacing: -0.025em;
+  padding: 6px 10px;
+  background: transparent;
+  border: 0;
   color: var(--ink);
-  margin: 0;
+  font: 650 0.9375rem/1.35 var(--font-ui);
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: start;
 }
-.closingTitle svg {
-  color: var(--teal, #286d66);
+.reviewControl > svg {
+  color: var(--auryn-sea);
   flex: none;
 }
-.toolHeading .closingTitle svg {
-  color: var(--violet, #6556a5);
+.reviewControl:nth-child(2) > svg {
+  color: var(--auryn-plum);
 }
-.toolHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-}
-:global(#auryn-app)
-  .closing
-  :is(
-    [aria-label="Research tools"],
-    [aria-label="Daily market briefing"],
-    .toolHeading nav,
-    [aria-label="Research tools"] > div
-  ) {
-  margin: 0;
-  min-width: 0;
-  box-shadow: none;
-  border: 0;
-  background: transparent;
-  padding: 0;
-}
-:global(#auryn-app) .closing [aria-label="Daily market briefing"] {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0;
-  align-items: start;
-}
-:global(#auryn-app) .closing [aria-label="Daily market briefing"] > *,
-:global(#auryn-app) .closing :global(.home-events-panel) {
-  grid-column: 1/-1;
-  background: transparent;
-  box-shadow: none;
-  border: 0;
-  border-radius: 0;
-  margin: 0;
-  padding: 5px 0;
-  min-height: 0;
-}
-:global(#auryn-app)
-  .closing
-  :is(
-    [aria-label="U.S. market watch"],
-    [aria-label="Company earnings and events"]
-  ) {
-  border-top: 1px solid var(--line);
-  padding: 7px 0 3px;
-}
-:global(#auryn-app)
-  .closing
-  :is(
-    [aria-label="U.S. market watch"],
-    [aria-label="Company earnings and events"]
-  )
-  :is(h2, h3) {
-  font: 650 15px/1.35 var(--font-ui);
-  margin: 0;
-  color: var(--ink);
-}
-:global(#auryn-app)
-  .closing
-  :is(
-    [aria-label="U.S. market watch"],
-    [aria-label="Company earnings and events"]
-  )
-  p {
-  margin: 2px 0;
-  font: 450 14px/1.4 var(--font-ui);
+.reviewControl small {
+  font: 500 0.8125rem/1.4 var(--font-ui);
   color: var(--muted);
 }
-:global(#auryn-app) .closing [aria-label="Company earnings and events"] {
-  position: relative;
-  padding-right: 44px;
+.reviewControl[aria-expanded="true"],
+.reviewControl:hover {
+  background: var(--reading-soft);
 }
-:global(#auryn-app) .closing button[aria-label="Refresh company events"] {
-  position: absolute;
-  right: 0;
-  top: 2px;
-  width: 44px;
-  height: 44px;
+.reviewChevron {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: -3px 3px 0 2px;
 }
-:global(#auryn-app)
-  .closing
-  :is(.toolHeading nav a, summary, button[aria-expanded]) {
-  min-height: 44px;
+.reviewControl[aria-expanded="true"] .reviewChevron {
+  transform: rotate(225deg);
+  margin-top: 3px;
 }
-:global(#auryn-app) .closing .toolHeading nav a {
-  font-size: 13px;
-  padding: 0 2px;
-}
-:global(#auryn-app) .closing [aria-label="Research tools"] > div:last-child {
-  display: grid;
-  gap: 0;
-}
-:global(#auryn-app)
-  .closing
-  [aria-label="Research tools"]
-  > div:last-child
-  > * {
-  background: transparent;
-  padding: 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-}
-:global(#auryn-app)
-  .closing
-  [aria-label="Research tools"]
-  :is(button[aria-expanded], details > summary) {
-  align-items: center;
-  margin: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 4px 2px;
-  font-size: 14px;
-}
-:global(#auryn-app) .closing [data-edition-note] {
-  padding: 10px 0 2px;
-  margin: 0;
-  border-top: 1px solid var(--line);
-}
-.closing:has(
-  [aria-label="Research tools"] :is(details[open], button[aria-expanded="true"])
-) {
-  grid-template-areas: "calendar calendar" "tools tools" "note note";
-}
-@media (max-width: 760px) {
-  .closing {
-    grid-template-columns: 1fr;
-    grid-template-areas: "calendar" "tools" "note";
-    gap: 14px;
-  }
-  .closing:has(
-    [aria-label="Research tools"]
-      :is(details[open], button[aria-expanded="true"])
-  ) {
-    grid-template-areas: "calendar" "tools" "note";
-  }
-}
-.closing
-  > [data-week-ahead]:not(:has([aria-label="Daily market briefing"] section)) {
+:global(#auryn-app) .reviewPanel[hidden] {
   display: none;
 }
-.closing:not(:has([aria-label="Daily market briefing"] section)) {
+:global(#auryn-app) .reviewPanel:not([hidden]) {
+  min-width: 0;
+  padding: 10px 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  margin: 0;
+  box-shadow: none;
+}
+:global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+:global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"] > *,
+:global(#auryn-app) .reviewPanel :global(.home-events-panel) {
+  grid-column: auto;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+:global(#auryn-app) .reviewPanel :is(h2, h3) {
+  font: 650 1rem/1.35 var(--font-ui);
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+:global(#auryn-app) .reviewPanel [aria-label="Company earnings and events"] {
+  position: relative;
+  padding-inline-end: 42px;
+}
+:global(#auryn-app) .reviewPanel button[aria-label="Refresh company events"] {
+  position: absolute;
+  inset: 0 0 auto auto;
+  min-height: 44px;
+  min-width: 44px;
+}
+:global(#auryn-app) .reviewPanel [aria-label="Workspace shortcuts"] {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+}
+:global(#auryn-app) .reviewPanel [aria-label="Workspace shortcuts"] a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+:global(#auryn-app) .reviewPanel[data-research-tools] > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 20px;
+}
+:global(#auryn-app)
+  .reviewPanel[data-research-tools]
+  > div:has(:is(details[open], button[aria-expanded="true"])) {
   grid-template-columns: 1fr;
-  grid-template-areas: "tools" "note";
+}
+:global(#auryn-app) .reviewPanel[data-research-tools] > div > * {
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+:global(#auryn-app)
+  .reviewPanel[data-research-tools]
+  :is(summary, button[aria-expanded]) {
+  min-height: 44px;
+}
+:global(#auryn-app) .reviewPanel [data-edition-note] {
+  padding: 8px 0 0;
+  margin: 4px 0 0;
+  border-top: 1px solid var(--line);
+}
+:global(html[data-theme="dark"]) .reviewControl > svg {
+  color: #92cfc1;
+}
+:global(html[data-theme="dark"]) .reviewControl:nth-child(2) > svg {
+  color: #c0b1ff;
+}
+@media (max-width: 700px) {
+  .reviewBar {
+    display: grid;
+    gap: 0;
+  }
+  .reviewControl {
+    width: 100%;
+    border-radius: 0;
+    padding: 7px 2px;
+  }
+  .reviewControl + .reviewControl {
+    border-top: 1px solid var(--line);
+  }
+  .reviewControl small {
+    margin-inline-start: auto;
+  }
+  .reviewControl > span:not(.reviewChevron) {
+    flex: 0 1 auto;
+  }
+  :global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"],
+  :global(#auryn-app) .reviewPanel[data-research-tools] > div {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+@media (max-width: 350px) {
+  .reviewControl {
+    gap: 6px;
+  }
+  .reviewControl small {
+    font-size: 0.75rem;
+  }
 }

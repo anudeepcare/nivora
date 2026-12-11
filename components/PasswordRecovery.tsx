@@ -62,6 +62,7 @@ export default function PasswordRecovery() {
   return (
     <main
       className="mp-auth ap-auth"
+      data-recovery-entry=""
       data-auth-mode="recovery"
       data-plaid-page="access"
     >

@@ -168,3 +168,27 @@
 .page .notes {
   margin-block: 8px;
 }
+
+.page.page {
+  max-width: 1180px;
+  padding: clamp(10px, 1.2vw, 18px) clamp(10px, 2vw, 24px) 18px;
+  color: var(--ink);
+}
+.page .inputs {
+  gap: 10px 16px;
+}
+.page .candidates {
+  margin: 12px 0 8px;
+  padding: 8px 12px;
+}
+.page .summary {
+  gap: 8px 14px;
+}
+.page > p,
+.page > .inputs + p {
+  margin: 8px 0;
+  line-height: 1.45;
+}
+.page .candidates label {
+  min-height: 44px;
+}

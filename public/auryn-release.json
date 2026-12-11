@@ -1,5 +1,6 @@
 {
   "product": "AURYN",
-  "layoutRelease": "auryn-detail-20261211",
-  "check": "Week ahead and Research tools share the lower Today layout. The public homepage opens light by default and company headers have no decorative tiles."
+  "layoutRelease": "auryn-finish-20261211",
+  "check": "Today ends with compact disclosure controls. Public sign-in and password recovery open light on a fresh visit.",
+  "baseCommit": "0c5f791"
 }

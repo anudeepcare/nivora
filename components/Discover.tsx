@@ -184,7 +184,11 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
       className={`discover-workspace ${!embedded ? plaidDiscovery.discovery : ""} ${embedded ? discoverStyles.embedded : discoverStyles.workspace}`}
     >
       {!embedded && (
-        <header className={discoverStyles.hero} data-plaid-tone="blue">
+        <header
+          className={discoverStyles.hero}
+          data-reading-heading=""
+          data-plaid-tone="blue"
+        >
           <span>DISCOVER</span>
           <h1>Find a reason to look closer.</h1>
           <p>

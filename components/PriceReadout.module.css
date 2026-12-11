@@ -44,7 +44,7 @@
 .values dd {
   color: var(--ink);
   margin: 0;
-  font: 700 clamp(19px, 1.7vw, 25px) / 1.2 var(--font-ui);
+  font: 700 clamp(18px, 1.5vw, 22px) / 1.2 var(--font-ui);
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
 }

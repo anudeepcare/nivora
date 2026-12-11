@@ -477,7 +477,7 @@ function Login({ initialError }: { initialError: string }) {
     google: boolean | null;
     x: boolean | null;
   }>({ google: null, x: null });
-  const [loginTheme, setLoginTheme] = useState<"light" | "dark">("dark");
+  const [loginTheme, setLoginTheme] = useState<"light" | "dark">("light");
   useEffect(() => {
     const root = document.documentElement;
     const sync = () =>
@@ -625,6 +625,13 @@ function Login({ initialError }: { initialError: string }) {
             onClick={() => {
               const next = loginTheme === "dark" ? "light" : "dark";
               document.documentElement.dataset.theme = next;
+              document.documentElement.style.colorScheme = next;
+              document
+                .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+                .forEach((tag) => {
+                  tag.content = next === "dark" ? "#080d18" : "#f7f7f5";
+                  tag.removeAttribute("media");
+                });
               try {
                 localStorage.setItem("auryn-product-theme", next);
               } catch {
@@ -638,19 +645,15 @@ function Login({ initialError }: { initialError: string }) {
         </div>
       </header>
       <aside data-auth-side aria-label="About AURYN">
-        <img
-          className="auth-brand-facets"
-          src="/icon.svg"
-          alt=""
-          width="180"
-          height="150"
-        />
         <p>COMPANY RESEARCH</p>
         <h2>Know what changed.</h2>
         <p>
           Follow your companies, read their filings, and see the numbers behind
           each move.
         </p>
+        <a href="/sample" className="access-sample-link">
+          Explore the demo <ArrowRight size={16} aria-hidden="true" />
+        </a>
       </aside>
       <section className={experience.main} aria-label="Account access">
         <div

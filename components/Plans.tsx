@@ -331,7 +331,7 @@ export default function Plans({
           <Link href="/login">Sign in →</Link>
         </nav>
       )}
-      <header className="plans-heading">
+      <header className="plans-heading" data-reading-heading="">
         <span className="eyebrow">AURYN membership</span>
         <h1>
           {publicPage ? "More clarity. Your choice." : "Your membership."}

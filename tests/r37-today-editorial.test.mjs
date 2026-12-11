@@ -18,10 +18,13 @@ test("Today uses an inline calendar state and a genuine research link beside sou
 });
 
 test("the research tools share a width as either expands so neither leaves an empty neighbor", () => {
-  assert.match(jsx, /className=\{homeStyles\.researchTools\}/);
+  const edition = readFileSync("components/TodayEdition.module.css", "utf8");
+  assert.match(jsx, /id="today-review-tools"/);
+  assert.match(jsx, /data-research-tools=""/);
+  assert.match(jsx, /className=\{homeStyles\.actionGrid\}/);
   assert.match(
-    css,
-    /\.actionGrid\s*\{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\)/,
+    edition,
+    /\[data-research-tools\][^{}]*:has\(:is\(details\[open\], button\[aria-expanded="true"\]\)\)\s*\{\s*grid-template-columns: 1fr/,
   );
   assert.match(
     jsx,

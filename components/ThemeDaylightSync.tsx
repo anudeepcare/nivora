@@ -6,7 +6,25 @@ import { DAYLIGHT_EVENT, resolvedTheme } from "@/lib/theme-preference";
 export default function ThemeDaylightSync() {
   const pathname = usePathname();
   useLayoutEffect(() => {
-    const landing = pathname === "/" || pathname === "/sample";
+    const landing = [
+      "/",
+      "/sample",
+      "/login",
+      "/reset-password",
+      "/about",
+      "/pricing",
+      "/help",
+      "/contact",
+      "/terms",
+      "/privacy",
+      "/methodology",
+      "/risk",
+      "/reliability",
+      "/pace",
+      "/portfolio-check",
+      "/track-record",
+      "/changelog",
+    ].includes(pathname);
     const sync = () => {
       let stored: string | null = null;
       try {

@@ -108,6 +108,9 @@ function HomeOverview() {
   const [chosenCompany, setChosenCompany] = useState("");
   const [radarOpen, setRadarOpen] = useState(false);
   const [, setMarketDay] = useState("");
+  const [openReview, setOpenReview] = useState<
+    "week" | "quarter" | "tools" | null
+  >(null);
   const { access } = useAccess();
   const state = useWorkspaceData("all", { scanPace: false }),
     { workspace, quotes, model, prefix, demo } = state;
@@ -739,21 +742,83 @@ function HomeOverview() {
           </nav>
         </aside>
       </div>
-      {hasQuarter && (
-        <div className={edition.quarter}>
-          <p className={edition.overline}>
-            <Layers3 size={15} aria-hidden="true" />
-            Financial results
-          </p>
-          <HomeQuarterHighlights rows={quarterRows} prefix={prefix} />
+      <section
+        className={edition.closing}
+        data-today-closing=""
+        aria-label="More in Today"
+      >
+        <div className={edition.reviewBar}>
+          {[
+            ...(symbols.length ||
+            demo ||
+            (access.admitted && !access.sampleOnly && access.features.news)
+              ? [
+                  {
+                    key: "week" as const,
+                    label: "Week ahead",
+                    detail: nextEvent
+                      ? nextEvent.symbol + " · " + dateLabel(nextEvent.date)
+                      : "Events & releases",
+                    Icon: CalendarDays,
+                  },
+                ]
+              : []),
+            ...(hasQuarter
+              ? [
+                  {
+                    key: "quarter" as const,
+                    label: "Quarterly results",
+                    detail:
+                      quarterRows.length +
+                      (quarterRows.length === 1 ? " company" : " companies"),
+                    Icon: Layers3,
+                  },
+                ]
+              : []),
+            {
+              key: "tools" as const,
+              label: "Research tools",
+              detail: "Planning & notes",
+              Icon: SlidersHorizontal,
+            },
+          ].map(({ key, label, detail, Icon }) => (
+            <button
+              key={key}
+              type="button"
+              id={`today-trigger-${key}`}
+              aria-controls={`today-review-${key}`}
+              aria-expanded={openReview === key}
+              className={edition.reviewControl}
+              onClick={() =>
+                setOpenReview((current) => (current === key ? null : key))
+              }
+            >
+              <Icon size={17} aria-hidden="true" />
+              <span>{label}</span>
+              <small>{detail}</small>
+              <span className={edition.reviewChevron} aria-hidden="true"></span>
+            </button>
+          ))}
         </div>
-      )}
-      <div className={edition.closing} data-today-closing="">
-        <div className={homeStyles.briefContainer} data-week-ahead="">
-          <h2 className={edition.closingTitle}>
-            <CalendarDays size={19} aria-hidden="true" />
-            Week ahead
-          </h2>
+        {hasQuarter && (
+          <div
+            id="today-review-quarter"
+            role="region"
+            aria-labelledby="today-trigger-quarter"
+            hidden={openReview !== "quarter"}
+            className={edition.reviewPanel}
+          >
+            <HomeQuarterHighlights rows={quarterRows} prefix={prefix} />
+          </div>
+        )}
+        <div
+          id="today-review-week"
+          role="region"
+          aria-labelledby="today-trigger-week"
+          hidden={openReview !== "week"}
+          className={edition.reviewPanel}
+          data-week-ahead=""
+        >
           <section
             className={homeStyles.dailyBrief}
             aria-label="Daily market briefing"
@@ -935,48 +1000,32 @@ function HomeOverview() {
             )}
           </section>
         </div>
-        <aside
-          className={homeStyles.dailyThought}
-          data-edition-note=""
-          aria-label="Auryn thought"
+        <div
+          className={edition.reviewPanel}
+          role="region"
+          id="today-review-tools"
+          aria-labelledby="today-trigger-tools"
+          hidden={openReview !== "tools"}
+          data-research-tools=""
         >
-          <Lightbulb size={18} aria-hidden="true" />
-          <div>
-            <span>
-              <strong>Auryn thought</strong>{" "}
-              <time dateTime={day}>{dateLabel(day)}</time>
-            </span>
-            <p>{dailyPerspective(day)}</p>
-          </div>
-        </aside>
-        <section
-          className={homeStyles.researchTools}
-          aria-label="Research tools"
-        >
-          <div className={edition.toolHeading}>
-            <h2 className={edition.closingTitle}>
-              <SlidersHorizontal size={19} aria-hidden="true" />
-              Research tools
-            </h2>
-            <nav
-              className={homeStyles.workspaceShortcuts}
-              aria-label="Workspace shortcuts"
+          <nav
+            className={homeStyles.workspaceShortcuts}
+            aria-label="Workspace shortcuts"
+          >
+            <Link
+              className={homeStyles.workspaceLink}
+              href={`${prefix}/portfolio`}
             >
-              <Link
-                className={homeStyles.workspaceLink}
-                href={`${prefix}/portfolio`}
-              >
-                Portfolio <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-              <Link
-                className={homeStyles.workspaceLink}
-                href={`${prefix}/monthly-plan`}
-                aria-label="Build this month’s research plan"
-              >
-                Monthly plan <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            </nav>
-          </div>
+              Portfolio <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+            <Link
+              className={homeStyles.workspaceLink}
+              href={`${prefix}/monthly-plan`}
+              aria-label="Build this month’s research plan"
+            >
+              Monthly plan <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </nav>
           <div className={homeStyles.actionGrid}>
             <ContributionCompare symbols={symbols} prefix={prefix} />
             {symbols.length > 0 && (
@@ -1003,8 +1052,22 @@ function HomeOverview() {
               </details>
             )}
           </div>
-        </section>
-      </div>
+          <aside
+            className={homeStyles.dailyThought}
+            data-edition-note=""
+            aria-label="Auryn thought"
+          >
+            <Lightbulb size={18} aria-hidden="true" />
+            <div>
+              <span>
+                <strong>Auryn thought</strong>{" "}
+                <time dateTime={day}>{dateLabel(day)}</time>
+              </span>
+              <p>{dailyPerspective(day)}</p>
+            </div>
+          </aside>
+        </div>
+      </section>
     </section>
   );
 }

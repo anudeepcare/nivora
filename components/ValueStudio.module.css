@@ -53,8 +53,8 @@
   background: var(--surface);
 }
 .root.root.root :global(.valuation-board-grid > article > strong) {
-  font-size: 28px;
-  margin: 10px 0 6px;
+  font-size: clamp(20px, 1.65vw, 25px);
+  margin: 5px 0 4px;
 }
 .root.root.root :global(.valuation-board-grid > article > p) {
   font-size: 13px;

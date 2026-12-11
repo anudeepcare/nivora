@@ -425,7 +425,11 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
     <section
       className={`${decisionStyles.compare} ${compareStyles.page} ${plaidDiscovery.compare}`}
     >
-      <header className={compareStyles.heading} data-plaid-tone="purple">
+      <header
+        className={compareStyles.heading}
+        data-reading-heading=""
+        data-plaid-tone="purple"
+      >
         <div>
           <span className={compareStyles.eyebrow}>CONTRIBUTION COMPARISON</span>
           <h1>

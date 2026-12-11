@@ -1,18 +1,18 @@
 diff --git a/PREVIEW-LOCALLY.md b/PREVIEW-LOCALLY.md
-index 12e491d..0fd8768 100644
+index 0fd8768..0b855b4 100644
 --- a/PREVIEW-LOCALLY.md
 +++ b/PREVIEW-LOCALLY.md
 @@ -15,11 +15,11 @@ Open http://127.0.0.1:3000/preview/overview. Use the main navigation to open Wat
  
  ## Check exactly which layout you are viewing
  
--This release is `auryn-prism-20261211`. Visit /auryn-release.json on the same origin as the page. The application sends this file with Cache-Control: no-store. It identifies the layout edition. The exact Git commit is available in the Vercel deployment details, and in the preview footer when Vercel supplies the public preview variables. A market quote date identifies an observation. It cannot establish which app version is running.
-+This release is `auryn-detail-20261211`. Visit /auryn-release.json on the same origin as the page. The application sends this file with Cache-Control: no-store. It identifies the layout edition. The exact Git commit is available in the Vercel deployment details, and in the preview footer when Vercel supplies the public preview variables. A market quote date identifies an observation. It cannot establish which app version is running.
+-This release is `auryn-detail-20261211`. Visit /auryn-release.json on the same origin as the page. The application sends this file with Cache-Control: no-store. It identifies the layout edition. The exact Git commit is available in the Vercel deployment details, and in the preview footer when Vercel supplies the public preview variables. A market quote date identifies an observation. It cannot establish which app version is running.
++This release is `auryn-finish-20261211`. Visit /auryn-release.json on the same origin as the page. The application sends this file with Cache-Control: no-store. It identifies the layout edition. The exact Git commit is available in the Vercel deployment details, and in the preview footer when Vercel supplies the public preview variables. A market quote date identifies an observation. It cannot establish which app version is running.
  
  ## If you later choose to push to your existing preprod branch
  
--The ZIP also includes AURYN-CHANGES.patch. It applies the redesign from this bundle to the existing branch and keeps the rest of your checkout intact. The commands below assume you unzipped the bundle into a folder called AURYN-Prism-Full-Source in Downloads. Update that path if you extracted it elsewhere.
-+The ZIP also includes AURYN-CHANGES.patch. It applies the redesign from this bundle to the existing branch and keeps the rest of your checkout intact. The commands below assume you unzipped the bundle into a folder called AURYN-Detail-Full-Source in Downloads. Update that path if you extracted it elsewhere.
+-The ZIP also includes AURYN-CHANGES.patch. It applies the redesign from this bundle to the existing branch and keeps the rest of your checkout intact. The commands below assume you unzipped the bundle into a folder called AURYN-Detail-Full-Source in Downloads. Update that path if you extracted it elsewhere.
++The ZIP also includes AURYN-CHANGES.patch. It applies the redesign from this bundle to the existing branch and keeps the rest of your checkout intact. The commands below assume you unzipped the bundle into a folder called AURYN-Refined-Full-Source in Downloads. Update that path if you extracted it elsewhere.
  
  From your existing repository, run the following. If the first command lists unrelated work, save it before applying the patch. If the check reports a conflict, stop and review it before committing.
  
@@ -20,34 +20,39 @@ index 12e491d..0fd8768 100644
  git status --short
  git switch preprod
  git pull --ff-only origin preprod
--PATCH="$HOME/Downloads/AURYN-Prism-Full-Source/AURYN-CHANGES.patch"
-+PATCH="$HOME/Downloads/AURYN-Detail-Full-Source/AURYN-CHANGES.patch"
+-PATCH="$HOME/Downloads/AURYN-Detail-Full-Source/AURYN-CHANGES.patch"
++PATCH="$HOME/Downloads/AURYN-Refined-Full-Source/AURYN-CHANGES.patch"
  git apply --check "$PATCH" && git apply --index "$PATCH"
  git diff --cached --stat
  ```
-@@ -40,10 +40,10 @@ git commit -m "Refine Auryn layouts and chart readings" && git push origin prepr
+@@ -36,14 +36,14 @@ When you are ready to update preprod, run the build and push the reviewed change
+ 
+ ```sh
+ npm ci && npm run build
+-git commit -m "Refine Auryn layouts and chart readings" && git push origin preprod
++git commit -m "Refine Today, account themes and workspace density" && git push origin preprod
  git rev-parse --short=7 HEAD
  ```
  
--Open the existing Vercel project and choose Deployments. Find the Ready deployment for preprod with the same commit printed by Git. Open that deployment and check /auryn-release.json. Repeat that check on your usual preprod branch URL. Both should report auryn-prism-20261211. An old deployment-specific URL will keep showing its own build. If the commit matches and the release marker is present on the usual URL, look for the dark, faceted Today heading, the counted ticker filters when several companies have news, and the matched candle and legend colors in Pace.
-+Open the existing Vercel project and choose Deployments. Find the Ready deployment for preprod with the same commit printed by Git. Open that deployment and check /auryn-release.json. Repeat that check on your usual preprod branch URL. Both should report auryn-detail-20261211. An old deployment-specific URL will keep showing its own build. If the commit matches and the release marker is present on the usual URL, look for Week ahead and Research tools at the bottom of Today. A fresh browser profile will open the public homepage in light mode, even when your device prefers dark. Previously saved theme choices are respected.
+-Open the existing Vercel project and choose Deployments. Find the Ready deployment for preprod with the same commit printed by Git. Open that deployment and check /auryn-release.json. Repeat that check on your usual preprod branch URL. Both should report auryn-detail-20261211. An old deployment-specific URL will keep showing its own build. If the commit matches and the release marker is present on the usual URL, look for Week ahead and Research tools at the bottom of Today. A fresh browser profile will open the public homepage in light mode, even when your device prefers dark. Previously saved theme choices are respected.
++Open the existing Vercel project and choose Deployments. Find the Ready deployment for preprod with the same commit printed by Git. Open that deployment and check /auryn-release.json. Repeat that check on your usual preprod branch URL. Both should report auryn-finish-20261211. An old deployment-specific URL will keep showing its own build. If the commit matches and the release marker is present on the usual URL, look for the compact Week ahead and Research tools controls at the bottom of Today. Quarterly results appears when comparisons are available. Open any control to expand its full content. A fresh browser profile opens the public homepage, login, registration and password recovery in light mode even when the device prefers dark. Previously saved theme choices are respected.
  
  Vercel's guide is at https://vercel.com/docs/deployments/generated-urls.
  
  ## Verification scope
  
--The production build, lint and 2,766 distributed tests passed. The separate historical Pace calibration suite depends on external benchmark files that are not included in the source snapshot. Live providers, real account actions, billing and private administrator functions were not exercised in the local fixture review.
-+The layout update is based on preprod commit aa7bee4. The app includes automated checks for the public landing theme, chart inspection and branding. The separate historical Pace calibration suite depends on external benchmark files that are not included in the source snapshot. Live providers, real account actions, billing and private administrator functions were not exercised in the local fixture review.
+-The layout update is based on preprod commit aa7bee4. The app includes automated checks for the public landing theme, chart inspection and branding. The separate historical Pace calibration suite depends on external benchmark files that are not included in the source snapshot. Live providers, real account actions, billing and private administrator functions were not exercised in the local fixture review.
++The layout update is based on preprod commit 0c5f791. The app includes automated checks for the public landing theme, chart inspection and branding. The separate historical Pace calibration suite depends on external benchmark files that are not included in the source snapshot. Live providers, real account actions, billing and private administrator functions were not exercised in the local fixture review.
 diff --git a/SOURCE-SNAPSHOT-MANIFEST.sha256 b/SOURCE-SNAPSHOT-MANIFEST.sha256
-index 7fa8a1d..c8652e6 100644
+index c8652e6..596be6c 100644
 --- a/SOURCE-SNAPSHOT-MANIFEST.sha256
 +++ b/SOURCE-SNAPSHOT-MANIFEST.sha256
 @@ -19,7 +19,7 @@ b6e3f3aab8a613d0f6c78daf4401e90ff0d1651d29bce0c129edbc32dc6dd2e9  MODERN-WORKSPA
  bc7f333d2fbeb0f2bbe93c2048925a64c2c84b0d45d76e66cc600829a49b2511  OVERVIEW-REFINEMENT-20261109.md
  206168fc9875ef22140555f30840225723f15ed0b569d5026e4fafc965e18fb8  PREPROD-ENHANCEMENTS-20261108.md
  0f0a9086fd67e3d313bc45479c388b442d10fafc0b1f803d4147de45b5020cbd  PREPROD-RELEASE-NOTES.md
--9d5a441189d38dd1ac401f5739d37850d7a84033ffdad25770051d90735c09ea  PREVIEW-LOCALLY.md
-+5bb32e4bfb6bd92f935bfaa3d2cb9e0f37a4f32a4400465619831c0891e5eb92  PREVIEW-LOCALLY.md
+-5bb32e4bfb6bd92f935bfaa3d2cb9e0f37a4f32a4400465619831c0891e5eb92  PREVIEW-LOCALLY.md
++9464de947a1c9ac4902657eeed667305f51deaefb258322be7924e28025957ed  PREVIEW-LOCALLY.md
  49d508f539c3cecf1bd42b6f67440d133cbc1f2acacc223b837ea8d81f4ff83d  PRODUCTION-FALLBACK-20261109.md
  c9356b6677e0a8ba147811fe5c682ea96cdaeaae942affc3b1b8f593090a7bfa  README.md
  44995e64669fff50da0ad559f3922ccca517c5bdd4b546fd2d1e4bbb543e2b5f  RELEASE-ANALYST-AND-PACE-20261112.md
@@ -55,1902 +60,1598 @@ index 7fa8a1d..c8652e6 100644
  88f16be28bcc0ef35948cb623a7687a9e48164627482e4361eff5b819847745c  app/auth/callback/route.ts
  692a7012edbe34442b90e15bb58374637724949987190cd43410ab700ce804a2  app/auth/confirm/route.ts
  2d95bd698969dedec7754d93cde40e9fceae30e2153f9885e6af94947f5574d1  app/core/auryn-controls.css
--2c9fee1b9e9a8f96a877798fd9a137710d9b52b99e19f3ad86a1d5d021980205  app/core/auryn-prism.css
-+c0b59d181872ebf2ae563c70c877cd064f759537ab2453cf8430edf708c249c7  app/core/auryn-prism.css
+-c0b59d181872ebf2ae563c70c877cd064f759537ab2453cf8430edf708c249c7  app/core/auryn-prism.css
++c713ad74e872fbb3f33706ac9dc440fcd045ffdc0a2bf24fc463db3a335d99d3  app/core/auryn-prism.css
  c6b802134390497812f98c0dfe6d8dc320a72094004e60dfc0c3eb38c53b27da  app/core/compatibility.css
  e4a9a02efee653e79645299bbb1ef8ad7bc601c12720f1c951844756b6cb563a  app/core/foundation.css
  e2b36253f7356d9ed2c5f244479dbae323fa992e749e0d8a1ad2694205823e3f  app/core/legacy-panels.css
-@@ -157,12 +157,13 @@ e2fd9e468b4a9b43cb73825af5326498fb664c8d8d1203ce7bf4564d6e6bf285  app/core/neste
+@@ -157,13 +157,13 @@ e2fd9e468b4a9b43cb73825af5326498fb664c8d8d1203ce7bf4564d6e6bf285  app/core/neste
  fe9c412ab1d9b90efd82cbf2716caa96f25e0dac4200fb20c208bf2f973399c2  app/core/plaid-secondary.css
  8c6093f3b425b50102f001fcaa6fb3cb6149deffbe31553962c89a9c82c4d2ed  app/core/plaid-theme.css
  969f67295049dc858d843a02826a0ad8d2889d74dddd04abc339fea197ba2e69  app/core/readability.css
-+367faba0a47a14a3e0e96c0ef44dcf2f86d6b134646a3d30d9bff36fa86667e0  app/core/reading-density.css
+-367faba0a47a14a3e0e96c0ef44dcf2f86d6b134646a3d30d9bff36fa86667e0  app/core/reading-density.css
++d299671a2a90730b87326640b2af3197254a32ec78258e5ad4d66da366ed9499  app/core/reading-density.css
  649a119355a55abbe108b79e2238000abb22ce328696eaf888de659a9829388d  app/core/reference-fonts.css
  7df7fa54a5ca18484e54a7c720ad190870fb5897beaa530b0e287f254e715bb2  app/core/reference-tabs.css
  cca8ca15c4b7ef1efbe314c8b64c295231a6a9166d2d54d76f44a0653e464fb6  app/core/surfaces.css
  43b9573c61ce1970aefddb98c30b5db355f168716a957c37431b67a81fa59442  app/core/table-interaction.css
  5fba0d095a768e382e8d0639be5f0588cc62ecc93fd19beff9b18a0281fac6d7  app/core/tokens.css
--57862c21eb0746c04cfea6e83bb788e6eec989fa7b95283d00c0a0efc31cc5f4  app/layout.tsx
-+500f73a92f00f484bb88181542796294c819d2f7ff5d6300fe494019677fd731  app/layout.tsx
+-500f73a92f00f484bb88181542796294c819d2f7ff5d6300fe494019677fd731  app/layout.tsx
++18192f510a168838b5e0a8ef7ad9c83b2accbecf6a01efc0deb8b4b7181bd532  app/layout.tsx
  49d5348aeb8ff785ed4ad68e2a2e021eba95dd2ac1578dab18fc0403c1006858  app/not-found.tsx
  8ea060120f9a578937836c92bffdfc3c73b3bd6695f99e9f74db2a897ff8d299  app/opengraph-image.tsx
  cb985c22298cf136610bdb17c43aff2907eeaa0381e4cf2ea079bd33f5177d84  app/pace/page.tsx
-@@ -211,7 +212,7 @@ c4fe1659a8ff28a0d4f59e7bfd312f48f82ce1484b16d32641e634d86c2e724f  components/Cha
- 277c404525758850c38d42a38664a62885e35c5ff406e34466766211e5c4312f  components/CompanyEvents.tsx
- 1ad2d224d2f9a73892b670459569adcbb698b42a2a0d2b961c5da9d7efda3700  components/CompanyKpiChart.module.css
- bdef5072959df28a81c08c5d0ea04ed62b5c8a1b00c4f3e21badee5e5834066c  components/CompanyKpiChart.tsx
--e41e81d2d0a399b6a1b02f87a9ecef4a9f10f3f52d21cb81c30abb83a7d9eddd  components/CompanyMetrics.module.css
-+b953a723311e8c623df47bcae3a23e7bbf86466142315dbc309a380dec1c14b4  components/CompanyMetrics.module.css
- 78bc20b4a15a1db657b4e33ce4f849c04cfb3dce0957b58305dc2624bc0bc0a0  components/CompanyMetrics.tsx
- 9d3b4e178beb2f5d0a00c6b86fe9bfe6eb21c9f7b389b89db121638711ef325c  components/CompanyRelationships.tsx
- 574e5319710cc19255a12484c4a7c2748995f546ecbd6932ba40ea31d248bb66  components/CompanySparkline.tsx
-@@ -239,7 +240,7 @@ ec163ce9ab5d2a0c9116859c320a09d32f2183d1ce8e8b43913a7cf970d909ad  components/Dec
- 266850b554afe0932d32ea6d7ef7e307788e8de4bb2847bf6f2990c56bbb50f4  components/DecisionWatch.tsx
- b9bcc00002642c03a004a569feecd7b1ad2a2975a87994d49c43ba4043093c28  components/DecisionWorkspace.module.css
+@@ -242,10 +242,10 @@ b9bcc00002642c03a004a569feecd7b1ad2a2975a87994d49c43ba4043093c28  components/Dec
  12154d33af3b418237ae8b18f30e2c5ea6902ace8e50ef478f4605ce639e463f  components/DecisionWorkspace.tsx
--a700777a8171bb490a986a778842d70a1dcd63f308117a6dd101f4a9fab3473e  components/DirectResearchLenses.module.css
-+a608c2999372d8f02bcdd1fd7ed3ab8f16e90a0047eb2a972c88c01a4f27b775  components/DirectResearchLenses.module.css
+ a608c2999372d8f02bcdd1fd7ed3ab8f16e90a0047eb2a972c88c01a4f27b775  components/DirectResearchLenses.module.css
  0bf44c3f8be146a5d6545c2e1da32069952c8f86d55856a01e33bd1a221aa411  components/DirectResearchLenses.tsx
- f305e910b5508f08df0301b9d9eb7fc01b028ec82aa4d70d1d540b8116cc0e67  components/Discover.tsx
+-f305e910b5508f08df0301b9d9eb7fc01b028ec82aa4d70d1d540b8116cc0e67  components/Discover.tsx
++09e878480195df3c532e74d9ca3b9e4b948718dff6ce994b04ae9f6a7715fb5a  components/Discover.tsx
  09c1901d2747b35d391ed39ea85e6812f18f86860f6c3ee1c39434d13c705cdb  components/DiscoverWorkspace.module.css
-@@ -299,8 +300,8 @@ c0955720f47a40431dedbace8df71dfa24b6db02036c33e52f098ff94b486616  components/Hom
+-aef10511a4e0b02d36421484198c0d4b1294ac3c2a711815f55fc6007b0723fa  components/DiscoveryPlot.module.css
+-4bd14de9e1c05370bb14ee4a1d1670f5dab4b958ef09b8c54f83ce1305ddc84f  components/DiscoveryPlot.tsx
++4b90ea084e57dcdf44676a29a01a4daedbec4a4093e92d16fee41e50680717af  components/DiscoveryPlot.module.css
++4d2c53660e5bf09bba545e24d1541ad3e7c2a0dc1f37453650db4be886ae0388  components/DiscoveryPlot.tsx
+ 57113796c9704198276eee17bbaab56867a58e179d2c56745aa3b994754f0fd4  components/DisplayPreferences.tsx
+ 518d60c735d49bc08321995a5bca93996890d6efd298f587751522f62abe94fa  components/EarningsAnalysisPanel.module.css
+ 43fd856ad6cd5454862133cfa0559687a33f3b4ca88b99feedbe4cb639b62511  components/EarningsAnalysisPanel.tsx
+@@ -300,7 +300,7 @@ c0955720f47a40431dedbace8df71dfa24b6db02036c33e52f098ff94b486616  components/Hom
  5f5382094cc3f56072edc4975e412a21a6a117e01a221320ef86c07672de18a6  components/HomeRadar.tsx
  5cc6f4376b2d68138f3560bf21d44c9cd2cd3811acde2b55d18a0d3004b04dc4  components/HomeUpdates.tsx
  01a6634616d8f5af355fc8ac58ac68b30e8b74c3e21764877656278f238f03c5  components/HomeWorkspace.module.css
--0b2ccf7e9b67a0788065795def4ba7cb827734fe45847400579b2917fdded3de  components/HomeWorkspace.tsx
--816f23e997750b50199ddb9a812d6605685086cd9d25bb0d237cccbf12448453  components/IndicatorOverview.module.css
-+ef6ecf7b86c0ac7836daea0d0f7c23c1d7ebdd474930f670b7588ed4f854ef5b  components/HomeWorkspace.tsx
-+dc4bf58b54eb1f1c3caa52a50662970783ce9b6cf6ccd1205740baf7220d1f13  components/IndicatorOverview.module.css
+-ef6ecf7b86c0ac7836daea0d0f7c23c1d7ebdd474930f670b7588ed4f854ef5b  components/HomeWorkspace.tsx
++e7f6125bc6b88927cae408d0e9c7d063caef9dce51297c71862cb24deae2d3b7  components/HomeWorkspace.tsx
+ dc4bf58b54eb1f1c3caa52a50662970783ce9b6cf6ccd1205740baf7220d1f13  components/IndicatorOverview.module.css
  0ad147302ff6c458ed08a1f387a83068cc64ce61885412d49bd253cfbd754b52  components/IndicatorOverview.tsx
  5729a9423a482af910748a08c74e1b7511ce4838c610da882b3d32265fb527ba  components/InsiderAnalystEvidence.tsx
- 6c6f33dd9c8b3e144d0815bfac6362cc7e375fd4dac925bb4031a18f6719a58d  components/InstitutionDetail.tsx
-@@ -311,7 +312,7 @@ eaaf60ef8b7c8889f6c53ad65b0665311715e6fa20c9adcd29fcd9592a41acb5  components/Ins
- 4111eb9ef26a256b1bae93141463997ac04d3664fe806b25b9c248cc0b93be94  components/InstitutionalFlows.tsx
- d3173c3dbf371c3e176bd5577972e6eb093f824eb840feab90b1c338ec9b9b5f  components/IntegratedExperience.module.css
- 28785b53a89d0f87dc65da578137f49f3ea58dba3d1bda2e3ace278bf867e4e6  components/IntegratedResearch.tsx
--b00f4f4803d3568397efb241c06f1134e1e16b6d3defda815da024f4daafff1d  components/IntelligenceTable.module.css
-+f06db0ba66477245a31285480724e91df334967ab912a1f8cbbda189304f1940  components/IntelligenceTable.module.css
- c46cc3cf6bc0a3c4b3b78c4046ed2101e45b8b55eb15c9d552dab82ba01aa774  components/IntelligenceTable.tsx
- fc5fb49f7512954de24fafda5a833d031653c242f0702aec95987e2598101d86  components/LaunchScreen.module.css
- c9c37d8d9a9d0e4d9aa41f17ef19f8b78ffca93a18618815ee05a2c909388331  components/LaunchScreen.tsx
-@@ -336,13 +337,13 @@ e33f42e1a6fdd8d73d41ac62d6aec81874cb66366f630e38f1c8746f90f3ec48  components/Mar
+@@ -337,8 +337,8 @@ e33f42e1a6fdd8d73d41ac62d6aec81874cb66366f630e38f1c8746f90f3ec48  components/Mar
  cf3eb8c2d2f33a2c6a7504df77a4f9574281a53aa7c998918411e97e2b14e9a9  components/MarketWorkspace.tsx
  5801e20aa8bbeda81e835e45298879f95619667e524d5f4474188295720a0575  components/MetricProvenance.tsx
  fdb2043faa9a963c027440ac13c6f61a4c2f6532e1f40e7642b1716735a3f72f  components/ModelAssessment.tsx
--b0e707cbc45f8a732c72521337152d486555ce07a1d329d1388b4df0421c3631  components/MonthlyPlan.module.css
-+7745002be618b0fe70c60e8357664ed0620a55d26bc7dba7a5ad05d77061fe8f  components/MonthlyPlan.module.css
- ee78f1abe72c2c33515e460516aa65f05791839860631323b8a2769bdb868486  components/MonthlyPlan.tsx
+-7745002be618b0fe70c60e8357664ed0620a55d26bc7dba7a5ad05d77061fe8f  components/MonthlyPlan.module.css
+-ee78f1abe72c2c33515e460516aa65f05791839860631323b8a2769bdb868486  components/MonthlyPlan.tsx
++b0e8ba35cfa54a74401418c2929f3a6cfec3c051fa2b0621aa255fd0e47c4064  components/MonthlyPlan.module.css
++3791d9affc1fa8a72895cc63141bceed39fdc9a39127f07d9aeb90259bd409bc  components/MonthlyPlan.tsx
  9ccdbb3cfbe0cfc4cc2df02b7086bbef26811603a558e87a946ce58e39cef49a  components/MovementContext.tsx
  9589d771634bd3b8ffb8868ba8274ceee76964953a5ea2879c6f459b1968ea2d  components/NamedAnalystProfiles.tsx
  bdd77ad72a4bf6df6206324d8d2e8629ee5b89a1c838ff6ed2cc02d98deead99  components/OpportunityMap.module.css
- 51cefa880bee5fe941305039876a48e8e3ff4752d185976f0229c5bba254f9eb  components/OpportunityMap.tsx
--75069103704a7f171c69372bb5229e03a18ac99bbbbe281ec12f8067ff8917ef  components/OptionsDesk.module.css
-+67e94c320e761ec07f6c44c79c5b27ba8fc245e57359940dbe43db00e7959bb7  components/OptionsDesk.module.css
- b5aa42a2f6abb79c6189dd10710a1bad21bdde0233c68bbfd1c40b9ea6dad0e9  components/OptionsDesk.tsx
- d268f6c6e9014f0e88e36530637f4064d15be6d603fc2f80880e71644a8e8dbf  components/OptionsExpiryComparison.module.css
- b5cce9b761ecdec8acefbc303d9ada6900c927fc5bd72ca0632b4f56ba002453  components/OptionsExpiryComparison.tsx
-@@ -372,7 +373,7 @@ c6c7316a6c3d0604911297f640446b5e30a18943cf467f3cf76beff80650e65d  components/Own
- 324f34667521a91c4ff6bbc883d645978aa70ac7a5cfb0947fa35db3df11cbc8  components/OwnershipEvidenceMap.tsx
- 7e42d2cfe4892edbd2434355118f49d29f961159e5f73ee33afedfb390391c9f  components/OwnershipPicture.module.css
- 79c06b88e9e886b1f7106f47322aaf2311c4a5c33c160462d3a92293bddb78d5  components/OwnershipPicture.tsx
--91ddaa8218c31d9daed09a0b1ca8fdcb1762f2c6240d700ae670d2ec18d4ee26  components/PaceDeskDetails.module.css
-+698a32097358a5055ca418c8969d66c5f1eff972fa24742b6703cd42bedd5e2d  components/PaceDeskDetails.module.css
- f0de76a1ba4b97cd399ee412481dab3440f8cd36d938cb1665b3394fff1af3f9  components/PaceEvidenceJourney.module.css
- 6433f2d341624f838f6fcb88ebde536fbb101bb5f1545cb1264f191ba182ed27  components/PaceEvidenceJourney.tsx
- 5be6ed00f32980dbf9fad844376537c53efd950d9952530c03d45ce1f226cbbd  components/PaceGuidance.tsx
-@@ -409,7 +410,7 @@ c7abb0e5e7f0201133fee17219fb7d76824d5762a7b6bc1cb375c17b1ab129c2  components/Por
- 13aef42ce8d2835c35179eea76db7ac4fc2ef54e4b62b190fba5c85f4190f5c0  components/PortfolioRisk.tsx
- cfae16cfb09f7ed5d61a5bea66675c67608f4966b777c96d3c1b4f7434b20d58  components/PortfolioRiskSummary.tsx
- f768a0773aee41a5006cbc0bb21848a295d27e47faf3b40ba46c12a62066b1b2  components/PortfolioTools.tsx
--8b629cd48399091472b08f1cffbbd833ee387474126bc88b117b832a4453ce01  components/PortfolioWorkspace.module.css
-+ca709b5dc1eb14bad089b9de29dabc24b33b41310b8160cb1080625eb0a97f64  components/PortfolioWorkspace.module.css
- e19f5a9c582eb4496f14e427ada3270540099de9f31b808a3e3a86db3238e9f8  components/PositionAwareResearch.tsx
- 8211a2133b09be35f4d3322bf172848957e54cfd1c138f72ecfc9948e3a10436  components/PositionExplorer.tsx
+@@ -382,17 +382,17 @@ c374f87343d2d72171e928b4f6d737319994b1f475ad9cb6560da53efcd8518f  components/Pac
+ ca1bfa78e8bd676580ab90b563863ed2bc966d2807025661361d515cef0377c5  components/PaceHistoryInsights.tsx
+ 5b645c362dfd54dd545280b3dddcadf0aefb9d940ae44992bed58ab713658482  components/PaceInstrument.module.css
+ 0a52db3ca20fb7fb2a32cf6fa3399019622465231bb629f592aef181507bee80  components/PaceInstrument.tsx
+-de67aa7b2d0a551aa0344518131bb89b73d2e63a4dfd79f5b2b9f2a96d4c12ca  components/PaceMonthHistory.module.css
++d755be955c1cd28befc0a5210fa122b7b7d63ee29b039e3f6296c9d07a6800a9  components/PaceMonthHistory.module.css
+ 969a65a3666f7c650534102bdd85dee61c6cf766558502ca1ee68944dba9853c  components/PaceMonthHistory.tsx
+ e9293a1fb08bcc80ce64a11b7bc24f6620a89ac95e55f18270cc212c83ee5561  components/PacePriceZones.module.css
+ af55bfc5307fe2a50d5fcbfb56fd7d5d43422b36d0b801b72701ffa4de2f5d6f  components/PacePriceZones.tsx
+ cc77f3ba934bf1ae2042011158b2597255c015ac401615343308f575324d426a  components/PaceReadings.tsx
+ dfc6b8256d4c6a7ab0d147507caae00efb4c3a7cf717038f9cdac6f489395137  components/PaceRecordFeed.tsx
+-4c26f71db8689ae596729152d30e76537187aca6372225978e3b44ecb8af1977  components/PasswordRecovery.tsx
++6d0af05b05050398e2f3b0de90e53a9d34c48b094e6917dfe126e83619d3844e  components/PasswordRecovery.tsx
+ f899cc66c09f6b5fdd16a37e2ee53c71cdadcc400aa4e776837239e584489ce9  components/PlaidDiscovery.module.css
+ bed93c76ffb4673c53b7062a9ce76a7fac50293efdeb7e010794be1749ae0a2d  components/PlanPanel.tsx
+ 729e138f27cba18298478aeb1bf278c77c4a6a56f74d7ff61be44bad46cb8854  components/Plans.module.css
+-c287359b976f2f0b1485ed2ff3902b56d387990f53b342f6f98ece6b9128d80e  components/Plans.tsx
++20c1088c1cc373e70511c22cb3cc6e16b13055c1f50d1c643b34fcf6c9823f33  components/Plans.tsx
+ e128195bdc9c49c54a7bc70a58314bc4960ab2600ebd834d783a9e8528845f56  components/PoliticianActivity.tsx
+ 76c64816e8879498de5f0412d8462a87033547223b64f84485e719182329b672  components/PoliticianMembers.tsx
+ 510731c8e21467a0d3240293f4364b8931bd03e54c8cc3699bd7a00761ecabad  components/PortfolioChart.module.css
+@@ -416,7 +416,7 @@ e19f5a9c582eb4496f14e427ada3270540099de9f31b808a3e3a86db3238e9f8  components/Pos
  1a2e6ae05b15ac679b39e2218e354a465e0e27af5d127ec7f1cc989388bf6e8f  components/PositionFit.module.css
-@@ -430,16 +431,16 @@ cc71cf8a1c41cb841a4eeb9bcabd2f423d28762d21de4139727545753cff8737  components/Pro
- ad670948c90bdc4a1cbb72d381607b091a951c0615a809eddf8638e92f5675f6  components/ProviderRating.module.css
- d1e332a13c39825361e4f2f94befa79385df62a35c52d304e1a78c89ed4dea66  components/ProviderRating.tsx
- c5bee9b67f45c34f1949e088a6008ff942bd89e378e2486302733eee123603cd  components/PublicEducation.tsx
--9e39e33a08e48a046655c18fba8867bc00ab4bab91566442e5f20ed4babc039f  components/PublicFrame.module.css
-+3f2c5d20ff96641adb51e307f104dd574c06b0585db5e9dc34dae776de562e56  components/PublicFrame.module.css
- 0752bce55fda4d85576ec84d9a9230769c55ef968c1d775316e7aab17a41cd63  components/PublicFrame.tsx
- 6c5ab9527c6177c1903a4b47586dfaed2f4c2b37255e1a57325fde43ef202812  components/PublicHomeLink.tsx
- 49938d9d244a43c57f709d96796b8123b5305c3770d089d90beb1b924f8d1cfd  components/PublicLanding.module.css
--9f0558d90009024db965772050e37163eac4df7b845e5c672633e0f7ab40728c  components/PublicLanding.tsx
--87d54cc8c5af40195c177803bc2aa79fb8debb139394997097f240a85ea83fd5  components/PublicLandingRefresh.css
-+46e11b7edf109113aa92f39461f1ee64fd924977860d2beabe87f948e3a807f0  components/PublicLanding.tsx
-+2df1a9ff717cb37b177878fea514fa5da48300d2bb366d629ca903b9fa4746e5  components/PublicLandingRefresh.css
- c2e8a4e3ac89034a63f482af8be2a3c25663d95544b2bf5555c978d801e2a59a  components/PublicOfficialsEvidence.module.css
- 34fdb52e4648238e084415ae963e742058d4500b79793fcb72c4644ad0a93304  components/PublicOfficialsEvidence.tsx
--dd4a401189eb74502ae231bae972486c897d004a98ab51df4196764d985ae19b  components/PublicPlaidOpening.module.css
--19cc11ded45237abed8b2d43363371c56c6c2042f66b2261ee7d0272111e2030  components/PublicPlaidOpening.tsx
-+83caf5f9672386701506e89853b4e5488cf1e8518d1327815be123b5f8bc8c50  components/PublicPlaidOpening.module.css
-+f4196f2e8b96cb88466391228d25e6d2a6b396df96858647b5f6f49f05121022  components/PublicPlaidOpening.tsx
- 4559d2c2763ee808bc2b796bd2fd87eb9f1988dd80de4f81fec05c7562bb6c8e  components/PublicPortfolioCheck.tsx
- b22b2fa614feb44d49d6602589d678fc0f118a1f28f66578dd0c7f4d11fbaeef  components/PublicationFeeds.module.css
- f49540e510c48fd8adec61d0f4c7ad582d58984b903ec8221a8ca7aae2d0496a  components/PublicationFeeds.tsx
-@@ -447,8 +448,8 @@ f49540e510c48fd8adec61d0f4c7ad582d58984b903ec8221a8ca7aae2d0496a  components/Pub
- 7128f10cec91fbe5cd89803e13724cc58a1f8802f51d27959eac42e6b39b80b6  components/Pwa.tsx
+ 3a2bf8ca721fd85c43f192a220904060cd37ea954ad2cdb2e3c87e5632e9d12d  components/PositionFit.tsx
+ 71fe71becb2d676d3cd77046b884ad81370c875837bfb001dca33d4d4f3fb647  components/PriceProjection.tsx
+-0d63b498cea42ea7a2cc917f82aa63e2cc8b65e5d0a41472d3c8103982bb9672  components/PriceReadout.module.css
++606d1346fde91c15b58cbf1e82c2178114dd14d03cee41c2b0d5a49b6c01e099  components/PriceReadout.module.css
+ bc964b8dd609424a9ef983c0de61e41fae77225e735a106539a641f2dc8bc6e5  components/PriceRiskCases.module.css
+ 20f5989cb8a8f0149ec3b84ddd74e91a2ac7a97635abd0e2b5611749c9ed058c  components/PriceRiskCases.tsx
+ adae61ad2046bac903acec762173441a339b5413fc304e61dbedbede51949982  components/PriceStudyChart.tsx
+@@ -449,7 +449,7 @@ f49540e510c48fd8adec61d0f4c7ad582d58984b903ec8221a8ca7aae2d0496a  components/Pub
  0b3f6f3920c0850d9cf26d90bc3ac1e726d1fa23f9e43fe6df30efde1df2d27f  components/PwaDiagnostics.tsx
  bf0cd897a18c359212905382f581e81388a8705ca69ffd46041fc568266b834b  components/QuickRead.module.css
--2c4b04f75fa05f1bf6feaeacdc5b837488f20a4e838062355c41b46d9ba530f5  components/QuickRead.tsx
--6a5b39562be068556988743e28d0941701e9f729a1bfbeba4cc287a3609ef182  components/ReferenceAtlas.module.css
-+3ab9ccc9b59f145f598dbe60c9e5a65a28d5a1fc78b136333299a42b1778b054  components/QuickRead.tsx
-+e83c60752f39c794eb4a37aefeba33082158959c175a3c9902915bdad2eebae2  components/ReferenceAtlas.module.css
+ 3ab9ccc9b59f145f598dbe60c9e5a65a28d5a1fc78b136333299a42b1778b054  components/QuickRead.tsx
+-e83c60752f39c794eb4a37aefeba33082158959c175a3c9902915bdad2eebae2  components/ReferenceAtlas.module.css
++6e99e69c9259f9f3223a61521fb0f411d3c7f56484d605944e9564e326cb1260  components/ReferenceAtlas.module.css
  4309db9e62e73ea3698de0a7062d1cb50de60f8a486f464f546dbbd74f47af96  components/ReferenceAtlas.tsx
  71564481623c02215f469b7a1e5fa5e08d91a8f9ef0123c4a257157ce056d2ac  components/ReferenceCockpit.module.css
  57e377c511561f32768eea1149530ac615722df72e3ee05cdb2a33848e699aa9  components/ReleaseNotes.module.css
-@@ -465,7 +466,7 @@ ff891f54b22e3ebe69d3c67ceb5fc52701f1403c1f65bc2c97335196a2c2830f  components/Res
+@@ -466,7 +466,7 @@ ff891f54b22e3ebe69d3c67ceb5fc52701f1403c1f65bc2c97335196a2c2830f  components/Res
  9f915eb6dee5b1f1961214fd366799735aa025c095e90b29331658d1a2fe72ab  components/ResearchDetails.tsx
  138b6195889dd7900020d8ee3d76ec290ab325a94474cf636404ce3ecb309dbc  components/ResearchEvidence.tsx
  8349c79d7202a41c22df98bda00c69188d2cec04fb9d71954b3e01a78678ba7f  components/ResearchEvidenceDisclosures.css
--7522965fbf9dff2d6f8053d6ec29246e126c686cc611aaf347e1679d2eea5bd9  components/ResearchEvidenceGrid.module.css
-+8d6b0b714e2e459cdc973611b5a9f0fa1c283baadea480c1df311acb6a9a54d1  components/ResearchEvidenceGrid.module.css
+-8d6b0b714e2e459cdc973611b5a9f0fa1c283baadea480c1df311acb6a9a54d1  components/ResearchEvidenceGrid.module.css
++b9ab2ef6b8819f3c6db8e55c385051626929f44e79b45472a25f88b32093ac3d  components/ResearchEvidenceGrid.module.css
  902285d5c643d87e2c2646b0153eb7b03bbc8a29934b34e2fd584f815e3520eb  components/ResearchEvidenceGrid.tsx
  a10c56e8bbc16930856456029271ef02e98460d49a67067e1bbf77e886f5c6fb  components/ResearchHeaderPace.module.css
  5d669a6590c3d0f82157d38400cb1a210ebf413e0269fe93e7ba95f8042773a1  components/ResearchHomePage.tsx
-@@ -511,12 +512,12 @@ fd2196a1bde7558121bef7ad567e4c460b5b38d736ff0db7b2d205140382a900  components/Sen
- 3818aa55b24f11cac9e2a03319447a2300c9eb60f49a9edd0a3be30c4693a333  components/SentiSenseReport.module.css
+@@ -513,8 +513,8 @@ fd2196a1bde7558121bef7ad567e4c460b5b38d736ff0db7b2d205140382a900  components/Sen
  574295ba055a0916eeeb62e152859118928343fbe228bdec936fc342763e04ff  components/SentiSenseReport.tsx
  18a1f4282d79f69608933d8a388364acaaf328e881c48c821f8ef27cadf592fe  components/SentiSenseStories.tsx
--d8e61a991a0e025d21a38395a74501f927d6695fbb1514e344212e64bb9a2324  components/Session.module.css
--92d39eb6230843295be8829cc354ada53a42d8264c90303149ac4fda52d0490e  components/Session.tsx
-+2a7c866e66a10513c9bb6f8c8d5a445cc0cca49f346ba0bfcd8731b6882ad6ec  components/Session.module.css
-+dd7d568b72f6d4841296b312af5430d556b6ee3acc852b0c91db4ae451128649  components/Session.tsx
- 542ca018d1f7fec04fcfe644887295fea3f8d2199dc08716319b1c2fc64ff7c8  components/SessionAccess.css
+ 2a7c866e66a10513c9bb6f8c8d5a445cc0cca49f346ba0bfcd8731b6882ad6ec  components/Session.module.css
+-dd7d568b72f6d4841296b312af5430d556b6ee3acc852b0c91db4ae451128649  components/Session.tsx
+-542ca018d1f7fec04fcfe644887295fea3f8d2199dc08716319b1c2fc64ff7c8  components/SessionAccess.css
++98f172212332168cbc0ea64c4eeede164ab13c953831b4dd1b2e1fcdf60ab837  components/Session.tsx
++35677477c77603f7f0b44fff72801dde7b0bafe0b3153f7fdd301232da653c6a  components/SessionAccess.css
  6e954cd8fc5b0e02accc959c7e92dd9ff16b767675b402f3f579decf3c0219ac  components/SessionBrief.tsx
  54a8d73cd24770d7afd890365052bb75f96c2a5c94d9e90f5a20498d19bea69d  components/SettingsExperience.tsx
--0fd72d7310a874b7a3ba4b13ebcac218c7c3a8c25e26465b9fbf3c5829d8a359  components/SettingsPage.module.css
-+e02c930a7e717dbc842c000bb65188901c38661d34eadb3dbc8e017b83207467  components/SettingsPage.module.css
- dd90828b29d26374ddde931974c8698c8992855b1441e9d8da43ae333e4052da  components/Shell.tsx
- 09d01236e0abef70bd237102f742c326c15b08ab3ee98479d6fb70b228d6fa3b  components/SpecializedScenario.tsx
- dd2a37e3b3075f07b0b43ff4f3854b87533bc6be766e8480fe0a6044bc1ee2a2  components/StockFacts.module.css
-@@ -525,7 +526,7 @@ dd2a37e3b3075f07b0b43ff4f3854b87533bc6be766e8480fe0a6044bc1ee2a2  components/Sto
- d41986e8ce9deb33bd6659ad52879d0fda82208a4ef67cc03b04aea0b63e9d9b  components/StockInsights.tsx
- 14472b386913308b8701f96890b0b268baa1a259344165d80db975b2d52df24a  components/StockPillars.module.css
- 3fae2470b82231ea6173e93e2b76654ecc4aea14de1c67f1c9e51780ac5b0c8b  components/StockPillars.tsx
--a274ca7a4928eb4fa4122a864d7e591a6030c1d5afaf4fb418881b648f67e2cd  components/StockScreener.module.css
-+ddc09b89d8211010131cb9d8648351436351b821297c32487c9bb2267dd09896  components/StockScreener.module.css
- d3a987b55a6a22c7bd2b4d553752236386f084690b73ae8cad75abec3da287e9  components/StockScreener.tsx
- 10f9334d0e4ee56e3f78d5be706da12dad68c068f2a27ea723988711164ad94c  components/StockSentiment.module.css
+ e02c930a7e717dbc842c000bb65188901c38661d34eadb3dbc8e017b83207467  components/SettingsPage.module.css
+@@ -532,16 +532,16 @@ d3a987b55a6a22c7bd2b4d553752236386f084690b73ae8cad75abec3da287e9  components/Sto
  da9b620a506dd0e7f7eeda31f9ca1fa4ab2826e2b56e2acc732e9cfcd42264e1  components/StockSentiment.tsx
-@@ -535,12 +536,12 @@ bf92e28a27163346ec5ab8d7cb66fab475b3b410c12e488b62671a9fe0331a2a  components/Sup
+ 6cede9c5c11cb3b3b1c73797ff32b6a05bd3aa6e6ddc22de13998c3eae19419b  components/SupportInbox.module.css
+ bf92e28a27163346ec5ab8d7cb66fab475b3b410c12e488b62671a9fe0331a2a  components/SupportInbox.tsx
+-5da2d2e87f80fa3a24d8fd4a29bc4b3a770358968aa0b0c21632d03de3e4c23f  components/SupportingViews.tsx
++c02f02355530de2ce8a35081beb3233ef7d00c71f9f3bdf807163aff4f0d6a0a  components/SupportingViews.tsx
  28b8feeaf0cec32a9e3742fd217d8bf94edc549862de417ff3e3f150200db9e2  components/TargetsEstimates.module.css
  3c1d3ef5e316ca757b1c4ae8c785562304ed211ed0bd5487f2f56f8723f7a88e  components/TargetsEstimates.tsx
  29147d569d20b10ec6dc90a0f47ca2d91710c18e9009f71a65c9650db8015fb4  components/TechnicalDashboard.tsx
--b0fb31bf495b024eadc9fd628bcbb45202541518c0f2ee8bbae468e0c6276a81  components/TechnicalLevelMap.module.css
-+a8353c81649785cd4a0002e563e5ab3762ddc9e5066b0bb8d83b57dd78c106a9  components/TechnicalLevelMap.module.css
+ a8353c81649785cd4a0002e563e5ab3762ddc9e5066b0bb8d83b57dd78c106a9  components/TechnicalLevelMap.module.css
  305ed24be93999b3d95908038f4eabf1f22e259de8c9b293c59a47d356dbac73  components/TechnicalLevelMap.tsx
  f6d895e4feabfc816ebdb372b44181a352881de588468c29972a109e4c2e1bf9  components/TechnicalLevels.tsx
--6e3e388c42998523da0e958da35416f4b5a0a8cd2daa6d30c5359a454650e67e  components/ThemeDaylightSync.tsx
-+16ccf784637ad05adeff51e0ac585adbbe20a5400fcfef6d76a9186296f9e0d9  components/ThemeDaylightSync.tsx
+-16ccf784637ad05adeff51e0ac585adbbe20a5400fcfef6d76a9186296f9e0d9  components/ThemeDaylightSync.tsx
++bad74a6765c9ee999c59e7c521432efc26245826f536a4e344c32e907b62f0c6  components/ThemeDaylightSync.tsx
  fa857c392e75cb6d9d45920c46cd7074275acad0a1f9bfa2ec4b0d6e25c25d27  components/TimingContext.tsx
--a1be4c2598ab48a75e816d6605a1e3f436e153529a16dc60ee4ed81b0dc81789  components/TodayEdition.module.css
-+9a523636278c13c62bf504a3fe45f6de50e38f6f0a2645f5ce8d4b061245c9e1  components/TodayEdition.module.css
+-9a523636278c13c62bf504a3fe45f6de50e38f6f0a2645f5ce8d4b061245c9e1  components/TodayEdition.module.css
++3564d08bdf81653799b1dedacdec2e7b6f92dbc667faa09830c4a184bebfd67b  components/TodayEdition.module.css
  7199c8b44e5463c9251989d8a505c5dc04d7c7bfb1563eb9e5b2b2799afbea33  components/TodayMacroWatch.module.css
  eb897219ece3b720e2261d97d3f78b8147d55d2d9c237b8c9976bc49c61f7463  components/TodayMacroWatch.tsx
  fa4b87b9f40f69fd13970d8a5ebb32dddc3475d7b7f6609baad02f196f672974  components/TodaySequence.module.css
-@@ -568,7 +569,7 @@ e25c7781e4553380e9715e12d7424d1ad6756f585833771c66554e21c124216f  components/Wor
- bf352c8da5899444ef12bc86eae420e375c58e7bc5299074e170c36608a9351d  components/WorkspacePace.tsx
- 89a567b3af551454e883fe46f776f4c1413e6d41598d60b2dab778d24aa7c042  components/WorkspacePreferences.tsx
- f458165ce524525c31058fb5dae8839e865a07887932a941718e8a77e14e7045  components/WorkspacePrimitives.module.css
--afcf7f8965a6978dfe0cc7c254d516532ab65b859e7f63cdcfe63139b3b1e4ee  components/WorkspaceShared.tsx
-+b836224c0c716ef9486026d59eae9db043527b1c63b34451ae78c53640ea162f  components/WorkspaceShared.tsx
- c0c5bc94d91d5185b0f4fe799737d72725a94f02c11b943c091c85d97e958c09  components/WorkspaceShell.module.css
- ea0ae0ed92707d85f18225bf401064e669c0d7920c596d8b2be6f0e74a59c40e  components/WorkspaceVisuals.module.css
- b929ba5c8c58ebea1f7ec2b7a23866dff4eb31d265e3d9a5f06ee77ef0d5037d  components/useHomeFeed.ts
-@@ -1212,7 +1213,7 @@ c7f578c2174c5905061c6893949e121180a00dd9855431b4e5e6ec585c1cc2eb  package.json
+@@ -559,7 +559,7 @@ cabdfa862be1258aaeb7b4c246b86a72c23f0a6b979419f1817463a49d3277c0  components/Val
+ 3a4d04d7e5ea4ba2a055597af981e9a362137663dd04a0ef660ad19ec0d87a64  components/ValuationExplain.tsx
+ bb0d422ab16cbde13dc2a60b061f2d1d0e05205dc87a2d2b76374a3402e178b3  components/ValuationLab.tsx
+ b06d028abc9a643786ab82b1bcdd767526d614c3d48b2ef636daaf7cb56a0a07  components/ValuationMethods.tsx
+-cfe64bf375b5c47a3964952dd8ad9dd3dcddc56f9bc7e04ba4fe77c265b7995b  components/ValueStudio.module.css
++da6c059f2d00d5ae3e7af93cfc19994abf4c73a2a454e64fb91fe4605a98f077  components/ValueStudio.module.css
+ 3142bd83547251d9e574b7a5dd6a65e2b02d9e570b070795c73bce163e9783cf  components/ValueStudio.tsx
+ 341322cbc46d0ddfed63d85f56630a783595f22a3f4ba035acfa1f7437fba196  components/VannaMap.module.css
+ 69d49f137a0cc139cd7182a7b3f4c4667bed6e389ded28777d924896131fa4f6  components/VannaMap.tsx
+@@ -1213,7 +1213,7 @@ c7f578c2174c5905061c6893949e121180a00dd9855431b4e5e6ec585c1cc2eb  package.json
  9f0f650dd8628391737c1a778fe01c52f8b1652c5f476f501f9656b1916eaf73  public/apple-touch-icon.png
  e984d78e634ece0d9f0a84b94c1175b14c62fc6f19837d6eb010adbddf416f4e  public/auryn-facets.svg
  71a5abb3e68593750da2574e17d9e28b1da1ebbd19939be9b50a8b07d96738b6  public/auryn-prism-01.svg
--6bd49539bc61fa62c515e4afd14dbf05b24db0878c5853229432d3a405085829  public/auryn-release.json
-+9639efe0c793072761e22effabec086e6a298e99390f5c1fd3685abe224f7c0a  public/auryn-release.json
+-9639efe0c793072761e22effabec086e6a298e99390f5c1fd3685abe224f7c0a  public/auryn-release.json
++2aad0ae8b7c4cf34e61d199030ce1c85e15f5921694fbd108f6651d0cc30c355  public/auryn-release.json
  4a7d88c77b4bc39ff84f2e058ba8f015636c50ce33588a86d9da97defe519933  public/fonts/Commissioner-OFL.txt
  2bada5ea45c3c63b7f1ea1f88ce9672c9e4f0c42b2c3b7378949084fe55a3066  public/fonts/DM-Mono-OFL.txt
  58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b  public/fonts/Manrope-OFL.txt
-@@ -1531,6 +1532,7 @@ b7f0fa30cef35393389c56d4ffc779bd99d8fc48ab5dbae2334313d558a6c584  tests/decision
+@@ -1455,12 +1455,12 @@ d3c118984ddd407b54c3bfba8216dbbdda17321612c5cf6b355c3d582392b1a0  tests/auryn-ed
+ 95a10a0626e34161b35198a07780dd4badcf7061184652538bccbd6be57470e9  tests/auth-compact-entry.test.mjs
+ 304caa4ae6b0ebb1d30bca81107588e4b45484ec46c19675b68feb9bc3d6ab04  tests/auth-fullscreen-r37.test.mjs
+ b0ba4603fa4bb3634ff28d4c6cd6a2dcaaa93e85fae6b8b4e885592b8e5a9ee9  tests/auth-launch.test.mjs
+-ead9125e4a143c51207124ed56c6b9c69178de405ada5c03a4506f6dfa4d372b  tests/auth-legal-overlay.test.mjs
++0018146f030e233368baa9a2baadfc4f91d452b3215901427692797e96c5373d  tests/auth-legal-overlay.test.mjs
+ b7e172f3335c04e02b547ac8b48867a12b595b0ef09e3411c596cc528bffe685  tests/auth-persistence.test.mjs
+ 096bbe729c2b61a26ad38b40a4961520098237010160459f5e8f45d871fac427  tests/auth-providers.test.mjs
+ 6fa9b5e1c488db0a340b14c0e5221192125d19a9430e8ce4ccc8abcfdcfb3a05  tests/auth-public-readability.test.mjs
+ ae44afbfb7b6c63f87da6248be2542184382e3a8f043c61fa7019488984c8ec6  tests/auth-secondary-controls.test.mjs
+-4bed5b963f73f21862d8b69ae9d0fd01d53b0b774ee5fe9ffff1d227b2e55d1d  tests/auth-side-banner-r36.test.mjs
++72eb92996e541a2d8bc5e1d94fa1c4858e0baac3114aec4b7dbc59f89e655b38  tests/auth-side-banner-r36.test.mjs
+ f4f23d1e14046a62cdadb2a31d221f35f354850159bad81dfdae445d66d0d296  tests/auth-social-sizing.test.mjs
+ a23564ea49a6a3b647dfc80560fc19547ae02b4054d9c5388b2ada787df6f7bb  tests/billing-cancellation.test.mjs
+ 6cce0921da89f74e2412fe50c12441e746bde3c5d2d9b2de9bbe4d22259d3733  tests/billing-diagnostics.test.mjs
+@@ -1532,7 +1532,7 @@ b7f0fa30cef35393389c56d4ffc779bd99d8fc48ab5dbae2334313d558a6c584  tests/decision
  d4fc6127fb5f3f98aa70fc4f270ea730ebb03f77579856052a573e45d485ca64  tests/decision-tools.test.mjs
  53a57cff5c1f05c2d5b3b7b4893e82f6a1513aae7acc41503308e4ca2cd84a93  tests/deployment-preflight.test.mjs
  73f9677541fde310f94fe05c108a3883df90b9c9742188efab3a36a92437ec4e  tests/desktop-navigation-row.test.mjs
-+544699adb41706118c52e0a286f763643d3a83d943f8a417ceb73b0f1fc0bb5f  tests/detail-layout.test.mjs
+-544699adb41706118c52e0a286f763643d3a83d943f8a417ceb73b0f1fc0bb5f  tests/detail-layout.test.mjs
++ac0f948de20edf9f6e1e711a10c902331b1dc8cb7a0ab914cc49e11ddc88bb95  tests/detail-layout.test.mjs
  18925281e0101c1f31f810283f4a0627e918048c81c86f426fb2bbe1d3078f25  tests/direct-research-lenses.test.mjs
  cca77a7b77e85c0197081a254b3e2d47166966de485ea30eff3a2420ba04880a  tests/discover-saved-criteria.test.mjs
  1c26a5fe5cb1bafee4921a50d76b60eaa8ef5314b9343045efdad897420c93cc  tests/discovery-plot.test.mjs
-@@ -1604,7 +1606,7 @@ f65252f7fa8247ebbb6ee797d007a8baa115924f142d913bd73ca0acb7c2668a  tests/home-pre
- d82a14a7fbfc06a9373ebece66ea09fff1f17764f8926e9f5e66fa2ba4bb962a  tests/home-quarter-highlights.test.mjs
- f68794df948c338d7da3bd813142796a50118d4806ea31ec0dbe80f43f2c753d  tests/home-radar-performance.test.mjs
- 202db8bc55fa99f54bbf27d7ca2825ccb5a11d40d4ff00d10a0dcdf70e6c4f43  tests/home-results-separation.test.mjs
--5bf33622b8c99bfea1cb5b7c9c18e39a24c719fa2c2e8c65d4f4f1a736c1b695  tests/home-workspace.test.mjs
-+5a40edeb54cebc17606a8e8ebf33080a2e78562c349325199ae749ce1cdb139c  tests/home-workspace.test.mjs
- 87f344f2c92c95b642aed34c9c3d797b27c1d5e1b8da339cf5dce588448005af  tests/independent-business-evidence.test.mjs
- 93fc87aa063806541a4cd8d0831cd2ecfe0ab9d74ee6fe8dd70e87a6f0f3ce43  tests/independent-evidence-origin.test.mjs
- c7dafb1600f0768ca788d0bafdd27b6902d3cc9a4064744af27e5c3f2c705793  tests/independent-pace-adapter.test.mjs
-@@ -1794,8 +1796,8 @@ c22ccf7aaf63421c9d4089e5dc96ea6eaf8283f06504eab04c5804d7a829075b  tests/public-c
- 9bea1ea2f8a440e5e7a2cc3d62a0a08eb650ca82aca3756066537a04eaeea2ab  tests/public-officials-evidence.test.mjs
- 1327ccd8c8af338c524872e5a56c0757969aab654d2e3983a22d173c58db3027  tests/public-palette-density.test.mjs
- 5184cea91fa5e6b9d1b0f4755b99fc7958debaa8a24f8294761eebb01ca5d231  tests/public-plaid-opening.test.mjs
--ed66fa5f719fdcdc314b3e4cc3dce65b8b2c8d97a581be11040061a35a11b658  tests/public-r34.test.mjs
--beb9eb23cef17e22ca18bafb011f1980bcecfa0a00e21f84ead14d5c9a2ae312  tests/public-r35.test.mjs
-+23876ace2d9837d309897f152153e91eb4bedc5dcd9bf001ee863002f20a72e3  tests/public-r34.test.mjs
-+8d5ab94a0931df341eb74ea586dc0449e277d0a643ca4aaf92df2df3055932c3  tests/public-r35.test.mjs
- 250d2e4049e0ada98322e95bb21508e450c4f3d6dd35e4260f550cb1127095f2  tests/publication-feeds.test.mjs
- 87cfd3febc4cc0604bf001e71136cf414e3a13d777a9f52a4534d32f808d6029  tests/publication-search.test.mjs
- 9e2794a508d163addd15cc8edb7599a5ee8570daf1f4072a8b8c0b83118a00a0  tests/pwa-lifecycle.test.mjs
-@@ -1990,7 +1992,7 @@ b336b0b77fac52530e7923ac736da27dfec021ea1533efc12d2c922ae30e29dc  tests/technica
- 17c27cad4a1ddfb323ad10a26bb0eba6e663b7eb8af3ba3038f284ecec52bdb9  tests/technical-depth.test.mjs
- ced1c242cac828a9df801667c9ccd5bf737c0ed6c7053ead6e0c9d925d4842df  tests/technical-expanded.test.mjs
- 640e507f4b5e01a49284a9859fa33c81e465ac90acd93d5deed7598f697b763f  tests/technical-level-compact.test.mjs
--dbe3bc54613f957d29afcc92abfa5c7a016d70615e7c5611fd04b29921835f90  tests/theme-preference.test.mjs
-+976c1788b90544b26ba9eff470e4e3efec3d3dfec7a2db3a37654be4b8367918  tests/theme-preference.test.mjs
- f691f3d7da9b706c4493fdfef4f836a06d60a6ecc063ef1c437a2b2f56f9f6ab  tests/thesis-job-route.test.mjs
- d2c719aca408666d17a51bbc343dc6cb9fbd9dbaea1d193193d064611af54ab4  tests/thesis-monitor-coverage.test.mjs
- bd810591290ed49e4ca70ce9d7d49650dc4e21c75a34f6744cb559e5a385a9bd  tests/thesis-queue-sql.test.mjs
+@@ -1837,7 +1837,7 @@ e8d5ae0fe041b96976b6873bcc461563c11b496ba23df330fc941b293a85830b  tests/r37-mana
+ b260b4725b86ced0ce0e3e4d74b6a9834c91880ca20e4ccc8aace3013697ab21  tests/r37-options-evidence-layout.test.mjs
+ dd1d38610209c14f479cfab34bdacfc5926bbf58f226ee444a544dc799e4e3f1  tests/r37-pace-evidence-layout.test.mjs
+ 5a68d0e1cf1002b7912e06da24d41f8a5489836447d990191362bb2a3f6f03bb  tests/r37-shell-utility.test.mjs
+-715977df8ddecf13f3de79ef80f0ecca3e563f3f1630a9a8ef588b3229ef074e  tests/r37-today-editorial.test.mjs
++9b6a81af9d754dd212fce736fe6d43892827a84fcb0412d3471d6cb4f4f7e595  tests/r37-today-editorial.test.mjs
+ b1fdf6edea6783623f55e7b46dc010990030d80078f81384800c43eb95a10727  tests/r39-analyst-hierarchy.test.mjs
+ 7ce8c58d05df75f46bf33174afb7887b86c0def2f4f9b02c117b6e4ed5e2f21f  tests/r39-event-evidence-grid.test.mjs
+ 67f43e313f787bd3e0b8705f5eb1143cdb159a8c067b4c1ac27185492da5d803  tests/r39-owner-handbook-manual.test.mjs
 diff --git a/app/core/auryn-prism.css b/app/core/auryn-prism.css
-index 917e28e..2872d02 100644
+index 2872d02..fc9f890 100644
 --- a/app/core/auryn-prism.css
 +++ b/app/core/auryn-prism.css
-@@ -47,22 +47,6 @@
-   padding: clamp(15px, 2.1vw, 30px);
-   margin-block: 6px 12px;
+@@ -106,17 +106,6 @@
+   background: transparent;
+   padding-block: 5px;
  }
--#auryn-app .research-page > header[data-company-mast]::before,
--#auryn-app
--  :is(.approved-workspace, [aria-labelledby="market-options-title"])
--  > [data-workspace-heading]::before {
--  content: "";
--  position: absolute;
--  z-index: -1;
--  pointer-events: none;
--  width: min(32%, 295px);
--  height: 100%;
--  inset-block: 0;
--  left: 47%;
--  transform: translateX(-10%);
--  background: url("/auryn-prism-01.svg") 50% 47% / contain no-repeat;
--  opacity: 0.27;
+-#auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] {
+-  background:
+-    radial-gradient(ellipse at 84% 14%, #356367aa, transparent 51%),
+-    linear-gradient(135deg, #1b203a, #3e315e 66%, #284351);
 -}
- #auryn-app .research-page nav[data-research-nav="primary"] {
-   display: flex;
-   gap: 3px;
+-#auryn-app .mp-auth[data-plaid-page="access"] .auth-brand-facets {
+-  width: min(60%, 24rem);
+-  right: -6%;
+-  top: 8%;
+-  opacity: 0.93;
+-}
+ :root[data-theme="dark"] #auryn-app {
+   --auryn-wash: linear-gradient(110deg, #292741, #282b36 57%, #1c3c3a);
+   --auryn-active: linear-gradient(120deg, #51447b, #3c5a6d);
 diff --git a/app/core/reading-density.css b/app/core/reading-density.css
-new file mode 100644
-index 0000000..64b5fe3
---- /dev/null
+index 64b5fe3..b69d304 100644
+--- a/app/core/reading-density.css
 +++ b/app/core/reading-density.css
-@@ -0,0 +1,167 @@
-+/* Product content uses the same editorial spacing as the daily briefing.
-+   Each plot keeps its native sizing and each status keeps its original meaning. */
-+#auryn-app {
-+  --reading-gap: clamp(10px, 1.05vw, 16px);
-+  --reading-inset: clamp(10px, 1.15vw, 16px);
-+  --reading-soft: color-mix(in srgb, var(--card) 93%, #aca1ee);
-+}
-+#auryn-app #content:not(:has(.approved-home)) {
-+  padding-block-start: clamp(8px, 1.2vw, 16px);
-+}
-+#auryn-app
-+  :is(
-+    .approved-workspace:not(.approved-home),
-+    .research-page,
-+    [aria-labelledby="market-options-title"]
-+  )
-+  :is([data-workspace-heading], header[data-company-mast]) {
-+  padding: clamp(12px, 1.4vw, 20px);
-+  margin-block: 4px 8px;
-+  min-height: 0;
-+}
-+#auryn-app #research-content {
-+  gap: var(--reading-gap);
-+}
-+#auryn-app .research-page [data-research-nav="primary"] {
-+  margin-block: 4px 6px;
-+}
-+#auryn-app .research-page [data-nested-navigation] {
-+  gap: 3px 6px;
-+  margin-block: 4px 7px;
-+  padding-block: 0;
-+}
-+#auryn-app .research-page [data-nested-navigation] > button {
-+  min-height: 44px;
-+  padding-block: 5px;
-+}
-+#auryn-app
-+  :is(
-+    .approved-workspace:not(.approved-home),
-+    .research-page,
-+    [data-plaid-page]
-+  )
-+  :is(.section-head, [data-section-heading], .desk-heading) {
-+  margin-block: 0 8px;
-+  gap: 6px 12px;
-+}
-+#auryn-app
-+  :is(.approved-workspace:not(.approved-home), .research-page)
-+  :is(.section-head, [data-section-heading], .desk-heading)
-+  p {
-+  margin: 3px 0 0;
-+  max-width: 76ch;
-+  line-height: 1.45;
-+}
-+#auryn-app [data-summary-metric] {
-+  box-sizing: border-box;
-+  min-width: 0;
-+  min-height: 0;
-+  gap: 4px;
-+  padding: var(--reading-inset);
-+  border: 0;
-+  border-radius: 10px;
-+  background: var(--reading-soft);
-+}
-+#auryn-app [data-summary-metric] > strong {
-+  font: 650 clamp(20px, 1.7vw, 27px) / 1.18 var(--font-ui);
-+  font-variant-numeric: tabular-nums;
-+}
-+#auryn-app [data-summary-metric] small {
-+  font-size: 13px;
-+  line-height: 1.4;
-+}
-+#auryn-app [data-quick-read] {
-+  margin-block: 6px 10px;
-+}
-+#auryn-app [data-quick-read] > h3 {
-+  margin: 0 0 6px;
-+}
-+#auryn-app [data-quick-read] > div {
-+  gap: 0 14px;
-+  border-block: 1px solid var(--line);
-+}
-+#auryn-app [data-quick-read] article {
-+  border: 0;
-+  border-radius: 0;
-+  background: transparent;
-+  padding: 10px 0;
-+  gap: 8px;
-+}
-+#auryn-app [data-quick-read] article p {
-+  margin: 3px 0 0;
-+  line-height: 1.4;
-+}
-+#auryn-app
-+  [data-research-section]
-+  :is(
-+    .durability-grid,
-+    .funding-metrics,
-+    .technical-summary-strip,
-+    .desk-key-metrics,
-+    .desk-secondary-metrics,
-+    .context-highlights,
-+    .valuation-board-grid,
-+    .analyst-summary
-+  ) {
-+  gap: 8px 12px;
-+}
-+#auryn-app
-+  [data-research-section]
-+  :is(
-+    .durability-grid,
-+    .funding-metrics,
-+    .technical-summary-strip,
-+    .desk-key-metrics,
-+    .desk-secondary-metrics,
-+    .context-highlights,
-+    .valuation-board-grid,
-+    .analyst-summary
-+  )
-+  > * {
-+  padding: var(--reading-inset);
-+  min-height: 0;
-+  border-radius: 10px;
-+}
-+#auryn-app
-+  [data-research-section]
-+  :is(.technical-summary-strip, .desk-key-metrics, .desk-secondary-metrics)
-+  > * {
-+  background: var(--reading-soft);
-+}
-+#auryn-app
-+  :is(.research-page, .approved-workspace:not(.approved-home))
-+  :is([data-numeric="true"], dd, time) {
-+  font-variant-numeric: tabular-nums;
-+}
-+#auryn-app
-+  [data-research-section]
-+  :is(
-+    .business-history,
-+    .earnings-review,
-+    .analyst-workspace,
-+    .company-updates,
-+    .financing-context
-+  ) {
-+  padding: var(--reading-inset);
-+}
-+#auryn-app
-+  :is(.approved-workspace:not(.approved-home), .research-page)
-+  .approved-table-toolbar {
-+  gap: 8px 12px;
-+  margin-block: 5px 9px;
-+}
-+#auryn-app #content [data-auryn-footer] {
-+  margin-block-start: 14px;
-+  padding-block: 4px;
-+}
-+@media (max-width: 650px) {
-+  #auryn-app [data-quick-read] article + article {
-+    border-top: 1px solid var(--line);
-+  }
-+  #auryn-app .research-page [data-mobile-view-switch] {
-+    margin-block: 4px;
-+  }
-+  #auryn-app .research-page [data-mobile-view-switch] select {
-+    min-height: 44px;
-+  }
-+}
-diff --git a/app/layout.tsx b/app/layout.tsx
-index 4fa4ca6..bba3158 100644
---- a/app/layout.tsx
-+++ b/app/layout.tsx
-@@ -18,6 +18,7 @@ import "./core/plaid-theme.css";
- import "./core/plaid-secondary.css";
- import "./core/auryn-controls.css";
- import "./core/auryn-prism.css";
-+import "./core/reading-density.css";
- export const metadata: Metadata = {
-   metadataBase: new URL(SITE_URL),
-   verification: {
-@@ -46,7 +47,7 @@ export const viewport: Viewport = {
-     { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
-   ],
- };
--const boot = `try{const x=JSON.parse(localStorage.getItem('auryn-appearance-v4')||JSON.stringify({accent:'blue',density:JSON.parse(localStorage.getItem('auryn-appearance-v1')||'{}').density}));document.documentElement.dataset.accent=['blue','teal','violet','rose'].includes(x.accent)?x.accent:'blue';document.documentElement.dataset.density=x.density==='compact'?'compact':'comfortable'}catch(e){};try{document.documentElement.dataset.pwa=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true?'true':'false'}catch(e){};try{const r=document.documentElement,s=localStorage.getItem('auryn-product-theme');r.dataset.theme=s==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):s==='daylight'?((h=>h>=${DAYLIGHT_START}&&h<${DAYLIGHT_END})(new Date().getHours())?'light':'dark'):s==='light'?'light':'dark';r.style.colorScheme=r.dataset.theme;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=r.dataset.theme==='dark'?'#080d18':'#f7f7f5';m.removeAttribute('media')});r.dataset.textSize=localStorage.getItem('auryn-product-text')==='large'?'large':'standard';r.dataset.motion=localStorage.getItem('auryn-product-motion')==='reduce'?'reduce':'system'}catch(e){}`;
-+const boot = `try{const x=JSON.parse(localStorage.getItem('auryn-appearance-v4')||JSON.stringify({accent:'blue',density:JSON.parse(localStorage.getItem('auryn-appearance-v1')||'{}').density}));document.documentElement.dataset.accent=['blue','teal','violet','rose'].includes(x.accent)?x.accent:'blue';document.documentElement.dataset.density=x.density==='compact'?'compact':'comfortable'}catch(e){};try{document.documentElement.dataset.pwa=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true?'true':'false'}catch(e){};try{const r=document.documentElement;let s=null;try{s=localStorage.getItem('auryn-product-theme')}catch(e){};r.dataset.theme=s==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):s==='daylight'?((h=>h>=${DAYLIGHT_START}&&h<${DAYLIGHT_END})(new Date().getHours())?'light':'dark'):s==='light'||(s!=='dark'&&['/','/sample'].includes(location.pathname))?'light':'dark';r.style.colorScheme=r.dataset.theme;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=r.dataset.theme==='dark'?'#080d18':'#f7f7f5';m.removeAttribute('media')});r.dataset.textSize=localStorage.getItem('auryn-product-text')==='large'?'large':'standard';r.dataset.motion=localStorage.getItem('auryn-product-motion')==='reduce'?'reduce':'system'}catch(e){}`;
- export default function Layout({ children }: { children: React.ReactNode }) {
-   return (
-     <html
-diff --git a/components/CompanyMetrics.module.css b/components/CompanyMetrics.module.css
-index 015d7df..658bdfe 100644
---- a/components/CompanyMetrics.module.css
-+++ b/components/CompanyMetrics.module.css
-@@ -59,3 +59,21 @@
- .metrics :global(.metric-tone-neutral) {
-   color: var(--ink);
- }
-+
-+.metrics.metrics {
-+  gap: 8px 12px;
-+}
-+.metrics.metrics > div {
-+  border: 0;
-+  border-radius: 0;
-+  border-block-start: 1px solid var(--line);
-+  padding: 9px 0;
-+  background: none;
-+}
-+.metrics.metrics strong {
-+  font-weight: 660;
-+}
-+.metrics.metrics small {
-+  margin-top: 2px;
-+  line-height: 1.4;
-+}
-diff --git a/components/DirectResearchLenses.module.css b/components/DirectResearchLenses.module.css
-index 45cff55..b57a2dc 100644
---- a/components/DirectResearchLenses.module.css
-+++ b/components/DirectResearchLenses.module.css
-@@ -378,3 +378,24 @@
- .eventsSupporting :global(.evidence-with-activity:has(> :only-child)) {
-   grid-template-columns: minmax(0, 1fr);
- }
-+
-+.lens .grid {
-+  border: 0;
-+  gap: 1px;
-+  border-radius: 10px;
-+}
-+.lens .metric.metric {
-+  padding: var(--reading-inset);
-+}
-+.events.events .eventColumns {
-+  gap: var(--reading-gap);
-+}
-+.events .calendarPanel,
-+.events .streamPanel {
-+  padding: var(--reading-inset);
-+  border: 0;
-+  border-radius: 10px;
-+}
-+.eventFilters {
-+  row-gap: 4px;
-+}
-diff --git a/components/HomeWorkspace.tsx b/components/HomeWorkspace.tsx
-index 434842e..3000700 100644
---- a/components/HomeWorkspace.tsx
-+++ b/components/HomeWorkspace.tsx
-@@ -1,7 +1,12 @@
- "use client";
- import { useEffect, useState } from "react";
- import edition from "./TodayEdition.module.css";
--import { BookOpen, Layers3 } from "lucide-react";
-+import {
-+  BookOpen,
-+  CalendarDays,
-+  Layers3,
-+  SlidersHorizontal,
-+} from "lucide-react";
- import { homeQuarterHighlights } from "@/lib/home-quarter-highlights";
- import { useResource } from "./Session";
- import { quoteHealth } from "@/lib/quote-health";
-@@ -728,9 +733,6 @@ function HomeOverview() {
-             <Link href={`${prefix}/watchlist`}>
-               Watchlist <ArrowUpRight size={15} />
-             </Link>
--            <Link href={`${prefix}/portfolio`}>
--              Portfolio <ArrowUpRight size={15} />
--            </Link>
-             <Link href={`${prefix}/research`}>
-               Research <ArrowUpRight size={15} />
-             </Link>
-@@ -746,237 +748,263 @@ function HomeOverview() {
-           <HomeQuarterHighlights rows={quarterRows} prefix={prefix} />
-         </div>
-       )}
--      <div className={homeStyles.briefContainer}>
--        <section
--          className={homeStyles.dailyBrief}
--          aria-label="Daily market briefing"
--        >
--          <TodayMacroWatch today={day} preview={!!demo} />
--          {symbols.length > 0 && (
--            <div
--              className="home-evidence-layout"
--              data-calendar-empty={
--                !eventGroups.length && !brief.reported.length
--              }
--            >
--              <section
--                className="home-evidence-panel home-events-panel"
--                id="home-earnings"
--                aria-label="Company earnings and events"
-+      <div className={edition.closing} data-today-closing="">
-+        <div className={homeStyles.briefContainer} data-week-ahead="">
-+          <h2 className={edition.closingTitle}>
-+            <CalendarDays size={19} aria-hidden="true" />
-+            Week ahead
-+          </h2>
-+          <section
-+            className={homeStyles.dailyBrief}
-+            aria-label="Daily market briefing"
-+          >
-+            <TodayMacroWatch today={day} preview={!!demo} />
-+            {demo && (
-+              <section aria-label="U.S. market watch" data-preview-calendar="">
-+                <h3>Market watch</h3>
-+                <p>The U.S. release calendar is unavailable in this preview.</p>
-+              </section>
-+            )}
-+            {symbols.length > 0 && (
-+              <div
-+                className="home-evidence-layout"
-+                data-calendar-empty={
-+                  !eventGroups.length && !brief.reported.length
-+                }
-               >
--                <SectionHead
--                  title="Earnings & events"
--                  className={homeStyles.calendarHeader}
--                  action={
--                    <button
--                      className={homeStyles.calendarRefresh}
--                      onClick={feed.refresh}
--                      disabled={feed.loading}
--                      aria-label="Refresh company events"
--                      title={
--                        feed.data?.retrievedAt
--                          ? `Updated ${quoteTime(feed.data.retrievedAt)}`
--                          : "Refresh events"
--                      }
-+                <section
-+                  className="home-evidence-panel home-events-panel"
-+                  id="home-earnings"
-+                  aria-label="Company earnings and events"
-+                >
-+                  <SectionHead
-+                    title="Earnings & events"
-+                    className={homeStyles.calendarHeader}
-+                    action={
-+                      <button
-+                        className={homeStyles.calendarRefresh}
-+                        onClick={feed.refresh}
-+                        disabled={feed.loading}
-+                        aria-label="Refresh company events"
-+                        title={
-+                          feed.data?.retrievedAt
-+                            ? `Updated ${quoteTime(feed.data.retrievedAt)}`
-+                            : "Refresh events"
-+                        }
-+                      >
-+                        <RefreshCw size={18} />
-+                      </button>
-+                    }
-+                  />
-+                  {nextEvent ? (
-+                    <Link
-+                      className={homeStyles.nextEvent}
-+                      href={`${researchLink(nextEvent.symbol, prefix)}?tab=News`}
-                     >
--                      <RefreshCw size={18} />
--                    </button>
--                  }
--                />
--                {nextEvent ? (
--                  <Link
--                    className={homeStyles.nextEvent}
--                    href={`${researchLink(nextEvent.symbol, prefix)}?tab=News`}
--                  >
--                    <span>
--                      <strong>{nextEvent.symbol}</strong>
--                      <ArrowUpRight size={14} aria-hidden="true" />
--                    </span>
--                    <span>
--                      {nextEvent.kind}
--                      {heldSymbols.has(nextEvent.symbol) ? " · Held" : ""}
--                    </span>
--                    <time dateTime={nextEvent.date}>
--                      {nextEvent.date === day
--                        ? "Scheduled today"
--                        : dateLabel(nextEvent.date)}
--                    </time>
--                  </Link>
--                ) : (
--                  <p className={homeStyles.calendarState} role="status">
--                    <span>
--                      {feed.loading
--                        ? "Checking upcoming events…"
--                        : !calendarReady
--                          ? "Calendar coverage is incomplete."
--                          : "No upcoming events returned for the next 7 days."}
--                    </span>
--                  </p>
--                )}
--                {(eventGroups.length > 0 || brief.reported.length > 0) && (
--                  <details className={homeStyles.calendarDetails}>
--                    <summary>Full company calendar</summary>
--                    <p className="home-source-note">
--                      Next 7 days · held companies first on each date. Recent
--                      earnings are listed separately.
-+                      <span>
-+                        <strong>{nextEvent.symbol}</strong>
-+                        <ArrowUpRight size={14} aria-hidden="true" />
-+                      </span>
-+                      <span>
-+                        {nextEvent.kind}
-+                        {heldSymbols.has(nextEvent.symbol) ? " · Held" : ""}
-+                      </span>
-+                      <time dateTime={nextEvent.date}>
-+                        {nextEvent.date === day
-+                          ? "Scheduled today"
-+                          : dateLabel(nextEvent.date)}
-+                      </time>
-+                    </Link>
-+                  ) : (
-+                    <p className={homeStyles.calendarState} role="status">
-+                      <span>
-+                        {feed.loading
-+                          ? "Checking upcoming events…"
-+                          : !calendarReady
-+                            ? "Calendar coverage is incomplete."
-+                            : "No upcoming events returned for the next 7 days."}
-+                      </span>
-                     </p>
--                    {eventGroups.length ? (
--                      <div className="home-event-groups">
--                        {eventGroups.map((group) => (
--                          <div className="home-event-day" key={group.date}>
--                            <time dateTime={group.date}>
--                              {new Intl.DateTimeFormat("en-US", {
--                                weekday: "short",
--                                month: "short",
--                                day: "numeric",
--                                timeZone: "UTC",
--                              }).format(Date.parse(group.date))}
--                            </time>
--                            <div>
--                              {group.events.map((event) => (
--                                <Link
--                                  className="home-event-row"
--                                  key={`${event.symbol}:${event.kind}`}
--                                  href={researchLink(event.symbol, prefix)}
--                                >
--                                  <span>
--                                    <strong>{event.symbol}</strong>
-+                  )}
-+                  {(eventGroups.length > 0 || brief.reported.length > 0) && (
-+                    <details className={homeStyles.calendarDetails}>
-+                      <summary>Full company calendar</summary>
-+                      <p className="home-source-note">
-+                        Next 7 days · held companies first on each date. Recent
-+                        earnings are listed separately.
-+                      </p>
-+                      {eventGroups.length ? (
-+                        <div className="home-event-groups">
-+                          {eventGroups.map((group) => (
-+                            <div className="home-event-day" key={group.date}>
-+                              <time dateTime={group.date}>
-+                                {new Intl.DateTimeFormat("en-US", {
-+                                  weekday: "short",
-+                                  month: "short",
-+                                  day: "numeric",
-+                                  timeZone: "UTC",
-+                                }).format(Date.parse(group.date))}
-+                              </time>
-+                              <div>
-+                                {group.events.map((event) => (
-+                                  <Link
-+                                    className="home-event-row"
-+                                    key={`${event.symbol}:${event.kind}`}
-+                                    href={researchLink(event.symbol, prefix)}
-+                                  >
-                                     <span>
--                                      {event.kind}
--                                      {heldSymbols.has(event.symbol)
--                                        ? " · Held"
--                                        : ""}
-+                                      <strong>{event.symbol}</strong>
-+                                      <span>
-+                                        {event.kind}
-+                                        {heldSymbols.has(event.symbol)
-+                                          ? " · Held"
-+                                          : ""}
-+                                      </span>
-+                                      {/earnings/i.test(event.kind) && (
-+                                        <b
-+                                          className={`earnings-status earnings-${earningsEventState(event, day).status}`}
-+                                        >
-+                                          {earningsEventState(event, day).label}
-+                                        </b>
-+                                      )}
-+                                      <small>
-+                                        {event.detail || "Time not confirmed"}
-+                                      </small>
-+                                      {/earnings/i.test(event.kind) && (
-+                                        <EarningsNumbers
-+                                          event={event}
-+                                          today={day}
-+                                        />
-+                                      )}
-                                     </span>
--                                    {/earnings/i.test(event.kind) && (
--                                      <b
--                                        className={`earnings-status earnings-${earningsEventState(event, day).status}`}
--                                      >
--                                        {earningsEventState(event, day).label}
--                                      </b>
--                                    )}
--                                    <small>
--                                      {event.detail || "Time not confirmed"}
--                                    </small>
--                                    {/earnings/i.test(event.kind) && (
--                                      <EarningsNumbers
--                                        event={event}
--                                        today={day}
--                                      />
--                                    )}
--                                  </span>
--                                  <ArrowUpRight size={16} />
--                                </Link>
--                              ))}
-+                                    <ArrowUpRight size={16} />
-+                                  </Link>
-+                                ))}
-+                              </div>
-                             </div>
--                          </div>
--                        ))}
--                      </div>
--                    ) : null}
--                    {brief.reported.length > 0 && (
--                      <div
--                        className="home-reported-results"
--                        aria-label="Recently reported earnings"
--                      >
--                        <h3>
--                          Recently reported <span>{brief.reported.length}</span>
--                        </h3>
--                        {brief.reported.map((event) => (
--                          <Link
--                            className="home-event-row"
--                            key={`${event.symbol}:${event.date}`}
--                            href={researchLink(event.symbol, prefix)}
--                          >
--                            <span>
--                              <strong>{event.symbol}</strong>
--                              <b className="earnings-status earnings-reported">
--                                Results reported
--                              </b>
--                              <small>{dateLabel(event.date)}</small>
--                              <EarningsNumbers event={event} today={day} />
--                            </span>
--                            <ArrowUpRight size={16} />
--                          </Link>
--                        ))}
--                      </div>
-+                          ))}
-+                        </div>
-+                      ) : null}
-+                      {brief.reported.length > 0 && (
-+                        <div
-+                          className="home-reported-results"
-+                          aria-label="Recently reported earnings"
-+                        >
-+                          <h3>
-+                            Recently reported{" "}
-+                            <span>{brief.reported.length}</span>
-+                          </h3>
-+                          {brief.reported.map((event) => (
-+                            <Link
-+                              className="home-event-row"
-+                              key={`${event.symbol}:${event.date}`}
-+                              href={researchLink(event.symbol, prefix)}
-+                            >
-+                              <span>
-+                                <strong>{event.symbol}</strong>
-+                                <b className="earnings-status earnings-reported">
-+                                  Results reported
-+                                </b>
-+                                <small>{dateLabel(event.date)}</small>
-+                                <EarningsNumbers event={event} today={day} />
-+                              </span>
-+                              <ArrowUpRight size={16} />
-+                            </Link>
-+                          ))}
-+                        </div>
-+                      )}
-+                    </details>
-+                  )}
-+                  {!feed.loading &&
-+                    eventGroups.length > 0 &&
-+                    !readiness.eventsReady && (
-+                      <p className="home-source-note">
-+                        These dates are available. Some company events could not
-+                        be checked.
-+                      </p>
-                     )}
--                  </details>
--                )}
--                {!feed.loading &&
--                  eventGroups.length > 0 &&
--                  !readiness.eventsReady && (
--                    <p className="home-source-note">
--                      These dates are available. Some company events could not
--                      be checked.
-+                  {eventGroups.length > 0 && (feed.loading || feed.error) && (
-+                    <p className="home-source-note" role="status">
-+                      {feed.loading
-+                        ? "Checking events…"
-+                        : "Some events could not be checked."}
-                     </p>
-                   )}
--                {eventGroups.length > 0 && (feed.loading || feed.error) && (
--                  <p className="home-source-note" role="status">
--                    {feed.loading
--                      ? "Checking events…"
--                      : "Some events could not be checked."}
--                  </p>
--                )}
--              </section>
--            </div>
--          )}
--        </section>
--      </div>
--      <aside className={homeStyles.dailyThought} aria-label="Auryn thought">
--        <Lightbulb size={18} aria-hidden="true" />
--        <div>
--          <span>
--            <strong>Auryn thought</strong>{" "}
--            <time dateTime={day}>{dateLabel(day)}</time>
--          </span>
--          <p>{dailyPerspective(day)}</p>
-+                </section>
-+              </div>
-+            )}
-+          </section>
-         </div>
--      </aside>
--      <section className={homeStyles.researchTools} aria-label="Research tools">
--        <nav
--          className={homeStyles.workspaceShortcuts}
--          aria-label="Workspace shortcuts"
-+        <aside
-+          className={homeStyles.dailyThought}
-+          data-edition-note=""
-+          aria-label="Auryn thought"
-         >
--          <Link
--            className={homeStyles.workspaceLink}
--            href={`${prefix}/portfolio`}
--          >
--            Portfolio <ArrowUpRight size={16} aria-hidden="true" />
--          </Link>
--          <Link
--            className={homeStyles.workspaceLink}
--            href={`${prefix}/monthly-plan`}
--            aria-label="Build this month’s research plan"
--          >
--            Monthly plan <ArrowUpRight size={16} aria-hidden="true" />
--          </Link>
--        </nav>
--        <div className={homeStyles.actionGrid}>
--          <ContributionCompare symbols={symbols} prefix={prefix} />
--          {symbols.length > 0 && (
--            <details
--              className={homeStyles.marketRadar}
--              open={radarOpen}
--              onToggle={(event) => setRadarOpen(event.currentTarget.open)}
-+          <Lightbulb size={18} aria-hidden="true" />
-+          <div>
-+            <span>
-+              <strong>Auryn thought</strong>{" "}
-+              <time dateTime={day}>{dateLabel(day)}</time>
-+            </span>
-+            <p>{dailyPerspective(day)}</p>
-+          </div>
-+        </aside>
-+        <section
-+          className={homeStyles.researchTools}
-+          aria-label="Research tools"
-+        >
-+          <div className={edition.toolHeading}>
-+            <h2 className={edition.closingTitle}>
-+              <SlidersHorizontal size={19} aria-hidden="true" />
-+              Research tools
-+            </h2>
-+            <nav
-+              className={homeStyles.workspaceShortcuts}
-+              aria-label="Workspace shortcuts"
-             >
--              <summary>
--                Market radar{" "}
--                <span>
--                  {symbols.length} held or watched · daily price history
--                </span>
--              </summary>
--              {radarOpen && (
--                <HomeRadar
--                  research={loadedResearch}
--                  requested={symbols}
--                  prefix={prefix}
--                  demo={!!demo}
--                  asOf={day}
--                />
--              )}
--            </details>
--          )}
--        </div>
--      </section>
-+              <Link
-+                className={homeStyles.workspaceLink}
-+                href={`${prefix}/portfolio`}
-+              >
-+                Portfolio <ArrowUpRight size={16} aria-hidden="true" />
-+              </Link>
-+              <Link
-+                className={homeStyles.workspaceLink}
-+                href={`${prefix}/monthly-plan`}
-+                aria-label="Build this month’s research plan"
-+              >
-+                Monthly plan <ArrowUpRight size={16} aria-hidden="true" />
-+              </Link>
-+            </nav>
-+          </div>
-+          <div className={homeStyles.actionGrid}>
-+            <ContributionCompare symbols={symbols} prefix={prefix} />
-+            {symbols.length > 0 && (
-+              <details
-+                className={homeStyles.marketRadar}
-+                open={radarOpen}
-+                onToggle={(event) => setRadarOpen(event.currentTarget.open)}
-+              >
-+                <summary>
-+                  Market radar{" "}
-+                  <span>
-+                    {symbols.length} held or watched · daily price history
-+                  </span>
-+                </summary>
-+                {radarOpen && (
-+                  <HomeRadar
-+                    research={loadedResearch}
-+                    requested={symbols}
-+                    prefix={prefix}
-+                    demo={!!demo}
-+                    asOf={day}
-+                  />
-+                )}
-+              </details>
-+            )}
-+          </div>
-+        </section>
-+      </div>
-     </section>
-   );
- }
-diff --git a/components/IndicatorOverview.module.css b/components/IndicatorOverview.module.css
-index acba9ee..868fff1 100644
---- a/components/IndicatorOverview.module.css
-+++ b/components/IndicatorOverview.module.css
-@@ -57,3 +57,13 @@
- .metrics {
-   gap: 12px 22px;
- }
-+
-+.metrics.metrics {
-+  gap: 8px 16px;
-+}
-+.metrics dt {
-+  line-height: 1.35;
-+}
-+.metrics dd {
-+  line-height: 1.4;
-+}
-diff --git a/components/IntelligenceTable.module.css b/components/IntelligenceTable.module.css
-index 78a619c..26631bd 100644
---- a/components/IntelligenceTable.module.css
-+++ b/components/IntelligenceTable.module.css
-@@ -46,3 +46,17 @@
-     max-width: 220px;
-   }
- }
-+
-+.table.table.table :is(th, td) {
-+  padding: 8px 11px;
-+}
-+.table.table.table thead th {
-+  background: var(--reading-soft);
-+  font-size: 0.8rem;
-+}
-+.table.table.table tbody :is(td, th) {
-+  font-size: 0.875rem;
-+}
-+.table.table.table [data-numeric="true"] {
-+  font-variant-numeric: tabular-nums;
-+}
-diff --git a/components/MonthlyPlan.module.css b/components/MonthlyPlan.module.css
-index f1572c4..886b94c 100644
---- a/components/MonthlyPlan.module.css
-+++ b/components/MonthlyPlan.module.css
-@@ -155,3 +155,16 @@
-     grid-template-columns: repeat(2, minmax(0, 1fr));
-   }
- }
-+
-+.page .inputs,
-+.page .summary,
-+.page .candidates {
-+  gap: 8px 14px;
-+  margin-block: 9px;
-+}
-+.page .summary {
-+  padding: var(--reading-inset);
-+}
-+.page .notes {
-+  margin-block: 8px;
-+}
-diff --git a/components/OptionsDesk.module.css b/components/OptionsDesk.module.css
-index 23d4838..ed69d78 100644
---- a/components/OptionsDesk.module.css
-+++ b/components/OptionsDesk.module.css
-@@ -728,3 +728,20 @@
-   font-size: 14px;
-   line-height: 1.35;
- }
-+
-+.desk .commandBar,
-+.desk .contractFilters {
-+  row-gap: 6px;
-+  column-gap: 12px;
-+  margin-block: 6px;
-+}
-+.desk .snapshotStrip {
-+  gap: 5px 14px;
-+  margin-block: 6px;
-+}
-+.desk .marketLine {
-+  padding-block: 5px;
-+}
-+.desk .views button {
-+  min-height: 44px;
-+}
-diff --git a/components/PaceDeskDetails.module.css b/components/PaceDeskDetails.module.css
-index 0db2354..2c97f7f 100644
---- a/components/PaceDeskDetails.module.css
-+++ b/components/PaceDeskDetails.module.css
-@@ -478,3 +478,18 @@
- .desk .stageScale strong {
-   font-size: 0.875rem;
- }
-+
-+.desk .priceBasis,
-+.desk .formingContext {
-+  gap: 7px 14px;
-+  margin-block: 6px;
-+}
-+.desk .chartHeading {
-+  margin-block: 8px 5px;
-+}
-+.desk .observations {
-+  padding-block: 8px;
-+}
-+.desk .zoneKeyLabel {
-+  margin-top: 5px;
-+}
-diff --git a/components/PortfolioWorkspace.module.css b/components/PortfolioWorkspace.module.css
-index 248ec7b..58dbc9c 100644
---- a/components/PortfolioWorkspace.module.css
-+++ b/components/PortfolioWorkspace.module.css
-@@ -900,3 +900,11 @@
+@@ -165,3 +165,164 @@
      min-height: 44px;
    }
  }
 +
-+.portfolio .ledger,
-+.portfolio .watchLedger {
-+  margin-block: 8px;
-+}
-+.portfolio :is(th, td)[data-numeric="true"] {
-+  font-variant-numeric: tabular-nums;
-+}
-diff --git a/components/PublicFrame.module.css b/components/PublicFrame.module.css
-index a223a73..b83c2d5 100644
---- a/components/PublicFrame.module.css
-+++ b/components/PublicFrame.module.css
-@@ -470,3 +470,13 @@
-     gap: 2px 9px;
-   }
- }
-+
-+.layout .intro {
-+  padding-block: clamp(18px, 2.8vw, 38px);
-+}
-+.layout .intro h1 {
-+  margin-block: 6px;
-+}
-+.layout :is(.steps, .levels, .summary, .weights) {
-+  gap: 8px 14px;
-+}
-diff --git a/components/PublicLanding.tsx b/components/PublicLanding.tsx
-index 5e6163f..57fff58 100644
---- a/components/PublicLanding.tsx
-+++ b/components/PublicLanding.tsx
-@@ -7,7 +7,7 @@ import experience from "./IntegratedExperience.module.css";
- import landing from "./PublicLanding.module.css";
- import { PrivacyChoices } from "./AnalyticsConsent";
- import { SUPPORT_EMAIL } from "@/lib/site-metadata";
--import { useEffect, useState } from "react";
-+import { useState } from "react";
- import Link from "next/link";
- import {
-   ArrowRight,
-@@ -843,21 +843,6 @@ export default function PublicLanding({
- }: {
-   sampleOnly?: boolean;
- }) {
--  useEffect(() => {
--    if (!sampleOnly) return;
--    const tags = Array.from(
--      document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
--    );
--    const previous = tags.map((tag) => tag.content);
--    tags.forEach((tag) => {
--      tag.content = "#fafbf9";
--    });
--    return () =>
--      tags.forEach((tag, index) => {
--        tag.content = previous[index];
--      });
--  }, [sampleOnly]);
--
-   return (
-     <main
-       className={`mp-public ap-public public-reading-layout ${experience.public} ${landing.page} ${sampleOnly ? "ap-sample-page" : ""}`}
-diff --git a/components/PublicLandingRefresh.css b/components/PublicLandingRefresh.css
-index e997e4b..5868126 100644
---- a/components/PublicLandingRefresh.css
-+++ b/components/PublicLandingRefresh.css
-@@ -1,7 +1,5 @@
--/* Global literal: this ID is also the hero section's ARIA target. The dark
--   artwork is unchanged by root theme; its heading must always stay light. */
- #auryn-app .public-reading-layout h1#ap-hero-heading {
--  color: #f3f8ff;
-+  color: var(--opening-ink, #f3f8ff);
- }
- #auryn-app .public-reading-layout [data-public-menu] {
-   position: relative;
-diff --git a/components/PublicPlaidOpening.module.css b/components/PublicPlaidOpening.module.css
-index dfeeb3a..41e3106 100644
---- a/components/PublicPlaidOpening.module.css
-+++ b/components/PublicPlaidOpening.module.css
-@@ -716,3 +716,98 @@
-     width: 140px;
-   }
- }
-+
-+.opening {
-+  --opening-ink: #f3f8ff;
-+  --guide-rule: #ffffff47;
-+  --guide-faint: #d4deed;
-+  --guide-index: #adead7;
-+}
-+:global(html[data-theme="light"]) .opening.opening {
-+  --opening-art: linear-gradient(112deg, #fbfaf7 4%, #f4effb 50%, #e1f1ec 100%);
-+  --opening-ink: #19293b;
-+  --guide-rule: #bdcaca;
-+  --guide-faint: #405468;
-+  --guide-index: #216c65;
-+  color: var(--opening-ink);
-+}
-+:global(html[data-theme="light"]) .hero {
-+  color: var(--opening-ink);
-+}
-+:global(html[data-theme="light"]) .hero h1 em {
-+  color: #32665e;
-+}
-+:global(html[data-theme="light"]) .hero :is(.eyebrow, small, p) {
-+  color: var(--guide-faint);
-+}
-+:global(html[data-theme="light"]) .hero .heroCta {
-+  background: #233247;
-+  color: white;
-+}
-+.opening .hero {
-+  padding-block: clamp(25px, 4.2vw, 60px);
-+  column-gap: clamp(30px, 6vw, 95px);
-+}
-+.hero .heroGuide {
-+  align-self: center;
-+  justify-self: center;
-+  width: min(100%, 28rem);
-+  color: var(--opening-ink);
-+}
-+.hero .heroGuide > p {
-+  margin: 0 0 6px;
-+  font: 700 12px/1.4 var(--font-ui);
-+  letter-spacing: 0.09em;
-+  text-transform: uppercase;
-+  color: var(--guide-index);
-+}
-+.heroGuide a {
-+  display: grid;
-+  grid-template-columns: 24px minmax(0, 1fr) 18px;
-+  align-items: center;
-+  gap: 12px;
-+  border-top: 1px solid var(--guide-rule);
-+  padding: 12px 0;
-+  color: inherit;
-+  text-decoration: none;
-+}
-+.heroGuide a > span {
-+  font: 650 12px/1.4 var(--font-ui);
-+  color: var(--guide-index);
-+  font-variant-numeric: tabular-nums;
-+}
-+.heroGuide strong {
-+  display: block;
-+  font-size: clamp(17px, 1.5vw, 22px);
-+  line-height: 1.25;
-+}
-+.hero .heroGuide small {
-+  display: block;
-+  margin: 3px 0 0;
-+  color: var(--guide-faint);
-+  font-size: 14px;
-+}
-+.heroGuide a:hover strong {
-+  text-decoration: underline;
-+  text-underline-offset: 3px;
-+}
-+@media (max-width: 760px) {
-+  .opening .hero {
-+    gap: 22px;
-+    padding-block: 23px 18px;
-+  }
-+  .hero .heroGuide {
-+    width: 100%;
-+    max-width: none;
-+  }
-+  .heroGuide a {
-+    padding-block: 7px;
-+    min-height: 44px;
-+  }
-+  .hero h1 {
-+    margin: 12px 0;
-+  }
-+  .hero p {
-+    margin: 12px 0;
-+  }
-+}
-diff --git a/components/PublicPlaidOpening.tsx b/components/PublicPlaidOpening.tsx
-index 77cab9a..75c53dd 100644
---- a/components/PublicPlaidOpening.tsx
-+++ b/components/PublicPlaidOpening.tsx
-@@ -321,15 +321,33 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
-             </a>
-             <small>A product walkthrough. No invented live market data.</small>
-           </div>
--          <div className={s.heroArt} aria-hidden="true">
--            <img
--              className={s.brandArtwork}
--              src="/auryn-prism-01.svg"
--              alt=""
--              width="180"
--              height="150"
--            />
--          </div>
-+          <nav className={s.heroGuide} aria-label="Start exploring Auryn">
-+            <p>Explore Auryn</p>
-+            {[
-+              [
-+                "01",
-+                "Company research",
-+                "Read the business and its valuation.",
-+                "#how-it-works",
-+              ],
-+              ["02", "Auryn Pace", "See the five price zones.", "#pace-public"],
-+              [
-+                "03",
-+                "Portfolio check",
-+                "Review your holdings and exposure.",
-+                "/portfolio-check",
-+              ],
-+            ].map(([number, label, detail, href]) => (
-+              <Link key={number} href={href}>
-+                <span aria-hidden="true">{number}</span>
-+                <div>
-+                  <strong>{label}</strong>
-+                  <small>{detail}</small>
-+                </div>
-+                <ArrowRight size={17} aria-hidden="true" />
-+              </Link>
-+            ))}
-+          </nav>
-         </section>
-       </div>
-       <section
-diff --git a/components/QuickRead.tsx b/components/QuickRead.tsx
-index ee942ff..7678198 100644
---- a/components/QuickRead.tsx
-+++ b/components/QuickRead.tsx
-@@ -16,7 +16,7 @@ export default function QuickRead({
- }) {
-   if (!items.length) return null;
-   return (
--    <section className={s.root} aria-label={title}>
-+    <section className={s.root} data-quick-read="" aria-label={title}>
-       <h3>{title}</h3>
-       <div className={s.grid}>
-         {items.map(({ label, value, detail, tone = "neutral" }) => {
-diff --git a/components/ReferenceAtlas.module.css b/components/ReferenceAtlas.module.css
-index 62f0742..7c8c66c 100644
---- a/components/ReferenceAtlas.module.css
-+++ b/components/ReferenceAtlas.module.css
-@@ -1155,3 +1155,24 @@
-     align-self: center;
-   }
- }
-+
-+.atlas .stage .copy,
-+.atlas .stage .action {
-+  padding: clamp(13px, 1.6vw, 22px);
-+}
-+.atlas .stage .copy h2 {
-+  margin: 10px 0;
-+}
-+.atlas .stage .active {
-+  margin-top: 16px;
-+}
-+.atlas .stage .action dl {
-+  margin-block: 12px;
-+}
-+.atlas .stage .action dl > div {
-+  padding-block: 7px;
-+}
-+.atlas .lower {
-+  gap: var(--reading-gap);
-+  margin-top: var(--reading-gap);
-+}
-diff --git a/components/ResearchEvidenceGrid.module.css b/components/ResearchEvidenceGrid.module.css
-index 6db9eb4..3a7a608 100644
---- a/components/ResearchEvidenceGrid.module.css
-+++ b/components/ResearchEvidenceGrid.module.css
-@@ -260,3 +260,15 @@
-     padding: 12px;
-   }
- }
-+
-+.grid.grid {
-+  gap: var(--reading-gap);
-+}
-+.grid .panel {
-+  padding: var(--reading-inset);
-+  border-radius: 10px;
-+}
-+.panel header p {
-+  line-height: 1.45;
-+  margin-block: 3px;
-+}
-diff --git a/components/Session.module.css b/components/Session.module.css
-index 087d2f4..b1b4f05 100644
---- a/components/Session.module.css
-+++ b/components/Session.module.css
-@@ -318,3 +318,13 @@
-   font-weight: 700;
-   letter-spacing: 0.09em;
- }
-+
-+.auth .main form {
-+  row-gap: 9px;
-+}
-+.auth .main form label {
-+  line-height: 1.4;
-+}
-+.auth .main form input {
-+  min-height: 44px;
-+}
-diff --git a/components/Session.tsx b/components/Session.tsx
-index 84c969a..3eb89c6 100644
---- a/components/Session.tsx
-+++ b/components/Session.tsx
-@@ -640,7 +640,7 @@ function Login({ initialError }: { initialError: string }) {
-       <aside data-auth-side aria-label="About AURYN">
-         <img
-           className="auth-brand-facets"
--          src="/auryn-prism-01.svg"
-+          src="/icon.svg"
-           alt=""
-           width="180"
-           height="150"
-diff --git a/components/SettingsPage.module.css b/components/SettingsPage.module.css
-index de7c69c..470cd8f 100644
---- a/components/SettingsPage.module.css
-+++ b/components/SettingsPage.module.css
-@@ -534,3 +534,10 @@
-     justify-self: end;
-   }
- }
-+
-+.page :global(.section-head) {
-+  margin-bottom: 8px;
-+}
-+.page :global(.settings-row) {
-+  padding-block: 8px;
-+}
-diff --git a/components/StockScreener.module.css b/components/StockScreener.module.css
-index b2a47db..a740e5a 100644
---- a/components/StockScreener.module.css
-+++ b/components/StockScreener.module.css
-@@ -312,3 +312,18 @@
-   max-width: 64ch;
-   line-height: 1.55;
- }
-+
-+.root .form {
-+  gap: 8px 12px;
-+}
-+.root .condition {
-+  padding: var(--reading-inset);
-+  row-gap: 6px;
-+}
-+.root .results,
-+.root .visualSummary {
-+  margin-block: 10px;
-+}
-+.root .table :is(th, td) {
-+  padding-block: 8px;
-+}
-diff --git a/components/TechnicalLevelMap.module.css b/components/TechnicalLevelMap.module.css
-index 05e281a..3d07558 100644
---- a/components/TechnicalLevelMap.module.css
-+++ b/components/TechnicalLevelMap.module.css
-@@ -210,3 +210,14 @@
- .track i {
-   top: 3px;
- }
-+
-+.map .levels {
-+  gap: 5px 14px;
-+}
-+.map .detail {
-+  margin-block: 5px;
-+}
-+.map .note {
-+  margin: 6px 0 0;
-+  line-height: 1.45;
-+}
-diff --git a/components/ThemeDaylightSync.tsx b/components/ThemeDaylightSync.tsx
-index c910455..2d9a3dc 100644
---- a/components/ThemeDaylightSync.tsx
-+++ b/components/ThemeDaylightSync.tsx
-@@ -1,8 +1,48 @@
- "use client";
--import { useEffect } from "react";
-+import { useEffect, useLayoutEffect } from "react";
-+import { usePathname } from "next/navigation";
- import { DAYLIGHT_EVENT, resolvedTheme } from "@/lib/theme-preference";
- 
- export default function ThemeDaylightSync() {
-+  const pathname = usePathname();
-+  useLayoutEffect(() => {
-+    const landing = pathname === "/" || pathname === "/sample";
-+    const sync = () => {
-+      let stored: string | null = null;
-+      try {
-+        stored = localStorage.getItem("auryn-product-theme");
-+      } catch {}
-+      const chosen =
-+        stored === "light" ||
-+        stored === "dark" ||
-+        stored === "system" ||
-+        stored === "daylight"
-+          ? stored
-+          : landing
-+            ? "light"
-+            : "dark";
-+      const theme = resolvedTheme(
-+        chosen,
-+        window.matchMedia("(prefers-color-scheme: dark)").matches,
-+      );
-+      const root = document.documentElement;
-+      root.dataset.theme = theme;
-+      root.style.colorScheme = theme;
-+      document
-+        .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
-+        .forEach((tag) => {
-+          tag.content = theme === "dark" ? "#080d18" : "#f7f7f5";
-+        });
-+    };
-+    sync();
-+    const media = window.matchMedia("(prefers-color-scheme: dark)");
-+    media.addEventListener("change", sync);
-+    window.addEventListener("storage", sync);
-+    return () => {
-+      media.removeEventListener("change", sync);
-+      window.removeEventListener("storage", sync);
-+    };
-+  }, [pathname]);
-   useEffect(() => {
-     const update = () => {
-       if (document.visibilityState === "hidden") return;
-diff --git a/components/TodayEdition.module.css b/components/TodayEdition.module.css
-index eee48cf..5a02390 100644
---- a/components/TodayEdition.module.css
-+++ b/components/TodayEdition.module.css
-@@ -730,3 +730,189 @@
-     align-self: center;
-   }
- }
-+
-+/* A short planning section at the end of the briefing. */
-+.closing {
-+  display: grid;
-+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-+  grid-template-areas: "calendar tools" "note note";
-+  align-items: start;
-+  gap: 12px clamp(18px, 3vw, 42px);
-+  border-top: 1px solid var(--line);
-+  padding-block: 13px 0;
-+  margin-top: 12px;
-+}
-+.closing > [data-week-ahead] {
-+  grid-area: calendar;
-+}
-+.closing > [aria-label="Research tools"] {
-+  grid-area: tools;
-+}
-+.closing > [data-edition-note] {
-+  grid-area: note;
-+}
-+.closingTitle {
-+  display: flex;
-+  align-items: center;
-+  gap: 8px;
-+  min-height: 44px;
-+  font: 700 clamp(18px, 1.55vw, 23px) / 1.23 var(--font-ui);
-+  letter-spacing: -0.025em;
-+  color: var(--ink);
-+  margin: 0;
-+}
-+.closingTitle svg {
-+  color: var(--teal, #286d66);
-+  flex: none;
-+}
-+.toolHeading .closingTitle svg {
-+  color: var(--violet, #6556a5);
-+}
-+.toolHeading {
-+  display: flex;
-+  align-items: center;
-+  justify-content: space-between;
-+  flex-wrap: wrap;
-+  gap: 2px 12px;
-+}
-+:global(#auryn-app)
-+  .closing
++/* Shared hierarchy for supporting tools and financial workspaces. */
++#auryn-app
 +  :is(
-+    [aria-label="Research tools"],
-+    [aria-label="Daily market briefing"],
-+    .toolHeading nav,
-+    [aria-label="Research tools"] > div
++    [data-reading-heading],
++    [data-plaid-page="lab"] > .page-heading,
++    [data-plaid-page="trading"] > .page-heading,
++    [data-plaid-page="alerts"] > .page-heading
 +  ) {
-+  margin: 0;
-+  min-width: 0;
-+  box-shadow: none;
++  box-sizing: border-box;
++  padding: clamp(12px, 1.4vw, 18px) clamp(14px, 1.8vw, 24px);
++  margin: 4px 0 12px;
 +  border: 0;
-+  background: transparent;
-+  padding: 0;
-+}
-+:global(#auryn-app) .closing [aria-label="Daily market briefing"] {
-+  display: grid;
-+  grid-template-columns: 1fr;
-+  gap: 0;
-+  align-items: start;
-+}
-+:global(#auryn-app) .closing [aria-label="Daily market briefing"] > *,
-+:global(#auryn-app) .closing :global(.home-events-panel) {
-+  grid-column: 1/-1;
-+  background: transparent;
-+  box-shadow: none;
-+  border: 0;
-+  border-radius: 0;
-+  margin: 0;
-+  padding: 5px 0;
-+  min-height: 0;
-+}
-+:global(#auryn-app)
-+  .closing
-+  :is(
-+    [aria-label="U.S. market watch"],
-+    [aria-label="Company earnings and events"]
-+  ) {
-+  border-top: 1px solid var(--line);
-+  padding: 7px 0 3px;
-+}
-+:global(#auryn-app)
-+  .closing
-+  :is(
-+    [aria-label="U.S. market watch"],
-+    [aria-label="Company earnings and events"]
-+  )
-+  :is(h2, h3) {
-+  font: 650 15px/1.35 var(--font-ui);
-+  margin: 0;
++  border-radius: 12px;
++  background: var(--auryn-wash);
 +  color: var(--ink);
 +}
-+:global(#auryn-app)
-+  .closing
++#auryn-app
 +  :is(
-+    [aria-label="U.S. market watch"],
-+    [aria-label="Company earnings and events"]
++    [data-reading-heading],
++    [data-plaid-page="lab"],
++    [data-plaid-page="trading"],
++    [data-plaid-page="alerts"],
++    [data-plaid-page="settings"]
 +  )
-+  p {
-+  margin: 2px 0;
-+  font: 450 14px/1.4 var(--font-ui);
++  h1,
++#auryn-app
++  :is(.approved-workspace:not(.approved-home), .research-discovery-heading)
++  [data-workspace-heading]
++  h1 {
++  font-family: var(--font-ui);
++  font-size: clamp(1.55rem, 2.2vw, 2rem);
++  font-weight: 690;
++  letter-spacing: -0.035em;
++  line-height: 1.13;
++  margin: 3px 0;
++}
++#auryn-app [data-reading-heading] p {
++  font-size: 0.9375rem;
++  line-height: 1.45;
++  margin: 5px 0 0;
++  max-width: 74ch;
 +  color: var(--muted);
 +}
-+:global(#auryn-app) .closing [aria-label="Company earnings and events"] {
-+  position: relative;
-+  padding-right: 44px;
++#auryn-app
++  :is(
++    [data-plaid-page="lab"],
++    [data-plaid-page="alerts"],
++    [data-plaid-page="trading"]
++  )
++  :is(.panel, form) {
++  border-radius: 10px;
 +}
-+:global(#auryn-app) .closing button[aria-label="Refresh company events"] {
-+  position: absolute;
-+  right: 0;
-+  top: 2px;
-+  width: 44px;
-+  height: 44px;
++#auryn-app [data-plaid-page="lab"] > .footnote {
++  max-width: 92ch;
++  margin: 6px 0 12px;
++  font-size: 0.875rem;
++  line-height: 1.45;
 +}
-+:global(#auryn-app)
-+  .closing
-+  :is(.toolHeading nav a, summary, button[aria-expanded]) {
++#auryn-app
++  :is([data-plaid-page="lab"], [data-plaid-page="alerts"])
++  form.alert-builder {
++  display: grid;
++  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
++  align-items: end;
++  gap: 8px 12px;
++  padding: 12px;
++  box-shadow: none;
++}
++#auryn-app
++  :is([data-plaid-page="lab"], [data-plaid-page="alerts"])
++  form.alert-builder
++  > * {
++  min-width: 0;
++  margin: 0;
++}
++#auryn-app
++  :is(
++    [data-plaid-page="lab"],
++    [data-plaid-page="alerts"],
++    [data-plaid-page="trading"]
++  )
++  form
++  :is(input:not([type="checkbox"]), select, button) {
++  min-height: 44px;
++  line-height: 1.35;
++}
++#auryn-app
++  :is(
++    [data-plaid-page="lab"],
++    [data-plaid-page="alerts"],
++    [data-plaid-page="trading"]
++  )
++  form
++  :is(select, input) {
++  max-width: 100%;
++  width: 100%;
++}
++#auryn-app
++  :is(
++    [data-plaid-page="lab"],
++    [data-plaid-page="alerts"],
++    [data-plaid-page="trading"]
++  )
++  form
++  button.primary {
++  background: var(--auryn-active);
++  color: white;
++  font-weight: 650;
++}
++#auryn-app [data-plaid-page="trading"] .form-grid {
++  display: grid;
++  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
++  gap: 9px 12px;
++}
++#auryn-app [data-plaid-page="trading"] form > button {
++  width: auto;
++  min-width: 10rem;
++  margin-top: 8px;
++}
++#auryn-app
++  :is(
++    [data-plaid-page="lab"],
++    [data-plaid-page="alerts"],
++    [data-plaid-page="trading"]
++  )
++  .section-heading {
++  margin-block: 12px 6px;
++}
++#auryn-app
++  .research-page
++  :is([data-section-heading], .section-head)
++  :is(h2, h3) {
++  font-size: clamp(1rem, 1.35vw, 1.2rem);
++  line-height: 1.3;
++}
++#auryn-app [data-auryn-footer] {
++  margin-block-start: 8px;
++  padding-block: 4px;
++  font-size: 0.875rem;
++}
++#auryn-app [data-auryn-footer] :is(button, a, summary) {
++  font-size: 0.875rem;
++}
++@media (max-width: 950px) {
++  #auryn-app
++    :is([data-plaid-page="lab"], [data-plaid-page="alerts"])
++    form.alert-builder {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++}
++@media (max-width: 570px) {
++  #auryn-app
++    :is([data-plaid-page="lab"], [data-plaid-page="alerts"])
++    form.alert-builder {
++    grid-template-columns: 1fr;
++  }
++  #auryn-app [data-plaid-page="trading"] form > button {
++    width: 100%;
++  }
++}
+diff --git a/app/layout.tsx b/app/layout.tsx
+index bba3158..98cc4a3 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -47,7 +47,7 @@ export const viewport: Viewport = {
+     { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
+   ],
+ };
+-const boot = `try{const x=JSON.parse(localStorage.getItem('auryn-appearance-v4')||JSON.stringify({accent:'blue',density:JSON.parse(localStorage.getItem('auryn-appearance-v1')||'{}').density}));document.documentElement.dataset.accent=['blue','teal','violet','rose'].includes(x.accent)?x.accent:'blue';document.documentElement.dataset.density=x.density==='compact'?'compact':'comfortable'}catch(e){};try{document.documentElement.dataset.pwa=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true?'true':'false'}catch(e){};try{const r=document.documentElement;let s=null;try{s=localStorage.getItem('auryn-product-theme')}catch(e){};r.dataset.theme=s==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):s==='daylight'?((h=>h>=${DAYLIGHT_START}&&h<${DAYLIGHT_END})(new Date().getHours())?'light':'dark'):s==='light'||(s!=='dark'&&['/','/sample'].includes(location.pathname))?'light':'dark';r.style.colorScheme=r.dataset.theme;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=r.dataset.theme==='dark'?'#080d18':'#f7f7f5';m.removeAttribute('media')});r.dataset.textSize=localStorage.getItem('auryn-product-text')==='large'?'large':'standard';r.dataset.motion=localStorage.getItem('auryn-product-motion')==='reduce'?'reduce':'system'}catch(e){}`;
++const boot = `try{const x=JSON.parse(localStorage.getItem('auryn-appearance-v4')||JSON.stringify({accent:'blue',density:JSON.parse(localStorage.getItem('auryn-appearance-v1')||'{}').density}));document.documentElement.dataset.accent=['blue','teal','violet','rose'].includes(x.accent)?x.accent:'blue';document.documentElement.dataset.density=x.density==='compact'?'compact':'comfortable'}catch(e){};try{document.documentElement.dataset.pwa=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true?'true':'false'}catch(e){};try{const r=document.documentElement;let s=null;try{s=localStorage.getItem('auryn-product-theme')}catch(e){};r.dataset.theme=s==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):s==='daylight'?((h=>h>=${DAYLIGHT_START}&&h<${DAYLIGHT_END})(new Date().getHours())?'light':'dark'):s==='light'||(s!=='dark'&&['/','/sample','/login','/reset-password','/about','/pricing','/help','/contact','/terms','/privacy','/methodology','/risk','/reliability','/pace','/portfolio-check','/track-record','/changelog'].includes(location.pathname))?'light':'dark';r.style.colorScheme=r.dataset.theme;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=r.dataset.theme==='dark'?'#080d18':'#f7f7f5';m.removeAttribute('media')});r.dataset.textSize=localStorage.getItem('auryn-product-text')==='large'?'large':'standard';r.dataset.motion=localStorage.getItem('auryn-product-motion')==='reduce'?'reduce':'system'}catch(e){}`;
+ export default function Layout({ children }: { children: React.ReactNode }) {
+   return (
+     <html
+diff --git a/components/Discover.tsx b/components/Discover.tsx
+index 1e94d1f..3d644a9 100644
+--- a/components/Discover.tsx
++++ b/components/Discover.tsx
+@@ -184,7 +184,11 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
+       className={`discover-workspace ${!embedded ? plaidDiscovery.discovery : ""} ${embedded ? discoverStyles.embedded : discoverStyles.workspace}`}
+     >
+       {!embedded && (
+-        <header className={discoverStyles.hero} data-plaid-tone="blue">
++        <header
++          className={discoverStyles.hero}
++          data-reading-heading=""
++          data-plaid-tone="blue"
++        >
+           <span>DISCOVER</span>
+           <h1>Find a reason to look closer.</h1>
+           <p>
+diff --git a/components/DiscoveryPlot.module.css b/components/DiscoveryPlot.module.css
+index 82574e7..397e89d 100644
+--- a/components/DiscoveryPlot.module.css
++++ b/components/DiscoveryPlot.module.css
+@@ -116,3 +116,36 @@
+     padding: 12px 18px;
+   }
+ }
++
++.map.map {
++  margin: 12px 0;
++  border-radius: 9px;
++}
++.map header {
++  padding: 14px 16px 10px;
++}
++.map h2 {
++  font-size: clamp(17px, 1.5vw, 21px);
++  line-height: 1.25;
++  margin: 5px 0;
++}
++.map p,
++.map footer {
++  font-size: 0.875rem;
++  line-height: 1.4;
++}
++.map footer {
++  padding: 9px 16px;
++}
++.map .plot[data-empty="true"] {
++  height: auto;
++  min-height: 0;
++  padding: 11px 16px;
++  background: var(--reading-soft);
++  border-block: 1px solid var(--line);
++}
++.plot[data-empty="true"] .empty {
++  position: static;
++  text-align: start;
++  margin: 0;
++}
+diff --git a/components/DiscoveryPlot.tsx b/components/DiscoveryPlot.tsx
+index 52acd56..b548f18 100644
+--- a/components/DiscoveryPlot.tsx
++++ b/components/DiscoveryPlot.tsx
+@@ -19,7 +19,7 @@ export default function DiscoveryPlot({
+           financial metrics, not a valuation or quality score.
+         </p>
+       </header>
+-      <div className={styles.plot}>
++      <div className={styles.plot} data-empty={!plot.points.length}>
+         {plot.points.map((p) => (
+           <Link
+             key={p.symbol}
+@@ -38,10 +38,15 @@ export default function DiscoveryPlot({
+             generation. Missing evidence stays off the chart.
+           </p>
+         )}
+-        <span className={styles.x}>
+-          REVENUE GROWTH → {plot.x[0].toFixed(0)}% to {plot.x[1].toFixed(0)}%
+-        </span>
+-        <span className={styles.y}>FCF MARGIN →</span>
++        {plot.points.length > 0 && (
++          <>
++            <span className={styles.x}>
++              REVENUE GROWTH → {plot.x[0].toFixed(0)}% to {plot.x[1].toFixed(0)}
++              %
++            </span>
++            <span className={styles.y}>FCF MARGIN →</span>
++          </>
++        )}
+       </div>
+       <footer>
+         {plot.points.length} plotted · {plot.omitted} omitted for incomplete
+diff --git a/components/HomeWorkspace.tsx b/components/HomeWorkspace.tsx
+index 3000700..bb8cc17 100644
+--- a/components/HomeWorkspace.tsx
++++ b/components/HomeWorkspace.tsx
+@@ -108,6 +108,9 @@ function HomeOverview() {
+   const [chosenCompany, setChosenCompany] = useState("");
+   const [radarOpen, setRadarOpen] = useState(false);
+   const [, setMarketDay] = useState("");
++  const [openReview, setOpenReview] = useState<
++    "week" | "quarter" | "tools" | null
++  >(null);
+   const { access } = useAccess();
+   const state = useWorkspaceData("all", { scanPace: false }),
+     { workspace, quotes, model, prefix, demo } = state;
+@@ -739,21 +742,83 @@ function HomeOverview() {
+           </nav>
+         </aside>
+       </div>
+-      {hasQuarter && (
+-        <div className={edition.quarter}>
+-          <p className={edition.overline}>
+-            <Layers3 size={15} aria-hidden="true" />
+-            Financial results
+-          </p>
+-          <HomeQuarterHighlights rows={quarterRows} prefix={prefix} />
++      <section
++        className={edition.closing}
++        data-today-closing=""
++        aria-label="More in Today"
++      >
++        <div className={edition.reviewBar}>
++          {[
++            ...(symbols.length ||
++            demo ||
++            (access.admitted && !access.sampleOnly && access.features.news)
++              ? [
++                  {
++                    key: "week" as const,
++                    label: "Week ahead",
++                    detail: nextEvent
++                      ? nextEvent.symbol + " · " + dateLabel(nextEvent.date)
++                      : "Events & releases",
++                    Icon: CalendarDays,
++                  },
++                ]
++              : []),
++            ...(hasQuarter
++              ? [
++                  {
++                    key: "quarter" as const,
++                    label: "Quarterly results",
++                    detail:
++                      quarterRows.length +
++                      (quarterRows.length === 1 ? " company" : " companies"),
++                    Icon: Layers3,
++                  },
++                ]
++              : []),
++            {
++              key: "tools" as const,
++              label: "Research tools",
++              detail: "Planning & notes",
++              Icon: SlidersHorizontal,
++            },
++          ].map(({ key, label, detail, Icon }) => (
++            <button
++              key={key}
++              type="button"
++              id={`today-trigger-${key}`}
++              aria-controls={`today-review-${key}`}
++              aria-expanded={openReview === key}
++              className={edition.reviewControl}
++              onClick={() =>
++                setOpenReview((current) => (current === key ? null : key))
++              }
++            >
++              <Icon size={17} aria-hidden="true" />
++              <span>{label}</span>
++              <small>{detail}</small>
++              <span className={edition.reviewChevron} aria-hidden="true"></span>
++            </button>
++          ))}
+         </div>
+-      )}
+-      <div className={edition.closing} data-today-closing="">
+-        <div className={homeStyles.briefContainer} data-week-ahead="">
+-          <h2 className={edition.closingTitle}>
+-            <CalendarDays size={19} aria-hidden="true" />
+-            Week ahead
+-          </h2>
++        {hasQuarter && (
++          <div
++            id="today-review-quarter"
++            role="region"
++            aria-labelledby="today-trigger-quarter"
++            hidden={openReview !== "quarter"}
++            className={edition.reviewPanel}
++          >
++            <HomeQuarterHighlights rows={quarterRows} prefix={prefix} />
++          </div>
++        )}
++        <div
++          id="today-review-week"
++          role="region"
++          aria-labelledby="today-trigger-week"
++          hidden={openReview !== "week"}
++          className={edition.reviewPanel}
++          data-week-ahead=""
++        >
+           <section
+             className={homeStyles.dailyBrief}
+             aria-label="Daily market briefing"
+@@ -935,48 +1000,32 @@ function HomeOverview() {
+             )}
+           </section>
+         </div>
+-        <aside
+-          className={homeStyles.dailyThought}
+-          data-edition-note=""
+-          aria-label="Auryn thought"
++        <div
++          className={edition.reviewPanel}
++          role="region"
++          id="today-review-tools"
++          aria-labelledby="today-trigger-tools"
++          hidden={openReview !== "tools"}
++          data-research-tools=""
+         >
+-          <Lightbulb size={18} aria-hidden="true" />
+-          <div>
+-            <span>
+-              <strong>Auryn thought</strong>{" "}
+-              <time dateTime={day}>{dateLabel(day)}</time>
+-            </span>
+-            <p>{dailyPerspective(day)}</p>
+-          </div>
+-        </aside>
+-        <section
+-          className={homeStyles.researchTools}
+-          aria-label="Research tools"
+-        >
+-          <div className={edition.toolHeading}>
+-            <h2 className={edition.closingTitle}>
+-              <SlidersHorizontal size={19} aria-hidden="true" />
+-              Research tools
+-            </h2>
+-            <nav
+-              className={homeStyles.workspaceShortcuts}
+-              aria-label="Workspace shortcuts"
++          <nav
++            className={homeStyles.workspaceShortcuts}
++            aria-label="Workspace shortcuts"
++          >
++            <Link
++              className={homeStyles.workspaceLink}
++              href={`${prefix}/portfolio`}
+             >
+-              <Link
+-                className={homeStyles.workspaceLink}
+-                href={`${prefix}/portfolio`}
+-              >
+-                Portfolio <ArrowUpRight size={16} aria-hidden="true" />
+-              </Link>
+-              <Link
+-                className={homeStyles.workspaceLink}
+-                href={`${prefix}/monthly-plan`}
+-                aria-label="Build this month’s research plan"
+-              >
+-                Monthly plan <ArrowUpRight size={16} aria-hidden="true" />
+-              </Link>
+-            </nav>
+-          </div>
++              Portfolio <ArrowUpRight size={16} aria-hidden="true" />
++            </Link>
++            <Link
++              className={homeStyles.workspaceLink}
++              href={`${prefix}/monthly-plan`}
++              aria-label="Build this month’s research plan"
++            >
++              Monthly plan <ArrowUpRight size={16} aria-hidden="true" />
++            </Link>
++          </nav>
+           <div className={homeStyles.actionGrid}>
+             <ContributionCompare symbols={symbols} prefix={prefix} />
+             {symbols.length > 0 && (
+@@ -1003,8 +1052,22 @@ function HomeOverview() {
+               </details>
+             )}
+           </div>
+-        </section>
+-      </div>
++          <aside
++            className={homeStyles.dailyThought}
++            data-edition-note=""
++            aria-label="Auryn thought"
++          >
++            <Lightbulb size={18} aria-hidden="true" />
++            <div>
++              <span>
++                <strong>Auryn thought</strong>{" "}
++                <time dateTime={day}>{dateLabel(day)}</time>
++              </span>
++              <p>{dailyPerspective(day)}</p>
++            </div>
++          </aside>
++        </div>
++      </section>
+     </section>
+   );
+ }
+diff --git a/components/MonthlyPlan.module.css b/components/MonthlyPlan.module.css
+index 886b94c..e30b980 100644
+--- a/components/MonthlyPlan.module.css
++++ b/components/MonthlyPlan.module.css
+@@ -168,3 +168,27 @@
+ .page .notes {
+   margin-block: 8px;
+ }
++
++.page.page {
++  max-width: 1180px;
++  padding: clamp(10px, 1.2vw, 18px) clamp(10px, 2vw, 24px) 18px;
++  color: var(--ink);
++}
++.page .inputs {
++  gap: 10px 16px;
++}
++.page .candidates {
++  margin: 12px 0 8px;
++  padding: 8px 12px;
++}
++.page .summary {
++  gap: 8px 14px;
++}
++.page > p,
++.page > .inputs + p {
++  margin: 8px 0;
++  line-height: 1.45;
++}
++.page .candidates label {
 +  min-height: 44px;
 +}
-+:global(#auryn-app) .closing .toolHeading nav a {
-+  font-size: 13px;
-+  padding: 0 2px;
+diff --git a/components/MonthlyPlan.tsx b/components/MonthlyPlan.tsx
+index 18a3073..92aab6e 100644
+--- a/components/MonthlyPlan.tsx
++++ b/components/MonthlyPlan.tsx
+@@ -63,14 +63,16 @@ export default function MonthlyPlan() {
+   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
+   return (
+     <main data-plaid-page="monthly" className={s.page}>
+-      <p>Your monthly research routine</p>
+-      <h1>Plan a contribution around your holdings.</h1>
+-      <p>
+-        Choose companies and a position cap. This draft directs new money toward
+-        the smallest selected holdings, aiming for equal final dollar values
+-        within your cap. Pace does not set allocations or establish that this
+-        approach outperforms alternatives.
+-      </p>
++      <header data-reading-heading="">
++        <span className="eyebrow">Monthly plan</span>
++        <h1>Plan a contribution around your holdings.</h1>
++        <p>
++          Choose companies and a position cap. This draft directs new money
++          toward the smallest selected holdings, aiming for equal final dollar
++          values within your cap. Pace does not set allocations or establish
++          that this approach outperforms alternatives.
++        </p>
++      </header>
+       {demo && (
+         <p className={s.notice}>
+           Illustration using sample holdings and quotes at the sample research
+diff --git a/components/PaceMonthHistory.module.css b/components/PaceMonthHistory.module.css
+index 0cd4c1d..483f437 100644
+--- a/components/PaceMonthHistory.module.css
++++ b/components/PaceMonthHistory.module.css
+@@ -126,7 +126,7 @@
+   font-size: 0.8125rem;
+ }
+ .months button {
+-  min-height: 80px;
++  min-height: 74px;
+   border-radius: 10px;
+ }
+ .months button[aria-pressed="true"] {
+@@ -140,8 +140,8 @@
+ }
+ .root {
+   border-top: 0;
+-  margin-block: 28px 14px;
+-  padding: clamp(14px, 2vw, 24px);
++  margin-block: 12px 6px;
++  padding: clamp(10px, 1.2vw, 16px);
+   border-radius: 14px;
+   background: var(--card);
+ }
+diff --git a/components/PasswordRecovery.tsx b/components/PasswordRecovery.tsx
+index e5958d1..7e5fd43 100644
+--- a/components/PasswordRecovery.tsx
++++ b/components/PasswordRecovery.tsx
+@@ -62,6 +62,7 @@ export default function PasswordRecovery() {
+   return (
+     <main
+       className="mp-auth ap-auth"
++      data-recovery-entry=""
+       data-auth-mode="recovery"
+       data-plaid-page="access"
+     >
+diff --git a/components/Plans.tsx b/components/Plans.tsx
+index d77fc09..1762711 100644
+--- a/components/Plans.tsx
++++ b/components/Plans.tsx
+@@ -331,7 +331,7 @@ export default function Plans({
+           <Link href="/login">Sign in →</Link>
+         </nav>
+       )}
+-      <header className="plans-heading">
++      <header className="plans-heading" data-reading-heading="">
+         <span className="eyebrow">AURYN membership</span>
+         <h1>
+           {publicPage ? "More clarity. Your choice." : "Your membership."}
+diff --git a/components/PriceReadout.module.css b/components/PriceReadout.module.css
+index 89c6f0f..efb62b0 100644
+--- a/components/PriceReadout.module.css
++++ b/components/PriceReadout.module.css
+@@ -44,7 +44,7 @@
+ .values dd {
+   color: var(--ink);
+   margin: 0;
+-  font: 700 clamp(19px, 1.7vw, 25px) / 1.2 var(--font-ui);
++  font: 700 clamp(18px, 1.5vw, 22px) / 1.2 var(--font-ui);
+   letter-spacing: -0.035em;
+   font-variant-numeric: tabular-nums;
+ }
+diff --git a/components/ReferenceAtlas.module.css b/components/ReferenceAtlas.module.css
+index 7c8c66c..dac9a84 100644
+--- a/components/ReferenceAtlas.module.css
++++ b/components/ReferenceAtlas.module.css
+@@ -1051,8 +1051,8 @@
+   align-content: start;
+   align-items: baseline;
+   column-gap: 10px;
+-  row-gap: 4px;
+-  padding: 14px 0;
++  row-gap: 3px;
++  padding: 10px 0;
+   min-height: 0;
+   border: 0;
+   border-bottom: 1px solid var(--line);
+@@ -1063,7 +1063,8 @@
+ .tape.tape > button > strong {
+   grid-area: 1/2;
+   justify-self: end;
+-  font: 700 clamp(20px, 2vw, 29px) / 1.2 var(--font-ui);
++  font: 650 clamp(19px, 1.5vw, 23px) / 1.2 var(--font-ui);
++  font-variant-numeric: tabular-nums;
+   letter-spacing: -0.04em;
+ }
+ .tape.tape > button > span {
+diff --git a/components/ResearchEvidenceGrid.module.css b/components/ResearchEvidenceGrid.module.css
+index 3a7a608..8ed48f7 100644
+--- a/components/ResearchEvidenceGrid.module.css
++++ b/components/ResearchEvidenceGrid.module.css
+@@ -105,7 +105,7 @@
+ .empty {
+   font-size: 12px;
+   color: var(--muted);
+-  min-height: 88px;
++  min-height: 0;
+ }
+ @media (max-width: 1199px) {
+   .grid {
+diff --git a/components/Session.tsx b/components/Session.tsx
+index 3eb89c6..7390b0f 100644
+--- a/components/Session.tsx
++++ b/components/Session.tsx
+@@ -477,7 +477,7 @@ function Login({ initialError }: { initialError: string }) {
+     google: boolean | null;
+     x: boolean | null;
+   }>({ google: null, x: null });
+-  const [loginTheme, setLoginTheme] = useState<"light" | "dark">("dark");
++  const [loginTheme, setLoginTheme] = useState<"light" | "dark">("light");
+   useEffect(() => {
+     const root = document.documentElement;
+     const sync = () =>
+@@ -625,6 +625,13 @@ function Login({ initialError }: { initialError: string }) {
+             onClick={() => {
+               const next = loginTheme === "dark" ? "light" : "dark";
+               document.documentElement.dataset.theme = next;
++              document.documentElement.style.colorScheme = next;
++              document
++                .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
++                .forEach((tag) => {
++                  tag.content = next === "dark" ? "#080d18" : "#f7f7f5";
++                  tag.removeAttribute("media");
++                });
+               try {
+                 localStorage.setItem("auryn-product-theme", next);
+               } catch {
+@@ -638,19 +645,15 @@ function Login({ initialError }: { initialError: string }) {
+         </div>
+       </header>
+       <aside data-auth-side aria-label="About AURYN">
+-        <img
+-          className="auth-brand-facets"
+-          src="/icon.svg"
+-          alt=""
+-          width="180"
+-          height="150"
+-        />
+         <p>COMPANY RESEARCH</p>
+         <h2>Know what changed.</h2>
+         <p>
+           Follow your companies, read their filings, and see the numbers behind
+           each move.
+         </p>
++        <a href="/sample" className="access-sample-link">
++          Explore the demo <ArrowRight size={16} aria-hidden="true" />
++        </a>
+       </aside>
+       <section className={experience.main} aria-label="Account access">
+         <div
+diff --git a/components/SessionAccess.css b/components/SessionAccess.css
+index 4835b85..263def7 100644
+--- a/components/SessionAccess.css
++++ b/components/SessionAccess.css
+@@ -124,7 +124,7 @@
+       max(24px, env(safe-area-inset-left, 0px));
+   }
+   #auryn-app .mp-auth[data-plaid-page="access"] > header > a {
+-    color: #f4f8ff;
++    color: var(--entry-ink, #182739);
+     /* Keep the brand on the blue plane even when default text is enlarged. */
+     overflow-wrap: anywhere;
+     max-width: 42%;
+@@ -143,10 +143,10 @@
+     padding: max(76px, env(safe-area-inset-top, 0px)) clamp(36px, 7vw, 124px)
+       max(40px, env(safe-area-inset-bottom, 0px));
+     border-radius: 0;
+-    color: #f4f8ff;
++    color: var(--entry-ink, #182739);
+     position: relative;
+     overflow: hidden;
+-    background: #20253f;
++    background: var(--entry-canvas, #f7f7f5);
+   }
+   #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] h2 {
+     font:
+@@ -250,7 +250,7 @@ body:has(.mp-auth-legal-dialog[open]) {
+   line-height: 1.55;
+ }
+ [data-auth-side] > p:first-of-type {
+-  color: #b9e2d8;
++  color: var(--entry-accent, #236c68);
+   font-size: 0.8125rem;
+   font-weight: 700;
+   letter-spacing: 0.11em;
+@@ -258,3 +258,190 @@ body:has(.mp-auth-legal-dialog[open]) {
+ .mp-auth-panel form label:not(:has(input[type="checkbox"])) {
+   font-size: 0.9375rem;
+ }
++
++html[data-theme="light"] #auryn-app [data-plaid-page="access"] {
++  --entry-ink: #1c293b;
++  --entry-accent: #236962;
++  --entry-paper: #fff;
++  --entry-muted: #465769;
++  --entry-canvas: linear-gradient(
++    111deg,
++    #f5eefb 0%,
++    #faf9f4 54%,
++    #eaf5f1 100%
++  );
 +}
-+:global(#auryn-app) .closing [aria-label="Research tools"] > div:last-child {
-+  display: grid;
-+  gap: 0;
++html[data-theme="dark"] #auryn-app [data-plaid-page="access"] {
++  --entry-ink: #eff2f9;
++  --entry-accent: #9ad7c8;
++  --entry-paper: #202b3d;
++  --entry-muted: #c5cdd8;
++  --entry-canvas: linear-gradient(111deg, #26263c, #1b2431 55%, #1a3435);
 +}
-+:global(#auryn-app)
-+  .closing
-+  [aria-label="Research tools"]
-+  > div:last-child
-+  > * {
-+  background: transparent;
-+  padding: 0;
-+  border: 0;
-+  border-top: 1px solid var(--line);
-+  border-radius: 0;
++#auryn-app [data-plaid-page="access"].mp-auth {
++  background: var(--entry-canvas);
++  color: var(--entry-ink);
 +}
-+:global(#auryn-app)
-+  .closing
-+  [aria-label="Research tools"]
-+  :is(button[aria-expanded], details > summary) {
++#auryn-app [data-plaid-page="access"].mp-auth .mp-auth-heading h1 {
++  font-size: clamp(23px, 2.1vw, 30px);
++  line-height: 1.16;
++}
++#auryn-app .mp-auth [data-auth-side] .access-sample-link {
++  display: inline-flex;
++  width: fit-content;
 +  align-items: center;
-+  margin: 0;
++  gap: 7px;
++  min-height: 44px;
++  color: var(--entry-accent);
++  font-weight: 650;
++  text-underline-offset: 4px;
++  margin-top: 4px;
++}
++#auryn-app .mp-auth[data-plaid-page="access"] > header > a {
++  color: var(--entry-ink);
++}
++#auryn-app .mp-auth[data-plaid-page="access"] > header > a:focus-visible {
++  outline-color: var(--entry-accent);
++}
++@media (min-width: 901px) {
++  #auryn-app .mp-auth[data-plaid-page="access"]:not([data-recovery-entry]) {
++    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
++    column-gap: clamp(24px, 5vw, 72px);
++    padding-inline: max(32px, calc((100% - 1080px) / 2));
++  }
++  #auryn-app
++    .mp-auth[data-plaid-page="access"]:not([data-recovery-entry])
++    > header {
++    padding-inline: 0;
++    background: transparent;
++    border-bottom: 1px solid
++      color-mix(in srgb, var(--entry-muted) 23%, transparent);
++  }
++  #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] {
++    background: none;
++    grid-row: 2;
++    align-self: center;
++    padding: 24px 0 60px;
++    color: var(--entry-ink);
++  }
++  #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] h2 {
++    font:
++      600 clamp(36px, 3.5vw, 50px) / 1.08 Georgia,
++      serif;
++    letter-spacing: -0.035em;
++    max-width: 15ch;
++    color: var(--entry-ink);
++    margin: 10px 0;
++  }
++  #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] > p {
++    color: var(--entry-muted);
++    font-size: 1rem;
++    line-height: 1.5;
++  }
++  #auryn-app
++    .mp-auth[data-plaid-page="access"]
++    [data-auth-side]
++    > p:first-of-type {
++    color: var(--entry-accent);
++    font-size: 0.75rem;
++  }
++  #auryn-app
++    .mp-auth[data-plaid-page="access"]:not([data-recovery-entry])
++    > section {
++    align-self: center;
++    background: var(--entry-paper);
++    padding: clamp(20px, 2.5vw, 32px);
++    margin-block: 20px;
++    min-height: auto;
++    border: 1px solid color-mix(in srgb, var(--entry-muted) 22%, transparent);
++    border-radius: 14px;
++  }
++}
++@media (max-width: 900px) {
++  #auryn-app .mp-auth[data-plaid-page="access"]:not([data-recovery-entry]) {
++    background: var(--entry-canvas);
++    min-height: 100svh;
++  }
++  #auryn-app
++    .mp-auth[data-plaid-page="access"]:not([data-recovery-entry])
++    > section {
++    background: transparent;
++  }
++  #auryn-app
++    .mp-auth[data-plaid-page="access"]:not([data-recovery-entry])
++    .mp-auth-panel {
++    background: var(--entry-paper);
++    padding: clamp(14px, 3.5vw, 22px);
++    border-radius: 12px;
++    border: 1px solid color-mix(in srgb, var(--entry-muted) 22%, transparent);
++  }
++}
++#auryn-app .mp-auth[data-recovery-entry] {
++  background: var(--entry-canvas);
++}
++#auryn-app .mp-auth[data-recovery-entry] .mp-auth-story {
++  background: transparent;
++  color: var(--entry-ink);
++}
++#auryn-app .mp-auth[data-recovery-entry] .mp-auth-story :is(h2, p, .mp-brand) {
++  color: var(--entry-ink);
++}
++#auryn-app .mp-auth[data-recovery-entry] .mp-auth-story .mp-overline {
++  color: var(--entry-accent);
++}
++
++@media (min-width: 901px) {
++  #auryn-app .mp-auth.ap-auth[data-recovery-entry] {
++    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
++    grid-template-rows: minmax(min-content, 1fr);
++    gap: clamp(24px, 5vw, 72px);
++    align-items: center;
++    padding: 24px max(32px, calc((100% - 1080px) / 2));
++  }
++  #auryn-app .mp-auth[data-recovery-entry] > .mp-auth-story {
++    grid-area: 1 / 1;
++    padding: 0;
++    min-height: 0;
++  }
++  #auryn-app .mp-auth[data-recovery-entry] > .mp-auth-main {
++    grid-area: 1 / 2;
++    align-self: center;
++    gap: 10px;
++    min-height: 0;
++    max-width: 32rem;
++    padding: clamp(20px, 2.5vw, 32px);
++    border: 1px solid color-mix(in srgb, var(--entry-muted) 22%, transparent);
++    border-radius: 14px;
++    background: var(--entry-paper);
++  }
++  #auryn-app .mp-auth[data-recovery-entry] .mp-auth-panel {
++    margin: 4px auto;
++  }
++}
++
++@media (min-width: 761px) and (max-width: 900px) {
++  #auryn-app .mp-auth.ap-auth[data-recovery-entry] {
++    grid-template-columns: minmax(0, 1fr);
++    grid-template-rows: auto;
++    align-content: start;
++    padding: 24px;
++  }
++  #auryn-app .mp-auth[data-recovery-entry] > .mp-auth-story {
++    display: none;
++  }
++  #auryn-app .mp-auth[data-recovery-entry] > .mp-auth-main {
++    grid-area: 1 / 1;
++    align-self: start;
++    justify-self: center;
++    justify-content: start;
++    gap: 12px;
++    width: min(100%, 29rem);
++    min-height: 0;
++    padding: 24px;
++    border-radius: 14px;
++    background: var(--entry-paper);
++  }
++  #auryn-app .mp-auth[data-recovery-entry] .mp-auth-mobile-brand {
++    display: flex;
++  }
++}
+diff --git a/components/SupportingViews.tsx b/components/SupportingViews.tsx
+index 0d40d86..8bc39c4 100644
+--- a/components/SupportingViews.tsx
++++ b/components/SupportingViews.tsx
+@@ -425,7 +425,11 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
+     <section
+       className={`${decisionStyles.compare} ${compareStyles.page} ${plaidDiscovery.compare}`}
+     >
+-      <header className={compareStyles.heading} data-plaid-tone="purple">
++      <header
++        className={compareStyles.heading}
++        data-reading-heading=""
++        data-plaid-tone="purple"
++      >
+         <div>
+           <span className={compareStyles.eyebrow}>CONTRIBUTION COMPARISON</span>
+           <h1>
+diff --git a/components/ThemeDaylightSync.tsx b/components/ThemeDaylightSync.tsx
+index 2d9a3dc..1f458de 100644
+--- a/components/ThemeDaylightSync.tsx
++++ b/components/ThemeDaylightSync.tsx
+@@ -6,7 +6,25 @@ import { DAYLIGHT_EVENT, resolvedTheme } from "@/lib/theme-preference";
+ export default function ThemeDaylightSync() {
+   const pathname = usePathname();
+   useLayoutEffect(() => {
+-    const landing = pathname === "/" || pathname === "/sample";
++    const landing = [
++      "/",
++      "/sample",
++      "/login",
++      "/reset-password",
++      "/about",
++      "/pricing",
++      "/help",
++      "/contact",
++      "/terms",
++      "/privacy",
++      "/methodology",
++      "/risk",
++      "/reliability",
++      "/pace",
++      "/portfolio-check",
++      "/track-record",
++      "/changelog",
++    ].includes(pathname);
+     const sync = () => {
+       let stored: string | null = null;
+       try {
+diff --git a/components/TodayEdition.module.css b/components/TodayEdition.module.css
+index 5a02390..74cb998 100644
+--- a/components/TodayEdition.module.css
++++ b/components/TodayEdition.module.css
+@@ -731,188 +731,187 @@
+   }
+ }
+ 
+-/* A short planning section at the end of the briefing. */
++/* Only the selected part of the briefing is expanded. */
+ .closing {
+-  display: grid;
+-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+-  grid-template-areas: "calendar tools" "note note";
+-  align-items: start;
+-  gap: 12px clamp(18px, 3vw, 42px);
+-  border-top: 1px solid var(--line);
+-  padding-block: 13px 0;
+-  margin-top: 12px;
+-}
+-.closing > [data-week-ahead] {
+-  grid-area: calendar;
+-}
+-.closing > [aria-label="Research tools"] {
+-  grid-area: tools;
+-}
+-.closing > [data-edition-note] {
+-  grid-area: note;
++  margin: 10px 0 0;
++  padding: 0;
++  min-width: 0;
++  border-block-start: 1px solid var(--line);
+ }
+-.closingTitle {
++.reviewBar {
+   display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 0 14px;
++  padding-block: 3px;
++}
++.reviewControl {
++  display: inline-flex;
+   align-items: center;
+   gap: 8px;
+   min-height: 44px;
+-  font: 700 clamp(18px, 1.55vw, 23px) / 1.23 var(--font-ui);
+-  letter-spacing: -0.025em;
++  padding: 6px 10px;
 +  background: transparent;
 +  border: 0;
-+  border-radius: 0;
-+  padding: 4px 2px;
-+  font-size: 14px;
+   color: var(--ink);
+-  margin: 0;
++  font: 650 0.9375rem/1.35 var(--font-ui);
++  border-radius: 7px;
++  cursor: pointer;
++  text-align: start;
+ }
+-.closingTitle svg {
+-  color: var(--teal, #286d66);
++.reviewControl > svg {
++  color: var(--auryn-sea);
+   flex: none;
+ }
+-.toolHeading .closingTitle svg {
+-  color: var(--violet, #6556a5);
++.reviewControl:nth-child(2) > svg {
++  color: var(--auryn-plum);
+ }
+-.toolHeading {
+-  display: flex;
+-  align-items: center;
+-  justify-content: space-between;
+-  flex-wrap: wrap;
+-  gap: 2px 12px;
++.reviewControl small {
++  font: 500 0.8125rem/1.4 var(--font-ui);
++  color: var(--muted);
+ }
+-:global(#auryn-app)
+-  .closing
+-  :is(
+-    [aria-label="Research tools"],
+-    [aria-label="Daily market briefing"],
+-    .toolHeading nav,
+-    [aria-label="Research tools"] > div
+-  ) {
+-  margin: 0;
++.reviewControl[aria-expanded="true"],
++.reviewControl:hover {
++  background: var(--reading-soft);
 +}
-+:global(#auryn-app) .closing [data-edition-note] {
-+  padding: 10px 0 2px;
-+  margin: 0;
-+  border-top: 1px solid var(--line);
++.reviewChevron {
++  display: inline-block;
++  flex: none;
++  width: 6px;
++  height: 6px;
++  border: solid currentColor;
++  border-width: 0 1.5px 1.5px 0;
++  transform: rotate(45deg);
++  margin: -3px 3px 0 2px;
 +}
-+.closing:has(
-+  [aria-label="Research tools"] :is(details[open], button[aria-expanded="true"])
-+) {
-+  grid-template-areas: "calendar calendar" "tools tools" "note note";
++.reviewControl[aria-expanded="true"] .reviewChevron {
++  transform: rotate(225deg);
++  margin-top: 3px;
 +}
-+@media (max-width: 760px) {
-+  .closing {
-+    grid-template-columns: 1fr;
-+    grid-template-areas: "calendar" "tools" "note";
-+    gap: 14px;
-+  }
-+  .closing:has(
-+    [aria-label="Research tools"]
-+      :is(details[open], button[aria-expanded="true"])
-+  ) {
-+    grid-template-areas: "calendar" "tools" "note";
-+  }
-+}
-+.closing
-+  > [data-week-ahead]:not(:has([aria-label="Daily market briefing"] section)) {
++:global(#auryn-app) .reviewPanel[hidden] {
 +  display: none;
 +}
-+.closing:not(:has([aria-label="Daily market briefing"] section)) {
-+  grid-template-columns: 1fr;
-+  grid-template-areas: "tools" "note";
++:global(#auryn-app) .reviewPanel:not([hidden]) {
+   min-width: 0;
+-  box-shadow: none;
++  padding: 10px 4px 6px;
+   border: 0;
++  border-top: 1px solid var(--line);
+   background: transparent;
+-  padding: 0;
++  margin: 0;
++  box-shadow: none;
+ }
+-:global(#auryn-app) .closing [aria-label="Daily market briefing"] {
++:global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"] {
+   display: grid;
+-  grid-template-columns: 1fr;
+-  gap: 0;
+-  align-items: start;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 8px 24px;
++  margin: 0;
++  padding: 0;
++  background: none;
+ }
+-:global(#auryn-app) .closing [aria-label="Daily market briefing"] > *,
+-:global(#auryn-app) .closing :global(.home-events-panel) {
+-  grid-column: 1/-1;
+-  background: transparent;
+-  box-shadow: none;
++:global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"] > *,
++:global(#auryn-app) .reviewPanel :global(.home-events-panel) {
++  grid-column: auto;
+   border: 0;
++  background: none;
+   border-radius: 0;
++  box-shadow: none;
++  padding: 0;
+   margin: 0;
+-  padding: 5px 0;
+-  min-height: 0;
+-}
+-:global(#auryn-app)
+-  .closing
+-  :is(
+-    [aria-label="U.S. market watch"],
+-    [aria-label="Company earnings and events"]
+-  ) {
+-  border-top: 1px solid var(--line);
+-  padding: 7px 0 3px;
+ }
+-:global(#auryn-app)
+-  .closing
+-  :is(
+-    [aria-label="U.S. market watch"],
+-    [aria-label="Company earnings and events"]
+-  )
+-  :is(h2, h3) {
+-  font: 650 15px/1.35 var(--font-ui);
+-  margin: 0;
++:global(#auryn-app) .reviewPanel :is(h2, h3) {
++  font: 650 1rem/1.35 var(--font-ui);
++  margin: 0 0 4px;
+   color: var(--ink);
+ }
+-:global(#auryn-app)
+-  .closing
+-  :is(
+-    [aria-label="U.S. market watch"],
+-    [aria-label="Company earnings and events"]
+-  )
+-  p {
+-  margin: 2px 0;
+-  font: 450 14px/1.4 var(--font-ui);
+-  color: var(--muted);
+-}
+-:global(#auryn-app) .closing [aria-label="Company earnings and events"] {
++:global(#auryn-app) .reviewPanel [aria-label="Company earnings and events"] {
+   position: relative;
+-  padding-right: 44px;
++  padding-inline-end: 42px;
+ }
+-:global(#auryn-app) .closing button[aria-label="Refresh company events"] {
++:global(#auryn-app) .reviewPanel button[aria-label="Refresh company events"] {
+   position: absolute;
+-  right: 0;
+-  top: 2px;
+-  width: 44px;
+-  height: 44px;
+-}
+-:global(#auryn-app)
+-  .closing
+-  :is(.toolHeading nav a, summary, button[aria-expanded]) {
++  inset: 0 0 auto auto;
+   min-height: 44px;
++  min-width: 44px;
+ }
+-:global(#auryn-app) .closing .toolHeading nav a {
+-  font-size: 13px;
+-  padding: 0 2px;
++:global(#auryn-app) .reviewPanel [aria-label="Workspace shortcuts"] {
++  display: flex;
++  gap: 16px;
++  align-items: center;
++  flex-wrap: wrap;
++  margin: 0 0 4px;
++  padding: 0;
++  border: 0;
+ }
+-:global(#auryn-app) .closing [aria-label="Research tools"] > div:last-child {
++:global(#auryn-app) .reviewPanel [aria-label="Workspace shortcuts"] a {
++  display: inline-flex;
++  align-items: center;
++  gap: 5px;
++  min-height: 44px;
++  font-size: 0.875rem;
 +}
-diff --git a/components/WorkspaceShared.tsx b/components/WorkspaceShared.tsx
-index c67f455..b5dc4b7 100644
---- a/components/WorkspaceShared.tsx
-+++ b/components/WorkspaceShared.tsx
-@@ -69,6 +69,7 @@ export function SectionHead({
- }) {
-   return (
-     <div
-+      data-section-heading=""
-       className={
-         className ? `${visual.sectionHead} ${className}` : visual.sectionHead
-       }
-@@ -105,6 +106,7 @@ export function Metric({
-   return (
-     <div
-       className={visual.metric}
-+      data-summary-metric=""
-       data-kind={kind}
-       data-tone={tone || undefined}
-     >
++:global(#auryn-app) .reviewPanel[data-research-tools] > div {
+   display: grid;
+-  gap: 0;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 6px 20px;
+ }
+ :global(#auryn-app)
+-  .closing
+-  [aria-label="Research tools"]
+-  > div:last-child
+-  > * {
+-  background: transparent;
+-  padding: 0;
++  .reviewPanel[data-research-tools]
++  > div:has(:is(details[open], button[aria-expanded="true"])) {
++  grid-template-columns: 1fr;
++}
++:global(#auryn-app) .reviewPanel[data-research-tools] > div > * {
+   border: 0;
+   border-top: 1px solid var(--line);
++  background: none;
++  padding: 0;
+   border-radius: 0;
+ }
+ :global(#auryn-app)
+-  .closing
+-  [aria-label="Research tools"]
+-  :is(button[aria-expanded], details > summary) {
+-  align-items: center;
+-  margin: 0;
+-  background: transparent;
+-  border: 0;
+-  border-radius: 0;
+-  padding: 4px 2px;
+-  font-size: 14px;
++  .reviewPanel[data-research-tools]
++  :is(summary, button[aria-expanded]) {
++  min-height: 44px;
+ }
+-:global(#auryn-app) .closing [data-edition-note] {
+-  padding: 10px 0 2px;
+-  margin: 0;
++:global(#auryn-app) .reviewPanel [data-edition-note] {
++  padding: 8px 0 0;
++  margin: 4px 0 0;
+   border-top: 1px solid var(--line);
+ }
+-.closing:has(
+-  [aria-label="Research tools"] :is(details[open], button[aria-expanded="true"])
+-) {
+-  grid-template-areas: "calendar calendar" "tools tools" "note note";
++:global(html[data-theme="dark"]) .reviewControl > svg {
++  color: #92cfc1;
+ }
+-@media (max-width: 760px) {
+-  .closing {
+-    grid-template-columns: 1fr;
+-    grid-template-areas: "calendar" "tools" "note";
+-    gap: 14px;
++:global(html[data-theme="dark"]) .reviewControl:nth-child(2) > svg {
++  color: #c0b1ff;
++}
++@media (max-width: 700px) {
++  .reviewBar {
++    display: grid;
++    gap: 0;
+   }
+-  .closing:has(
+-    [aria-label="Research tools"]
+-      :is(details[open], button[aria-expanded="true"])
+-  ) {
+-    grid-template-areas: "calendar" "tools" "note";
++  .reviewControl {
++    width: 100%;
++    border-radius: 0;
++    padding: 7px 2px;
++  }
++  .reviewControl + .reviewControl {
++    border-top: 1px solid var(--line);
++  }
++  .reviewControl small {
++    margin-inline-start: auto;
++  }
++  .reviewControl > span:not(.reviewChevron) {
++    flex: 0 1 auto;
++  }
++  :global(#auryn-app) .reviewPanel [aria-label="Daily market briefing"],
++  :global(#auryn-app) .reviewPanel[data-research-tools] > div {
++    grid-template-columns: 1fr;
++    gap: 8px;
+   }
+ }
+-.closing
+-  > [data-week-ahead]:not(:has([aria-label="Daily market briefing"] section)) {
+-  display: none;
+-}
+-.closing:not(:has([aria-label="Daily market briefing"] section)) {
+-  grid-template-columns: 1fr;
+-  grid-template-areas: "tools" "note";
++@media (max-width: 350px) {
++  .reviewControl {
++    gap: 6px;
++  }
++  .reviewControl small {
++    font-size: 0.75rem;
++  }
+ }
+diff --git a/components/ValueStudio.module.css b/components/ValueStudio.module.css
+index 5f259dd..9e643c0 100644
+--- a/components/ValueStudio.module.css
++++ b/components/ValueStudio.module.css
+@@ -53,8 +53,8 @@
+   background: var(--surface);
+ }
+ .root.root.root :global(.valuation-board-grid > article > strong) {
+-  font-size: 28px;
+-  margin: 10px 0 6px;
++  font-size: clamp(20px, 1.65vw, 25px);
++  margin: 5px 0 4px;
+ }
+ .root.root.root :global(.valuation-board-grid > article > p) {
+   font-size: 13px;
 diff --git a/public/auryn-release.json b/public/auryn-release.json
-index 22b0c61..4a56c5e 100644
+index 4a56c5e..f6320c4 100644
 --- a/public/auryn-release.json
 +++ b/public/auryn-release.json
-@@ -1,5 +1,5 @@
+@@ -1,5 +1,6 @@
  {
    "product": "AURYN",
--  "layoutRelease": "auryn-prism-20261211",
--  "check": "Today has one featured headline, counted ticker filters and a compact followed-company chart rail. Watchlist separates its evidence control from the earnings date."
-+  "layoutRelease": "auryn-detail-20261211",
-+  "check": "Week ahead and Research tools share the lower Today layout. The public homepage opens light by default and company headers have no decorative tiles."
+-  "layoutRelease": "auryn-detail-20261211",
+-  "check": "Week ahead and Research tools share the lower Today layout. The public homepage opens light by default and company headers have no decorative tiles."
++  "layoutRelease": "auryn-finish-20261211",
++  "check": "Today ends with compact disclosure controls. Public sign-in and password recovery open light on a fresh visit.",
++  "baseCommit": "0c5f791"
  }
-diff --git a/tests/detail-layout.test.mjs b/tests/detail-layout.test.mjs
-new file mode 100644
-index 0000000..54f4d29
---- /dev/null
-+++ b/tests/detail-layout.test.mjs
-@@ -0,0 +1,53 @@
-+import test from "node:test";
-+import assert from "node:assert/strict";
-+import { readFileSync } from "node:fs";
-+import vm from "node:vm";
-+const read = (p) => readFileSync(p, "utf8");
-+test("the first paint uses daylight on the public landing, without overwriting a saved theme", () => {
-+  const code = read("app/layout.tsx")
-+    .match(/const boot = `([\s\S]*?)`;/)[1]
-+    .replaceAll("${DAYLIGHT_START}", "7")
-+    .replaceAll("${DAYLIGHT_END}", "19");
-+  for (const [path, preference, dark, expected] of [
-+    ["/", null, true, "light"],
-+    ["/sample", null, true, "light"],
-+    ["/", "storage-blocked", true, "light"],
-+    ["/", "dark", false, "dark"],
-+    ["/", "light", true, "light"],
-+    ["/", "system", true, "dark"],
-+    ["/", "system", false, "light"],
-+    ["/overview", null, false, "dark"],
-+  ]) {
-+    const root = { dataset: {}, style: {} };
-+    const mq = (q) => ({ matches: q.includes("prefers-color-scheme") && dark });
-+    vm.runInNewContext(code, {
-+      document: { documentElement: root, querySelectorAll: () => [] },
-+      location: { pathname: path },
-+      localStorage: {
-+        getItem: (k) => {
-+          if (preference === "storage-blocked")
-+            throw new Error("Storage is blocked");
-+          return k === "auryn-product-theme" ? preference : null;
-+        },
-+      },
-+      window: { matchMedia: mq, navigator: {} },
-+      matchMedia: mq,
-+    });
-+    assert.equal(root.dataset.theme, expected, path + " " + preference);
-+  }
-+});
-+test("interior headers and public navigation do not reuse the decorative edition graphic", () => {
-+  const today = read("components/HomeWorkspace.tsx");
-+  assert.match(today, /auryn-prism-01\.svg/);
-+  for (const p of [
-+    "components/PublicPlaidOpening.tsx",
-+    "components/Session.tsx",
-+    "app/core/auryn-prism.css",
-+  ])
-+    assert.doesNotMatch(read(p), /auryn-prism-01\.svg/);
-+  assert.match(today, /data-today-closing/);
-+  const links = [...today.matchAll(/<nav[\s\S]*?<\/nav>/g)]
-+    .map((m) => m[0])
-+    .join("");
-+  assert.equal((links.match(/\$\{prefix\}\/portfolio/g) || []).length, 1);
-+});
-diff --git a/tests/home-workspace.test.mjs b/tests/home-workspace.test.mjs
-index 5c64025..4700a2c 100644
---- a/tests/home-workspace.test.mjs
-+++ b/tests/home-workspace.test.mjs
-@@ -54,6 +54,8 @@ function load(name, bindings) {
-     edition: new Proxy({}, { get: (_, key) => key }),
-     homeQuarterHighlights: () => [],
-     BookOpen: empty,
-+    CalendarDays: empty,
-+    SlidersHorizontal: empty,
-     Layers3: empty,
-     cockpit: { library: "library" },
-     styles: new Proxy({}, { get: (_, k) => k }),
-diff --git a/tests/public-r34.test.mjs b/tests/public-r34.test.mjs
-index bbd5c4e..3c8d815 100644
---- a/tests/public-r34.test.mjs
-+++ b/tests/public-r34.test.mjs
-@@ -8,7 +8,7 @@ test("contour headline foreground is explicit and outranks public theme defaults
-   const css = read("PublicLandingRefresh.css");
+diff --git a/tests/auth-legal-overlay.test.mjs b/tests/auth-legal-overlay.test.mjs
+index af14e29..2fba106 100644
+--- a/tests/auth-legal-overlay.test.mjs
++++ b/tests/auth-legal-overlay.test.mjs
+@@ -12,7 +12,7 @@ test("sign-in brand returns home and the desktop side contour banner needs no ex
+   assert.doesNotMatch(login, /Close sign in and return to Auryn/);
    assert.match(
-     css,
--    /#auryn-app \.public-reading-layout h1#ap-hero-heading\s*\{[^}]*color:\s*#f[0-9a-f]{5}/i,
-+    /#auryn-app \.public-reading-layout h1#ap-hero-heading\s*\{[^}]*color:\s*var\(--opening-ink,\s*#f3f8ff\)/i,
+     read("components/SessionAccess.css"),
+-    /\[data-auth-side\][^{}]*\{[^}]*background: #20253f/,
++    /\[data-auth-side\][^{}]*\{[^}]*background: var\(--entry-canvas/,
    );
  });
- 
-diff --git a/tests/public-r35.test.mjs b/tests/public-r35.test.mjs
-index a37c24b..7a3c0bc 100644
---- a/tests/public-r35.test.mjs
-+++ b/tests/public-r35.test.mjs
-@@ -26,7 +26,7 @@ test("literal heading ID survives CSS compilation and matches the color rule in
-       css,
-       (s) => s === "#auryn-app .public-reading-layout h1#ap-hero-heading",
-     ).filter(([property]) => property === "color"),
--    [["color", "#f3f8ff"]],
-+    [["color", "var(--opening-ink, #f3f8ff)"]],
+ test("native legal dialog preserves the form and uses existing full legal document text", () => {
+diff --git a/tests/auth-side-banner-r36.test.mjs b/tests/auth-side-banner-r36.test.mjs
+index cb28269..9dfae5f 100644
+--- a/tests/auth-side-banner-r36.test.mjs
++++ b/tests/auth-side-banner-r36.test.mjs
+@@ -10,6 +10,6 @@ test("the legal and account flow keep compact phone layout and the desktop side
+   assert.match(css, /\[data-auth-side\]\s*\{\s*display: none/);
+   assert.match(
+     css,
+-    /@media \(min-width: 901px\)[\s\S]*?\[data-auth-side\][\s\S]*?background: #20253f/,
++    /@media \(min-width: 901px\)[\s\S]*?\[data-auth-side\][\s\S]*?background: var\(--entry-canvas/,
    );
-   assert.doesNotMatch(
-     load("PublicPlaidOpening.module.css"),
-diff --git a/tests/theme-preference.test.mjs b/tests/theme-preference.test.mjs
-index 3b4bc95..ae53cef 100644
---- a/tests/theme-preference.test.mjs
-+++ b/tests/theme-preference.test.mjs
-@@ -112,6 +112,8 @@ test("daylight clock updates after a foreground return and leaves explicit choic
-     DAYLIGHT_EVENT,
-     resolvedTheme: (value, dark) =>
-       resolvedTheme(value, dark, new Date(2026, 10, 20, hour)),
-+    usePathname: () => "/preview/overview",
-+    useLayoutEffect: () => {}, // This check isolates the daylight timer from route initialization.
-     useEffect: (effect) => {
-       cleanup = effect();
-     },
+ });
+diff --git a/tests/detail-layout.test.mjs b/tests/detail-layout.test.mjs
+index 54f4d29..04b1b3c 100644
+--- a/tests/detail-layout.test.mjs
++++ b/tests/detail-layout.test.mjs
+@@ -11,6 +11,10 @@ test("the first paint uses daylight on the public landing, without overwriting a
+   for (const [path, preference, dark, expected] of [
+     ["/", null, true, "light"],
+     ["/sample", null, true, "light"],
++    ["/login", null, true, "light"],
++    ["/login", "dark", false, "dark"],
++    ["/reset-password", null, true, "light"],
++    ["/pricing", null, true, "light"],
+     ["/", "storage-blocked", true, "light"],
+     ["/", "dark", false, "dark"],
+     ["/", "light", true, "light"],
+diff --git a/tests/r37-today-editorial.test.mjs b/tests/r37-today-editorial.test.mjs
+index 469af73..4efca33 100644
+--- a/tests/r37-today-editorial.test.mjs
++++ b/tests/r37-today-editorial.test.mjs
+@@ -18,10 +18,13 @@ test("Today uses an inline calendar state and a genuine research link beside sou
+ });
+ 
+ test("the research tools share a width as either expands so neither leaves an empty neighbor", () => {
+-  assert.match(jsx, /className=\{homeStyles\.researchTools\}/);
++  const edition = readFileSync("components/TodayEdition.module.css", "utf8");
++  assert.match(jsx, /id="today-review-tools"/);
++  assert.match(jsx, /data-research-tools=""/);
++  assert.match(jsx, /className=\{homeStyles\.actionGrid\}/);
+   assert.match(
+-    css,
+-    /\.actionGrid\s*\{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\)/,
++    edition,
++    /\[data-research-tools\][^{}]*:has\(:is\(details\[open\], button\[aria-expanded="true"\]\)\)\s*\{\s*grid-template-columns: 1fr/,
+   );
+   assert.match(
+     jsx,
