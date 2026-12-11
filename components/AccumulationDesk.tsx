@@ -212,7 +212,16 @@ export default function AccumulationDesk({
           </p>
           <div className={detail.stageScale}>
             {[0, 1, 2, 3, 4].map((n) => (
-              <span key={n} className={paceStyles.palette} data-pace-level={n}>
+              <span
+                key={n}
+                className={paceStyles.palette}
+                data-pace-level={n}
+                style={
+                  {
+                    "--chart-zone": colours[n],
+                  } as import("react").CSSProperties
+                }
+              >
                 <strong>
                   <i style={{ background: colours[n] }} aria-hidden="true" />
                   {paceCode(n)}

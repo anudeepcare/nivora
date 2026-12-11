@@ -27,7 +27,11 @@ export default function OptionsMarketPage() {
       className={`${layout.page} ${plaidDiscovery.market}`}
       aria-labelledby="market-options-title"
     >
-      <header className={layout.pageHeader} data-plaid-tone="teal">
+      <header
+        className={layout.pageHeader}
+        data-workspace-heading
+        data-plaid-tone="teal"
+      >
         <h1 id="market-options-title">Explore the market</h1>
         <p>
           Screen stocks and ETFs, or explore market-wide options and events.

@@ -224,6 +224,7 @@ export default function HomeMarketCards({
   research,
   prefix,
   context = "home",
+  density = "regular",
   total,
   quoteContext,
 }: {
@@ -232,6 +233,7 @@ export default function HomeMarketCards({
   research: Research[];
   prefix: string;
   context?: "home" | "research";
+  density?: "regular" | "rail";
   total?: number;
   quoteContext?: ReactNode;
 }) {
@@ -336,6 +338,7 @@ export default function HomeMarketCards({
   return (
     <section
       className={`${styles.section} ${context === "research" ? styles.research : ""}`}
+      data-trend-layout={density}
       aria-labelledby="home-market-pulse"
     >
       <div className={styles.heading}>
@@ -361,7 +364,9 @@ export default function HomeMarketCards({
           )}
         </div>
         <Link href={`${prefix}/watchlist`} className={styles.explore}>
-          View all followed companies{" "}
+          {density === "rail"
+            ? "Open watchlist"
+            : "View all followed companies"}{" "}
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </div>

@@ -1,0 +1,165 @@
+/* The mark supplies hue. All market colors and P0–P4 codes retain their data mapping. */
+#auryn-app {
+  --auryn-plum: #493b83;
+  --auryn-sea: #086f70;
+  --auryn-wash: linear-gradient(
+    112deg,
+    color-mix(in srgb, #aa98f5 22%, var(--card)) 0%,
+    color-mix(in srgb, #e9c78f 15%, var(--card)) 57%,
+    color-mix(in srgb, #69c7b4 26%, var(--card)) 100%
+  );
+  --auryn-active: linear-gradient(125deg, #383065, #4d4075 62%, #34586b);
+}
+#auryn-app [data-appearance="plaid"][data-shell="mobile-first"] {
+  background-color: var(--plaid-canvas);
+  background-image:
+    radial-gradient(
+      ellipse 70% 270px at 18% 0,
+      color-mix(in srgb, #a499eb 12%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 50% 210px at 95% 0,
+      color-mix(in srgb, #6fc5b5 13%, transparent),
+      transparent
+    );
+  background-repeat: no-repeat;
+}
+#auryn-app
+  [data-shell="mobile-first"]
+  nav[aria-label="Main navigation"]
+  a[aria-current="page"] {
+  background: color-mix(in srgb, #9383d4 16%, var(--card));
+  color: var(--ink);
+}
+#auryn-app .research-page > header[data-company-mast],
+#auryn-app
+  :is(.approved-workspace, [aria-labelledby="market-options-title"])
+  > [data-workspace-heading],
+#auryn-app .research-discovery-heading {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  background: var(--auryn-wash);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+  padding: clamp(15px, 2.1vw, 30px);
+  margin-block: 6px 12px;
+}
+#auryn-app .research-page > header[data-company-mast]::before,
+#auryn-app
+  :is(.approved-workspace, [aria-labelledby="market-options-title"])
+  > [data-workspace-heading]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: min(32%, 295px);
+  height: 100%;
+  inset-block: 0;
+  left: 47%;
+  transform: translateX(-10%);
+  background: url("/auryn-prism-01.svg") 50% 47% / contain no-repeat;
+  opacity: 0.27;
+}
+#auryn-app .research-page nav[data-research-nav="primary"] {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+#auryn-app .research-page nav[data-research-nav="primary"] > button {
+  min-height: 44px;
+}
+#auryn-app
+  .research-page
+  nav[data-research-nav="primary"]
+  > button[aria-current="page"] {
+  background: var(--auryn-active);
+  color: #fff;
+  border-radius: 9px;
+  box-shadow: none;
+}
+#auryn-app [data-mobile-view-switch] select {
+  font-weight: 650;
+  border-radius: 9px;
+}
+#auryn-app
+  :is(button, a, input, select, summary, [role="slider"]):focus-visible {
+  outline: 3px solid var(--plaid-focus, var(--blue));
+  outline-offset: 3px;
+}
+#auryn-app :is(input, select)[disabled] {
+  cursor: not-allowed;
+}
+#auryn-app
+  :is([data-workspace-heading], .research-discovery-heading)
+  > div
+  > h1 {
+  font-weight: 710;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  margin-top: 0;
+}
+#auryn-app .research-page > header[data-company-mast] h1 {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+#auryn-app .approved-workspace [data-plaid-block="watch-queue"] {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding-inline: 0;
+}
+#auryn-app [data-auryn-footer] {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  background: transparent;
+  padding-block: 5px;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] {
+  background:
+    radial-gradient(ellipse at 84% 14%, #356367aa, transparent 51%),
+    linear-gradient(135deg, #1b203a, #3e315e 66%, #284351);
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .auth-brand-facets {
+  width: min(60%, 24rem);
+  right: -6%;
+  top: 8%;
+  opacity: 0.93;
+}
+:root[data-theme="dark"] #auryn-app {
+  --auryn-wash: linear-gradient(110deg, #292741, #282b36 57%, #1c3c3a);
+  --auryn-active: linear-gradient(120deg, #51447b, #3c5a6d);
+}
+@media (max-width: 700px) {
+  #auryn-app .research-page > header[data-company-mast]::before,
+  #auryn-app
+    :is(.approved-workspace, [aria-labelledby="market-options-title"])
+    > [data-workspace-heading]::before {
+    display: none;
+  }
+  #auryn-app .research-page > header[data-company-mast],
+  #auryn-app
+    :is(.approved-workspace, [aria-labelledby="market-options-title"])
+    > [data-workspace-heading],
+  #auryn-app .research-discovery-heading {
+    padding: 14px;
+    border-radius: 12px;
+  }
+}
+@media (forced-colors: active) {
+  #auryn-app [aria-current="page"],
+  #auryn-app button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  #auryn-app .research-page > header[data-company-mast]::before {
+    display: none;
+  }
+}

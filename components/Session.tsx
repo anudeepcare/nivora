@@ -640,7 +640,7 @@ function Login({ initialError }: { initialError: string }) {
       <aside data-auth-side aria-label="About AURYN">
         <img
           className="auth-brand-facets"
-          src="/auryn-facets.svg"
+          src="/auryn-prism-01.svg"
           alt=""
           width="180"
           height="150"

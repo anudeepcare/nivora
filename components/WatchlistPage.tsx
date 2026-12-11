@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Search as SearchIcon,
   Trash2,
+  ChevronDown,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -92,6 +93,17 @@ export function Watchlist() {
               ) || a.localeCompare(b)
             : a.localeCompare(b),
     );
+  const moves = all.reduce(
+    (out, symbol) => {
+      const n = quotes.data[symbol]?.quote?.changePct;
+      if (typeof n !== "number" || !Number.isFinite(n)) out.missing++;
+      else if (n > 0) out.up++;
+      else if (n < 0) out.down++;
+      else out.flat++;
+      return out;
+    },
+    { up: 0, down: 0, flat: 0, missing: 0 },
+  );
   async function remove(symbol: string) {
     setRemoving(symbol);
     setError("");
@@ -129,6 +141,19 @@ export function Watchlist() {
           </div>
         }
       />
+      {all.length > 0 && (
+        <div
+          className={decisionStyles.moveSummary}
+          aria-label="Latest quoted moves across all followed companies"
+        >
+          <strong>Latest quoted moves</strong>
+          <span data-move="up">↑ {moves.up} up</span>
+          <span data-move="down">↓ {moves.down} down</span>
+          {moves.flat > 0 && <span>{moves.flat} unchanged</span>}
+          {moves.missing > 0 && <span>{moves.missing} unavailable</span>}
+          <small>Quote times are shown per company.</small>
+        </div>
+      )}
       {(state.workspaceError || error) && (
         <Notice error>{state.workspaceError || error}</Notice>
       )}
@@ -278,6 +303,7 @@ export function Watchlist() {
                           {condition
                             ? "Your next condition"
                             : "Evidence & next condition"}
+                          <ChevronDown size={15} aria-hidden="true" />
                         </button>
                       ) : (
                         <p>{evidence}</p>

@@ -769,3 +769,62 @@ test("Today puts benchmarks and a real held catalyst ahead of any story, without
     /No upcoming events returned|Full company calendar|aria-label="Today’s story"/,
   );
 });
+
+test("a dense Today feed retains every source URL and all company choices with four quick filters", () => {
+  const symbols = Array.from({length:20},(_,i)=> "Q"+String.fromCharCode(65+i));
+  const news = Array.from({length:41},(_,i)=>({symbol:symbols[i%20],title:"Company headline "+i,date:new Date(Date.now()-3600000-i*1000).toISOString(),url:"https://example.com/dense/"+i}));
+  const Home = load("HomeOverview", {
+    todayNarrative: () => null,
+    useWorkspaceData: () => ({
+      research: () => undefined,
+      workspace: { positions: [], watchlist: symbols.map((symbol) => ({ symbol })) },
+      quotes: { data: {} },
+      model: { allocations: [] },
+      prefix: "",
+      pace: () => null,
+    }),
+    useHomeFeed: () => ({
+      data: {
+        news,
+        events: [],
+        issues: [],
+        followed: symbols.length,
+        newsFollowed: symbols.length,
+        retrievedAt: new Date().toISOString(),
+        eventsReady: true,
+        newsReady: true,
+      },
+      loading: false,
+      error: "",
+      refresh: empty,
+    }),
+    homeFeedReadiness,
+    homeBrief,
+    groupMarketEvents,
+    marketDay,
+    earningsEventState,
+    relevantHoldingHeadlines: (items) => items,
+    researchLink: (symbol) => `/research/${symbol}`,
+    ...format,
+    Link,
+    SecurityLogo: ({ symbol }) =>
+      React.createElement("i", { "data-logo": symbol }),
+    Heading: empty,
+    SectionHead: empty,
+    Coverage: empty,
+    Notice: empty,
+    HomeCompany: empty,
+    Empty: empty,
+    ArrowUpRight: empty,
+    CalendarDays: empty,
+    FileText: empty,
+    RefreshCw: empty,
+    Bookmark: empty,
+  });
+  const html = renderToStaticMarkup(React.createElement(Home));
+  assert.equal((html.match(/aria-label="Filter Q[A-T], /g) || []).length, 4);
+  assert.equal((html.match(/<option value="Q[A-T]"/g) || []).length, 20);
+  assert.match(html,/41 company stories/);
+  assert.match(html,/Show 34 more updates/);
+  for (const item of news) assert.equal(html.split('href="'+item.url+'"').length-1,1,item.url);
+});

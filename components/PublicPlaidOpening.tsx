@@ -324,7 +324,7 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
           <div className={s.heroArt} aria-hidden="true">
             <img
               className={s.brandArtwork}
-              src="/auryn-facets.svg"
+              src="/auryn-prism-01.svg"
               alt=""
               width="180"
               height="150"

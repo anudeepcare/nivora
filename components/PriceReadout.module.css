@@ -65,3 +65,11 @@
     gap: 4px 12px;
   }
 }
+.panel {
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+  background: transparent;
+}
+.values dd {
+  font-variant-numeric: tabular-nums lining-nums;
+}

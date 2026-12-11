@@ -47,7 +47,7 @@ export function Heading({
   actions?: ReactNode;
 }) {
   return (
-    <div className={visual.heading}>
+    <div className={visual.heading} data-workspace-heading="">
       <div>
         <h1>{title}</h1>
         <p>{subtitle}</p>

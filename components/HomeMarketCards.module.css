@@ -647,3 +647,119 @@
   outline: 2px solid var(--plaid-focus, var(--blue));
   outline-offset: 2px;
 }
+
+.section[data-trend-layout="rail"] {
+  margin: 0;
+}
+.section[data-trend-layout="rail"] .heading {
+  display: block;
+  margin: 0 0 8px;
+}
+.section[data-trend-layout="rail"] .heading h2 {
+  font: 720 clamp(21px, 1.6vw, 27px) / 1.23 var(--font-ui);
+  letter-spacing: -0.035em;
+}
+.section[data-trend-layout="rail"] .eyebrow {
+  color: var(--business-icon);
+  font: 700 0.71rem/1.4 var(--font-ui);
+  letter-spacing: 0.095em;
+}
+.section[data-trend-layout="rail"] .heading p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+}
+.section[data-trend-layout="rail"] .explore {
+  display: none;
+}
+.section[data-trend-layout="rail"] .grid {
+  display: block;
+}
+.section[data-trend-layout="rail"] .card {
+  display: grid;
+  grid-template-areas: "company company quote" "history history change" "history history date";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.3fr) minmax(100px, 0.9fr);
+  align-items: center;
+  padding: 10px 0;
+  gap: 1px 10px;
+  min-height: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  overflow: visible;
+}
+.section[data-trend-layout="rail"] .company {
+  grid-area: company;
+  min-height: 35px;
+  gap: 7px;
+}
+.section[data-trend-layout="rail"] .company :global(.security-logo) {
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px !important;
+  border-radius: 8px;
+}
+.section[data-trend-layout="rail"] .company h3 {
+  font-size: 0.79rem;
+  line-height: 1.35;
+  margin: 0;
+}
+.section[data-trend-layout="rail"] .company .open {
+  background: transparent;
+  min-width: 30px;
+  min-height: 44px;
+  margin: 0;
+}
+.section[data-trend-layout="rail"] .quote {
+  grid-area: quote;
+  justify-content: end;
+  margin: 0;
+}
+.section[data-trend-layout="rail"] .quote strong {
+  font: 700 1.25rem/1.2 var(--font-ui);
+  letter-spacing: -0.035em;
+}
+.section[data-trend-layout="rail"] .change {
+  grid-area: change;
+  justify-content: flex-end;
+  align-self: end;
+  margin: 0;
+}
+.section[data-trend-layout="rail"] .change > span:last-child:not(:first-child) {
+  display: none;
+}
+.section[data-trend-layout="rail"] .asOf {
+  grid-area: date;
+  text-align: right;
+  font: 500 0.75rem/1.4 var(--font-ui);
+  margin: 0;
+  opacity: 1;
+  color: var(--muted);
+}
+.section[data-trend-layout="rail"] .history,
+.section[data-trend-layout="rail"] .unavailable {
+  grid-area: history;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.section[data-trend-layout="rail"] .history svg {
+  height: auto;
+  max-height: none;
+  width: clamp(90px, 75%, 155px);
+  aspect-ratio: 300/106;
+}
+.section[data-trend-layout="rail"] .historyLabel {
+  font: 500 0.75rem/1.35 var(--font-ui);
+  color: var(--muted);
+  opacity: 1;
+  margin: 1px 0;
+}
+.section[data-trend-layout="rail"] .unavailable {
+  font-size: 13px;
+}
+.section[data-trend-layout="rail"] .quoteContext {
+  margin: 2px 0;
+}
