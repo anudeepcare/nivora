@@ -115,7 +115,10 @@ function harness(hiddenSignals = [], customResult) {
     click: (props, label) => {
       const tree = Component(props),
         nav = tree.props.children[1].props.children[0],
-        button = nav.props.children.find((child) =>
+        select = nav.type === "label" && nav.props.children.find((child)=>child.type === "select"),
+        option = select && select.props.children.find((child)=>child.props.children === label);
+      if (option) {select.props.onChange({target:{value:option.props.value}});return;}
+      const button = nav.props.children.find((child) =>
           React.Children.toArray(child.props.children).some(
             (part) =>
               part === label ||
@@ -144,7 +147,7 @@ test("intelligence picker rerenders selected dataset, preserves labels and lazil
   assert.match(h.requests[1], /dataset=insiders/);
   assert.match(
     next,
-    /aria-pressed="true"><span aria-hidden="true" data-nav-icon="Insiders"><\/span><span>Insiders<\/span>/,
+    /<option value="insiders" selected="">Insiders<\/option>/,
   );
 });
 test("demo does not make paid provider calls", () => {

@@ -24,7 +24,7 @@ test("Today trims repeated intro copy and preserves exact event availability and
 test("headline logo anchors a compact row while ticker and source remain separate links", () => {
   assert.match(
     view,
-    /className=\{homeStyles\.headlineRow\}[\s\S]*?<SecurityLogo symbol=\{news\.symbol\}/,
+    /className=\{edition\.newsItem\}[\s\S]*?<SecurityLogo symbol=\{news\.symbol\}/,
   );
   assert.match(
     view,
@@ -32,8 +32,8 @@ test("headline logo anchors a compact row while ticker and source remain separat
   );
   assert.match(view, /href=\{news\.url\}[\s\S]*?\{news\.title\}/);
   assert.match(
-    css,
-    /\.headlineRow\s*\{[^}]*grid-template-columns: 32px minmax\(0, 1fr\)/,
+    readFileSync("components/TodayEdition.module.css", "utf8"),
+    /\.newsMeta\s*\{[^}]*display: flex/,
   );
 });
 
@@ -78,7 +78,7 @@ test("Today presents one narrative before benchmarks and company events", () => 
   assert.match(view, /aria-label="ETF market proxies"/);
   for (const label of ["Why it matters", "Auryn thought"])
     assert.ok(view.includes(label));
-  assert.match(view, /secondaryHeadlines = spotlight\s*\? headlines\.filter/);
+  assert.match(view, /secondaryHeadlines = headlines\s*\.filter\(\(item\) => item\.url !== spotlight\)\s*\.sort/);
   assert.doesNotMatch(view, /aria-label="Daily priorities"/);
   assert.match(view, /dailyPerspective\(day\)/);
   assert.doesNotMatch(view, /Research question/);

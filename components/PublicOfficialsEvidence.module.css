@@ -43,3 +43,28 @@
   margin-top: 8px;
   overflow-wrap: anywhere;
 }
+.panel header {
+  align-items: center;
+}
+.panel p,
+.coverage {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.panel .empty {
+  padding: 12px 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 9px;
+}
+.panel .empty strong {
+  display: block;
+  font-size: 17px;
+}
+.panel details summary {
+  color: var(--plaid-focus);
+  font-weight: 650;
+}
+.panel details .coverage {
+  margin-block: 4px 10px;
+}

@@ -9,7 +9,7 @@
 .metrics dd {
   margin: 0;
   color: var(--plaid-muted, var(--muted));
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .disclosure > summary {
@@ -21,7 +21,7 @@
   padding: 11px 10px 10px 19px;
   color: var(--plaid-ink, var(--ink));
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -38,8 +38,22 @@
 .metrics dt {
   color: var(--plaid-ink, var(--ink));
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
 }
 .metrics dd small {
   display: block;
+}
+
+.metrics dd {
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.metrics dd small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.metrics {
+  gap: 12px 22px;
 }

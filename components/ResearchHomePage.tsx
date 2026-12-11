@@ -30,14 +30,16 @@ export function ResearchHome() {
     <section
       className={`approved-workspace approved-research-home ${homeStyles.research} ${cockpit.library}`}
     >
-      <Heading
-        title="Research"
-        subtitle="Explore companies. Compare the evidence."
-      />
-      <section className="card approved-research-search">
-        <h2>Find a company</h2>
-        <Search large />
-      </section>
+      <div className="research-discovery-heading">
+        <Heading
+          title="Research"
+          subtitle="Find a company or return to one you follow."
+        />
+        <section className="card approved-research-search">
+          <h2>Find a company</h2>
+          <Search large />
+        </section>
+      </div>
       {workspaceError && <Notice error>{workspaceError}</Notice>}
       {quotes.error && <p className="approved-data-note">{quotes.error}</p>}
       {symbols.length ? (

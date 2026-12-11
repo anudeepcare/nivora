@@ -20,7 +20,7 @@
 .basis {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   margin-top: 5px;
 }
@@ -73,7 +73,7 @@
     padding: 12px;
   }
   .basis {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 .events.events .calendarPanel .calendarDay {
@@ -94,7 +94,7 @@
   border: 1px solid var(--line);
   border-radius: 7px;
   background: transparent;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .eventFilters button[aria-pressed="true"] {
@@ -153,7 +153,7 @@
   align-items: start;
 }
 .metric.metric h3 {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .metric.metric > strong {
@@ -171,7 +171,7 @@
 
 /* Reference evidence rhythm: readable dates and compact real-data charts. */
 .basis {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .metric.metric {
@@ -181,7 +181,7 @@
   min-height: 44px;
   display: flex;
   align-items: center;
-  font-size: 12px;
+  font-size: 14px;
 }
 .calendarPanel,
 .streamPanel {
@@ -200,7 +200,7 @@
 .eventFilters button {
   min-height: 44px;
   border-color: transparent;
-  font-size: 12px;
+  font-size: 14px;
 }
 .eventFilters button[aria-pressed="true"] {
   background: var(--card);
@@ -217,7 +217,7 @@
     padding: 14px;
   }
   .basis {
-    font-size: 12px;
+    font-size: 14px;
   }
 }
 
@@ -240,7 +240,7 @@
   outline-offset: 2px;
 }
 .basis {
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 :global([data-theme="dark"]) .metric {
@@ -251,7 +251,7 @@
 }
 @media (max-width: 650px) {
   .basis {
-    font-size: 12px;
+    font-size: 14px;
   }
   .eventFilters {
     width: 100%;
@@ -332,7 +332,7 @@
   gap: 14px;
 }
 .eventsSupporting :global(.activity-items h3) {
-  font-size: 13px;
+  font-size: 14px;
   margin: 0 0 4px;
 }
 .eventsSupporting :global(.activity-next > p) {
@@ -342,7 +342,7 @@
   gap: 8px;
   align-items: start;
   padding: 7px 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .eventsSupporting :global(.activity-trades .stat-pair span) {
   min-width: 0;
@@ -354,7 +354,7 @@
 }
 .eventsSupporting :global(.activity-trades .transaction-note) {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 @media (max-width: 850px) {
   .eventsSupporting :global(.depth-news .evidence-with-activity),
@@ -369,4 +369,12 @@
   .indicatorSupporting {
     gap: 12px;
   }
+}
+
+.eventsSupporting :global(.activity-items h3) {
+  font-size: 16px;
+  font-weight: 650;
+}
+.eventsSupporting :global(.evidence-with-activity:has(> :only-child)) {
+  grid-template-columns: minmax(0, 1fr);
 }

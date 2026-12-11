@@ -103,8 +103,7 @@ test("actual highlight rendering shows reported dates, amounts and sources witho
   );
   const html = renderToStaticMarkup(
     React.createElement(m.exports.default, {
-      research: [research(pair())],
-      asOf: "2026-11-18",
+      rows: homeQuarterHighlights([research(pair())], "2026-11-18"),
     }),
   );
   assert.match(html, /\+20\.0%/);
@@ -112,12 +111,11 @@ test("actual highlight rendering shows reported dates, amounts and sources witho
   assert.match(html, /2026-09-30/);
   assert.match(html, /120 USD/);
   assert.match(html, /href="https:\/\/example.com\/filing"/);
-  assert.match(html, /Not the unfinished calendar quarter/);
+  assert.match(html, /Reported revenue compared with the prior quarter/);
   assert.equal(
     renderToStaticMarkup(
       React.createElement(m.exports.default, {
-        research: [],
-        asOf: "2026-11-18",
+        rows: [],
       }),
     ),
     "",

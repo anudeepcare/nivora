@@ -414,10 +414,10 @@ export function useResource<T>(key: string | null, preview?: T, ttl = 60_000) {
       active = false;
     };
   }, [key, cache, demo, revision, ttl]);
-  const refresh = () => {
+  const refresh = useCallback(() => {
     if (key) invalidateResource(cache, key);
     setRevision((r) => r + 1);
-  };
+  }, [cache, key]);
   if (demo)
     return {
       key,
@@ -638,9 +638,19 @@ function Login({ initialError }: { initialError: string }) {
         </div>
       </header>
       <aside data-auth-side aria-label="About AURYN">
-        <p>YOUR RESEARCH, CONTINUED</p>
-        <h2>Return to the reasons behind every position.</h2>
-        <p>See the business behind the price.</p>
+        <img
+          className="auth-brand-facets"
+          src="/auryn-facets.svg"
+          alt=""
+          width="180"
+          height="150"
+        />
+        <p>COMPANY RESEARCH</p>
+        <h2>Know what changed.</h2>
+        <p>
+          Follow your companies, read their filings, and see the numbers behind
+          each move.
+        </p>
       </aside>
       <section className={experience.main} aria-label="Account access">
         <div

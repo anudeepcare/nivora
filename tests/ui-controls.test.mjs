@@ -367,7 +367,7 @@ test("Research outlook does not fill missing coverage with three empty scenario 
 
 test("Product footer supplies copyright and a research disclosure without provider marketing", () => {
   const ProductFooter = loadComponent("components/Ui.tsx", "ProductFooter", {
-    React,
+    React, useId: React.useId, useState: React.useState,
     Link: ({ children, ...props }) => React.createElement("a", props, children),
     Help: ({ children, trigger }) =>
       React.createElement(
@@ -3153,7 +3153,8 @@ test("overview restores production historical fallback without replacing qualifi
     r.company.symbol = symbol;
     const html = render();
     assert.match(html, /\$100\.00/);
-    assert.doesNotMatch(html, /Historical price-risk cases/);
+    assert.match(html, /aria-label="Selected AURYN valuation model"/);
+    assert.doesNotMatch(html, /aria-label="Historical return percentile cases"/);
   }
   valuation = null;
   r.history = [];

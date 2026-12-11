@@ -17,15 +17,16 @@ test("empty calendar uses compact content-height status while keeping real news 
     /\.dailyBrief :global\(\.home-events-panel\) \{[^}]*align-content: start/,
   );
   assert.match(css, /\.dailyBrief\s*\{[^}]*grid-template-columns: repeat\(2,/);
+  assert.ok(src.indexOf('aria-label="What changed"') >= 0);
   assert.match(src, /Calendar coverage is incomplete/);
   assert.match(src, /No upcoming events returned/);
-  assert.match(src, /secondaryHeadlines.slice\(0, 6\).map\(renderHeadline\)/);
+  assert.match(src, /editionHeadlines\s*\.slice\(0, 6\)\s*\.map\(\(item, index\) => renderHeadline/);
   assert.ok(
-    src.indexOf('title="What changed"') <
+    src.indexOf('aria-label="What changed"') <
       src.indexOf('aria-label="Workspace shortcuts"'),
   );
   assert.ok(
-    src.indexOf('title="What changed"') < src.indexOf("<HomeMarketCards"),
+    src.indexOf('aria-label="What changed"') < src.indexOf("<HomeMarketCards"),
   );
   assert.equal(
     (src.match(/aria-label="Workspace shortcuts"/g) || []).length,

@@ -1,17 +1,14 @@
 import Link from "next/link";
-import { homeQuarterHighlights } from "@/lib/home-quarter-highlights";
-import type { Research } from "@/lib/types";
+import type { homeQuarterHighlights } from "@/lib/home-quarter-highlights";
+
 import s from "./HomeQuarterHighlights.module.css";
 export default function HomeQuarterHighlights({
-  research,
-  asOf,
+  rows,
   prefix = "",
 }: {
-  research: Research[];
-  asOf: string;
+  rows: ReturnType<typeof homeQuarterHighlights>;
   prefix?: string;
 }) {
-  const rows = homeQuarterHighlights(research, asOf);
   if (!rows.length) return null;
   const amount = (n: number, currency: string) =>
     `${new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 2 }).format(n)} ${currency}`;
@@ -19,10 +16,7 @@ export default function HomeQuarterHighlights({
     <section className={s.root} aria-label="Reported quarter highlights">
       <header>
         <h2>Latest reported quarter</h2>
-        <p>
-          Reported revenue versus the prior quarter. Not the unfinished calendar
-          quarter or a forecast.
-        </p>
+        <p>Reported revenue compared with the prior quarter.</p>
       </header>
       <div className={s.grid}>
         {rows.map((r) => {

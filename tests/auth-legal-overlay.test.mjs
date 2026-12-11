@@ -12,7 +12,7 @@ test("sign-in brand returns home and the desktop side contour banner needs no ex
   assert.doesNotMatch(login, /Close sign in and return to Auryn/);
   assert.match(
     read("components/SessionAccess.css"),
-    /\[data-auth-side\][^{}]*\{[^}]*repeating-radial-gradient/,
+    /\[data-auth-side\][^{}]*\{[^}]*background: #20253f/,
   );
 });
 test("native legal dialog preserves the form and uses existing full legal document text", () => {

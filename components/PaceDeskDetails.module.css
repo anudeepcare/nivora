@@ -426,3 +426,25 @@
 .desk .stageScale > span {
   border-radius: 8px;
 }
+.desk.desk .observations {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.desk.desk .observations :global(.pace-period) > span,
+.desk .priceBasis dt {
+  font: 650 14px/1.35 var(--font-ui);
+  color: var(--muted);
+}
+.desk.desk .observations :global(.pace-period) > b,
+.desk .priceBasis dd strong {
+  font-weight: 700;
+}
+.desk .priceBasis small,
+.desk .observations :global(.pace-period) > small {
+  font-size: 13px;
+}
+.desk .chartHeading > span {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}

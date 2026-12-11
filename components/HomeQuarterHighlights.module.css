@@ -173,3 +173,67 @@
 .comparison > [data-latest="true"] > span {
   color: var(--plaid-focus, var(--ink));
 }
+
+.root {
+  padding: 0;
+}
+.root h2 {
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.grid {
+  display: block;
+  border-block-start: 1px solid var(--line);
+}
+.grid article,
+.grid > article:only-child {
+  display: block;
+  padding: 12px 0;
+  border-block-end: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.grid article > header {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+.grid header a {
+  min-height: 0;
+  font-weight: 700;
+}
+.grid header strong {
+  text-align: right;
+  font-size: 1rem;
+}
+.comparison,
+.grid > article:only-child .comparison {
+  margin-block-start: 8px;
+  gap: 4px;
+}
+.comparison > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+}
+.comparison svg {
+  height: 3px;
+}
+.grid article footer,
+.grid > article:only-child footer {
+  margin-block-start: 7px;
+}
+
+.comparison > div > span,
+.comparison > div > b,
+.grid header a span,
+.grid header strong small,
+.grid article footer {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.grid article footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}

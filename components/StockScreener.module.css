@@ -25,7 +25,7 @@
 }
 .condition legend,
 .conditionLabel {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
   padding: 0 0 10px;
@@ -38,7 +38,7 @@
   min-width: 0;
   gap: 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .form :is(input, select) {
   width: 100%;
@@ -49,7 +49,7 @@
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
 }
 .form button {
   min-height: 44px;
@@ -91,7 +91,7 @@
   text-align: left;
   padding: 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .table tbody th {
   position: sticky;
@@ -140,7 +140,7 @@
 }
 .visualSummary p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .breadthBar {
@@ -175,7 +175,7 @@
 }
 .breadthLegend dt {
   text-transform: capitalize;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .breadthLegend dd {
@@ -189,7 +189,7 @@
   align-items: center;
   gap: 12px;
   margin: 12px 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .comparisonRow strong {
   text-align: right;
@@ -299,4 +299,16 @@
 .table :is(th, td):not(:first-child) {
   text-align: end;
   font-variant-numeric: tabular-nums;
+}
+
+.scope summary {
+  cursor: pointer;
+  color: var(--plaid-focus);
+  font-weight: 600;
+  line-height: 1.5;
+  padding-block: 8px;
+}
+.scope p {
+  max-width: 64ch;
+  line-height: 1.55;
 }

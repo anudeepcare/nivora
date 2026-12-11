@@ -29,7 +29,7 @@ test("phone public entry uses one opaque status and navigation plane, with conto
   assert.equal(hero.position, "relative");
   assert.equal(hero.isolation, "isolate");
   assert.equal(hero.background, "var(--opening-art)");
-  assert.match(read(file), /--opening-art:[^;]*#173060/);
+  assert.match(read(file), /--opening-art:[^;]*#222c3c/);
   assert.equal(phoneStyles(file, ".contours")["mask-image"], undefined);
   const page = read("components/PublicPlaidOpening.tsx");
   assert.match(

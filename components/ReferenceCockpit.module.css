@@ -115,7 +115,7 @@
 }
 .deepEvidence > summary {
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   min-height: 30px;
 }
@@ -166,7 +166,7 @@
 .lensHeading p {
   margin: 0;
   max-width: 280px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.6;
 }
@@ -205,7 +205,7 @@
 .facts {
   margin-left: auto;
   min-width: 0;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .facts summary {
@@ -246,7 +246,7 @@
     gap: 5px;
   }
   .supporting button {
-    font-size: 11px;
+    font-size: 13px;
     min-height: 40px;
   }
   .library {
@@ -280,7 +280,7 @@
   width: fit-content;
   min-height: 32px;
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 13px;
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -293,7 +293,7 @@
   gap: 4px 10px;
   min-width: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 .identityMeta > span {

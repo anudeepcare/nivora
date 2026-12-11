@@ -21,13 +21,13 @@
   margin: 5px 0 0;
 }
 .eyebrow {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--muted, #8b9bb2);
 }
 .provider {
-  font-size: 12px;
+  font-size: 14px;
   border-radius: 30px;
   background: transparent;
   color: var(--ink, #dce5f5);
@@ -51,7 +51,7 @@
   padding: 9px 13px;
   border-radius: 8px;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .tabs button[aria-pressed="true"] {
@@ -78,7 +78,7 @@
 .intro p,
 .state,
 .notice {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--muted, #8b9bb2);
   max-width: 90ch;
@@ -109,7 +109,7 @@
   margin: 0;
 }
 .groupHeading span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted, #8b9bb2);
 }
 .records {
@@ -152,7 +152,7 @@
 }
 .record time {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted, #8b9bb2);
   font-variant-numeric: tabular-nums;
 }
@@ -166,7 +166,7 @@
   min-width: 0;
 }
 .metrics dt {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted, #8b9bb2);
   margin-bottom: 5px;
 }
@@ -180,7 +180,7 @@
 }
 .readout {
   margin-top: 14px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .readout summary {
   cursor: pointer;
@@ -193,7 +193,7 @@
 .provenance {
   display: block;
   margin-block: 12px 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .provenance > summary {
@@ -223,7 +223,7 @@
 }
 .provenanceFields dt {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 .provenanceFields dd {
@@ -257,7 +257,7 @@
     overscroll-behavior: auto;
   }
   .provider {
-    font-size: 12px;
+    font-size: 14px;
   }
   .tabs {
     margin-right: -8px;
@@ -296,7 +296,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 14px;
   text-align: left;
 }
 .table :is(th, td) {
@@ -315,7 +315,7 @@
   z-index: 1;
   background: var(--surface);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .table tbody th {
@@ -342,7 +342,7 @@
   max-width: 60ch;
   white-space: pre-wrap;
   line-height: 1.65;
-  font-size: 12px;
+  font-size: 14px;
   margin: 10px 0 0;
 }
 @media (max-width: 760px) {
@@ -353,7 +353,7 @@
     padding: 10px 12px;
   }
   .table {
-    font-size: 12px;
+    font-size: 14px;
   }
 }
 
@@ -385,7 +385,7 @@
   align-items: center;
   min-height: 32px;
   padding: 4px 6px;
-  font-size: 12px;
+  font-size: 14px;
   background: transparent;
   box-shadow: none;
   border: 0;
@@ -393,7 +393,7 @@
 }
 .provider.provider > p {
   max-width: 260px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   margin: 6px;
 }

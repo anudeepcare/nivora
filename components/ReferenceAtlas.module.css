@@ -1034,3 +1034,74 @@
   height: 30px;
   margin-block: 2px;
 }
+.tape.tape {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(16px, 2vw, 32px);
+  padding: 0 clamp(14px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.tape.tape > button,
+.tape.tape > button[data-tone] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-content: start;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 4px;
+  padding: 14px 0;
+  min-height: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+.tape.tape > button > strong {
+  grid-area: 1/2;
+  justify-self: end;
+  font: 700 clamp(20px, 2vw, 29px) / 1.2 var(--font-ui);
+  letter-spacing: -0.04em;
+}
+.tape.tape > button > span {
+  grid-area: 1/1;
+  color: var(--ink);
+  font-size: 15px;
+}
+.tape.tape > button > small {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: var(--muted);
+}
+.tape.tape .metricTrend {
+  grid-column: 1/-1;
+  height: 24px;
+  max-width: 125px;
+  margin: 2px 0;
+}
+.tape.tape > button:nth-last-child(-n + 3) {
+  border-bottom: 0;
+}
+@media (max-width: 1050px) {
+  .tape.tape {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tape.tape > button:nth-last-child(3) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 620px) {
+  .tape.tape {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tape.tape > button:nth-last-child(2) {
+    border-bottom: 1px solid var(--line);
+  }
+  .tape.tape > button,
+  .tape.tape > button[data-tone] {
+    padding: 11px 0;
+  }
+}

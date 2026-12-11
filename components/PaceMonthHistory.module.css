@@ -138,3 +138,24 @@
 .readout {
   font-size: 0.9375rem;
 }
+.root {
+  border-top: 0;
+  margin-block: 28px 14px;
+  padding: clamp(14px, 2vw, 24px);
+  border-radius: 14px;
+  background: var(--card);
+}
+.notes summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  color: var(--plaid-focus);
+  font: 650 14px var(--font-ui);
+}
+.notes p,
+.notes small {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}

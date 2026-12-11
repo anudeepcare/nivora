@@ -128,12 +128,16 @@ export default function StockScreener({
       aria-labelledby="stock-screener-title"
     >
       <h2 id="stock-screener-title">Stock screener</h2>
-      <p>
-        Combine up to two factual conditions across the tracked stocks. This is
-        not a buy list or a complete market census. Missing values do not match
-        a filter. Both conditions must match; sorting uses the first
-        measurement.
-      </p>
+      <p>Find tracked stocks that meet one or two conditions.</p>
+      <details className={ui.scope}>
+        <summary>Screen coverage and sorting</summary>
+        <p>
+          The screen covers tracked stocks. A match requires both conditions
+          when two are selected. Stocks with a missing measurement are excluded.
+          Results are sorted by the first measurement. A match is not a buy
+          recommendation.
+        </p>
+      </details>
       {preview && (
         <p role="status">
           Live stock screening requires a connected data session.

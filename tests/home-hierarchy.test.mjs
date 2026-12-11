@@ -18,7 +18,7 @@ test("Today leads with followed-company evidence, then shows dated market contex
   );
   assert.ok(home.indexOf("<ResearchInbox") < home.indexOf("<HomeMarketCards"));
   assert.doesNotMatch(home, /<summary>Followed company prices<\/summary>/);
-  assert.match(home, /secondaryHeadlines = spotlight\s*\? headlines\.filter/);
+  assert.match(home, /secondaryHeadlines = headlines\s*\.filter\(\(item\) => item\.url !== spotlight\)\s*\.sort/);
   assert.equal((home.match(/<Coverage state=/g) || []).length, 1);
   assert.match(
     home,

@@ -33,7 +33,7 @@ test("Technical metrics retain methodological help without repeating group notes
   );
   assert.match(
     read("TechnicalDashboard"),
-    /Chart interval changes do not alter these/,
+    /These daily studies keep their own\s+interval\s+when the chart changes/,
   );
   const indicators = read("IndicatorOverview");
   assert.doesNotMatch(

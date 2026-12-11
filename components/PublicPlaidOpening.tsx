@@ -313,9 +313,8 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
               <em>you own.</em>
             </h1>
             <p>
-              See the business behind the price.
-              <br />
-              Connect evidence, expectations and your next decision.
+              Read company filings, compare valuations, and track what changed
+              in the businesses you follow.
             </p>
             <a href="/sample#product-guide" className={s.heroCta}>
               Explore the demo <ArrowRight size={21} />
@@ -323,20 +322,13 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
             <small>A product walkthrough. No invented live market data.</small>
           </div>
           <div className={s.heroArt} aria-hidden="true">
-            <div className={s.orbit} />
-            <div className={s.orbitInner} />
-            <div className={s.artCore}>
-              <Layers3 size={64} />
-              <strong>
-                Evidence.
-                <br />
-                Perspective.
-                <br />
-                Conviction.
-              </strong>
-            </div>
-            <span className={s.artLabel}>THE BUSINESS</span>
-            <span className={s.artLabelTwo}>THE EXPECTATIONS</span>
+            <img
+              className={s.brandArtwork}
+              src="/auryn-facets.svg"
+              alt=""
+              width="180"
+              height="150"
+            />
           </div>
         </section>
       </div>

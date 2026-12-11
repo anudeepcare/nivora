@@ -266,59 +266,65 @@ export default function TechnicalDashboard({
         <div className={layout.technicalCurrent}>
           <header className="technical-desk-heading">
             <div>
-              <span className="eyebrow">
-                TECHNICALS · COMPLETED DAILY EVIDENCE
-              </span>
+              <span className="eyebrow">Completed daily readings</span>
               <h2>
                 {p.tech.trend === "Constructive"
-                  ? "Trend constructive. Check momentum."
+                  ? "Constructive price trend"
                   : p.tech.trend === "Weak"
-                    ? "Trend weak. Watch participation and support."
-                    : "Price signals are mixed. Keep risk in view."}
+                    ? "Weak price trend"
+                    : "Mixed price signals"}
               </h2>
               <p>
-                {a.count} valid completed observations · through{" "}
-                {dateLabel(a.asOf)}. Chart interval changes do not alter these
-                daily studies.
+                {a.count.toLocaleString("en-US")} completed observations through{" "}
+                {dateLabel(a.asOf)}. These daily studies keep their own interval
+                when the chart changes.
               </p>
             </div>
           </header>
 
-          <div className="technical-summary-strip">
+          <dl
+            className={layout.sessionMetrics}
+            aria-label="Completed daily readings"
+          >
             {[
               [
                 "Trend",
-                last != null && pro.ma50 != null
-                  ? last >= pro.ma50
-                    ? "Above 50 average"
-                    : "Below 50 average"
-                  : "History needed",
+                last == null || pro.ma50 == null
+                  ? "—"
+                  : last >= pro.ma50
+                    ? "Above"
+                    : "Below",
+                "50-session average",
               ],
               [
                 "Momentum",
-                p.tech.rsi == null
-                  ? "History needed"
-                  : `RSI ${p.tech.rsi.toFixed(1)}`,
+                p.tech.rsi == null ? "—" : p.tech.rsi.toFixed(1),
+                "14-session RSI",
               ],
               [
                 "Participation",
                 a.relativeVolume == null
-                  ? "Volume needed"
-                  : `${a.relativeVolume.toFixed(2)}× usual volume`,
+                  ? "—"
+                  : `${a.relativeVolume.toFixed(2)}×`,
+                "Usual volume",
               ],
               [
                 "Daily range",
-                x.atrPct == null
-                  ? "History needed"
-                  : `${percent(x.atrPct)} Wilder ATR`,
+                x.atrPct == null ? "—" : percent(x.atrPct),
+                "14-session Wilder ATR",
               ],
-            ].map(([label, value]) => (
+            ].map(([label, value, basis]) => (
               <div key={label}>
-                <span>{label}</span>
-                <strong>{value}</strong>
+                <dt>{label}</dt>
+                <dd>
+                  <strong>{value}</strong>
+                  <small>
+                    {value === "—" ? `${basis} · insufficient data` : basis}
+                  </small>
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
           <TechnicalLevelMap
             spot={r.quote.price}
             currency={currency}

@@ -144,18 +144,15 @@
       max(40px, env(safe-area-inset-bottom, 0px));
     border-radius: 0;
     color: #f4f8ff;
-    background:
-      repeating-radial-gradient(
-        ellipse at 112% 94%,
-        transparent 0 20px,
-        rgb(125 205 255 / 0.17) 21px 22px,
-        transparent 23px 31px
-      ),
-      radial-gradient(ellipse at 96% 92%, #0c6d88 0, transparent 58%),
-      linear-gradient(145deg, #0d233c, #104d7c 70%, #302966);
+    position: relative;
+    overflow: hidden;
+    background: #20253f;
   }
   #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] h2 {
-    font-size: clamp(1.8rem, 3.5vw, 3.25rem);
+    font:
+      600 clamp(2.5rem, 5vw, 5rem) / 1.04 Georgia,
+      serif;
+    max-width: 10ch;
     line-height: 1.08;
     margin: 12px 0;
   }
@@ -237,4 +234,27 @@
 }
 body:has(.mp-auth-legal-dialog[open]) {
   overflow: hidden;
+}
+
+[data-auth-side] .auth-brand-facets {
+  position: absolute;
+  right: -8%;
+  top: 12%;
+  width: min(41%, 16rem);
+  height: auto;
+  pointer-events: none;
+}
+[data-auth-side] > p {
+  max-width: 38ch;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+[data-auth-side] > p:first-of-type {
+  color: #b9e2d8;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+}
+.mp-auth-panel form label:not(:has(input[type="checkbox"])) {
+  font-size: 0.9375rem;
 }

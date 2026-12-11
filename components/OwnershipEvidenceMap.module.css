@@ -32,7 +32,7 @@
 .description,
 .footnote {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .description {
@@ -42,7 +42,7 @@
   display: grid;
   grid-template-columns: var(--ownership-columns);
   gap: 14px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .axis > div {
@@ -64,13 +64,13 @@
   min-width: 0;
 }
 .identity strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 .identity small {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -97,7 +97,7 @@
   color: var(--plaid-focus, var(--blue));
 }
 .missing {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .expand {

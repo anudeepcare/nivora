@@ -30,7 +30,7 @@
   align-content: start;
 }
 .page.page.page form label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   gap: 6px;
 }
@@ -61,7 +61,7 @@
   accent-color: var(--blue);
 }
 .page.page.page input[type="file"] {
-  font-size: 13px;
+  font-size: 14px;
   min-height: 44px;
   padding: 6px;
 }
@@ -81,7 +81,7 @@
   margin: 0;
 }
 .page.page.page :global(.small) {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 @media (max-width: 700px) {

@@ -8,7 +8,7 @@ test("the loaded header puts the right-aligned desktop quote beside the bookmark
   const loaded = jsx.slice(jsx.indexOf("<article"));
   assert.match(
     loaded,
-    /<header\s+className={`\${experience.stockHeader} \${headerPaceStyles.header}`}/,
+    /<header\s+data-company-mast=""\s+className={`\${experience.stockHeader} \${headerPaceStyles.header}`}/,
   );
   assert.match(css, /grid-template-areas: "identity price watch"/);
   assert.match(

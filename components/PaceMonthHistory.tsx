@@ -92,9 +92,6 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
             <span>
               Completed {dateLabel(active.reading.date)} · close{" "}
               {amount(active.reading.close, research.company.currency)}
-              {active.reading.policyVersion
-                ? ` · Historical policy ${active.reading.policyVersion}`
-                : ""}
             </span>
             <p>{active.reading.reason}</p>
           </>
@@ -111,12 +108,18 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
           </p>
         )}
       </div>
-      <small className={s.note}>
-        Historical readings retain their original policy version; newer models
-        are not backfilled into earlier months. Historical price zones are not
-        executed purchases or returns. Current forming month is separate;
-        business and risk checks still apply.
-      </small>
+      <details className={s.notes}>
+        <summary>How to read this history</summary>
+        {active?.reading?.policyVersion && (
+          <p>Historical policy {active.reading.policyVersion}</p>
+        )}
+        <small className={s.note}>
+          Historical readings retain their original policy version; newer models
+          are not backfilled into earlier months. Historical price zones are not
+          executed purchases or returns. Current forming month is separate;
+          business and risk checks still apply.
+        </small>
+      </details>
     </section>
   );
 }

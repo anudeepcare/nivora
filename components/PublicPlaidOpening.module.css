@@ -1,9 +1,7 @@
 .opening.opening {
   position: relative;
   isolation: isolate;
-  --opening-art:
-    radial-gradient(ellipse at 95% 90%, #167a94 0, transparent 60%),
-    linear-gradient(125deg, #173060, #122341 65%, #1d3865);
+  --opening-art: #222c3c;
   background: var(--opening-art);
   color: #f4f7ff;
   padding: 32px max(24px, calc((100vw - 1420px) / 2)) 0;
@@ -27,12 +25,12 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  background: #e5eff9ed;
+  background: #fafcfb;
   color: #12203b;
   border: 1px solid #ffffff6b;
   border-radius: 60px;
   padding: 14px 22px;
-  box-shadow: 0 10px 50px #091b3525;
+  box-shadow: none;
 }
 .brand {
   flex: none;
@@ -209,8 +207,8 @@
   grid-template-columns: 1.05fr 1fr;
   gap: 40px;
   align-items: center;
-  min-height: 670px;
-  padding: 70px 12px 80px;
+  min-height: 0;
+  padding: clamp(36px, 5vw, 72px) 12px;
   max-width: 1420px;
   margin: auto;
 }
@@ -223,7 +221,7 @@
 }
 .hero h1 em {
   font-style: normal;
-  color: #b6e8fb;
+  color: #b9e2d8;
 }
 .hero p {
   font-size: clamp(19px, 2vw, 25px);
@@ -256,7 +254,7 @@
 .heroArt {
   position: relative;
   aspect-ratio: 1;
-  max-width: 600px;
+  max-width: 430px;
   width: 100%;
   display: grid;
   place-items: center;
@@ -499,7 +497,7 @@
   filter: brightness(1.06);
 }
 :global([data-theme="light"]) .productCard {
-  background: linear-gradient(135deg, #e9e2ff, #d9f4fc);
+  background: #fff;
   border-color: #e2e4f3;
   color: #132441;
 }
@@ -692,5 +690,29 @@
   .opening *,
   .productSection * {
     scroll-behavior: auto;
+  }
+}
+
+.contours {
+  opacity: 0.32;
+}
+.hero .heroArt {
+  justify-self: center;
+}
+.hero .heroArt .brandArtwork {
+  position: static;
+  width: 75%;
+  height: auto;
+  transform: rotate(7deg);
+}
+@media (max-width: 700px) {
+  .hero .heroArt {
+    aspect-ratio: auto;
+    height: 90px;
+    width: 100%;
+    overflow: hidden;
+  }
+  .hero .heroArt .brandArtwork {
+    width: 140px;
   }
 }

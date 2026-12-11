@@ -77,7 +77,7 @@ export function PriceChart({
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
         textColor: ink,
-        fontSize: 13,
+        fontSize: 14,
       },
       grid: {
         vertLines: { visible: false },
@@ -130,7 +130,7 @@ export function PriceChart({
             priceScaleId: contrast ? "left" : "right",
             lastValueVisible: !contrast,
             lineColor: accent,
-            topColor: rgba(accent, 0.2),
+            topColor: rgba(accent, 0.065),
             bottomColor: rgba(accent, 0),
             lineWidth: 2,
             priceLineVisible: false,

@@ -108,7 +108,6 @@ export function Watchlist() {
     <section
       className={`approved-workspace approved-watchlist ${plaidDiscovery.watchlist} ${workspaceVisuals.workspaceVisuals} ${decisionStyles.watchlist}`}
     >
-      <span className={decisionStyles.eyebrow}>DECISION QUEUE</span>
       <Heading
         title="Watchlist"
         subtitle={`${all.length} ${all.length === 1 ? "company" : "companies"} followed`}
@@ -161,7 +160,7 @@ export function Watchlist() {
       )}
       <section className="card" data-plaid-block="watch-queue">
         <SectionHead
-          title="Your watchlist"
+          title="Followed companies"
           subtitle={
             accountPrefs.preferences.watchSort === "change"
               ? "Latest quoted change · dates shown"
@@ -182,20 +181,6 @@ export function Watchlist() {
             </button>
           }
         />
-        <details className={decisionStyles.reviewDetails}>
-          <summary>Review priorities and risk context</summary>
-          <DecisionAttention
-            symbols={symbols}
-            held={(workspace?.positions ?? [])
-              .filter((p) => p.assetType !== "cash" && p.quantity > 0)
-              .map((p) => p.symbol)}
-            rows={state.paceScan.rows}
-            allocations={state.model.allocations}
-            concentrationLimit={accountPrefs.preferences.concentrationLimit}
-            prefix={prefix}
-            loading={state.paceScan.loading}
-          />
-        </details>
         {all.length > 0 && (
           <div className="approved-table-toolbar">
             <div
@@ -379,6 +364,20 @@ export function Watchlist() {
               : "Find a company, open its research and save it to keep your next decision close."}
           </Empty>
         )}
+        <details className={decisionStyles.reviewDetails}>
+          <summary>Review priorities and risk context</summary>
+          <DecisionAttention
+            symbols={symbols}
+            held={(workspace?.positions ?? [])
+              .filter((p) => p.assetType !== "cash" && p.quantity > 0)
+              .map((p) => p.symbol)}
+            rows={state.paceScan.rows}
+            allocations={state.model.allocations}
+            concentrationLimit={accountPrefs.preferences.concentrationLimit}
+            prefix={prefix}
+            loading={state.paceScan.loading}
+          />
+        </details>
       </section>
       <SearchDialog dialog={dialog} />
     </section>

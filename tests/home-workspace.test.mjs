@@ -51,7 +51,10 @@ function load(name, bindings) {
   };
   bindings = {
     homeStyles: { home: "home" },
-    todayStyles: { hero: "hero" },
+    edition: new Proxy({}, { get: (_, key) => key }),
+    homeQuarterHighlights: () => [],
+    BookOpen: empty,
+    Layers3: empty,
     cockpit: { library: "library" },
     styles: new Proxy({}, { get: (_, k) => k }),
     Link,
@@ -473,14 +476,14 @@ test("expanded Home headlines retain the same logo, timestamp and article layout
   if (process.env.AURYN_HOME_NEWS_FIXTURE)
     fs.writeFileSync(process.env.AURYN_HOME_NEWS_FIXTURE, html);
   const expanded =
-    html.match(/<details class="home-more-updates">[\s\S]*?<\/details>/)?.[0] ??
+    html.match(/<details class="more">[\s\S]*?<\/details>/)?.[0] ??
     "";
-  assert.match(expanded, /class="home-news-list"/);
-  assert.equal((expanded.match(/class="home-news-meta"/g) || []).length, 2);
-  assert.equal((expanded.match(/class="home-news-title"/g) || []).length, 2);
+  assert.match(expanded, /class="newsList"/);
+  assert.equal((expanded.match(/class="newsMeta"/g) || []).length, 2);
+  assert.equal((expanded.match(/class="newsLink"/g) || []).length, 2);
   assert.equal((expanded.match(/data-logo="MSFT"/g) || []).length, 2);
   assert.equal((expanded.match(/<time /g) || []).length, 2);
-  assert.equal((html.match(/class="home-news-title"/g) || []).length, 8);
+  assert.equal((html.match(/class="newsLink"/g) || []).length, 8);
   assert.equal(
     (html.match(/https:\/\/example\.com\/story\/0"/g) || []).length,
     1,
@@ -531,11 +534,11 @@ test("daily briefing reuses followed benchmarks, labels the reported session and
     RefreshCw: empty,
   });
   const html = renderToStaticMarkup(React.createElement(Home));
-  assert.deepEqual(requests, ["quotes?symbols=QQQ", null]);
+  assert.deepEqual(requests, ["quotes?symbols=QQQ%2CSPY", null]);
   assert.match(html, /SPY<\/a>[\s\S]*data-direction="up">\+1.6%/);
   assert.match(
     html,
-    /data-freshness="older">Older quote<\/span><span>Closed<\/span><time dateTime="2026-11-18"/,
+    /data-freshness="older" title="Closed">Older quote<\/span><time dateTime="2026-11-18"/,
   );
   assert.match(html, /QQQ<\/a>[\s\S]*Quote unavailable/);
   assert.doesNotMatch(html, /2099|-5\.0%/);

@@ -17,6 +17,26 @@ export default function ResearchWorkspace({
   const id = useId();
   return (
     <section aria-label={label} data-research-workspace>
+      <label data-mobile-view-switch>
+        <span>{label}</span>
+        <select
+          aria-label={label + " view"}
+          aria-controls={id + "-content"}
+          value={selected}
+          onChange={(event) => setSelected(Number(event.target.value))}
+        >
+          {initialSelection < 0 && (
+            <option value={-1} disabled>
+              Choose a view
+            </option>
+          )}
+          {views.map((view, index) => (
+            <option key={view.title} value={index}>
+              {view.title}
+            </option>
+          ))}
+        </select>
+      </label>
       <div
         className="auryn-view-tabs research-compact-tabs"
         data-selection-navigation

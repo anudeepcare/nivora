@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import todayStyles from "./TodaySequence.module.css";
+import edition from "./TodayEdition.module.css";
+import { BookOpen, Layers3 } from "lucide-react";
+import { homeQuarterHighlights } from "@/lib/home-quarter-highlights";
 import { useResource } from "./Session";
 import { quoteHealth } from "@/lib/quote-health";
 import ContributionCompare from "./ContributionCompare";
@@ -98,6 +100,7 @@ function EarningsNumbers({
 }
 
 function HomeOverview() {
+  const [chosenCompany, setChosenCompany] = useState("");
   const [radarOpen, setRadarOpen] = useState(false);
   const [, setMarketDay] = useState("");
   const { access } = useAccess();
@@ -124,18 +127,31 @@ function HomeOverview() {
     ]),
   ];
   const benchmarks = ["SPY", "QQQ"] as const;
-  // Reuse workspace quotes for benchmarks already followed; at most one
-  // separate request for the remaining fixed proxies, never private symbols.
-  const missingBenchmarks = benchmarks.filter(
-    (symbol) => !symbols.includes(symbol),
-  );
   const marketQuotes = useResource<QuoteRows>(
-    demo || !missingBenchmarks.length
-      ? null
-      : `quotes?symbols=${encodeURIComponent([...missingBenchmarks].sort().join(","))}`,
+    demo ? null : "quotes?symbols=QQQ%2CSPY",
     undefined,
     120_000,
   );
+  const refreshMarket = marketQuotes.refresh;
+  useEffect(() => {
+    if (preview) return;
+    let checkedAt = Date.now();
+    const refreshIfVisible = () => {
+      if (
+        document.visibilityState !== "visible" ||
+        Date.now() - checkedAt < 120_000
+      )
+        return;
+      checkedAt = Date.now();
+      refreshMarket();
+    };
+    const timer = window.setInterval(refreshIfVisible, 30_000);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
+  }, [preview, refreshMarket]);
   const feedSymbols = symbols.filter((symbol) =>
     /^[A-Z][A-Z0-9.-]{0,14}$/.test(symbol),
   );
@@ -254,152 +270,193 @@ function HomeOverview() {
     const research = state.research(symbol);
     return research ? [research] : [];
   });
-  const renderHeadline = (news: (typeof headlines)[number]) => (
+  const newsCompanies = [
+    ...new Set(secondaryHeadlines.map((item) => item.symbol)),
+  ].sort();
+  const activeCompany = newsCompanies.includes(chosenCompany)
+    ? chosenCompany
+    : "";
+  const editionHeadlines = activeCompany
+    ? secondaryHeadlines.filter((item) => item.symbol === activeCompany)
+    : secondaryHeadlines;
+  const quarterRows = homeQuarterHighlights(
+    loadedResearch,
+    today.toISOString(),
+  );
+  const hasQuarter = quarterRows.length > 0;
+  const renderHeadline = (news: (typeof headlines)[number], lead = false) => (
     <article
-      className={homeStyles.headlineRow}
+      className={edition.newsItem}
+      data-lead={lead}
       key={`${news.symbol}:${news.url}`}
     >
-      <SecurityLogo symbol={news.symbol} size={32} />
-      <div className={homeStyles.headlineCopy}>
-        <div className="home-news-meta">
-          <Link href={researchLink(news.symbol, prefix)}>{news.symbol}</Link>
-          <time dateTime={news.date}>{dateLabel(news.date)}</time>
-        </div>
-        <a
-          className="home-news-title"
-          href={news.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {news.title}
-          <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
+      <div className={edition.newsMeta}>
+        <SecurityLogo symbol={news.symbol} size={24} />
+        <Link href={researchLink(news.symbol, prefix)}>{news.symbol}</Link>
+        <span aria-hidden="true">·</span>
+        <time dateTime={news.date}>{dateLabel(news.date)}</time>
       </div>
+      <a
+        className={edition.newsLink}
+        href={news.url}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span>{news.title}</span>
+        <ArrowUpRight size={17} aria-hidden="true" />
+      </a>
     </article>
   );
   return (
     <section
-      className={`approved-workspace approved-home home-decision-view ${homeStyles.home}`}
+      className={`approved-workspace approved-home home-decision-view ${homeStyles.home} ${edition.page}`}
     >
-      <header className={`${todayStyles.hero} ${homeStyles.todayHeading}`}>
-        <div className={homeStyles.todayIntro}>
+      <div className={edition.opening}>
+        <header className={edition.mast}>
+          <img
+            className={edition.facet}
+            src="/auryn-facets.svg"
+            alt=""
+            width="180"
+            height="150"
+          />
+          <p className={edition.kicker}>Daily briefing</p>
           <h1>Today</h1>
-        </div>
-        <span className={homeStyles.briefDate}>
-          <time dateTime={day}>
-            {new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, {
-              weekday: "short",
-              month: "short",
-              day: "numeric",
-              timeZone: "UTC",
-            })}
-          </time>
-          <small>
-            {demo
-              ? "Illustrative workspace"
-              : `${symbols.length} ${symbols.length === 1 ? "symbol" : "symbols"} followed`}
-          </small>
-        </span>
-        <nav className={homeStyles.todayActions} aria-label="Today shortcuts">
-          <Link href={`${prefix}/watchlist`}>
-            Watchlist <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-          <Link href={`${prefix}/portfolio`}>
-            Portfolio <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-        </nav>
-      </header>
-      {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
-      <section
-        className={homeStyles.marketSnapshot}
-        aria-labelledby="today-market-snapshot"
-      >
-        <div className={homeStyles.marketHead}>
-          <h2 id="today-market-snapshot">Market snapshot</h2>
-          <span>U.S. market ETF proxies</span>
-        </div>
-        <dl className={homeStyles.marketTape} aria-label="ETF market proxies">
-          {benchmarks.map((symbol) => {
-            const quote = quoteHealth(
-              quotes.data[symbol]?.quote ??
-                marketQuotes.data?.[symbol]?.quote ??
+          <div className={edition.date}>
+            <time dateTime={day}>
+              {new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                timeZone: "UTC",
+              })}
+            </time>
+            <span>{symbols.length} followed</span>
+          </div>
+        </header>
+        <section
+          className={edition.markets}
+          aria-labelledby="today-market-snapshot"
+        >
+          <div className={edition.marketsHead}>
+            <h2 id="today-market-snapshot">Market snapshot</h2>
+            <span>U.S. ETFs</span>
+            {!demo && (
+              <button
+                type="button"
+                className="auryn-inline-link"
+                onClick={refreshMarket}
+                disabled={marketQuotes.loading}
+              >
+                {marketQuotes.loading ? "Checking quotes…" : "Refresh quotes"}
+              </button>
+            )}
+          </div>
+          <dl className={edition.marketRows} aria-label="ETF market proxies">
+            {benchmarks.map((symbol) => {
+              const now = today.getTime();
+              const candidate = [
+                marketQuotes.data?.[symbol]?.quote,
+                quotes.data[symbol]?.quote,
                 demo?.benchmarkQuotes?.[symbol],
-              today.getTime(),
-            );
-            const timestamp = Date.parse(quote?.asOf ?? "");
-            const price = quote?.price;
-            const available =
-              quote?.currency === "USD" &&
-              typeof price === "number" &&
-              Number.isFinite(price) &&
-              price > 0 &&
-              Number.isFinite(timestamp) &&
-              timestamp <= today.getTime();
-            const move =
-              available &&
-              typeof quote.changePct === "number" &&
-              Number.isFinite(quote.changePct)
-                ? quote.changePct
-                : null;
-            return (
-              <div key={symbol}>
-                <dt>
-                  <Link href={researchLink(symbol, prefix)}>{symbol}</Link>
-                  <span>
-                    {symbol === "SPY" ? "S&P 500 ETF" : "Nasdaq-100 ETF"}
-                  </span>
-                </dt>
-                <dd>
-                  {available ? (
-                    <>
-                      <strong
-                        data-direction={
-                          move == null || move === 0
-                            ? "flat"
-                            : move > 0
-                              ? "up"
-                              : "down"
-                        }
-                      >
-                        {move === null
-                          ? "Change unavailable"
-                          : percent(move, true)}
-                      </strong>
-                      <span>{amount(price, quote.currency)}</span>
-                      <small className={homeStyles.quoteMeta}>
-                        {quote.stale && (
-                          <span data-freshness="older">Older quote</span>
-                        )}
-                        {(!quote.stale ||
-                          (quote.session &&
-                            !/^last available quote$/i.test(
-                              quote.session,
-                            ))) && (
-                          <span>{quote.session || "Session not supplied"}</span>
-                        )}
-                        <time dateTime={quote.asOf ?? undefined}>
-                          {/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(quote.asOf ?? "")
-                            ? dateLabel(quote.asOf)
-                            : quoteTime(quote.asOf, !quote.stale, today)}
-                        </time>
-                      </small>
-                    </>
-                  ) : (
+              ]
+                .filter((quote) => {
+                  const stamp = Date.parse(quote?.asOf ?? "");
+                  return (
+                    quote?.currency === "USD" &&
+                    typeof quote.price === "number" &&
+                    Number.isFinite(quote.price) &&
+                    quote.price > 0 &&
+                    Number.isFinite(stamp) &&
+                    stamp <= now
+                  );
+                })
+                .sort(
+                  (a, b) =>
+                    Date.parse(b?.asOf ?? "") - Date.parse(a?.asOf ?? ""),
+                )[0];
+              const quote = quoteHealth(candidate, now);
+              const price = quote?.price;
+              const available = quote != null && typeof price === "number";
+              const move =
+                available &&
+                typeof quote.changePct === "number" &&
+                Number.isFinite(quote.changePct)
+                  ? quote.changePct
+                  : null;
+              return (
+                <div key={symbol}>
+                  <dt>
+                    <Link href={researchLink(symbol, prefix)}>{symbol}</Link>
                     <span>
-                      {demo
-                        ? "Not in this preview"
-                        : marketQuotes.loading ||
-                            (symbols.includes(symbol) && quotes.loading)
-                          ? "Checking quote…"
-                          : "Quote unavailable"}
+                      {symbol === "SPY" ? "S&P 500 ETF" : "Nasdaq-100 ETF"}
                     </span>
-                  )}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-      </section>
+                  </dt>
+                  <dd>
+                    {available ? (
+                      <>
+                        <b className={edition.price}>
+                          {amount(price, quote.currency)}
+                        </b>
+                        <strong
+                          data-direction={
+                            move == null || move === 0
+                              ? "flat"
+                              : move > 0
+                                ? "up"
+                                : "down"
+                          }
+                        >
+                          {move === null
+                            ? "Change unavailable"
+                            : percent(move, true)}
+                        </strong>
+
+                        <small className={edition.quoteMeta}>
+                          {quote.stale && (
+                            <span
+                              data-freshness="older"
+                              title={quote.session || undefined}
+                            >
+                              Older quote
+                            </span>
+                          )}
+                          {!quote.stale && quote.session && (
+                            <span>{quote.session}</span>
+                          )}
+                          <time dateTime={quote.asOf ?? undefined}>
+                            {/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(
+                              quote.asOf ?? "",
+                            )
+                              ? dateLabel(quote.asOf)
+                              : quoteTime(quote.asOf, !quote.stale, today)}
+                          </time>
+                        </small>
+                      </>
+                    ) : (
+                      <span>
+                        {demo
+                          ? "Not in this preview"
+                          : marketQuotes.loading ||
+                              (symbols.includes(symbol) && quotes.loading)
+                            ? "Checking quote…"
+                            : "Quote unavailable"}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          {marketQuotes.error && (
+            <p className={homeStyles.marketError} role="status">
+              Market quotes could not be refreshed. Available prices retain
+              their timestamps.
+            </p>
+          )}
+        </section>
+      </div>
+      {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
       {story && (
         <section className={homeStyles.narrative} aria-label="Today’s story">
           <div className={homeStyles.narrativeMain}>
@@ -501,36 +558,48 @@ function HomeOverview() {
           </div>
         </div>
       </div>
-      <div className={homeStyles.todayEditorial}>
+      <div className={edition.editorial}>
         {symbols.length > 0 &&
           (headlines.length > 0 ||
             feed.loading ||
             feed.error ||
             readiness.newsReady) && (
-            <div className={homeStyles.updateFeed}>
-              <section
-                className="home-evidence-panel home-news-panel"
-                aria-label="What changed"
-              >
-                <SectionHead
-                  title="What changed"
-                  action={
-                    <div className={homeStyles.updateAction}>
-                      {headlines.length > 0 && (
-                        <span className="home-section-count">
-                          {headlines.length} updates
-                        </span>
-                      )}
-                      <Link href={`${prefix}/research`}>
-                        Open research{" "}
-                        <ArrowUpRight size={15} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  }
-                />
-                {secondaryHeadlines.length ? (
-                  <div className="home-news-list">
-                    {secondaryHeadlines.slice(0, 6).map(renderHeadline)}
+            <div className={edition.feed}>
+              <section aria-label="What changed">
+                <div className={edition.feedHeader}>
+                  <div>
+                    <p className={edition.overline}>
+                      <BookOpen size={15} aria-hidden="true" />
+                      {editionHeadlines.length} company{" "}
+                      {editionHeadlines.length === 1 ? "story" : "stories"}
+                    </p>
+                    <h2>What changed</h2>
+                  </div>
+                  {newsCompanies.length > 0 && (
+                    <label className={edition.filter}>
+                      <span className="sr-only">Filter news by company</span>
+                      <select
+                        aria-label="Filter news by company"
+                        value={activeCompany}
+                        onChange={(event) =>
+                          setChosenCompany(event.target.value)
+                        }
+                      >
+                        <option value="">All tickers</option>
+                        {newsCompanies.map((sym) => (
+                          <option value={sym} key={sym}>
+                            {sym}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </div>
+                {editionHeadlines.length ? (
+                  <div className={edition.newsList}>
+                    {editionHeadlines
+                      .slice(0, 6)
+                      .map((item, index) => renderHeadline(item, index === 0))}
                   </div>
                 ) : (
                   <p className={homeStyles.feedState} role="status">
@@ -543,13 +612,15 @@ function HomeOverview() {
                           : "No recent company-matched headlines returned."}
                   </p>
                 )}
-                {secondaryHeadlines.length > 6 && (
-                  <details className="home-more-updates">
+                {editionHeadlines.length > 6 && (
+                  <details className={edition.more}>
                     <summary>
-                      Show {secondaryHeadlines.length - 6} more updates
+                      Show {editionHeadlines.length - 6} more updates
                     </summary>
-                    <div className="home-news-list">
-                      {secondaryHeadlines.slice(6).map(renderHeadline)}
+                    <div className={edition.newsList}>
+                      {editionHeadlines
+                        .slice(6)
+                        .map((item) => renderHeadline(item))}
                     </div>
                   </details>
                 )}
@@ -571,11 +642,56 @@ function HomeOverview() {
               </section>
             </div>
           )}
-        <HomeQuarterHighlights
-          research={loadedResearch}
-          asOf={today.toISOString()}
-          prefix={prefix}
-        />
+        <aside className={edition.rail}>
+          {hasQuarter && (
+            <div className={edition.quarter}>
+              <p className={edition.overline}>
+                <Layers3 size={15} aria-hidden="true" />
+                Financial results
+              </p>
+              <HomeQuarterHighlights rows={quarterRows} prefix={prefix} />
+            </div>
+          )}
+          {!hasQuarter && newsCompanies.length > 0 && (
+            <section className={edition.index}>
+              <p className={edition.overline}>
+                <Layers3 size={15} aria-hidden="true" />
+                Company index
+              </p>
+              <h2>In the news</h2>
+              {newsCompanies.map((sym) => (
+                <button
+                  key={sym}
+                  type="button"
+                  aria-pressed={activeCompany === sym}
+                  onClick={() =>
+                    setChosenCompany(activeCompany === sym ? "" : sym)
+                  }
+                >
+                  <span>{sym}</span>
+                  <span>
+                    {secondaryHeadlines.filter((n) => n.symbol === sym).length}{" "}
+                    {secondaryHeadlines.filter((n) => n.symbol === sym)
+                      .length === 1
+                      ? "story"
+                      : "stories"}
+                  </span>
+                </button>
+              ))}
+            </section>
+          )}
+          <nav className={edition.shortcuts} aria-label="Today shortcuts">
+            <Link href={`${prefix}/watchlist`}>
+              Watchlist <ArrowUpRight size={15} />
+            </Link>
+            <Link href={`${prefix}/portfolio`}>
+              Portfolio <ArrowUpRight size={15} />
+            </Link>
+            <Link href={`${prefix}/research`}>
+              Research <ArrowUpRight size={15} />
+            </Link>
+          </nav>
+        </aside>
       </div>
       <HomeMarketCards
         symbols={symbols}

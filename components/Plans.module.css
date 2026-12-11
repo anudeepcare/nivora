@@ -79,7 +79,7 @@
   gap: 6px;
 }
 .page .cards li {
-  font-size: 13px;
+  font-size: 14px;
 }
 @media (min-width: 850px) {
   .page .cards > section:first-child ul {
@@ -337,7 +337,7 @@
   padding-block: 12px;
   border-top: 1px solid var(--plaid-line, var(--line));
   color: var(--plaid-muted, var(--muted));
-  font-size: 13px;
+  font-size: 14px;
 }
 .page:global(.plans-public) > footer {
   margin-top: 0;
@@ -437,7 +437,7 @@
   margin: 2px 0 0;
   padding: 8px 0 0;
   border-top: 1px solid var(--plaid-line, var(--line));
-  font-size: 13px;
+  font-size: 14px;
 }
 
 :global(#auryn-app) .page[data-membership="account"] .cards {

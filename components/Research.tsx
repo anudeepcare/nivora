@@ -703,8 +703,10 @@ export default function Research({ symbol }: { symbol: string }) {
       className={`research-page approved-research-page ${cockpit.root} ${plaidResearch.root}`}
       data-research-mode={preferences.detail}
       data-active-lens={activeLens.sections[0]}
+      data-reading-layout={tab === "Technicals" ? "technical" : undefined}
     >
       <header
+        data-company-mast=""
         className={`${experience.stockHeader} ${headerPaceStyles.header}`}
       >
         <div
@@ -1049,50 +1051,56 @@ export default function Research({ symbol }: { symbol: string }) {
                   />
                   {demo && <OwnershipPicture research={r} />}
                 </section>
-                <ResearchWorkspace
-                  key={`${r.company.symbol}-ownership-context`}
-                  label="Additional ownership evidence"
-                  views={[
-                    {
-                      title: "Business context & assistant",
-                      shortTitle: "Business & assistant",
-                      content: (
-                        <>
-                          <BusinessMap
-                            key={r.company.symbol}
-                            research={r}
-                            preview={!!demo}
-                          />
-                          <Analyst research={r} compact />
-                        </>
-                      ),
-                    },
-                    {
-                      title: "Evidence & alerts",
-                      content: (
-                        <>
-                          <DecisionWorkspace
-                            research={r}
-                            onTab={switchTab}
-                            part="detail"
-                          />
-                          <DecisionWatch key={r.company.symbol} research={r} />
-                        </>
-                      ),
-                    },
-                    {
-                      title: "Notes & export",
-                      content: (
-                        <>
-                          <FeatureGate feature="advanced">
-                            <ResearchNotes research={r} />
-                          </FeatureGate>
-                          <CompanyBrief research={r} />
-                        </>
-                      ),
-                    },
-                  ]}
-                />
+                <details className="ownership-workspace-tools">
+                  <summary>Company context, alerts &amp; notes</summary>
+                  <ResearchWorkspace
+                    key={`${r.company.symbol}-ownership-context`}
+                    label="Additional ownership evidence"
+                    views={[
+                      {
+                        title: "Business context & assistant",
+                        shortTitle: "Business & assistant",
+                        content: (
+                          <>
+                            <BusinessMap
+                              key={r.company.symbol}
+                              research={r}
+                              preview={!!demo}
+                            />
+                            <Analyst research={r} compact />
+                          </>
+                        ),
+                      },
+                      {
+                        title: "Evidence & alerts",
+                        content: (
+                          <>
+                            <DecisionWorkspace
+                              research={r}
+                              onTab={switchTab}
+                              part="detail"
+                            />
+                            <DecisionWatch
+                              key={r.company.symbol}
+                              research={r}
+                            />
+                          </>
+                        ),
+                      },
+                      {
+                        title: "Notes & export",
+                        content: (
+                          <>
+                            <FeatureGate feature="advanced">
+                              <ResearchNotes research={r} />
+                            </FeatureGate>
+                            <CompanyBrief research={r} />
+                          </>
+                        ),
+                      },
+                    ]}
+                  />
+                </details>
               </>
             )}
           </FeatureGate>

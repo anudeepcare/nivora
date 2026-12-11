@@ -14,7 +14,7 @@
 }
 .tools {
   padding: 16px 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .tools label {
@@ -37,7 +37,7 @@
   padding: 12px;
   background: color-mix(in srgb, #a99be4 10%, var(--card));
   border-radius: 20px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .delivery summary {
   cursor: pointer;
@@ -81,15 +81,15 @@
 }
 .identity span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .ticket time {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .badge {
-  font-size: 11px;
+  font-size: 13px;
   text-transform: capitalize;
   background: #e5edff;
   color: #254daa;
@@ -138,10 +138,10 @@
     display: none;
   }
   .badge {
-    font-size: 10px;
+    font-size: 12px;
   }
   .inbox header button {
-    font-size: 12px;
+    font-size: 14px;
   }
   .tools {
     gap: 8px;
@@ -161,7 +161,7 @@
 .search label {
   display: grid;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .search input,
@@ -184,7 +184,7 @@
   background: var(--surface-2);
   padding: 10px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .bulk label {
   display: flex !important;
@@ -219,7 +219,7 @@
   min-height: 64px;
 }
 .priority {
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   color: #8b4d00;
   background: #fff1d6;
@@ -280,7 +280,7 @@
 }
 .hint {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   margin: 8px 0 12px;
 }
@@ -303,7 +303,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .inbox button {
   min-height: 40px;
@@ -386,7 +386,7 @@
   gap: 7px;
   min-width: 0;
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   overflow-wrap: normal;
 }
@@ -399,7 +399,7 @@
   min-width: 0;
 }
 .ticketControls .assignment button {
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .ticketControls input {

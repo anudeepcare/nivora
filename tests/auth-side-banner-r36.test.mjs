@@ -10,6 +10,6 @@ test("the legal and account flow keep compact phone layout and the desktop side 
   assert.match(css, /\[data-auth-side\]\s*\{\s*display: none/);
   assert.match(
     css,
-    /@media \(min-width: 901px\)[\s\S]*?\[data-auth-side\][\s\S]*?repeating-radial-gradient/,
+    /@media \(min-width: 901px\)[\s\S]*?\[data-auth-side\][\s\S]*?background: #20253f/,
   );
 });

@@ -18,7 +18,7 @@
   grid-area: eyebrow;
   margin: 0;
   color: var(--accent-text, var(--blue));
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.12em;
 }
 .page :global(.page-heading) {
@@ -50,11 +50,7 @@
   margin: 0;
   border: 1px solid var(--line);
   border-radius: 24px;
-  background: linear-gradient(
-    125deg,
-    color-mix(in srgb, #a99be4 13%, var(--card)),
-    var(--card)
-  );
+  background: var(--card);
   box-shadow: none;
 }
 .page :global(.settings-profile-avatar) {
@@ -81,7 +77,7 @@
 .page :global(.workspace-account-row) p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .page :global(.workspace-account-row) > a,
 .page :global(.settings-signout) {
@@ -98,7 +94,7 @@
   text-align: left;
   justify-content: flex-start;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
 }
 .page :global(.settings-back) {
   display: inline-flex;
@@ -127,7 +123,7 @@
   padding: 8px 14px;
   border-radius: 24px;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: none;
 }
 .page :global(.settings-section-links) a:hover {
@@ -166,7 +162,7 @@
 .page header small {
   display: block;
   margin: 0 0 8px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   color: var(--muted);
 }
@@ -210,7 +206,7 @@
 .page :global(.settings-policy-row) small {
   display: block;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
 }
@@ -229,7 +225,7 @@
   padding: 0;
   margin: 4px 0 12px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .page :global(.settings-info) {
@@ -254,7 +250,7 @@
   background: transparent;
   color: var(--muted);
   box-shadow: none;
-  font-size: 13px;
+  font-size: 14px;
 }
 .page :global(.segments) button[aria-pressed="true"] {
   background: var(--blue-soft);
@@ -369,7 +365,7 @@
   border-radius: 16px;
   background: var(--surface-2);
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .page :global(.settings-password-change) {
   margin-top: 16px;
@@ -391,7 +387,7 @@
 }
 .page :global(.password-form) > p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .page :global(.workspace-settings-shortcuts) {
@@ -418,7 +414,7 @@
   background: none;
   text-align: left;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
 }
 .page :global(.workspace-settings-shortcuts) > a > span {
   flex: 1;
@@ -431,7 +427,7 @@
 }
 .page :global(.settings-email-hint) {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .page :is(button, a, select, input, summary):focus-visible {
   outline: 2px solid var(--accent-solid);

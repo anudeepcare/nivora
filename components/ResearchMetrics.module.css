@@ -1011,3 +1011,82 @@
   :global(.technical-summary-strip > :nth-child(n + 3)) {
   border-block-start: 1px solid var(--line);
 }
+
+.panel.panel .technicalWorkbench {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  gap: 0;
+}
+.panel.panel.panel .technicalChart :global(.plot-section) {
+  border-radius: 0;
+  background: transparent;
+}
+.technicalCurrent {
+  padding: clamp(14px, 1.6vw, 22px);
+  border-block-start: 1px solid var(--line);
+}
+@media (min-width: 1101px) {
+  .panel.panel .technicalWorkbench {
+    grid-template-columns: minmax(0, 2.3fr) minmax(310px, 1fr);
+  }
+  .technicalCurrent {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+}
+.technicalCurrent :global(.technical-desk-heading h2) {
+  font-size: clamp(1.1rem, 1.7vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.panel.panel.panel .technicalCurrent :global(.technical-summary-strip) {
+  padding: 0;
+  border-inline: 0;
+  border-radius: 0;
+  margin-block: 10px;
+}
+.panel.panel.panel .technicalCurrent :global(.technical-summary-strip > *) {
+  padding: 7px 6px;
+}
+.panel.panel.panel .technicalCurrent :global(.technical-summary-strip strong) {
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.sessionMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  padding: 0;
+  margin: 14px 0 20px;
+}
+.sessionMetrics > div {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.sessionMetrics dt {
+  font: 650 14px/1.4 var(--font-ui);
+  color: var(--muted);
+}
+.sessionMetrics dd {
+  display: grid;
+  gap: 4px;
+  margin: 5px 0 0;
+}
+.sessionMetrics strong {
+  color: var(--ink);
+  font: 700 clamp(23px, 2vw, 31px) / 1.1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+.sessionMetrics small {
+  font: 500 13px/1.35 var(--font-ui);
+  color: var(--muted);
+}
+.technicalCurrent :global(.technical-desk-heading .eyebrow) {
+  color: var(--plaid-violet);
+  font: 700 12px/1.4 var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

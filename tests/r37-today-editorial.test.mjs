@@ -9,7 +9,7 @@ test("Today uses an inline calendar state and a genuine research link beside sou
   assert.match(jsx, /Calendar coverage is incomplete/);
   assert.match(
     jsx,
-    /className=\{homeStyles\.updateAction\}[\s\S]+href=\{\`\$\{prefix\}\/research\`\}/,
+    /className=\{edition\.shortcuts\}[\s\S]+href=\{\`\$\{prefix\}\/research\`\}/,
   );
   assert.match(
     css,

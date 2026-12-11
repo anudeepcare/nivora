@@ -43,7 +43,7 @@
 .commandLabel > p {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
 }
 .command > div > a {
@@ -68,7 +68,7 @@
 }
 .command > div > small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 10px;
 }
 .details {
@@ -105,7 +105,7 @@
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   padding: 18px 20px;
-  font-size: 12px;
+  font-size: 14px;
   vertical-align: top;
 }
 .compare :global(.compare-table td) {
@@ -189,7 +189,7 @@
   overflow-wrap: anywhere;
 }
 .posture {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .pace {
@@ -199,14 +199,14 @@
     monospace;
 }
 .evidence p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.55;
   margin: 0 0 6px;
 }
 .evidence small,
 .today small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -328,7 +328,7 @@
 }
 .reviewDetails > summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   min-height: 24px;
 }
@@ -343,7 +343,7 @@
   cursor: pointer;
   min-height: 44px;
   align-content: center;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .lookup > summary:focus-visible {
@@ -374,7 +374,7 @@
   cursor: pointer;
   min-height: 32px;
   align-content: center;
-  font-size: 11px;
+  font-size: 13px;
 }
 .basis summary:focus-visible {
   outline: 2px solid var(--blue);
@@ -387,12 +387,12 @@
 }
 .basis dt {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .basis dd {
   margin: 2px 0 0;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 14px;
 }
 @media (pointer: coarse) {
   .basis summary {
