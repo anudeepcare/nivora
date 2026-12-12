@@ -83,6 +83,7 @@ test("Catalysts uses next scheduled event rather than count of past reports", ()
 });
 
 test("Atlas horizon rounds presentation without changing modeled duration", () => {
+  assert.equal(atlasHorizonLabel(1.02), "1 year");
   assert.equal(atlasHorizonLabel(1.6157771480404086), "1.6 years");
   assert.equal(atlasHorizonLabel(2), "2 years");
   for (const missing of [null, undefined, NaN, Infinity, 0, -1])

@@ -293,5 +293,8 @@ export function referenceAtlas(
 /** Presentation precision only; original model horizon remains unchanged. */
 export function atlasHorizonLabel(years: number | null | undefined): string {
   if (years == null || !Number.isFinite(years) || years <= 0) return "";
-  return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(years)} years`;
+  const label = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 1,
+  }).format(years);
+  return `${label} ${label === "1" ? "year" : "years"}`;
 }
