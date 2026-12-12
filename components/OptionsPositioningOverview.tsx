@@ -51,7 +51,7 @@ export default function OptionsPositioningOverview({
           </p>
         </details>
       </header>
-      <div className={styles.metrics}>
+      <div className={styles.metrics} data-quote-metrics="">
         {tiles.map(([label, value, unit, Icon, family]) => (
           <article key={label} data-family={family}>
             <span>

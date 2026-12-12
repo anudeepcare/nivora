@@ -11,7 +11,27 @@ Open [Today](http://127.0.0.1:3000/preview/overview). The preview uses illustrat
 
 - Choose a headline to change the chart. Use the external arrow to open its source. Select a date range, then use arrow keys on the chart to inspect closing prices. Back to briefing restores the lead.
 - Open [AppLovin](http://127.0.0.1:3000/preview/research/APP) to check Atlas. The main price includes the quote basis. The chart shows historical closes.
-- Check [Screener](http://127.0.0.1:3000/preview/options), [Watchlist](http://127.0.0.1:3000/preview/watchlist) and [Portfolio](http://127.0.0.1:3000/preview/portfolio).
+- Check [Screener](http://127.0.0.1:3000/preview/discover), [Watchlist](http://127.0.0.1:3000/preview/watchlist) and [Portfolio](http://127.0.0.1:3000/preview/portfolio).
 - Review light and dark modes using the header. New sessions start in light mode.
 
 Run `npm run build` to compile the production app. Local fixture routes are intentionally limited to the development server. This package replaces the earlier sidebar bundle and includes no installed dependencies or build caches.
+
+## Testing the comparison layout
+
+From the project root, run `npm test` and `npm run build` before starting the development preview above. Use a separate terminal for the following checks while the preview is running on port 3000. Python 3.12 and Playwright 1.62 were used for this review.
+
+```sh
+python3 -m venv /tmp/auryn-ui-env
+/tmp/auryn-ui-env/bin/python -m pip install playwright==1.62.0
+/tmp/auryn-ui-env/bin/python -m playwright install chromium
+AUDIT_DIR=/tmp/auryn-results CAPTURE=1 /tmp/auryn-ui-env/bin/python scripts/verify-layouts.py
+```
+
+Set `PORT` if using a different port. Set `AURYN_CHROMIUM_PATH` to test with a local Chromium binary. Omit `CAPTURE` to skip optional screen captures. The runner executes all four scripts and returns a nonzero exit code if any fail.
+
+- Comparison checks cover the APP fixture at 12 widths in both themes. They measure the three outcomes, price bars, gaps from the reference, full-width Atlas rows and Options cells. They also open the price details, tap the base case and exercise the comparison slider.
+- Workspace checks cover the Today movement bars, Screener guide, Research search, Watchlist filters and Portfolio allocation.
+- Touch checks exercise Today, Pace, Events and Options with simulated phone insets.
+- Responsive checks cover public pages and local application views including ten MSFT research sections. They check selected controls and alignments in addition to page overflow. The checks do not cover sign-in, billing, account writes or live data.
+
+For release review, compare the installed iPhone app and Safari with the same symbol, period, theme and account. Check the sticky controls after scrolling, large text, reduced motion and long company names. A local browser run cannot confirm that a Vercel deployment or installed service worker contains this release.

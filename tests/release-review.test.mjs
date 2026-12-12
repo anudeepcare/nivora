@@ -180,6 +180,9 @@ function researchMarkup(issues = [], options = {}) {
     useSearchParams: () =>
       new URLSearchParams(options.tab ? { tab: options.tab } : {}),
     useMemo: (f) => f(),
+    useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
+    subscribePeriod: empty,
+    selectedEnds: new Map(),
     useRef: (value) => ({ current: value }),
     useLayoutEffect: () => {},
     useEffect: () => {},
@@ -254,6 +257,7 @@ function researchMarkup(issues = [], options = {}) {
   );
   for (const name of [
     "StockFacts",
+    "QuoteContext",
     "SecurityLogo",
     "Help",
     "Notice",

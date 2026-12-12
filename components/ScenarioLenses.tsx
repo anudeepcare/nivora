@@ -1,8 +1,11 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { Research } from "@/lib/types";
 import { aurynDecision } from "@/lib/auryn-decision";
-import { researchOutlook } from "@/lib/outlook";
+import { selectedScenarioProjection } from "@/lib/scenario-projection";
+import { extremeRevenueModel } from "@/lib/scenario-cases";
+import { scenarioResearchInput } from "@/lib/scenario-reference";
+import { subscribe, selectedEnds } from "@/lib/scenario-period";
 import { scenarioLenses, type ScenarioLensModel } from "@/lib/scenario-lenses";
 import { dateLabel, percent, priceAmount } from "@/lib/format";
 import s from "./ScenarioLenses.module.css";
@@ -27,28 +30,14 @@ export default function ScenarioLenses({
     () => decision ?? aurynDecision(r, { now }),
     [decision, r, now],
   );
+  const period = useSyncExternalStore(subscribe,
+    () => selectedEnds.get(r.company.symbol) ?? "", () => "");
   const model = useMemo<ScenarioLensModel | null>(() => {
     if (r.company.assetType !== "stock") return null;
-    // Same reference substitution as the selected valuation, so both agree.
-    const input = d.reference
-      ? {
-          ...r,
-          quote: {
-            ...r.quote,
-            price: d.reference.price,
-            asOf: d.reference.asOf,
-            currency: d.reference.currency,
-            stale: false,
-          },
-        }
-      : r;
-    const ordinary = researchOutlook(input);
-    const outlook = ordinary.available
-      ? ordinary
-      : d.valuation
-        ? null
-        : researchOutlook(input, { priceAnchored: true });
-    if (outlook?.available)
+    const outlook = selectedScenarioProjection(scenarioResearchInput(r), !!d.valuation, period);
+    // Apply the same check as Atlas before including a model in the comparison.
+    if (outlook.available && extremeRevenueModel(outlook, d.reference?.price)) return null;
+    if (outlook.available)
       return {
         label:
           outlook.basis === "revenue"
@@ -76,7 +65,7 @@ export default function ScenarioLenses({
           note: d.valuation.assumptions,
         }
       : null;
-  }, [r, d]);
+  }, [r, d, period]);
   const view = useMemo(
     () => scenarioLenses(r, { model, now }),
     [r, model, now],
@@ -99,6 +88,12 @@ export default function ScenarioLenses({
   const money = (v: number | null) =>
     v == null ? "—" : priceAmount(v, currency);
   const gap = (v: number) => percent((v / reference.price - 1) * 100, true);
+  const labels = (kind: (typeof lenses)[number]["kind"]) => {
+    if (kind === "history") return ["10th pct.", "Median", "90th pct."];
+    if (kind === "risk") return ["Lower", "Reference", "Upper"];
+    if (kind === "analyst") return ["Low", "Consensus", "High"];
+    return ["Bear", "Base", "Bull"];
+  };
   return (
     <section
       className={s.root}
@@ -125,7 +120,7 @@ export default function ScenarioLenses({
         aria-label={`Scenario ranges by method. Current ${money(reference.price)}. ${lenses
           .map(
             (x) =>
-              `${x.label}: bear ${money(x.bear)}, base ${money(x.base)}, bull ${money(x.bull)}`,
+              `${x.label}: ${labels(x.kind)[0]} ${money(x.bear)}, ${labels(x.kind)[1]} ${money(x.base)}, ${labels(x.kind)[2]} ${money(x.bull)}`,
           )
           .join(". ")}.`}
       >
@@ -183,16 +178,19 @@ export default function ScenarioLenses({
                 style={{ left: `${at(x.base)}%` }}
               />
             </div>
-            <div className={s.values}>
+            <div className={s.values} data-method-values="">
               <span data-case="bear">
+                <em>{labels(x.kind)[0]}</em>
                 {money(x.bear)}
                 {x.bear != null && <small>{gap(x.bear)}</small>}
               </span>
               <span data-case="base">
+                <em>{labels(x.kind)[1]}</em>
                 {money(x.base)}
                 <small>{x.neutralBase ? "= price" : gap(x.base)}</small>
               </span>
               <span data-case="bull">
+                <em>{labels(x.kind)[2]}</em>
                 {money(x.bull)}
                 {x.bull != null && <small>{gap(x.bull)}</small>}
               </span>

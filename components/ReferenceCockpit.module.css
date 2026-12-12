@@ -144,7 +144,7 @@
 .lensHeading {
   display: flex;
   justify-content: space-between;
-  align-items: end;
+  align-items: flex-end;
   gap: 24px;
   padding: 8px 0 18px;
   border-bottom: 1px solid var(--line);

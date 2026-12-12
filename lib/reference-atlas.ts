@@ -35,6 +35,7 @@ const finite = (value: unknown): number | null =>
 export function referenceAtlas(
   research: Research,
   asOf = Date.parse(research.retrievedAt),
+  fiscalEnd?: string,
 ) {
   const brief = researchBrief(research);
   const catalyst = earningsCalendar(research, Date.parse(research.retrievedAt));
@@ -63,6 +64,7 @@ export function referenceAtlas(
   const projection = selectedScenarioProjection(
     scenarioResearchInput(research),
     !!decision.valuation,
+    fiscalEnd,
   );
   const extreme =
     projection.available &&
@@ -265,6 +267,7 @@ export function referenceAtlas(
         : null,
     signals,
     cases,
+    reference: decision.reference,
     referenceRange,
     horizon: usable?.years ?? null,
     outcome,

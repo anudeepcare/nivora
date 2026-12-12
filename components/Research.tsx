@@ -16,7 +16,7 @@ import { startQuotePolling } from "@/lib/quote-refresh";
 import { FeatureGate, useAccess } from "./Access";
 import FreeSnapshot from "./FreeSnapshot";
 import type { Feature } from "@/lib/access-policy";
-import StockFacts from "./StockFacts";
+import StockFacts, { QuoteContext } from "./StockFacts";
 import {
   ResearchModeSwitch,
   useResearchPreferences,
@@ -75,7 +75,8 @@ const ResearchNotes = dynamic(() => import("./ResearchNotes"), {
 const CompanyBrief = dynamic(() => import("./CompanyBrief"), {
   loading: () => <p role="status">Opening export tools…</p>,
 });
-import { useMemo, useState, useRef, useLayoutEffect, useEffect } from "react";
+import { selectedEnds, subscribe as subscribePeriod } from "@/lib/scenario-period";
+import { useMemo, useState, useRef, useLayoutEffect, useEffect, useSyncExternalStore } from "react";
 import { researchLink } from "@/lib/approved-workspace";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -325,6 +326,7 @@ export default function Research({ symbol }: { symbol: string }) {
         workspacePreferences.preferences.chartRange as (typeof ranges)[number],
       );
   }, [workspacePreferences.ready, workspacePreferences.preferences.chartRange]);
+  const fiscalEnd = useSyncExternalStore(subscribePeriod, () => selectedEnds.get(symbol) ?? "", () => "");
   const [retainedCharts, setRetainedCharts] = useState<string[]>(() =>
     tab === "Snapshot" || tab === "Technicals" ? [tab] : [],
   );
@@ -934,6 +936,7 @@ export default function Research({ symbol }: { symbol: string }) {
           <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
         </button>
       </header>
+      <QuoteContext research={r} />
 
       {notice && <Notice error>{notice}</Notice>}
       {resource.error && <Notice error>{resource.error}</Notice>}
@@ -1028,6 +1031,7 @@ export default function Research({ symbol }: { symbol: string }) {
           >
             <ReferenceAtlas
               research={r}
+              fiscalEnd={fiscalEnd}
               onTab={switchTab}
               asOf={headerPaceNow}
             />

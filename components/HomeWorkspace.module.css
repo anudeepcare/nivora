@@ -1600,7 +1600,7 @@
 .home .briefDate {
   display: flex;
   flex-wrap: wrap;
-  justify-content: end;
+  justify-content: flex-end;
   align-items: baseline;
   gap: 1px 8px;
   color: var(--plaid-muted, var(--muted));

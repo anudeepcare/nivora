@@ -257,7 +257,7 @@
 .analystControls {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: flex-end;
   gap: 6px 14px;
   margin-bottom: 8px;
 }

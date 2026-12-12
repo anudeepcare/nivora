@@ -223,6 +223,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
       cockpit: styles,
       tabVisuals: styles,
       deskLayout: styles,
+      fiscalEnd: "",
       retainedCharts: [tab],
       switchTab: noop,
       headerPaceNow: Date.parse(r.retrievedAt),

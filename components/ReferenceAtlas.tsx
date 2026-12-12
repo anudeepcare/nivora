@@ -8,7 +8,7 @@ import {
   type AtlasSignal,
   type AtlasTarget,
 } from "@/lib/reference-atlas";
-import { amount, percent, dateLabel } from "@/lib/format";
+import { amount, percent, dateLabel, comparisonScale } from "@/lib/format";
 import s from "./ReferenceAtlas.module.css";
 import PaceMonthHistory from "./PaceMonthHistory";
 
@@ -33,19 +33,25 @@ function reading(signal: AtlasSignal, currency: string) {
 export default function ReferenceAtlas({
   research,
   asOf,
+  fiscalEnd,
   onTab,
 }: {
   research: Research;
   asOf?: number;
+  fiscalEnd?: string;
   onTab: (tab: AtlasTarget) => void;
 }) {
-  const m = useMemo(() => referenceAtlas(research, asOf), [research, asOf]);
+  const m = useMemo(() => referenceAtlas(research, asOf, fiscalEnd), [research, asOf, fiscalEnd]);
   const crypto = research.company.assetType === "crypto";
   const combined = m.actionLabels.entry === m.actionLabels.holding;
   const actionText = (label: string) =>
     crypto && label === "Review business" ? "Review network risk" : label;
   const { referenceRange } = m;
   const modeled = m.cases.length === 3;
+  const prices = modeled ? m.cases.map(c => c.value) : referenceRange?.values ?? [];
+  const currency = referenceRange?.currency ?? m.outcome.currency;
+  const reference = m.reference?.currency === currency ? m.reference : null;
+  const scale = comparisonScale(prices, reference?.price);
   const rangeCards = modeled
     ? m.cases.map((item) => ({
         label: item.label,
@@ -53,7 +59,7 @@ export default function ReferenceAtlas({
         value: amount(item.value, m.outcome.currency),
         caption:
           item.annual == null
-            ? "Model value"
+            ? null
             : `${percent(item.annual)} annualized`,
       }))
     : referenceRange
@@ -143,7 +149,7 @@ export default function ReferenceAtlas({
   ];
   return (
     <section className={s.atlas} aria-label="Decision Atlas">
-      <div className={s.stage}>
+      <div className={s.stage} data-stock-overview={crypto ? undefined : ""}>
         <aside className={s.action} aria-label="Pace and decision conditions">
           <header className={s.signature} data-pace-summary="">
             <span className={s.actionReading}>
@@ -375,7 +381,97 @@ export default function ReferenceAtlas({
           </details>
           {m.pace == null && <p>{m.paceReason}</p>}
         </aside>
-        <section className={s.copy}>
+        {!crypto && (
+          <div className={s.lower} data-outcomes="">
+            <section className={s.scenarios}>
+              <header>
+                <span className={s.eyebrow}>
+                  {referenceRange?.title ??
+                    (modeled ? "Modeled range" : "Outcome range")}{" "}
+                  {atlasHorizonLabel(m.horizon)
+                    ? `· ${atlasHorizonLabel(m.horizon)}`
+                    : ""}
+                </span>
+                <button
+                  className="auryn-inline-link"
+                  type="button"
+                  onClick={() => onTab("Valuation")}
+                >
+                  {modeled ? "Open model" : "Open Scenarios"}{" "}
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 13 13 3M4 3h9v9"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      fill="none"
+                    />
+                  </svg>
+                </button>
+              </header>
+              {prices.length === 3 && reference && scale.marker && (
+                <div data-price-key="">Reference <b>{amount(reference.price,currency)}</b> · {dateLabel(reference.asOf)}</div>
+              )}
+              <div className={s.caseGrid} data-trio="">
+                {rangeCards.map((card,index) => (
+                  <button
+                    key={card.label}
+                    data-tone={card.tone}
+                    data-outcome={["bear","base","bull"][index]}
+                    onClick={() => onTab("Valuation")}
+                  >
+                    <span>{card.label}</span>
+                    <strong data-length={scale.size}>{card.value}</strong>
+                    {prices.length === 3 && (
+                      <span data-value-bar="" aria-hidden="true">
+                        <i style={scale.bar(prices[index])} />
+                        {scale.marker && <b style={scale.marker} />}
+                      </span>
+                    )}
+                    {scale.gap(prices[index]) && <small data-gap="">{scale.gap(prices[index])}</small>}
+                    {card.caption && <small>{card.caption}</small>}
+                  </button>
+                ))}
+              </div>
+              {scale.comparison && <p data-case-note="">{scale.comparison}</p>}
+              {modeled ? (
+                <>
+                  <p className={s.outcomeBasis}>
+                    {m.outcome.method}
+                    {m.outcome.asOf && (
+                      <> · Model dated {dateLabel(m.outcome.asOf)}</>
+                    )}
+                    {m.outcome.end && <> · Ends {dateLabel(m.outcome.end)}</>}
+                  </p>
+                  <details className={s.modelNotes}>
+                    <summary>Model assumptions and limits</summary>
+                    <p>{m.outcome.caveat}</p>
+                  </details>
+                </>
+              ) : referenceRange ? (
+                <p>
+                  {referenceRange.note}
+                  {referenceRange.asOf && (
+                    <>
+                      {" "}
+                      {referenceRange.source === "history"
+                        ? "Reference price dated"
+                        : "Observed"}{" "}
+                      {dateLabel(referenceRange.asOf)}.
+                    </>
+                  )}
+                </p>
+              ) : (
+                <p>{m.outcome.caveat}</p>
+              )}
+            </section>
+          </div>
+        )}
+        <section className={s.copy} data-business-read="">
           <span className={s.eyebrow}>
             {crypto ? "Network" : "Business"} overview
           </span>
@@ -522,86 +618,8 @@ export default function ReferenceAtlas({
           </div>
           <p className={s.graphicNote}>Evidence map · not a synthetic score</p>
         </section>
-      </div>
-      {!crypto && (
-        <>
-          {" "}
-          <div className={s.lower}>
-            <section className={s.scenarios}>
-              <header>
-                <span className={s.eyebrow}>
-                  {referenceRange?.title ??
-                    (modeled ? "Modeled range" : "Outcome range")}{" "}
-                  {atlasHorizonLabel(m.horizon)
-                    ? `· ${atlasHorizonLabel(m.horizon)}`
-                    : ""}
-                </span>
-                <button
-                  className="auryn-inline-link"
-                  type="button"
-                  onClick={() => onTab("Valuation")}
-                >
-                  {modeled ? "Open model" : "Open Scenarios"}{" "}
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 16 16"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M3 13 13 3M4 3h9v9"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      fill="none"
-                    />
-                  </svg>
-                </button>
-              </header>
-              <div className={s.caseGrid}>
-                {rangeCards.map((card) => (
-                  <button
-                    key={card.label}
-                    data-tone={card.tone}
-                    onClick={() => onTab("Valuation")}
-                  >
-                    <span>{card.label}</span>
-                    <strong>{card.value}</strong>
-                    <small>{card.caption}</small>
-                  </button>
-                ))}
-              </div>
-              {modeled ? (
-                <>
-                  <p className={s.outcomeBasis}>
-                    {m.outcome.method}
-                    {m.outcome.asOf && (
-                      <> · Model dated {dateLabel(m.outcome.asOf)}</>
-                    )}
-                    {m.outcome.end && <> · Ends {dateLabel(m.outcome.end)}</>}
-                  </p>
-                  <details className={s.modelNotes}>
-                    <summary>Model assumptions and limits</summary>
-                    <p>{m.outcome.caveat}</p>
-                  </details>
-                </>
-              ) : referenceRange ? (
-                <p>
-                  {referenceRange.note}
-                  {referenceRange.asOf && (
-                    <>
-                      {" "}
-                      {referenceRange.source === "history"
-                        ? "Reference price dated"
-                        : "Observed"}{" "}
-                      {dateLabel(referenceRange.asOf)}.
-                    </>
-                  )}
-                </p>
-              ) : (
-                <p>{m.outcome.caveat}</p>
-              )}
-            </section>
-            <section className={s.evidence}>
+        {!crypto && (
+            <section className={s.evidence} data-checks="">
               <header>
                 <span className={s.eyebrow}>Evidence checks</span>
                 <span>Input availability · not confidence</span>
@@ -616,7 +634,10 @@ export default function ReferenceAtlas({
                 </details>
               ))}
             </section>
-          </div>
+        )}
+      </div>
+      {!crypto && (
+        <>
           <h3 className={s.metricsHeading}>Business & timing metrics</h3>
           <section className={s.tape} aria-label="Company metric tape">
             {values.map((item) => (

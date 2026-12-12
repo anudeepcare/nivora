@@ -305,12 +305,12 @@ export default function TargetsEstimates({
                     {r.evidence?.source ?? "Estimate provider"} forecast data.
                   </p>
                 )}
-                <div className={styles.cases}>
+                <div className={styles.cases} data-trio="">
                   {forecast.cases.map((c) => (
-                    <article key={c.name} data-case={c.name.toLowerCase()}>
-                      <span>{c.name} scenario</span>
+                    <article key={c.name} data-case={c.name.toLowerCase()} data-outcome={c.name.toLowerCase()}>
+                      <span><span className="sr-only">{c.name} scenario</span><span aria-hidden="true">{c.name}</span></span>
                       <strong>{amount(c.target, forecast.currency)}</strong>
-                      <b>{percent(c.change, true)} vs reference</b>
+                      <b data-gap="">{percent(c.change, true)} vs reference</b>
                       <small>
                         {c.eps != null
                           ? `EPS ${amount(c.eps, forecast.currency)} × ${c.multiple.toFixed(1)}× P/E`

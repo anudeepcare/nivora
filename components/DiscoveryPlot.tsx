@@ -8,6 +8,18 @@ export default function DiscoveryPlot({
   rows: Parameters<typeof discoveryPlot>[0];
   prefix: string;
 }) {
+  if (rows.length === 0) {
+    return (
+      <section data-screen-guide="" aria-label="Company evidence map">
+        <h2>Growth and cash generation</h2>
+        <p>Run a screen to compare these two measures for each company.</p>
+        <dl>
+          <div><dt>Revenue growth <span aria-hidden="true">→</span></dt><dd>Annual change in sales</dd></div>
+          <div><dt>Cash margin <span aria-hidden="true">↑</span></dt><dd>Free cash flow as a share of revenue</dd></div>
+        </dl>
+      </section>
+    );
+  }
   const plot = discoveryPlot(rows);
   return (
     <section className={styles.map} aria-label="Company evidence map">

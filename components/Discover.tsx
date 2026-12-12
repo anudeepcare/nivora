@@ -323,7 +323,7 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
             </p>
           )}
           {message && <Notice>{message}</Notice>}
-          <DiscoveryPlot
+          {(values.length > 0 || !requested.length) && <DiscoveryPlot
             prefix={prefix}
             rows={values.map(({ r, p, opportunity }) => ({
               symbol: r.company.symbol,
@@ -332,7 +332,7 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
               revenue: p.last?.revenue ?? null,
               pace: opportunity.pace,
             }))}
-          />
+          />}
           {!!requested.length && (
             <details className={discoverStyles.optionalContext}>
               <summary>Sector map &amp; relative opportunities</summary>
@@ -432,7 +432,7 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                 </tbody>
               </table>
             </div>
-          ) : (
+          ) : requested.length > 0 ? (
             <Empty
               title={
                 rows.length
@@ -454,9 +454,9 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                   Reset filters
                 </button>
               )}
-              A filter match is a research lead, not a recommendation.
+              {" "}A filter match is a research lead, not a recommendation.
             </Empty>
-          )}
+          ) : null}
         </div>
         {!embedded && (
           <aside

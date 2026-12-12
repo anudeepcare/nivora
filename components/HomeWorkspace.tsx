@@ -383,6 +383,7 @@ function HomeOverview() {
   const canFilter = heldMoves.length > 0 && heldMoves.length < breadth.length;
   const filterActive = heldOnly && canFilter;
   const sessionMoves = filterActive ? heldMoves : breadth;
+  const largestMove = Math.max(0,...sessionMoves.slice(0,3).map(m => Math.abs(m.change)));
   const advancing = sessionMoves.filter((m) => m.change > 0).length;
   const declining = sessionMoves.filter((m) => m.change < 0).length;
   const featuredHolding = model.allocations.find((a) => a.symbol === featured);
@@ -640,6 +641,11 @@ function HomeOverview() {
                           }
                         >
                           {percent(change, true)}
+                          {largestMove > 0 && (
+                            <span data-session-change="" aria-hidden="true">
+                              <i style={{ width: Math.abs(change) / largestMove * 50 + "%", left: (change < 0 ? 50 - Math.abs(change) / largestMove * 50 : 50) + "%" }} />
+                            </span>
+                          )}
                         </strong>
                         {trend && (
                           <svg

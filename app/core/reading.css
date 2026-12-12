@@ -656,8 +656,8 @@
       main#content
       [data-company-mast]
       .security-logo {
-      max-width: 32px;
-      max-height: 32px;
+      max-width: 40px;
+      max-height: 40px;
     }
     #auryn-app
       .product[data-shell][data-edition]
@@ -963,23 +963,12 @@
     align-items: center;
     gap: 4px;
   }
-  #auryn-app
-    .product[data-shell][data-edition]
-    main#content
-    .approved-research-page
-    [aria-label="Selected AURYN valuation model"]
-    div[data-case] {
-    background: none;
-    box-shadow: none;
-    border-radius: 0;
-    border-top: 1px solid var(--line);
-  }
+
   #auryn-app
     .product[data-shell][data-edition]
     main#content
     .approved-research-page
     :is(
-      [aria-label="Selected AURYN valuation model"] div[data-case] strong,
       [aria-label="Chart inspection"] dd
     ) {
     font-size: var(--reading-value);
@@ -991,8 +980,8 @@
       .approved-research-page
       header[data-company-mast]:not([data-edition-stock])
       :is(.num, h1, h1 > span) {
-      font-size: 1.08rem;
-      font-weight: 600;
+      font-size: clamp(1.08rem,4.9vw,1.3rem);
+      font-weight: 680;
     }
   }
   html[data-theme="dark"]
@@ -1023,47 +1012,6 @@
     nav[aria-label="Main navigation"]
     a[aria-current] {
     color: #c2b7f5;
-  }
-  #auryn-app
-    .product[data-shell][data-edition]
-    main#content
-    .approved-research-page
-    [aria-label="Decision Atlas"]
-    button[data-tone]:has(> small):has(> strong) {
-    background: none;
-    border: 0;
-    box-shadow: none;
-    border-radius: 0;
-    padding-inline: 4px;
-  }
-  #auryn-app
-    .product[data-shell][data-edition]
-    main#content
-    .approved-research-page
-    [aria-label="Decision Atlas"]
-    button[data-tone]:has(> small)
-    > strong {
-    font-size: var(--reading-value);
-    color: var(--ink);
-  }
-  #auryn-app
-    .product[data-shell][data-edition]
-    main#content
-    .approved-research-page
-    [aria-label="Decision Atlas"]
-    button[data-tone]:has(> small)
-    > span {
-    background: none;
-    color: var(--muted);
-    padding-inline: 0;
-  }
-  #auryn-app
-    .product[data-shell][data-edition]
-    main#content
-    .approved-research-page
-    [aria-label="Decision Atlas"]
-    button[data-tone]:has(> small):hover {
-    background: var(--reading-soft);
   }
 }
 /* Keep mobile simplification out of desktop component layouts. */
@@ -1261,25 +1209,8 @@
   }
 }
 @media (min-width: 768px) {
-  #auryn-app
-    .product[data-shell][data-edition]
-    main#content
-    .approved-research-page
-    [aria-label="Selected AURYN valuation model"]
-    div[data-case] {
-    border-radius: 0;
-    box-shadow: none;
-    background: none;
-  }
-  #auryn-app
-    .product[data-shell][data-edition]
-    main#content
-    .approved-research-page
-    [aria-label="Selected AURYN valuation model"]
-    div[data-case]
-    + div[data-case] {
-    border-left: 1px solid var(--line);
-  }
+
+
   #auryn-app
     .product[data-shell][data-edition]
     main#content
@@ -1797,7 +1728,7 @@
 #auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol] h3 {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:500 .8125rem/1.4 var(--font-ui);color:var(--muted);margin:1px 0 0;max-width:100%}
 #auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol] strong {font-size:.95rem}
 #auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol] .security-logo {min-width:0!important;width:32px!important;height:32px!important}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-company-mast] .security-logo {min-width:32px!important;width:32px!important;height:32px!important;aspect-ratio:1}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-company-mast] .security-logo {min-width:0!important;width:40px!important;height:40px!important;aspect-ratio:1}
 }
 /* Use shared column edges across the list and its related data. */
 #auryn-app .product[data-shell][data-edition] main#content .coverage-grid .au-panel [role=region] {max-height:none;overflow:visible}

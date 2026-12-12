@@ -16,6 +16,10 @@ import { portfolioDay } from "../lib/portfolio-day.ts";
 import * as format from "../lib/format.ts";
 import * as decision from "../lib/auryn-decision.ts";
 import * as outlook from "../lib/outlook.ts";
+import * as projection from "../lib/scenario-projection.ts";
+import * as reference from "../lib/scenario-reference.ts";
+import * as scenarioCases from "../lib/scenario-cases.ts";
+import * as period from "../lib/scenario-period.ts";
 import * as lensLib from "../lib/scenario-lenses.ts";
 import * as dayLib from "../lib/portfolio-day.ts";
 
@@ -177,6 +181,8 @@ test("portfolio range and session move hold on 120 random baskets mixing every m
 
 test("the three new views render for every market shape without leaking NaN, Infinity or undefined", () => {
   const ScenarioLenses = component("components/ScenarioLenses.tsx", {
+    "@/lib/scenario-projection": projection, "@/lib/scenario-reference": reference,
+    "@/lib/scenario-period": period, "@/lib/scenario-cases": scenarioCases,
     "@/lib/auryn-decision": decision, "@/lib/outlook": outlook, "@/lib/scenario-lenses": lensLib, "@/lib/format": format,
   });
   const PortfolioRange = component("components/PortfolioRange.tsx", { "@/lib/format": format });
