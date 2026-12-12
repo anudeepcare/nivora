@@ -12,7 +12,7 @@ function mobileDeclarations(file, selector) {
   postcss.parse(read(file)).walkRules(selector, (rule) => {
     if (
       rule.parent.type === "atrule" &&
-      rule.parent.params.includes("max-width: 760px")
+      rule.parent.params.includes(file.endsWith("PublicPlaidOpening.module.css") ? "max-width: 767px" : "max-width: 760px")
     ) {
       matching.push(...rule.nodes.filter(({ type }) => type === "decl"));
     }

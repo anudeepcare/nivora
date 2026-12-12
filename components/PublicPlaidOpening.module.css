@@ -566,7 +566,7 @@
     font-size: 21px;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .opening.opening {
     /* Status and navigation share one solid plane; the artwork starts below. */
     padding: max(8px, env(safe-area-inset-top, 0px)) 0 0;
@@ -791,7 +791,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .opening .hero {
     gap: 22px;
     padding-block: 23px 18px;
@@ -888,7 +888,7 @@
   height: clamp(64px, 7vw, 108px);
   opacity: 0.78;
 }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .opening.opening .header {
     margin: 0;
     padding: 0 max(16px, env(safe-area-inset-right)) 0

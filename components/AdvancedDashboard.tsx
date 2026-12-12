@@ -52,7 +52,7 @@ export default function AdvancedDashboard({
       className="advanced-dashboard depth-risk"
       aria-label="Advanced price and risk workbench"
     >
-      <div className="desk-key-metrics">
+      <div className="desk-key-metrics" data-atlas="risk">
         {d.metrics
           .slice(0, 4)
           .filter(notRepeated)
@@ -141,7 +141,7 @@ export default function AdvancedDashboard({
           </div>
           <small>Completed prices · {dateLabel(d.asOf)}</small>
         </header>
-        <div className="desk-secondary-metrics">
+        <div className="desk-secondary-metrics" data-atlas="risk">
           {d.metrics
             .slice(4)
             .filter(notRepeated)

@@ -28,6 +28,7 @@ test("phone market navigation exposes every view through a labeled selector, des
   const C = new Function(
     "React",
     "Link",
+    "ArrowUpRight",
     "useState",
     "dynamic",
     "StockScreener",
@@ -39,6 +40,7 @@ test("phone market navigation exposes every view through a labeled selector, des
   )(
     React,
     "a",
+    (await import("lucide-react")).ArrowUpRight,
     () => ["options", (v) => selected.push(v)],
     () => () => null,
     () => null,

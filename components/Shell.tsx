@@ -432,7 +432,7 @@ export default function Shell({
                 href={prefix + "/" + item.path}
                 onClick={() => search.current?.close()}
               >
-                {item.label} <span aria-hidden="true">↗</span>
+                {item.label} <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             ))}
         </nav>

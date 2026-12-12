@@ -109,10 +109,23 @@
   flex: 0 0 20px;
 }
 .auth .main :global(.mp-form-divider) {
-  margin: 22px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.8rem;
+  text-align: center;
 }
+.auth .main :global(.mp-form-divider)::before,
+.auth .main :global(.mp-form-divider)::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
 .auth .main :global(.mp-form-submit) {
   width: 100%;
   min-height: 45px;
@@ -353,6 +366,10 @@
   .auth.auth[data-plaid-page="access"]
   .main
   :global(.mp-form-submit) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   background: #5745a9;
   color: white;
 }

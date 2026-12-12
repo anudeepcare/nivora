@@ -146,11 +146,8 @@
       .card,
       .panel,
       .zone-panel,
-      .workspace-account-row,
-      .workspace-setting-group,
       .accumulation-summary,
       .support,
-      .settings-section-links,
       .admin-section-nav,
       [aria-label="Latest quoted moves across all followed companies"],
       [aria-label="Positioning & history"]
@@ -168,15 +165,15 @@
       .card,
       .panel,
       .zone-panel,
-      .workspace-account-row,
-      .workspace-setting-group,
       .support,
       .portfolio-holdings-panel,
       [aria-label="Portfolio summary"],
       [aria-label="Analyst consensus"],
       [aria-label="Positioning & history"],
       [aria-label="Latest quoted moves across all followed companies"],
-      [data-research-section] .approved-evidence-body section:not([role])
+      [data-research-section]
+        .approved-evidence-body
+        section:not([role], :where([data-atlas="conversation"] > section))
     ) {
     padding-inline: 0;
   }
@@ -184,7 +181,6 @@
     .product[data-shell][data-edition]
     main#content
     :is(
-      .workspace-setting-group,
       .support,
       .portfolio-holdings-panel,
       .timing-context,
@@ -968,9 +964,7 @@
     .product[data-shell][data-edition]
     main#content
     .approved-research-page
-    :is(
-      [aria-label="Chart inspection"] dd
-    ) {
+    :is([aria-label="Chart inspection"] dd) {
     font-size: var(--reading-value);
   }
   @media (max-width: 767px) {
@@ -980,7 +974,7 @@
       .approved-research-page
       header[data-company-mast]:not([data-edition-stock])
       :is(.num, h1, h1 > span) {
-      font-size: clamp(1.08rem,4.9vw,1.3rem);
+      font-size: clamp(1.08rem, 4.9vw, 1.3rem);
       font-weight: 680;
     }
   }
@@ -1209,8 +1203,6 @@
   }
 }
 @media (min-width: 768px) {
-
-
   #auryn-app
     .product[data-shell][data-edition]
     main#content
@@ -1425,7 +1417,6 @@
       .approved-research-page .ownership-picture,
       .approved-research-page [aria-label="Historical indicator overview"],
       .approved-portfolio [aria-label="Portfolio summary"],
-      .approved-watchlist [aria-label^="Followed companies"],
       .discover-workspace [aria-label="Company evidence map"],
       .approved-research-home [data-saved-companies],
       .approved-research-page section.earnings-workspace
@@ -1688,202 +1679,1184 @@
 }
 
 /* Keep one boundary per data set. */
-#auryn-app .security-logo {container-type:inline-size}
-#auryn-app .security-logo .ticker-monogram {white-space:nowrap}
-#auryn-app .security-logo .bitcoin {font-size:74cqi;line-height:1;display:grid;place-items:center}
-#auryn-app .security-logo > svg {width:80%;height:80%}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page :is(.technical-desk-groups>section[data-tone],[aria-label="Company metric tape"]) {min-width:0;background:var(--group-surface,var(--card));border:1px solid var(--line);border-radius:14px;padding:0;margin:0;box-shadow:none}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups>section[data-tone] {display:block;padding:0 14px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] :is(header,h3,dl,dt,dd) {padding:0;margin:0;gap:0;border:0;min-width:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] h3 {display:flex;align-items:center;gap:8px;min-height:48px;font-size:.94rem}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] h3 > :last-child {margin-left:auto}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] dl {display:block}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] dl>div {display:grid;grid-template-columns:minmax(0,1fr) 31%;align-items:center;gap:6px;min-height:46px;padding:0;margin:0;border:0;border-top:1px solid var(--line);background:transparent;border-radius:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] dl>div dt {display:flex;justify-content:space-between;align-items:center;font:500 .83rem/1.35 var(--font-ui);color:var(--muted)}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] dl>div dd {text-align:end;font:600 .9rem/1.35 var(--font-ui);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page section[aria-label="Company metric tape"] {display:grid;align-items:stretch;justify-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:hidden;padding:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone] {width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;gap:6px;align-items:center;padding:14px;min-height:0;border-radius:0;border:0;border-inline-start:1px solid var(--line);background:transparent}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]:nth-child(3n+1){border-inline-start:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]:nth-child(n+4){border-top:1px solid var(--line)}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]>span {grid-area:1/1/2/-1;font:500 .8125rem/1.35 var(--font-ui);color:var(--muted);min-height:0;align-self:start}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]>strong {grid-area:2/1;font:620 1rem/1.35 var(--font-ui);font-variant-numeric:tabular-nums;margin:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]>svg {grid-area:2/2;width:clamp(36px,10vw,72px);height:20px;position:static;margin:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-metric-notes] {margin:0;padding:0;border:0;background:none}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-metric-notes] summary {min-height:44px;line-height:1.5;padding:12px 0;font-size:.82rem;color:var(--journal-accent)}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-metric-notes] dl>div {padding:8px 0;border-top:1px solid var(--line);font-size:.825rem}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-metric-notes] dd {margin:2px 0;color:var(--muted)}
-#auryn-app .product[data-shell][data-edition] main#content .approved-home [data-section=news] [data-reading-list] article[data-lead] {border-top:1px solid var(--line);margin:0;padding:12px 0;row-gap:4px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-home [data-section=news] [data-reading-list] article[data-lead] button.edition-story {font:550 .9rem/1.45 var(--font-ui);letter-spacing:-.01em;padding:0;text-align:start}
-@media(max-width:850px){
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups {grid-template-columns:minmax(0,1fr)}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page section[aria-label="Company metric tape"] {grid-template-columns:repeat(2,minmax(0,1fr))}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]:nth-child(n) {padding:12px;border-inline-start:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]:nth-child(even) {border-inline-start:1px solid var(--line)}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]:nth-child(n+3) {border-top:1px solid var(--line)}
+#auryn-app .security-logo {
+  container-type: inline-size;
 }
-@media(max-width:760px){
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] {padding-block:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol]:first-child {border-top:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol] h3 {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:500 .8125rem/1.4 var(--font-ui);color:var(--muted);margin:1px 0 0;max-width:100%}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol] strong {font-size:.95rem}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol] .security-logo {min-width:0!important;width:32px!important;height:32px!important}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-company-mast] .security-logo {min-width:0!important;width:40px!important;height:40px!important;aspect-ratio:1}
+#auryn-app .security-logo .ticker-monogram {
+  white-space: nowrap;
+}
+#auryn-app .security-logo .bitcoin {
+  font-size: 74cqi;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+#auryn-app .security-logo > svg {
+  width: 80%;
+  height: 80%;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Company metric tape"] {
+  min-width: 0;
+  background: var(--group-surface, var(--card));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  section[aria-label="Company metric tape"] {
+  display: grid;
+  align-items: stretch;
+  justify-items: stretch;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Company metric tape"]
+  > button[data-tone] {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding: 14px;
+  min-height: 0;
+  border-radius: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  background: transparent;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Company metric tape"]
+  > button[data-tone]:nth-child(3n + 1) {
+  border-inline-start: 0;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Company metric tape"]
+  > button[data-tone]:nth-child(n + 4) {
+  border-top: 1px solid var(--line);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Company metric tape"]
+  > button[data-tone]
+  > span {
+  grid-area: 1/1/2/-1;
+  font: 500 0.8125rem/1.35 var(--font-ui);
+  color: var(--muted);
+  min-height: 0;
+  align-self: start;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Company metric tape"]
+  > button[data-tone]
+  > strong {
+  grid-area: 2/1;
+  font: 620 1rem/1.35 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Company metric tape"]
+  > button[data-tone]
+  > svg {
+  grid-area: 2/2;
+  width: clamp(36px, 10vw, 72px);
+  height: 20px;
+  position: static;
+  margin: 0;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [data-metric-notes] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [data-metric-notes]
+  summary {
+  min-height: 44px;
+  line-height: 1.5;
+  padding: 12px 0;
+  font-size: 0.82rem;
+  color: var(--journal-accent);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [data-metric-notes]
+  dl
+  > div {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.825rem;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [data-metric-notes]
+  dd {
+  margin: 2px 0;
+  color: var(--muted);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-home
+  [data-section="news"]
+  [data-reading-list]
+  article[data-lead] {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 12px 0;
+  row-gap: 4px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-home
+  [data-section="news"]
+  [data-reading-list]
+  article[data-lead]
+  button.edition-story {
+  font: 550 0.9rem/1.45 var(--font-ui);
+  letter-spacing: -0.01em;
+  padding: 0;
+  text-align: start;
+}
+@media (max-width: 850px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-page
+    section[aria-label="Company metric tape"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Company metric tape"]
+    > button[data-tone]:nth-child(n) {
+    padding: 12px;
+    border-inline-start: 0;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Company metric tape"]
+    > button[data-tone]:nth-child(even) {
+    border-inline-start: 1px solid var(--line);
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Company metric tape"]
+    > button[data-tone]:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 760px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-home
+    [data-saved-companies] {
+    padding-block: 0;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-home
+    [data-saved-companies]
+    article[data-trend-symbol]:first-child {
+    border-top: 0;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-home
+    [data-saved-companies]
+    article[data-trend-symbol]
+    h3 {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    font: 500 0.8125rem/1.4 var(--font-ui);
+    color: var(--muted);
+    margin: 1px 0 0;
+    max-width: 100%;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-home
+    [data-saved-companies]
+    article[data-trend-symbol]
+    strong {
+    font-size: 0.95rem;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-home
+    [data-saved-companies]
+    article[data-trend-symbol]
+    .security-logo {
+    min-width: 0 !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-page
+    [data-company-mast]
+    .security-logo {
+    min-width: 0 !important;
+    width: 40px !important;
+    height: 40px !important;
+    aspect-ratio: 1;
+  }
 }
 /* Use shared column edges across the list and its related data. */
-#auryn-app .product[data-shell][data-edition] main#content .coverage-grid .au-panel [role=region] {max-height:none;overflow:visible}
-#auryn-app .product[data-shell][data-edition] main#content .coverage-grid .source-row>span strong {display:block;-webkit-line-clamp:unset;white-space:normal;overflow:visible}
-@media(max-width:850px){
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist {gap:10px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [aria-label^="Latest quoted moves"] {display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:0;margin:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [aria-label^="Latest quoted moves"]>strong {display:none}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [aria-label^="Latest quoted moves"]>div[aria-hidden] {flex:1 0 100%;height:5px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [aria-label="Filter by price movement"] {display:flex;flex-wrap:wrap;gap:2px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [aria-label="Filter by price movement"] button {font-size:13px;padding:0 8px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist .approved-table-toolbar[data-watch-tools] {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;align-items:center;gap:6px;margin:0;padding:0}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-tools] [aria-label="Watchlist asset type"] {grid-area:1/1/2/3;display:flex;gap:0}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-tools] [aria-label="Watchlist asset type"] button {min-width:0;font-size:13px;padding:0 6px}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-tools]>button.icon-button {grid-area:1/3}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-tools]>label {position:relative;grid-area:2/1;min-width:0}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-tools]>label svg {position:absolute;left:10px;top:50%;transform:translateY(-50%)}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-tools]>label input {padding-left:32px;width:100%;min-width:0}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-tools]>select {grid-area:2/2/3/-1;min-width:0;width:100%;font-size:13px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist ul[aria-label^="Followed companies"]>li {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-rows:auto;gap:4px 6px;padding:12px 0 2px}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-company] {grid-area:1/1/2/2;align-self:start;gap:7px;min-width:0}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-company] .security-logo {width:30px!important;height:30px!important;min-width:30px!important}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-company]>span {min-width:0}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-company] small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-price] {grid-area:1/2/2/-1;text-align:right}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-price] small {font-size:11.5px}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-context] {grid-area:2/1;font-size:12px}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-zone] {grid-area:2/2/3/-1;justify-self:end}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-evidence] {grid-area:3/1/4/3;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist ul[aria-label^="Followed companies"]>li>button.icon-button {grid-area:3/3}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [id^=watch-evidence] {grid-area:4/1/5/-1}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .coverage-grid
+  .au-panel
+  [role="region"] {
+  max-height: none;
+  overflow: visible;
 }
-@media(max-width:600px){
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li>div:first-child {align-items:flex-start}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"] {background:none;border:0;display:grid;gap:12px;padding:0}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li {background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 0;display:grid;gap:0;min-width:0}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li>p {font-size:12px;margin:4px 0;color:var(--muted)}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block-start:1px solid var(--line);margin:0;padding:0;gap:0}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl:first-of-type {margin-top:9px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl>div {padding:8px 6px;min-width:0;display:block;background:none;border:0;border-radius:0}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl>div+div {border-inline-start:1px solid var(--line);padding-inline-start:10px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl>div:first-child {padding-inline-start:0}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl:last-of-type>div:first-child {grid-column:span 2}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl dt {font:500 12px/1.35 var(--font-ui);color:var(--muted)}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl dd {font:600 14px/1.4 var(--font-ui);font-variant-numeric:tabular-nums;margin:3px 0 0;overflow-wrap:anywhere}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl dd small {display:block;font:400 11.5px/1.4 var(--font-ui)}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li>div:last-child {border-top:1px solid var(--line);margin:0;display:flex;gap:4px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li>div:last-child button {flex:1;font-size:13px;color:var(--journal-accent);padding:0 3px;min-height:44px}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .coverage-grid
+  .source-row
+  > span
+  strong {
+  display: block;
+  -webkit-line-clamp: unset;
+  white-space: normal;
+  overflow: visible;
 }
-#auryn-app .product[data-shell][data-edition] main#content .coverage-grid .au-panel [data-more-records] {border:0;background:none;padding:0;margin:0}
-#auryn-app .product[data-shell][data-edition] main#content .coverage-grid [data-more-records]>summary {min-height:44px;align-content:center;color:var(--journal-accent);font-size:13px}
-#auryn-app .product[data-shell][data-edition] main#content [data-more-records]:not([open]) summary span+span,
-#auryn-app .product[data-shell][data-edition] main#content [data-more-records][open] summary span:first-child {display:none}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page :is([aria-label="Previous 12 months Pace history"],[aria-label="Price reference map"],.coverage-grid>.au-panel,[aria-label="Research intelligence"],[aria-label="Company events calendar"],[aria-label="Dividend and economic context"],[aria-label="Completed daily readings"]) {background:var(--group-surface,var(--card));border:1px solid var(--line);border-radius:14px;min-width:0;padding:clamp(12px,1.2vw,20px)!important;margin:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page :is(.coverage-grid>.au-panel,[aria-label="Research intelligence"],[aria-label="Company events calendar"],[aria-label="Previous 12 months Pace history"]) :is(h2,h3) {font:650 16px/1.35 var(--font-ui);color:var(--ink);letter-spacing:-.02em}
-#auryn-app .product[data-shell][data-edition] main#content .coverage-grid .source-row {padding:11px 0;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-#auryn-app .product[data-shell][data-edition] main#content .coverage-grid .source-row>span strong {font:570 14px/1.42 var(--font-ui)}
-#auryn-app .product[data-shell][data-edition] main#content .coverage-grid [aria-label="Source filing records"] .source-row>span {display:grid;grid-template-columns:44% minmax(0,1fr);gap:8px;align-items:center;flex:1}
-#auryn-app .product[data-shell][data-edition] main#content .coverage-grid .source-row>span small {font:450 12px/1.4 var(--font-ui);color:var(--muted)}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Company events calendar"]>div>div {border:0;padding:0;background:none}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Dated events"]:has(>p) {min-height:0;height:auto;padding:4px 0}
-#auryn-app .product[data-shell][data-edition] main#content [data-event-method] {border-top:1px solid var(--line);margin:0;padding:0;font-size:13px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Select context dataset"] {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Select context dataset"] button {min-width:0;white-space:normal;font-size:12px;padding:4px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Company story records"] article {padding:12px 0;border-top:1px solid var(--line)}
-#auryn-app .product[data-shell][data-edition] main#content [data-story-dates] dl {display:grid;grid-template-columns:minmax(0,1fr)}
-#auryn-app .product[data-shell][data-edition] main#content [data-story-dates] dl>div {display:flex;flex-wrap:wrap;justify-content:space-between;font-size:13px;gap:4px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Reported institutional relationships"] article {display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:6px;padding:9px 0;border-top:1px solid var(--line)}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Reported institutional relationships"] article>div:first-child {grid-area:1/1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:14px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Reported institutional relationships"] article>div:nth-child(2) {grid-area:2/1/3/-1;min-height:0}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Reported institutional relationships"] [role=meter] {height:5px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Reported institutional relationships"] article>strong {grid-area:1/2;font-size:14px;text-align:right}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Published large-print summary"] dl {display:block}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Published large-print summary"] dl>div {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;border-top:1px solid var(--line);padding:9px 0;align-items:center}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Published large-print summary"] :is(dt,dd) {font-size:13px;margin:0}
-@media(max-width:850px){
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Contract activity list"] summary {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 16px;align-items:center;gap:3px 6px;padding:9px 8px;color:var(--ink);border-top:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Contract activity list"] summary>span:first-child {grid-area:2/1;color:var(--muted);font-size:12px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Contract activity list"] summary>[data-side] {grid-area:1/1;justify-self:start;color:var(--ink);font-weight:600}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Contract activity list"] summary>strong {grid-area:1/2;justify-self:end}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Contract activity list"] summary>span:last-child {grid-area:2/2;justify-self:end;color:var(--muted);font-size:12px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Contract activity list"] summary::after {position:static;grid-area:1/3/3/4;justify-self:center}
+@media (max-width: 850px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [data-watch-company]
+    .security-logo {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+  }
 }
-#auryn-app .product[data-shell][data-edition] main#content [data-levels]>p {background:transparent;border:0;padding:5px 0;font-size:14px}
-#auryn-app .product[data-shell][data-edition] main#content [data-levels] dl>div {display:grid;grid-template-columns:1fr 1.2fr 1fr;min-height:40px;padding:6px 0;align-items:center}
-#auryn-app .product[data-shell][data-edition] main#content [data-levels] dl dd {text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
-#auryn-app .product[data-shell][data-edition] main#content [data-channels] dl:first-of-type {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
-#auryn-app .product[data-shell][data-edition] main#content [data-channels] dl:first-of-type>div {border:0;border-top:1px solid var(--line);padding:10px;background:none;border-radius:0}
-#auryn-app .product[data-shell][data-edition] main#content [data-channels] dl:first-of-type>div:nth-child(even) {border-inline-start:1px solid var(--line)}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Previous 12 months Pace history"] header {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Previous 12 months Pace history"] [aria-live] {display:grid;gap:5px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Previous 12 months Pace history"] :is(header span,[aria-live]>span) {color:var(--muted);font-size:12px}
-@media(max-width:600px){
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Monthly Pace readings"]>div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-width:0}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Monthly Pace readings"] button {border:1px solid var(--line);border-radius:8px;padding:4px;min-width:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-plaid-block="watch-queue"] {padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-workspace.approved-watchlist [data-reading-list] ul[aria-label^="Followed companies"] {border:0;background:transparent;padding:0;margin:8px 0 0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist ul[aria-label^="Followed companies"]>li {border-top:1px solid var(--line)}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-evidence]>small {font-size:12px}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-evidence]>button {font-size:12px}
+@media (max-width: 600px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    > div:first-child {
+    align-items: flex-start;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"] {
+    background: none;
+    border: 0;
+    display: grid;
+    gap: 12px;
+    padding: 0;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 12px 0;
+    display: grid;
+    gap: 0;
+    min-width: 0;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    > p {
+    font-size: 12px;
+    margin: 4px 0;
+    color: var(--muted);
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block-start: 1px solid var(--line);
+    margin: 0;
+    padding: 0;
+    gap: 0;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl:first-of-type {
+    margin-top: 9px;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl
+    > div {
+    padding: 8px 6px;
+    min-width: 0;
+    display: block;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl
+    > div
+    + div {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 10px;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl
+    > div:first-child {
+    padding-inline-start: 0;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl:last-of-type
+    > div:first-child {
+    grid-column: span 2;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl
+    dt {
+    font: 500 12px/1.35 var(--font-ui);
+    color: var(--muted);
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl
+    dd {
+    font: 600 14px/1.4 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    margin: 3px 0 0;
+    overflow-wrap: anywhere;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl
+    dd
+    small {
+    display: block;
+    font: 400 11.5px/1.4 var(--font-ui);
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    > div:last-child {
+    border-top: 1px solid var(--line);
+    margin: 0;
+    display: flex;
+    gap: 4px;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    > div:last-child
+    button {
+    flex: 1;
+    font-size: 13px;
+    color: var(--journal-accent);
+    padding: 0 3px;
+    min-height: 44px;
+  }
 }
-@media(max-width:600px){
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-plaid-block="watch-queue"] {padding:10px 12px!important}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-reading-list] {padding:0;border:0;background:transparent}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-watch-tools]>label {grid-column:1/2}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-tools]>select {grid-column:2/-1}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-watch-tools] {grid-template-columns:1fr 1fr 44px}
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-zone] {max-width:100%;font-size:12px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl dd>span {max-width:100%;flex-wrap:wrap;font-size:12px}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .coverage-grid
+  .au-panel
+  [data-more-records] {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
 }
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Contract activity list"] summary>strong {color:var(--ink)}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Contract activity list"] [data-side]::before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:6px;background:#387ac7}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Contract activity list"] [data-side="Put"]::before {background:#c88024}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Source filing records"] .source-row :is(svg,small,strong) {margin:0;align-self:center}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Reported institutional relationships"] article:first-child {border-top:0}
-#auryn-app .product[data-shell][data-edition] main#content [data-levels] dl dt>span {display:block;max-width:124px;height:4px;background:var(--line);margin-top:5px;border-radius:2px}
-#auryn-app .product[data-shell][data-edition] main#content [data-levels] dl dt>span>i {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#198b85,#8672dc)}
-#auryn-app .product[data-shell][data-edition] main#content [data-levels] dl dd:last-child {color:var(--muted);font-size:13px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Previous 12 months Pace history"] [aria-pressed=true] {background:color-mix(in srgb,var(--journal-accent) 9%,transparent);outline:2px solid var(--journal-accent);outline-offset:-2px}
-@media(max-width:600px){
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [aria-label="Watchlist actions"] .btn {font:600 13px/1.3 var(--font-ui);padding:5px 6px;gap:5px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-watch-tools]>select {font-size:13px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-watch-tools]>label {display:block}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Position metrics"]>div {padding-inline:4px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Portfolio holdings"]>li dl dt {font-size:clamp(11px,3.1vw,12px)}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist ul[aria-label^="Followed companies"]>li {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;row-gap:6px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-watch-company] {grid-area:1/1/2/2}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-watch-price] {border-inline-start:1px solid var(--line);padding-left:5px;min-width:0}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-watch-context] {border-top:1px solid var(--line);align-self:stretch;display:flex;align-items:center;padding-top:6px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-watch-zone] {border-top:1px solid var(--line);justify-self:stretch;display:flex;justify-content:flex-end;padding-top:6px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-watchlist [data-watch-evidence] {align-items:flex-start;flex-direction:column;gap:0}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .coverage-grid
+  [data-more-records]
+  > summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--journal-accent);
+  font-size: 13px;
 }
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-price] [data-move-track] {display:block;position:relative;justify-self:end;margin:4px 0 4px auto;width:min(126px,100%);height:4px;background:var(--line);border-radius:4px}
-#auryn-app .product[data-shell][data-edition] main#content [data-move-track]::before {content:"";position:absolute;inset: -2px auto -2px 50%;width:1px;background:var(--muted)}
-#auryn-app .product[data-shell][data-edition] main#content [data-move-track] i {position:absolute;left:50%;height:100%;border-radius:4px;background:#158573}
-#auryn-app .product[data-shell][data-edition] main#content [data-move-track=down] i {left:auto;right:50%;background:#c64f66}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Pace historical evidence"] {min-width:0;background:var(--group-surface,var(--card));border:1px solid var(--line);border-radius:14px;padding:14px!important}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Pace historical evidence"]>dl {gap:0;padding:0}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Pace historical evidence"]>dl>div {padding:10px}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Pace historical evidence"]>dl>div+div {border-inline-start:1px solid var(--line)}
-@media(max-width:600px){
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Pace historical evidence"]>dl {grid-template-columns:repeat(2,minmax(0,1fr))}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Pace historical evidence"]>dl>div:last-child {grid-column:1/-1;border-inline-start:0;border-top:1px solid var(--line)}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Pace historical evidence"]>dl dt {min-height:2.7em;line-height:1.35}
-#auryn-app .product[data-shell][data-edition] main#content [aria-label="Pace historical evidence"]>dl>div:last-child dt {min-height:0}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-more-records]:not([open])
+  summary
+  span
+  + span,
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-more-records][open]
+  summary
+  span:first-child {
+  display: none;
 }
-@media(min-width:960px){
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .coverage-grid.evidence-with-activity:has(>.au-panel:nth-child(3)) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .coverage-grid.evidence-with-activity>.au-panel:nth-child(3) {grid-column:1/-1}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  :is(
+    [aria-label="Previous 12 months Pace history"],
+    [aria-label="Price reference map"],
+    .coverage-grid > .au-panel,
+    [aria-label="Research intelligence"],
+    [aria-label="Company events calendar"],
+    [aria-label="Dividend and economic context"],
+    [aria-label="Completed daily readings"]
+  ) {
+  background: var(--group-surface, var(--card));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+  padding: clamp(12px, 1.2vw, 20px) !important;
+  margin: 0;
 }
-#auryn-app .product[data-shell][data-edition] main#content [data-watch-price] {gap:3px;font-variant-numeric:tabular-nums}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  :is(
+    .coverage-grid > .au-panel,
+    [aria-label="Research intelligence"],
+    [aria-label="Company events calendar"],
+    [aria-label="Previous 12 months Pace history"]
+  )
+  :is(h2, h3) {
+  font: 650 16px/1.35 var(--font-ui);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .coverage-grid
+  .source-row {
+  padding: 11px 0;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .coverage-grid
+  .source-row
+  > span
+  strong {
+  font: 570 14px/1.42 var(--font-ui);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .coverage-grid
+  [aria-label="Source filing records"]
+  .source-row
+  > span {
+  display: grid;
+  grid-template-columns: 44% minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .coverage-grid
+  .source-row
+  > span
+  small {
+  font: 450 12px/1.4 var(--font-ui);
+  color: var(--muted);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Company events calendar"]
+  > div
+  > div {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Dated events"]:has(> p) {
+  min-height: 0;
+  height: auto;
+  padding: 4px 0;
+}
+#auryn-app .product[data-shell][data-edition] main#content [data-event-method] {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Select context dataset"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Select context dataset"]
+  button {
+  min-width: 0;
+  white-space: normal;
+  font-size: 12px;
+  padding: 4px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Company story records"]
+  article {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-story-dates]
+  dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-story-dates]
+  dl
+  > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 4px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Reported institutional relationships"]
+  article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 68px;
+  gap: 6px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Reported institutional relationships"]
+  article
+  > div:first-child {
+  grid-area: 1/1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 14px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Reported institutional relationships"]
+  article
+  > div:nth-child(2) {
+  grid-area: 2/1/3/-1;
+  min-height: 0;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Reported institutional relationships"]
+  [role="meter"] {
+  height: 5px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Reported institutional relationships"]
+  article
+  > strong {
+  grid-area: 1/2;
+  font-size: 14px;
+  text-align: right;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Published large-print summary"]
+  dl {
+  display: block;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Published large-print summary"]
+  dl
+  > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  align-items: center;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Published large-print summary"]
+  :is(dt, dd) {
+  font-size: 13px;
+  margin: 0;
+}
+@media (max-width: 850px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Contract activity list"]
+    summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 3px 6px;
+    padding: 9px 8px;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Contract activity list"]
+    summary
+    > span:first-child {
+    grid-area: 2/1;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Contract activity list"]
+    summary
+    > [data-side] {
+    grid-area: 1/1;
+    justify-self: start;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Contract activity list"]
+    summary
+    > strong {
+    grid-area: 1/2;
+    justify-self: end;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Contract activity list"]
+    summary
+    > span:last-child {
+    grid-area: 2/2;
+    justify-self: end;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Contract activity list"]
+    summary::after {
+    position: static;
+    grid-area: 1/3/3/4;
+    justify-self: center;
+  }
+}
+#auryn-app .product[data-shell][data-edition] main#content [data-levels] > p {
+  background: transparent;
+  border: 0;
+  padding: 5px 0;
+  font-size: 14px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-levels]
+  dl
+  > div {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  min-height: 40px;
+  padding: 6px 0;
+  align-items: center;
+}
+#auryn-app .product[data-shell][data-edition] main#content [data-levels] dl dd {
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-channels]
+  dl:first-of-type {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-channels]
+  dl:first-of-type
+  > div {
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 10px;
+  background: none;
+  border-radius: 0;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-channels]
+  dl:first-of-type
+  > div:nth-child(even) {
+  border-inline-start: 1px solid var(--line);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Previous 12 months Pace history"]
+  header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Previous 12 months Pace history"]
+  [aria-live] {
+  display: grid;
+  gap: 5px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Previous 12 months Pace history"]
+  :is(header span, [aria-live] > span) {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Monthly Pace readings"]
+    > div {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    min-width: 0;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Monthly Pace readings"]
+    button {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4px;
+    min-width: 0;
+  }
+}
+@media (max-width: 600px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl
+    dd
+    > span {
+    max-width: 100%;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Contract activity list"]
+  summary
+  > strong {
+  color: var(--ink);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Contract activity list"]
+  [data-side]::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-inline-end: 6px;
+  background: #387ac7;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Contract activity list"]
+  [data-side="Put"]::before {
+  background: #c88024;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Source filing records"]
+  .source-row
+  :is(svg, small, strong) {
+  margin: 0;
+  align-self: center;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Reported institutional relationships"]
+  article:first-child {
+  border-top: 0;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-levels]
+  dl
+  dt
+  > span {
+  display: block;
+  max-width: 124px;
+  height: 4px;
+  background: var(--line);
+  margin-top: 5px;
+  border-radius: 2px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-levels]
+  dl
+  dt
+  > span
+  > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #198b85, #8672dc);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-levels]
+  dl
+  dd:last-child {
+  color: var(--muted);
+  font-size: 13px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Previous 12 months Pace history"]
+  [aria-pressed="true"] {
+  background: color-mix(in srgb, var(--journal-accent) 9%, transparent);
+  outline: 2px solid var(--journal-accent);
+  outline-offset: -2px;
+}
+@media (max-width: 600px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-watchlist
+    [aria-label="Watchlist actions"]
+    .btn {
+    font: 600 13px/1.3 var(--font-ui);
+    padding: 5px 6px;
+    gap: 5px;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Position metrics"]
+    > div {
+    padding-inline: 4px;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Portfolio holdings"]
+    > li
+    dl
+    dt {
+    font-size: clamp(11px, 3.1vw, 12px);
+  }
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-watch-price]
+  [data-move-track] {
+  display: block;
+  position: relative;
+  justify-self: end;
+  margin: 4px 0 4px auto;
+  width: min(126px, 100%);
+  height: 4px;
+  background: var(--line);
+  border-radius: 4px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-move-track]::before {
+  content: "";
+  position: absolute;
+  inset: -2px auto -2px 50%;
+  width: 1px;
+  background: var(--muted);
+}
+#auryn-app .product[data-shell][data-edition] main#content [data-move-track] i {
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  border-radius: 4px;
+  background: #158573;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-move-track="down"]
+  i {
+  left: auto;
+  right: 50%;
+  background: #c64f66;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Pace historical evidence"] {
+  min-width: 0;
+  background: var(--group-surface, var(--card));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px !important;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Pace historical evidence"]
+  > dl {
+  gap: 0;
+  padding: 0;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Pace historical evidence"]
+  > dl
+  > div {
+  padding: 10px;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [aria-label="Pace historical evidence"]
+  > dl
+  > div
+  + div {
+  border-inline-start: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Pace historical evidence"]
+    > dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Pace historical evidence"]
+    > dl
+    > div:last-child {
+    grid-column: 1/-1;
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Pace historical evidence"]
+    > dl
+    dt {
+    min-height: 2.7em;
+    line-height: 1.35;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [aria-label="Pace historical evidence"]
+    > dl
+    > div:last-child
+    dt {
+    min-height: 0;
+  }
+}
+@media (min-width: 960px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-page
+    .coverage-grid.evidence-with-activity:has(> .au-panel:nth-child(3)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    .approved-research-page
+    .coverage-grid.evidence-with-activity
+    > .au-panel:nth-child(3) {
+    grid-column: 1/-1;
+  }
+}
 
 /* The quote tape uses light text in both themes. Keep its own surface
    when the surrounding briefing sections become unboxed. */
-#auryn-app .product[data-shell][data-edition] main#content [data-briefing] section[data-today-summary]:not([hidden]) {
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-briefing]
+  section[data-today-summary]:not([hidden]) {
   background: #183e40;
   color: #fff;
   border-radius: 14px;

@@ -1,6 +1,7 @@
 "use client";
 import plaidDiscovery from "./PlaidDiscovery.module.css";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 const EtfScreener = dynamic(() => import("./EtfScreener"));
@@ -38,7 +39,9 @@ export default function OptionsMarketPage() {
           Screen stocks and ETFs, or explore market-wide options and events.
         </p>
         <p>
-          <Link href={`${prefix}/research`}>Research a ticker ↗</Link>
+          <Link href={`${prefix}/research`}>
+            Research a ticker <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         </p>
       </header>
       {demo ? (

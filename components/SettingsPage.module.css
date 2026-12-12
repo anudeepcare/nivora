@@ -2,7 +2,7 @@
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "toolbar" "eyebrow" "heading" "feedback" "account" "sections" "preferences" "support";
+  grid-template-areas: "toolbar" "feedback" "account" "sections" "preferences" "support";
   gap: 10px;
   width: 100%;
   max-width: 100%;
@@ -14,15 +14,7 @@
 .page :global(.settings-page-toolbar) {
   grid-area: toolbar;
 }
-.page :global(.settings-eyebrow) {
-  grid-area: eyebrow;
-  margin: 0;
-  color: var(--accent-text, var(--blue));
-  font-size: 13px;
-  letter-spacing: 0.12em;
-}
 .page :global(.page-heading) {
-  grid-area: heading;
   margin: 0;
   padding: 0 0 8px;
   border: 0;
@@ -127,6 +119,7 @@
   text-decoration: none;
 }
 .page :global(.settings-section-links) a:hover {
+  color: var(--accent-text, var(--blue));
   background: var(--blue-soft);
 }
 .page :global(.workspace-settings-groups) {
@@ -436,7 +429,7 @@
 @media (min-width: 900px) {
   .page {
     grid-template-columns: minmax(0, 1fr) 230px;
-    grid-template-areas: "toolbar toolbar" "eyebrow eyebrow" "heading heading" "feedback feedback" "account account" "sections sections" "preferences support";
+    grid-template-areas: "toolbar toolbar" "feedback feedback" "account account" "sections sections" "preferences support";
     gap: 12px 20px;
     align-items: start;
   }
@@ -480,19 +473,6 @@
   min-height: 44px;
 }
 
-/* Counter the shared secondary hero treatment only for this Settings screen. */
-:global(#auryn-app) .page[data-plaid-page="settings"] > :global(.page-heading) {
-  margin: 0;
-  padding: 12px 16px;
-  border-radius: 18px;
-  box-shadow: none;
-}
-:global(#auryn-app)
-  .page[data-plaid-page="settings"]
-  > :global(.page-heading)
-  p {
-  margin: 4px 0 0;
-}
 /* Keep the account row and content composition independent of retired workspace rules. */
 :global(#auryn-app) .page[data-plaid-page="settings"] {
   display: grid;

@@ -168,12 +168,11 @@ export function Settings() {
         >
           <ArrowLeft size={18} /> Back
         </Link>
+        <PageHeading
+          title="Settings"
+          subtitle="Your research, display, and portfolio preferences."
+        />
       </div>
-      <p className="settings-eyebrow">YOUR WORKSPACE</p>
-      <PageHeading
-        title="Settings"
-        subtitle="Your research, display, and portfolio preferences."
-      />
       {message && (
         <div className="settings-feedback" role="status">
           <Notice>{message}</Notice>

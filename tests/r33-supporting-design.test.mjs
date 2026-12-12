@@ -4,9 +4,10 @@ import {readFileSync} from 'node:fs';
 const read = name => readFileSync(new URL(`../components/${name}`, import.meta.url), 'utf8');
 test('Settings owns an explicit mobile-first layout without unplaced grid children', () => {
  const css=read('SettingsPage.module.css');
- assert.match(css,/grid-template-areas:\s*"toolbar"\s*"eyebrow"\s*"heading"\s*"feedback"\s*"account"\s*"sections"\s*"preferences"\s*"support"/);
+ assert.match(css,/grid-template-areas:\s*"toolbar"\s*"feedback"\s*"account"\s*"sections"\s*"preferences"\s*"support"/);
  assert.match(css,/grid-area: sections/);
- assert.match(css,/grid-area: eyebrow/);
+ assert.match(css,/grid-area: toolbar/);
+ assert.match(read('SupportingViews.tsx'), /<div className="settings-page-toolbar">\s*<Link[^>]*>[\s\S]*?<\/Link>\s*<PageHeading\s+title="Settings"/);
  assert.match(css,/scroll-margin-top/);
 });
 test('Help has a scoped reading layout and navigable topics', () => {

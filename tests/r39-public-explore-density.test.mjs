@@ -27,7 +27,7 @@ test("Explore destinations keep intrinsic row height independently of the side p
   assert.equal(props(".featured .range")["margin"], "9px 0");
 });
 test("phone menu remains scrollable with touch-sized links", () => {
-  const media = "(max-width: 760px)";
+  const media = "(max-width: 767px)";
   assert.equal(props(".mega", media)["overflow-y"], "auto");
   assert.equal(props(".categories button", media)["min-height"], "44px");
   assert.ok(parseInt(props(".links a", media)["min-height"], 10) >= 44);

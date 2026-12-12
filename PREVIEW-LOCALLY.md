@@ -1,6 +1,6 @@
 # AURYN Atlas
 
-Open `review/AURYN-Atlas-Review.html` in a browser to compare local captures without running the app. The first view shows the public homepage, sign-in and Today together with the same simulated phone inset. The account screens display a local configuration warning when authentication is unavailable. The test summary and measurements are in `review/AURYN-Atlas-Checks.json`. Keep the existing environment configuration when deploying. The review folder is excluded from Vercel uploads.
+Open `review/AURYN-Atlas-Mobile-Review.html` in a browser to compare local captures without running the app. The first comparison shows Watchlist. Select Headers to compare the public home, sign-in and Today with the same simulated safe area. The account screens display a local configuration warning when authentication is unavailable. The test summary and measurements are in `review/AURYN-Atlas-Checks.json`. Keep the existing environment configuration when deploying. The review folder is excluded from Vercel uploads.
 
 ## Local preview
 
@@ -18,7 +18,7 @@ Open [Today](http://127.0.0.1:3000/preview/overview). The preview uses illustrat
 - Check [Screener](http://127.0.0.1:3000/preview/discover), [Watchlist](http://127.0.0.1:3000/preview/watchlist) and [Portfolio](http://127.0.0.1:3000/preview/portfolio).
 - Review light and dark modes using the header. New sessions start in light mode.
 
-Run `npm run build` to compile the production app. Local fixture routes are intentionally limited to the development server. This package replaces the earlier sidebar bundle and includes no installed dependencies or build caches.
+Run `npm run build` to compile the production app. Local fixture routes are intentionally limited to the development server. The archive includes no installed dependencies, account secrets or build caches.
 
 ## Testing Atlas and the phone layout
 
@@ -31,12 +31,13 @@ python3 -m venv /tmp/auryn-ui-env
 AUDIT_DIR=/tmp/auryn-results CAPTURE=1 /tmp/auryn-ui-env/bin/python scripts/verify-layouts.py
 ```
 
-Set `PORT` if using a different port. Set `AURYN_CHROMIUM_PATH` to test with a local Chromium binary. Omit `CAPTURE` to skip optional screen captures. The runner executes all five scripts and returns a nonzero exit code if any fail.
+Set `PORT` if using a different port. Set `AURYN_CHROMIUM_PATH` to test with a local Chromium binary. Omit `CAPTURE` to skip optional screen captures. The runner executes all six scripts and returns a nonzero exit code if any fail.
 
 - Comparison checks cover the APP fixture at 12 widths in both themes. They measure the three outcomes, price bars, gaps from the reference, full-width Atlas rows and Options cells. They also open the price details, tap the base case and exercise the comparison slider.
 - Workspace checks cover the Today movement bars, Screener guide, Research search, Watchlist filters and Portfolio allocation.
 - Atlas checks measure safe-area spacing and theme colors across public, account and research pages. They also check Portfolio actions, Screener presets, saved ticker selection and indicator filters.
 - Touch checks exercise Today, Pace, Events and Options with simulated phone insets.
+- Phone checks follow the public header past the first screen, open Explore, stress-test company names, check the last Watchlist action and simulate the onscreen keyboard. They also check Settings, Technicals, Indicators, all five advanced studies and a local render of the owner handbook controls. The label stress test replaces only display text in the browser.
 - Responsive checks cover public pages and local application views including ten MSFT research sections. They check selected controls and alignments in addition to page overflow. The checks do not cover sign-in, billing, account writes or live data.
 
 For release review, compare the installed iPhone app and Safari with the same symbol, period, theme and account. Check the sticky controls after scrolling, large text, reduced motion and long company names. A local browser run cannot confirm that a Vercel deployment or installed service worker contains this release.

@@ -74,7 +74,7 @@ test("accessible Explore menu and responsive artwork have scoped classes", () =>
     "components/PublicPlaidOpening.module.css",
     "utf8",
   );
-  assert.match(css, /@media \(max-width: 760px\)/);
+  assert.match(css, /@media \(max-width: 767px\)/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /data-theme="light"/);
 });

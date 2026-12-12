@@ -281,8 +281,11 @@
     }
   }
   /* Watchlist. Filters, results and the movement scale share one frame. */
-  &[data-atlas="watchlist"] {
+  &[data-atlas="watchlist"][data-plaid-block="watch-queue"] {
     margin-top: 12px;
+    border: var(--rule);
+    border-radius: 14px;
+    background: var(--card);
     & > [aria-label^="Latest quoted moves"] {
       width: 100%;
       background: var(--blend);
@@ -332,37 +335,251 @@
     & > details {
       padding-inline: var(--inset);
     }
-    @media (max-width: 767px) {
-      & > [aria-label^="Latest quoted moves"] {
+    @media (max-width: 850px) {
+      padding: 0;
+      & > div[aria-label^="Latest quoted moves"] {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: 5px;
-        padding-block: 7px 10px;
+        gap: 8px;
+        margin: 0;
+        padding: 10px var(--inset) 12px;
+        padding-inline: var(--inset);
+        border-radius: inherit;
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+        background: var(--blend);
+        & > strong {
+          display: none;
+        }
+        & > small {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+        & > div[aria-hidden] {
+          display: flex;
+          width: 100%;
+          height: 5px;
+          grid-row: 2;
+          overflow: hidden;
+          border-radius: 4px;
+        }
       }
       & [aria-label="Filter by price movement"] {
+        @media (max-width: 374px) {
+          & [data-move-label] {
+            display: none;
+          }
+        }
+        display: flex;
         grid-row: 1;
         flex-wrap: wrap;
-        gap: 3px;
-      }
-      & [aria-label="Filter by price movement"] button {
-        padding-inline: 9px;
-      }
-      & [aria-label^="Latest quoted moves"] > div[aria-hidden] {
-        display: flex;
+        gap: 4px;
         width: 100%;
-        height: 5px;
-        grid-row: 2;
-        overflow: hidden;
-        border-radius: 4px;
+        & > button {
+          flex: 1 0 26%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 4px 7px;
+          font: 580 0.83rem/1.25 var(--font-ui);
+          border: 1px solid transparent;
+          border-radius: 9px;
+          min-height: 44px;
+          gap: 4px;
+        }
+        & > button[aria-pressed="true"] {
+          color: var(--journal-accent);
+          border-color: color-mix(
+            in srgb,
+            var(--journal-accent) 30%,
+            var(--card)
+          );
+          background: var(--wash);
+        }
       }
-      & [aria-label^="Latest quoted moves"] > :is(small, strong) {
-        display: none;
+      & [data-watch-tools].approved-table-toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+        align-items: center;
+        gap: 8px;
+        padding: 8px var(--inset) 12px;
+        border: 0;
+        & [aria-label="Watchlist asset type"] {
+          grid-area: 1/1/2/3;
+          display: grid;
+          width: 100%;
+          grid-template-columns: 1.2fr 1fr 1fr;
+          padding: 0;
+          gap: 2px;
+          & > button {
+            min-width: 0;
+            min-height: 44px;
+            justify-content: center;
+            padding-inline: 3px;
+            font-size: 0.82rem;
+          }
+        }
+        & > button.icon-button {
+          grid-area: 1/3;
+          width: 44px;
+          height: 44px;
+        }
+        & > #watch-query {
+          grid-area: 2/1;
+        }
+        & > #watch-order {
+          grid-area: 2/2/3/-1;
+          width: 100%;
+          min-width: 0;
+          font-size: 0.84rem;
+        }
       }
+      /* The document owns vertical scrolling. Keep each company's
+         quote, status, disclosure and actions in the same flow. */
       & > [data-reading-list] {
-        padding-inline: var(--inset);
+        border: 0;
+        border-top: var(--rule);
+        border-radius: 0 0 14px 14px;
+        background: transparent;
+        padding: 0;
+        overflow: visible;
+        & > ul[aria-label^="Followed companies"] {
+          display: block;
+          max-height: none;
+          height: auto;
+          overflow: visible;
+          padding: 0;
+          border: 0;
+          margin: 0;
+          background: none;
+          & > li {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr) 44px;
+            grid-template-rows: auto;
+            gap: 0;
+            padding: 14px var(--inset) 4px;
+            border-top: var(--rule);
+            align-items: center;
+            &:first-child {
+              border-top: 0;
+            }
+            & > button.icon-button {
+              grid-area: 3/3;
+              width: 44px;
+              height: 44px;
+              align-self: end;
+              justify-self: end;
+            }
+            & > [id^="watch-evidence"] {
+              grid-area: 4/1/5/-1;
+              margin-bottom: 8px;
+            }
+          }
+        }
       }
-      & [data-watch-tools] {
-        padding-block: 6px 12px;
+      & [data-watch-company] {
+        grid-area: 1/1;
+        gap: 9px;
+        align-self: start;
+        align-items: flex-start;
+        min-width: 0;
+        min-height: 44px;
+        padding-right: 8px;
+        & > span:last-child {
+          min-width: 0;
+        }
+        & b {
+          font-size: 0.98rem;
+        }
+        & small {
+          display: block;
+          white-space: normal;
+          overflow: visible;
+          overflow-wrap: anywhere;
+          line-height: 1.4;
+          font-size: 0.8rem;
+          text-overflow: clip;
+        }
+      }
+      & [data-watch-price] {
+        grid-area: 1/2/2/-1;
+        justify-self: end;
+        align-self: start;
+        padding: 0;
+        border: 0;
+        text-align: end;
+        gap: 2px;
+        font-variant-numeric: tabular-nums;
+        min-width: 0;
+        & small {
+          font-size: 0.74rem;
+          line-height: 1.35;
+          white-space: normal;
+        }
+        & strong {
+          font-size: 1.1rem;
+        }
+      }
+      & [data-watch-context],
+      & [data-watch-zone] {
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        font-size: 0.81rem;
+        margin-top: 10px;
+        padding: 5px 0;
+        min-height: 44px;
+        border-top: var(--rule);
+        overflow-wrap: anywhere;
+      }
+      & [data-watch-context] {
+        grid-area: 2/1;
+        padding-right: 6px;
+      }
+      & [data-watch-zone] {
+        grid-area: 2/2/3/-1;
+        min-width: 0;
+        justify-content: flex-end;
+        justify-self: stretch;
+        & > span {
+          max-width: 100%;
+        }
+        & > span > span {
+          white-space: normal;
+          text-align: end;
+        }
+      }
+      & [data-watch-evidence] {
+        grid-area: 3/1/4/3;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0;
+        gap: 0;
+        & > :is(small, button) {
+          margin: 0;
+          padding: 0;
+          font-size: 0.8rem;
+        }
+        & > button {
+          min-height: 44px;
+        }
+        @media (min-width: 390px) {
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-items: center;
+          column-gap: 6px;
+          justify-content: space-between;
+          & > small {
+            max-width: 100%;
+          }
+        }
+        & [data-watch-preview] {
+          display: none;
+        }
       }
     }
   }
@@ -453,6 +670,10 @@
     .plans-page.plans-public[data-plaid-page="plans"]
     > [data-phone-header],
   #auryn-app .product[data-shell][data-edition] > header:first-of-type {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    isolation: isolate;
     box-sizing: border-box;
     background: var(--chrome-surface);
     border: 0;
@@ -479,6 +700,17 @@
         width: 32px;
         height: 32px;
       }
+    }
+  }
+  /* Allow the public header to stick past the end of the hero.
+     Its artwork is positioned and clipped by the hero itself. */
+  #auryn-app main.ap-public [data-entry="home"] {
+    display: contents;
+    & > #ap-main {
+      position: relative;
+      isolation: isolate;
+      overflow: clip;
+      background: var(--opening-art);
     }
   }
   #auryn-app main.ap-public [data-entry="home"] [data-phone-header="home"] {
@@ -770,8 +1002,22 @@
       }
     }
   }
-  & [data-plaid-page="settings"] {
-    & [data-atlas="account"] {
+  & [data-plaid-page="settings"].workspace-settings {
+    & .settings-page-toolbar {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0;
+      & > .page-heading {
+        margin: 0;
+        padding: 0;
+      }
+    }
+    & [data-atlas="account"].workspace-account-row {
+      border: var(--rule);
+      border-radius: 14px;
       padding: var(--inset);
       gap: 8px 12px;
       background: var(--blend);
@@ -786,15 +1032,26 @@
         & > div {
           grid-column: 2/-1;
         }
+        &::after {
+          content: "";
+          grid-area: 2/1/3/-1;
+          border-top: var(--rule);
+        }
         & :is(a, button) {
           min-height: 44px;
           display: flex;
           align-items: center;
-          border-top: var(--rule);
-          border-radius: 0;
+          border: 0;
+          padding: 0;
+          margin: 0;
         }
         & > a {
-          grid-column: 1/3;
+          grid-area: 3/1/4/3;
+          justify-self: start;
+        }
+        & > button {
+          grid-area: 3/3;
+          justify-self: end;
         }
       }
     }
@@ -828,6 +1085,53 @@
     }
   }
   & [data-plaid-page="owner"] {
+    & [data-handbook-tools] {
+      display: flex;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin: 12px 0 16px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 14px;
+      & > label {
+        margin: 0;
+        min-width: 0;
+        gap: 6px;
+        display: grid;
+      }
+      & :is(select, input[type="search"]) {
+        min-height: 44px;
+        min-width: 0;
+        width: 100%;
+        margin: 0;
+        font-size: 1rem;
+      }
+      & > label[data-reference-toggle] {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        cursor: pointer;
+        & > input[type="checkbox"] {
+          width: 20px;
+          height: 20px;
+          flex: 0 0 20px;
+          margin: 0;
+          accent-color: var(--journal-accent);
+        }
+      }
+      @media (max-width: 767px) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        & > label {
+          width: 100%;
+          max-width: none;
+        }
+      }
+    }
     & .membership-panel {
       background: var(--card);
       border: 1px solid var(--line);
@@ -1268,6 +1572,14 @@
     align-items: stretch;
     & > section[data-tone] {
       padding: 0;
+      min-width: 0;
+      border-radius: 0;
+      &:first-child > header {
+        border-start-start-radius: 14px;
+      }
+      &:nth-child(2) > header {
+        border-start-end-radius: 14px;
+      }
       & > header {
         padding: 6px var(--inset);
         margin: 0;
@@ -1286,15 +1598,22 @@
         margin-inline-start: auto;
       }
       & > dl {
-        display: block;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) fit-content(48%);
+        column-gap: 6px;
+        row-gap: 0;
         padding: 0 var(--inset);
         margin: 0;
       }
       & > dl > div {
         display: grid;
+        grid-column: 1/-1;
         grid-template-columns: minmax(0, 1fr) auto;
+        @supports (grid-template-columns: subgrid) {
+          grid-template-columns: subgrid;
+        }
         align-items: center;
-        gap: 8px;
+        gap: 6px;
         padding: 2px 0;
         min-height: 47px;
         margin: 0;
@@ -1305,13 +1624,23 @@
       }
       & dt {
         display: flex;
+        justify-content: space-between;
         align-items: center;
+        min-width: 0;
         gap: 2px;
         margin: 0;
+        color: var(--muted);
+        font: 500 0.86rem/1.35 var(--font-ui);
+        overflow-wrap: anywhere;
+        & > button {
+          flex: 0 0 44px;
+        }
       }
       & dd {
         text-align: right;
-        font-weight: 640;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font: 640 0.94rem/1.35 var(--font-ui);
         margin: 0;
       }
       &:nth-child(even) {
@@ -1323,6 +1652,12 @@
     }
     @media (max-width: 830px) {
       grid-template-columns: minmax(0, 1fr);
+      & > section[data-tone]:first-child > header {
+        border-start-end-radius: 14px;
+      }
+      & > section[data-tone]:nth-child(2) > header {
+        border-start-end-radius: 0;
+      }
       & > section[data-tone]:nth-child(n + 2) {
         border-left: 0;
         border-top: var(--rule);
@@ -1499,6 +1834,210 @@
       padding: var(--inset) 0 0;
       background: none;
       box-shadow: none;
+    }
+  }
+}
+
+/* Match the visible keyboard viewport while leaving room for the display cutout. */
+@media (max-width: 767px) {
+  #auryn-app .product[data-shell] dialog[data-auryn-dialog="search"] {
+    --search-offset: max(var(--phone-top), var(--visual-top, 0px));
+    --search-foot: max(
+      10px,
+      calc(var(--phone-bottom) - var(--keyboard-bottom, 0px))
+    );
+    inset: calc(var(--search-offset) + 10px) 12px auto;
+    max-height: calc(
+      var(--visual-top, 0px) + var(--visual-height, 100dvh) -
+        var(--search-offset) - var(--search-foot) - 10px
+    );
+    width: auto;
+    margin: 0;
+    padding: 12px 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    & > .dialog-head {
+      gap: 6px;
+      padding: 0;
+      margin: 0 0 10px;
+      & button {
+        width: 44px;
+        height: 44px;
+      }
+    }
+    & > .search {
+      min-height: min(160px, 39dvh);
+      flex: 1 1 auto;
+      padding: 0;
+    }
+    & .search-suggestions,
+    & .search-results {
+      margin: 6px 0 0;
+      padding: 4px 0;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    & .command-shortcuts {
+      flex: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 8px 0 0;
+      padding: 6px 0 0;
+      gap: 2px 12px;
+      & > a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 0 6px;
+        font-weight: 550;
+        font-size: 0.85rem;
+        gap: 2px;
+      }
+      & > a:last-child:nth-child(odd) {
+        grid-column: 1/-1;
+      }
+    }
+  }
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page {
+  & [data-atlas="conversation"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+    & > section {
+      margin: 0;
+      border: 0;
+      padding: var(--inset);
+      min-width: 0;
+      align-content: start;
+      & > header {
+        margin: 0;
+        gap: 10px;
+        align-items: center;
+        & > div {
+          flex: 1 1 215px;
+          width: auto;
+          max-width: none;
+          min-width: 0;
+        }
+        & p {
+          font-size: 0.84rem;
+          line-height: 1.5;
+          margin: 4px 0 0;
+        }
+        & > button {
+          min-height: 44px;
+          background: var(--wash);
+          color: var(--journal-accent);
+          border: none;
+          border-radius: 9px;
+          font-weight: 580;
+        }
+      }
+      & + section {
+        border-inline-start: var(--rule);
+      }
+    }
+    @media (max-width: 900px) {
+      grid-template-columns: minmax(0, 1fr);
+      & > section + section {
+        border-inline-start: 0;
+        border-top: var(--rule);
+      }
+      & > section > header > div {
+        flex: 1 1 100%;
+      }
+    }
+    &:has(button[aria-expanded="true"]) {
+      grid-template-columns: minmax(0, 1fr);
+      & > section + section {
+        border-inline-start: 0;
+        border-top: var(--rule);
+      }
+    }
+  }
+  & .professional-studio.depth-advanced {
+    & > [data-study-picker] {
+      display: none;
+    }
+    @media (max-width: 767px) {
+      gap: 14px;
+      & > nav.professional-tabs {
+        display: none;
+      }
+      & > select[data-study-picker] {
+        display: block;
+        min-height: 46px;
+        width: 100%;
+        margin: 0;
+        color: var(--journal-accent);
+        font-size: 1rem;
+        font-weight: 600;
+        background-color: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      & .professional-studio-heading p {
+        margin-top: 5px;
+      }
+      & .advanced-measurements > .section-head {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-items: flex-start;
+        margin: 0 0 10px;
+      }
+    }
+  }
+  & .advanced-dashboard [data-atlas="risk"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: var(--rule);
+    border-radius: 14px;
+    padding: 0;
+    gap: 0;
+    & > article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      margin: 0;
+      border: 0;
+      padding: 14px var(--inset);
+      & > span {
+        color: var(--muted);
+        font: 520 0.86rem/1.4 var(--font-ui);
+      }
+      & > strong {
+        text-align: end;
+        font: 650 1.1rem/1.3 var(--font-ui);
+      }
+      & > small {
+        grid-column: 1/-1;
+        font: 430 0.8rem/1.5 var(--font-ui);
+        color: var(--muted);
+      }
+      &:nth-child(even) {
+        border-left: var(--rule);
+      }
+      &:nth-child(n + 3) {
+        border-top: var(--rule);
+      }
+      &:last-child:nth-child(odd) {
+        grid-column: 1/-1;
+      }
+    }
+    @media (max-width: 767px) {
+      grid-template-columns: minmax(0, 1fr);
+      & > article + article {
+        border-left: 0;
+        border-top: var(--rule);
+      }
     }
   }
 }

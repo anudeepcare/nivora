@@ -228,7 +228,7 @@ export function Watchlist() {
                 aria-pressed={move === "all"}
                 onClick={() => setMove("all")}
               >
-                All moves · {all.length}
+                All <span data-move-label="">moves</span> · {all.length}
               </button>
               {(["up", "down", "flat", "missing"] as const).map(
                 (key) =>

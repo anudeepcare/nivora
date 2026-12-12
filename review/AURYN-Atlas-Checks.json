@@ -1,56 +1,56 @@
 {
-  "project": "AURYN Atlas",
+  "project": "AURYN Atlas Mobile",
   "date": "2026-12-12",
   "base": "f88d81da5823a0e3bb4eb28c7b118e5b1864a163 plus local edits",
   "deployment": "No changes to hosted environments.",
-  "files": 2072,
-  "source_tree_sha256": "343b13b3394fec61f164f5b397ae09a997fdc7fd11f111f037304b1732b52606",
+  "files": 2074,
+  "source_tree_sha256": "06398610ac62ebf5356b1674305408298a630a12770c3312af437ddb28dc5980",
   "hash_method": "SHA-256 of sorted sha256sum lines for the project files before adding .vercelignore and review/.",
-  "changes_since_AURYN_Compare": [
+  "changes_since_AURYN_Atlas": [
     "PREVIEW-LOCALLY.md",
     "app/core/atlas.css",
-    "app/layout.tsx",
-    "components/AccumulationDesk.tsx",
-    "components/CompanyUpdates.tsx",
-    "components/Discover.tsx",
-    "components/FinancialPicture.tsx",
-    "components/HomeWorkspace.tsx",
-    "components/IndicatorOverview.tsx",
+    "app/core/reading.css",
+    "components/AdvancedDashboard.tsx",
+    "components/AdvancedResearch.tsx",
+    "components/DirectResearchLenses.module.css",
+    "components/DirectResearchLenses.tsx",
+    "components/EntityMetricHistory.module.css",
     "components/OptionsMarketPage.tsx",
-    "components/OptionsPositioningOverview.tsx",
-    "components/OwnershipPicture.tsx",
-    "components/Plans.tsx",
-    "components/PortfolioPage.tsx",
-    "components/PublicPlaidOpening.tsx",
-    "components/ResearchHomePage.tsx",
-    "components/SentiSensePanels.tsx",
-    "components/StockScreener.tsx",
+    "components/OwnerHandbook.tsx",
+    "components/PublicPlaidOpening.module.css",
+    "components/Session.module.css",
+    "components/SettingsPage.module.css",
+    "components/Shell.tsx",
+    "components/StockSentiment.module.css",
     "components/SupportingViews.tsx",
-    "components/TargetsEstimates.tsx",
-    "components/TechnicalDashboard.tsx",
-    "components/ValueStudio.tsx",
     "components/WatchlistPage.tsx",
-    "scripts/atlas-ratios.mjs",
-    "scripts/verify-atlas.py",
+    "scripts/atlas-handbook.mjs",
     "scripts/verify-layouts.py",
-    "scripts/verify-responsive.py"
+    "scripts/verify-phone.py",
+    "tests/market-mobile-polish.test.mjs",
+    "tests/public-plaid-opening.test.mjs",
+    "tests/r33-supporting-design.test.mjs",
+    "tests/r39-public-explore-density.test.mjs",
+    "tests/r42-mobile-entry.test.mjs",
+    "tests/r43-pwa-entry-surfaces.test.mjs"
   ],
   "review": {
-    "file": "AURYN-Atlas-Review.html",
-    "sha256": "11b776ac7876b4e6d587bca602db26a616d8a53993f2ad991230eb3af05d75b9",
-    "chapters": 24,
-    "checked_gallery_states": 364
+    "file": "AURYN-Atlas-Mobile-Review.html",
+    "sha256": "0bbfeba7d40cc5b87034dca63c655517e078d809ad4bf95528b86d3f5c57620d",
+    "chapters": 16,
+    "checked_gallery_states": 64
   },
   "environment": "Local Next.js. Development preview with illustrative data and Chromium. The production build was compiled independently.",
+  "check_scope": "Measurements are browser states across routes, widths and themes. Checks for the updated login form were rerun at all phone and responsive sizes. The separate touch suite has eight scenarios.",
   "limits": [
     "Safe-area tests emulate display insets. Native status bar icons, Safari and an installed iPhone PWA require device verification.",
     "Local sign-in is unavailable without service configuration. Authenticated sessions, owner-only actions, billing, live providers and Vercel were outside the local checks.",
-    "The six valuation multiples are tested in a separate component fixture."
+    "The six valuation multiples and owner handbook controls use isolated fixtures. The Watchlist stress test substitutes long display text. The keyboard test reduces the visual viewport."
   ],
   "build": "Passed. Application sources compared byte for byte with the build input.",
   "lint": "Passed with zero ESLint warnings.",
   "build_notes": [
-    "Next.js reported that its optional ESLint plugin was not detected.",
+    "Next.js reported that its ESLint plugin was not detected.",
     "npm warned about the local http-proxy configuration."
   ],
   "npm_test": [
@@ -61,7 +61,7 @@
     "ℹ cancelled 0",
     "ℹ skipped 0",
     "ℹ todo 0",
-    "ℹ duration_ms 68319.348629"
+    "ℹ duration_ms 55854.003255"
   ],
   "touch": [
     "TodayFollowing ok",
@@ -73,7 +73,7 @@
     "DayTap ok",
     "ContractTap ok"
   ],
-  "layout_cases": 904,
+  "layout_cases": 1048,
   "failed_layout_cases": 0,
   "suites": {
     "report": {
@@ -209,6 +209,39 @@
         768,
         1024,
         1440
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    "phone": {
+      "passed": 144,
+      "views": [
+        "Explore",
+        "HandbookFixture",
+        "Home",
+        "HomeScroll",
+        "Indicators",
+        "Login",
+        "LongLabelFixture",
+        "Recovery",
+        "Search",
+        "Settings",
+        "Study-expectations",
+        "Study-history",
+        "Study-market",
+        "Study-position",
+        "Study-risk",
+        "Technicals",
+        "WatchEnd",
+        "Watchlist"
+      ],
+      "widths": [
+        320,
+        375,
+        402,
+        430
       ],
       "themes": [
         "dark",
@@ -3927,8 +3960,8 @@
         "width": 2048,
         "theme": "dark",
         "errors": [],
-        "seen": 13,
-        "title": "Microsoft"
+        "seen": 0,
+        "title": "AURYN · Your workspace"
       },
       {
         "view": "/preview/research/MSFT/Scenarios",
@@ -8071,6 +8104,1184 @@
         "width": 1440,
         "theme": "dark",
         "errors": []
+      }
+    ],
+    "phone": [
+      {
+        "view": "Home",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "HomeScroll",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Explore",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Login",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Watchlist",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115,
+          "listHeight": 1138
+        }
+      },
+      {
+        "view": "LongLabelFixture",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1138
+        }
+      },
+      {
+        "view": "WatchEnd",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Search",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "bottom": 460,
+          "top": 72
+        }
+      },
+      {
+        "view": "Settings",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "HandbookFixture",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Technicals",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Indicators",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Recovery",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-history",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-market",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-expectations",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-position",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-risk",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Home",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "HomeScroll",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Explore",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Login",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Watchlist",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115,
+          "listHeight": 1138
+        }
+      },
+      {
+        "view": "LongLabelFixture",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1138
+        }
+      },
+      {
+        "view": "WatchEnd",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Search",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "bottom": 460,
+          "top": 72
+        }
+      },
+      {
+        "view": "Settings",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "HandbookFixture",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Technicals",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Indicators",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Recovery",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-history",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-market",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-expectations",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-position",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-risk",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Home",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "HomeScroll",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Explore",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Login",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Watchlist",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115,
+          "listHeight": 1345
+        }
+      },
+      {
+        "view": "LongLabelFixture",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1369
+        }
+      },
+      {
+        "view": "WatchEnd",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Search",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "bottom": 460,
+          "top": 72
+        }
+      },
+      {
+        "view": "Settings",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "HandbookFixture",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Technicals",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Indicators",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Recovery",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-history",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-market",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-expectations",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-position",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-risk",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Home",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "HomeScroll",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Explore",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Login",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Watchlist",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115,
+          "listHeight": 1345
+        }
+      },
+      {
+        "view": "LongLabelFixture",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1369
+        }
+      },
+      {
+        "view": "WatchEnd",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Search",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "bottom": 460,
+          "top": 72
+        }
+      },
+      {
+        "view": "Settings",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "HandbookFixture",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Technicals",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Indicators",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Recovery",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-history",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-market",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-expectations",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-position",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-risk",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Home",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "HomeScroll",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Explore",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Login",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Watchlist",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115,
+          "listHeight": 1249
+        }
+      },
+      {
+        "view": "LongLabelFixture",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1255
+        }
+      },
+      {
+        "view": "WatchEnd",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Search",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "bottom": 460,
+          "top": 72
+        }
+      },
+      {
+        "view": "Settings",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "HandbookFixture",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Technicals",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Indicators",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Recovery",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-history",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-market",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-expectations",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-position",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-risk",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Home",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "HomeScroll",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Explore",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Login",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Watchlist",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115,
+          "listHeight": 1249
+        }
+      },
+      {
+        "view": "LongLabelFixture",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1255
+        }
+      },
+      {
+        "view": "WatchEnd",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Search",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "bottom": 460,
+          "top": 72
+        }
+      },
+      {
+        "view": "Settings",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "HandbookFixture",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Technicals",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Indicators",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Recovery",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-history",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-market",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-expectations",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-position",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-risk",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Home",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "HomeScroll",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Explore",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Login",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Watchlist",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115,
+          "listHeight": 1138
+        }
+      },
+      {
+        "view": "LongLabelFixture",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1138
+        }
+      },
+      {
+        "view": "WatchEnd",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Search",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "bottom": 460,
+          "top": 72
+        }
+      },
+      {
+        "view": "Settings",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "HandbookFixture",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Technicals",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Indicators",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Recovery",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-history",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-market",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-expectations",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-position",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-risk",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Home",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "HomeScroll",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Explore",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Login",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Watchlist",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115,
+          "listHeight": 1138
+        }
+      },
+      {
+        "view": "LongLabelFixture",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1138
+        }
+      },
+      {
+        "view": "WatchEnd",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Search",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "bottom": 460,
+          "top": 72
+        }
+      },
+      {
+        "view": "Settings",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "HandbookFixture",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Technicals",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Indicators",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Recovery",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-history",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-market",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-expectations",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-position",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-risk",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
       }
     ]
   }

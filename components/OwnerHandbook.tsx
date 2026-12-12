@@ -277,7 +277,7 @@ export default function OwnerHandbook() {
         <p role="status">Loading owner guide…</p>
       ) : (
         <>
-          <div className={styles.tools}>
+          <div className={styles.tools} data-handbook-tools="">
             <label>
               Find a metric or topic
               <input
@@ -287,7 +287,7 @@ export default function OwnerHandbook() {
                 placeholder="Search Pace, targets, gamma…"
               />
             </label>
-            <label className={styles.referenceToggle}>
+            <label className={styles.referenceToggle} data-reference-toggle="">
               <input
                 type="checkbox"
                 checked={references}

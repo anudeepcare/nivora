@@ -56,16 +56,18 @@ export function IndicatorsLens({
   return (
     <section className={s.lens} aria-label="Indicators lens">
       <IndicatorOverview research={research} />
-      <EntityMetricHistory
-        key={`history-${research.company.symbol}`}
-        symbol={research.company.symbol}
-        preview={preview}
-      />
-      <StockSentiment
-        key={research.company.symbol}
-        symbol={research.company.symbol}
-        preview={preview}
-      />
+      <div data-atlas="conversation">
+        <EntityMetricHistory
+          key={`history-${research.company.symbol}`}
+          symbol={research.company.symbol}
+          preview={preview}
+        />
+        <StockSentiment
+          key={research.company.symbol}
+          symbol={research.company.symbol}
+          preview={preview}
+        />
+      </div>
       <div className={s.indicatorSupporting}>
         <AdvancedResearch research={research} overviewPresent />
         <SentiSensePanels
