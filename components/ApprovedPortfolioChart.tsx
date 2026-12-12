@@ -303,6 +303,7 @@ export default function ApprovedPortfolioChart({
       {compact && chart.points.length > 1 && (
         <div
           className={styles.seriesReadout}
+          data-series-readout=""
           aria-live="polite"
           aria-atomic="true"
         >

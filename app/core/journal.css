@@ -2466,3 +2466,474 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     width: 330px;
   }
 }
+/* Phone shell uses the same opaque color as the installed status area. */
+@media (max-width: 767px), (display-mode: standalone) and (max-height: 540px) {
+  #auryn-app .product[data-shell][data-edition] > header:first-of-type,
+  #auryn-app
+    .product[data-shell][data-edition]
+    > nav[aria-label="Mobile navigation"],
+  #auryn-app .pwa-status-surface {
+    background: var(--chrome-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    > header:first-of-type
+    > button {
+    background: transparent;
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    > nav[aria-label="Mobile navigation"]
+    :is(a, button) {
+    justify-items: center;
+    text-align: center;
+    padding-inline: 0;
+    font-size: clamp(10px, 3vw, 12px);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer] {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "brand links" "guides disclosure" "menu menu";
+    gap: 0 12px;
+    align-items: center;
+    padding: 10px max(16px, env(safe-area-inset-right)) 14px
+      max(16px, env(safe-area-inset-left));
+    margin-top: 24px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer]
+    > .auryn-footer-copy {
+    grid-area: brand;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer]
+    > nav.auryn-footer-support[aria-label="Support"] {
+    grid-area: links;
+    display: flex;
+    gap: 16px;
+    justify-self: end;
+    justify-content: flex-end;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer]
+    > .auryn-footer-guides {
+    grid-area: guides;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer]
+    > .help-trigger {
+    grid-area: disclosure;
+    justify-self: end;
+    justify-content: flex-end;
+    text-align: right;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer]
+    > nav[aria-label="Guides and legal"]:not([hidden]) {
+    grid-area: menu;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 4px 12px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer]
+    :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: clamp(12px, 3.2vw, 14px);
+    white-space: normal;
+    min-width: 0;
+    margin: 0;
+    padding-inline: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [aria-label="Chart references"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [aria-label="Chart references"]
+    > span {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr);
+    align-items: center;
+    padding: 5px 0;
+    gap: 8px;
+    white-space: normal;
+    font-size: 13px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    :is(
+      [aria-label="Portfolio chart basis"],
+      [aria-label="Holdings history period"],
+      [aria-label="Account history period"]
+    ) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    width: 100%;
+    max-width: none;
+    gap: 3px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    :is(
+      [aria-label="Portfolio chart basis"],
+      [aria-label="Holdings history period"],
+      [aria-label="Account history period"]
+    )
+    > button {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 2px;
+    min-height: 44px;
+  }
+  #auryn-app .product[data-edition] main#content [data-series-readout] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-series-readout]
+    > div[data-benchmark] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 7px 0 7px 18px;
+    gap: 2px 8px;
+    border-bottom: 1px solid var(--line);
+    margin: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-series-readout]
+    > div[data-benchmark]::before {
+    top: 15px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-series-readout]
+    > div[data-benchmark]
+    > span {
+    font-size: 12px;
+    line-height: 1.4;
+    min-height: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-series-readout]
+    > div[data-benchmark]
+    > strong {
+    grid-area: 1/2/3/3;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    align-self: center;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-series-readout]
+    > div[data-benchmark]
+    > small {
+    grid-area: 2/1;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  #auryn-app .product[data-edition] main#content [data-series-readout] > p {
+    grid-column: 1/-1;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-indicator-layout]
+    > header {
+    display: flex;
+    align-items: center;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-indicator-layout]
+    > header
+    h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-indicator-layout]
+    > header
+    [aria-label="Indicator layout"] {
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-indicator-layout]
+    > header
+    button {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-indicator-layout]
+    > div:has(> [data-series]) {
+    gap: 12px;
+    background: transparent;
+    border: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-indicator-layout]
+    article[data-series] {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+  }
+}
+/* Bound each grid independently of the length of its child controls. */
+#auryn-app .product[data-edition] main#content [aria-label="Indicators lens"],
+#auryn-app .product[data-edition] main#content .professional-studio,
+#auryn-app .product[data-edition] main#content .professional-studio > section,
+#auryn-app .product[data-edition] main#content .advanced-dashboard {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  grid-auto-columns: minmax(0, 1fr);
+}
+@media (max-width: 860px) {
+  #auryn-app .product[data-edition] main#content [aria-label="Indicators lens"],
+  #auryn-app .product[data-edition] main#content .professional-studio,
+  #auryn-app .product[data-edition] main#content .advanced-dashboard,
+  #auryn-app .product[data-edition] main#content .advanced-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 14px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [aria-label="Indicators lens"]
+    > *,
+  #auryn-app .product[data-edition] main#content .professional-studio > *,
+  #auryn-app .product[data-edition] main#content .advanced-dashboard > *,
+  #auryn-app .product[data-edition] main#content .advanced-chart-grid > *,
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    header
+    > div {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .professional-tabs[aria-label="Advanced sections"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 4px;
+    padding: 4px;
+    white-space: normal;
+    width: 100%;
+    margin: 0;
+    position: static;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .professional-tabs[aria-label="Advanced sections"]
+    > button {
+    white-space: normal;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 5px 4px;
+    min-height: 44px;
+    line-height: 1.3;
+    font-size: 13px;
+    justify-content: center;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .professional-tabs[aria-label="Advanced sections"]
+    > button:last-child {
+    grid-column: 1/-1;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    :is(
+      .professional-studio-heading,
+      .advanced-measurements > header,
+      .drawdown-chart > header
+    ) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: baseline;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .advanced-dashboard
+    :is(.desk-key-metrics, .desk-secondary-metrics) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .advanced-dashboard
+    :is(.desk-key-metrics, .desk-secondary-metrics)
+    > article {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    padding: 12px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .advanced-dashboard
+    :is(.drawdown-chart, .advanced-measurements, .volatility-comparison) {
+    margin: 0;
+    padding: 14px;
+  }
+  #auryn-app .product[data-edition] main#content .advanced-dashboard svg {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .advanced-dashboard
+    :is(.desk-key-metrics, .desk-secondary-metrics) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    background: var(--card);
+    border-radius: 14px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .advanced-dashboard
+    :is(.desk-key-metrics, .desk-secondary-metrics)
+    > article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    align-items: baseline;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 12px 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .advanced-dashboard
+    .desk-key-metrics {
+    padding: 0 14px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .advanced-dashboard
+    :is(.desk-key-metrics, .desk-secondary-metrics)
+    > article
+    + article {
+    border-top: 1px solid var(--line);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .advanced-dashboard
+    article
+    > small {
+    grid-column: 1/-1;
+    font-size: 12px;
+    line-height: 1.45;
+    margin: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .professional-studio
+    .advanced-dashboard
+    :is(.desk-key-metrics, .desk-secondary-metrics)
+    > article
+    > strong {
+    font-size: 18px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+    text-align: right;
+  }
+}
