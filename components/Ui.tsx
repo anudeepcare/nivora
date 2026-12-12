@@ -112,7 +112,7 @@ export function SecurityLogo({
       className="ticker-monogram"
       title={symbol}
       style={{
-        fontSize: Math.min(15, (size * 1.38) / Math.max(3, ticker.length)),
+        fontSize: `min(15px, ${106 / Math.max(2, ticker.length)}cqi)`,
       }}
     >
       {ticker}

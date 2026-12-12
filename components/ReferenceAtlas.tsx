@@ -627,7 +627,7 @@ export default function ReferenceAtlas({
               >
                 <span>{item.label}</span>
                 <strong>{item.value}</strong>
-                <small>{item.detail}</small>
+
                 {trends[item.label] && (
                   <>
                     <svg
@@ -645,15 +645,23 @@ export default function ReferenceAtlas({
                         vectorEffect="non-scaling-stroke"
                       />
                     </svg>
-                    <small>
-                      {trends[item.label]!.basis} · {trends[item.label]!.from}–
-                      {trends[item.label]!.to}
-                    </small>
                   </>
                 )}
               </button>
             ))}
           </section>
+          <details data-metric-notes="">
+            <summary>Definitions & reporting periods</summary>
+            <dl>
+              {values.map(({label,detail}) => {
+                const trend = trends[label];
+                return <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{detail}{trend && <div>{trend.basis} · {dateLabel(trend.from)} – {dateLabel(trend.to)}</div>}</dd>
+                </div>;
+              })}
+            </dl>
+          </details>
         </>
       )}
       <details className={s.pastReadings}>

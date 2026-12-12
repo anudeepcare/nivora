@@ -973,21 +973,24 @@
     background: var(--reading-soft);
   }
 }
-@media (min-width: 365px) and (max-width: 760px) {
-  :global(#auryn-app) .research.section .card[data-trend-symbol] {
-    grid-template-columns: minmax(0, 1fr) 21% auto;
-    grid-template-areas: "company history quote" "company history change" "date history change";
-    padding: 12px 10px;
-    gap: 1px 6px;
+@media (max-width: 760px) {
+  :global(#auryn-app) .research.section .grid .card[data-trend-symbol] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "company quote" "company change" "date history";
+    gap: 2px 10px;
+    padding: 12px 0 8px;
   }
-  .research.section .card :is(.history, .unavailable) {
-    width: 100%;
-    align-self: center;
+  .research.section .card .company {
+    display: grid;
+    grid-template-columns: 32px minmax(0,1fr);
+    align-items: center;
   }
-  .research.section .card .quote strong {
-    font-size: 16px;
+  .research.section .card .company > div { min-width: 0; }
+  .research.section .card .company :global(.security-logo) {
+    min-width: 0 !important;
+    width: 32px !important;
+    height: 32px !important;
   }
-  .research.section .card .asOf {
-    font-size: 10.5px;
-  }
+  .research.section .card .history svg { height: 32px; }
+  .research.section .card .asOf { font-size: 12px; }
 }

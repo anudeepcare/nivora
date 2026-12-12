@@ -356,7 +356,7 @@
     flex-flow: column nowrap;
     align-items: flex-end;
     justify-self: end;
-    gap: 4px;
+    gap: 0;
   }
   .header[data-company-mast] .priceMetrics.priceMetrics > strong {
     font-size: clamp(19px, 5.2vw, 23px);

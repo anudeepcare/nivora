@@ -1755,3 +1755,47 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Keep one boundary per data set. */
+#auryn-app .security-logo {container-type:inline-size}
+#auryn-app .security-logo .ticker-monogram {white-space:nowrap}
+#auryn-app .security-logo .bitcoin {font-size:74cqi;line-height:1;display:grid;place-items:center}
+#auryn-app .security-logo > svg {width:80%;height:80%}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page :is(.technical-desk-groups>section[data-tone],[aria-label="Company metric tape"]) {min-width:0;background:var(--group-surface,var(--card));border:1px solid var(--line);border-radius:14px;padding:0;margin:0;box-shadow:none}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups>section[data-tone] {display:block;padding:0 14px}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] :is(header,h3,dl,dt,dd) {padding:0;margin:0;gap:0;border:0;min-width:0}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] h3 {display:flex;align-items:center;gap:8px;min-height:48px;font-size:.94rem}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] h3 > :last-child {margin-left:auto}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] dl {display:block}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] dl>div {display:grid;grid-template-columns:minmax(0,1fr) 31%;align-items:center;gap:6px;min-height:46px;padding:0;margin:0;border:0;border-top:1px solid var(--line);background:transparent;border-radius:0}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] dl>div dt {display:flex;justify-content:space-between;align-items:center;font:500 .83rem/1.35 var(--font-ui);color:var(--muted)}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups section[data-tone] dl>div dd {text-align:end;font:600 .9rem/1.35 var(--font-ui);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page section[aria-label="Company metric tape"] {display:grid;align-items:stretch;justify-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:hidden;padding:0}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone] {width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;gap:6px;align-items:center;padding:14px;min-height:0;border-radius:0;border:0;border-inline-start:1px solid var(--line);background:transparent}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]:nth-child(3n+1){border-inline-start:0}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]:nth-child(n+4){border-top:1px solid var(--line)}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]>span {grid-area:1/1/2/-1;font:500 .8125rem/1.35 var(--font-ui);color:var(--muted);min-height:0;align-self:start}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]>strong {grid-area:2/1;font:620 1rem/1.35 var(--font-ui);font-variant-numeric:tabular-nums;margin:0}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]>svg {grid-area:2/2;width:clamp(36px,10vw,72px);height:20px;position:static;margin:0}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-metric-notes] {margin:0;padding:0;border:0;background:none}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-metric-notes] summary {min-height:44px;line-height:1.5;padding:12px 0;font-size:.82rem;color:var(--journal-accent)}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-metric-notes] dl>div {padding:8px 0;border-top:1px solid var(--line);font-size:.825rem}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-metric-notes] dd {margin:2px 0;color:var(--muted)}
+#auryn-app .product[data-shell][data-edition] main#content .approved-home [data-section=news] [data-reading-list] article[data-lead] {border-top:1px solid var(--line);margin:0;padding:12px 0;row-gap:4px}
+#auryn-app .product[data-shell][data-edition] main#content .approved-home [data-section=news] [data-reading-list] article[data-lead] button.edition-story {font:550 .9rem/1.45 var(--font-ui);letter-spacing:-.01em;padding:0;text-align:start}
+@media(max-width:850px){
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page .technical-desk-groups {grid-template-columns:minmax(0,1fr)}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page section[aria-label="Company metric tape"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]:nth-child(n) {padding:12px;border-inline-start:0}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]:nth-child(even) {border-inline-start:1px solid var(--line)}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [aria-label="Company metric tape"]>button[data-tone]:nth-child(n+3) {border-top:1px solid var(--line)}
+}
+@media(max-width:760px){
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] {padding-block:0}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol]:first-child {border-top:0}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol] h3 {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:500 .8125rem/1.4 var(--font-ui);color:var(--muted);margin:1px 0 0;max-width:100%}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol] strong {font-size:.95rem}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-home [data-saved-companies] article[data-trend-symbol] .security-logo {min-width:0!important;width:32px!important;height:32px!important}
+#auryn-app .product[data-shell][data-edition] main#content .approved-research-page [data-company-mast] .security-logo {min-width:32px!important;width:32px!important;height:32px!important;aspect-ratio:1}
+}
