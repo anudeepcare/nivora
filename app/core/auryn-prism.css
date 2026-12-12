@@ -330,3 +330,367 @@
   color: var(--accent-text);
   background: var(--reading-soft);
 }
+/* Shared chart ink and interaction states */
+:root {
+  --auryn-violet: #614ac3;
+  --auryn-teal: #037973;
+  --auryn-ochre: #a05e0a;
+  --auryn-brand: linear-gradient(115deg, #453794, #6351bd 57%, #276b85);
+  --auryn-ease: 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --rail: color-mix(in srgb, var(--card) 92%, #7771bd);
+}
+:root[data-theme="dark"] {
+  --auryn-violet: #b9adff;
+  --auryn-teal: #64d9c6;
+  --auryn-ochre: #ffc673;
+}
+#auryn-app [data-shell][data-edition] {
+  --accent-text: var(--auryn-violet);
+  --reading-soft: color-mix(in srgb, var(--card) 90%, var(--auryn-violet));
+  background:
+    radial-gradient(ellipse at 80% -16%, #49b5aa12, transparent 42%),
+    linear-gradient(165deg, #887adb0a, transparent 38%),
+    color-mix(in srgb, var(--card) 97%, #6d7fa5);
+}
+#auryn-app [data-shell][data-edition] > header:first-of-type {
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+#auryn-app
+  [data-shell]
+  nav[aria-label="Main navigation"]
+  a[aria-current="page"] {
+  background: linear-gradient(95deg, #745cdd, #438f98) center bottom/100% 3px
+    no-repeat;
+  box-shadow: none;
+}
+#auryn-app
+  [data-edition]
+  .research-page
+  > header[data-company-mast]:not([data-edition-stock="true"]) {
+  background: linear-gradient(105deg, #8972cf0c, transparent 40%, #40b9ad0e);
+  margin: 0;
+  padding: 14px var(--workspace-inset);
+  border-radius: 14px 14px 0 0;
+  min-height: 0;
+}
+#auryn-app [data-edition] .research-page nav[data-research-nav="primary"] {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  margin-bottom: 4px;
+  gap: 3px;
+}
+#auryn-app
+  [data-edition]
+  .research-page
+  nav[data-research-nav="primary"]
+  > button[aria-current="page"] {
+  background: linear-gradient(0deg, var(--reading-soft), transparent 95%);
+  border-radius: 8px 8px 0 0;
+}
+#auryn-app [data-edition] :is([data-indicator-layout] > header, .chart-head) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+#auryn-app
+  [data-edition]
+  :is(
+    [data-nested-navigation],
+    .auryn-detail-tabs,
+    .plot-section .ranges,
+    .plot-section .segments,
+    [aria-label="Portfolio chart basis"],
+    [aria-label="Holdings history period"],
+    [aria-label="Account history period"]
+  ):not([data-research-nav="primary"]) {
+  background: var(--rail);
+  padding: 3px;
+  border: 0;
+  border-radius: 11px;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  box-shadow: none;
+}
+#auryn-app
+  [data-edition]
+  :is(
+    [data-nested-navigation],
+    .auryn-detail-tabs,
+    .plot-section .ranges,
+    .plot-section .segments,
+    [aria-label="Portfolio chart basis"],
+    [aria-label="Holdings history period"],
+    [aria-label="Account history period"]
+  ):not([data-research-nav="primary"])
+  > button {
+  color: var(--muted);
+  background: none;
+  border-radius: 8px;
+  min-height: 33px;
+  padding: 6px 11px;
+  font: 500 13px/1.3 var(--font-ui);
+  border: 0;
+  box-shadow: none;
+}
+#auryn-app
+  [data-edition]
+  :is(
+    [data-nested-navigation],
+    .auryn-detail-tabs,
+    .plot-section .ranges,
+    .plot-section .segments,
+    [aria-label="Portfolio chart basis"],
+    [aria-label="Holdings history period"],
+    [aria-label="Account history period"]
+  ):not([data-research-nav="primary"])
+  > button:is([aria-pressed="true"], .active, [aria-current="page"]) {
+  background: var(--card);
+  color: var(--accent-text);
+  box-shadow:
+    0 1px 4px #24234622,
+    inset 0 0 0 1px #7871ba1a;
+  font-weight: 600;
+}
+#auryn-app [data-edition] [data-nested-navigation] [data-nav-icon] {
+  display: none;
+}
+#auryn-app [data-edition] .signal-chart-tools button.btn[aria-pressed="true"] {
+  color: var(--auryn-teal);
+  background: color-mix(in srgb, var(--card) 90%, var(--auryn-teal));
+  border: 1px solid color-mix(in srgb, var(--auryn-teal) 30%, var(--card));
+}
+#auryn-app [data-edition] .signal-chart-tools button.btn {
+  font-size: 13px;
+  min-height: 38px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+#auryn-app [data-edition] [aria-label="Portfolio summary"] {
+  background:
+    linear-gradient(110deg, #7666d210, transparent 54%, #25a49c0c), var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Portfolio summary"]
+  > [data-summary-metric] {
+  gap: 6px;
+  padding: 16px;
+  background: none;
+  min-height: 0;
+  align-content: start;
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Portfolio summary"]
+  > [data-summary-metric]
+  > strong {
+  font-weight: 530;
+  font-size: clamp(19px, 1.8vw, 26px);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Portfolio summary"]
+  > [data-tone="negative"]
+  > strong {
+  color: var(--red);
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Portfolio summary"]
+  > [data-tone="green"]
+  > strong {
+  color: var(--green);
+}
+#auryn-app
+  [data-edition]
+  [data-portfolio-layout="reference"]
+  > div:has(> .portfolio-allocation-panel) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#auryn-app [data-edition] .portfolio-allocation-panel {
+  background: linear-gradient(150deg, #29b6af10, transparent 55%), var(--card);
+}
+#auryn-app [data-edition] [aria-label="Research intelligence"] {
+  min-width: 0;
+  margin-block: 14px;
+  padding: 18px;
+  border-radius: 15px;
+  background: var(--card);
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+#auryn-app [data-edition] [aria-label="Research intelligence"] > header {
+  margin: 0 0 12px;
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Research intelligence"]
+  > header
+  > div
+  > span {
+  color: var(--auryn-teal);
+  font-size: 11px;
+  letter-spacing: 0.09em;
+}
+#auryn-app [data-edition] :is(select:not([multiple]), input[type="search"]) {
+  border-color: var(--line);
+  font-family: var(--font-ui);
+}
+#auryn-app [data-edition] select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237c819b' stroke-width='1.6'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 10px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+@media (max-width: 767px) {
+  #auryn-app
+    [data-edition]
+    .research-page
+    > header[data-company-mast]:not([data-edition-stock="true"]) {
+    padding: 10px 12px;
+  }
+  #auryn-app
+    [data-edition]
+    :is(
+      [data-nested-navigation],
+      .auryn-detail-tabs,
+      .plot-section .ranges,
+      .plot-section .segments,
+      [aria-label="Portfolio chart basis"],
+      [aria-label="Holdings history period"]
+    ):not([data-research-nav="primary"])
+    > button {
+    min-height: 42px;
+    padding: 6px 9px;
+  }
+  #auryn-app [data-edition] .plot-section .ranges {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  #auryn-app
+    [data-edition]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric] {
+    padding: 10px;
+  }
+  #auryn-app [data-edition] [aria-label="Research intelligence"] {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #auryn-app :is(button, select, summary, nav a) {
+    transition:
+      color var(--auryn-ease),
+      background-color var(--auryn-ease),
+      box-shadow var(--auryn-ease);
+  }
+  #auryn-app :is(button, nav a):enabled:active {
+    filter: brightness(0.94);
+  }
+  #auryn-app [data-research-view],
+  #auryn-app details[open] > :not(summary) {
+    animation: aurynReveal 0.16s ease-out;
+  }
+  @keyframes aurynReveal {
+    from {
+      opacity: 0.55;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+body .public-tour .public-tour-tabs button[aria-selected="true"],
+body .mp-auth .mp-auth-panel .mp-button.mp-form-submit {
+  background: linear-gradient(112deg, #523bb3, #504ab7 54%, #216784);
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 9px #30278020;
+}
+body .mp-auth .mp-auth-panel {
+  border-radius: 22px;
+  box-shadow: 0 16px 60px #41357b0d;
+  border: 1px solid var(--rail);
+}
+body .mp-auth .mp-auth-panel .mp-social-button {
+  background: var(--card);
+  border-radius: 12px;
+}
+body .mp-auth [data-auth-side] h2 {
+  font-weight: 500;
+  letter-spacing: -0.038em;
+}
+body .mp-auth .mp-auth-panel input[type="checkbox"] {
+  accent-color: var(--auryn-violet);
+}
+body .legal-document[data-document] .document-reading {
+  line-height: 1.62;
+}
+body
+  .legal-document[data-document]
+  .document-layout
+  > nav
+  a[aria-current="page"] {
+  background: color-mix(in srgb, var(--auryn-violet) 10%, transparent);
+  color: var(--auryn-violet);
+}
+body .public-route-map a:hover {
+  background: linear-gradient(110deg, #8564e514, #24ac9714);
+}
+body [role="tablist"] button[id^="journey-tab-"][aria-selected="true"] {
+  background: linear-gradient(112deg, #523bb3, #504ab7 54%, #216784);
+  color: white;
+  border-radius: 12px;
+}
+.plot-section .chart-head .mobile-period {
+  display: none;
+}
+@media (max-width: 650px) {
+  #auryn-app [data-edition] .plot-section .chart-head .ranges {
+    display: none;
+  }
+  #auryn-app [data-edition] .plot-section .chart-head .mobile-period {
+    display: block;
+    width: 88px;
+    min-height: 42px;
+  }
+  #auryn-app [data-edition] .plot-section header.chart-head {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #auryn-app [data-edition] .plot-section .signal-chart-tools {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 6px;
+  }
+  #auryn-app [data-edition] .plot-section .signal-chart-tools .segments {
+    flex: 1 0 100%;
+    justify-content: space-around;
+  }
+  #auryn-app [data-edition] .plot-section .signal-chart-tools button.btn {
+    padding-inline: 8px;
+    font-size: 13px;
+    min-height: 42px;
+  }
+}

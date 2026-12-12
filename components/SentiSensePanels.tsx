@@ -148,8 +148,10 @@ export default function SentiSensePanels({
           </details>
         </header>
       )}
-      <div className={compact ? s.datasetToolbar : undefined}>
-        {compact && choices.length > 3 ? (
+      <div
+        className={compact || choices.length > 5 ? s.datasetToolbar : undefined}
+      >
+        {(compact && choices.length > 3) || choices.length > 5 ? (
           <label className={s.datasetSelect}>
             <span>Dataset</span>
             <select

@@ -534,3 +534,12 @@
     min-height: 26px;
   }
 }
+.chart[data-compact] .seriesReadout:has(> div:only-of-type) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.chart[data-compact] .seriesReadout > div[data-benchmark]:only-of-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}

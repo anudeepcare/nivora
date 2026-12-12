@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState, useId } from "react";
 import type { Research } from "@/lib/types";
 import { businessIndicatorOverview } from "@/lib/business-indicator-overview";
 import { indicatorOverview } from "@/lib/indicator-overview";
@@ -13,6 +13,8 @@ export default function IndicatorOverview({
 }: {
   research: Research;
 }) {
+  const [density, setDensity] = useState("Trends");
+  const prefix = useId();
   const rows = useMemo(
     () => indicatorOverview(research.history, research.retrievedAt),
     [research.history, research.retrievedAt],
@@ -117,11 +119,29 @@ export default function IndicatorOverview({
     <section
       aria-label="Historical indicator overview"
       className={styles.indicators}
+      data-indicator-layout={density}
     >
       <header className={styles.heading}>
         <h2>Indicators</h2>
+        <div
+          className="auryn-detail-tabs"
+          data-nested-navigation
+          role="group"
+          aria-label="Indicator layout"
+        >
+          {["Trends", "List"].map((mode) => (
+            <button
+              type="button"
+              key={mode}
+              aria-pressed={density === mode}
+              onClick={() => setDensity(mode)}
+            >
+              {mode}
+            </button>
+          ))}
+        </div>
       </header>
-      <div className={wall.grid}>
+      <div className={coverage.board}>
         {groups.flatMap((group) =>
           group.available.map((row) => {
             const values = row.points.flatMap((point) =>
@@ -143,11 +163,29 @@ export default function IndicatorOverview({
             });
             if (segment.length) segments.push(segment);
             const last = row.points.at(-1);
+            const shade = prefix + row.key;
+            const end = segments.at(-1)?.at(-1)?.split(",");
+            const inspect = (index: number, node: HTMLInputElement) => {
+              const point = row.points[index];
+              const output = node.parentElement?.querySelector("output");
+              const text = point
+                ? dateLabel(point.date) +
+                  "  ·  " +
+                  display(point.value, row.unit)
+                : "";
+              if (output) output.textContent = text;
+              node.setAttribute("aria-valuetext", text);
+              node.parentElement?.style.setProperty(
+                "--position",
+                (100 * index) / (row.points.length - 1) + "%",
+              );
+            };
             return (
               <article
                 key={row.key}
                 data-evidence-family={group.family}
-                className={`${styles.indicator} ${wall.metric}`}
+                className={coverage.tile}
+                data-series={row.key}
               >
                 <header>
                   <h3>{row.label}</h3>
@@ -171,22 +209,93 @@ export default function IndicatorOverview({
                   {group.label} · {observationDate(last)}
                 </small>
                 {values.length > 1 && (
-                  <svg
-                    viewBox="0 0 300 72"
-                    role="img"
-                    aria-label={`${row.label}, ${row.points.length} dated observations`}
-                  >
-                    {segments.map((points, index) => (
-                      <polyline
-                        key={index}
-                        points={points.join(" ")}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    ))}
-                  </svg>
+                  <div className={coverage.plot}>
+                    <svg
+                      preserveAspectRatio="none"
+                      viewBox="0 0 300 72"
+                      role="img"
+                      aria-label={`${row.label}, ${row.points.length} dated observations`}
+                    >
+                      <defs>
+                        <linearGradient id={shade} x1="0" x2="0" y1="0" y2="1">
+                          <stop stopColor="currentColor" stopOpacity=".22" />
+                          <stop
+                            offset="1"
+                            stopColor="currentColor"
+                            stopOpacity=".01"
+                          />
+                        </linearGradient>
+                      </defs>
+                      {segments.map((points, index) => (
+                        <polygon
+                          key={index}
+                          points={
+                            points[0].split(",")[0] +
+                            ",72 " +
+                            points.join(" ") +
+                            " " +
+                            points.at(-1)?.split(",")[0] +
+                            ",72"
+                          }
+                          fill={"url(#" + shade + ")"}
+                        />
+                      ))}
+                      {last?.value != null && end && (
+                        <circle
+                          cx={end[0]}
+                          cy={end[1]}
+                          r="3.3"
+                          fill="currentColor"
+                        />
+                      )}
+                      {segments.map((points, index) => (
+                        <polyline
+                          strokeLinejoin="round"
+                          strokeLinecap="round"
+                          key={index}
+                          points={points.join(" ")}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      ))}
+                    </svg>
+                    <input
+                      type="range"
+                      key={last?.date}
+                      min={0}
+                      max={row.points.length - 1}
+                      defaultValue={row.points.length - 1}
+                      aria-label={"Inspect " + row.label}
+                      aria-valuetext={
+                        last
+                          ? dateLabel(last.date) +
+                            " · " +
+                            display(last.value, row.unit)
+                          : undefined
+                      }
+                      onPointerMove={(e) => {
+                        if (e.pointerType !== "mouse") return;
+                        const el = e.currentTarget;
+                        const rect = el.getBoundingClientRect();
+                        el.value = String(
+                          Math.round(
+                            ((e.clientX - rect.left) / rect.width) *
+                              (row.points.length - 1),
+                          ),
+                        );
+                        inspect(el.valueAsNumber, el);
+                      }}
+                      onFocus={(e) =>
+                        inspect(e.currentTarget.valueAsNumber, e.currentTarget)
+                      }
+                      onInput={(e) =>
+                        inspect(e.currentTarget.valueAsNumber, e.currentTarget)
+                      }
+                    />
+                    <output aria-hidden="true" />
+                  </div>
                 )}
                 {observations(row)}
               </article>

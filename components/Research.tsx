@@ -520,22 +520,35 @@ export default function Research({ symbol }: { symbol: string }) {
         ))}
       </div>
     ) : undefined;
+  function changePeriod(x: (typeof ranges)[number]) {
+    rangeTouched.current = true;
+    setRange(x);
+    if (x === "1D" || x === "1W") setFrequency("Daily");
+  }
   const chart = (
     <section className="plot-section">
       <header className="row between chart-head">
         <h3>
           <LineChart size={18} aria-hidden="true" /> Price history
         </h3>
+        <select
+          aria-label="Price history period"
+          className="mobile-period"
+          value={range}
+          onChange={(e) => changePeriod(ranges[e.target.selectedIndex])}
+        >
+          {ranges.map((x) => (
+            <option key={x} value={x}>
+              {x}
+            </option>
+          ))}
+        </select>
         <div className="ranges" aria-label="Chart period">
           {ranges.map((x) => (
             <button
               key={x}
               aria-pressed={range === x}
-              onClick={() => {
-                rangeTouched.current = true;
-                setRange(x);
-                if (x === "1D" || x === "1W") setFrequency("Daily");
-              }}
+              onClick={() => changePeriod(x)}
             >
               {x}
             </button>

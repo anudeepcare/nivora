@@ -6,7 +6,7 @@
   border: 1px solid #454e48;
   border-radius: 20px;
   background:
-    radial-gradient(ellipse at 100% 0, #d6f35a0d, transparent 65%), #222a28;
+    radial-gradient(ellipse at 100% 0, #92f3df0d, transparent 65%), #222a28;
   color: #f7f8f5;
   font-family: var(--font-ui);
 }
@@ -58,7 +58,7 @@
   font-size: clamp(30px, 3vw, 42px);
   line-height: 1.15;
   letter-spacing: -0.04em;
-  color: #d6f35a;
+  color: #92f3df;
   overflow-wrap: anywhere;
 }
 .level {
@@ -67,9 +67,9 @@
   justify-content: center;
   margin-left: 12px;
   padding: 6px 10px;
-  border: 1px solid #d6f35a55;
+  border: 1px solid #92f3df55;
   border-radius: 10px;
-  background: #d6f35a0d;
+  background: #92f3df0d;
   font-size: 25px;
   letter-spacing: -0.03em;
   vertical-align: middle;
@@ -118,7 +118,7 @@
   background: #222a28;
 }
 .stage[aria-pressed="true"] {
-  color: #d6f35a;
+  color: #92f3df;
 }
 .stage[aria-pressed="true"] strong {
   font-weight: 750;
@@ -142,7 +142,7 @@
   gap: 6px;
 }
 .status svg {
-  color: #d6f35a;
+  color: #92f3df;
 }
 .status small {
   font-size: 11px;
@@ -212,7 +212,7 @@
 }
 .readingDetail summary::after {
   content: "+";
-  color: #d6f35a;
+  color: #92f3df;
   font-size: 20px;
   font-weight: 400;
 }
@@ -244,7 +244,7 @@
 }
 .instrument button:focus-visible,
 .instrument summary:focus-visible {
-  outline: 2px solid #d6f35a;
+  outline: 2px solid #92f3df;
   outline-offset: 3px;
 }
 .compact {
@@ -270,7 +270,7 @@
 .instrument.instrument {
   border: 0;
   box-shadow: none;
-  --decision-ink: #d6f35a;
+  --decision-ink: #92f3df;
 }
 .zoneContext {
   color: #a9b9ae;
@@ -600,4 +600,14 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 16px;
+}
+:global(#journey-panel-2) .instrument.instrument[data-tone] {
+  background:
+    radial-gradient(ellipse at 95% 0, #19777788, transparent 56%),
+    linear-gradient(112deg, #17213d, #45387e 54%, #164458);
+  --decision-ink: #92f3df;
+  color: white;
+}
+:global(#journey-panel-2) .instrument .brandArt {
+  display: none;
 }

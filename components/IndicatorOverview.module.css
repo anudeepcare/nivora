@@ -67,3 +67,200 @@
 .metrics dd {
   line-height: 1.4;
 }
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+.board .tile {
+  --series: var(--auryn-violet);
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+  grid-template-rows: auto auto auto 72px auto;
+  min-width: 0;
+  gap: 7px;
+  padding: 14px 18px 4px;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px #17274406;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--series) 6%, var(--card)),
+    var(--card) 62%
+  );
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.board .tile[data-evidence-family="business"] {
+  --series: var(--auryn-teal);
+}
+.board
+  .tile:is(
+    [data-series="downsideDaily"],
+    [data-series="atrPct"],
+    [data-series="bandwidth"]
+  ) {
+  --series: var(--auryn-ochre);
+}
+.tile header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.tile header h3 {
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 1.35;
+  margin: 0;
+}
+.tile > strong {
+  font-size: clamp(21px, 2vw, 27px);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+.tile > small {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  min-height: 2.8em;
+}
+.tile > details {
+  grid-row: 5;
+  border-top: 1px solid var(--line);
+  align-self: end;
+}
+.tile > details summary {
+  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+}
+.tile > details summary::after {
+  content: "";
+  height: 6px;
+  width: 6px;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: rotate(45deg);
+  margin-right: 4px;
+}
+.tile > details[open] summary::after {
+  transform: rotate(225deg);
+}
+.plot {
+  position: relative;
+  color: var(--series);
+  margin: 0 5px;
+  min-width: 0;
+  --position: 100%;
+}
+.plot svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+.plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: crosshair;
+  margin: 0;
+  touch-action: pan-y;
+}
+.plot output {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border-radius: 7px;
+  box-shadow: 0 3px 15px #10204024;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 12px;
+  padding: 5px 9px;
+  pointer-events: none;
+  display: none;
+}
+.plot:focus-within {
+  outline: 2px solid var(--series);
+  outline-offset: 3px;
+}
+.plot:is(:hover, :focus-within) output:not(:empty) {
+  display: block;
+}
+.plot:is(:hover, :focus-within)::before {
+  content: "";
+  position: absolute;
+  left: var(--position);
+  inset-block: 0;
+  border-left: 1px dashed currentColor;
+  pointer-events: none;
+}
+@media (max-width: 960px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .board {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .board .tile {
+    grid-template-rows: auto auto auto 60px auto;
+  }
+  .tile > small {
+    min-height: 0;
+  }
+}
+[data-indicator-layout="List"] .board {
+  grid-template-columns: 1fr;
+  gap: 0;
+  background: var(--card);
+  border-radius: 12px;
+}
+[data-indicator-layout="List"] .board .tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  gap: 2px 8px;
+  background: none;
+  box-shadow: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 10px 14px;
+}
+[data-indicator-layout="List"] .tile > small {
+  min-height: 0;
+  grid-column: 1/-1;
+}
+[data-indicator-layout="List"] .tile > strong {
+  font-size: 18px;
+  align-self: center;
+  text-align: right;
+}
+[data-indicator-layout="List"] .tile > details {
+  grid-area: 3/1/4/-1;
+  border: none;
+}
+[data-indicator-layout="List"] .plot {
+  display: none;
+}
+@media (min-width: 900px) {
+  [data-indicator-layout="List"] .board .tile {
+    grid-template-columns: 1fr 0.65fr 1.5fr 0.8fr;
+    align-items: baseline;
+    grid-template-rows: auto;
+    gap: 28px;
+  }
+  [data-indicator-layout="List"] .tile > small,
+  [data-indicator-layout="List"] .tile > details {
+    grid-area: auto;
+  }
+}
