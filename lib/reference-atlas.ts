@@ -246,6 +246,13 @@ export function referenceAtlas(research: Research) {
   return {
     brief,
     actionLabels: decision.actionLabels,
+    context: decision.context,
+    targetComparison:
+      decision.context &&
+      !research.company.foreignListing &&
+      /^[A-Z]{3}$/.test(research.quote.currency)
+        ? consensusOutlook(research)
+        : null,
     signals,
     cases,
     referenceRange,

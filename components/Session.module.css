@@ -328,3 +328,19 @@
 .auth .main form input {
   min-height: 44px;
 }
+@media (min-width: 1650px) {
+  :global(#auryn-app)
+    .auth.auth[data-plaid-page="access"]:not([data-recovery-entry]) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(460px, 540px);
+    padding-inline: max(48px, calc((100% - 1360px) / 2));
+    column-gap: clamp(60px, 6vw, 120px);
+  }
+  .auth .accessBar {
+    max-width: none;
+  }
+  :global(#auryn-app) .auth [data-auth-side] h2 {
+    font-family: var(--font-ui);
+    font-size: clamp(44px, 3vw, 64px);
+    letter-spacing: -0.05em;
+  }
+}

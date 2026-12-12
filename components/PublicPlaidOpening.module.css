@@ -837,3 +837,20 @@
 .opening .hero .heroGuide > a:nth-of-type(3) > span:first-child {
   color: var(--amber);
 }
+@media (min-width: 1800px) {
+  .opening.opening {
+    padding-inline: max(5vw, calc((100vw - 1840px) / 2));
+  }
+  .opening .hero,
+  .opening .header {
+    max-width: 1840px;
+  }
+  .opening .hero {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 5vw;
+  }
+  .opening .hero .heroGuide {
+    width: min(100%, 610px);
+    max-width: 610px;
+  }
+}

@@ -759,3 +759,39 @@
 .desk .study .observations .readingDates {
   order: 2;
 }
+.desk .noHistory,
+.desk .reason,
+.desk .model {
+  max-width: 59ch;
+  line-height: 1.45;
+  margin: 6px 0;
+  font-size: 0.89rem;
+}
+.desk .reason p,
+.desk .model p {
+  margin: 5px 0;
+  color: var(--muted);
+}
+.desk .model summary {
+  cursor: pointer;
+  color: var(--plaid-focus);
+  font-weight: 600;
+  padding: 6px 0;
+}
+@media (min-width: 1150px) {
+  .desk.desk > :global(.accumulation-desk-head) {
+    grid-template-columns: minmax(300px, 1fr) minmax(410px, 1.45fr) auto;
+    gap: clamp(18px, 2.5vw, 48px);
+  }
+  .desk .ladder {
+    max-width: none;
+    gap: 12px;
+  }
+  .desk .ladder li {
+    padding: 11px 4px;
+    font-size: 0.84rem;
+  }
+  .desk .ladder b {
+    font-size: 1rem;
+  }
+}

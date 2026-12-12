@@ -33,13 +33,13 @@ export default function AccumulationDesk({
   research: Research;
 }) {
   const [cadence, setCadence] = useState<"monthly" | "weekly">("monthly");
-  const stance = useMemo(
+  const decision = useMemo(
     () =>
-      aurynDecision(r, { now: Date.parse(r.priceObservedAt ?? r.retrievedAt) })
-        .actionLabels,
+      aurynDecision(r, { now: Date.parse(r.priceObservedAt ?? r.retrievedAt) }),
     [r],
   );
-  const [area, setArea] = useState(false);
+  const stance = decision.actionLabels;
+  const [chartMode, setChartMode] = useState<"area" | "candles" | null>(null);
   const weekly = cadence === "weekly";
   const [showEvaluation, setShowEvaluation] = useState(false),
     [cost, setCost] = useState(10);
@@ -64,6 +64,7 @@ export default function AccumulationDesk({
   const nowLevel = periods.find((row) => row.key === "forming")?.level;
   const closedLevel = periods.find((row) => row.key === "confirmed")?.level;
   const activeLevel = nowLevel ?? closedLevel;
+  const area = chartMode ? chartMode === "area" : activeLevel == null;
   const trimTier = signal && "trimTier" in signal ? signal.trimTier : null;
   const monthly = useMemo(() => {
     if (weekly)
@@ -144,26 +145,52 @@ export default function AccumulationDesk({
             <img src="/pace-diamond.svg" width="24" height="24" alt="" /> AURYN
             Pace
           </h2>
-          {weekly && <small>Company stance uses the monthly model</small>}
-          <dl className="stance-line" aria-label="Company model stance">
-            {stance.entry === stance.holding ? (
-              <div>
-                <dt>New purchase &amp; existing holding</dt>
-                <dd>{describe(stance.entry)}</dd>
+          {activeLevel == null && (
+            <p className={detail.noHistory}>
+              {chosen.reason ||
+                "There is not enough settled price history to assign a zone."}
+            </p>
+          )}
+
+          <>
+            {weekly && <small>Company stance uses the monthly model</small>}
+            {activeLevel != null && decision.context && (
+              <div className={detail.reason}>
+                <strong>{decision.context.title}</strong>
+                <p>{decision.context.why}</p>
               </div>
-            ) : (
-              <>
-                <div>
-                  <dt>New purchase</dt>
-                  <dd>{describe(stance.entry)}</dd>
-                </div>
-                <div>
-                  <dt>Existing holding</dt>
-                  <dd>{describe(stance.holding)}</dd>
-                </div>
-              </>
             )}
-          </dl>
+            <details
+              className={detail.model}
+              open={activeLevel != null && !decision.context}
+            >
+              <summary>
+                {activeLevel == null
+                  ? "Separate company assessment"
+                  : "Monthly model actions"}
+              </summary>
+              <dl className="stance-line" aria-label="Company model stance">
+                {stance.entry === stance.holding ? (
+                  <div>
+                    <dt>New purchase &amp; existing holding</dt>
+                    <dd>{describe(stance.entry)}</dd>
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <dt>New purchase</dt>
+                      <dd>{describe(stance.entry)}</dd>
+                    </div>
+                    <div>
+                      <dt>Existing holding</dt>
+                      <dd>{describe(stance.holding)}</dd>
+                    </div>
+                  </>
+                )}
+              </dl>
+              {decision.context && <p>{decision.context.next}</p>}
+            </details>
+          </>
           <div className={styles.paceMeta}>
             <small>Settled prices</small>
             <PaceHelp trigger="What does P mean?" />
@@ -173,7 +200,7 @@ export default function AccumulationDesk({
           <div>
             <strong>
               {activeLevel == null
-                ? "No reading"
+                ? "Pace unavailable"
                 : (nowLevel != null ? "Forming " : "Closed ") +
                   paceCode(activeLevel) +
                   " · " +
@@ -217,7 +244,10 @@ export default function AccumulationDesk({
               key={v}
               type="button"
               aria-pressed={cadence === v}
-              onClick={() => setCadence(v)}
+              onClick={() => {
+                setCadence(v);
+                setChartMode(null);
+              }}
             >
               {v === "monthly" ? "Monthly" : "Weekly"}
             </button>
@@ -274,7 +304,11 @@ export default function AccumulationDesk({
             <span>{weekly ? "Weekly" : "Monthly"} price history</span>
             <small>
               {monthly.length} displayed {weekly ? "weeks" : "months"} ·{" "}
-              {area ? "Closing prices" : "Pace colors, not price direction"}
+              {area
+                ? "Closing prices"
+                : activeLevel == null
+                  ? "Gray indicates unavailable zones"
+                  : "Pace colors, not price direction"}
             </small>
             <div
               role="group"
@@ -284,14 +318,14 @@ export default function AccumulationDesk({
               <button
                 type="button"
                 aria-pressed={!area}
-                onClick={() => setArea(false)}
+                onClick={() => setChartMode("candles")}
               >
                 Candles
               </button>
               <button
                 type="button"
                 aria-pressed={area}
-                onClick={() => setArea(true)}
+                onClick={() => setChartMode("area")}
               >
                 Area
               </button>
@@ -379,56 +413,58 @@ export default function AccumulationDesk({
           </dl>
         </details>
       )}
-      <div className="accumulation-summary">
-        {chosen.forming && confirmed && (
-          <div className={detail.formingContext}>
-            <small>
-              Current forming context · {dateLabel(chosen.forming.date)}
-            </small>
-            <p>
-              {chosen.forming.reason &&
-              chosen.forming.reason === confirmed.reason
-                ? "Same rationale as the last confirmed reading."
-                : chosen.forming.reason}
-            </p>
-            <small>
-              Provisional until the interval closes. Not a buy or sell
-              instruction.
-            </small>
-          </div>
-        )}
-        <div>
-          <small>
-            {confirmed
-              ? "Last confirmed reading · rationale"
-              : signal
-                ? "Current forming reading · rationale"
-                : "History coverage"}
-          </small>
-          <p>{signal?.reason ?? chosen.reason}</p>
-          {!signal && (
-            <small>
-              {weekly
-                ? "52 consecutive completed prior weeks required"
-                : "12 consecutive completed prior months required"}
-            </small>
+      {signal && (
+        <div className="accumulation-summary">
+          {chosen.forming && confirmed && (
+            <div className={detail.formingContext}>
+              <small>
+                Current forming context · {dateLabel(chosen.forming.date)}
+              </small>
+              <p>
+                {chosen.forming.reason &&
+                chosen.forming.reason === confirmed.reason
+                  ? "Same rationale as the last confirmed reading."
+                  : chosen.forming.reason}
+              </p>
+              <small>
+                Provisional until the interval closes. Not a buy or sell
+                instruction.
+              </small>
+            </div>
           )}
-        </div>
-        <dl>
           <div>
-            <dt>Same confirmed zone</dt>
-            <dd>
+            <small>
               {confirmed
-                ? `${chosen.history.filter((s) => s.multiplier === confirmed.multiplier).length} of ${chosen.history.length} eligible ${weekly ? "weeks" : "months"}`
-                : "Not established"}
-            </dd>
+                ? "Last confirmed reading · rationale"
+                : signal
+                  ? "Current forming reading · rationale"
+                  : "History coverage"}
+            </small>
+            <p>{signal?.reason ?? chosen.reason}</p>
+            {!signal && (
+              <small>
+                {weekly
+                  ? "52 consecutive completed prior weeks required"
+                  : "12 consecutive completed prior months required"}
+              </small>
+            )}
           </div>
-          <div>
-            <dt>Trend risk</dt>
-            <dd>{signal?.risk ?? "Not assessed"}</dd>
-          </div>
-        </dl>
-      </div>
+          <dl>
+            <div>
+              <dt>Same confirmed zone</dt>
+              <dd>
+                {confirmed
+                  ? `${chosen.history.filter((s) => s.multiplier === confirmed.multiplier).length} of ${chosen.history.length} eligible ${weekly ? "weeks" : "months"}`
+                  : "Not established"}
+              </dd>
+            </div>
+            <div>
+              <dt>Trend risk</dt>
+              <dd>{signal?.risk ?? "Not assessed"}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
       {signal?.trimReview && (
         <div className="accumulation-extension" role="note">
           <strong>

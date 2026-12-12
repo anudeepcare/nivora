@@ -669,11 +669,12 @@ export function aurynDecision(
         revenueGrowth: growth,
       })
     : null;
+  const drawdownThreshold = 30;
   const record = odds
     ? {
         business: odds.business,
         uptrend: odds.trend === "up",
-        deepFall: odds.offHigh >= 30,
+        deepFall: odds.offHigh >= drawdownThreshold,
       }
     : null;
   const tech = perspective(r).tech;
@@ -943,6 +944,45 @@ export function aurynDecision(
     code: assessment.code,
     ...explanationText[assessment.code],
   };
+  // Explain the binding rule independently of the displayed (possibly forming) price zone.
+  const context =
+    assessment.code === "steady" && odds
+      ? {
+          title: "Business passes · Deep drawdown",
+          why: `The latest close is ${odds.offHigh.toFixed(1)}% below the highest close in ${Math.min(252, r.history.filter((bar) => Number.isFinite(bar.close) && bar.close > 0).length)} sessions. At ${drawdownThreshold}% or more, the model pauses new entries even in a deep price zone.`,
+          next: `A drawdown under ${drawdownThreshold}% clears this check. Business and price conditions still apply.`,
+        }
+      : assessment.code === "record"
+        ? {
+            title: "Operating loss · Negative free cash flow",
+            why: "The company is losing money from operations and spending more on investment than operations generate. A lower price alone cannot resolve that.",
+            next: "Check the next report for positive operating margin or free cash flow. Either would clear this specific test.",
+          }
+        : assessment.code === "funding" || assessment.code === "insolvency"
+          ? {
+              title: explanation.label,
+              why: explanation.detail,
+              next: "Track operating cash flow, cash reserves and debt in the next report.",
+            }
+          : assessment.code === "deterioration"
+            ? {
+                title: "Revenue and cash flow under pressure",
+                why: explanation.detail,
+                next: "Look for a smaller revenue decline, an operating profit or positive free cash flow.",
+              }
+            : assessment.code === "accumulation"
+              ? {
+                  title: "Business and price checks pass",
+                  why: "The business qualifies and the eligible price zone supports gradual accumulation.",
+                  next: "Recheck the business after earnings and the price zone at month-end.",
+                }
+              : assessment.code === "trend"
+                ? {
+                    title: "Business passes · Positive trend",
+                    why: "The business qualifies and the latest close is above the 200-session average.",
+                    next: "Review the trend and valuation when prices or earnings change.",
+                  }
+                : null;
   const tone =
     action === "Buy" || action === "Add"
       ? "positive"
@@ -955,6 +995,7 @@ export function aurynDecision(
     version: "auryn-decision-v7-current-context",
     pace,
     explanation,
+    context,
     actions,
     contextLabel: ownsPosition ? "For your holding" : "For new purchases",
     growthAssessment,

@@ -829,3 +829,17 @@
 .section[data-trend-layout="rail"] .history:focus-within {
   color: var(--auryn-teal);
 }
+@media (min-width: 1450px) {
+  .research .history svg {
+    height: clamp(110px, 7vw, 170px);
+    max-height: none;
+  }
+  .research .history svg path {
+    vector-effect: non-scaling-stroke;
+  }
+  .research .card .company h3,
+  .research .card .asOf,
+  .research .card .historyLabel {
+    font-size: 0.86rem;
+  }
+}

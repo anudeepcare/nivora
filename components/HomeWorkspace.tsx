@@ -316,11 +316,16 @@ function HomeOverview() {
   const currentView =
     !story && !hasFeed && view === "News" ? "Following" : view;
   const frontStory = editionHeadlines.find((item) => item.url === picked);
+  const [expandedFeed, setExpandedFeed] = useState<string | null>(null);
+  const feedKey = JSON.stringify([currentView, activeCompany, heldOnly, order]);
+  const expanded = expandedFeed === feedKey;
   const visibleCount =
     spotlight && !activeCompany && headlines.some((h) => h.url === spotlight)
       ? 3
       : 4;
-  const feedStories = editionHeadlines;
+  const feedStories = editionHeadlines.filter(
+    (item) => item.url !== frontStory?.url,
+  );
   const featured = frontStory?.symbol;
   const featuredData = featured ? state.research(featured) : undefined;
   const sorted = [...symbols].sort((a, b) => {
@@ -1058,16 +1063,55 @@ function HomeOverview() {
                 </p>
               )}
               {feedStories.length > visibleCount && (
-                <details className={edition.more}>
-                  <summary>
-                    Show {feedStories.length - visibleCount} more updates
-                  </summary>
-                  <div className={edition.newsList}>
+                <div className={edition.more}>
+                  {!expanded && (
+                    <button
+                      type="button"
+                      aria-expanded={false}
+                      aria-controls="additional-news"
+                      onClick={() => {
+                        setExpandedFeed(feedKey);
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector<HTMLButtonElement>(
+                              "#additional-news .edition-story",
+                            )
+                            ?.focus({ preventScroll: true }),
+                        );
+                      }}
+                    >
+                      Show {feedStories.length - visibleCount} more updates
+                    </button>
+                  )}
+                  <div
+                    id="additional-news"
+                    hidden={!expanded}
+                    className={edition.newsList}
+                  >
                     {feedStories
                       .slice(visibleCount)
                       .map((item) => renderHeadline(item))}
                   </div>
-                </details>
+                  {expanded && (
+                    <button
+                      type="button"
+                      aria-expanded={true}
+                      aria-controls="additional-news"
+                      onClick={() => {
+                        setExpandedFeed(null);
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector<HTMLButtonElement>(
+                              '[aria-controls="additional-news"]',
+                            )
+                            ?.focus(),
+                        );
+                      }}
+                    >
+                      Show fewer updates
+                    </button>
+                  )}
+                </div>
               )}
               {!feed.loading && symbols.length > 0 && (
                 <p className="home-source-note">

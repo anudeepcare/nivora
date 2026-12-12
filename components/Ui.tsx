@@ -88,6 +88,7 @@ export function SecurityLogo({
   onAccent?: (color: string) => void;
 }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState<string | null>(null);
   const [remote, setRemote] = useState<{
     symbol: string;
     url: string | null;
@@ -95,6 +96,7 @@ export function SecurityLogo({
   useEffect(() => {
     let active = true;
     setFailed(false);
+
     setRemote(null);
     if (!logos[symbol] && !["MSFT", "BTC/USD", "ETH/USD"].includes(symbol))
       void requestLogo(symbol).then((url) => {
@@ -104,6 +106,18 @@ export function SecurityLogo({
       active = false;
     };
   }, [symbol]);
+  const ticker = symbol.split("/")[0];
+  const fallback = (
+    <b
+      className="ticker-monogram"
+      title={symbol}
+      style={{
+        fontSize: Math.min(15, (size * 1.38) / Math.max(3, ticker.length)),
+      }}
+    >
+      {ticker}
+    </b>
+  );
   const imageSrc = logos[symbol]
     ? `/logos/${logos[symbol]}`
     : remote?.symbol === symbol
@@ -131,38 +145,55 @@ export function SecurityLogo({
           <path fill="#8c8c8c" d="m1 28 15 20 15-20-15 9z" />
         </svg>
       ) : imageSrc && !failed ? (
-        <img
-          alt=""
-          src={imageSrc}
-          width={size}
-          height={size}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onLoad={(event) => {
-            if (!onAccent) return;
-            try {
-              const canvas = document.createElement("canvas");
-              canvas.width = canvas.height = 24;
-              const context = canvas.getContext("2d", {
-                willReadFrequently: true,
-              });
-              if (!context) return;
-              context.drawImage(event.currentTarget, 0, 0, 24, 24);
-              const accent = dominantLogoColor(
-                context.getImageData(0, 0, 24, 24).data,
-              );
-              if (accent) onAccent(accent);
-            } catch {
-              /* Cross-origin or undecodable logos retain the stable fallback. */
+        <>
+          {!logos[symbol] && loaded !== imageSrc && fallback}
+          <img
+            key={imageSrc}
+            ref={(el) => {
+              if (
+                el?.complete &&
+                el.naturalWidth &&
+                !logos[symbol] &&
+                loaded !== imageSrc
+              )
+                setLoaded(imageSrc);
+            }}
+            alt=""
+            style={
+              !logos[symbol] && loaded !== imageSrc
+                ? { position: "absolute", opacity: 0 }
+                : undefined
             }
-          }}
-          onError={() => setFailed(true)}
-        />
+            src={imageSrc}
+            width={size}
+            height={size}
+            loading={logos[symbol] ? "eager" : "lazy"}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onLoad={(event) => {
+              setLoaded(imageSrc);
+              if (!onAccent) return;
+              try {
+                const canvas = document.createElement("canvas");
+                canvas.width = canvas.height = 24;
+                const context = canvas.getContext("2d", {
+                  willReadFrequently: true,
+                });
+                if (!context) return;
+                context.drawImage(event.currentTarget, 0, 0, 24, 24);
+                const accent = dominantLogoColor(
+                  context.getImageData(0, 0, 24, 24).data,
+                );
+                if (accent) onAccent(accent);
+              } catch {
+                /* Cross-origin or undecodable logos retain the stable fallback. */
+              }
+            }}
+            onError={() => setFailed(true)}
+          />
+        </>
       ) : (
-        <b className="ticker-monogram" title={symbol}>
-          {symbol.split("/")[0]}
-        </b>
+        fallback
       )}
     </span>
   );

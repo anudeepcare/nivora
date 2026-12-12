@@ -749,7 +749,8 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
                           <div key="view">
                             <strong>{edge.decision.contextLabel}</strong>
                             <small className="block">
-                              {edge.pacePresentation.actionLabel}
+                              {edge.decision.context?.title ??
+                                edge.pacePresentation.actionLabel}
                             </small>
                             <EvidenceDetails
                               reason={edge.reason}

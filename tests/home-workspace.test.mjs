@@ -481,8 +481,10 @@ test("expanded Home headlines retain the same logo, timestamp and article layout
   if (process.env.AURYN_HOME_NEWS_FIXTURE)
     fs.writeFileSync(process.env.AURYN_HOME_NEWS_FIXTURE, html);
   const expanded =
-    html.match(/<details class="more">[\s\S]*?<\/details>/)?.[0] ??
-    "";
+    html.match(/<div id="additional-news"[^>]*>[\s\S]*?<\/article><\/div>/)?.[0] ?? "";
+  assert.match(html,/aria-expanded="false" aria-controls="additional-news"/);
+  assert.match(expanded,/hidden=""/);
+  assert.doesNotMatch(html,/Show fewer updates/);
   assert.match(expanded, /class="newsList"/);
   assert.equal((expanded.match(/class="newsMeta"/g) || []).length, 5);
   assert.equal((expanded.match(/class="newsLink"/g) || []).length, 5);

@@ -1446,3 +1446,47 @@
   font-size: clamp(0.66rem, 3cqw, 0.8rem);
   overflow-wrap: anywhere;
 }
+.atlas .action .rationale {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 8px;
+  line-height: 1.5;
+}
+.atlas .action .rationale > strong {
+  font: 650 clamp(17px, 1.1vw, 22px) / 1.28 var(--font-ui);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.atlas .action .rationale p,
+.atlas .stanceDetails p {
+  font-size: 0.91rem;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--muted);
+  max-width: 68ch;
+}
+.atlas .action .rationale button {
+  border: none;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card) 90%, #6c5fdd);
+  font-size: 0.92rem;
+  color: var(--plaid-focus);
+  text-align: left;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.atlas .action .rationale button small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.atlas .action .stanceDetails summary {
+  padding: 10px 0;
+  color: var(--plaid-focus);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.atlas .action .stanceDetails {
+  width: 100%;
+}

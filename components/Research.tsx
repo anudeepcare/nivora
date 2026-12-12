@@ -181,7 +181,18 @@ function ResearchTabIcon({
 }) {
   if (section === "Pace")
     return (
-      <img src="/pace-diamond.svg" width="18" height="19" alt="" aria-hidden />
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      >
+        <path d="M2 10 7 4h10l5 6-10 11Z M2 10h6l2-3 3 7 2-4h7" />
+      </svg>
     );
   const Icon = tabPresentation[section].icon;
   return <Icon size={16} aria-hidden="true" />;

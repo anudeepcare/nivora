@@ -404,7 +404,8 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                                 : ""
                           }
                         >
-                          {edge.pacePresentation.actionLabel}
+                          {edge.decision.context?.title ??
+                            edge.pacePresentation.actionLabel}
                         </strong>
                         <small className="block">
                           {edge.decision.contextLabel}

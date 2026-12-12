@@ -150,7 +150,7 @@ export default function ReferenceAtlas({
             </span>
             <strong>
               {m.pace === null
-                ? "Reading pending"
+                ? "Pace unavailable"
                 : "P" +
                   m.pace +
                   " · " +
@@ -162,11 +162,13 @@ export default function ReferenceAtlas({
                     "Deep zone",
                   ][m.pace]}
             </strong>
-            <span className={s.steps} aria-hidden>
-              {[0, 1, 2, 3, 4].map((n) => (
-                <i key={n} data-lit={n === m.pace} />
-              ))}
-            </span>
+            {m.pace != null && (
+              <span className={s.steps} aria-hidden>
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <i key={n} data-lit={n === m.pace} />
+                ))}
+              </span>
+            )}
             <small
               title={
                 m.paceState === "forming"
@@ -175,7 +177,7 @@ export default function ReferenceAtlas({
               }
             >
               {m.pace == null
-                ? "Waiting for settled prices"
+                ? "Insufficient price history"
                 : m.paceState === "forming"
                   ? "Provisional · can change"
                   : "Completed month"}
@@ -189,30 +191,91 @@ export default function ReferenceAtlas({
               Open Pace evidence <span aria-hidden="true">↗</span>
             </button>
           </header>
-          <dl className={s.holding} aria-label="Model stance">
-            {combined ? (
-              <div className={s.combined}>
-                <dt>New purchase &amp; existing holding</dt>
-                <dd>{actionText(m.actionLabels.entry)}</dd>
-              </div>
-            ) : (
-              <>
-                <div>
-                  <dt>New purchase</dt>
+          {m.context && !crypto && (
+            <div className={s.rationale}>
+              <strong>{m.context.title}</strong>
+              <p>{m.context.why}</p>
+              <p>
+                <b>What to watch</b> · {m.context.next}
+              </p>
+              {m.targetComparison && (
+                <button type="button" onClick={() => onTab("Analysts")}>
+                  Analyst target ·{" "}
+                  {amount(m.targetComparison.target, research.quote.currency)}
+                  {m.targetComparison.change != null &&
+                  m.targetComparison.referenceStatus === "current"
+                    ? " (" +
+                      percent(m.targetComparison.change, true) +
+                      " vs " +
+                      amount(
+                        m.targetComparison.referencePrice,
+                        research.quote.currency,
+                      ) +
+                      ")"
+                    : ""}{" "}
+                  ↗
+                  <small>
+                    Updated {dateLabel(m.targetComparison.asOf)}
+                    {m.targetComparison.referenceAsOf
+                      ? " · Reference " +
+                        dateLabel(m.targetComparison.referenceAsOf)
+                      : ""}
+                  </small>
+                </button>
+              )}
+              {m.targetComparison?.change != null &&
+                m.targetComparison.change > 0 &&
+                ["Avoid", "Wait"].some((word) =>
+                  m.actionLabels.entry.startsWith(word),
+                ) && (
+                  <p>
+                    Analysts see upside if their assumptions hold. The target
+                    gap measures potential return, not the likelihood of
+                    reaching it.
+                  </p>
+                )}
+            </div>
+          )}
+          <details
+            className={s.stanceDetails}
+            open={m.pace != null && !m.context}
+          >
+            <summary>
+              {m.pace == null
+                ? "Separate company assessment"
+                : "Model actions and price evidence"}
+            </summary>
+            {m.pace == null && (
+              <p>
+                The company model can assess the business independently. No
+                price zone has been assigned.
+              </p>
+            )}
+            <dl className={s.holding} aria-label="Model stance">
+              {combined ? (
+                <div className={s.combined}>
+                  <dt>New purchase &amp; existing holding</dt>
                   <dd>{actionText(m.actionLabels.entry)}</dd>
                 </div>
-                <div>
-                  <dt>Existing holding</dt>
-                  <dd>{actionText(m.actionLabels.holding)}</dd>
-                </div>
-              </>
-            )}
-          </dl>
-
-          <p>{m.paceReason}</p>
+              ) : (
+                <>
+                  <div>
+                    <dt>New purchase</dt>
+                    <dd>{actionText(m.actionLabels.entry)}</dd>
+                  </div>
+                  <div>
+                    <dt>Existing holding</dt>
+                    <dd>{actionText(m.actionLabels.holding)}</dd>
+                  </div>
+                </>
+              )}
+            </dl>
+            {m.pace != null && <p>{m.paceReason}</p>}
+          </details>
+          {m.pace == null && <p>{m.paceReason}</p>}
           <dl>
             <div>
-              <dt>Key risk</dt>
+              <dt>Key risk to review</dt>
               <dd>{b.risk}</dd>
             </div>
             {m.paceState === "forming" && (

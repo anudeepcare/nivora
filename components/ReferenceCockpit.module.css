@@ -603,3 +603,39 @@
     display: none;
   }
 }
+.symbolIndex {
+  border-top: 1px solid var(--line);
+  margin-block: 22px 12px;
+  padding-top: 16px;
+}
+.symbolIndex h3 {
+  font-size: 1rem;
+  margin: 0 0 12px;
+}
+.symbolIndex > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 8px;
+}
+.symbolIndex button {
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 8px 10px;
+  min-height: 44px;
+  gap: 4px;
+  color: var(--ink);
+  background: var(--card);
+  font-size: 0.84rem;
+  cursor: pointer;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.symbolIndex button:hover,
+.symbolIndex button[aria-pressed="true"] {
+  border-color: var(--plaid-focus);
+  background: color-mix(in srgb, var(--card) 90%, #8873ef);
+  color: var(--plaid-focus);
+}

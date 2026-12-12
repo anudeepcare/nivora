@@ -182,6 +182,14 @@ export default function SentiSenseConsensus({
         </p>
       ) : (
         <>
+          {typeof data.targetMean === "number" && (
+            <p className={s.caption}>
+              Analysts estimate a future price. AURYN checks reported results
+              and price history separately. A large gap can also reflect a
+              recent price drop. Check the target date and what earnings would
+              need to support it.
+            </p>
+          )}
           {result?.isPreview && (
             <p>
               Limited provider preview. This is not complete analyst coverage.

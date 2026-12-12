@@ -96,6 +96,7 @@ function PriceArea({
     >
       <svg
         viewBox="0 0 300 106"
+        preserveAspectRatio="none"
         role="slider"
         tabIndex={0}
         aria-valuemin={0}
@@ -412,6 +413,7 @@ export default function HomeMarketCards({
             const href = `${prefix}/research/${encodeURIComponent(symbol.replace("/", "-"))}`;
             return (
               <article
+                data-trend-symbol={symbol}
                 key={symbol}
                 className={styles.card}
                 style={

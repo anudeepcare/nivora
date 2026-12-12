@@ -399,3 +399,25 @@
 .eventFilters {
   row-gap: 4px;
 }
+@media (min-width: 1300px) {
+  .lens[aria-label="Indicators lens"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .lens[aria-label="Indicators lens"] > * {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .lens[aria-label="Indicators lens"]
+    > :is(
+      [aria-label="Dated conversation metrics"],
+      [aria-label="Stock sentiment"]
+    ):not(:has([aria-expanded="true"])) {
+    grid-column: auto;
+    border: 1px solid var(--line);
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--card);
+  }
+}

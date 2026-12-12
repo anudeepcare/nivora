@@ -53,6 +53,53 @@ export function ResearchHome() {
             total={symbols.length}
           />
           {pageCount > 1 && (
+            <>
+              <section
+                className={cockpit.symbolIndex}
+                aria-label="Jump to saved company"
+              >
+                <h3>Jump to a chart</h3>
+                <div>
+                  {symbols.map((symbol, index) => {
+                    const quote = quotes.data?.[symbol]?.quote;
+                    const move = quote?.changePct;
+                    return (
+                      <button
+                        type="button"
+                        key={symbol}
+                        aria-pressed={visibleSymbols.includes(symbol)}
+                        onClick={() => {
+                          setPage(Math.floor(index / 4));
+                          requestAnimationFrame(() => {
+                            const card = document.querySelector<HTMLElement>(
+                              '[data-trend-layout="regular"] [data-trend-symbol="' +
+                                CSS.escape(symbol) +
+                                '"]',
+                            );
+                            card?.scrollIntoView({ block: "center" });
+                            card
+                              ?.querySelector<HTMLElement>("a")
+                              ?.focus({ preventScroll: true });
+                          });
+                        }}
+                      >
+                        <b>{symbol}</b>
+                        {move != null &&
+                          Number.isFinite(move) &&
+                          !quote?.stale && (
+                            <span>
+                              {move > 0 ? "+" : ""}
+                              {move.toFixed(1)}%
+                            </span>
+                          )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            </>
+          )}
+          {pageCount > 1 && (
             <nav
               className={homeStyles.researchPaging}
               aria-label="Saved company pages"
