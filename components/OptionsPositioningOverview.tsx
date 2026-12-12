@@ -167,9 +167,8 @@ export default function OptionsPositioningOverview({
             {p.walls.maxPain != null && (
               <>Reported max pain ${number(p.walls.maxPain)} · </>
             )}
-            Colors distinguish contract types, not trade direction. Reported
-            subset, not the full chain. Open interest is not dealer gamma or
-            trade direction.
+            Colors distinguish contract types, not trade direction. Open interest
+            does not show dealer gamma. Partial chain only.
           </p>
         </section>
         <section
@@ -183,7 +182,11 @@ export default function OptionsPositioningOverview({
               {p.contracts.length === 1 ? "contract" : "contracts"}
             </span>
           </header>
-          <p>Shading shows reported volume. This is not a full option chain.</p>
+          {p.contracts.length > 0 && (
+            <p>
+              Shading shows reported volume. This is not a full option chain.
+            </p>
+          )}
           {p.contracts.length ? (
             <div
               className={styles.scroll}
@@ -224,10 +227,7 @@ export default function OptionsPositioningOverview({
               </ul>
             </div>
           ) : (
-            <p>
-              No dated, unambiguous contract observations supplied. Missing
-              strikes, expiries, and Greeks are not estimated.
-            </p>
+            <p>No dated, unambiguous contract observations supplied.</p>
           )}
           {!!p.omitted && (
             <small>

@@ -261,7 +261,7 @@ export default function TechnicalDashboard({
     });
   return (
     <section className={`technical-dashboard depth-technicals ${layout.panel}`}>
-      <div className={layout.technicalWorkbench}>
+      <div data-price-workbench="" className={layout.technicalWorkbench}>
         {chart && <div className={layout.technicalChart}>{chart}</div>}
         <div className={layout.technicalCurrent}>
           <header className="technical-desk-heading">

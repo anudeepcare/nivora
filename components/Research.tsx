@@ -917,7 +917,9 @@ export default function Research({ symbol }: { symbol: string }) {
                   ? "Latest close"
                   : r.quote.stale
                     ? "Older quote"
-                    : r.quote.session
+                    : r.quote.session === "Last available quote"
+                      ? "Quote"
+                      : r.quote.session
               }
             />
           </div>

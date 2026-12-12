@@ -11,9 +11,11 @@ const durationLabel = (range: readonly number[] | null) => {
   return `${shortest} ${shortest === 1 ? "month" : "months"}`;
 };
 const pct = (value: number | null) =>
-  value === null
-    ? "Not available"
-    : `${value > 0 ? "+" : ""}${value.toFixed(1)}%`;
+  value === null ? (
+    <span aria-label="Not available">—</span>
+  ) : (
+    `${value > 0 ? "+" : ""}${value.toFixed(1)}%`
+  );
 export default function PaceHistoryInsights({
   research,
 }: {
@@ -135,16 +137,22 @@ export default function PaceHistoryInsights({
           </caption>
           <thead>
             <tr>
-              <th scope="col">Horizon</th>
-              <th scope="col">Median change</th>
-              <th scope="col">Worst observed downside</th>
+              <th scope="col" aria-label="Horizon in months">
+                Months
+              </th>
+              <th scope="col" aria-label="Median change">
+                Median
+              </th>
+              <th scope="col" aria-label="Worst observed downside">
+                Worst drop
+              </th>
               <th scope="col">Samples</th>
             </tr>
           </thead>
           <tbody>
             {zone.outcomes.map((outcome) => (
               <tr key={outcome.months}>
-                <th scope="row">{outcome.months} months</th>
+                <th scope="row">{outcome.months}</th>
                 <td>
                   <span
                     className={styles.returnValue}
@@ -183,8 +191,15 @@ export default function PaceHistoryInsights({
                   <span
                     className={outcome.count < 5 ? styles.limited : undefined}
                   >
-                    {outcome.count} {outcome.count === 1 ? "sample" : "samples"}
-                    {outcome.count < 5 ? " · limited" : ""}
+                    <span aria-hidden="true">
+                      {outcome.count}
+                      {outcome.count < 5 ? " · low" : ""}
+                    </span>
+                    <span className="sr-only">
+                      {outcome.count}{" "}
+                      {outcome.count === 1 ? "sample" : "samples"}
+                      {outcome.count < 5 ? " · limited" : ""}
+                    </span>
                   </span>
                 </td>
               </tr>

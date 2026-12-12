@@ -41,9 +41,8 @@ export default function OwnerValidation() {
     <section className={`support ${s.root}`}>
       <h2>Observed user sessions</h2>
       <p>
-        {new Set(sessions.map((s) => s.body.participant)).size} participant
-        codes · {sessions.length} recorded tasks. Target: 20 real people. These
-        are your observation notes, not automatically verified analytics.
+        {new Set(sessions.map((s) => s.body.participant)).size} of 20
+        participants · {sessions.length} tasks · Manually recorded
       </p>
       <form
         className={s.form}

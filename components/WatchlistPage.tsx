@@ -290,7 +290,7 @@ export function Watchlist() {
           </p>
         )}
         {symbols.length ? (
-          <div className={decisionStyles.queue}>
+          <div data-reading-list="" className={decisionStyles.queue}>
             <div className={decisionStyles.queueHead} aria-hidden="true">
               <span>COMPANY</span>
               <span>POSITION</span>

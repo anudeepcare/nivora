@@ -267,8 +267,8 @@ export default function AccumulationDesk({
       <details className={detail.advanced} data-fold="">
         <summary>Advanced chart</summary>
 
-        <div className={detail.study}>
-          <div className={detail.observations}>
+        <div data-reading-list="" className={detail.study}>
+          <div data-reading-list="" className={detail.observations}>
             <h3>Price basis</h3>
             <details className={detail.readingDates}>
               <summary>Reading dates &amp; status</summary>

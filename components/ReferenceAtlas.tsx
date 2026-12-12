@@ -214,7 +214,7 @@ export default function ReferenceAtlas({
             <small
               title={
                 m.paceState === "forming"
-                  ? "Current forming Pace"
+                  ? "Current forming Pace · Provisional · can change"
                   : m.pace == null
                     ? "No current reading"
                     : "Completed month"
@@ -225,7 +225,7 @@ export default function ReferenceAtlas({
                   ? "No recent price reading"
                   : "No eligible reading"
                 : m.paceState === "forming"
-                  ? "Provisional · can change"
+                  ? "Provisional"
                   : "Completed month"}
               {m.paceDate ? " · " + dateLabel(m.paceDate) : ""}
             </small>
@@ -251,25 +251,30 @@ export default function ReferenceAtlas({
             </button>
           </header>
           {m.context && !crypto && (
-            <div className={s.rationale}>
+            <div className={s.rationale} data-decision-rows="">
               <strong>{m.context.title}</strong>
               {m.targetComparison && (
                 <button type="button" onClick={() => onTab("Analysts")}>
-                  <span>
-                    Analyst target ·{" "}
+                  <span>Analyst target</span>
+                  <b>
                     {amount(m.targetComparison.target, research.quote.currency)}
-                    {m.targetComparison.change != null &&
-                    m.targetComparison.referenceStatus === "current"
-                      ? " (" +
-                        percent(m.targetComparison.change, true) +
-                        " vs " +
-                        amount(
-                          m.targetComparison.referencePrice,
-                          research.quote.currency,
-                        ) +
-                        ")"
-                      : ""}
-                  </span>
+                  </b>
+                  {m.targetComparison.change != null &&
+                    m.targetComparison.referenceStatus === "current" && (
+                      <span
+                        title={`Compared with ${amount(m.targetComparison.referencePrice, research.quote.currency)}`}
+                      >
+                        {percent(m.targetComparison.change, true)}
+                        <span className="sr-only">
+                          {" "}
+                          vs{" "}
+                          {amount(
+                            m.targetComparison.referencePrice,
+                            research.quote.currency,
+                          )}
+                        </span>
+                      </span>
+                    )}
                   <svg
                     width="15"
                     height="15"
@@ -290,7 +295,7 @@ export default function ReferenceAtlas({
           <dl data-atlas-facts="">
             {m.hasCompleted && m.paceState !== "confirmed" && (
               <div>
-                <dt>Last completed Pace</dt>
+                <dt aria-label="Last completed Pace">Prior Pace</dt>
                 <dd>
                   P{b.accumulation.multiplier} ·{" "}
                   {dateLabel(b.accumulation.date!)}

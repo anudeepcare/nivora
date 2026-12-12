@@ -22,6 +22,7 @@ import "./core/reading-density.css";
 import "./core/edition.css";
 import "./core/workspace-finish.css";
 import "./core/journal.css";
+import "./core/reading.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   verification: {

@@ -606,7 +606,7 @@ function HomeOverview() {
                   See all <ArrowUpRight size={16} aria-hidden="true" />
                 </button>
               </header>
-              <div className={edition.leaders}>
+              <div data-reading-list="" className={edition.leaders}>
                 {sessionMoves
                   .slice(0, 3)
                   .map(({ symbol, change, price, currency }) => {
@@ -1061,7 +1061,11 @@ function HomeOverview() {
         data-section={currentView === "Following" ? "following" : "news"}
       >
         {hasFeed && (
-          <div className={edition.feed} hidden={currentView !== "News"}>
+          <div
+            data-reading-list=""
+            className={edition.feed}
+            hidden={currentView !== "News"}
+          >
             <section aria-label="What changed">
               <div className="feed-heading">
                 <h2>Latest updates</h2>{" "}
