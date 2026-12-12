@@ -29,3 +29,21 @@ test("weekly windows retain prior context while changing range and drop stale we
   );
   assert.deepEqual(pricePace([], [], 1, false, false), []);
 });
+
+test("forming Pace appears only on the latest matching bar and preserves P0", async () => {
+  const { formingAtClose } = await import("../lib/price-pace.ts");
+  const latest = "2026-10-16",
+    prior = "2026-10-15";
+  const reading = { date: latest, multiplier: 0 };
+  assert.equal(formingAtClose(reading, latest, latest), 0);
+  assert.equal(formingAtClose(reading, prior, latest), null);
+  assert.equal(
+    formingAtClose({ ...reading, date: prior }, latest, latest),
+    null,
+  );
+  assert.equal(formingAtClose(null, latest, latest), null);
+  assert.equal(
+    formingAtClose({ ...reading, multiplier: 5 }, latest, latest),
+    null,
+  );
+});

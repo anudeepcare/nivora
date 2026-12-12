@@ -180,17 +180,18 @@ export default function AccumulationDesk({
             >
               <PaceDial level={activeLevel} />
               <div className="zone-dates">
-                {nowLevel != null && closedLevel != null && (
+                {nowLevel != null && (
                   <span>
-                    Last close <b>{paceCode(closedLevel)}</b>
+                    Current <b>{paceCode(nowLevel)}</b> ·{" "}
+                    {dateLabel(chosen.forming?.date)} · Provisional
                   </span>
                 )}
-                <span>
-                  {nowLevel != null ? "Forming" : "Confirmed"} ·{" "}
-                  {dateLabel(
-                    (nowLevel != null ? chosen.forming : confirmed)?.date,
-                  )}
-                </span>
+                {closedLevel != null && (
+                  <span>
+                    Last completed <b>{paceCode(closedLevel)}</b> ·{" "}
+                    {dateLabel(confirmed?.date)}
+                  </span>
+                )}
               </div>
             </div>
           )}
@@ -200,6 +201,7 @@ export default function AccumulationDesk({
           r={r}
           weekly={weekly}
           history={chosen.history}
+          forming={chosen.forming}
         />
       </header>
       {nowLevel != null && closedLevel != null && (

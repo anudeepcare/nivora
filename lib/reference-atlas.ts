@@ -1,3 +1,4 @@
+import { currentPace } from "./current-pace.ts";
 import { scenarioHeadline } from "./scenario-headline.ts";
 import { consensusOutlook } from "./outlook.ts";
 import { aurynDecision } from "./auryn-decision.ts";
@@ -31,7 +32,10 @@ export type AtlasSignal = {
 };
 const finite = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
-export function referenceAtlas(research: Research) {
+export function referenceAtlas(
+  research: Research,
+  asOf = Date.parse(research.retrievedAt),
+) {
   const brief = researchBrief(research);
   const catalyst = earningsCalendar(research, Date.parse(research.retrievedAt));
   const holders = (research.evidence?.holders ?? []).filter(
@@ -241,8 +245,14 @@ export function referenceAtlas(research: Research) {
       target: "Technicals",
     });
   }
-  const reading = brief.accumulation.forming ?? brief.accumulation;
-  const multiplier = finite(reading.multiplier);
+  const current = currentPace(brief.accumulation, asOf);
+  const reading = current.provisional
+    ? brief.accumulation.forming
+    : brief.accumulation;
+  const multiplier = current.level;
+  const completed =
+    current.historicalLevel !== null &&
+    Date.parse(current.historicalDate ?? "") <= asOf;
   return {
     brief,
     actionLabels: decision.actionLabels,
@@ -265,9 +275,18 @@ export function referenceAtlas(research: Research) {
       multiplier <= 4
         ? multiplier
         : null,
-    paceState: brief.accumulation.forming ? "forming" : "confirmed",
-    paceDate: reading.date,
-    paceReason: reading.reason,
+    hasCompleted: completed,
+    paceState:
+      multiplier === null
+        ? "unavailable"
+        : current.provisional
+          ? "forming"
+          : "confirmed",
+    paceDate: current.date,
+    paceReason:
+      multiplier === null && completed
+        ? "No recent reading is available. The previous close is shown for context."
+        : reading?.reason,
   };
 }
 

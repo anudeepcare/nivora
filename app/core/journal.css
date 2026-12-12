@@ -419,8 +419,9 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
   margin: 0 auto;
 }
 .zone-dates {
+  flex-direction: column;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 6px;
   flex-wrap: wrap;
@@ -887,40 +888,6 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     display: none;
   }
 }
-@media (min-width: 390px) and (max-width: 700px) {
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page[data-active-lens="Pace"]
-    header[data-company-mast] {
-    grid-template-areas: "identity price watch";
-    grid-template-columns: minmax(0, 1fr) minmax(0, 39%) 40px;
-    align-items: center;
-    gap: 6px;
-  }
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page[data-active-lens="Pace"]
-    header[data-company-mast]
-    .quote {
-    display: flex;
-    flex-flow: column;
-    align-items: flex-end;
-    text-align: right;
-  }
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page[data-active-lens="Pace"]
-    header[data-company-mast]
-    .quote
-    > div:first-child {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 1px;
-  }
-}
 #auryn-app
   .product[data-edition]
   main#content
@@ -1009,55 +976,6 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     :is(.brief-title, .research-discovery-heading) {
     padding-top: 12px;
     margin-top: 0;
-  }
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page
-    header[data-company-mast][data-edition-stock="true"] {
-    grid-template-areas: "identity toggle price watch";
-    grid-template-columns: minmax(0, 1fr) auto auto 44px;
-    padding: 18px clamp(14px, 1.4vw, 24px);
-    gap: clamp(10px, 1.4vw, 24px);
-    min-height: 0;
-  }
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page
-    header[data-company-mast][data-edition-stock="true"]:has(
-      .mobile-chart-toggle[aria-expanded="true"]
-    ) {
-    grid-template-areas: "identity toggle price watch" "plot plot plot plot";
-  }
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page
-    header[data-company-mast][data-edition-stock]
-    .mobile-chart-toggle {
-    grid-area: toggle;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--tint);
-    gap: 8px;
-    padding: 8px 12px;
-    color: var(--ink);
-  }
-  #auryn-app .mobile-chart-toggle[aria-expanded="true"] svg {
-    transform: rotate(90deg);
-  }
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page
-    header[data-company-mast][data-edition-stock]
-    .mobile-chart-toggle[aria-expanded="false"]
-    + .edition-plot {
-    display: none;
   }
 }
 /* Shared detail controls */
@@ -1401,29 +1319,6 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     > div
     .lens-picker {
     justify-items: center;
-  }
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page
-    header[data-company-mast][data-edition-stock="true"] {
-    margin: 0 12px 6px;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    padding: 8px 2px;
-    gap: 4px;
-  }
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page
-    header[data-company-mast][data-edition-stock]
-    .mobile-chart-toggle {
-    min-height: 44px;
-    margin: 0;
-    padding: 0 2px;
-    color: var(--journal-accent);
   }
   #auryn-app
     .product[data-edition]
@@ -2531,5 +2426,43 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
   }
   #auryn-app .product[data-edition] main#content .open-company-in {
     grid-template-columns: 1fr;
+  }
+}
+
+#auryn-app
+  .product[data-edition]
+  main#content
+  [data-briefing]
+  [data-today-summary]
+  #today-market-snapshot {
+  color: #fff;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Source ranges by horizon"] {
+  padding: clamp(14px, 1.8vw, 30px);
+  background: var(--card);
+  box-sizing: border-box;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [data-pace-summary] {
+  box-shadow: none;
+}
+@media (min-width: 861px) {
+  #auryn-app .product[data-edition] main#content .open-company-in {
+    margin-left: auto;
+    width: fit-content;
+    gap: 16px;
+    border: none;
+    padding: 0;
+    background: none;
+  }
+  #auryn-app .product[data-edition] main#content .open-company-in > div {
+    width: 330px;
   }
 }

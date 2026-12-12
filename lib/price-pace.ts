@@ -44,3 +44,20 @@ export function pricePace(
   }
   return items;
 }
+
+// A developing zone can annotate the latest matching close only. Historical
+// points and the confirmed color band never inherit that provisional level.
+export function formingAtClose(
+  forming: Reading | null | undefined,
+  selected: string,
+  latest: string,
+) {
+  return forming &&
+    selected === latest &&
+    forming.date === selected &&
+    Number.isInteger(forming.multiplier) &&
+    forming.multiplier >= 0 &&
+    forming.multiplier <= 4
+    ? forming.multiplier
+    : null;
+}

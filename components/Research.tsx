@@ -1,6 +1,5 @@
 "use client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import EditionChart from "./EditionChart";
 import headerPaceStyles from "./ResearchHeaderPace.module.css";
 import workspacePaceStyles from "./WorkspacePace.module.css";
 import { currentPace } from "@/lib/current-pace";
@@ -339,7 +338,6 @@ export default function Research({ symbol }: { symbol: string }) {
   }, [requestedTab]);
   // Keep navigation choices local to this mounted company workspace.
   type Section = (typeof tabs)[number];
-  const [showHeaderChart, setShowHeaderChart] = useState(false);
   const [choices, setChoices] = useState<Record<string, number>>({});
   const [lastAtlas, setLastAtlas] = useState<{
     symbol: string;
@@ -684,7 +682,7 @@ export default function Research({ symbol }: { symbol: string }) {
       <span className={headerPaceStyles.paceDot} aria-hidden="true" />
       {headerPace ? (
         <span className={headerPaceStyles.paceText}>
-          <span>Pace</span>
+          <span>{headerPaceCarry ? "Last completed" : "Pace"}</span>
           <span className={headerPaceStyles.paceStatus}>
             {headerPace.multiplier === 1
               ? "Watch"
@@ -777,9 +775,6 @@ export default function Research({ symbol }: { symbol: string }) {
       <header
         data-company-mast=""
         className={`${experience.stockHeader} ${headerPaceStyles.header}`}
-        data-edition-stock={
-          tab === "Snapshot" && r.history?.length > 1 ? "true" : undefined
-        }
       >
         <div
           className={`${experience.stockIdentity} ${headerPaceStyles.identity}`}
@@ -868,30 +863,9 @@ export default function Research({ symbol }: { symbol: string }) {
                 </button>
               </Help>
             </div>
-            {tab !== "Snapshot" && tab !== "Pace" && (
-              <div className={headerPaceStyles.paceDesktop}>{paceReading}</div>
-            )}
+            <div className={headerPaceStyles.paceDesktop}>{paceReading}</div>
           </div>
         </div>
-        {tab === "Snapshot" && r.history?.length > 1 && (
-          <>
-            <button
-              className="mobile-chart-toggle"
-              type="button"
-              aria-expanded={showHeaderChart}
-              onClick={() => setShowHeaderChart((open) => !open)}
-            >
-              {showHeaderChart ? "Hide price chart" : "Show price chart"}
-              <ChevronRight aria-hidden="true" size={16} />
-            </button>
-            <EditionChart
-              key={symbol}
-              symbol={symbol}
-              history={r.history}
-              currency={r.quote.currency}
-            />
-          </>
-        )}
         <div className={`${experience.stockPrice} ${headerPaceStyles.price}`}>
           <div className={`quote ${headerPaceStyles.quote}`}>
             <div className={headerPaceStyles.priceMetrics}>
@@ -930,9 +904,7 @@ export default function Research({ symbol }: { symbol: string }) {
                 </Help>
               </span>
             </div>
-            {tab !== "Snapshot" && tab !== "Pace" && (
-              <div className={headerPaceStyles.paceMobile}>{paceReading}</div>
-            )}
+            <div className={headerPaceStyles.paceMobile}>{paceReading}</div>
             <DataStamp
               source={
                 headerReference?.basis === "settled-close"
@@ -1052,7 +1024,11 @@ export default function Research({ symbol }: { symbol: string }) {
             feature="overview"
             fallback={<FreeSnapshot research={r} />}
           >
-            <ReferenceAtlas research={r} onTab={switchTab} />
+            <ReferenceAtlas
+              research={r}
+              onTab={switchTab}
+              asOf={headerPaceNow}
+            />
             <div className={cockpit.primaryChart}>{chart}</div>
           </FeatureGate>
         )}

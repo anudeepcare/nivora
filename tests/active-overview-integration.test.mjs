@@ -279,7 +279,7 @@ test("active Atlas has one leading navigation and no appended legacy decision fe
   assert.ok(companyFactsHelp, "Company facts retain their named disclosure");
   assert.match(companyFactsHelp[1], /<StockFacts research=\{r\} \/>/);
   assert.match(companyFactsHelp[1], /r\.company\.name/);
-  assert.match(s, /<ReferenceAtlas research=\{r\}/);
+  assert.match(s, /<ReferenceAtlas\s+research=\{r\}/);
   assert.match(s, /<DecisionWorkspace/);
   assert.match(s, /<DecisionWatch/);
 });

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useMemo, useId } from "react";
-import { pricePace } from "@/lib/price-pace";
+import { pricePace, formingAtClose } from "@/lib/price-pace";
 import { adaptiveSettledBars } from "@/lib/accumulation-policy-v7";
 import { referenceAtlas } from "@/lib/reference-atlas";
 import { atlasTrends } from "@/lib/atlas-trends";
@@ -12,7 +12,9 @@ export function PricePace({
   r,
   weekly,
   history,
+  forming,
 }: {
+  forming?: { date: string; multiplier: number } | null;
   r: Research;
   weekly: boolean;
   history: readonly { date: string; multiplier: number }[];
@@ -64,14 +66,17 @@ export function PricePace({
   });
   const change = 100 * (values[last] / values[0] - 1);
   const money = (v: number) => amount(v, r.quote.currency);
+  const developing = formingAtClose(forming, selected.time, points[last].time);
   const status =
     dateLabel(selected.time) +
     " · " +
     money(selected.close) +
     " · " +
-    (selected.level === null
-      ? "No confirmed zone"
-      : "P" + selected.level + " confirmed " + dateLabel(selected.asOf));
+    (developing !== null
+      ? "P" + developing + " provisional"
+      : selected.level === null
+        ? "No confirmed zone"
+        : "P" + selected.level + " confirmed " + dateLabel(selected.asOf));
   return (
     <section className={s.plot} aria-label="Price and confirmed Pace history">
       <div className={s.top}>
@@ -100,7 +105,7 @@ export function PricePace({
         className={s.field}
         role="slider"
         tabIndex={0}
-        aria-label="Inspect settled price and confirmed Pace"
+        aria-label="Inspect settled price and Pace"
         aria-valuemin={0}
         aria-valuemax={last}
         aria-valuenow={index}
@@ -149,7 +154,11 @@ export function PricePace({
           <defs>
             <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
               <stop stopColor="var(--price-teal)" stopOpacity=".28" />
-              <stop offset="1" stopColor="var(--price-teal)" stopOpacity=".015" />
+              <stop
+                offset="1"
+                stopColor="var(--price-teal)"
+                stopOpacity=".015"
+              />
             </linearGradient>
           </defs>
           {[0, 50, 100, 150, 200].map((v) => (

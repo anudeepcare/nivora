@@ -225,6 +225,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
       deskLayout: styles,
       retainedCharts: [tab],
       switchTab: noop,
+      headerPaceNow: Date.parse(r.retrievedAt),
       demo: false,
       technicalsHidden: false,
       access: { features: { technicals: true } },

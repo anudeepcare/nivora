@@ -32,12 +32,14 @@ function reading(signal: AtlasSignal, currency: string) {
 }
 export default function ReferenceAtlas({
   research,
+  asOf,
   onTab,
 }: {
   research: Research;
+  asOf?: number;
   onTab: (tab: AtlasTarget) => void;
 }) {
-  const m = useMemo(() => referenceAtlas(research), [research]);
+  const m = useMemo(() => referenceAtlas(research, asOf), [research, asOf]);
   const crypto = research.company.assetType === "crypto";
   const combined = m.actionLabels.entry === m.actionLabels.holding;
   const actionText = (label: string) =>
@@ -146,7 +148,7 @@ export default function ReferenceAtlas({
           <header className={s.signature} data-pace-summary="">
             <span className={s.actionReading}>
               <img src="/pace-diamond.svg" width="21" height="21" alt="" />{" "}
-              AURYN PACE
+              Current Pace
             </span>
             <strong>
               {m.pace === null
@@ -213,11 +215,15 @@ export default function ReferenceAtlas({
               title={
                 m.paceState === "forming"
                   ? "Current forming Pace"
-                  : "Last completed Pace"
+                  : m.pace == null
+                    ? "No current reading"
+                    : "Completed month"
               }
             >
               {m.pace == null
-                ? "Insufficient price history"
+                ? m.hasCompleted
+                  ? "No recent price reading"
+                  : "No eligible reading"
                 : m.paceState === "forming"
                   ? "Provisional · can change"
                   : "Completed month"}
@@ -282,24 +288,19 @@ export default function ReferenceAtlas({
             </div>
           )}
           <dl data-atlas-facts="">
+            {m.hasCompleted && m.paceState !== "confirmed" && (
+              <div>
+                <dt>Last completed Pace</dt>
+                <dd>
+                  P{b.accumulation.multiplier} ·{" "}
+                  {dateLabel(b.accumulation.date!)}
+                </dd>
+              </div>
+            )}
             <div>
               <dt>Key risk</dt>
               <dd>{b.risk}</dd>
             </div>
-            {m.paceState === "forming" && (
-              <div>
-                <dt>Last completed Pace</dt>
-                <dd>
-                  {b.accumulation.multiplier == null
-                    ? "Unavailable"
-                    : `P${b.accumulation.multiplier}`}{" "}
-                  ·{" "}
-                  {b.accumulation.date
-                    ? dateLabel(b.accumulation.date)
-                    : "Date unavailable"}
-                </dd>
-              </div>
-            )}
           </dl>
           <details className={s.stanceDetails}>
             <summary>
@@ -310,7 +311,7 @@ export default function ReferenceAtlas({
             {m.pace == null && (
               <p>
                 The company model can assess the business independently. No
-                price zone has been assigned.
+                current price zone is available.
               </p>
             )}
             <dl className={s.holding} aria-label="Model stance">
