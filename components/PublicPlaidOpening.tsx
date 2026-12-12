@@ -304,9 +304,7 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
         >
           <Contours />
           <div>
-            <span className={s.eyebrow}>
-              A CLEARER PERSPECTIVE ON INVESTING
-            </span>
+            <span className={s.eyebrow}>AURYN INVESTMENT RESEARCH</span>
             <h1 id="ap-hero-heading">
               Know what
               <br />
@@ -322,7 +320,7 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
             <small>A product walkthrough. No invented live market data.</small>
           </div>
           <nav className={s.heroGuide} aria-label="Start exploring Auryn">
-            <p>Explore Auryn</p>
+            <p>Explore AURYN</p>
             {[
               [
                 "01",
@@ -330,7 +328,7 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
                 "Read the business and its valuation.",
                 "#how-it-works",
               ],
-              ["02", "Auryn Pace", "See the five price zones.", "#pace-public"],
+              ["02", "AURYN Pace", "See the five price zones.", "#pace-public"],
               [
                 "03",
                 "Portfolio check",
@@ -339,7 +337,15 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
               ],
             ].map(([number, label, detail, href]) => (
               <Link key={number} href={href}>
-                <span aria-hidden="true">{number}</span>
+                <span aria-hidden="true">
+                  {number === "01" ? (
+                    <FileSearch size={19} />
+                  ) : number === "02" ? (
+                    <TrendingUp size={19} />
+                  ) : (
+                    <Layers3 size={19} />
+                  )}
+                </span>
                 <div>
                   <strong>{label}</strong>
                   <small>{detail}</small>

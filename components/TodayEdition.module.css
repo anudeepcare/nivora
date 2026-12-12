@@ -1315,3 +1315,109 @@
     padding: 14px 0;
   }
 }
+
+.pulse {
+  padding: clamp(14px, 2vw, 24px);
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      ellipse at 100% 100%,
+      color-mix(in srgb, var(--card) 78%, #58d9be),
+      transparent 62%
+    ),
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--card) 84%, #9d88ef),
+      var(--card) 64%
+    );
+  margin-bottom: 18px;
+}
+.pulse header,
+.pulse header > div,
+.pulse button,
+.leaders a > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pulse header {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.pulse header > div {
+  flex-wrap: wrap;
+  gap: 3px 12px;
+}
+.pulse header h2 {
+  font: 670 1.125rem/1.3 var(--font-ui);
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+.pulse time {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.pulse button {
+  background: transparent;
+  border: 0;
+  color: var(--plaid-focus);
+  font: 650 0.875rem var(--font-ui);
+  cursor: pointer;
+  min-height: 44px;
+}
+.leaders {
+  display: flex;
+  gap: 10px;
+}
+.leaders a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border-radius: 13px;
+  padding: 14px;
+  color: var(--ink);
+  font: 650 0.9375rem var(--font-ui);
+  text-decoration: none;
+}
+.leaders strong {
+  font: 700 clamp(1rem, 1.6vw, 1.375rem) / 1.25 var(--font-ui);
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.leaders a:hover {
+  background: var(--card);
+  box-shadow: 0 3px 12px #30256115;
+}
+@media (max-width: 660px) {
+  .pulse {
+    padding: 12px;
+  }
+  .pulse header > div {
+    display: grid;
+  }
+  .leaders {
+    gap: 6px;
+  }
+  .leaders a {
+    display: grid;
+    justify-items: start;
+    padding: 9px 6px;
+    font-size: 0.8125rem;
+  }
+  .leaders a > span {
+    gap: 4px;
+  }
+  .leaders strong {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 370px) {
+  .leaders a > span > :first-child {
+    display: none;
+  }
+}

@@ -901,17 +901,17 @@
   .action .stances dd {
     font-weight: 550;
   }
-  .action > dl:not(.stances) {
+  .action > dl:not(.holding) {
     margin: 10px 0;
   }
-  .action > dl:not(.stances) > div {
+  .action > dl:not(.holding) > div {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: baseline;
     gap: 4px 8px;
     padding-block: 7px;
   }
-  .action > dl:not(.stances) dd {
+  .action > dl:not(.holding) dd {
     margin: 0;
     font-size: 12px;
   }
@@ -1234,28 +1234,27 @@
   );
   border: 0;
 }
-.atlas .stage .action .stances {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+.atlas .stage .action .holding {
+  margin: 6px 0 0;
+  padding: 0;
 }
-.atlas .stage .action .stances > div {
-  display: block;
-  padding: 10px;
-  background: color-mix(in srgb, var(--card) 84%, #8e85d8);
-  border-radius: 10px;
+.atlas .stage .action .holding > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-block: 1px solid var(--atlas-line);
+  padding: 12px 0;
 }
-.atlas .stage .action .stances dt {
-  font: 550 13px/1.4 var(--font-ui);
-  letter-spacing: 0;
+.atlas .stage .action .holding dt {
+  font: 550 0.9375rem/1.4 var(--font-ui);
   text-transform: none;
+  letter-spacing: 0;
 }
-.atlas .stage .action .stances dd {
-  font: 700 18px/1.4 var(--font-ui);
-  margin: 4px 0 0;
-}
-.atlas .stage .action .stanceTitle {
-  margin: 8px 0 0;
+.atlas .stage .action .holding dd {
+  font: 700 1.125rem/1.4 var(--font-ui);
+  color: var(--atlas-violet);
+  margin: 0;
 }
 .atlas .stage .action .actionReading strong {
   font-size: clamp(26px, 2.3vw, 36px);
@@ -1279,7 +1278,33 @@
   .atlas .stage .graphic {
     order: 1;
   }
-  .atlas .stage .action dl:not(.stances) > div:first-child {
+  .atlas .stage .action dl:not(.holding) > div:first-child {
     display: block;
   }
+}
+
+.atlas .stage .action .actionReading .eyebrow {
+  flex-basis: auto;
+}
+.atlas .stage .action dl.holding {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.atlas .stage .action dl.holding > div {
+  display: grid;
+  justify-content: start;
+  align-content: start;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+}
+.atlas .stage .action dl.holding dt {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.atlas .stage .action dl.holding dd {
+  font-size: clamp(1.25rem, 1.65vw, 1.625rem);
+  letter-spacing: -0.03em;
 }

@@ -1163,7 +1163,7 @@ export default function Research({ symbol }: { symbol: string }) {
                     group="ownership"
                     supplementalOwnership={r}
                   />
-                  {demo && <OwnershipPicture research={r} />}
+                  {demo && <OwnershipPicture research={r} showEmpty />}
                 </section>
                 <details className="ownership-workspace-tools">
                   <summary>Company context, alerts &amp; notes</summary>

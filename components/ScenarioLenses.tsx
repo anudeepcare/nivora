@@ -116,9 +116,8 @@ export default function ScenarioLenses({
         </p>
       </header>
       <p>
-        Different sources and horizons, not competing forecasts. Historical
-        ranges describe past observations; analyst targets are opinions. Neither
-        is a probability or a substitute for the selected model.
+        Historical ranges describe past observations. Analyst targets reflect
+        opinions. Neither gives the odds of a future price.
       </p>
       <div
         className={s.plot}

@@ -348,12 +348,6 @@ export default function HomeMarketCards({
     >
       <div className={styles.heading}>
         <div>
-          <span className={styles.eyebrow}>
-            <ChartNoAxesCombined size={15} aria-hidden="true" />{" "}
-            {context === "research"
-              ? "SAVED COMPANIES"
-              : "YOUR FOLLOWED COMPANIES"}
-          </span>
           <h2
             id="home-market-pulse"
             aria-label={

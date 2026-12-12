@@ -6,9 +6,11 @@ import { percent, dateLabel } from "@/lib/format";
 export default function OwnershipPicture({
   research: r,
   sourceRecords = false,
+  showEmpty = false,
 }: {
   research: Research;
   sourceRecords?: boolean;
+  showEmpty?: boolean;
 }) {
   const e = r.evidence;
   if (
@@ -17,7 +19,15 @@ export default function OwnershipPicture({
       e.ownership.insiders == null &&
       !e.holders.length)
   )
-    return null;
+    return showEmpty ? (
+      <section className="ownership-picture" role="status">
+        <h2>Ownership</h2>
+        <p>
+          This preview has no reported institutional or insider holdings for{" "}
+          {r.company.symbol}.
+        </p>
+      </section>
+    ) : null;
   if (sourceRecords)
     return (
       <section

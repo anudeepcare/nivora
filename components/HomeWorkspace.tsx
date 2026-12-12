@@ -337,7 +337,7 @@ function HomeOverview() {
           : av - bv;
   });
   const moves =
-    currentView === "Markets"
+    currentView === "Markets" || currentView === "News"
       ? symbols.flatMap((symbol) => {
           const q = quotes.data[symbol]?.quote;
           if (
@@ -371,6 +371,23 @@ function HomeOverview() {
         a.symbol.localeCompare(b.symbol),
     );
   const extent = Math.max(0.01, ...breadth.map((m) => Math.abs(m.change)));
+  const breadthCounts = [
+    {
+      label: "Up",
+      tone: "up",
+      count: breadth.filter((move) => move.change > 0).length,
+    },
+    {
+      label: "Flat",
+      tone: "flat",
+      count: breadth.filter((move) => move.change === 0).length,
+    },
+    {
+      label: "Down",
+      tone: "down",
+      count: breadth.filter((move) => move.change < 0).length,
+    },
+  ];
   const quarterRows = homeQuarterHighlights(
     loadedResearch,
     today.toISOString(),
@@ -475,6 +492,43 @@ function HomeOverview() {
         <h1>Today</h1>
         <span>{dateLabel(day)}</span>
       </header>
+      {currentView === "News" &&
+        !picked &&
+        !activeCompany &&
+        latestDate &&
+        breadth.length > 0 && (
+          <section
+            className={edition.pulse}
+            aria-label="Largest moves across your list"
+          >
+            <header>
+              <div>
+                <h2>Biggest moves</h2>
+                <time dateTime={latestDate}>{dateLabel(latestDate)}</time>
+              </div>
+              <button type="button" onClick={() => setView("Markets")}>
+                See all <ArrowUpRight size={16} aria-hidden="true" />
+              </button>
+            </header>
+            <div className={edition.leaders}>
+              {breadth.slice(0, 3).map(({ symbol, change }) => (
+                <Link key={symbol} href={researchLink(symbol, prefix)}>
+                  <span>
+                    <SecurityLogo symbol={symbol} size={24} />
+                    {symbol}
+                  </span>
+                  <strong
+                    className={
+                      change < 0 ? "negative" : change > 0 ? "green" : ""
+                    }
+                  >
+                    {percent(change, true)}
+                  </strong>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       <div className="brief-controls">
         <div
           role="group"
@@ -817,15 +871,28 @@ function HomeOverview() {
           )}
         </section>
       </div>
-      {!!breadth.length && latestDate && (
+      {currentView === "Markets" && !!breadth.length && latestDate && (
         <section className="market-breadth">
           <h2>Moves across your list</h2>
           <p>
             {dateLabel(latestDate)} · {breadth.length} of {symbols.length}{" "}
-            followed · {breadth.filter((m) => m.change > 0).length} up ·{" "}
-            {breadth.filter((m) => m.change < 0).length} down ·{" "}
-            {breadth.filter((m) => m.change === 0).length} flat
+            followed
           </p>
+          <div className="breadth-distribution" aria-hidden="true">
+            {breadthCounts
+              .filter(({ count }) => count > 0)
+              .map(({ tone, count }) => (
+                <i key={tone} data-tone={tone} style={{ flexGrow: count }} />
+              ))}
+          </div>
+          <dl className="breadth-counts">
+            {breadthCounts.map(({ label, tone, count }) => (
+              <div key={tone} data-tone={tone}>
+                <dt>{label}</dt>
+                <dd>{count}</dd>
+              </div>
+            ))}
+          </dl>
           {breadth.slice(0, 6).map(({ symbol, change }) => (
             <Link key={symbol} href={researchLink(symbol, prefix)}>
               <strong>{symbol}</strong>

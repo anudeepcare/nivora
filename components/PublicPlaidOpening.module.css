@@ -811,3 +811,29 @@
     margin: 12px 0;
   }
 }
+
+.opening .hero .heroGuide {
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  border-radius: 22px;
+  padding: clamp(16px, 2vw, 30px);
+  box-shadow: 0 15px 50px #2921560c;
+}
+.opening .hero .heroGuide > a {
+  grid-template-columns: 36px minmax(0, 1fr) 20px;
+  padding-block: 16px;
+}
+.opening .hero .heroGuide > a > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: var(--plaid-focus, var(--blue));
+  background: color-mix(in srgb, currentColor 10%, var(--card));
+}
+.opening .hero .heroGuide > a:nth-of-type(2) > span:first-child {
+  color: var(--green);
+}
+.opening .hero .heroGuide > a:nth-of-type(3) > span:first-child {
+  color: var(--amber);
+}

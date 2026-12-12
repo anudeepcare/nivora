@@ -69,6 +69,8 @@ export function Watchlist() {
         event.date < nextDates.get(event.symbol)!)
     )
       nextDates.set(event.symbol, event.date);
+  const [sortOverride, setSortOverride] = useState("");
+  const sortOrder = sortOverride || accountPrefs.preferences.watchSort;
   const [move, setMove] = useState("all");
   function direction(symbol: string) {
     const change = quotes.data[symbol]?.quote?.changePct;
@@ -87,15 +89,15 @@ export function Watchlist() {
           .includes(query.toLowerCase()),
     )
     .sort((a, b) =>
-      accountPrefs.preferences.watchSort === "change"
+      sortOrder === "change"
         ? (quotes.data[b]?.quote?.changePct ?? -Infinity) -
             (quotes.data[a]?.quote?.changePct ?? -Infinity) ||
           a.localeCompare(b)
-        : accountPrefs.preferences.watchSort === "event"
+        : sortOrder === "event"
           ? (nextDates.get(a) || "9999").localeCompare(
               nextDates.get(b) || "9999",
             ) || a.localeCompare(b)
-          : accountPrefs.preferences.watchSort === "review"
+          : sortOrder === "review"
             ? (reviewDates.get(a) || "9999").localeCompare(
                 reviewDates.get(b) || "9999",
               ) || a.localeCompare(b)
@@ -139,8 +141,12 @@ export function Watchlist() {
             >
               <Plus size={16} aria-hidden="true" /> Follow company
             </button>
-            <Link className="btn" href={`${prefix}/alerts`}>
-              Create a price alert <ArrowUpRight size={16} aria-hidden="true" />
+            <Link
+              aria-label="Create a price alert"
+              className="btn"
+              href={`${prefix}/alerts`}
+            >
+              Create alert <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
         }
@@ -191,7 +197,9 @@ export function Watchlist() {
                 ),
             )}
           </div>
-          <small>Quote times are shown per company.</small>
+          <small aria-live="polite">
+            {symbols.length} of {all.length} shown
+          </small>
         </div>
       )}
       {(state.workspaceError || error) && (
@@ -241,15 +249,17 @@ export function Watchlist() {
                 </button>
               ))}
             </div>
-            <small>
-              {accountPrefs.preferences.watchSort === "change"
-                ? "Latest quoted change · dates shown"
-                : accountPrefs.preferences.watchSort === "event"
-                  ? "Next confirmed earnings date · undated companies last"
-                  : accountPrefs.preferences.watchSort === "review"
-                    ? "Next review date · undated companies last"
-                    : "Alphabetical order"}
-            </small>
+            <select
+              className={decisionStyles.sortOrder}
+              aria-label="Sort watchlist"
+              value={sortOrder}
+              onChange={(event) => setSortOverride(event.target.value)}
+            >
+              <option value="name">Alphabetical order</option>
+              <option value="change">Latest quoted change · dates shown</option>
+              <option value="event">Next earnings</option>
+              <option value="review">Next review</option>
+            </select>
             <label>
               <SearchIcon size={16} />
               <input
@@ -278,7 +288,7 @@ export function Watchlist() {
           <div className={decisionStyles.queue}>
             <div className={decisionStyles.queueHead} aria-hidden="true">
               <span>COMPANY</span>
-              <span>POSTURE</span>
+              <span>POSITION</span>
               <span>PACE</span>
               <span>NEXT REVIEW</span>
               <span>TODAY</span>

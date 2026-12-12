@@ -144,22 +144,21 @@ export default function ReferenceAtlas({
                 ? "Current forming Pace"
                 : "Last completed Pace"}
             </span>
-            <strong>{m.actionLabels.entry}</strong>
+
             {m.pace !== null && <span className={s.zoneCode}>P{m.pace}</span>}
           </header>
-          {m.pace === null && <p>More history needed for Pace.</p>}
-          <p>{m.paceReason}</p>
-          <h3 className={s.stanceTitle}>Model stance</h3>
-          <dl className={s.stances}>
-            <div>
-              <dt>Existing holding</dt>
-              <dd>{m.actionLabels.holding}</dd>
-            </div>
+          <dl className={s.holding} aria-label="Model stance">
             <div>
               <dt>New purchase</dt>
               <dd>{m.actionLabels.entry}</dd>
             </div>
+            <div>
+              <dt>Existing holding</dt>
+              <dd>{m.actionLabels.holding}</dd>
+            </div>
           </dl>
+          {m.pace === null && <p>More history needed for Pace.</p>}
+          <p>{m.paceReason}</p>
           <dl>
             <div>
               <dt>Key risk</dt>
