@@ -339,7 +339,7 @@ export default function Research({ symbol }: { symbol: string }) {
   }, [requestedTab]);
   // Keep navigation choices local to this mounted company workspace.
   type Section = (typeof tabs)[number];
-  const [showMobileChart, setShowMobileChart] = useState(false);
+  const [showHeaderChart, setShowHeaderChart] = useState(false);
   const [choices, setChoices] = useState<Record<string, number>>({});
   const [lastAtlas, setLastAtlas] = useState<{
     symbol: string;
@@ -836,10 +836,10 @@ export default function Research({ symbol }: { symbol: string }) {
             <button
               className="mobile-chart-toggle"
               type="button"
-              aria-expanded={showMobileChart}
-              onClick={() => setShowMobileChart((open) => !open)}
+              aria-expanded={showHeaderChart}
+              onClick={() => setShowHeaderChart((open) => !open)}
             >
-              {showMobileChart ? "Hide price chart" : "Show price chart"}
+              {showHeaderChart ? "Hide price chart" : "Show price chart"}
               <ChevronRight aria-hidden="true" size={16} />
             </button>
             <EditionChart

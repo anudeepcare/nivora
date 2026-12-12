@@ -204,12 +204,14 @@ export default function AccumulationDesk({
       </header>
       {nowLevel != null && closedLevel != null && (
         <section className="pace-change">
-          <h3>{nowLevel === closedLevel ? "Same zone" : "What changed?"}</h3>
-          <p>
+          <h3>
             {nowLevel === closedLevel
-              ? `The current reading matches the previous ${weekly ? "week" : "month"}’s close at ${paceCode(closedLevel)}.`
-              : `The reading moved from ${paceCode(closedLevel)} to ${paceCode(nowLevel)}.`}{" "}
-            It can still change before the {weekly ? "week" : "month"} closes.
+              ? `${paceCode(nowLevel)} unchanged`
+              : `${paceCode(closedLevel)} → ${paceCode(nowLevel)}`}
+          </h3>
+          <p>
+            Compared with last {weekly ? "week" : "month"}’s close.{" "}
+            {chosen.forming ? "The current reading is provisional." : ""}
           </p>
         </section>
       )}
@@ -432,56 +434,59 @@ export default function AccumulationDesk({
         </details>
       )}
       {signal && (
-        <div className="accumulation-summary">
-          {chosen.forming && confirmed && (
-            <div className={detail.formingContext}>
-              <small>
-                Current forming context · {dateLabel(chosen.forming.date)}
-              </small>
-              <p>
-                {chosen.forming.reason &&
-                chosen.forming.reason === confirmed.reason
-                  ? "Same rationale as the last confirmed reading."
-                  : chosen.forming.reason}
-              </p>
-              <small>
-                Provisional until the interval closes. Not a buy or sell
-                instruction.
-              </small>
-            </div>
-          )}
-          <div>
-            <small>
-              {confirmed
-                ? "Last confirmed reading · rationale"
-                : signal
-                  ? "Current forming reading · rationale"
-                  : "History coverage"}
-            </small>
-            <p>{signal?.reason ?? chosen.reason}</p>
-            {!signal && (
-              <small>
-                {weekly
-                  ? "52 consecutive completed prior weeks required"
-                  : "12 consecutive completed prior months required"}
-              </small>
+        <details className="pace-rationale">
+          <summary>Reading details &amp; trend risk</summary>
+          <div className="accumulation-summary">
+            {chosen.forming && confirmed && (
+              <div className={detail.formingContext}>
+                <small>
+                  Current forming context · {dateLabel(chosen.forming.date)}
+                </small>
+                <p>
+                  {chosen.forming.reason &&
+                  chosen.forming.reason === confirmed.reason
+                    ? "Same rationale as the last confirmed reading."
+                    : chosen.forming.reason}
+                </p>
+                <small>
+                  Provisional until the interval closes. Not a buy or sell
+                  instruction.
+                </small>
+              </div>
             )}
-          </div>
-          <dl>
             <div>
-              <dt>Same confirmed zone</dt>
-              <dd>
+              <small>
                 {confirmed
-                  ? `${chosen.history.filter((s) => s.multiplier === confirmed.multiplier).length} of ${chosen.history.length} eligible ${weekly ? "weeks" : "months"}`
-                  : "Not established"}
-              </dd>
+                  ? "Last confirmed reading · rationale"
+                  : signal
+                    ? "Current forming reading · rationale"
+                    : "History coverage"}
+              </small>
+              <p>{signal?.reason ?? chosen.reason}</p>
+              {!signal && (
+                <small>
+                  {weekly
+                    ? "52 consecutive completed prior weeks required"
+                    : "12 consecutive completed prior months required"}
+                </small>
+              )}
             </div>
-            <div>
-              <dt>Trend risk</dt>
-              <dd>{signal?.risk ?? "Not assessed"}</dd>
-            </div>
-          </dl>
-        </div>
+            <dl>
+              <div>
+                <dt>Same confirmed zone</dt>
+                <dd>
+                  {confirmed
+                    ? `${chosen.history.filter((s) => s.multiplier === confirmed.multiplier).length} of ${chosen.history.length} eligible ${weekly ? "weeks" : "months"}`
+                    : "Not established"}
+                </dd>
+              </div>
+              <div>
+                <dt>Trend risk</dt>
+                <dd>{signal?.risk ?? "Not assessed"}</dd>
+              </div>
+            </dl>
+          </div>
+        </details>
       )}
       {signal?.trimReview && (
         <div className="accumulation-extension" role="note">

@@ -215,19 +215,21 @@ export default function ReferenceAtlas({
               <strong>{m.context.title}</strong>
               {m.targetComparison && (
                 <button type="button" onClick={() => onTab("Analysts")}>
-                  Analyst target ·{" "}
-                  {amount(m.targetComparison.target, research.quote.currency)}
-                  {m.targetComparison.change != null &&
-                  m.targetComparison.referenceStatus === "current"
-                    ? " (" +
-                      percent(m.targetComparison.change, true) +
-                      " vs " +
-                      amount(
-                        m.targetComparison.referencePrice,
-                        research.quote.currency,
-                      ) +
-                      ")"
-                    : ""}{" "}
+                  <span>
+                    Analyst target ·{" "}
+                    {amount(m.targetComparison.target, research.quote.currency)}
+                    {m.targetComparison.change != null &&
+                    m.targetComparison.referenceStatus === "current"
+                      ? " (" +
+                        percent(m.targetComparison.change, true) +
+                        " vs " +
+                        amount(
+                          m.targetComparison.referencePrice,
+                          research.quote.currency,
+                        ) +
+                        ")"
+                      : ""}
+                  </span>
                   <svg
                     width="15"
                     height="15"

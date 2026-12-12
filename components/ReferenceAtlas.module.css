@@ -1466,6 +1466,11 @@
   max-width: 68ch;
 }
 .atlas .action .rationale button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
   border: none;
   border-radius: 10px;
   background: color-mix(in srgb, var(--card) 90%, #6c5fdd);

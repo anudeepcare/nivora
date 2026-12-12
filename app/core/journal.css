@@ -6,7 +6,7 @@
 }
 #auryn-app {
   --journal-accent: #6047bf;
-  --paper: #faf9f4;
+  --paper: #f6f8f8;
   --forest: #193f37;
   --tint: #eeebfb;
   --journal-head: "Auryn Editorial", Georgia, serif;
@@ -217,10 +217,11 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
   border: 0;
 }
 #auryn-app .product[data-edition] main#content [data-session-brief] {
-  background: var(--tint) url(/auryn-landscape.svg) bottom right / 100% 36%
-    no-repeat;
+  background: color-mix(in srgb, var(--card) 90%, #49ab99);
   color: var(--forest);
-  padding: 18px 20px 52px;
+  padding: 18px 20px;
+  min-height: 0;
+  justify-content: center;
   gap: 6px;
   border-radius: 18px;
 }
@@ -264,10 +265,9 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
   main#content
   .approved-research-page
   [data-pace-summary] {
-  background: var(--tint) url(/auryn-landscape.svg) right bottom/100% 42px
-    no-repeat;
+  background: var(--tint);
   color: var(--ink);
-  padding: 18px 18px 46px;
+  padding: 18px;
   gap: 6px;
   border-radius: 18px;
 }
@@ -577,8 +577,7 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     display: none;
   }
   #auryn-app .product[data-edition] main#content [data-session-brief] {
-    padding: 14px 16px 19px;
-    background-size: 41% 73%;
+    padding: 14px 16px;
     gap: 4px;
   }
   #auryn-app
@@ -586,7 +585,7 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     main#content
     [data-session-brief]
     .session-balance {
-    width: 55%;
+    width: 100%;
   }
   #auryn-app
     .product[data-edition]
@@ -920,5 +919,144 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     flex-direction: column;
     align-items: flex-end;
     gap: 1px;
+  }
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  > footer.product-footer[data-auryn-footer] {
+  margin-top: clamp(28px, 2.5vw, 48px);
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  [data-briefing]
+  [aria-label="What changed"] {
+  padding-bottom: 16px;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-home
+  .approved-research-search {
+  display: block;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-home
+  .approved-research-search
+  > h2 {
+  display: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-home
+  .research-discovery-heading
+  [data-workspace-heading] {
+  margin: 0;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  :is(
+    [data-briefing],
+    [data-desk]:not([data-desk="Pace"]),
+    [data-plaid-block],
+    .approved-portfolio,
+    .approved-watchlist,
+    [data-section-heading]
+  )
+  h2,
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-home
+  #home-market-pulse {
+  font: 400 clamp(1.25rem, 1.5vw, 1.55rem) / 1.24 var(--journal-head);
+  letter-spacing: -0.025em;
+  color: var(--forest);
+}
+#auryn-app .product[data-edition] main#content .pace-rationale {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px;
+}
+#auryn-app .product[data-edition] main#content .pace-rationale > summary {
+  padding: 14px 0;
+  color: var(--plaid-focus);
+  font-weight: 600;
+  cursor: pointer;
+}
+#auryn-app .product[data-edition] main#content .pace-rationale[open] {
+  padding-bottom: 16px;
+}
+@media (min-width: 761px) {
+  #auryn-app .product[data-edition] main#content > section.approved-workspace {
+    padding-top: 0;
+    margin-block-start: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    :is(.brief-title, .research-discovery-heading) {
+    padding-top: 12px;
+    margin-top: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    header[data-company-mast][data-edition-stock="true"] {
+    grid-template-areas: "identity toggle price watch";
+    grid-template-columns: minmax(0, 1fr) auto auto 44px;
+    padding: 18px clamp(14px, 1.4vw, 24px);
+    gap: clamp(10px, 1.4vw, 24px);
+    min-height: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    header[data-company-mast][data-edition-stock="true"]:has(
+      .mobile-chart-toggle[aria-expanded="true"]
+    ) {
+    grid-template-areas: "identity toggle price watch" "plot plot plot plot";
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    header[data-company-mast][data-edition-stock]
+    .mobile-chart-toggle {
+    grid-area: toggle;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--tint);
+    gap: 8px;
+    padding: 8px 12px;
+    color: var(--ink);
+  }
+  #auryn-app .mobile-chart-toggle[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    header[data-company-mast][data-edition-stock]
+    .mobile-chart-toggle[aria-expanded="false"]
+    + .edition-plot {
+    display: none;
   }
 }

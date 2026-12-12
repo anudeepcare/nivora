@@ -919,7 +919,7 @@
 }
 .interpretation {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px 22px;
   align-items: baseline;
   flex-wrap: wrap;
