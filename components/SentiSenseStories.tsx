@@ -26,14 +26,14 @@ export default function SentiSenseStories({ symbol }: { symbol: string }) {
     r?.status === "available" || r?.status === "preview";
   return (
     <div className={s.content}>
-      <div className={s.intro}>
-        <h3>The stories behind the headlines</h3>
+      <details className={s.intro}><summary>About these stories</summary>
+
         <p>
           Provider-authored story clusters, not publisher headlines. Open a
           story for its narrative and original citations. Published and
           assembled dates are distinct.
         </p>
-      </div>
+      </details>
       {list.loading ? (
         <p role="status">Loading company stories…</p>
       ) : list.error ? (
@@ -60,7 +60,7 @@ export default function SentiSenseStories({ symbol }: { symbol: string }) {
                   <h5>{row.title}</h5>
                   <span className={s.provider}>{row.authorship}</span>
                 </header>
-                <dl className={s.metrics}>
+                <details data-story-dates=""><summary>Dates and coverage</summary><dl className={s.metrics}>
                   <div>
                     <dt>Story broke</dt>
                     <dd>{stamp(row.brokeAt)}</dd>
@@ -81,7 +81,7 @@ export default function SentiSenseStories({ symbol }: { symbol: string }) {
                         : "Published cluster"}
                     </dd>
                   </div>
-                </dl>
+                </dl></details>
                 <nav className={s.tabs} aria-label="Story detail">
                   <button
                     type="button"

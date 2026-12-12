@@ -78,6 +78,12 @@ export function Watchlist() {
       return "missing";
     return change > 0 ? "up" : change < 0 ? "down" : "flat";
   }
+  // Keep one scale across the full list, even while searching or filtering.
+  function moveSize(symbol: string) {
+    const value = quotes.data[symbol]?.quote?.changePct;
+    return typeof value === "number" && Number.isFinite(value) ? Math.abs(value) : -1;
+  }
+  const largestMove = all.reduce((max, symbol) => Math.max(max, moveSize(symbol)), 0);
   const searchTerm = query.trim().toLowerCase();
   const symbols = all
     .filter(
@@ -94,6 +100,7 @@ export function Watchlist() {
         Number(b.toLowerCase() === searchTerm) -
         Number(a.toLowerCase() === searchTerm);
       if (exactMatch) return exactMatch;
+      if (sortOrder === "magnitude") return moveSize(b) - moveSize(a) || a.localeCompare(b);
       return sortOrder === "change"
         ? (quotes.data[b]?.quote?.changePct ?? -Infinity) -
             (quotes.data[a]?.quote?.changePct ?? -Infinity) ||
@@ -238,7 +245,7 @@ export function Watchlist() {
       )}
       <section className="card" data-plaid-block="watch-queue">
         {all.length > 0 && (
-          <div className="approved-table-toolbar">
+          <div className="approved-table-toolbar" data-watch-tools="">
             <div
               className="auryn-detail-tabs auryn-tab-inline"
               aria-label="Watchlist asset type"
@@ -254,18 +261,19 @@ export function Watchlist() {
                 </button>
               ))}
             </div>
-            <select
+            <select id="watch-order"
               className={decisionStyles.sortOrder}
               aria-label="Sort watchlist"
               value={sortOrder}
               onChange={(event) => setSortOverride(event.target.value)}
             >
-              <option value="name">Alphabetical order</option>
+              <option value="name" title="Alphabetical order">Name · A–Z</option>
+              <option value="magnitude">Biggest moves</option>
               <option value="change">Latest quoted change · dates shown</option>
               <option value="event">Next earnings</option>
               <option value="review">Next review</option>
             </select>
-            <label>
+            <label id="watch-query">
               <SearchIcon size={16} />
               <input
                 aria-label="Filter watchlist"
@@ -319,7 +327,7 @@ export function Watchlist() {
                 return (
                   <li key={symbol}>
                     <Link
-                      className={decisionStyles.company}
+                      data-watch-company="" className={decisionStyles.company}
                       href={researchLink(symbol, prefix)}
                     >
                       <SecurityLogo symbol={symbol} />
@@ -328,11 +336,11 @@ export function Watchlist() {
                         <small>{row?.company?.name || "Open research"}</small>
                       </span>
                     </Link>
-                    <strong className={decisionStyles.posture}>
+                    <strong data-watch-context="" className={decisionStyles.posture}>
                       {signal?.contextLabel || "Checking evidence"}
                     </strong>
                     <Link
-                      className={decisionStyles.pace}
+                      data-watch-zone="" className={decisionStyles.pace}
                       aria-label={`Open ${symbol} Pace`}
                       href={researchLink(symbol, prefix) + "?tab=Pace"}
                       title={signal?.reason}
@@ -346,7 +354,7 @@ export function Watchlist() {
                       className={decisionStyles.evidence}
                       data-watch-evidence=""
                     >
-                      <small>
+                      <small data-next-event={nextDates.has(symbol) || !!calendar.error}>
                         {nextDates.has(symbol)
                           ? `Earnings · ${dateLabel(nextDates.get(symbol))}`
                           : calendar.loading
@@ -390,7 +398,7 @@ export function Watchlist() {
                         <ChevronDown size={15} aria-hidden="true" />
                       </button>{" "}
                     </div>
-                    <div className={decisionStyles.today}>
+                    <div data-watch-price="" className={decisionStyles.today}>
                       <strong>
                         {amount(row?.quote?.price, row?.quote?.currency)}
                       </strong>
@@ -405,6 +413,11 @@ export function Watchlist() {
                       >
                         {percent(row?.quote?.changePct, true)}
                       </span>
+                      {largestMove > 0 && moveSize(symbol) >= 0 && (
+                        <span aria-hidden="true" data-move-track={direction(symbol)}>
+                          <i style={{ width: (moveSize(symbol) / largestMove) * 50 + "%" }} />
+                        </span>
+                      )}
                       <small title={customerText(row?.quote?.source)}>
                         {row?.quote?.asOf
                           ? `${row.quote.stale ? "Older · " : ""}${quoteTime(row.quote.asOf, true)}`

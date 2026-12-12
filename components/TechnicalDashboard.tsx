@@ -404,7 +404,7 @@ export default function TechnicalDashboard({
           </button>
         </header>
         <div className={layout.referenceGroups}>
-          <section className={layout.retracements}>
+          <section data-levels="" className={layout.retracements}>
             <header className={layout.referenceHeading}>
               <h4>Fibonacci retracements</h4>
               <span>63-observation window</span>
@@ -426,7 +426,7 @@ export default function TechnicalDashboard({
                       key={l.ratio}
                       data-position={last && l.price < last ? "below" : "above"}
                     >
-                      <dt>{(l.ratio * 100).toFixed(1)}%</dt>
+                      <dt>{(l.ratio * 100).toFixed(1)}%<span aria-hidden="true"><i style={{width: (l.ratio * 100) + "%"}} /></span></dt>
                       <dd>{m(l.price)}</dd>
                       <dd className={layout.levelDistance}>
                         {last
@@ -443,7 +443,7 @@ export default function TechnicalDashboard({
               </p>
             )}
           </section>
-          <section className={layout.observedLevels}>
+          <section data-channels="" className={layout.observedLevels}>
             <header className={layout.referenceHeading}>
               <h4>Prior price channels</h4>
               <span>Latest close excluded</span>

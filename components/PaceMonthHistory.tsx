@@ -40,7 +40,7 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
     <section className={s.root} aria-label="Previous 12 months Pace history">
       <header>
         <h3>Monthly Pace history</h3>
-        <span>{count} of 12 previous months covered</span>
+        <span>{count} of 12 months</span>
       </header>
       <div
         className={s.scroll}

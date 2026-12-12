@@ -159,7 +159,7 @@ export default function CompanyEventCalendar({
         <div className={`${s.agenda} ${layout.streamPanel}`}>
           <div className={s.agendaHead}>
             <strong title="Impact rankings are not supplied.">
-              Chronological stream · {selected ?? "this month"}
+              {selected ?? "This month"}<span className="sr-only"> · Chronological stream</span>
             </strong>
             {selected && (
               <button type="button" onClick={() => setSelected(null)}>
@@ -204,11 +204,11 @@ export default function CompanyEventCalendar({
           </div>
         </div>
       </div>
-      <p className={s.footnote}>
+      <details data-event-method=""><summary>Dates and coverage</summary><p className={s.footnote}>
         Supplied earnings, filing and transaction dates only. Fiscal periods are
         not announcement dates. Close changes compare available sessions and do
         not establish the cause of a move.
-      </p>
+      </p></details>
     </section>
   );
 }

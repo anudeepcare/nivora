@@ -455,7 +455,8 @@ export function NewsAndFilings({
             role="region"
             aria-label="Recent coverage articles"
           >
-            {[...news.data.items].sort(newestFirst).map((n, i) => (
+            {(() => {
+              const records = [...news.data.items].sort(newestFirst).map((n, i) => (
               <a
                 className="source-row"
                 key={n.url + i}
@@ -470,7 +471,15 @@ export function NewsAndFilings({
                 </span>
                 <ArrowUpRight size={17} />
               </a>
-            ))}
+            ));
+              return <>
+                {records.slice(0,4)}
+                {records.length>4 && <details data-more-records="">
+                  <summary><span>Show all {records.length} articles</span><span>Show fewer articles</span></summary>
+                  {records.slice(4)}
+                </details>}
+              </>;
+            })()}
           </div>
         ) : (
           <p className="au-caption">
@@ -493,7 +502,8 @@ export function NewsAndFilings({
               role="region"
               aria-label="Source filing records"
             >
-              {[...filings.data.filings].sort(newestFirst).map((f) => (
+              {(() => {
+              const records = [...filings.data.filings].sort(newestFirst).map((f) => (
                 <a
                   className="source-row"
                   key={f.url}
@@ -511,7 +521,15 @@ export function NewsAndFilings({
                   </span>
                   <ArrowUpRight size={17} />
                 </a>
-              ))}
+              ));
+              return <>
+                {records.slice(0,4)}
+                {records.length>4 && <details data-more-records="">
+                  <summary><span>Show all {records.length} filings</span><span>Show fewer filings</span></summary>
+                  {records.slice(4)}
+                </details>}
+              </>;
+            })()}
             </div>
           ) : (
             <p className="au-caption">

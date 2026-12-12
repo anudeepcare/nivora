@@ -1002,7 +1002,7 @@ function HoldingsTable({
                     </div>
                     {p.assetType !== "crypto" && (
                       <div>
-                        <dt>Accumulation Pace</dt>
+                        <dt aria-label="Accumulation Pace">Pace</dt>
                         <dd>
                           <PaceBadge
                             signal={state.pace(p.symbol)}

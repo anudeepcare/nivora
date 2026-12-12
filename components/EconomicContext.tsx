@@ -44,9 +44,9 @@ export default function EconomicContext({
       >
         {(
           [
-            ["dividends", "Company dividend dates"],
-            ["economy", "US events · next 7 days"],
-            ["treasury", "Treasury curve"],
+            ["dividends", "Dividends"],
+            ["economy", "US events · 7d"],
+            ["treasury", "Treasuries"],
           ] as const
         ).map(([id, label]) => (
           <button
