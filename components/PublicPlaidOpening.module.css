@@ -854,3 +854,37 @@
     max-width: 610px;
   }
 }
+.opening .hero h1 {
+  font-weight: 610;
+  letter-spacing: -0.055em;
+}
+
+.opening .hero .heroGuide {
+  background: var(--card, white);
+  color: var(--opening-ink);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.opening .hero .heroGuide :is(a, strong) {
+  color: inherit;
+  border-color: var(--line);
+}
+.opening .hero .heroGuide :is(small, p) {
+  color: var(--guide-faint);
+  border-color: var(--line);
+}
+.opening .hero .heroGuide a:hover strong,
+.opening .hero .heroGuide a:nth-of-type(2) strong {
+  color: var(--journal-accent);
+}
+:global(html[data-theme="light"]) .opening.opening {
+  --opening-art: #faf9f4;
+}
+.opening .hero::after {
+  content: "";
+  display: block;
+  grid-column: 1/-1;
+  background: url("/auryn-landscape.svg") center/100% 100% no-repeat;
+  height: clamp(64px, 7vw, 108px);
+  opacity: 0.78;
+}

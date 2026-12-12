@@ -843,3 +843,151 @@
     font-size: 0.86rem;
   }
 }
+
+@media (max-width: 760px) {
+  :global(#auryn-app) .research.section .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  :global(#auryn-app) .research.section .card[data-trend-symbol] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "company quote" "company change" "date history";
+    align-items: center;
+    min-height: 0;
+    gap: 2px 6px;
+    padding: 12px;
+    box-shadow: none;
+    background: none;
+    border: none;
+    border-radius: 0;
+  }
+  :global(#auryn-app) .research.section .card[data-trend-symbol] + .card {
+    border-top: 1px solid var(--line);
+  }
+  .research.section .card .company {
+    grid-area: company;
+    position: relative;
+    gap: 8px;
+    min-width: 0;
+  }
+  .research.section .card .company :global(.security-logo) {
+    width: 34px !important;
+    height: 34px !important;
+    flex: none;
+  }
+  .research.section .card .company h3 {
+    font: 500 13px/1.35 var(--font-ui);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 1px 0 0;
+    color: var(--muted);
+  }
+  .research.section .card .symbol {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+  .research.section .card .open {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: none;
+  }
+  .research.section .card .open svg {
+    display: none;
+  }
+  .research.section .card .quote {
+    grid-area: quote;
+    margin: 0;
+    justify-content: end;
+  }
+  .research.section .card .quote strong {
+    font-size: 18px;
+    letter-spacing: -0.025em;
+  }
+  .research.section .card .quote .currency {
+    font-size: 10px;
+    max-width: 66px;
+  }
+  .research.section .card .change {
+    grid-area: change;
+    margin: 0;
+    justify-content: end;
+  }
+  .research.section .changeValue + span {
+    display: none;
+  }
+  .research.section .card .asOf {
+    grid-area: date;
+    font-size: 11px;
+    margin: 0;
+  }
+  .research.section .card :is(.history, .unavailable) {
+    grid-area: history;
+    width: 100px;
+    justify-self: end;
+    margin: 0;
+    min-height: 0;
+    padding: 0;
+    position: relative;
+  }
+  .research.section .card .history svg {
+    height: 42px;
+    width: 100%;
+    min-height: 0;
+  }
+  .research.section .historyLabel[data-active="false"] {
+    display: none;
+  }
+  .research.section .historyLabel[data-active="true"] {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    background: var(--card);
+    width: max-content;
+    font-size: 12px;
+    pointer-events: none;
+  }
+  .research.section .heading {
+    align-items: center;
+    margin: 0 0 10px;
+  }
+  .research.section .heading h2 {
+    font-size: 18px;
+  }
+  .research.section .heading p {
+    font-size: 12px;
+    margin: 3px 0 0;
+  }
+  .research.section .heading .explore {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--reading-soft);
+  }
+}
+@media (min-width: 365px) and (max-width: 760px) {
+  :global(#auryn-app) .research.section .card[data-trend-symbol] {
+    grid-template-columns: minmax(0, 1fr) 21% auto;
+    grid-template-areas: "company history quote" "company history change" "date history change";
+    padding: 12px 10px;
+    gap: 1px 6px;
+  }
+  .research.section .card :is(.history, .unavailable) {
+    width: 100%;
+    align-self: center;
+  }
+  .research.section .card .quote strong {
+    font-size: 16px;
+  }
+  .research.section .card .asOf {
+    font-size: 10.5px;
+  }
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 140" preserveAspectRatio="none" fill="none">
+<path d="M-5 96 C110 105 170 112 292 53 S385 22 415 15" stroke="#d1ccff" stroke-opacity="0.30" stroke-width=".95"/>
+<path d="M-5 98 C110 101 170 116 292 53 S385 26 415 18" stroke="#d1ccff" stroke-opacity="0.32" stroke-width=".95"/>
+<path d="M-5 100 C110 97 170 120 292 53 S385 30 415 21" stroke="#d1ccff" stroke-opacity="0.35" stroke-width=".95"/>
+<path d="M-5 102 C110 93 170 124 292 53 S385 34 415 24" stroke="#d1ccff" stroke-opacity="0.37" stroke-width=".95"/>
+<path d="M-5 104 C110 89 170 128 292 53 S385 38 415 27" stroke="#d1ccff" stroke-opacity="0.39" stroke-width=".95"/>
+<path d="M-5 106 C110 85 170 132 292 53 S385 42 415 30" stroke="#d1ccff" stroke-opacity="0.41" stroke-width=".95"/>
+<path d="M-5 108 C110 81 170 136 292 53 S385 46 415 33" stroke="#d1ccff" stroke-opacity="0.44" stroke-width=".95"/>
+<path d="M-5 110 C110 77 170 140 292 53 S385 50 415 36" stroke="#d1ccff" stroke-opacity="0.46" stroke-width=".95"/>
+<path d="M-5 112 C110 73 170 144 292 53 S385 54 415 39" stroke="#d1ccff" stroke-opacity="0.48" stroke-width=".95"/>
+<path d="M-5 114 C110 69 170 148 292 53 S385 58 415 42" stroke="#d1ccff" stroke-opacity="0.51" stroke-width=".95"/>
+<path d="M-5 116 C110 65 170 152 292 53 S385 62 415 45" stroke="#d1ccff" stroke-opacity="0.53" stroke-width=".95"/>
+<path d="M-5 118 C110 61 170 156 292 53 S385 66 415 48" stroke="#d1ccff" stroke-opacity="0.55" stroke-width=".95"/>
+<path d="M-5 120 C110 57 170 160 292 53 S385 70 415 51" stroke="#d1ccff" stroke-opacity="0.58" stroke-width=".95"/>
+<path d="M-5 122 C110 53 170 164 292 53 S385 74 415 54" stroke="#d1ccff" stroke-opacity="0.60" stroke-width=".95"/>
+<path d="M-5 124 C110 49 170 168 292 53 S385 78 415 57" stroke="#d1ccff" stroke-opacity="0.62" stroke-width=".95"/>
+<path d="M-5 126 C110 45 170 172 292 53 S385 82 415 60" stroke="#d1ccff" stroke-opacity="0.65" stroke-width=".95"/>
+<path d="M-5 128 C110 41 170 176 292 53 S385 86 415 63" stroke="#d1ccff" stroke-opacity="0.67" stroke-width=".95"/>
+<path d="M-5 130 C110 37 170 180 292 53 S385 90 415 66" stroke="#d1ccff" stroke-opacity="0.69" stroke-width=".95"/>
+<path d="M292 41l12 12-12 12-12-12z" fill="#78e4ca"/><path d="M292 41v24l-12-12z" fill="#c8f7df"/></svg>

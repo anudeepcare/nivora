@@ -214,15 +214,19 @@ export default function EditionChart({
         >
           <defs>
             <linearGradient id={id} x2="0" y2="1">
-              <stop stopColor="#74f1d6" stopOpacity=".31" />
-              <stop offset="1" stopColor="#74f1d6" stopOpacity="0" />
+              <stop stopColor="var(--price-teal, #74f1d6)" stopOpacity=".31" />
+              <stop
+                offset="1"
+                stopColor="var(--price-teal, #74f1d6)"
+                stopOpacity="0"
+              />
             </linearGradient>
           </defs>
           {[6, 55, 104].map((y) => (
             <path
               key={y}
               d={"M0 " + y + "H500"}
-              stroke="#ffffff40"
+              stroke="var(--price-grid, #ffffff40)"
               strokeDasharray="3 5"
             />
           ))}
@@ -237,21 +241,24 @@ export default function EditionChart({
               />
               <path
                 d={"M" + path[pinned][0] + " 0v110"}
-                stroke="#ffcc89"
+                stroke="var(--price-compare, #ffcc89)"
                 strokeDasharray="3 3"
               />
               <circle
                 cx={path[pinned][0]}
                 cy={path[pinned][1]}
                 r="4"
-                fill="#ffcc89"
+                fill="var(--price-compare, #ffcc89)"
               />
             </g>
           )}
           {showCandles ? (
             rows.map((bar, i) => {
               const x = path[i][0],
-                color = bar.close >= bar.open ? "#57efd0" : "#ff94a4";
+                color =
+                  bar.close >= bar.open
+                    ? "var(--price-teal, #57efd0)"
+                    : "var(--price-red, #ff94a4)";
               const w = Math.max(1, Math.min(22, 320 / rows.length));
               return (
                 <g key={bar.time} stroke={color} fill={color}>
@@ -280,7 +287,7 @@ export default function EditionChart({
               />
               <polyline
                 points={path.join(" ")}
-                stroke="#83f1d6"
+                stroke="var(--price-teal, #83f1d6)"
                 strokeWidth="1.8"
                 vectorEffect="non-scaling-stroke"
                 fill="none"
@@ -291,17 +298,20 @@ export default function EditionChart({
           {cursor !== null && (
             <path
               d={"M0 " + path[index][1] + "H500"}
-              stroke="#ffffff88"
+              stroke="var(--price-rule, #ffffff88)"
               strokeDasharray="4 4"
             />
           )}
-          <path d={"M" + path[index][0] + " 0v110"} stroke="#ffffff77" />
+          <path
+            d={"M" + path[index][0] + " 0v110"}
+            stroke="var(--price-rule, #ffffff77)"
+          />
           {cursor !== null && (
             <circle
               cx={path[index][0]}
               cy={path[index][1]}
               r="9"
-              fill="#a4ffe6"
+              fill="var(--price-teal, #a4ffe6)"
               opacity=".2"
             />
           )}
@@ -309,7 +319,7 @@ export default function EditionChart({
             cx={path[index][0]}
             cy={path[index][1]}
             r="3.5"
-            fill="#a4ffe6"
+            fill="var(--price-teal, #a4ffe6)"
           />
         </svg>
         <div>

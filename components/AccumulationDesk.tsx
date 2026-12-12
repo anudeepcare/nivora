@@ -18,6 +18,7 @@ import { weeklyAccumulation } from "@/lib/accumulation-weekly";
 import { evaluateAccumulation } from "@/lib/accumulation-evaluation";
 import { amount, percent, dateLabel } from "@/lib/format";
 import { aurynDecision } from "@/lib/auryn-decision";
+import { PricePace, BehindReading } from "./PricePace";
 import PaceHelp from "./PaceHelp";
 import { paceCode } from "@/lib/pace-presentation";
 import { PriceChart } from "./Charts";
@@ -32,6 +33,7 @@ export default function AccumulationDesk({
 }: {
   research: Research;
 }) {
+  const insightsKey = `insights-${r.company.symbol}`;
   const [cadence, setCadence] = useState<"monthly" | "weekly">("monthly");
   const decision = useMemo(
     () =>
@@ -135,13 +137,13 @@ export default function AccumulationDesk({
       className={`accumulation-desk ${styles.paceChartFirst} ${detail.desk}`}
     >
       <header className="accumulation-desk-head">
-        <div>
-          <span className="eyebrow">
-            {weekly
-              ? "Weekly conditions · separate time horizon"
-              : "Cycle-relative · monthly discipline"}
-          </span>
-          <h2 className={detail.brand}>
+        <div className="zone-panel">
+          <h2
+            className={detail.brand}
+            title={
+              weekly ? "Weekly conditions" : "Cycle-relative monthly conditions"
+            }
+          >
             <img src="/pace-diamond.svg" width="24" height="24" alt="" /> AURYN
             Pace
           </h2>
@@ -152,248 +154,263 @@ export default function AccumulationDesk({
             </p>
           )}
 
-          <>
-            {weekly && <small>Company stance uses the monthly model</small>}
-            {activeLevel != null && decision.context && (
-              <div className={detail.reason}>
-                <strong>{decision.context.title}</strong>
+          <div
+            className="auryn-detail-tabs auryn-tab-inline"
+            aria-label="Accumulation time horizon"
+          >
+            {(["monthly", "weekly"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={cadence === v}
+                onClick={() => {
+                  setCadence(v);
+                  setChartMode(null);
+                }}
+              >
+                {v === "monthly" ? "Monthly" : "Weekly"}
+              </button>
+            ))}
+          </div>
+          {activeLevel != null && (
+            <div
+              className="zone-reading"
+              aria-label="Pace level"
+              aria-live="polite"
+            >
+              <PaceDial level={activeLevel} />
+              <div className="zone-dates">
+                {nowLevel != null && closedLevel != null && (
+                  <span>
+                    Last close <b>{paceCode(closedLevel)}</b>
+                  </span>
+                )}
+                <span>
+                  {nowLevel != null ? "Forming" : "Confirmed"} ·{" "}
+                  {dateLabel(
+                    (nowLevel != null ? chosen.forming : confirmed)?.date,
+                  )}
+                </span>
               </div>
-            )}
-            <details className={detail.model}>
-              <summary>
-                {activeLevel == null
-                  ? "Separate company assessment"
-                  : "Monthly model actions"}
-              </summary>
-              <dl className="stance-line" aria-label="Company model stance">
-                {stance.entry === stance.holding ? (
+            </div>
+          )}
+        </div>
+        <PricePace
+          key={r.company.symbol + cadence}
+          r={r}
+          weekly={weekly}
+          history={chosen.history}
+        />
+      </header>
+      {nowLevel != null && closedLevel != null && (
+        <section className="pace-change">
+          <h3>{nowLevel === closedLevel ? "Same zone" : "What changed?"}</h3>
+          <p>
+            {nowLevel === closedLevel
+              ? `The current reading matches the previous ${weekly ? "week" : "month"}’s close at ${paceCode(closedLevel)}.`
+              : `The reading moved from ${paceCode(closedLevel)} to ${paceCode(nowLevel)}.`}{" "}
+            It can still change before the {weekly ? "week" : "month"} closes.
+          </p>
+        </section>
+      )}
+      <BehindReading r={r} />
+      <div className={detail.interpretation}>
+        <>
+          {weekly && <small>Company stance uses the monthly model</small>}
+          {activeLevel != null && decision.context && (
+            <div className={detail.reason}>
+              <strong>{decision.context.title}</strong>
+            </div>
+          )}
+          <details className={detail.model}>
+            <summary>
+              {activeLevel == null
+                ? "Separate company assessment"
+                : "Monthly model actions"}
+            </summary>
+            <dl className="stance-line" aria-label="Company model stance">
+              {stance.entry === stance.holding ? (
+                <div>
+                  <dt>New purchase &amp; existing holding</dt>
+                  <dd>{describe(stance.entry)}</dd>
+                </div>
+              ) : (
+                <>
                   <div>
-                    <dt>New purchase &amp; existing holding</dt>
+                    <dt>New purchase</dt>
                     <dd>{describe(stance.entry)}</dd>
                   </div>
-                ) : (
-                  <>
-                    <div>
-                      <dt>New purchase</dt>
-                      <dd>{describe(stance.entry)}</dd>
-                    </div>
-                    <div>
-                      <dt>Existing holding</dt>
-                      <dd>{describe(stance.holding)}</dd>
-                    </div>
-                  </>
-                )}
-              </dl>
-              {decision.context && (
-                <>
-                  <p>{decision.context.why}</p>
-                  <p>{decision.context.next}</p>
+                  <div>
+                    <dt>Existing holding</dt>
+                    <dd>{describe(stance.holding)}</dd>
+                  </div>
                 </>
               )}
-            </details>
-          </>
-          <div className={styles.paceMeta}>
-            <small>Settled prices</small>
-            <PaceHelp trigger="What does P mean?" />
-          </div>
-        </div>
-        <div className={detail.ladder} aria-label="Pace level">
-          <div>
-            <strong>
-              {activeLevel == null
-                ? "Pace unavailable"
-                : (nowLevel != null ? "Forming " : "Closed ") +
-                  paceCode(activeLevel) +
-                  " · " +
-                  [
-                    "Pause",
-                    "Watch",
-                    "Start small",
-                    "Build gradually",
-                    "Deep zone",
-                  ][activeLevel]}
-            </strong>
-            <span>
-              {closedLevel != null && nowLevel != null
-                ? "Previous close · " + paceCode(closedLevel)
-                : weekly
-                  ? "Weekly"
-                  : "Monthly"}
-            </span>
-          </div>
-          <ol>
-            {["Pause", "Watch", "Start", "Build", "Deep"].map((name, i) => (
-              <li
-                key={name}
-                aria-current={activeLevel === i ? "step" : undefined}
-                style={
-                  { "--level": colours[i] } as import("react").CSSProperties
-                }
-              >
-                <b>P{i}</b>
-                <span>{name}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div
-          className="auryn-detail-tabs auryn-tab-inline"
-          aria-label="Accumulation time horizon"
-        >
-          {(["monthly", "weekly"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={cadence === v}
-              onClick={() => {
-                setCadence(v);
-                setChartMode(null);
-              }}
-            >
-              {v === "monthly" ? "Monthly" : "Weekly"}
-            </button>
-          ))}
-        </div>
-      </header>
-      <div className={detail.study}>
-        <div className={detail.observations}>
-          <h3>Price basis</h3>
-          <details className={detail.readingDates}>
-            <summary>Reading dates &amp; status</summary>
-            <div className={styles.paceReadings}>
-              <PaceReadings compact readings={periods} />
-            </div>
-          </details>
-          <div className={detail.priceBasis}>
-            <dl aria-label="Price observation basis">
-              <div>
-                <dt>Settled chart close</dt>
-                <dd>
-                  <strong>
-                    {amount(monthly.at(-1)?.close, r.quote.currency)}
-                  </strong>
-                  <small>{dateLabel(monthly.at(-1)?.time)}</small>
-                </dd>
-              </div>
-              <div>
-                <dt>Latest quoted price</dt>
-                <dd>
-                  <strong>{amount(r.quote.price, r.quote.currency)}</strong>
-                  <small>
-                    {r.quote.asOf &&
-                    !/^\d{4}-\d{2}-\d{2}$/.test(r.quote.asOf) &&
-                    Number.isFinite(Date.parse(r.quote.asOf))
-                      ? new Date(r.quote.asOf)
-                          .toISOString()
-                          .replace("T", " ")
-                          .slice(0, 16) + " UTC"
-                      : r.quote.asOf && /^\d{4}-\d{2}-\d{2}$/.test(r.quote.asOf)
-                        ? `${dateLabel(r.quote.asOf)} · time not supplied`
-                        : "Observation time not supplied"}
-                    {r.quote.stale ? " · stale" : ""}
-                  </small>
-                </dd>
-              </div>
             </dl>
-            <small>
-              The quote is not used to overwrite settled chart history.
-            </small>
-          </div>
-        </div>
-        <figure className="accumulation-chart">
-          <figcaption className={detail.chartHeading}>
-            <span>{weekly ? "Weekly" : "Monthly"} price history</span>
-            <small>
-              {monthly.length} displayed {weekly ? "weeks" : "months"} ·{" "}
-              {area
-                ? "Closing prices"
-                : activeLevel == null
-                  ? "Gray indicates unavailable zones"
-                  : "Pace colors, not price direction"}
-            </small>
-            <div
-              role="group"
-              className={detail.modes}
-              aria-label="Pace chart style"
-            >
-              <button
-                type="button"
-                aria-pressed={!area}
-                onClick={() => setChartMode("candles")}
-              >
-                Candles
-              </button>
-              <button
-                type="button"
-                aria-pressed={area}
-                onClick={() => setChartMode("area")}
-              >
-                Area
-              </button>
-            </div>
-          </figcaption>
-          <PriceChart
-            currency={r.quote.currency}
-            bars={monthly}
-            range={weekly ? "weekly-policy-v1" : chosen.version}
-            style={area ? "line" : "candles"}
-            candleColors={candleColors}
-            levels={levels}
-            referenceValuesInLegend
-          />
-          <details className={detail.legendDisclosure}>
-            <summary>Chart colors &amp; Pace definitions</summary>
-            <div className="accumulation-legend" aria-label="Chart zone legend">
-              <p className={detail.zoneKeyLabel}>
-                Pace zones · Price conditions, not recommendations
-              </p>
-              <div className={detail.stageScale}>
-                {[0, 1, 2, 3, 4].map((n) => (
-                  <span
-                    key={n}
-                    className={paceStyles.palette}
-                    data-pace-level={n}
-                    style={
-                      {
-                        "--chart-zone": colours[n],
-                      } as import("react").CSSProperties
-                    }
-                  >
-                    <strong>
-                      <i
-                        style={{ background: colours[n] }}
-                        aria-hidden="true"
-                      />
-                      {paceCode(n)}
-                    </strong>
-                    <small>
-                      {
-                        ["Pause", "Watch", "Start small", "Build", "Deep zone"][
-                          n
-                        ]
-                      }
-                    </small>
-                  </span>
-                ))}
-              </div>
-              <span>
-                <i
-                  style={{ background: paceExtensionColour }}
-                  aria-hidden="true"
-                />
-                Price-extension review
-              </span>
-              <span>
-                <i
-                  style={{ background: paceUnavailableColour }}
-                  aria-hidden="true"
-                />
-                No eligible signal
-              </span>
-            </div>
+            {decision.context && (
+              <>
+                <p>{decision.context.why}</p>
+                <p>{decision.context.next}</p>
+              </>
+            )}
           </details>
-        </figure>
+        </>
+        <div className={styles.paceMeta}>
+          <small>Settled prices</small>
+          <PaceHelp trigger="What does P mean?" />
+        </div>
       </div>
+      <details className={detail.advanced}>
+        <summary>Advanced chart · Candles, ranges &amp; price basis</summary>
+
+        <div className={detail.study}>
+          <div className={detail.observations}>
+            <h3>Price basis</h3>
+            <details className={detail.readingDates}>
+              <summary>Reading dates &amp; status</summary>
+              <div className={styles.paceReadings}>
+                <PaceReadings compact readings={periods} />
+              </div>
+            </details>
+            <div className={detail.priceBasis}>
+              <dl aria-label="Price observation basis">
+                <div>
+                  <dt>Settled chart close</dt>
+                  <dd>
+                    <strong>
+                      {amount(monthly.at(-1)?.close, r.quote.currency)}
+                    </strong>
+                    <small>{dateLabel(monthly.at(-1)?.time)}</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Latest quoted price</dt>
+                  <dd>
+                    <strong>{amount(r.quote.price, r.quote.currency)}</strong>
+                    <small>
+                      {r.quote.asOf &&
+                      !/^\d{4}-\d{2}-\d{2}$/.test(r.quote.asOf) &&
+                      Number.isFinite(Date.parse(r.quote.asOf))
+                        ? new Date(r.quote.asOf)
+                            .toISOString()
+                            .replace("T", " ")
+                            .slice(0, 16) + " UTC"
+                        : r.quote.asOf &&
+                            /^\d{4}-\d{2}-\d{2}$/.test(r.quote.asOf)
+                          ? `${dateLabel(r.quote.asOf)} · time not supplied`
+                          : "Observation time not supplied"}
+                      {r.quote.stale ? " · stale" : ""}
+                    </small>
+                  </dd>
+                </div>
+              </dl>
+              <small>
+                The quote is not used to overwrite settled chart history.
+              </small>
+            </div>
+          </div>
+          <figure className="accumulation-chart">
+            <figcaption className={detail.chartHeading}>
+              <span>{weekly ? "Weekly" : "Monthly"} price history</span>
+              <small>
+                {monthly.length} displayed {weekly ? "weeks" : "months"} ·{" "}
+                {area
+                  ? "Closing prices"
+                  : activeLevel == null
+                    ? "Gray indicates unavailable zones"
+                    : "Pace colors, not price direction"}
+              </small>
+              <div
+                role="group"
+                className={detail.modes}
+                aria-label="Pace chart style"
+              >
+                <button
+                  type="button"
+                  aria-pressed={!area}
+                  onClick={() => setChartMode("candles")}
+                >
+                  Candles
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={area}
+                  onClick={() => setChartMode("area")}
+                >
+                  Area
+                </button>
+              </div>
+            </figcaption>
+            <PriceChart
+              currency={r.quote.currency}
+              bars={monthly}
+              range={weekly ? "weekly-policy-v1" : chosen.version}
+              style={area ? "line" : "candles"}
+              candleColors={candleColors}
+              levels={levels}
+              referenceValuesInLegend
+            />
+            <details className={detail.legendDisclosure}>
+              <summary>Chart colors &amp; Pace definitions</summary>
+              <div
+                className="accumulation-legend"
+                aria-label="Chart zone legend"
+              >
+                <p className={detail.zoneKeyLabel}>
+                  Pace zones · Price conditions, not recommendations
+                </p>
+                <div className={detail.stageScale}>
+                  {[0, 1, 2, 3, 4].map((n) => (
+                    <span
+                      key={n}
+                      className={paceStyles.palette}
+                      data-pace-level={n}
+                      style={
+                        {
+                          "--chart-zone": colours[n],
+                        } as import("react").CSSProperties
+                      }
+                    >
+                      <strong>
+                        <i
+                          style={{ background: colours[n] }}
+                          aria-hidden="true"
+                        />
+                        {paceCode(n)}
+                      </strong>
+                      <small>
+                        {
+                          [
+                            "Pause",
+                            "Watch",
+                            "Start small",
+                            "Build",
+                            "Deep zone",
+                          ][n]
+                        }
+                      </small>
+                    </span>
+                  ))}
+                </div>
+                <span>
+                  <i
+                    style={{ background: paceExtensionColour }}
+                    aria-hidden="true"
+                  />
+                  Price-extension review
+                </span>
+                <span>
+                  <i
+                    style={{ background: paceUnavailableColour }}
+                    aria-hidden="true"
+                  />
+                  No eligible signal
+                </span>
+              </div>
+            </details>
+          </figure>
+        </div>
+      </details>{" "}
       {!!levels.length && (
         <details open className={detail.levels}>
           <summary>Conditional zone prices</summary>
@@ -493,7 +510,7 @@ export default function AccumulationDesk({
           {evidenceOpened && <PaceEvidenceJourney research={r} />}
         </details>
       )}
-      {!weekly && <PaceHistoryInsights research={r} key={`insights-${r.company.symbol}`} />}
+      {!weekly && <PaceHistoryInsights research={r} key={insightsKey} />}
       <details className="policy-rules" data-research-disclosure>
         <summary>See the rules and price assumptions</summary>
         <p className="small muted">
@@ -638,5 +655,91 @@ export default function AccumulationDesk({
         </section>
       )}
     </section>
+  );
+}
+
+// Five equal sectors encode categories, not a continuous investment score.
+const dialZones = [
+  "Pause",
+  "Watch",
+  "Start small",
+  "Build gradually",
+  "Deep zone",
+];
+const dialInk = ["#da922a", "#8192ad", "#269d88", "#427ad6", "#7355cf"];
+export function PaceDial({ level }: { level: number }) {
+  return (
+    <svg
+      className="zone-dial"
+      role="img"
+      aria-label={paceCode(level) + " · " + dialZones[level]}
+      viewBox="-6 -20 352 194"
+    >
+      {dialZones.map((label, i) => (
+        <g key={label} data-active={i === level}>
+          <path
+            d={Array.from({ length: 21 }, (_, tick) => {
+              const angle = ((tick + 0.5) * Math.PI) / 105;
+              const point = (radius: number) =>
+                [
+                  (170 - radius * Math.cos(angle)).toFixed(2),
+                  (161 - radius * Math.sin(angle)).toFixed(2),
+                ].join(",");
+              return "M" + point(120) + "L" + point(156);
+            }).join(" ")}
+            stroke={dialInk[i]}
+            strokeWidth="2.45"
+            strokeLinecap="butt"
+            fill="none"
+            strokeOpacity={i === level ? 1 : 0.46}
+            transform={"rotate(" + i * 36 + " 170 161)"}
+          />
+        </g>
+      ))}
+      <g transform={"rotate(" + (level * 36 + 18) + " 170 161)"}>
+        <rect
+          x="23"
+          y="152"
+          width="18"
+          height="18"
+          rx="4"
+          fill={dialInk[level]}
+          stroke="var(--card)"
+          strokeWidth="3"
+          transform="rotate(45 32 161)"
+        />
+      </g>
+      {dialZones.map((label, i) => (
+        <text
+          key={label}
+          x={(170 - 169 * Math.cos(((i + 0.5) * Math.PI) / 5)).toFixed(2)}
+          y={(166 - 170 * Math.sin(((i + 0.5) * Math.PI) / 5)).toFixed(2)}
+          fill="var(--ink)"
+          textAnchor="middle"
+          fontSize="13"
+          fontWeight="650"
+        >{`P${i}`}</text>
+      ))}
+      <text
+        x="170"
+        y="130"
+        textAnchor="middle"
+        fontSize="51"
+        fontWeight="700"
+        fill="var(--journal-accent)"
+      >
+        {paceCode(level)}
+      </text>
+      <text
+        x="170"
+        y="158"
+        textAnchor="middle"
+        fontWeight="620"
+        fontSize="19"
+        fill="var(--ink)"
+      >
+        {dialZones[level]}
+      </text>
+    </svg>
   );
 }

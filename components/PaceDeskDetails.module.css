@@ -828,3 +828,235 @@
   color: white;
   box-shadow: inset 0 -5px #45deb6;
 }
+:global(#auryn-app) .desk.desk > :global(.accumulation-desk-head) {
+  display: grid;
+  grid-template-columns: minmax(245px, 25%) minmax(0, 1fr);
+  gap: clamp(20px, 2vw, 40px);
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 90% 6%, #1d3e54, transparent 62%),
+    linear-gradient(120deg, #182039, #212044);
+  box-shadow: none;
+  border: 0;
+  border-radius: 18px;
+  padding: clamp(18px, 2vw, 34px);
+  color: #f7fbff;
+}
+:global(#auryn-app)
+  .desk.desk
+  > :global(.accumulation-desk-head)
+  > div:first-child {
+  display: grid;
+  gap: 16px;
+  border-right: 1px solid #ffffff26;
+  padding-right: 18px;
+  min-width: 0;
+}
+:global(#auryn-app) .desk.desk > :global(.accumulation-desk-head) .brand {
+  font: 620 0.9rem/1.3 var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #d5e4f4;
+  margin: 0;
+}
+.desk .spot {
+  display: grid;
+  gap: 8px;
+}
+.desk .spot strong {
+  font: 620 clamp(1.65rem, 2.15vw, 2.8rem) / 1.15 var(--font-ui);
+  letter-spacing: -0.035em;
+  color: white;
+}
+.desk .spot em {
+  color: #8be1c7;
+  font-style: normal;
+}
+.desk .spot small,
+.desk .noHistory {
+  color: #d5ddf0;
+}
+.desk .spot ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  padding: 0;
+  margin: 14px 0;
+}
+.desk .spot li {
+  border-top: 5px solid #ffffff38;
+  padding-top: 7px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #c9d1e5;
+}
+.desk .spot li[aria-current] {
+  border-color: #7adebd;
+  color: #99efd6;
+  font-weight: 700;
+}
+:global(#auryn-app) .desk [aria-label="Accumulation time horizon"] {
+  background: #ffffff10;
+  justify-self: start;
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+}
+:global(#auryn-app) .desk [aria-label="Accumulation time horizon"] button {
+  background: transparent;
+  color: #dae1f5;
+  min-height: 36px;
+  border-radius: 7px;
+  box-shadow: none;
+}
+:global(#auryn-app)
+  .desk
+  [aria-label="Accumulation time horizon"]
+  button[aria-pressed="true"] {
+  background: #d8efe9;
+  color: #183336;
+}
+.interpretation {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px 22px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.advanced > summary {
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--plaid-focus);
+  cursor: pointer;
+}
+@media (max-width: 850px) {
+  :global(#auryn-app) .desk.desk > :global(.accumulation-desk-head) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+  :global(#auryn-app)
+    .desk.desk
+    > :global(.accumulation-desk-head)
+    > div:first-child {
+    padding: 0 0 12px;
+    border-right: none;
+    border-bottom: 1px solid #ffffff26;
+    gap: 10px;
+  }
+  .desk .spot ol {
+    margin: 4px 0;
+  }
+}
+@media (min-width: 360px) and (max-width: 850px) {
+  :global(#auryn-app)
+    .desk.desk
+    > :global(.accumulation-desk-head)
+    > div:first-child {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  :global(#auryn-app) .desk.desk > :global(.accumulation-desk-head) .brand {
+    font-size: 0.78rem;
+    gap: 5px;
+    letter-spacing: 0.055em;
+  }
+  :global(#auryn-app) .desk [aria-label="Accumulation time horizon"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  :global(#auryn-app) .desk [aria-label="Accumulation time horizon"] button {
+    font-size: 0.8rem;
+    padding-inline: 8px;
+  }
+  .spot,
+  .noHistory {
+    grid-column: 1/-1;
+  }
+  .desk .spot {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 5px 9px;
+  }
+  .desk .spot strong {
+    font-size: 1.36rem;
+  }
+  .desk .spot small {
+    text-align: right;
+    font-size: 0.76rem;
+  }
+  .desk .spot ol,
+  .desk .spot small:last-child {
+    grid-column: 1/-1;
+  }
+}
+:global(#auryn-app) .desk.desk > :global(.accumulation-desk-head) {
+  background: var(--card);
+  border: 1px solid var(--auryn-rule);
+  color: var(--ink);
+  padding: clamp(12px, 1.3vw, 24px);
+  border-radius: 18px;
+  gap: clamp(18px, 2vw, 38px);
+}
+:global(#auryn-app)
+  .desk.desk
+  > :global(.accumulation-desk-head)
+  > div:first-child {
+  background: var(--auryn-wave);
+  padding: clamp(16px, 1.55vw, 30px);
+  border: 0;
+  border-radius: 14px;
+  align-self: stretch;
+  align-content: start;
+  gap: 15px;
+}
+:global(#auryn-app) .desk.desk .spot strong {
+  color: white;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+:global(#auryn-app) .desk.desk .spot em {
+  color: #fff;
+}
+:global(#auryn-app) .desk.desk .spot :is(small, li),
+:global(#auryn-app) .desk.desk .noHistory {
+  color: #f4f0ff;
+}
+:global(#auryn-app) .desk.desk .spot li[aria-current] {
+  color: #b3ffe5;
+}
+:global(#auryn-app) .desk.desk > :global(.accumulation-desk-head) .brand {
+  color: white;
+  letter-spacing: 0.08em;
+}
+@media (min-width: 851px) {
+  :global(#auryn-app) .desk.desk > :global(.accumulation-desk-head) {
+    grid-template-columns: minmax(260px, 25%) minmax(0, 1fr);
+  }
+  :global(#auryn-app)
+    .desk.desk
+    > :global(.accumulation-desk-head)
+    > div:first-child {
+    padding-bottom: 64px;
+  }
+}
+@media (max-width: 850px) {
+  :global(#auryn-app)
+    .desk.desk
+    > :global(.accumulation-desk-head)
+    > div:first-child {
+    gap: 8px;
+    padding: 14px;
+  }
+}
+@media (max-width: 850px) {
+  :global(#auryn-app)
+    .desk.desk
+    > :global(.accumulation-desk-head)
+    > div:first-child {
+    background: linear-gradient(116deg, #504395, #6654ac);
+  }
+}

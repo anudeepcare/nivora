@@ -1,0 +1,270 @@
+"use client";
+import { useState, useMemo, useId } from "react";
+import { pricePace } from "@/lib/price-pace";
+import { adaptiveSettledBars } from "@/lib/accumulation-policy-v7";
+import { referenceAtlas } from "@/lib/reference-atlas";
+import { atlasTrends } from "@/lib/atlas-trends";
+import { dateLabel, amount, percent } from "@/lib/format";
+import type { Research } from "@/lib/types";
+import s from "./PricePace.module.css";
+
+export function PricePace({
+  r,
+  weekly,
+  history,
+}: {
+  r: Research;
+  weekly: boolean;
+  history: readonly { date: string; multiplier: number }[];
+}) {
+  const [months, setMonths] = useState(3);
+  const [cursor, setCursor] = useState<number | null>(null);
+  const id = useId().replace(/:/g, "");
+  const crypto = r.company.assetType === "crypto";
+  const points = useMemo(
+    () =>
+      pricePace(
+        adaptiveSettledBars(
+          r.history,
+          r.retrievedAt,
+          crypto ? "crypto" : "us-equity",
+        ),
+        history,
+        months,
+        weekly,
+        crypto,
+      ),
+    [r, history, weekly, crypto, months],
+  );
+  if (points.length < 2)
+    return (
+      <div className={s.empty}>
+        More settled prices are needed for this chart.
+      </div>
+    );
+  const last = points.length - 1;
+  const index = Math.min(last, cursor ?? last);
+  const selected = points[index];
+  const values = points.map((p) => p.close);
+  const min = Math.min(...values),
+    max = Math.max(...values);
+  const pad = (max - min || max) * 0.09;
+  const low = min - pad,
+    high = max + pad;
+  const x = (i: number) => (1000 * i) / last;
+  const y = (v: number) => (200 * (high - v)) / (high - low);
+  const path = points
+    .map((p, i) => (i ? "L" : "M") + x(i) + "," + y(p.close))
+    .join(" ");
+  const runs: { start: number; level: number | null; count: number }[] = [];
+  points.forEach(({ level }, i) => {
+    const prev = runs.at(-1);
+    if (prev && prev.level === level) prev.count++;
+    else runs.push({ level, start: i, count: 1 });
+  });
+  const change = 100 * (values[last] / values[0] - 1);
+  const money = (v: number) => amount(v, r.quote.currency);
+  const status =
+    dateLabel(selected.time) +
+    " · " +
+    money(selected.close) +
+    " · " +
+    (selected.level === null
+      ? "No confirmed zone"
+      : "P" + selected.level + " confirmed " + dateLabel(selected.asOf));
+  return (
+    <section className={s.plot} aria-label="Price and confirmed Pace history">
+      <div className={s.top}>
+        <h3>
+          Price &amp; Pace{" "}
+          <span data-loss={change < 0}>{percent(change, true)}</span>
+        </h3>
+        <div role="group" aria-label="Price history length">
+          {[1, 3, 6, 12].map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={months === n}
+              onClick={() => {
+                setMonths(n);
+                setCursor(null);
+              }}
+            >
+              {n === 12 ? "1Y" : n + "M"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={s.readout}>{status}</div>
+      <div
+        className={s.field}
+        role="slider"
+        tabIndex={0}
+        aria-label="Inspect settled price and confirmed Pace"
+        aria-valuemin={0}
+        aria-valuemax={last}
+        aria-valuenow={index}
+        aria-valuetext={status}
+        onPointerMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          setCursor(
+            Math.max(
+              0,
+              Math.round((last * (e.clientX - rect.left)) / rect.width),
+            ),
+          );
+        }}
+        onPointerDown={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          setCursor(
+            Math.max(
+              0,
+              Math.round((last * (e.clientX - rect.left)) / rect.width),
+            ),
+          );
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") setCursor(null);
+        }}
+        onBlur={() => setCursor(null)}
+        onKeyDown={(e) => {
+          const next = (
+            {
+              ArrowLeft: index - 1,
+              ArrowRight: index + 1,
+              ArrowUp: index + 1,
+              ArrowDown: index - 1,
+              Home: 0,
+              End: last,
+              Escape: last,
+            } as Record<string, number>
+          )[e.key];
+          if (typeof next === "number") {
+            e.preventDefault();
+            setCursor(Math.max(0, Math.min(last, next)));
+          }
+        }}
+      >
+        <svg aria-hidden viewBox="0 0 1000 200" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="var(--price-teal)" stopOpacity=".28" />
+              <stop offset="1" stopColor="var(--price-teal)" stopOpacity=".015" />
+            </linearGradient>
+          </defs>
+          {[0, 50, 100, 150, 200].map((v) => (
+            <path
+              key={v}
+              d={"M0 " + v + "H1000"}
+              stroke="var(--price-grid)"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+          <path d={path + "L1000 200H0Z"} fill={"url(#" + id + ")"} />
+          <path
+            d={path}
+            stroke="var(--price-teal)"
+            fill="none"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        {[max, (max + min) / 2, min].map((v, i) =>
+          max === min && i ? null : (
+            <span className={s.tick} key={i} style={{ top: y(v) / 2 + "%" }}>
+              {money(v)}
+            </span>
+          ),
+        )}
+        <i className={s.cursor} style={{ left: x(index) / 10 + "%" }}>
+          <b style={{ top: y(selected.close) / 2 + "%" }} />
+        </i>
+        <div className={s.track} aria-hidden>
+          {runs.map((run) => {
+            const left = Math.max(0, x(run.start - 0.5) / 10),
+              right = Math.min(100, x(run.start + run.count - 0.5) / 10);
+            return (
+              <span
+                key={run.start}
+                data-zone={run.level ?? "none"}
+                style={{ width: right - left + "%" }}
+              >
+                {right - left >= 10 && run.level !== null
+                  ? "P" + run.level
+                  : ""}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+      <div className={s.dates}>
+        <span>{dateLabel(points[0].time)}</span>
+        <span>{dateLabel(points[last].time)}</span>
+      </div>
+    </section>
+  );
+}
+
+export function BehindReading({ r }: { r: Research }) {
+  const m = useMemo(() => referenceAtlas(r), [r]);
+  const trend = useMemo(() => atlasTrends(r).Revenue, [r]);
+  const target = m.targetComparison;
+  const b = m.brief;
+  const crypto = r.company.assetType === "crypto";
+  const price =
+    target && target.referenceStatus === "current" ? target.change : null;
+  return (
+    <section className={s.behind} aria-label="Behind the reading">
+      <h3>Behind the reading</h3>
+      <div>
+        <article>
+          <span>{crypto ? "Momentum" : "Revenue growth"}</span>
+          <strong>
+            {crypto
+              ? (b.timing.rsi?.toFixed(1) ?? "—")
+              : percent(b.businessNumbers.revenueGrowth)}
+          </strong>
+          <small>
+            {crypto
+              ? "14-session RSI"
+              : b.period
+                ? dateLabel(b.period)
+                : "No comparable period"}
+          </small>
+          {!crypto && trend && (
+            <svg viewBox="0 0 200 50" aria-label="Revenue history">
+              <title>{trend.observations}</title>
+              <polyline
+                points={trend.points}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3}
+              />
+            </svg>
+          )}
+        </article>
+        <article>
+          <span>{target ? "Analyst target" : "Drawdown"}</span>
+          <strong>
+            {target
+              ? amount(target.target, r.quote.currency)
+              : percent(b.accumulation.drawdown)}
+          </strong>
+          <small>
+            {target
+              ? (price == null
+                  ? ""
+                  : percent(price, true) + " vs reference · ") +
+                dateLabel(target.asOf)
+              : "Last completed month"}
+          </small>
+        </article>
+        <article>
+          <span>Key risk</span>
+          <strong>{b.risk}</strong>
+        </article>
+      </div>
+    </section>
+  );
+}

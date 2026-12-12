@@ -1636,3 +1636,32 @@
   fill: #086b65;
   stroke: #086b65;
 }
+:global(#auryn-app) .atlas .stage .action .signature {
+  background:
+    radial-gradient(ellipse at right top, #204559, transparent 64%),
+    linear-gradient(120deg, #182039, #212044);
+}
+.atlas .stage .signature strong,
+.atlas .stage .copy h2,
+.atlas .stage .copy .active strong {
+  font-weight: 630;
+}
+.atlas .stage .signature .facets span {
+  height: 32px;
+  border-radius: 6px;
+}
+.atlas .stage .signature .facets [aria-current="step"] {
+  background: #94dfce;
+  box-shadow: none;
+}
+:global(#auryn-app) .atlas .stage .action .signature {
+  background: var(--auryn-wave);
+  padding-bottom: 50px;
+}
+.atlas .stage .signature .facets [aria-current="step"] {
+  color: #163935;
+  background: #adf3dc;
+}
+.atlas .stage .copy h2 {
+  font-weight: 600;
+}

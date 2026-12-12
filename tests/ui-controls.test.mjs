@@ -167,12 +167,15 @@ function loadComponent(file, name, bindings) {
     useEffect: () => {},
     useState: React.useState,
     PaceHistoryInsights: () => null,
+    PricePace: () => null,
+    BehindReading: () => null,
     paceStyles: { palette: "pacePalette" },
     PaceMonthHistory: () => null,
     ComparisonCharts: () => null,
     DecisionInsights: () => null,
     ...bindings,
   };
+  if (name === "AccumulationDesk") bindings.PaceDial = loadComponent(file, "PaceDial", { React });
   const ast = ts.createSourceFile(
     file,
     fs.readFileSync(file, "utf8"),
@@ -188,7 +191,7 @@ function loadComponent(file, name, bindings) {
       (node) =>
         ts.isVariableStatement(node) &&
         node.declarationList.declarations.some(
-          (d) => d.name.getText(ast) === "lensColors",
+          (d) => ["lensColors", "dialInk", "dialZones"].includes(d.name.getText(ast)),
         ),
     )
     .map((node) => node.getText(ast))
@@ -3163,4 +3166,15 @@ test("overview restores production historical fallback without replacing qualifi
   valuation = null;
   r.history = [];
   assert.equal(render(), "");
+});
+
+test("Pace dial marks one categorical zone and names each reading", () => {
+  const Dial = loadComponent("components/AccumulationDesk.tsx", "PaceDial", { React });
+  for (let level = 0; level <= 4; level++) {
+    const html = renderToStaticMarkup(React.createElement(Dial, { level }));
+    assert.ok(html.includes('aria-label="P' + level + ' · '));
+    assert.equal((html.match(/data-active="true"/g) ?? []).length, 1);
+    assert.ok(html.includes('rotate(' + (level * 36 + 18) + ' 170 161)'));
+    assert.doesNotMatch(html, /NaN|undefined/);
+  }
 });

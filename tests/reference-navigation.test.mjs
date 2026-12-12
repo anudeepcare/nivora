@@ -22,12 +22,12 @@ test("eight reference lenses preserve all existing evidence sections", () => {
     researchLenses.map((x) => x.label),
     [
       "Atlas",
+      "Pace",
       "Scenarios",
       "Technicals",
       "Ownership",
       "Events",
       "Indicators",
-      "Pace",
       "Options",
     ],
   );

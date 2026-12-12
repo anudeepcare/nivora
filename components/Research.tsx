@@ -339,6 +339,7 @@ export default function Research({ symbol }: { symbol: string }) {
   }, [requestedTab]);
   // Keep navigation choices local to this mounted company workspace.
   type Section = (typeof tabs)[number];
+  const [showMobileChart, setShowMobileChart] = useState(false);
   const [choices, setChoices] = useState<Record<string, number>>({});
   const [lastAtlas, setLastAtlas] = useState<{
     symbol: string;
@@ -831,12 +832,23 @@ export default function Research({ symbol }: { symbol: string }) {
           </div>
         </div>
         {tab === "Snapshot" && r.history?.length > 1 && (
-          <EditionChart
-            key={symbol}
-            symbol={symbol}
-            history={r.history}
-            currency={r.quote.currency}
-          />
+          <>
+            <button
+              className="mobile-chart-toggle"
+              type="button"
+              aria-expanded={showMobileChart}
+              onClick={() => setShowMobileChart((open) => !open)}
+            >
+              {showMobileChart ? "Hide price chart" : "Show price chart"}
+              <ChevronRight aria-hidden="true" size={16} />
+            </button>
+            <EditionChart
+              key={symbol}
+              symbol={symbol}
+              history={r.history}
+              currency={r.quote.currency}
+            />
+          </>
         )}
         <div className={`${experience.stockPrice} ${headerPaceStyles.price}`}>
           <div className={`quote ${headerPaceStyles.quote}`}>
@@ -921,7 +933,7 @@ export default function Research({ symbol }: { symbol: string }) {
           onKeyDown={(event) => event.stopPropagation()}
         >
           <label>
-            Company
+            <span className="sr-only">Company</span>
             <select
               aria-label="Research company"
               value={symbol}
@@ -964,8 +976,18 @@ export default function Research({ symbol }: { symbol: string }) {
           >
             <ChevronLeft size={19} aria-hidden="true" />
           </button>
-          <label>
-            Section
+          <label
+            className="lens-picker"
+            data-other={
+              activeLens.label !== "Atlas" && activeLens.label !== "Pace"
+            }
+          >
+            <span aria-hidden="true">
+              {activeLens.label === "Atlas" || activeLens.label === "Pace"
+                ? "More"
+                : activeLens.label}{" "}
+              <ChevronRight size={14} />
+            </span>
             <select
               aria-label="Research section"
               value={activeLens.label}
@@ -1084,6 +1106,15 @@ export default function Research({ symbol }: { symbol: string }) {
                         <OptionsPositioningOverview
                           data={demo.optionsPositioning[r.company.symbol]}
                         />
+                      ) : demo ? (
+                        <section className="card" role="status">
+                          <h2>Options positioning</h2>
+                          <p>
+                            No positioning history for {r.company.symbol} in
+                            this preview. Select Chain, gamma &amp; practice to
+                            explore the other tools.
+                          </p>
+                        </section>
                       ) : (
                         <SentiSensePanels
                           symbol={r.company.symbol}

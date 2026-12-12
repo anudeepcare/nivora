@@ -1181,9 +1181,7 @@
 }
 
 .page .opening .markets[data-today-summary] {
-  background:
-    radial-gradient(ellipse at 92% 110%, #14696c, transparent 57%),
-    linear-gradient(110deg, #23234b, #453a83 48%, #214362);
+  background: linear-gradient(110deg, #504395, #6654ac);
   border: 0;
   border-radius: 18px;
   padding: 22px 28px;
@@ -1270,7 +1268,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    justify-content: start;
+    justify-content: flex-start;
     align-items: center;
   }
   .page [data-today-summary] .marketRows dd small {
@@ -1705,4 +1703,190 @@
 }
 .page .prism {
   display: none;
+}
+
+/* Session summary and movers share one stable grid. */
+:global(#auryn-app) .page[data-briefing] .pulse[aria-label] {
+  display: grid;
+  grid-template-columns: minmax(225px, 24%) minmax(0, 1fr);
+  gap: clamp(14px, 1.6vw, 32px);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  margin: 0 0 20px;
+}
+.page .session {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 8px;
+  color: white;
+  background: var(--auryn-wave);
+  padding: clamp(16px, 1.55vw, 28px);
+  border-radius: 16px;
+  min-height: 164px;
+}
+.page .session span,
+.page .session small {
+  color: #f2efff;
+  font-size: 0.875rem;
+}
+.page .session strong {
+  font: 590 clamp(1.25rem, 1.65vw, 2rem) / 1.2 var(--font-ui);
+  letter-spacing: -0.035em;
+}
+.session em {
+  font-style: normal;
+  color: #c7b9f7;
+  margin-inline: 3px;
+}
+.page .moverGroup {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.page .moverGroup header {
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.page .moverGroup header > div {
+  margin-right: auto;
+}
+.page .moverGroup .leaders {
+  grid-template-columns: repeat(auto-fit, minmax(28%, 1fr));
+  gap: 12px;
+}
+.page .moverGroup .leaders a[data-move] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--auryn-rule);
+  padding: clamp(12px, 1.1vw, 20px);
+  border-radius: 14px;
+}
+.page .moverGroup .leaders a[data-move]:is(:hover, :focus-visible) {
+  border-color: var(--plaid-focus);
+}
+.page .moverGroup .leaders a[data-move] > span {
+  grid-area: 1/1;
+  font-size: 0.95rem;
+  min-width: 0;
+}
+.page .moverGroup .leaders a[data-move] > b {
+  grid-area: 2/1;
+  justify-self: start;
+  font-size: clamp(1.07rem, 1.4vw, 1.62rem);
+  font-weight: 620;
+}
+.page .moverGroup .leaders a[data-move] > strong {
+  grid-area: 1/2;
+  font-size: 0.9rem;
+}
+.page .moverGroup .leaders a[data-move] > svg {
+  grid-area: 2/2;
+  justify-self: end;
+  width: clamp(58px, 6vw, 128px);
+  height: auto;
+  color: var(--price-teal);
+}
+.page .moverGroup .leaders a[data-move="down"] > svg {
+  color: var(--red);
+}
+.page .moverGroup .leaders a[data-move="flat"] > svg {
+  color: var(--muted);
+}
+.page[data-briefing] .editorial .feed:not([hidden]) {
+  border: 1px solid var(--auryn-rule);
+  border-radius: 14px;
+  padding: 0 clamp(12px, 1.4vw, 24px);
+}
+.page[data-briefing] .editorial .feed .newsItem {
+  align-items: center;
+  padding: 16px 0;
+}
+.page[data-briefing] .editorial .feed .newsItem:hover {
+  background: color-mix(in srgb, var(--card) 96%, #6551bb);
+}
+.page[data-briefing] .editorial .more > button {
+  margin: 12px 0;
+  background: var(--rail);
+  border: none;
+}
+@media (max-width: 1080px) {
+  :global(#auryn-app) .page[data-briefing] .pulse[aria-label] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .page .session {
+    min-height: 0;
+    padding: 16px 18px;
+    background-size:
+      42% 100%,
+      cover;
+    gap: 3px;
+  }
+  .page .moverGroup header {
+    margin-bottom: 2px;
+  }
+}
+@media (max-width: 745px) {
+  .page .moverGroup .leaders {
+    grid-template-columns: 1fr;
+    gap: 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding-inline: 10px;
+  }
+  .page .moverGroup .leaders a[data-move] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr) auto 58px;
+    grid-template-rows: auto;
+    gap: 6px;
+    border: none;
+    border-radius: 0;
+    padding: 10px 0;
+    align-items: center;
+  }
+  .page .moverGroup .leaders a[data-move] + a {
+    border-top: 1px solid var(--line);
+  }
+  .page .moverGroup .leaders a[data-move] > svg {
+    grid-area: 1/2;
+    width: 100%;
+    max-width: 90px;
+  }
+  .page .moverGroup .leaders a[data-move] > b {
+    grid-area: 1/3;
+    font-size: 0.91rem;
+    justify-self: end;
+  }
+  .page .moverGroup .leaders a[data-move] > strong {
+    grid-area: 1/4;
+    font-size: 0.83rem;
+  }
+  .page .moverGroup .leaders a[data-move] > span {
+    font-size: 0.82rem;
+    gap: 4px;
+  }
+  .page .moverGroup header {
+    gap: 6px;
+  }
+  .page .moverGroup header h2 {
+    font-size: 1rem;
+  }
+  .page[data-briefing] .editorial .feed .newsItem {
+    padding: 13px 0;
+  }
+}
+@media (max-width: 425px) {
+  .page .moverGroup .leaders a[data-move] {
+    grid-template-columns: minmax(0, 1fr) 0 auto 52px;
+  }
+  .page .moverGroup .leaders a[data-move] > svg {
+    display: none;
+  }
 }

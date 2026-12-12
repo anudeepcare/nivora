@@ -344,3 +344,15 @@
     letter-spacing: -0.05em;
   }
 }
+:global(#auryn-app) .auth.auth[data-plaid-page="access"] [data-auth-side] h2 {
+  font-family: var(--font-ui);
+  font-weight: 640;
+  letter-spacing: -0.04em;
+}
+:global(#auryn-app)
+  .auth.auth[data-plaid-page="access"]
+  .main
+  :global(.mp-form-submit) {
+  background: #5745a9;
+  color: white;
+}

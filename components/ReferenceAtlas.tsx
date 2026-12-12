@@ -143,7 +143,7 @@ export default function ReferenceAtlas({
     <section className={s.atlas} aria-label="Decision Atlas">
       <div className={s.stage}>
         <aside className={s.action} aria-label="Pace and decision conditions">
-          <header className={s.signature}>
+          <header className={s.signature} data-pace-summary="">
             <span className={s.actionReading}>
               <img src="/pace-diamond.svg" width="21" height="21" alt="" />{" "}
               AURYN PACE

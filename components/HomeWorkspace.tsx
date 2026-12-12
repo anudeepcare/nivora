@@ -382,6 +382,9 @@ function HomeOverview() {
   const heldMoves = breadth.filter((m) => heldSymbols.has(m.symbol));
   const canFilter = heldMoves.length > 0 && heldMoves.length < breadth.length;
   const filterActive = heldOnly && canFilter;
+  const sessionMoves = filterActive ? heldMoves : breadth;
+  const advancing = sessionMoves.filter((m) => m.change > 0).length;
+  const declining = sessionMoves.filter((m) => m.change < 0).length;
   const featuredHolding = model.allocations.find((a) => a.symbol === featured);
   const extent = Math.max(0.01, ...breadth.map((m) => Math.abs(m.change)));
   const breadthCounts = [
@@ -472,6 +475,7 @@ function HomeOverview() {
       <button
         type="button"
         className="edition-story"
+        data-story-url={news.url}
         aria-pressed={picked === news.url}
         onClick={(event) => {
           setReturnTop(event.currentTarget.getBoundingClientRect().top);
@@ -513,85 +517,6 @@ function HomeOverview() {
         <h1>Today</h1>
         <span>{dateLabel(day)}</span>
       </header>
-      {currentView === "News" &&
-        !frontStory &&
-        !activeCompany &&
-        latestDate &&
-        breadth.length > 0 && (
-          <section
-            className={edition.pulse}
-            aria-label="Largest moves across your list"
-          >
-            <header>
-              <div>
-                <h2>Biggest moves</h2>
-                <time dateTime={latestDate}>{dateLabel(latestDate)}</time>
-              </div>
-              {canFilter && (
-                <button
-                  type="button"
-                  className={edition.held}
-                  aria-pressed={filterActive}
-                  onClick={() => setHeldOnly(!heldOnly)}
-                >
-                  My holdings
-                </button>
-              )}
-              <button type="button" onClick={() => setView("Markets")}>
-                See all <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-            </header>
-            <div className={edition.leaders}>
-              {(filterActive ? heldMoves : breadth)
-                .slice(0, 3)
-                .map(({ symbol, change, price, currency }) => {
-                  const history = state.research(symbol)?.history ?? [];
-                  const trend = pricePath(
-                    history.filter(
-                      (bar) =>
-                        typeof bar.time === "string" &&
-                        bar.time.slice(0, 10) <= latestDate,
-                    ),
-                  );
-                  return (
-                    <Link key={symbol} href={researchLink(symbol, prefix)}>
-                      <span>
-                        <SecurityLogo symbol={symbol} size={24} />
-                        {symbol}
-                      </span>
-                      <b>{amount(price, currency)}</b>
-                      <strong
-                        className={
-                          change < 0 ? "negative" : change > 0 ? "green" : ""
-                        }
-                      >
-                        {percent(change, true)}
-                      </strong>
-                      {trend && (
-                        <svg
-                          role="img"
-                          viewBox="0 0 112 38"
-                          aria-label={`${symbol} closes from ${trend.from} to ${trend.through}`}
-                        >
-                          <title>
-                            {`${dateLabel(trend.from)} – ${dateLabel(trend.through)}`}
-                          </title>
-                          <path
-                            d={trend.path}
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinejoin="round"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      )}
-                    </Link>
-                  );
-                })}
-            </div>
-          </section>
-        )}
       <div className="brief-controls">
         <div
           role="group"
@@ -609,6 +534,10 @@ function HomeOverview() {
                 aria-pressed={currentView === label}
                 onClick={() => {
                   setPicked("");
+                  if (label === "More" && !openReview)
+                    setOpenReview(
+                      !nextEvent && hasQuarter ? "quarter" : reviewItems[0].key,
+                    );
                   setView(label);
                 }}
               >
@@ -618,21 +547,123 @@ function HomeOverview() {
             );
           })}
         </div>
-        {currentView === "News" && newsCompanies.length > 0 && (
-          <select
-            aria-label="Filter news by company"
-            value={activeCompany}
-            onChange={(event) => setChosenCompany(event.target.value)}
-          >
-            <option value="">All tickers · {headlines.length}</option>
-            {newsCompanies.map((sym) => (
-              <option key={sym} value={sym}>
-                {sym} · {companyCounts.get(sym)}
-              </option>
-            ))}
-          </select>
-        )}
       </div>
+      {currentView === "News" &&
+        !frontStory &&
+        !activeCompany &&
+        latestDate &&
+        breadth.length > 0 && (
+          <section
+            className={edition.pulse}
+            aria-label="Largest moves across your list"
+          >
+            <div className={edition.session} data-session-brief="">
+              <span>
+                {filterActive ? "Holdings" : "Your list"} ·{" "}
+                {dateLabel(latestDate)}
+              </span>
+              <strong>
+                {advancing} up <em>/</em> {declining} down
+              </strong>
+              <div className="session-balance" aria-hidden="true">
+                {[
+                  advancing,
+                  sessionMoves.length - advancing - declining,
+                  declining,
+                ].map(
+                  (count, index) =>
+                    count > 0 && (
+                      <i
+                        key={index}
+                        data-segment={index}
+                        style={{ flex: count }}
+                      />
+                    ),
+                )}
+              </div>
+              {sessionMoves.length > advancing + declining && (
+                <small>
+                  {sessionMoves.length - advancing - declining} unchanged
+                </small>
+              )}
+            </div>
+            <div className={edition.moverGroup}>
+              <header>
+                <div>
+                  <h2>Biggest moves</h2>
+                </div>
+                {canFilter && (
+                  <button
+                    type="button"
+                    className={edition.held}
+                    aria-pressed={filterActive}
+                    onClick={() => setHeldOnly(!heldOnly)}
+                  >
+                    My holdings
+                  </button>
+                )}
+                <button type="button" onClick={() => setView("Markets")}>
+                  See all <ArrowUpRight size={16} aria-hidden="true" />
+                </button>
+              </header>
+              <div className={edition.leaders}>
+                {sessionMoves
+                  .slice(0, 3)
+                  .map(({ symbol, change, price, currency }) => {
+                    const history = state.research(symbol)?.history ?? [];
+                    const trend = pricePath(
+                      history.filter(
+                        (bar) =>
+                          typeof bar.time === "string" &&
+                          bar.time.slice(0, 10) <= latestDate,
+                      ),
+                    );
+                    return (
+                      <Link
+                        key={symbol}
+                        data-move={
+                          change < 0 ? "down" : change > 0 ? "up" : "flat"
+                        }
+                        href={researchLink(symbol, prefix)}
+                      >
+                        <span>
+                          <SecurityLogo symbol={symbol} size={24} />
+                          {symbol}
+                        </span>
+                        <b>{amount(price, currency)}</b>
+                        <strong
+                          className={
+                            change < 0 ? "negative" : change > 0 ? "green" : ""
+                          }
+                        >
+                          {percent(change, true)}
+                        </strong>
+                        {trend && (
+                          <svg
+                            role="img"
+                            viewBox="0 0 112 38"
+                            aria-label={`${symbol} closes from ${trend.from} to ${trend.through}`}
+                          >
+                            <title>
+                              {`${dateLabel(trend.from)} – ${dateLabel(trend.through)}`}
+                            </title>
+                            <path
+                              d={trend.path}
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinejoin="round"
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                        )}
+                      </Link>
+                    );
+                  })}
+              </div>
+            </div>
+          </section>
+        )}
       <div className={edition.opening}>
         {currentView === "News" &&
           (frontStory || (story && !activeCompany)) && (
@@ -649,10 +680,12 @@ function HomeOverview() {
                     className="edition-reset"
                     onClick={() => {
                       setPicked("");
-                      const trigger = document.querySelector<HTMLButtonElement>(
-                        ".edition-story[aria-pressed=true]",
-                      );
                       requestAnimationFrame(() => {
+                        const trigger = Array.from(
+                          document.querySelectorAll<HTMLButtonElement>(
+                            ".edition-story",
+                          ),
+                        ).find((button) => button.dataset.storyUrl === picked);
                         if (!trigger?.isConnected) return;
                         trigger.focus({ preventScroll: true });
                         const content = trigger.closest("main");
@@ -1030,6 +1063,26 @@ function HomeOverview() {
         {hasFeed && (
           <div className={edition.feed} hidden={currentView !== "News"}>
             <section aria-label="What changed">
+              <div className="feed-heading">
+                <h2>Latest updates</h2>{" "}
+                {currentView === "News" && newsCompanies.length > 0 && (
+                  <select
+                    aria-label="Filter news by company"
+                    value={activeCompany}
+                    onChange={(event) => {
+                      setPicked("");
+                      setChosenCompany(event.target.value);
+                    }}
+                  >
+                    <option value="">All tickers · {headlines.length}</option>
+                    {newsCompanies.map((sym) => (
+                      <option key={sym} value={sym}>
+                        {sym} · {companyCounts.get(sym)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
               <span className="sr-only">
                 {storyCount} company {storyCount === 1 ? "story" : "stories"}
               </span>
