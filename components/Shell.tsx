@@ -29,6 +29,7 @@ import {
   HelpCircle,
   ArrowUpRight,
 } from "lucide-react";
+
 import { ProductFooter } from "./Ui";
 import Search from "./Search";
 import { signOutAndRedirect } from "@/lib/client";
@@ -197,6 +198,7 @@ export default function Shell({
       className={`product approved-product ${experience.shell}`}
       data-page={page}
       data-shell="mobile-first"
+      data-edition="reading"
       data-appearance="plaid"
     >
       <a className={experience.skip} href="#content">

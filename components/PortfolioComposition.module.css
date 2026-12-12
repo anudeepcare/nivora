@@ -250,3 +250,29 @@
     outline-offset: 2px;
   }
 }
+.allocationList a.weightRow {
+  position: relative;
+  isolation: isolate;
+  border-radius: 8px;
+  padding: 10px;
+  min-height: 44px;
+}
+.allocationList .weightRow > i {
+  position: absolute;
+  inset: 2px auto 2px 0;
+  height: auto;
+  max-width: 100%;
+  border-radius: 7px;
+  opacity: 0.14;
+  z-index: -1;
+}
+.allocationList .weightRow:hover {
+  background: var(--reading-soft);
+}
+.expandWeights {
+  font: 620 14px var(--font-ui);
+  color: var(--plaid-focus);
+  padding: 10px 0;
+  border: none;
+  background: transparent;
+}

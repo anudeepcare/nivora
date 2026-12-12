@@ -6,25 +6,6 @@ import { DAYLIGHT_EVENT, resolvedTheme } from "@/lib/theme-preference";
 export default function ThemeDaylightSync() {
   const pathname = usePathname();
   useLayoutEffect(() => {
-    const landing = [
-      "/",
-      "/sample",
-      "/login",
-      "/reset-password",
-      "/about",
-      "/pricing",
-      "/help",
-      "/contact",
-      "/terms",
-      "/privacy",
-      "/methodology",
-      "/risk",
-      "/reliability",
-      "/pace",
-      "/portfolio-check",
-      "/track-record",
-      "/changelog",
-    ].includes(pathname);
     const sync = () => {
       let stored: string | null = null;
       try {
@@ -36,9 +17,7 @@ export default function ThemeDaylightSync() {
         stored === "system" ||
         stored === "daylight"
           ? stored
-          : landing
-            ? "light"
-            : "dark";
+          : "light";
       const theme = resolvedTheme(
         chosen,
         window.matchMedia("(prefers-color-scheme: dark)").matches,

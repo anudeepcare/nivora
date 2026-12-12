@@ -1,4 +1,5 @@
 "use client";
+import EditionChart from "./EditionChart";
 import headerPaceStyles from "./ResearchHeaderPace.module.css";
 import workspacePaceStyles from "./WorkspacePace.module.css";
 import { currentPace } from "@/lib/current-pace";
@@ -75,7 +76,8 @@ const CompanyBrief = dynamic(() => import("./CompanyBrief"), {
   loading: () => <p role="status">Opening export tools…</p>,
 });
 import { useMemo, useState, useRef, useLayoutEffect, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { researchLink } from "@/lib/approved-workspace";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Bookmark,
   RefreshCw,
@@ -188,6 +190,7 @@ export default function Research({ symbol }: { symbol: string }) {
     false;
   const rangeTouched = useRef(false);
   const { preferences } = useResearchPreferences();
+  const companyRouter = useRouter();
   const requestedTab = useSearchParams().get("tab");
   const { demo, workspace, mutate, reduceMotion, cache } = useProduct();
   const [, sharedRevision] = useState(0);
@@ -708,6 +711,9 @@ export default function Research({ symbol }: { symbol: string }) {
       <header
         data-company-mast=""
         className={`${experience.stockHeader} ${headerPaceStyles.header}`}
+        data-edition-stock={
+          tab === "Snapshot" && r.history?.length > 1 ? "true" : undefined
+        }
       >
         <div
           className={`${experience.stockIdentity} ${headerPaceStyles.identity}`}
@@ -757,6 +763,14 @@ export default function Research({ symbol }: { symbol: string }) {
             <div className={headerPaceStyles.paceDesktop}>{paceReading}</div>
           </div>
         </div>
+        {tab === "Snapshot" && r.history?.length > 1 && (
+          <EditionChart
+            key={symbol}
+            symbol={symbol}
+            history={r.history}
+            currency={r.quote.currency}
+          />
+        )}
         <div className={`${experience.stockPrice} ${headerPaceStyles.price}`}>
           <div className={`quote ${headerPaceStyles.quote}`}>
             <div className={headerPaceStyles.priceMetrics}>
@@ -833,6 +847,58 @@ export default function Research({ symbol }: { symbol: string }) {
         data-research-nav="primary"
         onKeyDown={(event) => navigateSelection(event)}
       >
+        <div
+          className={cockpit.phoneSections}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          <label>
+            Company
+            <select
+              aria-label="Research company"
+              value={symbol}
+              onChange={(event) =>
+                companyRouter.push(
+                  researchLink(
+                    event.target.value,
+                    demo && demo.routePrefix !== "" ? "/preview" : "",
+                  ) +
+                    "?tab=" +
+                    encodeURIComponent(tab),
+                )
+              }
+            >
+              {Array.from(
+                new Set([
+                  symbol,
+                  ...(workspace?.watchlist.map((item) => item.symbol) ?? []),
+                ]),
+              ).map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Section
+            <select
+              aria-label="Research section"
+              value={activeLens.label}
+              onChange={(event) => {
+                const next = availableLenses.find(
+                  (lens) => lens.label === event.target.value,
+                );
+                if (next) switchTab(next.sections[0]);
+              }}
+            >
+              {availableLenses.map((lens) => (
+                <option key={lens.label} value={lens.label}>
+                  {lens.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         {availableLenses.map((lens) => (
           <button
             key={lens.label}

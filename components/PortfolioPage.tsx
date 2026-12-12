@@ -74,6 +74,7 @@ export function Portfolio() {
     [depthOpen, setDepthOpen] = useState(false),
     [currencySaving, setCurrencySaving] = useState(false),
     [currencyError, setCurrencyError] = useState("");
+  const [showWeights, setShowWeights] = useState(false);
   const [paceFilter, setPaceFilter] = useState("all");
   const [historyVersion, setHistoryVersion] = useState(0);
   const [transactionOpen, setTransactionOpen] = useState(false);
@@ -232,24 +233,43 @@ export function Portfolio() {
                   )}
                 </div>
                 <div className={composition.allocationList}>
-                  {model.allocations.slice(0, 3).map((a, index) => (
-                    <Link key={a.symbol} href={researchLink(a.symbol, prefix)}>
-                      <span>
+                  {model.allocations
+                    .slice(0, showWeights ? undefined : 3)
+                    .map((a, index) => (
+                      <Link
+                        key={a.symbol}
+                        href={researchLink(a.symbol, prefix)}
+                        className={composition.weightRow}
+                      >
                         <i
+                          aria-hidden="true"
                           style={{
-                            background: [
-                              "var(--portfolio-basket)",
-                              "var(--portfolio-spy)",
-                              "var(--portfolio-qqq)",
-                            ][index],
+                            width: a.weight + "%",
+                            background:
+                              [
+                                "var(--portfolio-basket)",
+                                "var(--portfolio-spy)",
+                                "var(--portfolio-qqq)",
+                              ][index] ?? "var(--muted)",
                           }}
                         />
-                        {a.symbol}
-                      </span>
-                      <strong>{percent(a.weight)}</strong>
-                    </Link>
-                  ))}
-                  {model.allocations.length > 3 && (
+                        <span>
+                          <i
+                            style={{
+                              background:
+                                [
+                                  "var(--portfolio-basket)",
+                                  "var(--portfolio-spy)",
+                                  "var(--portfolio-qqq)",
+                                ][index] ?? "var(--muted)",
+                            }}
+                          />
+                          {a.symbol}
+                        </span>
+                        <strong>{percent(a.weight)}</strong>
+                      </Link>
+                    ))}
+                  {!showWeights && model.allocations.length > 3 && (
                     <div>
                       <span>
                         <i style={{ background: "var(--line)" }} />
@@ -265,6 +285,18 @@ export function Portfolio() {
                     </div>
                   )}
                 </div>
+                {model.allocations.length > 3 && (
+                  <button
+                    type="button"
+                    className={composition.expandWeights}
+                    aria-expanded={showWeights}
+                    onClick={() => setShowWeights(!showWeights)}
+                  >
+                    {showWeights
+                      ? "Show top three"
+                      : "See all " + model.allocations.length + " weights"}
+                  </button>
+                )}
                 <div className={composition.concentration}>
                   <span>
                     {model.allocations.length >= 3

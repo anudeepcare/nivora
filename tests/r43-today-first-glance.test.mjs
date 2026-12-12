@@ -14,7 +14,7 @@ test("the verified story precedes market benchmarks and calendar context", () =>
   assert.ok(
     story >= 0 && story < glance && glance < events && events < thought,
   );
-  assert.match(home, /\{story && \(\s*<section/);
+  assert.match(home, /\{!frontStory && story && \(\s*<section/);
   assert.doesNotMatch(
     home,
     /Start with what you can verify|No matching company report/,

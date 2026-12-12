@@ -176,6 +176,7 @@ function researchMarkup(issues = [], options = {}) {
     tabs: ["Snapshot", "Financials", "Valuation", "Technicals", "Thesis"],
     ranges: ["1D", "1W", "1M", "6M", "1Y", "5Y"],
     useState: (v) => [typeof v === "function" ? v() : v, empty],
+    useRouter: () => ({ push: empty }),
     useSearchParams: () =>
       new URLSearchParams(options.tab ? { tab: options.tab } : {}),
     useMemo: (f) => f(),

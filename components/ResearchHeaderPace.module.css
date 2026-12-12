@@ -290,3 +290,10 @@
     vertical-align: super;
   }
 }
+:global(#auryn-app)
+  .header[data-edition-stock="true"]
+  .paceMobile
+  .pace
+  :is(span, button) {
+  color: var(--workspace-pace-ink, #493e20);
+}

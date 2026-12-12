@@ -358,3 +358,40 @@
     flex: 1 1 auto;
   }
 }
+.examples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px;
+}
+.examples strong {
+  font: 650 14px var(--font-ui);
+  margin-right: 6px;
+}
+.examples button {
+  font: 580 14px var(--font-ui);
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: var(--plaid-focus);
+  background: var(--reading-soft);
+  min-height: 42px;
+}
+.examples button:is(:hover, [aria-pressed="true"]) {
+  background: var(--auryn-active);
+  color: white;
+}
+@media (max-width: 620px) {
+  .examples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .examples strong {
+    grid-column: 1/-1;
+  }
+  .examples button {
+    padding: 9px 7px;
+    min-height: 46px;
+  }
+}

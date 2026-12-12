@@ -88,6 +88,8 @@ test("all eight shipped research controls SSR with a unique active section and m
     "activeLens",
     "switchTab",
     "ResearchTabIcon",
+    "symbol",
+    "workspace",
     js,
   );
   assert.equal(researchLenses.length, 8);
@@ -100,8 +102,14 @@ test("all eight shipped research controls SSR with a unique active section and m
       activeLens,
       () => {},
       () => null,
+      "APP",
+      { watchlist: [{ symbol: "APP" }, { symbol: "MSFT" }] },
     );
     const html = renderToStaticMarkup(element);
+    assert.match(html, /aria-label="Research company"/);
+    assert.equal((html.match(/value="APP"/g) || []).length, 1);
+    assert.ok(html.includes('value="MSFT"'));
+    assert.ok(html.includes('value="' + activeLens.label + '" selected=""'));
     assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
     assert.equal((html.match(/<button /g) || []).length, 8);
     for (const lens of researchLenses) {

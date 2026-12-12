@@ -92,6 +92,9 @@ test("switching workspace tabs restores their own position; tapping the active t
   const icon = () => null;
   const Shell = component("components/Shell.tsx", "Shell", {
     usePathname: () => path,
+    useSearchParams: () => new URLSearchParams(),
+    PanelLeftOpen: icon,
+    PanelLeftClose: icon,
     useRouter: () => ({ push: () => {} }),
     settingsHref,
     useProduct: () => ({ theme: "dark" }),

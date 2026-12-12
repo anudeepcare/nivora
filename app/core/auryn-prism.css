@@ -239,3 +239,17 @@
   ) {
   font-variant-numeric: tabular-nums;
 }
+#auryn-app
+  [data-shell="mobile-first"]
+  .research-page
+  nav[data-research-nav="primary"] {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+#auryn-app
+  [data-shell="mobile-first"]
+  .research-page
+  :is(button, summary, input, select, a) {
+  scroll-margin-top: 90px;
+}

@@ -217,9 +217,9 @@ function StoreProvider({
         null,
     ),
     [workspaceError, setWorkspaceError] = useState(""),
-    [theme, setThemeState] = useState<"light" | "dark">("dark"),
+    [theme, setThemeState] = useState<"light" | "dark">("light"),
     // Match the server render; the boot script already applies saved appearance.
-    [themePreference, setThemePreference] = useState<ThemePreference>("dark"),
+    [themePreference, setThemePreference] = useState<ThemePreference>("light"),
     [textSize, setTextSizeState] = useState<"standard" | "large">("standard"),
     [reduceMotion, setReduceMotionState] = useState(false),
     [preferencesReady, setPreferencesReady] = useState(false);
@@ -251,7 +251,7 @@ function StoreProvider({
   useEffect(() => {
     try {
       const saved = localStorage.getItem("auryn-product-theme");
-      setThemePreference(parseThemePreference(saved));
+      setThemePreference(parseThemePreference(saved ?? "light"));
       setTextSizeState(
         localStorage.getItem("auryn-product-text") === "large"
           ? "large"

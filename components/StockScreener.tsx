@@ -52,6 +52,37 @@ export default function StockScreener({
     [secondField, setSecondField] = useState<ScreenField>("ANALYST_COUNT"),
     [secondOp, setSecondOp] = useState<"GTE" | "LTE">("GTE"),
     [secondThreshold, setSecondThreshold] = useState("");
+  const examples: {
+    label: string;
+    field: ScreenField;
+    threshold: string;
+    op: "GTE" | "LTE";
+  }[] = [
+    {
+      label: "Market cap ≥ $10B",
+      field: "MARKET_CAP",
+      threshold: "10000000000",
+      op: "GTE",
+    },
+    {
+      label: "10+ analysts",
+      field: "ANALYST_COUNT",
+      threshold: "10",
+      op: "GTE",
+    },
+    {
+      label: "30-day volatility ≤ 25%",
+      field: "VOLATILITY_30D",
+      threshold: "25",
+      op: "LTE",
+    },
+    {
+      label: "1-year return ≥ 10%",
+      field: "RETURN_1Y",
+      threshold: "10",
+      op: "GTE",
+    },
+  ];
   const run = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy || preview) return;
@@ -143,6 +174,33 @@ export default function StockScreener({
           Live stock screening requires a connected data session.
         </p>
       )}
+      <div
+        className={ui.examples}
+        role="group"
+        aria-label="Examples for condition one"
+      >
+        <strong>Start with</strong>
+        {examples.map((example) => (
+          <button
+            key={example.field}
+            type="button"
+            disabled={busy}
+            aria-pressed={
+              field === example.field &&
+              threshold === example.threshold &&
+              op === example.op
+            }
+            onClick={() => {
+              setField(example.field);
+              setThreshold(example.threshold);
+              setOp(example.op);
+              setError("");
+            }}
+          >
+            {example.label}
+          </button>
+        ))}
+      </div>
       <form onSubmit={run} className={ui.form}>
         <fieldset disabled={busy} className={ui.condition}>
           <legend>Condition 1</legend>

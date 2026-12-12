@@ -23,6 +23,7 @@ function load(name, bindings) {
   bindings = {
     useEffect: React.useEffect,
     useState: React.useState,
+    useSearchParams: () => new URLSearchParams(),
     watchMarketDay,
     Lightbulb: empty,
     useResource: () => ({ data: null, loading: false }),
@@ -42,6 +43,7 @@ function load(name, bindings) {
         "Compare companies",
       ),
     HomeMarketCards: () => null,
+    EditionChart: () => null,
     HomeQuarterHighlights: () => null,
     OpportunityMap: () => null,
     HomeRadar: () => null,

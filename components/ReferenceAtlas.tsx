@@ -1,5 +1,5 @@
 "use client";
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { atlasTrends } from "@/lib/atlas-trends";
 import type { Research } from "@/lib/types";
 import {
@@ -69,7 +69,8 @@ export default function ReferenceAtlas({
   const [selected, setSelected] = useState(0);
   const signal = m.signals[selected],
     b = m.brief,
-    glow = useId();
+    glow =
+      "atlas-glow-" + research.company.symbol.replace(/[^a-zA-Z0-9]/g, "-");
   const centerLabel =
     signal.metricLabel ??
     (
@@ -136,6 +137,73 @@ export default function ReferenceAtlas({
   return (
     <section className={s.atlas} aria-label="Decision Atlas">
       <div className={s.stage}>
+        <aside className={s.action} aria-label="Pace and decision conditions">
+          <header className={s.actionReading}>
+            <span className={s.eyebrow}>
+              {m.paceState === "forming"
+                ? "Current forming Pace"
+                : "Last completed Pace"}
+            </span>
+            <strong>{m.actionLabels.entry}</strong>
+            {m.pace !== null && <span className={s.zoneCode}>P{m.pace}</span>}
+          </header>
+          {m.pace === null && <p>More history needed for Pace.</p>}
+          <p>{m.paceReason}</p>
+          <h3 className={s.stanceTitle}>Model stance</h3>
+          <dl className={s.stances}>
+            <div>
+              <dt>Existing holding</dt>
+              <dd>{m.actionLabels.holding}</dd>
+            </div>
+            <div>
+              <dt>New purchase</dt>
+              <dd>{m.actionLabels.entry}</dd>
+            </div>
+          </dl>
+          <dl>
+            <div>
+              <dt>Key risk</dt>
+              <dd>{b.risk}</dd>
+            </div>
+            <div>
+              <dt>
+                {m.paceState === "forming"
+                  ? "Provisional · can change"
+                  : "Completed interval"}
+              </dt>
+              <dd>
+                {m.paceState} ·{" "}
+                {m.paceDate ? dateLabel(m.paceDate) : "unavailable"}
+              </dd>
+            </div>
+            {m.paceState === "forming" && (
+              <div>
+                <dt>Last completed Pace</dt>
+                <dd>
+                  {b.accumulation.multiplier == null
+                    ? "Unavailable"
+                    : `P${b.accumulation.multiplier}`}{" "}
+                  ·{" "}
+                  {b.accumulation.date
+                    ? dateLabel(b.accumulation.date)
+                    : "Date unavailable"}
+                </dd>
+              </div>
+            )}
+          </dl>
+          <button
+            className="auryn-inline-link"
+            type="button"
+            onClick={() => onTab("Pace")}
+          >
+            Open Pace evidence <span aria-hidden="true">↗</span>
+          </button>
+          <small>
+            Independent model condition, not an order or personal
+            recommendation.{" "}
+            {m.paceState === "forming" ? "Current month can change." : ""}
+          </small>
+        </aside>
         <section className={s.copy}>
           <span className={s.eyebrow}>Decision Atlas</span>
           <h2>{b.business.title}</h2>
@@ -241,73 +309,6 @@ export default function ReferenceAtlas({
           </div>
           <p className={s.graphicNote}>Evidence map · not a synthetic score</p>
         </section>
-        <aside className={s.action} aria-label="Pace and decision conditions">
-          <header className={s.actionReading}>
-            <span className={s.eyebrow}>
-              {m.paceState === "forming"
-                ? "Current forming Pace"
-                : "Last completed Pace"}
-            </span>
-            <strong>{m.actionLabels.entry}</strong>
-            {m.pace !== null && <span className={s.zoneCode}>P{m.pace}</span>}
-          </header>
-          {m.pace === null && <p>More history needed for Pace.</p>}
-          <p>{m.paceReason}</p>
-          <h3 className={s.stanceTitle}>Model stance</h3>
-          <dl className={s.stances}>
-            <div>
-              <dt>Existing holding</dt>
-              <dd>{m.actionLabels.holding}</dd>
-            </div>
-            <div>
-              <dt>New purchase</dt>
-              <dd>{m.actionLabels.entry}</dd>
-            </div>
-          </dl>
-          <dl>
-            <div>
-              <dt>
-                {m.paceState === "forming"
-                  ? "Provisional · can change"
-                  : "Completed interval"}
-              </dt>
-              <dd>
-                {m.paceState} ·{" "}
-                {m.paceDate ? dateLabel(m.paceDate) : "unavailable"}
-              </dd>
-            </div>
-            {m.paceState === "forming" && (
-              <div>
-                <dt>Last completed Pace</dt>
-                <dd>
-                  {b.accumulation.multiplier == null
-                    ? "Unavailable"
-                    : `P${b.accumulation.multiplier}`}{" "}
-                  ·{" "}
-                  {b.accumulation.date
-                    ? dateLabel(b.accumulation.date)
-                    : "Date unavailable"}
-                </dd>
-              </div>
-            )}
-            <div>
-              <dt>Key risk</dt>
-              <dd>{b.risk}</dd>
-            </div>
-          </dl>
-          <button
-            className="auryn-inline-link"
-            type="button"
-            onClick={() => onTab("Pace")}
-          >
-            Open Pace evidence <span aria-hidden="true">↗</span>
-          </button>
-          <small>
-            Independent model condition, not an order or personal
-            recommendation.{" "}
-            {m.paceState === "forming" ? "Current month can change." : ""}
-          </small>
-        </aside>
       </div>
       <div className={s.lower}>
         <section className={s.scenarios}>

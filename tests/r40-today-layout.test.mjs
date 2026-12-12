@@ -109,7 +109,7 @@ test("Today has a compact evidence lead and routes to Portfolio instead of repea
     /<nav\s+className=\{edition.shortcuts\}[\s\S]*?href=\{[^\n]+\/portfolio/,
   );
   assert.doesNotMatch(home, /<PortfolioDay|Your workspace/);
-  assert.match(home, /\{story && \(\s*<section/);
+  assert.match(home, /\{!frontStory && story && \(\s*<section/);
   assert.match(
     css,
     /\.quoteMeta \[data-freshness="older"\][^{}]*\{[^}]*var\(--amber\)/,

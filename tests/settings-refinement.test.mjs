@@ -61,10 +61,13 @@ function shell(
   let signOutCalls = 0;
   const Shell = load("components/Shell.tsx", "Shell", {
     usePathname: () => location.pathname,
+    useSearchParams: () => new URLSearchParams(location.search),
+    PanelLeftClose: empty,
+    PanelLeftOpen: empty,
     useRouter: () => ({ push: (url) => pushes.push(url) }),
     useProduct: () => ({
       theme: "light",
-      workspace: { email: "person@example.com" },
+      workspace: { email: "person@example.com", watchlist: [] },
     }),
     useState: (value) => [value, () => {}],
     signOutAndRedirect: async () => { signOutCalls++; },

@@ -1039,3 +1039,106 @@
     min-height: 40px;
   }
 }
+.page .openTicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--reading-soft);
+  font: 650 15px var(--font-ui);
+  color: var(--plaid-focus);
+  text-decoration: none;
+  margin: 10px 0;
+}
+.openTicker svg:last-child {
+  margin-left: auto;
+}
+@media (min-width: 1150px) {
+  .page .mast {
+    grid-template-columns: minmax(180px, 0.68fr) minmax(0, 1.6fr);
+    padding-inline: clamp(24px, 2.4vw, 40px) 21%;
+  }
+  .page .mast .frontStory > a {
+    font-size: clamp(27px, 2.15vw, 36px);
+  }
+  .page .mast .facet {
+    width: 24%;
+  }
+  .page .markets {
+    background: var(--card);
+    padding: 14px 18px;
+    border-radius: 16px;
+    box-shadow: var(--paper-shadow);
+    border: 0;
+    grid-template-columns: minmax(142px, 0.55fr) minmax(0, 2fr);
+    margin-block: 14px;
+  }
+  .page .editorial {
+    grid-template-columns: minmax(0, 1.4fr) minmax(380px, 1fr);
+  }
+  .page .newsItem {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+.page .opening {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.page .opening .markets {
+  order: -1;
+  margin: 0;
+  padding-block: 8px;
+}
+.page .opening .frontStory {
+  grid-column: auto;
+  grid-row: auto;
+}
+.page .newsItem[data-lead] {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 28px;
+  gap: 12px;
+  align-items: center;
+  padding-block: 13px;
+}
+
+.page .newsItem[data-lead] .newsLink {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  margin: 0;
+}
+.page .editorial :is(.feedHeader h2, .rail h2) {
+  font-size: 21px;
+}
+@media (max-width: 900px) {
+  .page .newsItem[data-lead] {
+    grid-template-columns: minmax(0, 1fr) 32px;
+    gap: 5px;
+  }
+  .page .newsItem[data-lead] .newsLink {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}
+.page .editorial .rail,
+.page .editorial .feed {
+  position: relative;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.page .editorial {
+  gap: 4%;
+}
+.page .opening .frontStory .frontMeta {
+  border: 0;
+  padding: 0;
+  margin: 4px 0;
+}
+.page .opening .frontStory .frontMeta a {
+  color: inherit;
+}

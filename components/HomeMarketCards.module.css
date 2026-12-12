@@ -763,3 +763,31 @@
 .section[data-trend-layout="rail"] .quoteContext {
   margin: 2px 0;
 }
+.section[data-trend-layout="rail"] .heading h2 {
+  padding-right: 140px;
+}
+.section[data-trend-layout="rail"] .eyebrow {
+  display: none;
+}
+.section[data-trend-layout="rail"] .card {
+  grid-template-areas: "company history quote" "company history change" "date date date";
+  grid-template-columns: minmax(0, 1fr) 30% auto;
+  gap: 4px 10px;
+  padding: 12px 0;
+}
+.section[data-trend-layout="rail"] .history svg {
+  width: 100%;
+  max-height: 46px;
+}
+.section[data-trend-layout="rail"] .historyLabel {
+  font-size: 11px;
+}
+.section[data-trend-layout="rail"] .asOf {
+  text-align: left;
+}
+@media (max-width: 510px) {
+  .section[data-trend-layout="rail"] .card {
+    grid-template-areas: "company quote" "history change" "history date";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

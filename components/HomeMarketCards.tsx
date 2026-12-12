@@ -350,9 +350,7 @@ export default function HomeMarketCards({
               : "YOUR FOLLOWED COMPANIES"}
           </span>
           <h2 id="home-market-pulse">
-            {context === "research"
-              ? "Saved companies"
-              : "Followed company trends"}
+            {context === "research" ? "Saved companies" : "Following"}
           </h2>
           <p>
             {selected.length

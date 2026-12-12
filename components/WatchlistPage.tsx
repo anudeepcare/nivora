@@ -69,9 +69,17 @@ export function Watchlist() {
         event.date < nextDates.get(event.symbol)!)
     )
       nextDates.set(event.symbol, event.date);
+  const [move, setMove] = useState("all");
+  function direction(symbol: string) {
+    const change = quotes.data[symbol]?.quote?.changePct;
+    if (typeof change !== "number" || !Number.isFinite(change))
+      return "missing";
+    return change > 0 ? "up" : change < 0 ? "down" : "flat";
+  }
   const symbols = all
     .filter(
       (s) =>
+        (move === "all" || direction(s) === move) &&
         (type === "All" ||
           (type === "Crypto" ? s.includes("/") : !s.includes("/"))) &&
         `${s} ${quotes.data[s]?.company?.name || ""}`
@@ -95,11 +103,7 @@ export function Watchlist() {
     );
   const moves = all.reduce(
     (out, symbol) => {
-      const n = quotes.data[symbol]?.quote?.changePct;
-      if (typeof n !== "number" || !Number.isFinite(n)) out.missing++;
-      else if (n > 0) out.up++;
-      else if (n < 0) out.down++;
-      else out.flat++;
+      out[direction(symbol)]++;
       return out;
     },
     { up: 0, down: 0, flat: 0, missing: 0 },
@@ -147,10 +151,46 @@ export function Watchlist() {
           aria-label="Latest quoted moves across all followed companies"
         >
           <strong>Latest quoted moves</strong>
-          <span data-move="up">↑ {moves.up} up</span>
-          <span data-move="down">↓ {moves.down} down</span>
-          {moves.flat > 0 && <span>{moves.flat} unchanged</span>}
-          {moves.missing > 0 && <span>{moves.missing} unavailable</span>}
+          <div className={decisionStyles.breadth} aria-hidden="true">
+            {(["up", "flat", "down", "missing"] as const).map((key) => (
+              <i key={key} data-direction={key} style={{ flex: moves[key] }} />
+            ))}
+          </div>
+          <div
+            role="group"
+            aria-label="Filter by price movement"
+            className={decisionStyles.movers}
+          >
+            <button
+              type="button"
+              aria-pressed={move === "all"}
+              onClick={() => setMove("all")}
+            >
+              All {all.length}
+            </button>
+            {(["up", "down", "flat", "missing"] as const).map(
+              (key) =>
+                (moves[key] > 0 || move === key) && (
+                  <button
+                    type="button"
+                    key={key}
+                    data-move={key}
+                    aria-pressed={move === key}
+                    onClick={() => setMove(key)}
+                  >
+                    {moves[key]}{" "}
+                    {
+                      {
+                        up: "up",
+                        down: "down",
+                        flat: "unchanged",
+                        missing: "unavailable",
+                      }[key]
+                    }
+                  </button>
+                ),
+            )}
+          </div>
           <small>Quote times are shown per company.</small>
         </div>
       )}
@@ -383,6 +423,7 @@ export function Watchlist() {
                 onClick={() => {
                   if (all.length) {
                     setQuery("");
+                    setMove("all");
                     setType("All");
                   } else dialog.current?.showModal();
                 }}
