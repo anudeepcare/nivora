@@ -69,7 +69,20 @@ export default function OwnershipPicture({
                     <th scope="row">{h.name}</th>
                     <td>{dateLabel(h.date)}</td>
                     <td>{h.shares?.toLocaleString() ?? "—"}</td>
-                    <td>{percent(h.percent)}</td>
+                    <td>
+                      {h.percent != null &&
+                        h.percent >= 0 &&
+                        h.percent <= 100 && (
+                          <meter
+                            className="holder-share"
+                            min="0"
+                            max="100"
+                            value={h.percent}
+                            aria-label={h.name + " ownership percentage"}
+                          />
+                        )}{" "}
+                      {percent(h.percent)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -151,7 +164,20 @@ export default function OwnershipPicture({
                   <th>{h.name}</th>
                   <td>{dateLabel(h.date)}</td>
                   <td>{h.shares?.toLocaleString() ?? "—"}</td>
-                  <td>{percent(h.percent)}</td>
+                  <td>
+                    {h.percent != null &&
+                      h.percent >= 0 &&
+                      h.percent <= 100 && (
+                        <meter
+                          className="holder-share"
+                          min="0"
+                          max="100"
+                          value={h.percent}
+                          aria-label={h.name + " ownership percentage"}
+                        />
+                      )}{" "}
+                    {percent(h.percent)}
+                  </td>
                 </tr>
               ))}
             </tbody>

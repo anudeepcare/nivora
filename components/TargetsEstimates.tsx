@@ -19,16 +19,26 @@ const tabs = [
 ] as const;
 export default function TargetsEstimates({
   research: r,
+  initialSelection = 0,
+  onSelection,
   ratings,
   providerEvidence,
 }: {
   research: Research;
+  initialSelection?: number;
+  onSelection?: (index: number) => void;
   ratings?: ReactNode;
   providerEvidence?: ReactNode;
 }) {
-  const [active, setActive] = useState(0);
   const hasProvider = providerEvidence != null;
   const views = hasProvider ? ["Provider evidence", ...tabs] : tabs;
+  const [active, updateActive] = useState(
+    initialSelection < views.length ? initialSelection : 0,
+  );
+  function setActive(index: number) {
+    updateActive(index);
+    onSelection?.(index);
+  }
   const modelView = active - (hasProvider ? 1 : 0);
   const showModel = modelView >= 0;
   const model = useMemo(

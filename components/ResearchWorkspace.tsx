@@ -8,14 +8,22 @@ export default function ResearchWorkspace({
   views,
   preserveState = false,
   initialSelection = 0,
+  onSelection,
 }: {
   label: string;
   workspaceId?: string;
   preserveState?: boolean;
   initialSelection?: number;
+  onSelection?: (index: number) => void;
   views: { title: string; shortTitle?: string; content: ReactNode }[];
 }) {
-  const [selected, setSelected] = useState(initialSelection);
+  const [selected, updateSelected] = useState(
+    initialSelection < views.length ? initialSelection : 0,
+  );
+  function setSelected(index: number) {
+    updateSelected(index);
+    onSelection?.(index);
+  }
   const generatedId = useId();
   const id = workspaceId ?? generatedId;
   return (

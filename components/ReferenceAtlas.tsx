@@ -292,6 +292,28 @@ export default function ReferenceAtlas({
               className={s.orbitButtons}
               role="group"
               aria-label="Select evidence orbit"
+              onKeyDown={(event) => {
+                const next = (
+                  {
+                    ArrowRight: 1,
+                    ArrowDown: 1,
+                    ArrowLeft: -1,
+                    ArrowUp: -1,
+                  } as Record<string, number>
+                )[event.key];
+                if (!next) return;
+                event.preventDefault();
+                const buttons = event.currentTarget.querySelectorAll("button");
+                const index =
+                  (Array.from(buttons).indexOf(
+                    event.target as HTMLButtonElement,
+                  ) +
+                    next +
+                    buttons.length) %
+                  buttons.length;
+                buttons[index]?.focus({ preventScroll: true });
+                setSelected(index);
+              }}
             >
               {m.signals.map((item, i) => (
                 <button

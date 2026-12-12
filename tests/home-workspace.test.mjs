@@ -484,10 +484,10 @@ test("expanded Home headlines retain the same logo, timestamp and article layout
     html.match(/<details class="more">[\s\S]*?<\/details>/)?.[0] ??
     "";
   assert.match(expanded, /class="newsList"/);
-  assert.equal((expanded.match(/class="newsMeta"/g) || []).length, 2);
-  assert.equal((expanded.match(/class="newsLink"/g) || []).length, 2);
-  assert.equal((expanded.match(/data-logo="MSFT"/g) || []).length, 2);
-  assert.equal((expanded.match(/<time /g) || []).length, 2);
+  assert.equal((expanded.match(/class="newsMeta"/g) || []).length, 5);
+  assert.equal((expanded.match(/class="newsLink"/g) || []).length, 5);
+  assert.equal((expanded.match(/data-logo="MSFT"/g) || []).length, 5);
+  assert.equal((expanded.match(/<time /g) || []).length, 5);
   assert.equal((html.match(/class="newsLink"/g) || []).length, 8);
   assert.equal(
     (html.match(/https:\/\/example\.com\/story\/0"/g) || []).length,
@@ -775,7 +775,7 @@ test("Today puts benchmarks and a real held catalyst ahead of any story, without
   );
 });
 
-test("a dense Today feed retains every source URL and all company choices with four quick filters", () => {
+test("a dense Today feed retains every source URL and all company choices in one filter and four visible stories", () => {
   const symbols = Array.from({length:20},(_,i)=> "Q"+String.fromCharCode(65+i));
   const news = Array.from({length:41},(_,i)=>({symbol:symbols[i%20],title:"Company headline "+i,date:new Date(Date.now()-3600000-i*1000).toISOString(),url:"https://example.com/dense/"+i}));
   const Home = load("HomeOverview", {
@@ -827,11 +827,11 @@ test("a dense Today feed retains every source URL and all company choices with f
     Bookmark: empty,
   });
   const html = renderToStaticMarkup(React.createElement(Home));
-  assert.equal((html.match(/aria-label="Filter Q[A-T], /g) || []).length, 4);
+  assert.equal((html.match(/aria-label="Filter news by company"/g) || []).length, 1);
   assert.equal((html.match(/<option value="Q[A-T]"/g) || []).length, 20);
   assert.match(html,/41 company stories/);
   assert.doesNotMatch(html, /id="edition-lead"/, "No automatic spotlight for ordinary news");
-  assert.equal((html.split("Show 34 more updates")[0].match(/class="edition-story"/g) || []).length, 7);
-  assert.match(html,/Show 34 more updates/);
+  assert.equal((html.split("Show 37 more updates")[0].match(/class="edition-story"/g) || []).length, 4);
+  assert.match(html,/Show 37 more updates/);
   for (const item of news) assert.equal(html.split('href="'+item.url+'"').length-1,1,item.url);
 });

@@ -228,7 +228,7 @@ export default function IndicatorOverview({
                     : display(last.value, row.unit)}
                 </strong>
                 <small className={wall.basis}>
-                  <span className={coverage.source}>
+                  <span title={group.label} className={coverage.source}>
                     {group.family === "business" ? "Annual" : "Daily"}
                   </span>{" "}
                   {observationDate(last)}

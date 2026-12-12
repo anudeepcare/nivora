@@ -90,7 +90,7 @@ test("all eight shipped research controls SSR with a unique active section and m
     "ResearchTabIcon",
     "symbol",
     "workspace",
-    js,
+    "const destination = lens => lens.sections[0];" + js,
   );
   assert.equal(researchLenses.length, 8);
   for (const activeLens of researchLenses) {
@@ -195,6 +195,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
   assert.ok(r.history.length);
   for (const [tab, component] of Object.entries(paths)) {
     const bindings = {
+      detailChoice: () => ({}),
       React,
       tab,
       r,

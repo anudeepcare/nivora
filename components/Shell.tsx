@@ -262,9 +262,9 @@ export default function Shell({
             </div>
           )}
           {children}
+          <ProductFooter />
         </main>
       </div>
-      <ProductFooter />
       <nav className={experience.dock} aria-label="Mobile navigation">
         {primary
           .filter((item) =>
@@ -423,6 +423,19 @@ export default function Shell({
           </button>
         </header>
         <Search autoFocus onNavigate={() => search.current?.close()} />
+        <nav aria-label="Jump to workspace" className="command-shortcuts">
+          {primary
+            .filter((item) => item.path !== page)
+            .map((item) => (
+              <Link
+                key={item.path}
+                href={prefix + "/" + item.path}
+                onClick={() => search.current?.close()}
+              >
+                {item.label} <span aria-hidden="true">↗</span>
+              </Link>
+            ))}
+        </nav>
       </dialog>
     </div>
   );

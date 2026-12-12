@@ -1287,3 +1287,31 @@
 .page .opening .markets[data-today-summary][hidden] {
   display: none;
 }
+.page[data-briefing] .editorial {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 0;
+}
+.page[data-briefing] .opening:not(:has(header)):has([hidden]) {
+  display: none;
+}
+.page[data-briefing] .editorial .feed {
+  padding: 0 20px;
+  background: var(--card);
+  border-radius: 18px;
+}
+.page[data-briefing] .editorial .newsItem {
+  padding: 20px 0;
+}
+.page[data-briefing] .editorial .more summary {
+  padding: 15px 0;
+  color: var(--accent-text);
+}
+@media (max-width: 660px) {
+  .page[data-briefing] .editorial .feed {
+    padding: 0 12px;
+  }
+  .page[data-briefing] .editorial .newsItem {
+    padding: 14px 0;
+  }
+}

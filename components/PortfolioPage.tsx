@@ -1,4 +1,5 @@
 "use client";
+import AllocationDial from "./AllocationDial";
 import DecisionAttention from "./DecisionAttention";
 import { useWorkspacePreferences } from "./WorkspacePreferences";
 import dynamic from "next/dynamic";
@@ -203,39 +204,10 @@ export function Portfolio() {
             />
             {model.allocations.length ? (
               <>
-                <div
-                  className={composition.allocationTrack}
-                  role="img"
-                  aria-label={model.allocations
-                    .map((a) => `${a.symbol} ${percent(a.weight)}`)
-                    .join("; ")}
-                >
-                  {model.allocations.slice(0, 3).map((a, index) => (
-                    <i
-                      key={a.symbol}
-                      style={{
-                        width: `${a.weight}%`,
-                        background: [
-                          "var(--portfolio-basket)",
-                          "var(--portfolio-spy)",
-                          "var(--portfolio-qqq)",
-                        ][index],
-                      }}
-                    />
-                  ))}
-                  {model.allocations.length > 3 && (
-                    <i
-                      style={{
-                        width: `${model.allocations.slice(3).reduce((sum, a) => sum + a.weight, 0)}%`,
-                        background: "var(--line)",
-                      }}
-                    />
-                  )}
-                </div>
-                <div className={composition.allocationList}>
-                  {model.allocations
-                    .slice(0, showWeights ? undefined : 3)
-                    .map((a, index) => (
+                <AllocationDial items={model.allocations} />
+                {showWeights && (
+                  <div className={composition.allocationList}>
+                    {model.allocations.map((a, index) => (
                       <Link
                         key={a.symbol}
                         href={researchLink(a.symbol, prefix)}
@@ -269,23 +241,9 @@ export function Portfolio() {
                         <strong>{percent(a.weight)}</strong>
                       </Link>
                     ))}
-                  {!showWeights && model.allocations.length > 3 && (
-                    <div>
-                      <span>
-                        <i style={{ background: "var(--line)" }} />
-                        Other holdings
-                      </span>
-                      <strong>
-                        {percent(
-                          model.allocations
-                            .slice(3)
-                            .reduce((sum, a) => sum + a.weight, 0),
-                        )}
-                      </strong>
-                    </div>
-                  )}
-                </div>
-                {model.allocations.length > 3 && (
+                  </div>
+                )}
+                {model.allocations.length > 0 && (
                   <button
                     type="button"
                     className={composition.expandWeights}
@@ -293,7 +251,7 @@ export function Portfolio() {
                     onClick={() => setShowWeights(!showWeights)}
                   >
                     {showWeights
-                      ? "Show top three"
+                      ? "Hide holdings"
                       : "See all " + model.allocations.length + " weights"}
                   </button>
                 )}

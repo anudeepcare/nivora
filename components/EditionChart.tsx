@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type PointerEvent } from "react";
 import type { Candle } from "@/lib/types";
 import { amount, dateLabel, percent } from "@/lib/format";
 import { useProduct, useResource } from "./Session";
@@ -26,7 +26,8 @@ export default function EditionChart({
   );
   const [days, setDays] = useState(92);
   const [cursor, setCursor] = useState<number | null>(null);
-  const id = "edition-close-" + symbol.replace(/[^a-zA-Z0-9]/g, "-");
+  const id = "edition-close-" + symbol.replace(/[^a-z0-9_-]/gi, "-");
+  const [anchor, setAnchor] = useState<string | null>(null);
   const raw = history?.length ? history : (source.data?.candles ?? []);
   const points = Array.from(
     new Map(
@@ -65,8 +66,45 @@ export default function EditionChart({
       </div>
     );
   const index = rows.indexOf(active);
+  const pinned = rows.findIndex((p) => p.time === anchor);
+  const from = pinned < 0 ? 0 : Math.min(index, pinned);
+  const to = pinned < 0 ? index : Math.max(index, pinned);
+  const change = 100 * (rows[to].close / rows[from].close - 1);
+  function pointAt(e: PointerEvent<SVGSVGElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - box.left) * 500) / Math.max(box.width, 1);
+    return Math.min(
+      rows.length - 1,
+      Math.max(0, Math.round(((x - 2) / 494) * (rows.length - 1))),
+    );
+  }
+  function reset() {
+    setAnchor(null);
+    setCursor(null);
+  }
+  function pin(i: number) {
+    setAnchor(rows[i].time);
+    setCursor(i);
+  }
   return (
-    <div className="edition-plot">
+    <div
+      className="edition-plot"
+      onPointerLeave={(event) => {
+        if (
+          event.pointerType === "mouse" &&
+          pinned < 0 &&
+          !event.currentTarget.contains(document.activeElement)
+        )
+          setCursor(null);
+      }}
+      onBlur={(event) => {
+        if (
+          pinned < 0 &&
+          !event.currentTarget.contains(event.relatedTarget as Node | null)
+        )
+          setCursor(null);
+      }}
+    >
       <div>
         {showSymbol && (
           <span>
@@ -92,20 +130,30 @@ export default function EditionChart({
           aria-valuetext={
             dateLabel(active.time) + " " + amount(active.close, currency)
           }
-          onPointerMove={(e) => {
-            const b = e.currentTarget.getBoundingClientRect();
-            setCursor(
-              Math.max(
-                0,
-                Math.round(
-                  ((e.clientX - b.left) / b.width) * (rows.length - 1),
-                ),
-              ),
-            );
+          aria-describedby={id + "-hint"}
+          onPointerDown={(e) => {
+            if (e.button === 0) setCursor(pointAt(e));
           }}
-          onPointerLeave={() => setCursor(null)}
-          onBlur={() => setCursor(null)}
+          onPointerMove={(e) => {
+            if (e.pointerType === "mouse" || e.buttons) setCursor(pointAt(e));
+          }}
+          onPointerCancel={() => setCursor(null)}
           onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              reset();
+              return;
+            }
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (pinned >= 0) reset();
+              else pin(index);
+              return;
+            }
+            if (e.key === "Home" || e.key === "End") {
+              e.preventDefault();
+              setCursor(e.key === "Home" ? 0 : rows.length - 1);
+              return;
+            }
             if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
               e.preventDefault();
               setCursor(
@@ -134,6 +182,28 @@ export default function EditionChart({
               strokeDasharray="3 5"
             />
           ))}
+          {pinned >= 0 && (
+            <g>
+              <rect
+                x={path[from][0]}
+                width={path[to][0] - path[from][0]}
+                height="110"
+                fill="#cedaff"
+                opacity=".13"
+              />
+              <path
+                d={"M" + path[pinned][0] + " 0v110"}
+                stroke="#ffcc89"
+                strokeDasharray="3 3"
+              />
+              <circle
+                cx={path[pinned][0]}
+                cy={path[pinned][1]}
+                r="4"
+                fill="#ffcc89"
+              />
+            </g>
+          )}
           <polygon
             points={"2,110 " + path.join(" ") + " 496,110"}
             fill={"url(#" + id + ")"}
@@ -147,6 +217,15 @@ export default function EditionChart({
             strokeLinejoin="round"
           />
           <path d={"M" + path[index][0] + " 0v110"} stroke="#ffffff77" />
+          {cursor !== null && (
+            <circle
+              cx={path[index][0]}
+              cy={path[index][1]}
+              r="9"
+              fill="#a4ffe6"
+              opacity=".2"
+            />
+          )}
           <circle
             cx={path[index][0]}
             cy={path[index][1]}
@@ -160,23 +239,53 @@ export default function EditionChart({
           ))}
         </div>
       </div>
-      <div>
+      <div className="edition-periods">
         {[7, 31, 92, 183].map((n, i) => (
           <button
             key={n}
             aria-pressed={days === n}
             onClick={() => {
               setDays(n);
-              setCursor(null);
+              reset();
             }}
           >
             {["1W", "1M", "3M", "6M"][i]}
           </button>
         ))}
-        <span>
-          {percent(100 * (rows.at(-1)!.close / rows[0].close - 1), true)} since{" "}
-          {dateLabel(rows[0].time)}
-        </span>
+        <button
+          type="button"
+          className="measure-close"
+          aria-label={
+            pinned >= 0 ? "Clear comparison" : "Compare from selected close"
+          }
+          aria-pressed={pinned >= 0}
+          onClick={(e) => {
+            if (pinned >= 0) reset();
+            else {
+              pin(index);
+              e.currentTarget
+                .closest(".edition-plot")
+                ?.querySelector<SVGSVGElement>("svg[role=slider]")
+                ?.focus({ preventScroll: true });
+            }
+          }}
+        >
+          {pinned >= 0 ? "Clear" : "Compare"}
+        </button>
+      </div>
+      <div className="edition-result" id={id + "-hint"}>
+        {pinned === index ? (
+          <span>Move to another close to compare</span>
+        ) : (
+          <span>
+            {dateLabel(rows[from].time)} – {dateLabel(rows[to].time)}
+          </span>
+        )}
+        <b>
+          {pinned === index
+            ? amount(active.close, currency)
+            : percent(change, true)}
+        </b>
       </div>
     </div>
   );

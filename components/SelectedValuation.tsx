@@ -1,4 +1,5 @@
 "use client";
+import PriceSensitivity from "./PriceSensitivity";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ShieldAlert, Scale, Sparkles, Info } from "lucide-react";
 import type { Research } from "@/lib/types";
@@ -332,6 +333,14 @@ export default function SelectedValuation({
               )}
             </div>
           </div>
+          {reference != null && reference > 0 && (
+            <PriceSensitivity
+              key={r.company.symbol}
+              reference={reference}
+              currency={d.reference?.currency ?? r.quote.currency}
+              cases={v}
+            />
+          )}
           <details className={s.assumptions}>
             <summary>Model inputs, assumptions &amp; limits</summary>
             <p>

@@ -321,6 +321,25 @@ export default function Research({ symbol }: { symbol: string }) {
     if (next === "Snapshot" || next === "Technicals")
       setRetainedCharts((old) => (old.includes(next) ? old : [...old, next]));
   }, [requestedTab]);
+  // Keep navigation choices local to this mounted company workspace.
+  type Section = (typeof tabs)[number];
+  const [choices, setChoices] = useState<Record<string, number>>({});
+  const [lastAtlas, setLastAtlas] = useState<{
+    symbol: string;
+    section: Section;
+  }>();
+  useEffect(() => {
+    if (lensForSection(tab)?.label === "Atlas")
+      setLastAtlas({ symbol, section: tab });
+  }, [symbol, tab]);
+  function detailChoice(key: string) {
+    const id = symbol + ":" + key;
+    return {
+      initialSelection: choices[id] ?? 0,
+      onSelection: (index: number) =>
+        setChoices((previous) => ({ ...previous, [id]: index })),
+    };
+  }
   const researchNavigation = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const revealSelection = () => {
@@ -498,6 +517,18 @@ export default function Research({ symbol }: { symbol: string }) {
   const availableLenses = researchLenses.filter((lens) =>
     lens.sections.some((section) => visible.includes(section)),
   );
+  function destination(lens: (typeof availableLenses)[number]) {
+    if (
+      lens.label === "Atlas" &&
+      lastAtlas?.symbol === symbol &&
+      visible.includes(lastAtlas.section)
+    )
+      return lastAtlas.section;
+    return (
+      lens.sections.find((section) => visible.includes(section)) ??
+      lens.sections[0]
+    );
+  }
   const supportingSections = activeLens.sections.filter((section) =>
     visible.includes(section),
   );
@@ -901,7 +932,7 @@ export default function Research({ symbol }: { symbol: string }) {
                 const next = availableLenses.find(
                   (lens) => lens.label === event.target.value,
                 );
-                if (next) switchTab(next.sections[0]);
+                if (next) switchTab(destination(next));
               }}
             >
               {availableLenses.map((lens) => (
@@ -918,11 +949,11 @@ export default function Research({ symbol }: { symbol: string }) {
             data-section={lens.sections[0]}
             aria-current={activeLens.label === lens.label ? "page" : undefined}
             aria-controls={
-              lens.sections[0] === "Snapshot"
+              destination(lens) === "Snapshot"
                 ? "research-overview"
                 : "research-content"
             }
-            onClick={() => switchTab(lens.sections[0])}
+            onClick={() => switchTab(destination(lens))}
           >
             <ResearchTabIcon section={lens.sections[0]} />
             {lens.label}
@@ -991,6 +1022,7 @@ export default function Research({ symbol }: { symbol: string }) {
               <section aria-label="Company positioning">
                 <ResearchWorkspace
                   key={`${r.company.symbol}-options-tools`}
+                  {...detailChoice("options-tools")}
                   label="Options research"
                   workspaceId="company-options-research"
                   views={[
@@ -1024,6 +1056,7 @@ export default function Research({ symbol }: { symbol: string }) {
             )}
             {tab === "Analysts" && (
               <TargetsEstimates
+                {...detailChoice("targets")}
                 key={r.company.symbol}
                 research={r}
                 providerEvidence={
@@ -1043,6 +1076,7 @@ export default function Research({ symbol }: { symbol: string }) {
                 <Financials research={r} />
                 <ResearchWorkspace
                   key={`${r.company.symbol}-business-support`}
+                  {...detailChoice("business-support")}
                   label="Additional business evidence"
                   views={[
                     {
@@ -1135,6 +1169,7 @@ export default function Research({ symbol }: { symbol: string }) {
                   <summary>Company context, alerts &amp; notes</summary>
                   <ResearchWorkspace
                     key={`${r.company.symbol}-ownership-context`}
+                    {...detailChoice("ownership-context")}
                     label="Additional ownership evidence"
                     views={[
                       {

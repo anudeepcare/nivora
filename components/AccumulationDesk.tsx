@@ -17,6 +17,7 @@ import {
 import { weeklyAccumulation } from "@/lib/accumulation-weekly";
 import { evaluateAccumulation } from "@/lib/accumulation-evaluation";
 import { amount, percent, dateLabel } from "@/lib/format";
+import { aurynDecision } from "@/lib/auryn-decision";
 import PaceHelp from "./PaceHelp";
 import { paceCode } from "@/lib/pace-presentation";
 import { PriceChart } from "./Charts";
@@ -32,6 +33,12 @@ export default function AccumulationDesk({
   research: Research;
 }) {
   const [cadence, setCadence] = useState<"monthly" | "weekly">("monthly");
+  const stance = useMemo(
+    () =>
+      aurynDecision(r, { now: Date.parse(r.priceObservedAt ?? r.retrievedAt) })
+        .actionLabels,
+    [r],
+  );
   const weekly = cadence === "weekly";
   const [showEvaluation, setShowEvaluation] = useState(false),
     [cost, setCost] = useState(10);
@@ -122,6 +129,16 @@ export default function AccumulationDesk({
               : "Cycle-relative · monthly discipline"}
           </span>
           <h2>Pace</h2>
+          <dl className="stance-line" aria-label="Company model stance">
+            <div>
+              <dt>New purchase</dt>
+              <dd>{stance.entry}</dd>
+            </div>
+            <div>
+              <dt>Existing holding</dt>
+              <dd>{stance.holding}</dd>
+            </div>
+          </dl>
           <div className={styles.paceMeta}>
             <small>Settled prices</small>
             <PaceHelp trigger="What does P mean?" />

@@ -251,6 +251,13 @@ export function PriceChart({
         ? selected
         : null;
   const point = active?.point ?? bars.at(-1);
+  const prior = point
+    ? bars[bars.findIndex((bar) => bar.time === point.time) - 1]
+    : undefined;
+  const delta =
+    prior && point && prior.close > 0
+      ? (point.close / prior.close - 1) * 100
+      : null;
   const fields =
     style === "candles"
       ? (["open", "high", "low", "close"] as const)
@@ -296,6 +303,15 @@ export function PriceChart({
                 </dd>
               </div>
             ))}
+            {delta != null && Number.isFinite(delta) && (
+              <div className="candle-delta">
+                <dt>vs prior bar</dt>
+                <dd data-rise={delta > 0 ? "up" : delta < 0 ? "down" : "flat"}>
+                  {delta > 0 ? "+" : ""}
+                  {delta.toFixed(2)}%
+                </dd>
+              </div>
+            )}
           </dl>
         ) : (
           <p>No price observations</p>

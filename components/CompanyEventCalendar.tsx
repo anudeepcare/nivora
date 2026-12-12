@@ -2,6 +2,8 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import type { Research } from "@/lib/types";
+import { adaptiveSettledBars } from "@/lib/accumulation-policy-v7";
+import { percent, dateLabel } from "@/lib/format";
 import { calendarEvents, monthCells } from "@/lib/research-visual-evidence";
 import layout from "./DirectResearchLenses.module.css";
 import s from "./ResearchVisualEvidence.module.css";
@@ -11,6 +13,29 @@ export default function CompanyEventCalendar({
   research: Research;
 }) {
   const events = useMemo(() => calendarEvents(research), [research]);
+  const changes = useMemo(() => {
+    const bars = adaptiveSettledBars(
+      research.history,
+      research.priceObservedAt ?? research.retrievedAt,
+      research.company.assetType === "crypto" ? "crypto" : "us-equity",
+    );
+    const pairs = new Map<string, { date: string; move: number }>();
+    bars.forEach((bar, i) => {
+      const prior = bars[i - 1];
+      if (
+        !prior ||
+        prior.close <= 0 ||
+        !Number.isFinite(bar.close) ||
+        Date.parse(bar.time) - Date.parse(prior.time) > 5 * 86400000
+      )
+        return;
+      pairs.set(bar.time.slice(0, 10), {
+        date: prior.time,
+        move: (bar.close / prior.close - 1) * 100,
+      });
+    });
+    return pairs;
+  }, [research]);
   const initial = research.retrievedAt.slice(0, 7);
   const [kind, setKind] = useState("all");
   const filtered = events.filter(
@@ -133,7 +158,9 @@ export default function CompanyEventCalendar({
         </div>
         <div className={`${s.agenda} ${layout.streamPanel}`}>
           <div className={s.agendaHead}>
-            <strong>Chronological stream · {selected ?? "this month"}</strong>
+            <strong title="Impact rankings are not supplied.">
+              Chronological stream · {selected ?? "this month"}
+            </strong>
             {selected && (
               <button type="button" onClick={() => setSelected(null)}>
                 Show month
@@ -157,6 +184,12 @@ export default function CompanyEventCalendar({
                   <div>
                     <span className={s.eventLabel}>{event.label}</span>
                     <small>{event.detail}</small>
+                    {changes.has(event.date) && (
+                      <small className="event-move">
+                        Close vs {dateLabel(changes.get(event.date)!.date)}{" "}
+                        <b>{percent(changes.get(event.date)!.move, true)}</b>
+                      </small>
+                    )}
                   </div>
                   <i className={s[event.kind]} />
                 </article>
@@ -173,7 +206,8 @@ export default function CompanyEventCalendar({
       </div>
       <p className={s.footnote}>
         Supplied earnings, filing and transaction dates only. Fiscal periods are
-        not announcement dates. Impact rankings are not supplied.
+        not announcement dates. Close changes compare available sessions and do
+        not establish the cause of a move.
       </p>
     </section>
   );

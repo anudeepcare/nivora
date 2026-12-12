@@ -7,7 +7,7 @@ test("allocation shows scoped concentration and accessible on-demand sector cont
   assert.match(source, /Share of priced investments/);
   assert.match(source, /model\.allocations\s*\.slice\(0, 3\)/);
   assert.match(source, /View sector exposure/);
-  assert.equal((source.match(/Other holdings/g) ?? []).length, 1);
+  assert.equal((fs.readFileSync("components/AllocationDial.tsx","utf8").match(/Other holdings/g) ?? []).length, 1);
   assert.ok(
     source.indexOf("reference.history}") <
       source.indexOf("reference.capitalOverview}"),

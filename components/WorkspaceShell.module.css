@@ -1292,7 +1292,7 @@
   scrollbar-gutter: auto;
 }
 .shell[data-edition][data-appearance] {
-  --foot-height: 48px;
+  --foot-height: 0px;
   --dock-offset: 0px;
 }
 .shell[data-edition][data-appearance][data-page="research"] .workspace {
@@ -1314,7 +1314,7 @@
 }
 @media (max-width: 767px) {
   .shell[data-edition][data-appearance] {
-    --foot-height: 44px;
+    --foot-height: 0px;
     --dock-offset: var(--mobile-dock-clearance);
   }
   .shell[data-edition][data-appearance][data-page="research"] .content {
