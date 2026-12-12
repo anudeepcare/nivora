@@ -269,7 +269,7 @@ export function Watchlist() {
               <SearchIcon size={16} />
               <input
                 aria-label="Filter watchlist"
-                placeholder="Find a company"
+                placeholder="Search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -333,7 +333,8 @@ export function Watchlist() {
                     </strong>
                     <Link
                       className={decisionStyles.pace}
-                      href={researchLink(symbol, prefix)}
+                      aria-label={`Open ${symbol} Pace`}
+                      href={researchLink(symbol, prefix) + "?tab=Pace"}
                       title={signal?.reason}
                     >
                       <PaceBadge
@@ -364,6 +365,7 @@ export function Watchlist() {
                         <p
                           aria-hidden="true"
                           hidden={expanded === symbol}
+                          data-watch-preview=""
                           className={
                             expanded === symbol
                               ? undefined

@@ -1827,3 +1827,709 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     gap: 8px;
   }
 }
+/* Portfolio overview and phone views */
+#auryn-app .product[data-edition] main#content .portfolio-sections {
+  display: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio[data-portfolio-focus]
+  [aria-label="Portfolio summary"] {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1fr 1fr;
+  gap: 0;
+  padding: 0;
+  overflow: visible;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio[data-portfolio-focus]
+  [aria-label="Portfolio summary"]
+  > [data-summary-metric] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 20px;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio[data-portfolio-focus]
+  [aria-label="Portfolio summary"]
+  > [data-summary-metric]:first-child {
+  background: color-mix(in srgb, var(--card) 89%, #40ab92);
+  border-radius: 17px 0 0 17px;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio[data-portfolio-focus]
+  [aria-label="Portfolio summary"]
+  > [data-summary-metric]
+  > strong {
+  font-size: clamp(21px, 1.8vw, 34px);
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+  margin: 0;
+  max-width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio[data-portfolio-focus]
+  [aria-label="Portfolio summary"]
+  > [data-summary-metric]:first-child
+  > strong {
+  color: var(--forest);
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio[data-portfolio-focus]
+  [aria-label="Portfolio summary"]
+  > [data-summary-metric]
+  > span {
+  min-height: 0;
+  margin: 0;
+  font-weight: 550;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio[data-portfolio-focus]
+  [aria-label="Portfolio summary"]
+  > [data-summary-metric]
+  > span
+  > svg {
+  display: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio[data-portfolio-focus]
+  [aria-label="Portfolio summary"]
+  > [data-summary-metric]
+  > small {
+  margin: 0;
+  line-height: 1.4;
+  color: var(--muted);
+}
+#auryn-app .product[data-edition] main#content .weight-line {
+  display: block;
+  background: var(--line);
+  height: 4px;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+#auryn-app .product[data-edition] main#content .weight-line i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #158676;
+}
+#auryn-app .product[data-edition] main#content .open-company-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 14px;
+  font-weight: 600;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  :is(.open-company-in > div, .portfolio-sections) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: color-mix(in srgb, var(--card) 92%, #7168a4);
+  border-radius: 13px;
+  padding: 4px;
+}
+#auryn-app .product[data-edition] main#content .open-company-in > div {
+  display: grid;
+  width: min(100%, 420px);
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  :is(.open-company-in > div, .portfolio-sections)
+  > button {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+  min-width: 0;
+  border-radius: 10px;
+  min-height: 44px;
+  padding-inline: 3px;
+  line-height: 1.2;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  :is(.open-company-in > div, .portfolio-sections)
+  > button[aria-pressed="true"] {
+  color: var(--journal-accent);
+  background: var(--card);
+  box-shadow: 0 1px 4px #1013341c;
+  font-weight: 700;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-pace-summary] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36%;
+  grid-template-rows: auto auto auto auto;
+  align-items: center;
+  gap: 4px 8px;
+  position: relative;
+  background: none;
+  padding: 0 0 8px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-pace-summary]
+  > :is(span, small, strong, button) {
+  grid-area: auto/1;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-pace-summary]
+  > strong {
+  font-size: clamp(22px, 2vw, 32px);
+  line-height: 1.18;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-pace-summary]
+  > small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-pace-summary]
+  > button {
+  min-height: 40px;
+  font-size: 13px;
+  white-space: normal;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-pace-summary]
+  .atlas-dial {
+  grid-area: 1/2/5/3;
+  width: 100%;
+  max-width: 185px;
+  height: auto;
+  align-self: center;
+  justify-self: center;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-atlas-facts] {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-atlas-facts]
+  > div {
+  display: grid;
+  grid-template-columns: minmax(80px, 30%) minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  border: 0;
+  padding: 9px 0;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-atlas-facts]
+  > div
+  + div {
+  border-top: 1px solid var(--line);
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-atlas-facts]
+  :is(dt, dd) {
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+  margin: 0;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-pace-summary]:not(:has(svg.atlas-dial)) {
+  grid-template-columns: 1fr;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Decision Atlas"]
+  [data-pace-summary]
+  + div
+  button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  gap: 6px;
+  align-items: center;
+}
+@media (max-width: 860px) {
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus] {
+    gap: 12px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric] {
+    padding: 12px;
+    gap: 3px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]:first-child {
+    border-radius: 17px 17px 0 0;
+    grid-column: 1/-1;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]:first-child
+    > strong {
+    font-size: clamp(26px, 7vw, 36px);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]
+    > strong {
+    font-size: clamp(15px, 4.2vw, 22px);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric][data-kind="return"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-column: 1/-1;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric][data-kind="return"]
+    small {
+    grid-column: 1/-1;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]
+    > span {
+    font-size: 13px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]
+    > small {
+    font-size: 12px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-sections {
+    display: grid;
+    width: 100%;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio:not([data-portfolio-focus="Holdings"])
+    [data-portfolio-layout]
+    > .portfolio-holdings-panel,
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio:not([data-portfolio-focus="Performance"])
+    [data-portfolio-layout]
+    > [aria-label="Portfolio history"],
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio:not([data-portfolio-focus="Allocation"])
+    [data-portfolio-layout]
+    > [aria-label="Investment weights"],
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio:not([data-portfolio-focus="Allocation"])
+    [aria-label="Portfolio impact"]:has(> button[aria-expanded="false"]) {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [data-portfolio-layout]
+    > :is(section, div) {
+    grid-row: auto;
+    grid-column: 1/-1;
+    margin: 0;
+    padding: 14px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [data-portfolio-layout] {
+    gap: 0;
+    grid-template-rows: auto;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    > #holding-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    > #holding-controls
+    > h2 {
+    grid-area: 1/1;
+    font-size: 20px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    > #holding-controls
+    > h2
+    svg {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    > #holding-controls
+    > div {
+    grid-area: 1/2;
+    justify-self: end;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    > #holding-controls
+    > label {
+    grid-area: 2/1;
+    min-width: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    > #holding-controls
+    > select {
+    grid-area: 2/2;
+    min-width: 0;
+    font-size: 13px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    > #holding-controls
+    > span {
+    grid-column: 1/-1;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    > #holding-controls
+    > div
+    select {
+    font-size: 12px;
+    min-width: 0;
+    max-width: 100px;
+  }
+  #auryn-app .product[data-edition] main#content .open-company-in {
+    display: grid;
+    gap: 6px;
+    padding: 0;
+    background: none;
+    border: 0;
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  #auryn-app .product[data-edition] main#content .open-company-in > div {
+    width: 100%;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-watchlist
+    [data-plaid-block="watch-queue"]
+    .approved-table-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr) 44px;
+    gap: 6px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-watchlist
+    [data-plaid-block="watch-queue"]
+    .approved-table-toolbar
+    > [aria-label="Watchlist asset type"] {
+    grid-area: 1/1/2/3;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-watchlist
+    [data-plaid-block="watch-queue"]
+    .approved-table-toolbar
+    > label {
+    grid-area: 2/1;
+    min-width: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-watchlist
+    [data-plaid-block="watch-queue"]
+    .approved-table-toolbar
+    > select {
+    grid-area: 2/2/3/4;
+    min-width: 0;
+    font-size: 13px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-watchlist
+    [data-plaid-block="watch-queue"]
+    .approved-table-toolbar
+    > button {
+    grid-area: 1/3;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-watchlist
+    [data-plaid-block="watch-queue"]
+    [data-watch-evidence]
+    [data-watch-preview] {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  #auryn-app
+    .product[data-edition]
+    main#content
+    :is(.portfolio-sections, .open-company-in > div)
+    > button {
+    font-size: 12px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    > #holding-controls
+    > div
+    select {
+    max-width: 76px;
+  }
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio
+  .holding-tools {
+  display: none;
+}
+@media (max-width: 860px) {
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]:not(
+      [data-portfolio-focus="Holdings"]
+    )
+    [aria-label="Portfolio summary"] {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric] {
+    padding: 8px 12px;
+    gap: 1px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-note-optional="true"]
+    small {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    button.holding-tools {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: var(--journal-accent);
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .holding-tools
+    span:first-child {
+    color: var(--text);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    .portfolio-holdings-panel
+    > #holding-controls[data-open="false"] {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio[data-portfolio-focus]
+    [data-portfolio-layout]
+    > .portfolio-holdings-panel {
+    padding-top: 4px;
+  }
+  #auryn-app .product[data-edition] main#content .open-company-in {
+    grid-template-columns: 1fr;
+  }
+}

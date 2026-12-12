@@ -233,7 +233,9 @@ export default function HomeMarketCards({
   density = "regular",
   total,
   quoteContext,
+  destination,
 }: {
+  destination?: "Snapshot" | "Pace" | "Technicals";
   symbols: string[];
   quotes: QuoteRows;
   research: Research[];
@@ -410,7 +412,9 @@ export default function HomeMarketCards({
               quote.asOf &&
               Number.isFinite(Date.parse(quote.asOf)) &&
               Date.parse(quote.asOf) <= Date.now();
-            const href = `${prefix}/research/${encodeURIComponent(symbol.replace("/", "-"))}`;
+            const href =
+              `${prefix}/research/${encodeURIComponent(symbol.replace("/", "-"))}` +
+              (destination ? "?tab=" + destination : "");
             return (
               <article
                 data-trend-symbol={symbol}
@@ -442,7 +446,7 @@ export default function HomeMarketCards({
                   <Link
                     href={href}
                     className={styles.open}
-                    aria-label={`Research ${company?.name || symbol}`}
+                    aria-label={`Research ${company?.name || symbol}${destination ? " · " + (destination === "Snapshot" ? "Atlas" : destination) : ""}`}
                   >
                     <ArrowUpRight size={20} aria-hidden="true" />
                   </Link>

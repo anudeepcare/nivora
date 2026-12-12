@@ -13,6 +13,9 @@ import { Heading } from "./WorkspaceShared";
 export function ResearchHome() {
   const { workspace, workspaceError, demo } = useProduct(),
     quotes = useWorkspaceQuotes();
+  const [destination, setDestination] = useState<
+    "Snapshot" | "Pace" | "Technicals"
+  >("Snapshot");
   const [page, setPage] = useState(0);
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   const symbols = [
@@ -44,7 +47,23 @@ export function ResearchHome() {
       {quotes.error && <p className="approved-data-note">{quotes.error}</p>}
       {symbols.length ? (
         <>
+          <div className="open-company-in">
+            <span>Open saved companies in</span>
+            <div role="group" aria-label="Research destination">
+              {(["Snapshot", "Pace", "Technicals"] as const).map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={destination === name}
+                  onClick={() => setDestination(name)}
+                >
+                  {name === "Snapshot" ? "Atlas" : name}
+                </button>
+              ))}
+            </div>
+          </div>
           <HomeMarketCards
+            destination={destination}
             symbols={visibleSymbols}
             quotes={quotes.data}
             research={[]}

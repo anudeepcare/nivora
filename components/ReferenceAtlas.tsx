@@ -162,19 +162,53 @@ export default function ReferenceAtlas({
                     "Deep zone",
                   ][m.pace]}
             </strong>
-            <span className={s.facets} aria-label="Pace zones">
-              {[0, 1, 2, 3, 4].map((n) => (
-                <span
-                  key={n}
-                  aria-current={m.pace === n ? "step" : undefined}
-                  data-closed={
-                    m.paceState === "forming" && b.accumulation.multiplier === n
-                  }
+            {m.pace !== null && (
+              <svg
+                className="atlas-dial"
+                viewBox="0 0 156 92"
+                aria-hidden="true"
+              >
+                {["#ca852c", "#667e9b", "#168678", "#347aca", "#7253c7"].map(
+                  (ink, i) => (
+                    <g key={ink} transform={`rotate(${i * 36} 78 78)`}>
+                      {Array.from({ length: 12 }, (_, tick) => (
+                        <path
+                          key={tick}
+                          d="M6 78H24"
+                          stroke={ink}
+                          opacity={m.pace === i ? 1 : 0.35}
+                          strokeWidth="2.4"
+                          transform={`rotate(${tick * 3 + 1.5} 78 78)`}
+                        />
+                      ))}
+                      {m.pace === i && (
+                        <rect
+                          x="8"
+                          y="71"
+                          width="14"
+                          height="14"
+                          rx="3"
+                          transform="rotate(18 78 78) rotate(45 15 78)"
+                          fill={ink}
+                          stroke="var(--card)"
+                          strokeWidth="2"
+                        />
+                      )}
+                    </g>
+                  ),
+                )}
+                <text
+                  x="78"
+                  y="76"
+                  textAnchor="middle"
+                  fontSize="32"
+                  fontWeight="650"
+                  fill="var(--journal-accent)"
                 >
-                  P{n}
-                </span>
-              ))}
-            </span>
+                  P{m.pace}
+                </text>
+              </svg>
+            )}
             <small
               title={
                 m.paceState === "forming"
@@ -247,7 +281,7 @@ export default function ReferenceAtlas({
               )}
             </div>
           )}
-          <dl>
+          <dl data-atlas-facts="">
             <div>
               <dt>Key risk</dt>
               <dd>{b.risk}</dd>

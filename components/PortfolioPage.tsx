@@ -62,6 +62,8 @@ import {
   WealthStrip,
 } from "./WorkspaceShared";
 export function Portfolio() {
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [focus, setFocus] = useState("Holdings");
   const preferences = useWorkspacePreferences();
   const state = useWorkspaceData("portfolio"),
     { workspace, quotes, model, q, prefix } = state;
@@ -144,6 +146,7 @@ export function Portfolio() {
   }
   return (
     <section
+      data-portfolio-focus={focus}
       className={`approved-workspace approved-portfolio ${portfolioStyles.portfolio} ${workspaceVisuals.workspaceVisuals} ${reference.page} ${composition.root}`}
     >
       <Heading
@@ -180,6 +183,22 @@ export function Portfolio() {
         }
       />
       {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
+      <div
+        className="portfolio-sections"
+        role="group"
+        aria-label="Portfolio view"
+      >
+        {["Holdings", "Performance", "Allocation"].map((name) => (
+          <button
+            type="button"
+            key={name}
+            aria-pressed={focus === name}
+            onClick={() => setFocus(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       <WealthStrip state={state} portfolio className={reference.snapshot} />
       <Coverage state={state} />
       {quotes.ready && model.allocations.length > 0 && (
@@ -205,7 +224,10 @@ export function Portfolio() {
             }
           />
         </section>
-        <div className={reference.capitalOverview}>
+        <div
+          aria-label="Investment weights"
+          className={reference.capitalOverview}
+        >
           <section className="portfolio-allocation-panel">
             <SectionHead
               title="Allocation"
@@ -328,7 +350,28 @@ export function Portfolio() {
           </section>
         </div>
         <section className={`portfolio-holdings-panel ${reference.holdings}`}>
+          <button
+            className="holding-tools"
+            type="button"
+            aria-expanded={toolsOpen}
+            aria-controls="holding-controls"
+            onClick={() => setToolsOpen((v) => !v)}
+          >
+            <span>
+              {visible.length} {visible.length === 1 ? "holding" : "holdings"}
+            </span>
+            <span>
+              {toolsOpen
+                ? "Close"
+                : query || paceFilter !== "all"
+                  ? "Filters active"
+                  : "Filters & refresh"}{" "}
+              {toolsOpen ? "−" : "+"}
+            </span>
+          </button>
           <div
+            id="holding-controls"
+            data-open={toolsOpen}
             className={`${portfolioStyles.holdingsToolbar} ${composition.toolbar}`}
           >
             <h2>
@@ -927,7 +970,16 @@ function HoldingsTable({
                     </div>
                     <div>
                       <dt>Weight</dt>
-                      <dd>{percent(row.weight)}</dd>
+                      <dd>
+                        {percent(row.weight)}
+                        {row.weight != null &&
+                          row.weight >= 0 &&
+                          row.weight <= 100 && (
+                            <span className="weight-line" aria-hidden="true">
+                              <i style={{ width: row.weight + "%" }} />
+                            </span>
+                          )}
+                      </dd>
                     </div>
                   </dl>
                   <dl
