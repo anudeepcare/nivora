@@ -24,6 +24,7 @@ import "./core/workspace-finish.css";
 import "./core/journal.css";
 import "./core/reading.css";
 import "./core/comparisons.css";
+import "./core/atlas.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   verification: {

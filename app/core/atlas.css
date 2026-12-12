@@ -1,0 +1,1504 @@
+/* Decision Atlas uses a single surface per related set of readings.
+   No generic .card reset: gates, menus, forms and charts keep their own layout. */
+#auryn-app .product[data-shell][data-edition] main#content [data-atlas] {
+  --inset: clamp(16px, 1.6vw, 26px);
+  --rule: 1px solid var(--line);
+  --violet: var(--auryn-violet, var(--accent-text));
+  --wash: color-mix(in srgb, var(--violet) 6%, var(--card));
+  --mint: color-mix(in srgb, #22a58d 8%, var(--card));
+  --sea: color-mix(in srgb, #009582 58%, var(--ink));
+  --blend: linear-gradient(112deg, var(--mint), var(--card) 68%);
+  min-width: 0;
+  max-width: 100%;
+  background: var(--card);
+  border: var(--rule);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px #10294305;
+  font-variant-numeric: tabular-nums;
+
+  @media (max-width: 767px) {
+    --inset: 14px;
+    border-radius: 14px;
+  }
+  @media (max-width: 375px) {
+    --inset: 10px;
+  }
+
+  & :is(h2, h3, h4) {
+    font-family: var(--font-ui);
+    letter-spacing: -0.022em;
+    line-height: 1.3;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  & h2 {
+    font-size: 1.125rem;
+  }
+  & h3 {
+    font-size: 1rem;
+  }
+  & :is([data-screen-heading], [data-saved-picks], [data-indicator-filters]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 0.83rem;
+  }
+  & :is([data-saved-picks], [data-indicator-filters]) button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    height: auto;
+    padding: 6px 12px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    background: var(--card);
+    border: var(--rule);
+    border-radius: 9px;
+    color: var(--ink);
+    font: 610 0.86rem/1.25 var(--font-ui);
+    box-shadow: none;
+    cursor: pointer;
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
+    &:is([aria-pressed="true"], :focus-visible) {
+      background: var(--wash);
+      color: var(--violet);
+      border-color: color-mix(in srgb, currentColor 40%, var(--card));
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+  }
+  &
+    :is(
+      [data-series-board],
+      .technical-desk-groups,
+      [data-saved-companies],
+      .coverage-grid
+    ) {
+    min-width: 0;
+    margin: 0;
+  }
+  /* Reset only the panels immediately inside the new surface. */
+  &:is(
+    [data-atlas="coverage"],
+    [data-atlas="signals"],
+    [data-atlas="wealth"],
+    [data-atlas="library"],
+    [data-atlas="moves"],
+    [data-atlas="briefing"],
+    [data-atlas="business"],
+    [data-atlas="pace"],
+    [data-atlas="indicators"],
+    [data-atlas="financials"],
+    [data-atlas="valuation"],
+    [data-atlas="watchlist"]
+  ) {
+    padding: 0;
+    gap: 0;
+  }
+  &
+    :is(
+      .accumulation-desk-head,
+      .coverage-grid > .au-panel,
+      [data-saved-companies],
+      [data-trend-symbol],
+      [data-summary-metric],
+      [data-series-board] > article,
+      [data-model] > section,
+      [data-consensus] > section,
+      [data-quick-read],
+      [aria-label="Portfolio summary"],
+      [data-contracts] > section
+    ),
+  &[data-atlas="signals"] > section,
+  &[data-atlas="financials"] > :is(section, aside),
+  &[data-atlas="estimates"]
+    > :is(
+      [data-atlas="provider"],
+      .analyst-target-fallback,
+      .analyst-workspace
+    ),
+  &[data-atlas="briefing"] > :is([data-reading-list], aside),
+  &[data-atlas="watchlist"]
+    > :is([data-reading-list], [aria-label^="Latest quoted moves"]) {
+    margin: 0;
+    min-width: 0;
+    max-width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Today. Give the list balance and moves a common baseline. */
+  &[data-atlas="moves"] {
+    & > [data-session-brief] {
+      background: var(--blend);
+      border-radius: 15px 0 0 15px;
+      padding: var(--inset);
+    }
+    & > [data-leaders] {
+      padding: 10px var(--inset) 14px;
+      border-inline-start: var(--rule);
+    }
+    & [data-reading-list] > a[data-move] {
+      background: none;
+      box-shadow: none;
+      border: 0;
+      border-radius: 0;
+    }
+    @media (min-width: 900px) {
+      & [data-reading-list] {
+        gap: 0;
+      }
+      & [data-reading-list] > a[data-move] {
+        padding: 6px var(--inset);
+        &:first-child {
+          padding-left: 0;
+        }
+        &:last-child {
+          padding-right: 0;
+        }
+        & + a {
+          border-left: var(--rule);
+        }
+      }
+    }
+    @media (max-width: 899px) {
+      grid-template-columns: minmax(0, 1fr);
+      & > [data-session-brief] {
+        border-radius: 13px 13px 0 0;
+      }
+      & > [data-leaders] {
+        border-inline-start: 0;
+        border-top: var(--rule);
+        padding-block: 6px;
+      }
+      & [data-reading-list] > a[data-move] + a {
+        border-top: var(--rule);
+      }
+    }
+  }
+  &[data-atlas="briefing"] {
+    align-items: stretch;
+    & > :is([data-reading-list], aside) {
+      padding: 8px var(--inset) 14px;
+    }
+    & > aside {
+      border-inline-start: var(--rule);
+    }
+    & > [data-reading-list]:last-child {
+      grid-column: 1/-1;
+    }
+    @media (max-width: 949px) {
+      grid-template-columns: minmax(0, 1fr);
+      & > aside {
+        border-left: 0;
+        border-top: var(--rule);
+      }
+    }
+  }
+
+  /* Company library. The selection belongs to the chart collection. */
+  &[data-atlas="library"] {
+    & .open-company-in {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 10px var(--inset);
+      background: var(--blend);
+      border-radius: inherit;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+      border-bottom: var(--rule);
+      justify-content: space-between;
+    }
+    & [data-trend-layout] {
+      margin: 0;
+      padding: 0;
+    }
+    & [data-trend-layout] > div:first-child {
+      padding: var(--inset);
+      margin: 0;
+    }
+    & [data-saved-companies] {
+      gap: 0;
+      padding: 0;
+    }
+    & [data-trend-symbol] {
+      padding: var(--inset);
+      border-top: var(--rule);
+      @media (min-width: 1024px) {
+        & + article {
+          border-left: var(--rule);
+        }
+      }
+      @media (min-width: 768px) and (max-width: 1023px) {
+        &:nth-child(even) {
+          border-left: var(--rule);
+        }
+      }
+      @media (max-width: 767px) {
+        padding-block: 10px;
+      }
+    }
+    & [data-trend-symbol]:focus-within {
+      background: var(--wash);
+    }
+  }
+  &[data-atlas="screen"] {
+    padding: var(--inset);
+    & [data-screen-heading] {
+      justify-content: space-between;
+    }
+    & [data-screen-heading] > h2 {
+      margin: 0;
+    }
+    & [data-saved-picks] > span {
+      margin-right: 6px;
+    }
+    & [data-saved-picks] > small {
+      font-size: 0.8rem;
+    }
+    & .compare-search button {
+      background: var(--violet);
+      color: var(--card);
+      border-radius: 10px;
+    }
+    & [data-screen-guide] dl > div {
+      background: var(--blend);
+    }
+    & [data-screen-guide] dl > div + div {
+      background: linear-gradient(120deg, var(--wash), var(--card));
+    }
+  }
+  /* Watchlist. Filters, results and the movement scale share one frame. */
+  &[data-atlas="watchlist"] {
+    margin-top: 12px;
+    & > [aria-label^="Latest quoted moves"] {
+      width: 100%;
+      background: var(--blend);
+      border-radius: 15px 15px 0 0;
+      border-bottom: var(--rule);
+      padding: 10px var(--inset);
+    }
+    & [data-watch-tools] {
+      margin: 0;
+      padding: 10px var(--inset);
+      height: auto;
+    }
+    & #watch-query {
+      position: relative;
+      display: flex;
+      padding: 0;
+      gap: 0;
+      min-width: 0;
+      align-items: center;
+      border: 0;
+      background: none;
+      & > svg {
+        display: block;
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: var(--muted);
+      }
+      & input {
+        width: 100%;
+        border: var(--rule);
+        padding: 0 6px 0 32px;
+        height: 44px;
+        border-radius: 10px;
+        background: var(--card);
+      }
+    }
+    & #watch-order {
+      height: 44px;
+      border-radius: 10px;
+    }
+    & > [data-reading-list] {
+      border-top: var(--rule);
+    }
+    & > details {
+      padding-inline: var(--inset);
+    }
+    @media (max-width: 767px) {
+      & > [aria-label^="Latest quoted moves"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px;
+        padding-block: 7px 10px;
+      }
+      & [aria-label="Filter by price movement"] {
+        grid-row: 1;
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+      & [aria-label="Filter by price movement"] button {
+        padding-inline: 9px;
+      }
+      & [aria-label^="Latest quoted moves"] > div[aria-hidden] {
+        display: flex;
+        width: 100%;
+        height: 5px;
+        grid-row: 2;
+        overflow: hidden;
+        border-radius: 4px;
+      }
+      & [aria-label^="Latest quoted moves"] > :is(small, strong) {
+        display: none;
+      }
+      & > [data-reading-list] {
+        padding-inline: var(--inset);
+      }
+      & [data-watch-tools] {
+        padding-block: 6px 12px;
+      }
+    }
+  }
+
+  &[data-atlas="wealth"] {
+    & > [aria-label="Portfolio summary"] {
+      gap: 0;
+      padding: 0;
+    }
+    & [data-summary-metric] {
+      padding: 12px var(--inset);
+    }
+    & [data-summary-metric]:first-child {
+      background: var(--blend);
+      border-radius: 15px 0 0 0;
+    }
+    & [data-summary-metric] + [data-summary-metric] {
+      border-inline-start: var(--rule);
+    }
+    & [data-asset-mix] {
+      margin: 0;
+      padding: 14px var(--inset);
+      border-top: var(--rule);
+    }
+    & > p {
+      padding-inline: var(--inset);
+    }
+    @media (max-width: 767px) {
+      & [data-summary-metric] {
+        padding: 8px var(--inset);
+      }
+      & [data-summary-metric]:first-child {
+        border-radius: 13px 13px 0 0;
+      }
+      & [data-summary-metric] + [data-summary-metric] {
+        border-left: 0;
+        border-top: var(--rule);
+      }
+      & [data-summary-metric]:last-child {
+        border-left: var(--rule);
+      }
+    }
+  }
+}
+
+/* One inset owner and one wordmark baseline across all phone entry points.
+   Use the platform's reported inset, including zero in a browser window. */
+:root {
+  --phone-top: env(safe-area-inset-top, 0px);
+  --phone-bottom: env(safe-area-inset-bottom, 0px);
+  --phone-left: max(16px, env(safe-area-inset-left, 0px));
+  --phone-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (max-width: 767px) {
+  html:has([data-phone-header], .mp-auth[data-auth-mode]),
+  #auryn-app:has([data-phone-header], .mp-auth[data-auth-mode]) {
+    background-color: var(--chrome-surface);
+  }
+  #auryn-app .plans-page.plans-public[data-plaid-page="plans"] {
+    margin: 0 auto;
+    width: 100%;
+    & > [data-phone-header] > a {
+      min-height: 44px;
+    }
+    & > .plans-heading {
+      padding-top: 20px;
+    }
+  }
+  #auryn-app main.ap-public [data-entry="home"],
+  #auryn-app main.mp-auth[data-plaid-page="access"][data-auth-mode],
+  #auryn-app .plans-page.plans-public[data-plaid-page="plans"] {
+    padding-block-start: 0;
+  }
+  #auryn-app main.mp-auth[data-plaid-page="access"][data-auth-mode],
+  #auryn-app .plans-page.plans-public[data-plaid-page="plans"] {
+    padding-inline: var(--phone-left) var(--phone-right);
+    padding-bottom: calc(20px + var(--phone-bottom));
+    row-gap: 16px;
+    & > :is([data-phone-header], header:has(> a[aria-label="AURYN home"])) {
+      width: calc(100% + var(--phone-left) + var(--phone-right));
+      max-width: none;
+      margin-inline: calc(-1 * var(--phone-left)) calc(-1 * var(--phone-right));
+    }
+  }
+  #auryn-app main.ap-public [data-entry="home"] > [data-phone-header],
+  #auryn-app main.mp-auth[data-plaid-page="access"][data-auth-mode] > header,
+  #auryn-app
+    .plans-page.plans-public[data-plaid-page="plans"]
+    > [data-phone-header],
+  #auryn-app .product[data-shell][data-edition] > header:first-of-type {
+    box-sizing: border-box;
+    background: var(--chrome-surface);
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    margin-block: 0;
+    min-height: calc(53px + var(--phone-top));
+    height: auto;
+    padding: calc(4px + var(--phone-top)) var(--phone-right) 4px
+      var(--phone-left);
+    align-items: center;
+    & :is(a[aria-label="AURYN home"], a.brand-link) {
+      display: inline-flex;
+      height: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      align-items: center;
+      gap: 8px;
+      & img {
+        width: 32px;
+        height: 32px;
+      }
+    }
+  }
+  #auryn-app main.ap-public [data-entry="home"] [data-phone-header="home"] {
+    margin-inline: 0;
+    & > div:first-child {
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      align-items: center;
+    }
+    & > div:first-child > div:has(> a.ap-brand) {
+      display: flex;
+      align-items: center;
+      height: 44px;
+    }
+    & > #public-explore {
+      max-height: calc(100dvh - var(--phone-top) - var(--phone-bottom) - 72px);
+    }
+  }
+  #auryn-app
+    .product[data-shell][data-edition]
+    > nav[aria-label="Mobile navigation"] {
+    padding-bottom: var(--phone-bottom);
+    min-height: calc(60px + var(--phone-bottom));
+  }
+  #auryn-app .product[data-shell][data-edition] main#content {
+    padding-bottom: max(
+      var(--mobile-dock-clearance, 0px),
+      calc(76px + var(--phone-bottom))
+    );
+  }
+  html {
+    scroll-padding-block: calc(60px + var(--phone-top))
+      calc(76px + var(--phone-bottom));
+  }
+}
+
+/* Workspace controls, summaries and account surfaces. */
+#auryn-app .product[data-shell][data-edition] main#content {
+  & .approved-portfolio[data-portfolio-focus] {
+    & [aria-label="Portfolio actions"] {
+      & [data-short-action] {
+        display: none;
+      }
+      @media (max-width: 767px) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.32fr);
+        & [data-short-action] {
+          display: inline;
+        }
+        & [data-full-action] {
+          display: none;
+        }
+        & button.btn {
+          min-height: 44px;
+          height: auto;
+          padding: 6px 3px;
+          font-size: clamp(0.77rem, 3.3vw, 0.88rem);
+        }
+      }
+    }
+    & [data-atlas="wealth"] {
+      margin-top: 12px;
+      & > [aria-label="Portfolio summary"] {
+        padding: 0;
+        margin: 0;
+        gap: 0;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        & > [data-summary-metric]:first-child {
+          padding-inline: var(--inset);
+          background: var(--blend);
+          border-radius: 15px 0 0 15px;
+          @media (max-width: 767px) {
+            border-radius: 13px 13px 0 0;
+          }
+        }
+      }
+      & [data-summary-metric][data-tone="negative"] > strong {
+        color: var(--red);
+      }
+      & [data-summary-metric][data-kind="return"] > strong {
+        font-variant-numeric: tabular-nums;
+      }
+      & [data-asset-mix] > div {
+        flex-wrap: wrap;
+      }
+      @media (max-width: 767px) {
+        & [data-summary-metric] {
+          gap: 3px;
+        }
+        & [data-summary-metric] > span button {
+          justify-content: flex-start;
+        }
+        & [data-summary-metric][data-kind="return"] {
+          display: flex;
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1px 8px;
+          & > small {
+            width: 100%;
+          }
+        }
+      }
+    }
+    & li:has(> [data-holding-actions]) {
+      padding-bottom: 0;
+    }
+    & li > [data-holding-actions] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      padding: 11px 0 13px;
+      border-top: 1px solid var(--line);
+      margin: 0;
+      & button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border-radius: 10px;
+        min-height: 44px;
+        height: auto;
+        font: 610 0.85rem/1.25 var(--font-ui);
+        padding: 7px 4px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        &:only-child {
+          grid-column: 1/-1;
+        }
+        &:first-child:not(:only-child) {
+          background: var(--tint);
+          color: var(--journal-accent);
+          border-color: transparent;
+        }
+        &:active {
+          border-color: currentColor;
+        }
+      }
+    }
+  }
+  & [data-market-workspace] {
+    & > header[data-workspace-heading] {
+      display: flex;
+      align-items: center;
+      gap: 6px 16px;
+      flex-wrap: wrap;
+      & > h1 {
+        margin: 0;
+      }
+      & > p {
+        margin: 0;
+        min-width: 0;
+      }
+      & > p:first-of-type {
+        order: 3;
+        flex-basis: 100%;
+      }
+      & > p:last-child {
+        margin-inline-start: auto;
+      }
+      & > p > a {
+        color: var(--journal-accent);
+        padding-inline: 0;
+        border: 0;
+        background: none;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+    & > label:has([aria-label="Market research view"]) {
+      align-items: center;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 12px;
+      & > select {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+    @media (max-width: 767px) {
+      gap: 12px;
+      & > header[data-workspace-heading] > p:first-of-type {
+        display: none;
+      }
+      & > header[data-workspace-heading] > p:last-child {
+        font-size: 0.8rem;
+      }
+    }
+  }
+  & [data-market-workspace] > [data-atlas="stocks"] {
+    background: var(--card);
+    border: var(--rule);
+    border-radius: 14px;
+    padding: var(--inset);
+    display: block;
+    & > h2 {
+      margin: 0 0 4px;
+    }
+    & > p {
+      margin: 4px 0;
+      color: var(--muted);
+    }
+    & > details {
+      margin: 0;
+    }
+    & [aria-label="Examples for condition one"] {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 8px;
+      margin: 10px 0 16px;
+      & > strong {
+        grid-column: 1/-1;
+      }
+      & button {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        align-items: flex-start;
+        text-align: left;
+        justify-items: start;
+        justify-content: stretch;
+        gap: 4px;
+        margin: 0;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--card);
+        border: var(--rule);
+        color: var(--ink);
+        & span {
+          font: 500 0.8rem/1.35 var(--font-ui);
+          color: var(--muted);
+        }
+        & strong {
+          font: 650 1rem/1.3 var(--font-ui);
+          color: inherit;
+        }
+        &[aria-pressed="true"] {
+          background: var(--wash);
+          border-color: var(--violet);
+          color: var(--violet);
+        }
+      }
+      @media (max-width: 767px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: auto;
+      }
+    }
+    & form {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      border-top: var(--rule);
+      padding: 14px 0 0;
+      background: transparent;
+      gap: 12px;
+      & :is(fieldset, [aria-label="Additional condition"]) {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        gap: 10px;
+      }
+      & label {
+        text-align: start;
+        min-width: 0;
+        gap: 5px;
+      }
+      & label :is(input, select) {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        border: var(--rule);
+        border-radius: 9px;
+      }
+      @media (min-width: 365px) and (max-width: 767px) {
+        & :is(fieldset, [aria-label="Additional condition"]) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        &
+          :is(fieldset, [aria-label="Additional condition"])
+          label:first-of-type {
+          grid-column: 1/-1;
+        }
+      }
+    }
+  }
+  & [data-plaid-page="settings"] {
+    & [data-atlas="account"] {
+      padding: var(--inset);
+      gap: 8px 12px;
+      background: var(--blend);
+      margin: 0;
+      & > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 767px) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        & > div {
+          grid-column: 2/-1;
+        }
+        & :is(a, button) {
+          min-height: 44px;
+          display: flex;
+          align-items: center;
+          border-top: var(--rule);
+          border-radius: 0;
+        }
+        & > a {
+          grid-column: 1/3;
+        }
+      }
+    }
+    & .settings-section-links {
+      padding: 4px;
+      gap: 4px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+    }
+    & .settings-section-links a[aria-current] {
+      color: var(--journal-accent);
+      background: var(--tint);
+      border-radius: 9px;
+    }
+    & .workspace-setting-group {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: clamp(12px, 1.5vw, 20px);
+      border-radius: 14px;
+      min-width: 0;
+    }
+    & .settings-policy-row {
+      padding-block: 12px;
+      gap: 12px;
+    }
+    & .settings-policy-row input[type="checkbox"] {
+      accent-color: var(--journal-accent);
+      width: 21px;
+      height: 21px;
+    }
+  }
+  & [data-plaid-page="owner"] {
+    & .membership-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 16px;
+      border-radius: 14px;
+      min-width: 0;
+    }
+    & .admin-member-tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 10px;
+      align-items: flex-end;
+      & label {
+        display: grid;
+        align-content: end;
+        gap: 6px;
+        min-width: 0;
+      }
+      & :is(input, select) {
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        margin: 0;
+      }
+      @media (max-width: 375px) {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+  & [data-membership="account"] {
+    & .plan-account-row[data-atlas="membership"] {
+      border: var(--rule);
+      border-radius: 14px;
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      height: auto;
+      min-height: 0;
+      flex-wrap: wrap;
+      padding: var(--inset);
+      background: var(--blend);
+      & > div {
+        min-height: 0;
+        padding: 0;
+        margin: 0;
+        display: block;
+      }
+      & > div p {
+        margin: 4px 0 0;
+      }
+      @media (max-width: 767px) {
+        flex-flow: column nowrap;
+        align-items: stretch;
+        text-align: left;
+        & > * {
+          flex: 0 0 auto;
+        }
+      }
+    }
+    & .pricing-cards {
+      gap: 14px;
+      align-items: flex-start;
+    }
+    & .pricing-cards > [data-plan] {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 12px;
+      min-height: 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 14px;
+      & > * {
+        margin: 0;
+      }
+      & .pricing-amount {
+        font-size: 1.55rem;
+        font-weight: 650;
+      }
+      & ul {
+        padding: 0;
+        display: grid;
+        gap: 0;
+        list-style: none;
+      }
+      & li {
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        border-top: 1px solid var(--line);
+        padding: 8px 0;
+        line-height: 1.4;
+      }
+      & li::before {
+        content: "✓";
+        color: var(--green);
+      }
+      &.pricing-pro {
+        border-color: color-mix(
+          in srgb,
+          var(--journal-accent) 32%,
+          var(--line)
+        );
+      }
+    }
+  }
+}
+
+/* Research panels share the same internal grid as Decision Atlas. */
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .approved-research-page
+  [data-atlas] {
+  &:is(
+    [data-atlas="levels"],
+    [data-atlas="estimates"],
+    [data-atlas="ownership"],
+    [data-atlas="options"],
+    [data-atlas="provider"]
+  ) {
+    padding: var(--inset);
+    margin: 0;
+  }
+  &[data-atlas="business"] {
+    & > header {
+      margin: 0;
+      padding: var(--inset);
+      background: var(--blend);
+      border-radius: 15px 15px 0 0;
+      gap: 8px;
+    }
+    & [data-quick-read] {
+      display: block;
+      padding: 0;
+      margin: 0;
+      border-top: var(--rule);
+    }
+    & [data-quick-read] > h3 {
+      margin: 0;
+      padding: 14px var(--inset) 2px;
+    }
+    & [data-quick-read] > div {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      margin: 10px 0 0;
+      padding: 0;
+      & article {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        background: none;
+        padding: 4px var(--inset) var(--inset);
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        & + article {
+          border-inline-start: var(--rule);
+        }
+        & > span {
+          flex: none;
+        }
+        & > div {
+          display: grid;
+          gap: 5px;
+          flex: 1;
+          min-width: 0;
+        }
+        & > div > span {
+          color: var(--muted);
+          font: 520 0.87rem/1.35 var(--font-ui);
+        }
+        & > div > strong {
+          font: 650 1.35rem/1.25 var(--font-ui);
+          color: var(--ink);
+        }
+        & p {
+          margin: 0;
+          font-size: 0.82rem;
+          line-height: 1.45;
+        }
+      }
+      @media (max-width: 850px) {
+        grid-template-columns: minmax(0, 1fr);
+        margin: 0;
+        & article {
+          padding-block: 12px;
+          gap: 8px;
+          & + article {
+            border-left: 0;
+            border-top: var(--rule);
+          }
+          & > div {
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: baseline;
+          }
+          & > div > strong {
+            font-size: 1.05rem;
+          }
+          & p {
+            grid-column: 1/-1;
+          }
+        }
+      }
+    }
+  }
+  &[data-atlas="financials"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+    align-items: stretch;
+    & > :is(section, aside) {
+      padding: var(--inset);
+    }
+    & > aside {
+      border-inline-start: var(--rule);
+    }
+    & .statement-snapshot {
+      margin: 0;
+    }
+    @media (max-width: 999px) {
+      grid-template-columns: minmax(0, 1fr);
+      & > aside {
+        border-inline-start: 0;
+        border-top: var(--rule);
+      }
+    }
+  }
+
+  &[data-atlas="pace"] {
+    & .accumulation-desk-head {
+      padding: 0;
+      gap: 0;
+      display: grid;
+      grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr);
+      align-items: stretch;
+      & > :is(.zone-panel, section) {
+        padding: var(--inset);
+        border: 0;
+        margin: 0;
+        box-shadow: none;
+        border-radius: 0;
+        min-width: 0;
+      }
+      & > .zone-panel {
+        background: var(--blend);
+        border-radius: 15px 0 0 0;
+        align-content: start;
+        gap: 8px;
+      }
+      & > section {
+        border-inline-start: var(--rule);
+      }
+      & .zone-reading > svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: 305px;
+        margin-inline: auto;
+        overflow: visible;
+      }
+      @media (max-width: 920px) {
+        grid-template-columns: minmax(0, 1fr);
+        & > .zone-panel {
+          border-radius: 13px 13px 0 0;
+        }
+        & > section {
+          border-left: 0;
+          border-top: var(--rule);
+        }
+        & .zone-reading > svg {
+          max-width: 242px;
+        }
+      }
+    }
+    & > :is(.pace-change, [aria-label="Behind the reading"]) {
+      margin: 0;
+      padding: var(--inset);
+      border: 0;
+      border-radius: 0;
+      border-top: var(--rule);
+      background: none;
+      box-shadow: none;
+    }
+  }
+  &[data-atlas="valuation"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    & > :is([data-model], [data-consensus]) {
+      margin: 0;
+      min-width: 0;
+      padding: var(--inset);
+      border: 0;
+      background: none;
+      & > section {
+        padding: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+      }
+    }
+    & > [data-consensus] {
+      border-top: var(--rule);
+    }
+    @media (min-width: 1000px) {
+      &:has(> [data-consensus]) {
+        grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+      }
+      & > [data-consensus] {
+        border-top: 0;
+        border-left: var(--rule);
+      }
+    }
+  }
+  &[data-atlas="pricing"] {
+    display: block;
+    padding: 0;
+    & > header {
+      margin: 0;
+      padding: var(--inset);
+      background: var(--blend);
+      border-radius: 15px 15px 0 0;
+    }
+    & .valuation-board-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 0;
+      gap: 0;
+      padding: 0;
+      & article[data-tone] {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        min-width: 0;
+        margin: 0;
+        padding: var(--inset);
+        background: transparent;
+        border: 0;
+        border-top: var(--rule);
+        border-radius: 0;
+        &:not(:nth-child(3n + 1)) {
+          border-left: var(--rule);
+        }
+        & > span,
+        & > small {
+          color: var(--muted);
+          font-size: 0.83rem;
+          line-height: 1.35;
+        }
+        & > strong {
+          font: 650 1.3rem/1.25 var(--font-ui);
+          overflow-wrap: anywhere;
+        }
+        & > small:empty {
+          display: none;
+        }
+      }
+      @media (max-width: 767px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        & article[data-tone]:nth-child(n) {
+          border-left: 0;
+        }
+        & article[data-tone]:nth-child(even) {
+          border-left: var(--rule);
+        }
+      }
+    }
+    & [data-ratio-guide] {
+      border-top: var(--rule);
+      padding: 4px var(--inset);
+    }
+    & [data-ratio-guide] summary {
+      cursor: pointer;
+      min-height: 44px;
+      line-height: 44px;
+      color: var(--violet);
+    }
+    & [data-ratio-guide] dl {
+      display: grid;
+      gap: 12px;
+      margin: 0 0 16px;
+    }
+    & [data-ratio-guide] dt {
+      font-weight: 650;
+    }
+    & [data-ratio-guide] dd {
+      margin: 0;
+      color: var(--muted);
+    }
+    & > .desk-footnote {
+      padding: 0 var(--inset) 16px;
+      margin: 0;
+      font-size: 0.81rem;
+    }
+  }
+  &[data-atlas="coverage"] {
+    & .coverage-grid.evidence-with-activity:has(> .au-panel:nth-child(3)) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      & > .au-panel {
+        padding: var(--inset);
+        border: 0;
+        margin: 0;
+        border-radius: 0;
+        background: none;
+      }
+      & > .au-panel + .au-panel {
+        border-left: var(--rule);
+      }
+      & > .au-panel.activity-evidence {
+        grid-column: 1/-1;
+        border-left: 0;
+        border-top: var(--rule);
+      }
+      & .au-panel-head {
+        margin: 0;
+        padding-bottom: 12px;
+        border-bottom: var(--rule);
+      }
+      @media (max-width: 850px) {
+        grid-template-columns: minmax(0, 1fr);
+        & > .au-panel + .au-panel {
+          border-left: 0;
+          border-top: var(--rule);
+        }
+      }
+    }
+  }
+  &[data-atlas="signals"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    & > section[data-tone] {
+      padding: 0;
+      & > header {
+        padding: 6px var(--inset);
+        margin: 0;
+        background: var(--blend);
+        border: 0;
+        border-bottom: var(--rule);
+      }
+      & > header h3 {
+        margin: 0;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      & > header h3 > button {
+        margin-inline-start: auto;
+      }
+      & > dl {
+        display: block;
+        padding: 0 var(--inset);
+        margin: 0;
+      }
+      & > dl > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+        padding: 2px 0;
+        min-height: 47px;
+        margin: 0;
+        border: 0;
+      }
+      & > dl > div + div {
+        border-top: var(--rule);
+      }
+      & dt {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin: 0;
+      }
+      & dd {
+        text-align: right;
+        font-weight: 640;
+        margin: 0;
+      }
+      &:nth-child(even) {
+        border-left: var(--rule);
+      }
+      &:nth-child(n + 3) {
+        border-top: var(--rule);
+      }
+    }
+    @media (max-width: 830px) {
+      grid-template-columns: minmax(0, 1fr);
+      & > section[data-tone]:nth-child(n + 2) {
+        border-left: 0;
+        border-top: var(--rule);
+      }
+    }
+  }
+  &[data-atlas="indicators"] {
+    & > header {
+      padding: 10px var(--inset);
+      margin: 0;
+      background: var(--blend);
+      border-radius: 15px 15px 0 0;
+    }
+    & [data-indicator-filters] {
+      padding: 10px var(--inset);
+      border-top: var(--rule);
+      margin: 0;
+    }
+    & [data-indicator-filters] button {
+      padding: 6px 10px;
+      gap: 5px;
+    }
+    & [data-indicator-filters] button > span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    & [data-series-board] {
+      display: grid;
+      gap: 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    & [data-series-board] > article[data-series] {
+      padding: var(--inset);
+      margin: 0;
+      border-top: var(--rule);
+      &:not(:nth-child(3n + 1)) {
+        border-left: var(--rule);
+      }
+    }
+    & > :is(details, footer, section) {
+      margin: 0;
+      padding: 10px var(--inset);
+      border-top: var(--rule);
+    }
+    @media (max-width: 1039px) {
+      & [data-series-board] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      & [data-series-board] > article[data-series]:nth-child(n) {
+        border-left: 0;
+      }
+      & [data-series-board] > article[data-series]:nth-child(even) {
+        border-left: var(--rule);
+      }
+    }
+    @media (max-width: 640px) {
+      & [data-series-board] {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      & [data-series-board] > article[data-series]:nth-child(n) {
+        border-left: 0;
+      }
+      & [data-indicator-filters] {
+        display: grid;
+        grid-template-columns: 1fr 1.55fr 1.2fr;
+      }
+      & [data-indicator-filters] button {
+        padding-inline: 3px;
+      }
+    }
+  }
+  &[data-atlas="estimates"] {
+    &
+      > :is(
+        .analyst-target-fallback,
+        .analyst-workspace,
+        [data-atlas="provider"]
+      ) {
+      padding: 0;
+    }
+    & > .analyst-target-fallback + .analyst-workspace {
+      border-top: var(--rule);
+      padding-top: var(--inset);
+    }
+    @media (min-width: 1024px) {
+      & > .analyst-target-fallback + .analyst-workspace {
+        border-left: var(--rule);
+        border-top: 0;
+        padding: 0 0 0 var(--inset);
+      }
+    }
+  }
+  &[data-atlas="provider"] {
+    & [data-dataset-tools] {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 0 0 12px;
+      & > [data-phone-dataset] {
+        display: none;
+      }
+      & label {
+        min-width: 0;
+      }
+      @media (max-width: 767px) {
+        & > [data-phone-dataset] {
+          display: block;
+          min-width: 0;
+          flex: 1;
+          min-height: 44px;
+          max-width: 100%;
+          font-size: 1rem;
+        }
+        &:has(> [data-phone-dataset]) > nav[data-selection-navigation] {
+          display: none;
+        }
+        & > details {
+          margin: 0;
+        }
+      }
+    }
+    & [data-atlas="options"],
+    & [data-atlas="ownership"] {
+      border: 0;
+      box-shadow: none;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+    }
+  }
+  &[data-atlas="options"] {
+    & [data-quote-metrics] > article[data-family] {
+      padding: var(--inset);
+      gap: 10px;
+      &:first-child {
+        background: var(--wash);
+      }
+      &:nth-child(2) {
+        background: var(--mint);
+      }
+      & > span {
+        font-size: 0.84rem;
+        line-height: 1.36;
+      }
+    }
+    & [data-contracts] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      margin: 0;
+    }
+    & [data-contracts] > section {
+      padding: var(--inset) 0;
+      border-top: var(--rule);
+    }
+    @media (min-width: 960px) {
+      & [data-contracts] > section:first-child {
+        padding-right: var(--inset);
+      }
+      & [data-contracts] > section + section {
+        padding-left: var(--inset);
+        border-left: var(--rule);
+      }
+    }
+    @media (max-width: 959px) {
+      & [data-contracts] {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    & [aria-label="Published large-print summary"] {
+      border-top: var(--rule);
+      padding: var(--inset) 0 0;
+      background: none;
+      box-shadow: none;
+    }
+  }
+}

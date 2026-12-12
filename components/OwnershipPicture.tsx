@@ -20,7 +20,11 @@ export default function OwnershipPicture({
       !e.holders.length)
   )
     return showEmpty ? (
-      <section className="ownership-picture" role="status">
+      <section
+        className="ownership-picture"
+        data-atlas="ownership"
+        role="status"
+      >
         <h2>Ownership</h2>
         <p>
           This preview has no reported institutional or insider holdings for{" "}
@@ -32,6 +36,7 @@ export default function OwnershipPicture({
     return (
       <section
         className="ownership-picture"
+        data-atlas="ownership"
         aria-label="Additional dated ownership source records"
       >
         <header className="section-head">
@@ -112,7 +117,7 @@ export default function OwnershipPicture({
     null,
   );
   return (
-    <section className="ownership-picture">
+    <section data-atlas="ownership" className="ownership-picture">
       <header className="section-head">
         <div>
           <span className="eyebrow">Reported ownership</span>

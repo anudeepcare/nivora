@@ -213,78 +213,83 @@ export default function FinancialPicture({
     <section
       className={`financial-picture depth-financial ${layout.panel} ${businessLayout.root}`}
     >
-      <header className="section-head">
-        <div>
-          <h2>Business performance</h2>
-          <p>
-            {p
-              ? `${dateLabel(p.end)} · ${p.currency}`
-              : "Select a reporting period"}
-          </p>
-        </div>
-        <div className="segments" aria-label="Financial period">
-          {(["ttm", "annual", "quarterly"] as const).map((v) => (
-            <button
-              key={v}
-              className={scope === v ? "active" : ""}
-              aria-pressed={scope === v}
-              onClick={() => setScope(v)}
-            >
-              {v === "ttm" ? "TTM" : v === "annual" ? "Annual" : "Quarterly"}
-            </button>
-          ))}
-        </div>
-      </header>
-      {p && (
-        <QuickRead
-          title="The business in 30 seconds"
-          items={[
-            ...(growth != null
-              ? [
-                  {
-                    label: "Revenue · same period a year ago",
-                    value: percent(growth, true),
-                    detail: `${amount(p.revenue, p.currency, true)} in this ${scope === "ttm" ? "rolling twelve-month" : scope} period.`,
-                    tone:
-                      growth >= 0
-                        ? ("positive" as const)
-                        : ("caution" as const),
-                  },
-                ]
-              : []),
-            ...(p.margin != null
-              ? [
-                  {
-                    label: "Operating margin",
-                    value: percent(p.margin),
-                    detail: "Revenue retained before interest and tax.",
-                    tone:
-                      p.margin >= 0
-                        ? ("positive" as const)
-                        : ("caution" as const),
-                  },
-                ]
-              : []),
-            ...(p.fcf != null
-              ? [
-                  {
-                    label: "Cash after capital spending",
-                    value: amount(p.fcf, p.currency, true),
-                    detail: "Operating cash less reported capital expenditure.",
-                    tone:
-                      p.fcf >= 0 ? ("positive" as const) : ("caution" as const),
-                  },
-                ]
-              : []),
-          ]}
-        />
-      )}
+      <div data-atlas="business">
+        <header className="section-head">
+          <div>
+            <h2>Business performance</h2>
+            <p>
+              {p
+                ? `${dateLabel(p.end)} · ${p.currency}`
+                : "Select a reporting period"}
+            </p>
+          </div>
+          <div className="segments" aria-label="Financial period">
+            {(["ttm", "annual", "quarterly"] as const).map((v) => (
+              <button
+                key={v}
+                className={scope === v ? "active" : ""}
+                aria-pressed={scope === v}
+                onClick={() => setScope(v)}
+              >
+                {v === "ttm" ? "TTM" : v === "annual" ? "Annual" : "Quarterly"}
+              </button>
+            ))}
+          </div>
+        </header>
+        {p && (
+          <QuickRead
+            title="The business in 30 seconds"
+            items={[
+              ...(growth != null
+                ? [
+                    {
+                      label: "Revenue · same period a year ago",
+                      value: percent(growth, true),
+                      detail: `${amount(p.revenue, p.currency, true)} in this ${scope === "ttm" ? "rolling twelve-month" : scope} period.`,
+                      tone:
+                        growth >= 0
+                          ? ("positive" as const)
+                          : ("caution" as const),
+                    },
+                  ]
+                : []),
+              ...(p.margin != null
+                ? [
+                    {
+                      label: "Operating margin",
+                      value: percent(p.margin),
+                      detail: "Revenue retained before interest and tax.",
+                      tone:
+                        p.margin >= 0
+                          ? ("positive" as const)
+                          : ("caution" as const),
+                    },
+                  ]
+                : []),
+              ...(p.fcf != null
+                ? [
+                    {
+                      label: "Cash after capital spending",
+                      value: amount(p.fcf, p.currency, true),
+                      detail:
+                        "Operating cash less reported capital expenditure.",
+                      tone:
+                        p.fcf >= 0
+                          ? ("positive" as const)
+                          : ("caution" as const),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        )}
+      </div>
       {r.company.assetType === "stock" && (
         <MarketCapHistory key={r.company.symbol} symbol={r.company.symbol} />
       )}
       {p ? (
         <>
-          <div className={layout.financialWorkbench}>
+          <div className={layout.financialWorkbench} data-atlas="financials">
             <FinancialExplorer research={r} scope={scope} />
             <aside
               className={layout.financialCurrent}

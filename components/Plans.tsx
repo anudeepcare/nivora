@@ -50,6 +50,7 @@ export function PricingCards({
       {(["pro", "free"] as const).map((plan) => (
         <section
           key={plan}
+          data-plan={plan}
           className={plan === "pro" ? "pricing-pro" : ""}
           aria-label={`${plan === "free" ? "Free" : "Pro"} plan`}
         >
@@ -232,7 +233,7 @@ function SignedInPlans() {
           )}
         </section>
       )}
-      <section className="plan-account-row" aria-label="Your membership">
+      <section className="plan-account-row" data-atlas="membership" aria-label="Your membership">
         <div>
           <strong>
             {owner
@@ -324,7 +325,7 @@ export default function Plans({
       className={`plans-page ${layout.page} ${publicPage ? "plans-public" : ""}`}
     >
       {publicPage && (
-        <nav aria-label="Plans navigation">
+        <nav aria-label="Plans navigation" data-phone-header="plans">
           <Link href="/" className="brand-link">
             <img src="/icon.svg" width="32" height="32" alt="" /> AURYN
           </Link>

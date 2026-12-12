@@ -1,0 +1,8077 @@
+{
+  "project": "AURYN Atlas",
+  "date": "2026-12-12",
+  "base": "f88d81da5823a0e3bb4eb28c7b118e5b1864a163 plus local edits",
+  "deployment": "No changes to hosted environments.",
+  "files": 2072,
+  "source_tree_sha256": "343b13b3394fec61f164f5b397ae09a997fdc7fd11f111f037304b1732b52606",
+  "hash_method": "SHA-256 of sorted sha256sum lines for the project files before adding .vercelignore and review/.",
+  "changes_since_AURYN_Compare": [
+    "PREVIEW-LOCALLY.md",
+    "app/core/atlas.css",
+    "app/layout.tsx",
+    "components/AccumulationDesk.tsx",
+    "components/CompanyUpdates.tsx",
+    "components/Discover.tsx",
+    "components/FinancialPicture.tsx",
+    "components/HomeWorkspace.tsx",
+    "components/IndicatorOverview.tsx",
+    "components/OptionsMarketPage.tsx",
+    "components/OptionsPositioningOverview.tsx",
+    "components/OwnershipPicture.tsx",
+    "components/Plans.tsx",
+    "components/PortfolioPage.tsx",
+    "components/PublicPlaidOpening.tsx",
+    "components/ResearchHomePage.tsx",
+    "components/SentiSensePanels.tsx",
+    "components/StockScreener.tsx",
+    "components/SupportingViews.tsx",
+    "components/TargetsEstimates.tsx",
+    "components/TechnicalDashboard.tsx",
+    "components/ValueStudio.tsx",
+    "components/WatchlistPage.tsx",
+    "scripts/atlas-ratios.mjs",
+    "scripts/verify-atlas.py",
+    "scripts/verify-layouts.py",
+    "scripts/verify-responsive.py"
+  ],
+  "review": {
+    "file": "AURYN-Atlas-Review.html",
+    "sha256": "11b776ac7876b4e6d587bca602db26a616d8a53993f2ad991230eb3af05d75b9",
+    "chapters": 24,
+    "checked_gallery_states": 364
+  },
+  "environment": "Local Next.js. Development preview with illustrative data and Chromium. The production build was compiled independently.",
+  "limits": [
+    "Safe-area tests emulate display insets. Native status bar icons, Safari and an installed iPhone PWA require device verification.",
+    "Local sign-in is unavailable without service configuration. Authenticated sessions, owner-only actions, billing, live providers and Vercel were outside the local checks.",
+    "The six valuation multiples are tested in a separate component fixture."
+  ],
+  "build": "Passed. Application sources compared byte for byte with the build input.",
+  "lint": "Passed with zero ESLint warnings.",
+  "build_notes": [
+    "Next.js reported that its optional ESLint plugin was not detected.",
+    "npm warned about the local http-proxy configuration."
+  ],
+  "npm_test": [
+    "ℹ tests 2791",
+    "ℹ suites 0",
+    "ℹ pass 2791",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 68319.348629"
+  ],
+  "touch": [
+    "TodayFollowing ok",
+    "TodayMarkets ok",
+    "TodayMore ok",
+    "TodayNews ok",
+    "MonthTap ok",
+    "Zone ok",
+    "DayTap ok",
+    "ContractTap ok"
+  ],
+  "layout_cases": 904,
+  "failed_layout_cases": 0,
+  "suites": {
+    "report": {
+      "passed": 672,
+      "views": [
+        "/",
+        "/about",
+        "/changelog",
+        "/contact",
+        "/help",
+        "/login",
+        "/login?mode=signup",
+        "/methodology",
+        "/pace",
+        "/portfolio-check",
+        "/preview/alerts",
+        "/preview/compare",
+        "/preview/discover",
+        "/preview/monthly-plan",
+        "/preview/options",
+        "/preview/overview",
+        "/preview/owner",
+        "/preview/plans",
+        "/preview/portfolio",
+        "/preview/research",
+        "/preview/research-lab",
+        "/preview/research/MSFT/Atlas",
+        "/preview/research/MSFT/Business",
+        "/preview/research/MSFT/Events",
+        "/preview/research/MSFT/Indicators",
+        "/preview/research/MSFT/Options",
+        "/preview/research/MSFT/Ownership",
+        "/preview/research/MSFT/Pace",
+        "/preview/research/MSFT/Scenarios",
+        "/preview/research/MSFT/Targets",
+        "/preview/research/MSFT/Technicals",
+        "/preview/settings",
+        "/preview/trading",
+        "/preview/watchlist",
+        "/pricing",
+        "/privacy",
+        "/reliability",
+        "/reset-password",
+        "/risk",
+        "/sample",
+        "/terms",
+        "/track-record"
+      ],
+      "widths": [
+        320,
+        375,
+        402,
+        430,
+        768,
+        1024,
+        1440,
+        2048
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    "comparisons": {
+      "passed": 72,
+      "views": [
+        "Atlas",
+        "Options",
+        "Scenarios"
+      ],
+      "widths": [
+        320,
+        375,
+        402,
+        430,
+        768,
+        849,
+        850,
+        860,
+        861,
+        1024,
+        1440,
+        2048
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    "workspaces": {
+      "passed": 50,
+      "views": [
+        "discover",
+        "overview",
+        "portfolio",
+        "research",
+        "watchlist"
+      ],
+      "widths": [
+        320,
+        402,
+        768,
+        1024,
+        1440
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    "atlas": {
+      "passed": 110,
+      "views": [
+        "App",
+        "Company",
+        "Home",
+        "Login",
+        "Market",
+        "Member",
+        "Plans",
+        "Ratios (isolated fixture)",
+        "Reset",
+        "Saved",
+        "Settings",
+        "Signup",
+        "Wealth"
+      ],
+      "widths": [
+        320,
+        375,
+        402,
+        430,
+        768,
+        1024,
+        1440
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ]
+    }
+  },
+  "measurements": {
+    "report": [
+      {
+        "view": "/",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/sample",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Know what\nyou own."
+      },
+      {
+        "view": "/login",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Sign in to Auryn"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/login?mode=signup",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Create your workspace"
+      },
+      {
+        "view": "/about",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/about",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the business. Put the price in perspective."
+      },
+      {
+        "view": "/track-record",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/track-record",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Understand the logic behind Pace."
+      },
+      {
+        "view": "/pace",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/pace",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "A clear rhythm for accumulation."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/portfolio-check",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "See where your portfolio is concentrated."
+      },
+      {
+        "view": "/pricing",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/pricing",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "More clarity. Your choice."
+      },
+      {
+        "view": "/methodology",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/methodology",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How AURYN reaches a view"
+      },
+      {
+        "view": "/terms",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/terms",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Terms of use"
+      },
+      {
+        "view": "/privacy",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/privacy",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Privacy notice"
+      },
+      {
+        "view": "/reliability",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/reliability",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Data reliability & release notes"
+      },
+      {
+        "view": "/risk",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/risk",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Investment risk disclosure"
+      },
+      {
+        "view": "/changelog",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/changelog",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "What’s new"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/overview",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Today"
+      },
+      {
+        "view": "/preview/research",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/research",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Research"
+      },
+      {
+        "view": "/preview/options",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/options",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Explore the market"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/discover",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Screener"
+      },
+      {
+        "view": "/preview/compare",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/compare",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your companies. One next dollar."
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/alerts",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Alerts"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/owner",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Owner controls"
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/monthly-plan",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Plan a contribution around your holdings."
+      },
+      {
+        "view": "/preview/trading",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/trading",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Paper trading"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research-lab",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Strategy lab"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Atlas",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 19,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Business",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Targets",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Pace",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 13,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Scenarios",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Technicals",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 39,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Ownership",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Events",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Indicators",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/research/MSFT/Options",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 1,
+        "title": "Microsoft"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 4,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 4,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 4,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 4,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 4,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 4,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 4,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 4,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/portfolio",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Portfolio"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/preview/watchlist",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 7,
+        "title": "Watchlist"
+      },
+      {
+        "view": "/reset-password",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/reset-password",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Reset your password"
+      },
+      {
+        "view": "/contact",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/contact",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "How can we help?"
+      },
+      {
+        "view": "/help",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/help",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Help & investing essentials"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/settings",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Settings"
+      },
+      {
+        "view": "/preview/plans",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      },
+      {
+        "view": "/preview/plans",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "seen": 0,
+        "title": "Your membership."
+      }
+    ],
+    "comparisons": [
+      {
+        "view": "Atlas",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 849,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 849,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 850,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 850,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 860,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 860,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 861,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 861,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Atlas",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 849,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 849,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 850,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 850,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 860,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 860,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 861,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 861,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Scenarios",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "values": [
+          [
+            62.14,
+            -77.1
+          ],
+          [
+            124.04,
+            -54.2
+          ],
+          [
+            213.09,
+            -21.3
+          ]
+        ]
+      },
+      {
+        "view": "Options",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 402,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 402,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 430,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 430,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 768,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 768,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 849,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 849,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 850,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 850,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 860,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 860,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 861,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 861,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 1024,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 1024,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 1440,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 1440,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 2048,
+        "theme": "light",
+        "errors": [],
+        "values": []
+      },
+      {
+        "view": "Options",
+        "width": 2048,
+        "theme": "dark",
+        "errors": [],
+        "values": []
+      }
+    ],
+    "workspaces": [
+      {
+        "view": "overview",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "overview",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "overview",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "overview",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "overview",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "overview",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "overview",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "overview",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "overview",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "overview",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "discover",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "discover",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "discover",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "discover",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "discover",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "discover",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "discover",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "discover",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "discover",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "discover",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "portfolio",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "portfolio",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "portfolio",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "portfolio",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "portfolio",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "portfolio",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "portfolio",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "portfolio",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "portfolio",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "portfolio",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "watchlist",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "watchlist",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "watchlist",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "watchlist",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "watchlist",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "watchlist",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "watchlist",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "watchlist",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "watchlist",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "watchlist",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "research",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "research",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "research",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "research",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "research",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "research",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "research",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "research",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "research",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "research",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      }
+    ],
+    "atlas": [
+      {
+        "view": "Home",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Home",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Home",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Home",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Home",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Home",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Home",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Home",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Login",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Login",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Login",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Login",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Login",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Login",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Login",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Login",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Signup",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Signup",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Signup",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Signup",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Signup",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Signup",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Signup",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Signup",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Plans",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Plans",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Plans",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Plans",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Plans",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Plans",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Plans",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Plans",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "App",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "App",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "App",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "App",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "App",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "App",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "App",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "App",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Settings",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Settings",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Settings",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Settings",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Settings",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Settings",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Settings",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Settings",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Member",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Member",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Member",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Member",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Member",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Member",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Member",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Member",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Market",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Market",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Market",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Market",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Market",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Market",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Market",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Market",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Wealth",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Wealth",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Wealth",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Wealth",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Wealth",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Wealth",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Wealth",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Wealth",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Saved",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Saved",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Saved",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Saved",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Saved",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Saved",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Saved",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Saved",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Company",
+        "width": 320,
+        "theme": "light",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Company",
+        "width": 320,
+        "theme": "dark",
+        "top": 0,
+        "bottom": 0,
+        "height": 53,
+        "logoTop": 10,
+        "errors": []
+      },
+      {
+        "view": "Company",
+        "width": 375,
+        "theme": "light",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Company",
+        "width": 375,
+        "theme": "dark",
+        "top": 44,
+        "bottom": 34,
+        "height": 97,
+        "logoTop": 54,
+        "errors": []
+      },
+      {
+        "view": "Company",
+        "width": 430,
+        "theme": "light",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Company",
+        "width": 430,
+        "theme": "dark",
+        "top": 59,
+        "bottom": 34,
+        "height": 112,
+        "logoTop": 69,
+        "errors": []
+      },
+      {
+        "view": "Company",
+        "width": 402,
+        "theme": "light",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Company",
+        "width": 402,
+        "theme": "dark",
+        "top": 62,
+        "bottom": 34,
+        "height": 115,
+        "logoTop": 72,
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "Ratios (isolated fixture)",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      }
+    ]
+  }
+}

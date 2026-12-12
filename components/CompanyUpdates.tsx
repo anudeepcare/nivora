@@ -17,7 +17,7 @@ export default function CompanyUpdates({
     ?.filter((x) => x.date >= r.retrievedAt.slice(0, 10))
     .sort((a, b) => a.date.localeCompare(b.date))[0];
   return (
-    <div className="depth-news">
+    <div className="depth-news" data-atlas="coverage">
       {children}
       <NewsAndFilings
         research={r}

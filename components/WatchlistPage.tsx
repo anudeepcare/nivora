@@ -81,9 +81,14 @@ export function Watchlist() {
   // Keep one scale across the full list, even while searching or filtering.
   function moveSize(symbol: string) {
     const value = quotes.data[symbol]?.quote?.changePct;
-    return typeof value === "number" && Number.isFinite(value) ? Math.abs(value) : -1;
+    return typeof value === "number" && Number.isFinite(value)
+      ? Math.abs(value)
+      : -1;
   }
-  const largestMove = all.reduce((max, symbol) => Math.max(max, moveSize(symbol)), 0);
+  const largestMove = all.reduce(
+    (max, symbol) => Math.max(max, moveSize(symbol)),
+    0,
+  );
   const searchTerm = query.trim().toLowerCase();
   const symbols = all
     .filter(
@@ -100,7 +105,8 @@ export function Watchlist() {
         Number(b.toLowerCase() === searchTerm) -
         Number(a.toLowerCase() === searchTerm);
       if (exactMatch) return exactMatch;
-      if (sortOrder === "magnitude") return moveSize(b) - moveSize(a) || a.localeCompare(b);
+      if (sortOrder === "magnitude")
+        return moveSize(b) - moveSize(a) || a.localeCompare(b);
       return sortOrder === "change"
         ? (quotes.data[b]?.quote?.changePct ?? -Infinity) -
             (quotes.data[a]?.quote?.changePct ?? -Infinity) ||
@@ -163,57 +169,6 @@ export function Watchlist() {
           </div>
         }
       />
-      {all.length > 0 && (
-        <div
-          className={decisionStyles.moveSummary}
-          aria-label="Latest quoted moves across all followed companies"
-        >
-          <strong>Daily moves</strong>
-          <div className={decisionStyles.breadth} aria-hidden="true">
-            {(["up", "flat", "down", "missing"] as const).map((key) => (
-              <i key={key} data-direction={key} style={{ flex: moves[key] }} />
-            ))}
-          </div>
-          <div
-            role="group"
-            aria-label="Filter by price movement"
-            className={decisionStyles.movers}
-          >
-            <button
-              type="button"
-              aria-pressed={move === "all"}
-              onClick={() => setMove("all")}
-            >
-              All moves · {all.length}
-            </button>
-            {(["up", "down", "flat", "missing"] as const).map(
-              (key) =>
-                (moves[key] > 0 || move === key) && (
-                  <button
-                    type="button"
-                    key={key}
-                    data-move={key}
-                    aria-pressed={move === key}
-                    onClick={() => setMove(key)}
-                  >
-                    {moves[key]}{" "}
-                    {
-                      {
-                        up: "up",
-                        down: "down",
-                        flat: "unchanged",
-                        missing: "unavailable",
-                      }[key]
-                    }
-                  </button>
-                ),
-            )}
-          </div>
-          <small aria-live="polite">
-            {symbols.length} of {all.length} shown
-          </small>
-        </div>
-      )}
       {(state.workspaceError || error) && (
         <Notice error>{state.workspaceError || error}</Notice>
       )}
@@ -243,7 +198,66 @@ export function Watchlist() {
           </button>
         </div>
       )}
-      <section className="card" data-plaid-block="watch-queue">
+      <section
+        className="card"
+        data-plaid-block="watch-queue"
+        data-atlas="watchlist"
+      >
+        {all.length > 0 && (
+          <div
+            className={decisionStyles.moveSummary}
+            aria-label="Latest quoted moves across all followed companies"
+          >
+            <strong>Daily moves</strong>
+            <div className={decisionStyles.breadth} aria-hidden="true">
+              {(["up", "flat", "down", "missing"] as const).map((key) => (
+                <i
+                  key={key}
+                  data-direction={key}
+                  style={{ flex: moves[key] }}
+                />
+              ))}
+            </div>
+            <div
+              role="group"
+              aria-label="Filter by price movement"
+              className={decisionStyles.movers}
+            >
+              <button
+                type="button"
+                aria-pressed={move === "all"}
+                onClick={() => setMove("all")}
+              >
+                All moves · {all.length}
+              </button>
+              {(["up", "down", "flat", "missing"] as const).map(
+                (key) =>
+                  (moves[key] > 0 || move === key) && (
+                    <button
+                      type="button"
+                      key={key}
+                      data-move={key}
+                      aria-pressed={move === key}
+                      onClick={() => setMove(key)}
+                    >
+                      {moves[key]}{" "}
+                      {
+                        {
+                          up: "up",
+                          down: "down",
+                          flat: "unchanged",
+                          missing: "unavailable",
+                        }[key]
+                      }
+                    </button>
+                  ),
+              )}
+            </div>
+            <small aria-live="polite">
+              {symbols.length} of {all.length} shown
+            </small>
+          </div>
+        )}
         {all.length > 0 && (
           <div className="approved-table-toolbar" data-watch-tools="">
             <div
@@ -261,13 +275,16 @@ export function Watchlist() {
                 </button>
               ))}
             </div>
-            <select id="watch-order"
+            <select
+              id="watch-order"
               className={decisionStyles.sortOrder}
               aria-label="Sort watchlist"
               value={sortOrder}
               onChange={(event) => setSortOverride(event.target.value)}
             >
-              <option value="name" title="Alphabetical order">Name · A–Z</option>
+              <option value="name" title="Alphabetical order">
+                Name · A–Z
+              </option>
               <option value="magnitude">Biggest moves</option>
               <option value="change">Latest quoted change · dates shown</option>
               <option value="event">Next earnings</option>
@@ -327,7 +344,8 @@ export function Watchlist() {
                 return (
                   <li key={symbol}>
                     <Link
-                      data-watch-company="" className={decisionStyles.company}
+                      data-watch-company=""
+                      className={decisionStyles.company}
                       href={researchLink(symbol, prefix)}
                     >
                       <SecurityLogo symbol={symbol} />
@@ -336,11 +354,15 @@ export function Watchlist() {
                         <small>{row?.company?.name || "Open research"}</small>
                       </span>
                     </Link>
-                    <strong data-watch-context="" className={decisionStyles.posture}>
+                    <strong
+                      data-watch-context=""
+                      className={decisionStyles.posture}
+                    >
                       {signal?.contextLabel || "Checking evidence"}
                     </strong>
                     <Link
-                      data-watch-zone="" className={decisionStyles.pace}
+                      data-watch-zone=""
+                      className={decisionStyles.pace}
                       aria-label={`Open ${symbol} Pace`}
                       href={researchLink(symbol, prefix) + "?tab=Pace"}
                       title={signal?.reason}
@@ -354,7 +376,11 @@ export function Watchlist() {
                       className={decisionStyles.evidence}
                       data-watch-evidence=""
                     >
-                      <small data-next-event={nextDates.has(symbol) || !!calendar.error}>
+                      <small
+                        data-next-event={
+                          nextDates.has(symbol) || !!calendar.error
+                        }
+                      >
                         {nextDates.has(symbol)
                           ? `Earnings · ${dateLabel(nextDates.get(symbol))}`
                           : calendar.loading
@@ -414,8 +440,16 @@ export function Watchlist() {
                         {percent(row?.quote?.changePct, true)}
                       </span>
                       {largestMove > 0 && moveSize(symbol) >= 0 && (
-                        <span aria-hidden="true" data-move-track={direction(symbol)}>
-                          <i style={{ width: (moveSize(symbol) / largestMove) * 50 + "%" }} />
+                        <span
+                          aria-hidden="true"
+                          data-move-track={direction(symbol)}
+                        >
+                          <i
+                            style={{
+                              width:
+                                (moveSize(symbol) / largestMove) * 50 + "%",
+                            }}
+                          />
                         </span>
                       )}
                       <small title={customerText(row?.quote?.source)}>

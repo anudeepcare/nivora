@@ -158,15 +158,23 @@ export function Portfolio() {
             role="group"
             aria-label="Portfolio actions"
           >
-            <button type="button" className="btn" onClick={openTransaction}>
-              Record transaction
+            <button
+              type="button"
+              className="btn"
+              aria-label="Record transaction"
+              onClick={openTransaction}
+            >
+              <span data-full-action="">Record transaction</span>
+              <span data-short-action="">Record</span>
             </button>
             <button
               type="button"
               className="btn"
+              aria-label="Cash & balances"
               onClick={() => balances.current?.showModal()}
             >
-              Cash &amp; balances
+              <span data-full-action="">Cash &amp; balances</span>
+              <span data-short-action="">Balances</span>
             </button>
             <button
               type="button"
@@ -199,7 +207,9 @@ export function Portfolio() {
           </button>
         ))}
       </div>
-      <WealthStrip state={state} portfolio className={reference.snapshot} />
+      <div data-atlas="wealth">
+        <WealthStrip state={state} portfolio className={reference.snapshot} />
+      </div>
       <Coverage state={state} />
       {quotes.ready && model.allocations.length > 0 && (
         <HoldingImpact
@@ -1014,7 +1024,7 @@ function HoldingsTable({
                   </dl>
                 </>
               )}
-              <div className={composition.phoneActions}>
+              <div className={composition.phoneActions} data-holding-actions="">
                 {!cash && (
                   <button
                     type="button"

@@ -15,7 +15,7 @@ assert len(routes) >= 30
 sections = dict(Snapshot='Atlas', Financials='Business', Analysts='Targets', Pace='Pace',
                 Valuation='Scenarios', Technicals='Technicals', Thesis='Ownership',
                 News='Events', Advanced='Indicators', Options='Options')
-audit = """() => {
+audit = r"""() => {
  const errors = [], root = document.documentElement, main = document.querySelector('main') || document.body;
  const visible = e=>e.getClientRects().length && e.clientWidth && getComputedStyle(e).visibility==='visible';
  if (root.scrollWidth>innerWidth+1 || main.scrollWidth>main.clientWidth+2) errors.push('page overflow');

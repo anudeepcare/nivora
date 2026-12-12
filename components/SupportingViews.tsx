@@ -179,7 +179,7 @@ export function Settings() {
           <Notice>{message}</Notice>
         </div>
       )}
-      <div className="workspace-account-row">
+      <div className="workspace-account-row" data-atlas="account">
         <span className="settings-profile-avatar" aria-hidden="true">
           {email[0]?.toUpperCase() || "A"}
         </span>

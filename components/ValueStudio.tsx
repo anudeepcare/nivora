@@ -46,18 +46,20 @@ export default function ValueStudio({
       className={`${layout.root} value-studio depth-value`}
       data-has-consensus={!preview}
     >
-      <div className={layout.scenarios}>
-        <SelectedValuation research={r} headline={headline} />
-      </div>
-      {!preview && (
-        <div className={layout.consensus}>
-          <SentiSenseConsensus
-            symbol={r.company.symbol}
-            preview={preview}
-            fallback={<AnalystTargets research={r} showUnavailable />}
-          />
+      <div data-atlas="valuation">
+        <div className={layout.scenarios} data-model="">
+          <SelectedValuation research={r} headline={headline} />
         </div>
-      )}
+        {!preview && (
+          <div className={layout.consensus} data-consensus="">
+            <SentiSenseConsensus
+              symbol={r.company.symbol}
+              preview={preview}
+              fallback={<AnalystTargets research={r} showUnavailable />}
+            />
+          </div>
+        )}
+      </div>
       <div className={layout.crosscheck}>
         <ScenarioLenses research={r} hideSingle excludeAnalyst />
       </div>
@@ -65,6 +67,7 @@ export default function ValueStudio({
         <section
           className={`valuation-board ${layout.market}`}
           aria-labelledby="market-pricing-title"
+          data-atlas="pricing"
         >
           <header className="section-head">
             <div>
@@ -95,10 +98,20 @@ export default function ValueStudio({
                       : ""}
                   </small>
                 )}
-                <p>{m.note}</p>
               </article>
             ))}
           </div>
+          <details data-ratio-guide="">
+            <summary>How to read these ratios</summary>
+            <dl>
+              {available.map((m) => (
+                <div key={m.key}>
+                  <dt>{m.label}</dt>
+                  <dd>{m.note}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
           {!!missing.length && (
             <p className="desk-footnote">
               Not supplied or not meaningful:{" "}

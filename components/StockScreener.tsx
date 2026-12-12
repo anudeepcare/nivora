@@ -54,30 +54,40 @@ export default function StockScreener({
     [secondThreshold, setSecondThreshold] = useState("");
   const examples: {
     label: string;
+    title: string;
+    value: string;
     field: ScreenField;
     threshold: string;
     op: "GTE" | "LTE";
   }[] = [
     {
       label: "Market cap ≥ $10B",
+      title: "Market cap",
+      value: "≥ $10B",
       field: "MARKET_CAP",
       threshold: "10000000000",
       op: "GTE",
     },
     {
       label: "10+ analysts",
+      title: "Analyst coverage",
+      value: "10+ analysts",
       field: "ANALYST_COUNT",
       threshold: "10",
       op: "GTE",
     },
     {
       label: "30-day volatility ≤ 25%",
+      title: "30-day volatility",
+      value: "≤ 25%",
       field: "VOLATILITY_30D",
       threshold: "25",
       op: "LTE",
     },
     {
       label: "1-year return ≥ 10%",
+      title: "1-year return",
+      value: "≥ 10%",
       field: "RETURN_1Y",
       threshold: "10",
       op: "GTE",
@@ -157,6 +167,7 @@ export default function StockScreener({
     <section
       className={`${s.screener} ${ui.root}`}
       aria-labelledby="stock-screener-title"
+      data-atlas="stocks"
     >
       <h2 id="stock-screener-title">Stock screener</h2>
       <p>Find tracked stocks that meet one or two conditions.</p>
@@ -183,6 +194,7 @@ export default function StockScreener({
         {examples.map((example) => (
           <button
             key={example.field}
+            aria-label={example.label}
             type="button"
             disabled={busy}
             aria-pressed={
@@ -197,7 +209,8 @@ export default function StockScreener({
               setError("");
             }}
           >
-            {example.label}
+            <span>{example.title}</span>
+            <strong>{example.value}</strong>
           </button>
         ))}
       </div>

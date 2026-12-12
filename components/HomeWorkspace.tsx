@@ -383,7 +383,10 @@ function HomeOverview() {
   const canFilter = heldMoves.length > 0 && heldMoves.length < breadth.length;
   const filterActive = heldOnly && canFilter;
   const sessionMoves = filterActive ? heldMoves : breadth;
-  const largestMove = Math.max(0,...sessionMoves.slice(0,3).map(m => Math.abs(m.change)));
+  const largestMove = Math.max(
+    0,
+    ...sessionMoves.slice(0, 3).map((m) => Math.abs(m.change)),
+  );
   const advancing = sessionMoves.filter((m) => m.change > 0).length;
   const declining = sessionMoves.filter((m) => m.change < 0).length;
   const featuredHolding = model.allocations.find((a) => a.symbol === featured);
@@ -556,6 +559,7 @@ function HomeOverview() {
         breadth.length > 0 && (
           <section
             className={edition.pulse}
+            data-atlas="moves"
             aria-label="Largest moves across your list"
           >
             <div className={edition.session} data-session-brief="">
@@ -591,7 +595,7 @@ function HomeOverview() {
                 </small>
               )}
             </div>
-            <div className={edition.moverGroup}>
+            <div className={edition.moverGroup} data-leaders="">
               <header>
                 <div>
                   <h2>Biggest moves</h2>
@@ -643,7 +647,17 @@ function HomeOverview() {
                           {percent(change, true)}
                           {largestMove > 0 && (
                             <span data-session-change="" aria-hidden="true">
-                              <i style={{ width: Math.abs(change) / largestMove * 50 + "%", left: (change < 0 ? 50 - Math.abs(change) / largestMove * 50 : 50) + "%" }} />
+                              <i
+                                style={{
+                                  width:
+                                    (Math.abs(change) / largestMove) * 50 + "%",
+                                  left:
+                                    (change < 0
+                                      ? 50 -
+                                        (Math.abs(change) / largestMove) * 50
+                                      : 50) + "%",
+                                }}
+                              />
                             </span>
                           )}
                         </strong>
@@ -1066,6 +1080,7 @@ function HomeOverview() {
       </div>
       <div
         className={edition.editorial}
+        data-atlas={currentView === "News" ? "briefing" : undefined}
         hidden={currentView === "Markets" || currentView === "More"}
         data-section={currentView === "Following" ? "following" : "news"}
       >

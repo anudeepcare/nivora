@@ -14,6 +14,7 @@ export default function IndicatorOverview({
   research: Research;
 }) {
   const [density, setDensity] = useState("Trends");
+  const [family, setFamily] = useState("all");
   const prefix = useId();
   const rows = useMemo(
     () => indicatorOverview(research.history, research.retrievedAt),
@@ -55,6 +56,10 @@ export default function IndicatorOverview({
       row.points.every((point) => point.value == null),
     ),
   }));
+  const visibleGroups = groups.filter(
+    (group) =>
+      groups.length === 1 || family === "all" || family === group.family,
+  );
   type Row = (typeof groups)[number]["rows"][number];
   const display = (value: number | null | undefined, unit: string) =>
     value == null ? "Unavailable" : `${value.toFixed(2)}${unit}`;
@@ -123,6 +128,7 @@ export default function IndicatorOverview({
       aria-label="Historical indicator overview"
       className={styles.indicators}
       data-indicator-layout={density}
+      data-atlas="indicators"
     >
       <header className={styles.heading}>
         <h2>Indicators</h2>
@@ -144,8 +150,36 @@ export default function IndicatorOverview({
           ))}
         </div>
       </header>
-      <div className={coverage.board}>
-        {groups.flatMap((group) =>
+      {groups.length > 1 && (
+        <div
+          data-indicator-filters=""
+          role="group"
+          aria-label="Filter indicators"
+        >
+          {["all", "business", "market"].map((key) => (
+            <button
+              type="button"
+              key={key}
+              aria-pressed={family === key}
+              onClick={() => setFamily(key)}
+            >
+              {key === "all" ? "All" : key === "market" ? "Price" : "Business"}
+              <span>
+                {groups.reduce(
+                  (n, group) =>
+                    n +
+                    (key === "all" || group.family === key
+                      ? group.available.length
+                      : 0),
+                  0,
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={coverage.board} data-series-board="">
+        {visibleGroups.flatMap((group) =>
           group.available.map((row) => {
             const values = row.points.flatMap((point) =>
               point.value == null ? [] : [point.value],
@@ -335,7 +369,7 @@ export default function IndicatorOverview({
             );
           }),
         )}
-        {groups.map((group) =>
+        {visibleGroups.map((group) =>
           group.unavailable.length ? (
             <section
               key={group.family}

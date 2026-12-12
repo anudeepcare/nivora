@@ -137,6 +137,7 @@ export default function TargetsEstimates({
       </div>
       <div
         className={`${styles.panel} ${modelView === 0 && ratings ? styles.consensusGrid : ""}`}
+        data-atlas="estimates"
         role="tabpanel"
         id={`${id}-panel-${active}`}
         aria-labelledby={`${id}-tab-${active}`}
@@ -307,8 +308,15 @@ export default function TargetsEstimates({
                 )}
                 <div className={styles.cases} data-trio="">
                   {forecast.cases.map((c) => (
-                    <article key={c.name} data-case={c.name.toLowerCase()} data-outcome={c.name.toLowerCase()}>
-                      <span><span className="sr-only">{c.name} scenario</span><span aria-hidden="true">{c.name}</span></span>
+                    <article
+                      key={c.name}
+                      data-case={c.name.toLowerCase()}
+                      data-outcome={c.name.toLowerCase()}
+                    >
+                      <span>
+                        <span className="sr-only">{c.name} scenario</span>
+                        <span aria-hidden="true">{c.name}</span>
+                      </span>
                       <strong>{amount(c.target, forecast.currency)}</strong>
                       <b data-gap="">{percent(c.change, true)} vs reference</b>
                       <small>

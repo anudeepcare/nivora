@@ -136,88 +136,92 @@ export default function AccumulationDesk({
     <section
       className={`accumulation-desk ${styles.paceChartFirst} ${detail.desk}`}
     >
-      <header className="accumulation-desk-head">
-        <div className="zone-panel">
-          <h2
-            className={detail.brand}
-            title={
-              weekly ? "Weekly conditions" : "Cycle-relative monthly conditions"
-            }
-          >
-            <img src="/pace-diamond.svg" width="24" height="24" alt="" /> AURYN
-            Pace
-          </h2>
-          {activeLevel == null && (
-            <p className={detail.noHistory}>
-              {chosen.reason ||
-                "There is not enough settled price history to assign a zone."}
-            </p>
-          )}
-
-          <div
-            className="auryn-detail-tabs auryn-tab-inline"
-            aria-label="Accumulation time horizon"
-          >
-            {(["monthly", "weekly"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={cadence === v}
-                onClick={() => {
-                  setCadence(v);
-                  setChartMode(null);
-                }}
-              >
-                {v === "monthly" ? "Monthly" : "Weekly"}
-              </button>
-            ))}
-          </div>
-          {activeLevel != null && (
-            <div
-              className="zone-reading"
-              aria-label="Pace level"
-              aria-live="polite"
+      <div data-atlas="pace">
+        <header className="accumulation-desk-head">
+          <div className="zone-panel">
+            <h2
+              className={detail.brand}
+              title={
+                weekly
+                  ? "Weekly conditions"
+                  : "Cycle-relative monthly conditions"
+              }
             >
-              <PaceDial level={activeLevel} />
-              <div className="zone-dates">
-                {nowLevel != null && (
-                  <span>
-                    Current <b>{paceCode(nowLevel)}</b> ·{" "}
-                    {dateLabel(chosen.forming?.date)} · Provisional
-                  </span>
-                )}
-                {closedLevel != null && (
-                  <span>
-                    Last completed <b>{paceCode(closedLevel)}</b> ·{" "}
-                    {dateLabel(confirmed?.date)}
-                  </span>
-                )}
-              </div>
+              <img src="/pace-diamond.svg" width="24" height="24" alt="" />{" "}
+              AURYN Pace
+            </h2>
+            {activeLevel == null && (
+              <p className={detail.noHistory}>
+                {chosen.reason ||
+                  "There is not enough settled price history to assign a zone."}
+              </p>
+            )}
+
+            <div
+              className="auryn-detail-tabs auryn-tab-inline"
+              aria-label="Accumulation time horizon"
+            >
+              {(["monthly", "weekly"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={cadence === v}
+                  onClick={() => {
+                    setCadence(v);
+                    setChartMode(null);
+                  }}
+                >
+                  {v === "monthly" ? "Monthly" : "Weekly"}
+                </button>
+              ))}
             </div>
-          )}
-        </div>
-        <PricePace
-          key={r.company.symbol + cadence}
-          r={r}
-          weekly={weekly}
-          history={chosen.history}
-          forming={chosen.forming}
-        />
-      </header>
-      {nowLevel != null && closedLevel != null && (
-        <section className="pace-change">
-          <h3>
-            {nowLevel === closedLevel
-              ? `${paceCode(nowLevel)} unchanged`
-              : `${paceCode(closedLevel)} → ${paceCode(nowLevel)}`}
-          </h3>
-          <p>
-            Compared with last {weekly ? "week" : "month"}’s close.{" "}
-            {chosen.forming ? "The current reading is provisional." : ""}
-          </p>
-        </section>
-      )}
-      <BehindReading r={r} />
+            {activeLevel != null && (
+              <div
+                className="zone-reading"
+                aria-label="Pace level"
+                aria-live="polite"
+              >
+                <PaceDial level={activeLevel} />
+                <div className="zone-dates">
+                  {nowLevel != null && (
+                    <span>
+                      Current <b>{paceCode(nowLevel)}</b> ·{" "}
+                      {dateLabel(chosen.forming?.date)} · Provisional
+                    </span>
+                  )}
+                  {closedLevel != null && (
+                    <span>
+                      Last completed <b>{paceCode(closedLevel)}</b> ·{" "}
+                      {dateLabel(confirmed?.date)}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <PricePace
+            key={r.company.symbol + cadence}
+            r={r}
+            weekly={weekly}
+            history={chosen.history}
+            forming={chosen.forming}
+          />
+        </header>
+        {nowLevel != null && closedLevel != null && (
+          <section className="pace-change">
+            <h3>
+              {nowLevel === closedLevel
+                ? `${paceCode(nowLevel)} unchanged`
+                : `${paceCode(closedLevel)} → ${paceCode(nowLevel)}`}
+            </h3>
+            <p>
+              Compared with last {weekly ? "week" : "month"}’s close.{" "}
+              {chosen.forming ? "The current reading is provisional." : ""}
+            </p>
+          </section>
+        )}
+        <BehindReading r={r} />
+      </div>
       <div className={detail.interpretation} data-pace-context="">
         <>
           {weekly && <small>Company stance uses the monthly model</small>}

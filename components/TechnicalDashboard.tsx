@@ -357,7 +357,7 @@ export default function TechnicalDashboard({
           />
         </div>
       </div>
-      <div className="technical-desk-groups">
+      <div className="technical-desk-groups" data-atlas="signals">
         {groups.map((g) => (
           <section key={g.title} data-tone={g.tone}>
             <header>
@@ -383,7 +383,11 @@ export default function TechnicalDashboard({
           </section>
         ))}
       </div>
-      <section className={layout.priceMap} aria-label="Price reference map">
+      <section
+        className={layout.priceMap}
+        aria-label="Price reference map"
+        data-atlas="levels"
+      >
         <header className={layout.priceMapHeader}>
           <div>
             <span className="eyebrow">PRICE LEVELS · OBSERVED CONTEXT</span>
@@ -426,7 +430,12 @@ export default function TechnicalDashboard({
                       key={l.ratio}
                       data-position={last && l.price < last ? "below" : "above"}
                     >
-                      <dt>{(l.ratio * 100).toFixed(1)}%<span aria-hidden="true"><i style={{width: (l.ratio * 100) + "%"}} /></span></dt>
+                      <dt>
+                        {(l.ratio * 100).toFixed(1)}%
+                        <span aria-hidden="true">
+                          <i style={{ width: l.ratio * 100 + "%" }} />
+                        </span>
+                      </dt>
                       <dd>{m(l.price)}</dd>
                       <dd className={layout.levelDistance}>
                         {last

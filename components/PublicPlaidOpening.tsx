@@ -188,9 +188,10 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
   }, [open]);
   return (
     <>
-      <div className={s.opening}>
+      <div className={s.opening} data-entry="home">
         <header
           data-public-menu
+          data-phone-header="home"
           className={s.header}
           ref={container}
           onKeyDown={(event) => {

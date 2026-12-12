@@ -119,6 +119,8 @@ export default function SentiSensePanels({
     <section
       className={compact ? s.optionsPanel : s.panel}
       aria-label="Research intelligence"
+      data-atlas="provider"
+      data-provider={group}
     >
       {!compact && (
         <header className={s.header}>
@@ -148,7 +150,10 @@ export default function SentiSensePanels({
           </details>
         </header>
       )}
-      <div className={compact ? s.datasetToolbar : undefined}>
+      <div
+        className={compact ? s.datasetToolbar : undefined}
+        data-dataset-tools=""
+      >
         {(compact && choices.length > 3) || choices.length > 5 ? (
           <label className={s.datasetSelect}>
             <span>Dataset</span>
@@ -184,6 +189,20 @@ export default function SentiSensePanels({
               </button>
             ))}
           </nav>
+        )}
+        {compact && choices.length > 1 && choices.length <= 3 && (
+          <select
+            data-phone-dataset=""
+            aria-label="Dataset"
+            value={dataset}
+            onChange={(event) => setSelection(event.target.value)}
+          >
+            {choices.map(([id, label]) => (
+              <option value={id} key={id}>
+                {label}
+              </option>
+            ))}
+          </select>
         )}
         {compact && (
           <details className={s.provider} data-info-disclosure>

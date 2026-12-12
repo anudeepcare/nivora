@@ -26,6 +26,7 @@ export default function OptionsMarketPage() {
     <section
       className={`${layout.page} ${plaidDiscovery.market}`}
       aria-labelledby="market-options-title"
+      data-market-workspace=""
     >
       <header
         className={layout.pageHeader}
@@ -37,9 +38,7 @@ export default function OptionsMarketPage() {
           Screen stocks and ETFs, or explore market-wide options and events.
         </p>
         <p>
-          <Link href={`${prefix}/research`}>
-            Research a ticker and its contracts ↗
-          </Link>
+          <Link href={`${prefix}/research`}>Research a ticker ↗</Link>
         </p>
       </header>
       {demo ? (

@@ -39,7 +39,11 @@ export default function OptionsPositioningOverview({
     ],
   ] as const;
   return (
-    <section className={styles.root} aria-label="Options positioning overview">
+    <section
+      className={styles.root}
+      aria-label="Options positioning overview"
+      data-atlas="options"
+    >
       <header>
         <h3>Session snapshot</h3>
         <span>{p.asOf ? dateLabel(p.asOf) : "Snapshot date not supplied"}</span>
@@ -98,7 +102,7 @@ export default function OptionsPositioningOverview({
           </p>
         )}
       </section>
-      <div className={styles.positionGrid}>
+      <div className={styles.positionGrid} data-contracts="">
         <section
           className={styles.volume}
           aria-label="Reported open-interest concentrations"
@@ -167,8 +171,8 @@ export default function OptionsPositioningOverview({
             {p.walls.maxPain != null && (
               <>Reported max pain ${number(p.walls.maxPain)} · </>
             )}
-            Colors distinguish contract types, not trade direction. Open interest
-            does not show dealer gamma. Partial chain only.
+            Colors distinguish contract types, not trade direction. Open
+            interest does not show dealer gamma. Partial chain only.
           </p>
         </section>
         <section
