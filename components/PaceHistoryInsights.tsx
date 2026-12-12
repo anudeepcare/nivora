@@ -28,7 +28,14 @@ export default function PaceHistoryInsights({
       ),
     [research.history, research.retrievedAt, research.company.assetType],
   );
-  const [selected, setSelected] = useState(2);
+  const latest = data.rows.at(-1);
+  const [choice, setSelected] = useState<number | null>(null);
+  const selected =
+    choice ??
+    latest?.forming ??
+    latest?.confirmed ??
+    data.zones.find((row) => row.months > 0)?.zone ??
+    0;
   const zone = data.zones.find((row) => row.zone === selected)!;
   const returnScale = Math.max(
     1,
@@ -77,8 +84,11 @@ export default function PaceHistoryInsights({
         </div>
       </header>
       <p className={styles.note}>
-        Selected zone, not the current reading. Historical observations, not a
-        forecast.
+        {choice != null &&
+          choice !== (latest?.forming ?? latest?.confirmed) && (
+            <span>Selected zone, not the current reading. </span>
+          )}
+        Historical observations, not a forecast.
       </p>
       <dl className={styles.stats}>
         <div>

@@ -297,3 +297,29 @@
   :is(span, button) {
   color: var(--workspace-pace-ink, #493e20);
 }
+.header .paceDesktop .pace {
+  width: fit-content;
+  max-width: 100%;
+  font: 620 0.875rem/1.35 var(--font-ui);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 90%, #8d75e9);
+  padding: 3px 10px;
+  color: var(--ink);
+  margin-top: 6px;
+}
+.header .paceDesktop .paceStatus {
+  font-weight: 720;
+}
+@media (min-width: 1100px) {
+  .header:not([data-edition-stock]) .identity > div:has(> .paceDesktop) {
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
+    column-gap: 24px;
+    align-items: center;
+  }
+  .identity .paceDesktop {
+    grid-area: 1 / 2 / 3 / 3;
+    padding-inline-start: 20px;
+    border-inline-start: 1px solid var(--line);
+  }
+}

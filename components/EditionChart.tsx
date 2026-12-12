@@ -24,6 +24,7 @@ export default function EditionChart({
     undefined,
     300000,
   );
+  const [candles, setCandles] = useState(false);
   const [days, setDays] = useState(92);
   const [cursor, setCursor] = useState<number | null>(null);
   const id = "edition-close-" + symbol.replace(/[^a-z0-9_-]/gi, "-");
@@ -48,11 +49,23 @@ export default function EditionChart({
       )
     : [];
   const active = rows[Math.min(cursor ?? rows.length - 1, rows.length - 1)];
-  const lo = Math.min(...rows.map((p) => p.close)),
-    hi = Math.max(...rows.map((p) => p.close));
+  const canCandle = rows.every(
+    (b) =>
+      [b.open, b.high, b.low, b.close].every(
+        (v) => Number.isFinite(v) && v > 0,
+      ) &&
+      b.low <= Math.min(b.open, b.close) &&
+      b.high >= Math.max(b.open, b.close),
+  );
+  const showCandles = candles && canCandle;
+  const lo = Math.min(...rows.map((p) => (showCandles ? p.low : p.close))),
+    hi = Math.max(...rows.map((p) => (showCandles ? p.high : p.close)));
+  const y = (value: number) =>
+    hi === lo ? 55 : 104 - (98 * (value - lo)) / (hi - lo);
+  const inset = showCandles ? Math.min(16, 220 / rows.length) : 3;
   const path = rows.map((p, i) => [
-    2 + (494 * i) / (rows.length - 1 || 1),
-    hi === lo ? 55 : 104 - (98 * (p.close - lo)) / (hi - lo),
+    inset + ((500 - 2 * inset) * i) / (rows.length - 1 || 1),
+    y(p.close),
   ]);
   if (!active || rows.length < 2)
     return (
@@ -75,7 +88,10 @@ export default function EditionChart({
     const x = ((e.clientX - box.left) * 500) / Math.max(box.width, 1);
     return Math.min(
       rows.length - 1,
-      Math.max(0, Math.round(((x - 2) / 494) * (rows.length - 1))),
+      Math.max(
+        0,
+        Math.round(((x - inset) / (500 - 2 * inset)) * (rows.length - 1)),
+      ),
     );
   }
   function reset() {
@@ -117,6 +133,34 @@ export default function EditionChart({
           <strong>{amount(active.close, currency)}</strong>
         )}
       </div>
+      {canCandle && (
+        <div
+          className="compact-chart-switch"
+          role="group"
+          aria-label="Price display"
+        >
+          <button
+            type="button"
+            aria-pressed={!showCandles}
+            onClick={() => setCandles(false)}
+          >
+            Area
+          </button>
+          <button
+            type="button"
+            aria-pressed={showCandles}
+            onClick={() => setCandles(true)}
+          >
+            Candles
+          </button>
+          {showCandles && (
+            <span>
+              {active.close >= active.open ? "▲" : "▼"}{" "}
+              {percent((active.close / active.open - 1) * 100, true)} from open
+            </span>
+          )}
+        </div>
+      )}
       <div className="edition-line">
         <svg
           viewBox="0 0 500 110"
@@ -204,18 +248,53 @@ export default function EditionChart({
               />
             </g>
           )}
-          <polygon
-            points={"2,110 " + path.join(" ") + " 496,110"}
-            fill={"url(#" + id + ")"}
-          />
-          <polyline
-            points={path.join(" ")}
-            stroke="#83f1d6"
-            strokeWidth="1.8"
-            vectorEffect="non-scaling-stroke"
-            fill="none"
-            strokeLinejoin="round"
-          />
+          {showCandles ? (
+            rows.map((bar, i) => {
+              const x = path[i][0],
+                color = bar.close >= bar.open ? "#57efd0" : "#ff94a4";
+              const w = Math.max(1, Math.min(22, 320 / rows.length));
+              return (
+                <g key={bar.time} stroke={color} fill={color}>
+                  <line
+                    x1={x}
+                    x2={x}
+                    y1={y(bar.high)}
+                    y2={y(bar.low)}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <rect
+                    x={x - w / 2}
+                    width={w}
+                    y={Math.min(y(bar.open), y(bar.close))}
+                    height={Math.max(1, Math.abs(y(bar.open) - y(bar.close)))}
+                    stroke="none"
+                  />
+                </g>
+              );
+            })
+          ) : (
+            <>
+              <polygon
+                points={"2,110 " + path.join(" ") + " 496,110"}
+                fill={"url(#" + id + ")"}
+              />
+              <polyline
+                points={path.join(" ")}
+                stroke="#83f1d6"
+                strokeWidth="1.8"
+                vectorEffect="non-scaling-stroke"
+                fill="none"
+                strokeLinejoin="round"
+              />
+            </>
+          )}
+          {cursor !== null && (
+            <path
+              d={"M0 " + path[index][1] + "H500"}
+              stroke="#ffffff88"
+              strokeDasharray="4 4"
+            />
+          )}
           <path d={"M" + path[index][0] + " 0v110"} stroke="#ffffff77" />
           {cursor !== null && (
             <circle
@@ -239,6 +318,14 @@ export default function EditionChart({
           ))}
         </div>
       </div>
+      {showCandles && (
+        <div className="compact-ohlc">
+          <span>O {amount(active.open, currency)}</span>
+          <span>H {amount(active.high, currency)}</span>
+          <span>L {amount(active.low, currency)}</span>
+          <span>C {amount(active.close, currency)}</span>
+        </div>
+      )}
       <div className="edition-periods">
         {[7, 31, 92, 183].map((n, i) => (
           <button

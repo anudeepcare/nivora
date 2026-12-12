@@ -587,3 +587,9 @@
     font-size: 0.8125rem;
   }
 }
+.now[data-edge="right"] small {
+  transform: translateX(-100%);
+}
+.now[data-edge="left"] small {
+  transform: none;
+}

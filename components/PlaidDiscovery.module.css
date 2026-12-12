@@ -5,7 +5,7 @@
 .compare.compare {
   min-width: 0;
   width: 100%;
-  max-width: 1440px;
+  max-width: 100%;
   margin-inline: auto;
   color: var(--plaid-ink, var(--ink));
   padding-block: 16px 28px;

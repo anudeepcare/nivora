@@ -325,6 +325,13 @@ export default function SelectedValuation({
               {reference && (
                 <span
                   className={s.now}
+                  data-edge={
+                    position(reference) < 25
+                      ? "left"
+                      : position(reference) > 75
+                        ? "right"
+                        : undefined
+                  }
                   style={{ left: `${position(reference)}%` }}
                 >
                   <i />

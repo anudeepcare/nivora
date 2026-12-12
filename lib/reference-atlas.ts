@@ -216,6 +216,31 @@ export function referenceAtlas(research: Research) {
       score: null,
     },
   ];
+  if (research.company.assetType === "crypto") {
+    const move = (sessions: number): AtlasSignal => {
+      const from = riskBars.at(-sessions - 1),
+        to = riskBars.at(-1);
+      return {
+        label: sessions + " sessions",
+        metricLabel: sessions + " SESSIONS",
+        unit: "percent",
+        target: "Technicals",
+        score: null,
+        value:
+          from && to && from.close > 0
+            ? finite((to.close / from.close - 1) * 100)
+            : null,
+        detail:
+          from && to
+            ? "Settled close change from " + from.time + " to " + to.time + "."
+            : "Needs " + (sessions + 1) + " settled closes.",
+      };
+    };
+    signals.splice(0, 6, move(30), move(7), signals[2], move(90), move(180), {
+      ...signals[5],
+      target: "Technicals",
+    });
+  }
   const reading = brief.accumulation.forming ?? brief.accumulation;
   const multiplier = finite(reading.multiplier);
   return {

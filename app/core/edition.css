@@ -1,5 +1,5 @@
 #auryn-app [data-edition="reading"] {
-  --workspace-measure: 1340px;
+  --workspace-measure: 100vw;
   font-variant-numeric: tabular-nums;
 }
 #auryn-app [data-edition] :is(h2, h3, dt, th, summary, button, select, nav a) {
@@ -866,7 +866,7 @@
 }
 
 #auryn-app main [data-briefing] {
-  max-width: 1000px;
+  max-width: 100%;
   margin-inline: auto;
   padding-top: clamp(12px, 2vw, 32px);
 }
@@ -1206,7 +1206,7 @@
 #auryn-app main [data-briefing] .brief-title::before {
   content: "";
   position: absolute;
-  inset: -24px -14px 0;
+  inset: -24px 0 0;
   z-index: -1;
   background:
     radial-gradient(ellipse at 27% 50%, #8061d514, transparent 58%),
@@ -1250,7 +1250,7 @@
 }
 #auryn-app .market-breadth {
   margin: 24px auto;
-  max-width: 1000px;
+  max-width: 100%;
   padding: clamp(14px, 2vw, 26px);
   border-radius: 20px;
   background: var(--surface);
@@ -1292,4 +1292,15 @@
   top: 2px;
   height: 8px;
   border-radius: 6px;
+}
+
+@media (max-width: 360px) {
+  #auryn-app .edition-plot .edition-periods {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  }
+  #auryn-app .edition-plot .edition-periods button {
+    min-width: 0;
+    padding-inline: 4px;
+  }
 }

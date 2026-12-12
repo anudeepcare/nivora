@@ -11,6 +11,7 @@ import {
 import { amount, percent, dateLabel } from "@/lib/format";
 import s from "./ReferenceAtlas.module.css";
 import PaceMonthHistory from "./PaceMonthHistory";
+
 const coordinates = [
   [150, 34],
   [255, 89],
@@ -37,6 +38,10 @@ export default function ReferenceAtlas({
   onTab: (tab: AtlasTarget) => void;
 }) {
   const m = useMemo(() => referenceAtlas(research), [research]);
+  const crypto = research.company.assetType === "crypto";
+  const combined = m.actionLabels.entry === m.actionLabels.holding;
+  const actionText = (label: string) =>
+    crypto && label === "Review business" ? "Review network risk" : label;
   const { referenceRange } = m;
   const modeled = m.cases.length === 3;
   const rangeCards = modeled
@@ -138,42 +143,77 @@ export default function ReferenceAtlas({
     <section className={s.atlas} aria-label="Decision Atlas">
       <div className={s.stage}>
         <aside className={s.action} aria-label="Pace and decision conditions">
-          <header className={s.actionReading}>
-            <span className={s.eyebrow}>
-              {m.paceState === "forming"
-                ? "Current forming Pace"
-                : "Last completed Pace"}
+          <header className={s.signature}>
+            <span className={s.actionReading}>
+              <img src="/pace-diamond.svg" width="21" height="21" alt="" />{" "}
+              AURYN PACE
             </span>
-
-            {m.pace !== null && <span className={s.zoneCode}>P{m.pace}</span>}
+            <strong>
+              {m.pace === null
+                ? "Reading pending"
+                : "P" +
+                  m.pace +
+                  " · " +
+                  [
+                    "Pause",
+                    "Watch",
+                    "Start small",
+                    "Build gradually",
+                    "Deep zone",
+                  ][m.pace]}
+            </strong>
+            <span className={s.steps} aria-hidden>
+              {[0, 1, 2, 3, 4].map((n) => (
+                <i key={n} data-lit={n === m.pace} />
+              ))}
+            </span>
+            <small
+              title={
+                m.paceState === "forming"
+                  ? "Current forming Pace"
+                  : "Last completed Pace"
+              }
+            >
+              {m.pace == null
+                ? "Waiting for settled prices"
+                : m.paceState === "forming"
+                  ? "Provisional · can change"
+                  : "Completed month"}
+              {m.paceDate ? " · " + dateLabel(m.paceDate) : ""}
+            </small>
+            <button
+              className="auryn-inline-link"
+              type="button"
+              onClick={() => onTab("Pace")}
+            >
+              Open Pace evidence <span aria-hidden="true">↗</span>
+            </button>
           </header>
           <dl className={s.holding} aria-label="Model stance">
-            <div>
-              <dt>New purchase</dt>
-              <dd>{m.actionLabels.entry}</dd>
-            </div>
-            <div>
-              <dt>Existing holding</dt>
-              <dd>{m.actionLabels.holding}</dd>
-            </div>
+            {combined ? (
+              <div className={s.combined}>
+                <dt>New purchase &amp; existing holding</dt>
+                <dd>{actionText(m.actionLabels.entry)}</dd>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <dt>New purchase</dt>
+                  <dd>{actionText(m.actionLabels.entry)}</dd>
+                </div>
+                <div>
+                  <dt>Existing holding</dt>
+                  <dd>{actionText(m.actionLabels.holding)}</dd>
+                </div>
+              </>
+            )}
           </dl>
-          {m.pace === null && <p>More history needed for Pace.</p>}
+
           <p>{m.paceReason}</p>
           <dl>
             <div>
               <dt>Key risk</dt>
               <dd>{b.risk}</dd>
-            </div>
-            <div>
-              <dt>
-                {m.paceState === "forming"
-                  ? "Provisional · can change"
-                  : "Completed interval"}
-              </dt>
-              <dd>
-                {m.paceState} ·{" "}
-                {m.paceDate ? dateLabel(m.paceDate) : "unavailable"}
-              </dd>
             </div>
             {m.paceState === "forming" && (
               <div>
@@ -190,17 +230,9 @@ export default function ReferenceAtlas({
               </div>
             )}
           </dl>
-          <button
-            className="auryn-inline-link"
-            type="button"
-            onClick={() => onTab("Pace")}
-          >
-            Open Pace evidence <span aria-hidden="true">↗</span>
-          </button>
           <small>
             Independent model condition, not an order or personal
             recommendation.{" "}
-            {m.paceState === "forming" ? "Current month can change." : ""}
           </small>
         </aside>
         <section className={s.copy}>
@@ -223,7 +255,7 @@ export default function ReferenceAtlas({
               type="button"
               onClick={() => onTab(signal.target)}
             >
-              Explore {signal.label.toLowerCase()}{" "}
+              Explore {crypto ? "technicals" : signal.label.toLowerCase()}{" "}
               <span aria-hidden="true">↗</span>
             </button>
           </div>
@@ -335,122 +367,130 @@ export default function ReferenceAtlas({
           <p className={s.graphicNote}>Evidence map · not a synthetic score</p>
         </section>
       </div>
-      <div className={s.lower}>
-        <section className={s.scenarios}>
-          <header>
-            <span className={s.eyebrow}>
-              {referenceRange?.title ??
-                (modeled ? "Modeled range" : "Outcome range")}{" "}
-              {atlasHorizonLabel(m.horizon)
-                ? `· ${atlasHorizonLabel(m.horizon)}`
-                : ""}
-            </span>
-            <button
-              className="auryn-inline-link"
-              type="button"
-              onClick={() => onTab("Valuation")}
-            >
-              {modeled ? "Open model" : "Open Scenarios"} ↗
-            </button>
-          </header>
-          <div className={s.caseGrid}>
-            {rangeCards.map((card) => (
+      {!crypto && (
+        <>
+          {" "}
+          <div className={s.lower}>
+            <section className={s.scenarios}>
+              <header>
+                <span className={s.eyebrow}>
+                  {referenceRange?.title ??
+                    (modeled ? "Modeled range" : "Outcome range")}{" "}
+                  {atlasHorizonLabel(m.horizon)
+                    ? `· ${atlasHorizonLabel(m.horizon)}`
+                    : ""}
+                </span>
+                <button
+                  className="auryn-inline-link"
+                  type="button"
+                  onClick={() => onTab("Valuation")}
+                >
+                  {modeled ? "Open model" : "Open Scenarios"} ↗
+                </button>
+              </header>
+              <div className={s.caseGrid}>
+                {rangeCards.map((card) => (
+                  <button
+                    key={card.label}
+                    data-tone={card.tone}
+                    onClick={() => onTab("Valuation")}
+                  >
+                    <span>{card.label}</span>
+                    <strong>{card.value}</strong>
+                    <small>{card.caption}</small>
+                  </button>
+                ))}
+              </div>
+              {modeled ? (
+                <>
+                  <p className={s.outcomeBasis}>
+                    {m.outcome.method}
+                    {m.outcome.asOf && (
+                      <> · Model dated {dateLabel(m.outcome.asOf)}</>
+                    )}
+                    {m.outcome.end && <> · Ends {dateLabel(m.outcome.end)}</>}
+                  </p>
+                  <details className={s.modelNotes}>
+                    <summary>Model assumptions and limits</summary>
+                    <p>{m.outcome.caveat}</p>
+                  </details>
+                </>
+              ) : referenceRange ? (
+                <p>
+                  {referenceRange.note}
+                  {referenceRange.asOf && (
+                    <>
+                      {" "}
+                      {referenceRange.source === "history"
+                        ? "Reference price dated"
+                        : "Observed"}{" "}
+                      {dateLabel(referenceRange.asOf)}.
+                    </>
+                  )}
+                </p>
+              ) : (
+                <p>{m.outcome.caveat}</p>
+              )}
+            </section>
+            <section className={s.evidence}>
+              <header>
+                <span className={s.eyebrow}>Evidence checks</span>
+                <span>Input availability · not confidence</span>
+              </header>
+              {b.checks.map((check) => (
+                <details className={s.evidenceCheck} key={check.label}>
+                  <summary>
+                    <span>{check.label}</span>
+                    <strong data-state={check.status}>{check.status}</strong>
+                  </summary>
+                  <p>{check.detail}</p>
+                </details>
+              ))}
+            </section>
+          </div>
+          <h3 className={s.metricsHeading}>Business & timing metrics</h3>
+          <section className={s.tape} aria-label="Company metric tape">
+            {values.map((item) => (
               <button
-                key={card.label}
-                data-tone={card.tone}
-                onClick={() => onTab("Valuation")}
+                key={item.label}
+                data-tone={item.tone}
+                onClick={() => onTab(item.target)}
               >
-                <span>{card.label}</span>
-                <strong>{card.value}</strong>
-                <small>{card.caption}</small>
+                <span>{item.label}</span>
+                <strong>{item.value}</strong>
+                <small>{item.detail}</small>
+                {trends[item.label] && (
+                  <>
+                    <svg
+                      className={s.metricTrend}
+                      viewBox="0 0 200 48"
+                      role="img"
+                      aria-label={`${item.label}: ${trends[item.label]!.observations}`}
+                    >
+                      <title>{trends[item.label]!.observations}</title>
+                      <polyline
+                        points={trends[item.label]!.points}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </svg>
+                    <small>
+                      {trends[item.label]!.basis} · {trends[item.label]!.from}–
+                      {trends[item.label]!.to}
+                    </small>
+                  </>
+                )}
               </button>
             ))}
-          </div>
-          {modeled ? (
-            <>
-              <p className={s.outcomeBasis}>
-                {m.outcome.method}
-                {m.outcome.asOf && (
-                  <> · Model dated {dateLabel(m.outcome.asOf)}</>
-                )}
-                {m.outcome.end && <> · Ends {dateLabel(m.outcome.end)}</>}
-              </p>
-              <details className={s.modelNotes}>
-                <summary>Model assumptions and limits</summary>
-                <p>{m.outcome.caveat}</p>
-              </details>
-            </>
-          ) : referenceRange ? (
-            <p>
-              {referenceRange.note}
-              {referenceRange.asOf && (
-                <>
-                  {" "}
-                  {referenceRange.source === "history"
-                    ? "Reference price dated"
-                    : "Observed"}{" "}
-                  {dateLabel(referenceRange.asOf)}.
-                </>
-              )}
-            </p>
-          ) : (
-            <p>{m.outcome.caveat}</p>
-          )}
-        </section>
-        <section className={s.evidence}>
-          <header>
-            <span className={s.eyebrow}>Evidence checks</span>
-            <span>Input availability · not confidence</span>
-          </header>
-          {b.checks.map((check) => (
-            <details className={s.evidenceCheck} key={check.label}>
-              <summary>
-                <span>{check.label}</span>
-                <strong data-state={check.status}>{check.status}</strong>
-              </summary>
-              <p>{check.detail}</p>
-            </details>
-          ))}
-        </section>
-      </div>
-      <h3 className={s.metricsHeading}>Business & timing metrics</h3>
-      <section className={s.tape} aria-label="Company metric tape">
-        {values.map((item) => (
-          <button
-            key={item.label}
-            data-tone={item.tone}
-            onClick={() => onTab(item.target)}
-          >
-            <span>{item.label}</span>
-            <strong>{item.value}</strong>
-            <small>{item.detail}</small>
-            {trends[item.label] && (
-              <>
-                <svg
-                  className={s.metricTrend}
-                  viewBox="0 0 200 48"
-                  role="img"
-                  aria-label={`${item.label}: ${trends[item.label]!.observations}`}
-                >
-                  <title>{trends[item.label]!.observations}</title>
-                  <polyline
-                    points={trends[item.label]!.points}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </svg>
-                <small>
-                  {trends[item.label]!.basis} · {trends[item.label]!.from}–
-                  {trends[item.label]!.to}
-                </small>
-              </>
-            )}
-          </button>
-        ))}
-      </section>
-      <PaceMonthHistory key={research.company.symbol} research={research} />
+          </section>
+        </>
+      )}
+      <details className={s.pastReadings}>
+        <summary>Explore the last 12 monthly readings</summary>
+        <PaceMonthHistory key={research.company.symbol} research={research} />
+      </details>
     </section>
   );
 }

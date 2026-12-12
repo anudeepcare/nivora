@@ -607,3 +607,155 @@
     font-size: 12px;
   }
 }
+.desk.desk > :global(.accumulation-desk-head) {
+  display: grid;
+  grid-template-columns: auto minmax(290px, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 3vw, 60px);
+  padding: 18px 22px;
+  background: linear-gradient(
+    106deg,
+    color-mix(in srgb, var(--card) 88%, #9e8aff),
+    var(--card) 44%,
+    color-mix(in srgb, var(--card) 87%, #51d8b6)
+  );
+  border-radius: 18px;
+}
+.desk .ladder {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  max-width: 600px;
+  width: 100%;
+  justify-self: center;
+}
+.ladder > div {
+  display: flex;
+  gap: 4px 12px;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.ladder > div strong {
+  font: 700 1.1rem/1.3 var(--font-ui);
+  color: var(--ink);
+}
+.ladder > div span {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.ladder ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.ladder li {
+  display: grid;
+  text-align: center;
+  border-radius: 9px;
+  gap: 2px;
+  color: var(--muted);
+  font: 550 0.8rem/1.3 var(--font-ui);
+  padding: 8px 0;
+  background: color-mix(in srgb, var(--card) 91%, var(--level));
+  box-shadow: inset 0 -4px color-mix(in srgb, var(--level) 70%, var(--card));
+}
+.ladder b {
+  font-size: 1rem;
+  color: var(--ink);
+}
+.ladder li[aria-current="step"] {
+  background: linear-gradient(110deg, #5738b3, #245a89);
+  color: #fff;
+  box-shadow: 0 3px 10px #40319433;
+}
+.ladder li[aria-current] b {
+  color: white;
+}
+.desk .study .chartHeading {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.desk .study .chartHeading .modes {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 92%, #8573dc);
+}
+.modes button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink);
+  font: 600 0.85rem var(--font-ui);
+  padding: 0 12px;
+}
+.modes button[aria-pressed="true"] {
+  color: #fff;
+  background: #5342b5;
+}
+@media (max-width: 1000px) {
+  .desk.desk > :global(.accumulation-desk-head) {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 14px;
+  }
+  .desk .ladder {
+    grid-column: 1/-1;
+    grid-row: 2;
+    max-width: none;
+  }
+}
+@media (max-width: 580px) {
+  .desk.desk > :global(.accumulation-desk-head) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .desk .ladder {
+    grid-row: 3;
+  }
+  .desk .ladder li {
+    font-size: 0.75rem;
+  }
+  .desk.desk .study > figure {
+    grid-row: 1;
+  }
+  .desk.desk .study .observations {
+    grid-row: 2;
+  }
+}
+.desk .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 720 1.2rem/1.2 var(--font-ui);
+  letter-spacing: -0.03em;
+}
+.desk .ladder > div strong {
+  font-size: clamp(1.2rem, 1.65vw, 1.7rem);
+  letter-spacing: -0.04em;
+  color: var(--plaid-focus);
+}
+.desk .ladder li[aria-current="step"] {
+  background: linear-gradient(116deg, #402a96, #14646d);
+  box-shadow:
+    inset 0 -4px #66dfc0,
+    0 3px 10px #34227325;
+}
+.desk .readingDates summary,
+.desk .legendDisclosure summary {
+  font: 600 0.875rem/1.5 var(--font-ui);
+  color: var(--plaid-focus);
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.desk .study .observations .readingDates {
+  order: 2;
+}

@@ -79,6 +79,10 @@ export function PriceChart({
         textColor: ink,
         fontSize: 13,
       },
+      crosshair: {
+        vertLine: { color: ink, labelBackgroundColor: "#454675", width: 1 },
+        horzLine: { color: ink, labelBackgroundColor: "#454675", width: 1 },
+      },
       grid: {
         vertLines: { visible: false },
         horzLines: { color: grid },
@@ -105,8 +109,8 @@ export function PriceChart({
       },
       handleScroll: {
         mouseWheel: false,
-        pressedMouseMove: false,
-        horzTouchDrag: false,
+        pressedMouseMove: true,
+        horzTouchDrag: true,
         vertTouchDrag: false,
       },
       handleScale: {
@@ -130,7 +134,7 @@ export function PriceChart({
             priceScaleId: contrast ? "left" : "right",
             lastValueVisible: !contrast,
             lineColor: accent,
-            topColor: rgba(accent, 0.16),
+            topColor: rgba(accent, 0.28),
             bottomColor: rgba(accent, 0),
             lineWidth: 2,
             priceLineVisible: false,
@@ -244,6 +248,29 @@ export function PriceChart({
     candleColors,
     referenceValuesInLegend,
   ]);
+  function zoom(factor: number) {
+    const scale = chart.current?.timeScale();
+    const visible = scale?.getVisibleLogicalRange();
+    if (!scale || !visible || bars.length < 2) return;
+    const length = inspection.current.points.size;
+    const width = Math.min(
+      length,
+      Math.max(4, (visible.to - visible.from) * factor),
+    );
+    if (factor === 0 || width >= length - 0.5) {
+      scale.fitContent();
+      setHover(null);
+      setSelected(null);
+      return;
+    }
+    const focus =
+      selected?.source === bars
+        ? bars.findIndex((b) => b.time === selected.point.time)
+        : -1;
+    const right = focus < 0 ? visible.to : focus + width / 2;
+    const to = Math.min(length - 0.5, Math.max(width - 0.5, right));
+    scale.setVisibleLogicalRange({ from: to - width, to });
+  }
   const active =
     hover?.source === bars
       ? hover
@@ -323,6 +350,24 @@ export function PriceChart({
         aria-label={`Price history for ${range}; ${bars.length} observations. Scroll continues through the page.`}
         ref={element}
       />
+      {bars.length > 4 && (
+        <div className={readings.tools} role="group" aria-label="Chart zoom">
+          <span>Drag to pan · Select a bar to pin</span>
+          <button type="button" aria-label="Zoom out" onClick={() => zoom(1.6)}>
+            −
+          </button>
+          <button type="button" onClick={() => zoom(0)}>
+            Fit
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            onClick={() => zoom(0.625)}
+          >
+            +
+          </button>
+        </div>
+      )}
     </div>
   );
 }

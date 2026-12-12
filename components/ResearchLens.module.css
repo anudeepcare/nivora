@@ -291,3 +291,11 @@
 .indicators .indicator:has(> .observations[open]) {
   align-self: start;
 }
+.paceReadings {
+  container-type: inline-size;
+}
+@container (max-width: 340px) {
+  .paceReadings :global(.pace-readings) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

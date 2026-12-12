@@ -230,7 +230,7 @@
   outline-offset: -3px;
 }
 .library {
-  width: min(1420px, calc(100% - 52px));
+  width: 100%;
   margin: 0 auto;
   padding: 28px 0;
   min-width: 0;

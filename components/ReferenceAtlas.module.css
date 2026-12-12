@@ -1330,3 +1330,119 @@
 .atlas .diagram .orbitButtons .orbit4 {
   left: 13%;
 }
+:global(#auryn-app) .atlas .stage .action .signature {
+  position: relative;
+  display: grid;
+  gap: 9px;
+  align-content: center;
+  justify-items: stretch;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: #fff;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at top right, #1b777b, transparent 72%),
+    linear-gradient(114deg, #251c52, #483a96);
+  font: 550 0.85rem/1.35 var(--font-ui);
+}
+.signature:hover {
+  box-shadow: 0 4px 18px #473b952e;
+}
+.atlas .signature .actionReading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.13em;
+  font-size: 0.77rem;
+  color: #ccfff5;
+}
+.signature b {
+  margin-left: auto;
+  font-size: 1.1rem;
+}
+.atlas .stage .signature strong {
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: white;
+}
+.atlas .signature small {
+  font-size: 0.8125rem;
+  color: #e6eaff;
+}
+.signature .steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.signature .steps i {
+  height: 6px;
+  border-radius: 10px;
+  background: #ffffff40;
+}
+.signature .steps i[data-lit="true"] {
+  background: #72f8d2;
+  box-shadow: 0 0 9px #58fed955;
+}
+.atlas .stage .action dl.holding .combined {
+  grid-column: 1/-1;
+}
+.atlas .stage .action .holding dd {
+  overflow-wrap: anywhere;
+}
+.atlas .pastReadings {
+  margin-block: 18px;
+  border-top: 1px solid var(--line);
+}
+.pastReadings summary {
+  cursor: pointer;
+  font: 620 0.9375rem/1.5 var(--font-ui);
+  padding-block: 14px;
+  color: var(--plaid-focus);
+}
+.atlas .signature .actionReading {
+  flex-wrap: nowrap;
+}
+
+:global(#auryn-app) .atlas .stage .signature > button {
+  color: #b9ffea;
+  font: 650 0.875rem/1.35 var(--font-ui);
+  min-height: 26px;
+  padding: 0;
+  position: static;
+}
+.signature > button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.signature:focus-within {
+  outline: 3px solid var(--plaid-focus);
+  outline-offset: 4px;
+}
+.atlas .diagram {
+  container-type: inline-size;
+}
+.atlas .diagram .orbitButtons button {
+  width: 25%;
+  height: auto;
+  margin: 0;
+  transform: translate(-50%, -7.34cqw);
+  gap: 5px;
+}
+.atlas .diagram .orbitButtons button span {
+  height: 14.68cqw;
+  flex-shrink: 0;
+  font-size: clamp(0.69rem, 3.3cqw, 0.94rem);
+}
+.atlas .diagram .orbitButtons button small {
+  font-size: clamp(0.66rem, 3cqw, 0.8rem);
+  overflow-wrap: anywhere;
+}

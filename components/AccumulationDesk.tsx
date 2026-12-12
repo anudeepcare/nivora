@@ -39,10 +39,15 @@ export default function AccumulationDesk({
         .actionLabels,
     [r],
   );
+  const [area, setArea] = useState(false);
   const weekly = cadence === "weekly";
   const [showEvaluation, setShowEvaluation] = useState(false),
     [cost, setCost] = useState(10);
   const market = r.company.assetType === "crypto" ? "crypto" : "us-equity";
+  const describe = (label: string) =>
+    market === "crypto" && label === "Review business"
+      ? "Review network risk"
+      : label;
   const chosen = useMemo(
       () =>
         weekly
@@ -52,6 +57,13 @@ export default function AccumulationDesk({
     ),
     confirmed = chosen.confirmed,
     signal = confirmed ?? chosen.forming;
+  const periods = pacePeriods(
+    { ...confirmed, forming: chosen.forming },
+    weekly,
+  );
+  const nowLevel = periods.find((row) => row.key === "forming")?.level;
+  const closedLevel = periods.find((row) => row.key === "confirmed")?.level;
+  const activeLevel = nowLevel ?? closedLevel;
   const trimTier = signal && "trimTier" in signal ? signal.trimTier : null;
   const monthly = useMemo(() => {
     if (weekly)
@@ -128,21 +140,73 @@ export default function AccumulationDesk({
               ? "Weekly conditions · separate time horizon"
               : "Cycle-relative · monthly discipline"}
           </span>
-          <h2>Pace</h2>
+          <h2 className={detail.brand}>
+            <img src="/pace-diamond.svg" width="24" height="24" alt="" /> AURYN
+            Pace
+          </h2>
+          {weekly && <small>Company stance uses the monthly model</small>}
           <dl className="stance-line" aria-label="Company model stance">
-            <div>
-              <dt>New purchase</dt>
-              <dd>{stance.entry}</dd>
-            </div>
-            <div>
-              <dt>Existing holding</dt>
-              <dd>{stance.holding}</dd>
-            </div>
+            {stance.entry === stance.holding ? (
+              <div>
+                <dt>New purchase &amp; existing holding</dt>
+                <dd>{describe(stance.entry)}</dd>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <dt>New purchase</dt>
+                  <dd>{describe(stance.entry)}</dd>
+                </div>
+                <div>
+                  <dt>Existing holding</dt>
+                  <dd>{describe(stance.holding)}</dd>
+                </div>
+              </>
+            )}
           </dl>
           <div className={styles.paceMeta}>
             <small>Settled prices</small>
             <PaceHelp trigger="What does P mean?" />
           </div>
+        </div>
+        <div className={detail.ladder} aria-label="Pace level">
+          <div>
+            <strong>
+              {activeLevel == null
+                ? "No reading"
+                : (nowLevel != null ? "Forming " : "Closed ") +
+                  paceCode(activeLevel) +
+                  " · " +
+                  [
+                    "Pause",
+                    "Watch",
+                    "Start small",
+                    "Build gradually",
+                    "Deep zone",
+                  ][activeLevel]}
+            </strong>
+            <span>
+              {closedLevel != null && nowLevel != null
+                ? "Previous close · " + paceCode(closedLevel)
+                : weekly
+                  ? "Weekly"
+                  : "Monthly"}
+            </span>
+          </div>
+          <ol>
+            {["Pause", "Watch", "Start", "Build", "Deep"].map((name, i) => (
+              <li
+                key={name}
+                aria-current={activeLevel === i ? "step" : undefined}
+                style={
+                  { "--level": colours[i] } as import("react").CSSProperties
+                }
+              >
+                <b>P{i}</b>
+                <span>{name}</span>
+              </li>
+            ))}
+          </ol>
         </div>
         <div
           className="auryn-detail-tabs auryn-tab-inline"
@@ -162,16 +226,13 @@ export default function AccumulationDesk({
       </header>
       <div className={detail.study}>
         <div className={detail.observations}>
-          <h3>Price conditions</h3>
-          <div className={styles.paceReadings}>
-            <PaceReadings
-              compact
-              readings={pacePeriods(
-                { ...confirmed, forming: chosen.forming },
-                weekly,
-              )}
-            />
-          </div>
+          <h3>Price basis</h3>
+          <details className={detail.readingDates}>
+            <summary>Reading dates &amp; status</summary>
+            <div className={styles.paceReadings}>
+              <PaceReadings compact readings={periods} />
+            </div>
+          </details>
           <div className={detail.priceBasis}>
             <dl aria-label="Price observation basis">
               <div>
@@ -212,60 +273,90 @@ export default function AccumulationDesk({
           <figcaption className={detail.chartHeading}>
             <span>{weekly ? "Weekly" : "Monthly"} price history</span>
             <small>
-              {monthly.length} displayed {weekly ? "weeks" : "months"} · Pace
-              colors, not price direction
+              {monthly.length} displayed {weekly ? "weeks" : "months"} ·{" "}
+              {area ? "Closing prices" : "Pace colors, not price direction"}
             </small>
+            <div
+              role="group"
+              className={detail.modes}
+              aria-label="Pace chart style"
+            >
+              <button
+                type="button"
+                aria-pressed={!area}
+                onClick={() => setArea(false)}
+              >
+                Candles
+              </button>
+              <button
+                type="button"
+                aria-pressed={area}
+                onClick={() => setArea(true)}
+              >
+                Area
+              </button>
+            </div>
           </figcaption>
           <PriceChart
             currency={r.quote.currency}
             bars={monthly}
             range={weekly ? "weekly-policy-v1" : chosen.version}
-            style="candles"
+            style={area ? "line" : "candles"}
             candleColors={candleColors}
             levels={levels}
             referenceValuesInLegend
           />
-          <div className="accumulation-legend" aria-label="Chart zone legend">
-            <p className={detail.zoneKeyLabel}>
-              Pace zones · Price conditions, not recommendations
-            </p>
-            <div className={detail.stageScale}>
-              {[0, 1, 2, 3, 4].map((n) => (
-                <span
-                  key={n}
-                  className={paceStyles.palette}
-                  data-pace-level={n}
-                  style={
-                    {
-                      "--chart-zone": colours[n],
-                    } as import("react").CSSProperties
-                  }
-                >
-                  <strong>
-                    <i style={{ background: colours[n] }} aria-hidden="true" />
-                    {paceCode(n)}
-                  </strong>
-                  <small>
-                    {["Pause", "Watch", "Start small", "Build", "Deep zone"][n]}
-                  </small>
-                </span>
-              ))}
+          <details className={detail.legendDisclosure}>
+            <summary>Chart colors &amp; Pace definitions</summary>
+            <div className="accumulation-legend" aria-label="Chart zone legend">
+              <p className={detail.zoneKeyLabel}>
+                Pace zones · Price conditions, not recommendations
+              </p>
+              <div className={detail.stageScale}>
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <span
+                    key={n}
+                    className={paceStyles.palette}
+                    data-pace-level={n}
+                    style={
+                      {
+                        "--chart-zone": colours[n],
+                      } as import("react").CSSProperties
+                    }
+                  >
+                    <strong>
+                      <i
+                        style={{ background: colours[n] }}
+                        aria-hidden="true"
+                      />
+                      {paceCode(n)}
+                    </strong>
+                    <small>
+                      {
+                        ["Pause", "Watch", "Start small", "Build", "Deep zone"][
+                          n
+                        ]
+                      }
+                    </small>
+                  </span>
+                ))}
+              </div>
+              <span>
+                <i
+                  style={{ background: paceExtensionColour }}
+                  aria-hidden="true"
+                />
+                Price-extension review
+              </span>
+              <span>
+                <i
+                  style={{ background: paceUnavailableColour }}
+                  aria-hidden="true"
+                />
+                No eligible signal
+              </span>
             </div>
-            <span>
-              <i
-                style={{ background: paceExtensionColour }}
-                aria-hidden="true"
-              />
-              Price-extension review
-            </span>
-            <span>
-              <i
-                style={{ background: paceUnavailableColour }}
-                aria-hidden="true"
-              />
-              No eligible signal
-            </span>
-          </div>
+          </details>
         </figure>
       </div>
       {!!levels.length && (
@@ -365,7 +456,7 @@ export default function AccumulationDesk({
           {evidenceOpened && <PaceEvidenceJourney research={r} />}
         </details>
       )}
-      {!weekly && <PaceHistoryInsights research={r} />}
+      {!weekly && <PaceHistoryInsights research={r} key={r.company.symbol} />}
       <details className="policy-rules" data-research-disclosure>
         <summary>See the rules and price assumptions</summary>
         <p className="small muted">

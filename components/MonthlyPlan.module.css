@@ -1,5 +1,5 @@
 .page {
-  max-width: 1000px;
+  max-width: 100%;
   margin: 0 auto;
   padding: 28px 20px 48px;
   color: var(--text, #18271e);
@@ -170,7 +170,7 @@
 }
 
 .page.page {
-  max-width: 1180px;
+  max-width: 100%;
   padding: clamp(10px, 1.2vw, 18px) clamp(10px, 2vw, 24px) 18px;
   color: var(--ink);
 }

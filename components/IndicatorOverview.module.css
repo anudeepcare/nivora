@@ -296,3 +296,8 @@
   outline: 2px solid var(--series);
   outline-offset: 1px;
 }
+@media (min-width: 1580px) {
+  .board {
+    grid-template-columns: repeat(auto-fit, minmax(365px, 1fr));
+  }
+}

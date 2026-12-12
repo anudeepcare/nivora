@@ -5,6 +5,29 @@ import {
   type FinancialScope,
   type FinancialKey,
 } from "./financial-catalog.ts";
+export function observationStats(
+  points: { end: string; value: number | null }[],
+) {
+  type Observation = { end: string; value: number };
+  let minimum: Observation | undefined, maximum: Observation | undefined;
+  let count = 0;
+  const changes: (number | null)[] = [];
+  for (const [i, point] of points.entries()) {
+    if (point.value == null) {
+      changes.push(null);
+      continue;
+    }
+    count++;
+    if (minimum == null || point.value < minimum.value)
+      minimum = { end: point.end, value: point.value };
+    if (maximum == null || point.value > maximum.value)
+      maximum = { end: point.end, value: point.value };
+    const previous = points[i - 1]?.value;
+    changes.push(previous == null ? null : point.value - previous);
+  }
+  return { minimum, maximum, count, changes };
+}
+
 export function financialMetricSeries(
   r: Research,
   scope: FinancialScope,
@@ -67,6 +90,7 @@ export function financialMetricSeries(
     unit: definition?.unit ?? null,
     currency: periods.at(-1)?.currency ?? null,
     points,
+    stats: observationStats(points),
     start,
     latest,
     cagr,

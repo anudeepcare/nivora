@@ -179,6 +179,10 @@ function ResearchTabIcon({
 }: {
   section: keyof typeof tabPresentation;
 }) {
+  if (section === "Pace")
+    return (
+      <img src="/pace-diamond.svg" width="18" height="19" alt="" aria-hidden />
+    );
   const Icon = tabPresentation[section].icon;
   return <Icon size={16} aria-hidden="true" />;
 }
@@ -810,7 +814,9 @@ export default function Research({ symbol }: { symbol: string }) {
                 </button>
               </Help>
             </div>
-            <div className={headerPaceStyles.paceDesktop}>{paceReading}</div>
+            {tab !== "Snapshot" && tab !== "Pace" && (
+              <div className={headerPaceStyles.paceDesktop}>{paceReading}</div>
+            )}
           </div>
         </div>
         {tab === "Snapshot" && r.history?.length > 1 && (
@@ -859,7 +865,9 @@ export default function Research({ symbol }: { symbol: string }) {
                 </Help>
               </span>
             </div>
-            <div className={headerPaceStyles.paceMobile}>{paceReading}</div>
+            {tab !== "Snapshot" && tab !== "Pace" && (
+              <div className={headerPaceStyles.paceMobile}>{paceReading}</div>
+            )}
             <DataStamp
               source={
                 headerReference?.basis === "settled-close"

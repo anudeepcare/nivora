@@ -73,3 +73,29 @@
 .values dd {
   font-variant-numeric: tabular-nums lining-nums;
 }
+.tools {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.tools span {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-right: auto;
+}
+.tools button {
+  min-width: 44px;
+  min-height: 44px;
+  font: 620 1rem var(--font-ui);
+  background: color-mix(in srgb, var(--card) 92%, #8678d6);
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+}
+.tools button:hover {
+  color: var(--plaid-focus);
+  outline: 1px solid var(--plaid-focus);
+}

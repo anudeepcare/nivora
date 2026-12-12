@@ -393,7 +393,8 @@ export function ProductFooter() {
   return (
     <footer className="product-footer" data-auryn-footer>
       <span className="auryn-footer-copy">
-        © {new Date().getFullYear()} AURYN<span>. All rights reserved.</span>
+        <img src="/icon.svg" alt="" width="22" height="22" /> AURYN{" "}
+        <span>© {new Date().getFullYear()}</span>
       </span>
       <nav className="auryn-footer-support" aria-label="Support">
         <ContextLink page="help">Help</ContextLink>
@@ -410,6 +411,14 @@ export function ProductFooter() {
       </button>
       <nav id={guidesId} aria-label="Guides and legal" hidden={!guidesOpen}>
         {links}
+        <small className="auryn-menu-credit">
+          © {new Date().getFullYear()} AURYN. All rights reserved.
+        </small>
+        {previewCommit && (
+          <small className="auryn-preview-build">
+            Preview build {previewCommit}
+          </small>
+        )}
       </nav>
       <Help label="Research disclosure" trigger="Research disclosure">
         <p>
@@ -426,11 +435,6 @@ export function ProductFooter() {
           unavailable.
         </p>
       </Help>
-      {previewCommit && (
-        <small className="auryn-preview-build">
-          Preview build {previewCommit}
-        </small>
-      )}
     </footer>
   );
 }

@@ -20,6 +20,7 @@ export default function FinancialExplorer({
     [inspected, setInspected] = useState<number | null>(null),
     [years, setYears] = useState(5),
     [style, setStyle] = useState<"bar" | "line" | "area">("bar");
+  const [query, setQuery] = useState("");
   const plot = useRef<SVGSVGElement>(null);
   const plotContainer = useRef<HTMLDivElement>(null);
   const [plotWidth, setPlotWidth] = useState(760);
@@ -59,6 +60,7 @@ export default function FinancialExplorer({
     ),
     points = series.points,
     values = points.flatMap((p) => (p.value == null ? [] : [p.value])),
+    { minimum, maximum, changes, count } = series.stats,
     low = Math.min(0, ...values),
     high = Math.max(0, ...values),
     span = high - low || 1;
@@ -85,7 +87,25 @@ export default function FinancialExplorer({
                 notation: "compact",
                 maximumFractionDigits: 1,
               }).format(v)
-            : amount(v, series.currency ?? undefined, true);
+            : amount(
+                v,
+                series.currency ?? undefined,
+                series.unit !== "perShare",
+              );
+  const matches = catalog.filter((m) =>
+    [m.label, m.key, m.group]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  const changeLabel = (i: number) => {
+    const delta = changes[i];
+    if (delta == null) return "—";
+    return (
+      (delta > 0 ? "+" : "") +
+      (series.unit === "percent" ? delta.toFixed(2) + " pp" : format(delta))
+    );
+  };
   const path = points
     .map((p, i) =>
       p.value == null
@@ -182,13 +202,19 @@ export default function FinancialExplorer({
       </label>
       <div className="explorer-body">
         <nav className="explorer-metrics" aria-label="Financial metrics">
-          {[...new Set(catalog.map((m) => m.group))]
-            .filter((g) => g === "Essentials")
-            .map((g) => (
-              <div key={g}>
-                <span>{g}</span>
-                {catalog
-                  .filter((m) => m.group === g)
+          <input
+            type="search"
+            aria-label="Find a financial metric"
+            placeholder="Find a metric"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <div className={layout.list}>
+            {[...new Set(matches.map((m) => m.group))].map((group) => (
+              <section key={group}>
+                <h4>{group}</h4>
+                {matches
+                  .filter((m) => m.group === group)
                   .map((m) => (
                     <button
                       key={m.key}
@@ -199,8 +225,14 @@ export default function FinancialExplorer({
                       {m.label}
                     </button>
                   ))}
-              </div>
+              </section>
             ))}
+            {!matches.length && (
+              <button type="button" onClick={() => setQuery("")}>
+                No matches · Clear search
+              </button>
+            )}
+          </div>
         </nav>
         <div className="explorer-plot" ref={plotContainer}>
           <div className="explorer-latest">
@@ -425,10 +457,26 @@ export default function FinancialExplorer({
               <span>Latest · {series.endDate?.slice(0, 7) ?? "—"}</span>
               <b>{format(series.latest)}</b>
             </div>
+            {[minimum, maximum].map((point, i) => (
+              <div key={i}>
+                <span>
+                  {i ? "High" : "Low"} · {point?.end.slice(0, 7) ?? "—"}
+                </span>
+                <b>{format(point?.value ?? null)}</b>
+              </div>
+            ))}
             <div>
-              <span>Annualised change</span>
-              <b>{percent(series.cagr, true)}</b>
+              <span>Reported periods</span>
+              <b>
+                {count} / {points.length}
+              </b>
             </div>
+            {series.cagr != null && (
+              <div>
+                <span>Annualised change</span>
+                <b>{percent(series.cagr, true)}</b>
+              </div>
+            )}
           </div>
           <details className="explorer-table">
             <summary>Reported observations</summary>
@@ -441,13 +489,18 @@ export default function FinancialExplorer({
                   <tr>
                     <th>Period ended</th>
                     <th>Value</th>
+                    <th>
+                      Change from prior row
+                      {series.unit === "percent" ? " (percentage points)" : ""}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {points.map((p) => (
+                  {points.map((p, i) => (
                     <tr key={p.end}>
                       <td>{dateLabel(p.end)}</td>
                       <td>{format(p.value)}</td>
+                      <td>{changeLabel(i)}</td>
                     </tr>
                   ))}
                 </tbody>

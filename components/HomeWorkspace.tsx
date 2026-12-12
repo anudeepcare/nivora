@@ -1087,6 +1087,102 @@ function HomeOverview() {
             </section>
           </div>
         )}
+        {currentView === "News" && hasFeed && model.allocations.length > 0 && (
+          <aside
+            className={edition.portfolioRail}
+            aria-label="Portfolio weights"
+          >
+            <header>
+              <h2>Top holdings</h2>
+              <Link href={prefix + "/portfolio"}>
+                Portfolio <ArrowUpRight size={15} aria-hidden />
+              </Link>
+            </header>
+            <p>Share of priced investments</p>
+            {model.allocations.slice(0, 5).map((item, i) => (
+              <Link
+                className={edition.weight}
+                key={item.symbol}
+                href={researchLink(item.symbol, prefix)}
+              >
+                <SecurityLogo symbol={item.symbol} size={26} />
+                <b>{item.symbol}</b>
+                <strong>{percent(item.weight)}</strong>
+                <span aria-hidden>
+                  <i
+                    style={{
+                      width: item.weight + "%",
+                      background: [
+                        "#7255d0",
+                        "#108875",
+                        "#4284c6",
+                        "#b57728",
+                        "#917abf",
+                      ][i],
+                    }}
+                  />
+                </span>
+              </Link>
+            ))}
+            <Link
+              className={edition.modelLink}
+              href={
+                prefix +
+                "/portfolio?impact=" +
+                encodeURIComponent(model.allocations[0].symbol)
+              }
+            >
+              Model a price change <ArrowUpRight size={16} aria-hidden />
+            </Link>
+          </aside>
+        )}
+        {currentView === "News" &&
+          hasFeed &&
+          !model.allocations.length &&
+          companyCounts.size > 1 && (
+            <aside
+              className={edition.portfolioRail}
+              aria-label="News by company"
+            >
+              <header>
+                <h2>In the news</h2>
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => setChosenCompany("")}
+                >
+                  All tickers
+                </button>
+              </header>
+              <p>Headlines by company</p>
+              {[...companyCounts]
+                .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+                .slice(0, 5)
+                .map(([symbol, count]) => (
+                  <button
+                    type="button"
+                    className={edition.weight}
+                    aria-pressed={activeCompany === symbol}
+                    key={symbol}
+                    onClick={() =>
+                      setChosenCompany(activeCompany === symbol ? "" : symbol)
+                    }
+                  >
+                    <SecurityLogo symbol={symbol} size={26} />
+                    <b>{symbol}</b>
+                    <strong>{count}</strong>
+                    <span aria-hidden>
+                      <i
+                        style={{
+                          width: (count * 100) / headlines.length + "%",
+                          background: "var(--plaid-focus)",
+                        }}
+                      />
+                    </span>
+                  </button>
+                ))}
+            </aside>
+          )}
         <aside className={edition.rail} hidden={currentView !== "Following"}>
           <select
             className="edition-sort"

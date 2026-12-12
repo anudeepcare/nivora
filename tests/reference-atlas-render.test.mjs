@@ -62,3 +62,20 @@ test("Atlas separates the two model stances from the independent price zone", as
   assert.ok(card.includes(model.actionLabels.entry));
   assert.doesNotMatch(card, /Review planned accumulation/);
 });
+
+test("Crypto Atlas uses settled sessions and one shared review action when both decisions agree", async()=>{
+ const Atlas=await load();
+ const stock=demoData.research.MSFT;
+ const research={...stock,company:{...stock.company,assetType:"crypto",symbol:"BTC/USD",name:"Bitcoin"},facts:[]};
+ const m=atlas.referenceAtlas(research);
+ assert.equal(m.signals.length,6);
+ assert.equal(m.signals[0].label,"30 sessions");
+ assert.ok(Number.isFinite(m.signals[0].value));
+ assert.ok(m.signals.every(item=>item.target==="Technicals"));
+ const html=renderToStaticMarkup(React.createElement(Atlas,{research,onTab:()=>{}}));
+ assert.doesNotMatch(html,/REV GROWTH|INSTITUTIONAL %|Open Scenarios|Review business/);
+ assert.equal((html.match(/Open Pace evidence/g)||[]).length,1);
+ if(m.actionLabels.entry===m.actionLabels.holding)assert.match(html,/New purchase &amp; existing holding/);
+ const absent=atlas.referenceAtlas({...research, history:[]});
+ assert.equal(absent.signals[0].value,null);
+});
