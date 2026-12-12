@@ -1,4 +1,5 @@
 "use client";
+import { pricePath } from "@/lib/position-explorer";
 import EditionChart from "./EditionChart";
 import { useEffect, useState } from "react";
 import edition from "./TodayEdition.module.css";
@@ -111,6 +112,7 @@ type BriefingView = "week" | "quarter" | "compare" | "radar" | "note";
 
 function HomeOverview() {
   const [view, setView] = useState("News");
+  const [heldOnly, setHeldOnly] = useState(false);
   const [picked, setPicked] = useState("");
   const [returnTop, setReturnTop] = useState(0);
   const [order, setOrder] = useState("Saved order");
@@ -353,6 +355,8 @@ function HomeOverview() {
           return [
             {
               symbol,
+              price: q.price,
+              currency: q.currency,
               sessionDate: marketDay(new Date(q.asOf)),
               change: q.changePct,
             },
@@ -370,6 +374,10 @@ function HomeOverview() {
         Math.abs(b.change) - Math.abs(a.change) ||
         a.symbol.localeCompare(b.symbol),
     );
+  const heldMoves = breadth.filter((m) => heldSymbols.has(m.symbol));
+  const canFilter = heldMoves.length > 0 && heldMoves.length < breadth.length;
+  const filterActive = heldOnly && canFilter;
+  const featuredHolding = model.allocations.find((a) => a.symbol === featured);
   const extent = Math.max(0.01, ...breadth.map((m) => Math.abs(m.change)));
   const breadthCounts = [
     {
@@ -446,6 +454,7 @@ function HomeOverview() {
   const renderHeadline = (news: (typeof headlines)[number], lead = false) => (
     <article
       className={edition.newsItem}
+      hidden={frontStory?.url === news.url}
       data-lead={lead}
       key={`${news.symbol}:${news.url}`}
     >
@@ -489,11 +498,18 @@ function HomeOverview() {
       className={`approved-workspace approved-home home-decision-view ${homeStyles.home} ${edition.page}`}
     >
       <header className="brief-title">
+        <img
+          className={edition.prism}
+          src="/auryn-prism-01.svg"
+          alt=""
+          width="120"
+          height="72"
+        />
         <h1>Today</h1>
         <span>{dateLabel(day)}</span>
       </header>
       {currentView === "News" &&
-        !picked &&
+        !frontStory &&
         !activeCompany &&
         latestDate &&
         breadth.length > 0 && (
@@ -506,26 +522,68 @@ function HomeOverview() {
                 <h2>Biggest moves</h2>
                 <time dateTime={latestDate}>{dateLabel(latestDate)}</time>
               </div>
+              {canFilter && (
+                <button
+                  type="button"
+                  className={edition.held}
+                  aria-pressed={filterActive}
+                  onClick={() => setHeldOnly(!heldOnly)}
+                >
+                  My holdings
+                </button>
+              )}
               <button type="button" onClick={() => setView("Markets")}>
                 See all <ArrowUpRight size={16} aria-hidden="true" />
               </button>
             </header>
             <div className={edition.leaders}>
-              {breadth.slice(0, 3).map(({ symbol, change }) => (
-                <Link key={symbol} href={researchLink(symbol, prefix)}>
-                  <span>
-                    <SecurityLogo symbol={symbol} size={24} />
-                    {symbol}
-                  </span>
-                  <strong
-                    className={
-                      change < 0 ? "negative" : change > 0 ? "green" : ""
-                    }
-                  >
-                    {percent(change, true)}
-                  </strong>
-                </Link>
-              ))}
+              {(filterActive ? heldMoves : breadth)
+                .slice(0, 3)
+                .map(({ symbol, change, price, currency }) => {
+                  const history = state.research(symbol)?.history ?? [];
+                  const trend = pricePath(
+                    history.filter(
+                      (bar) =>
+                        typeof bar.time === "string" &&
+                        bar.time.slice(0, 10) <= latestDate,
+                    ),
+                  );
+                  return (
+                    <Link key={symbol} href={researchLink(symbol, prefix)}>
+                      <span>
+                        <SecurityLogo symbol={symbol} size={24} />
+                        {symbol}
+                      </span>
+                      <b>{amount(price, currency)}</b>
+                      <strong
+                        className={
+                          change < 0 ? "negative" : change > 0 ? "green" : ""
+                        }
+                      >
+                        {percent(change, true)}
+                      </strong>
+                      {trend && (
+                        <svg
+                          role="img"
+                          viewBox="0 0 112 38"
+                          aria-label={`${symbol} closes from ${trend.from} to ${trend.through}`}
+                        >
+                          <title>
+                            {`${dateLabel(trend.from)} – ${dateLabel(trend.through)}`}
+                          </title>
+                          <path
+                            d={trend.path}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinejoin="round"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      )}
+                    </Link>
+                  );
+                })}
             </div>
           </section>
         )}
@@ -723,6 +781,24 @@ function HomeOverview() {
                       </p>
                     )}
                   </section>
+                )}
+                {featuredHolding && (
+                  <Link
+                    className={edition.exposure}
+                    href={
+                      prefix +
+                      "/portfolio?impact=" +
+                      encodeURIComponent(featuredHolding.symbol)
+                    }
+                  >
+                    <span>
+                      {percent(featuredHolding.weight)} of priced investments
+                    </span>
+                    <strong>
+                      Model {featuredHolding.symbol} impact{" "}
+                      <ArrowUpRight size={16} aria-hidden />
+                    </strong>
+                  </Link>
                 )}
                 {featured && (
                   <Link

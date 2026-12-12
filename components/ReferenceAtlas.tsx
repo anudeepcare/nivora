@@ -14,9 +14,9 @@ import PaceMonthHistory from "./PaceMonthHistory";
 const coordinates = [
   [150, 34],
   [255, 89],
-  [270, 194],
+  [261, 194],
   [150, 254],
-  [36, 194],
+  [39, 194],
   [38, 86],
 ];
 function reading(signal: AtlasSignal, currency: string) {
@@ -322,7 +322,11 @@ export default function ReferenceAtlas({
                   aria-label={`${item.label}: ${item.value === null && !item.valueLabel ? "review evidence" : reading(item, b.businessNumbers.currency)}`}
                   onClick={() => setSelected(i)}
                 >
-                  <span>{reading(item, b.businessNumbers.currency)}</span>
+                  <span>
+                    {item.value === null && !item.valueLabel
+                      ? "—"
+                      : reading(item, b.businessNumbers.currency)}
+                  </span>
                   <small>{item.metricLabel ?? item.label}</small>
                 </button>
               ))}

@@ -20,7 +20,7 @@ test("the first paint uses daylight on the public landing, without overwriting a
     ["/", "light", true, "light"],
     ["/", "system", true, "dark"],
     ["/", "system", false, "light"],
-    ["/overview", null, false, "dark"],
+    ["/overview", null, false, "light"],
   ]) {
     const root = { dataset: {}, style: {} };
     const mq = (q) => ({ matches: q.includes("prefers-color-scheme") && dark });

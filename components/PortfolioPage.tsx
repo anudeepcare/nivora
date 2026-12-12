@@ -1,4 +1,5 @@
 "use client";
+import HoldingImpact from "./HoldingImpact";
 import AllocationDial from "./AllocationDial";
 import DecisionAttention from "./DecisionAttention";
 import { useWorkspacePreferences } from "./WorkspacePreferences";
@@ -181,6 +182,14 @@ export function Portfolio() {
       {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
       <WealthStrip state={state} portfolio className={reference.snapshot} />
       <Coverage state={state} />
+      {quotes.ready && model.allocations.length > 0 && (
+        <HoldingImpact
+          items={model.allocations}
+          invested={model.invested}
+          net={model.net}
+          prefix={prefix}
+        />
+      )}
       <div className={reference.grid} data-portfolio-layout="reference">
         <section className={reference.history} aria-label="Portfolio history">
           <AccountHistory

@@ -16,8 +16,8 @@ test("compare uses sourced decision cards and existing real portfolio capacity c
 test("watchlist queue preserves dates, missing evidence and mutations instead of mock scores", () => {
   const s = read("components/WatchlistPage.tsx");
   for (const v of [
-    'title="Followed companies"',
-    "EVIDENCE / NEXT CONDITION",
+    'title="Watchlist"',
+    "NEXT REVIEW",
     "signal?.changeCondition",
     "quoteTime(row.quote.asOf",
     "Undo removal",

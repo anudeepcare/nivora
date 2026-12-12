@@ -1,3 +1,4 @@
+import { aurynDecision } from "../lib/auryn-decision.ts";
 import {
   searchHighlightIndex,
   searchListingKey,
@@ -58,6 +59,8 @@ function loadComponent(file, name, bindings) {
     revenueSensitivity: () => ({ available: false }),
     RevenueSensitivityCases: () => null,
     QuickRead: () => null,
+    aurynDecision,
+    PriceSensitivity: (props) => React.createElement(PriceSensitivity, props),
     SectionIcon: () => null,
     PaceBoard: () => null,
     PaceBadge: () => null,
@@ -210,6 +213,7 @@ function loadComponent(file, name, bindings) {
   );
 }
 const empty = () => null;
+const PriceSensitivity = loadComponent("components/PriceSensitivity.tsx", "PriceSensitivity", { React, useState: React.useState, ...format });
 
 test("Financials avoids duplicate overview tiles and retains statement rows with labelled detail groups", () => {
   const FinancialPicture = loadComponent(

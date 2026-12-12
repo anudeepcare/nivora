@@ -1,4 +1,5 @@
 "use client";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import EditionChart from "./EditionChart";
 import headerPaceStyles from "./ResearchHeaderPace.module.css";
 import workspacePaceStyles from "./WorkspacePace.module.css";
@@ -517,6 +518,11 @@ export default function Research({ symbol }: { symbol: string }) {
   const availableLenses = researchLenses.filter((lens) =>
     lens.sections.some((section) => visible.includes(section)),
   );
+  const activeIndex = availableLenses.findIndex(
+    (lens) => lens.label === activeLens.label,
+  );
+  const previousLens = availableLenses[activeIndex - 1];
+  const nextLens = availableLenses[activeIndex + 1];
   function destination(lens: (typeof availableLenses)[number]) {
     if (
       lens.label === "Atlas" &&
@@ -914,7 +920,10 @@ export default function Research({ symbol }: { symbol: string }) {
               {Array.from(
                 new Set([
                   symbol,
-                  ...(workspace?.watchlist.map((item) => item.symbol) ?? []),
+                  ...(workspace?.positions
+                    ?.filter((p) => p.assetType !== "cash" && p.quantity > 0)
+                    .map((p) => p.symbol) ?? []),
+                  ...(workspace?.watchlist?.map((item) => item.symbol) ?? []),
                 ]),
               ).map((name) => (
                 <option key={name} value={name}>
@@ -923,6 +932,19 @@ export default function Research({ symbol }: { symbol: string }) {
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className={cockpit.step}
+            disabled={!previousLens}
+            aria-label={
+              previousLens
+                ? "Previous section, " + previousLens.label
+                : "Previous section"
+            }
+            onClick={() => previousLens && switchTab(destination(previousLens))}
+          >
+            <ChevronLeft size={19} aria-hidden="true" />
+          </button>
           <label>
             Section
             <select
@@ -942,6 +964,17 @@ export default function Research({ symbol }: { symbol: string }) {
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className={cockpit.step}
+            disabled={!nextLens}
+            aria-label={
+              nextLens ? "Next section, " + nextLens.label : "Next section"
+            }
+            onClick={() => nextLens && switchTab(destination(nextLens))}
+          >
+            <ChevronRight size={19} aria-hidden="true" />
+          </button>
         </div>
         {availableLenses.map((lens) => (
           <button

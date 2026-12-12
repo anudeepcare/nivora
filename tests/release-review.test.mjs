@@ -299,6 +299,8 @@ function researchMarkup(issues = [], options = {}) {
     "ResearchCoverage",
     "CompanyMetrics",
     "DcaResearch",
+    "ChevronLeft",
+    "ChevronRight",
     "Bookmark",
     "RefreshCw",
     "X",

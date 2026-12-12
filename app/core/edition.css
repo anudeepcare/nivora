@@ -227,10 +227,13 @@
   color: white;
 }
 #auryn-app .approved-home select.edition-sort {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 132px;
+  position: static;
+  float: none;
+  justify-self: end;
+  min-height: 44px;
+  width: auto;
+  max-width: 100%;
+  font-size: 1rem;
 }
 @media (max-width: 1080px) {
   #auryn-app [data-edition] .research-page header[data-edition-stock="true"] {

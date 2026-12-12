@@ -90,6 +90,10 @@ test("all eight shipped research controls SSR with a unique active section and m
     "ResearchTabIcon",
     "symbol",
     "workspace",
+    "previousLens",
+    "nextLens",
+    "ChevronLeft",
+    "ChevronRight",
     "const destination = lens => lens.sections[0];" + js,
   );
   assert.equal(researchLenses.length, 8);
@@ -104,6 +108,10 @@ test("all eight shipped research controls SSR with a unique active section and m
       () => null,
       "APP",
       { watchlist: [{ symbol: "APP" }, { symbol: "MSFT" }] },
+      researchLenses[researchLenses.indexOf(activeLens) - 1],
+      researchLenses[researchLenses.indexOf(activeLens) + 1],
+      () => null,
+      () => null,
     );
     const html = renderToStaticMarkup(element);
     assert.match(html, /aria-label="Research company"/);
@@ -111,7 +119,10 @@ test("all eight shipped research controls SSR with a unique active section and m
     assert.ok(html.includes('value="MSFT"'));
     assert.ok(html.includes('value="' + activeLens.label + '" selected=""'));
     assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
-    assert.equal((html.match(/<button /g) || []).length, 8);
+    assert.equal((html.match(/<button data-section=/g) || []).length, 8);
+    assert.equal((html.match(/<button /g) || []).length, 10);
+    assert.match(html, /aria-label="Previous section/);
+    assert.match(html, /aria-label="Next section/);
     for (const lens of researchLenses) {
       const button = html.match(
         new RegExp(

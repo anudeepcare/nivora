@@ -544,8 +544,9 @@
   }
   .phoneSections {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: 8px;
+    grid-template-columns: minmax(80px, 0.7fr) 44px minmax(0, 1.25fr) 44px;
+    gap: 4px;
+    align-items: end;
     width: 100%;
     padding: 2px;
   }
@@ -567,5 +568,38 @@
     color: var(--ink);
     background: var(--reading-soft);
     appearance: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  :global(#auryn-app) .root .phoneSections .step {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    background: var(--reading-soft);
+    border: 0;
+    border-radius: 12px;
+    color: var(--plaid-focus);
+  }
+  .phoneSections .step:disabled {
+    opacity: 0.4;
+  }
+  .phoneSections .step svg {
+    display: block;
+  }
+  .phoneSections label {
+    min-width: 0;
+  }
+}
+@media (max-width: 350px) {
+  .phoneSections {
+    grid-template-columns: minmax(75px, 0.7fr) minmax(0, 1.25fr);
+  }
+  :global(#auryn-app) .root .phoneSections .step {
+    display: none;
   }
 }

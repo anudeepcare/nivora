@@ -7,7 +7,7 @@ test("followed prices remain directly visible once, with full watchlist access r
   const cards = readFileSync("components/HomeMarketCards.tsx", "utf8");
   assert.equal((source.match(/<HomeMarketCards\b/g) || []).length, 1);
   const rendered = source.match(/<HomeMarketCards\b[^>]*?quotes=\{quotes\.data\}/)?.[0] ?? "";
-  assert.match(rendered, /symbols=\{symbols\}/);
+  assert.match(rendered, /symbols=\{sorted\}/);
   assert.match(rendered, /density="rail"/);
   assert.doesNotMatch(source, /<summary>Followed company prices<\/summary>|<HomeCompany/);
   assert.match(cards, /href=\{`\$\{prefix\}\/watchlist`\} className=\{styles.explore\}/);

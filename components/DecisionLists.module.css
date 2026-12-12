@@ -900,3 +900,26 @@
     font-size: 1rem;
   }
 }
+.watchlist .queue [data-watch-evidence] p[hidden] {
+  display: none;
+}
+.watchlist .queue .conditionRow a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.watchlist .queue [data-watch-evidence] button {
+  min-height: 44px;
+}
+
+@media (max-width: 360px) {
+  .watchlist .queue .today small {
+    max-inline-size: 8.25rem;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .watchlist .queue .company {
+    gap: 6px;
+  }
+}

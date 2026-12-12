@@ -78,6 +78,7 @@ export function Watchlist() {
       return "missing";
     return change > 0 ? "up" : change < 0 ? "down" : "flat";
   }
+  const searchTerm = query.trim().toLowerCase();
   const symbols = all
     .filter(
       (s) =>
@@ -86,13 +87,17 @@ export function Watchlist() {
           (type === "Crypto" ? s.includes("/") : !s.includes("/"))) &&
         `${s} ${quotes.data[s]?.company?.name || ""}`
           .toLowerCase()
-          .includes(query.toLowerCase()),
+          .includes(searchTerm),
     )
-    .sort((a, b) =>
-      sortOrder === "change"
+    .sort((a, b) => {
+      const exactMatch =
+        Number(b.toLowerCase() === searchTerm) -
+        Number(a.toLowerCase() === searchTerm);
+      if (exactMatch) return exactMatch;
+      return sortOrder === "change"
         ? (quotes.data[b]?.quote?.changePct ?? -Infinity) -
             (quotes.data[a]?.quote?.changePct ?? -Infinity) ||
-          a.localeCompare(b)
+            a.localeCompare(b)
         : sortOrder === "event"
           ? (nextDates.get(a) || "9999").localeCompare(
               nextDates.get(b) || "9999",
@@ -101,8 +106,8 @@ export function Watchlist() {
             ? (reviewDates.get(a) || "9999").localeCompare(
                 reviewDates.get(b) || "9999",
               ) || a.localeCompare(b)
-            : a.localeCompare(b),
-    );
+            : a.localeCompare(b);
+    });
   const moves = all.reduce(
     (out, symbol) => {
       out[direction(symbol)]++;
@@ -309,6 +314,8 @@ export function Watchlist() {
                   signal?.changeCondition ||
                   signal?.reason ||
                   "Evidence unavailable. Open research to check coverage.";
+                const review = reviewDates.get(symbol);
+                const longCondition = evidence.length > 140;
                 return (
                   <li key={symbol}>
                     <Link
@@ -347,6 +354,25 @@ export function Watchlist() {
                               ? "Earnings unavailable"
                               : "Next earnings unconfirmed"}
                       </small>
+                      {review && (
+                        <small>
+                          Review ·{" "}
+                          <time dateTime={review}>{dateLabel(review)}</time>
+                        </small>
+                      )}
+                      {longCondition && (
+                        <p
+                          aria-hidden="true"
+                          hidden={expanded === symbol}
+                          className={
+                            expanded === symbol
+                              ? undefined
+                              : decisionStyles.evidencePreview
+                          }
+                        >
+                          {evidence}
+                        </p>
+                      )}
                       <button
                         className="auryn-inline-link"
                         type="button"
@@ -398,8 +424,18 @@ export function Watchlist() {
                       hidden={expanded !== symbol}
                       id={`watch-evidence-${symbol}`}
                     >
-                      <strong>{symbol} · Next condition</strong>
+                      <strong>
+                        {symbol} ·{" "}
+                        {condition ? "Your condition" : "Next condition"}
+                      </strong>
                       <p>{evidence}</p>
+                      <Link
+                        className="auryn-inline-link"
+                        href={researchLink(symbol, prefix) + "?tab=Pace"}
+                      >
+                        Review {symbol} Pace{" "}
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </Link>
                     </div>{" "}
                   </li>
                 );
