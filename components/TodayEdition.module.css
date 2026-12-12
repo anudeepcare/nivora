@@ -1142,3 +1142,53 @@
 .page .opening .frontStory .frontMeta a {
   color: inherit;
 }
+.page .editorial {
+  row-gap: 18px;
+}
+.page .closing {
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+}
+.page .reviewBar {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 4px 8px;
+  background: var(--card);
+  justify-content: space-between;
+}
+.page .reviewControl {
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 12px;
+}
+.page .reviewControl[aria-expanded="true"] {
+  background: var(--reading-soft);
+  color: var(--accent-text);
+}
+.page .reviewPanel {
+  padding: 14px 0;
+}
+.page .shortcuts {
+  font-size: 13px;
+  gap: 16px;
+  padding-block: 10px;
+}
+@media (max-width: 1100px) {
+  .page .reviewBar {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .page .mobileReview {
+    display: inline-flex;
+    width: 100%;
+  }
+  .page .mobileReview select {
+    width: 100%;
+  }
+  .page .reviewControl {
+    display: none;
+  }
+}

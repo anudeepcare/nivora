@@ -221,3 +221,44 @@
   margin: 6px 0 0;
   line-height: 1.45;
 }
+:global(#auryn-app) .map.map {
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  margin: 14px 0 0;
+}
+.map.map header {
+  gap: 6px;
+  align-items: baseline;
+}
+.map.map header > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.map.map header > span strong {
+  font-size: 18px;
+}
+.map.map .levels {
+  margin: 6px 0;
+  gap: 0;
+}
+.map.map .levels button {
+  padding: 8px 0;
+  gap: 4px 8px;
+}
+.map.map .levels button > span {
+  gap: 1px;
+}
+.map.map .levels .track {
+  height: 12px;
+}
+.map.map .levels .track i {
+  top: 1px;
+}
+.map.map .levels small {
+  line-height: 1.35;
+}

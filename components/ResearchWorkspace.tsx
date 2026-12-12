@@ -4,17 +4,20 @@ import { useId, useState, type ReactNode } from "react";
 /** One visible evidence workspace, with every capability reachable in a labelled control. */
 export default function ResearchWorkspace({
   label,
+  workspaceId,
   views,
   preserveState = false,
   initialSelection = 0,
 }: {
   label: string;
+  workspaceId?: string;
   preserveState?: boolean;
   initialSelection?: number;
   views: { title: string; shortTitle?: string; content: ReactNode }[];
 }) {
   const [selected, setSelected] = useState(initialSelection);
-  const id = useId();
+  const generatedId = useId();
+  const id = workspaceId ?? generatedId;
   return (
     <section aria-label={label} data-research-workspace>
       <label data-mobile-view-switch>

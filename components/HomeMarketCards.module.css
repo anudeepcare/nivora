@@ -791,3 +791,33 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }
+.section[data-trend-layout="rail"] .historyLabel[data-active="false"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.section[data-trend-layout="rail"] .card {
+  grid-template-areas: "company history quote" "company history change" "date history change";
+  gap: 1px 10px;
+  align-items: center;
+  padding: 10px 0;
+}
+.section[data-trend-layout="rail"] .card .company {
+  gap: 9px;
+}
+.section[data-trend-layout="rail"] .card .asOf {
+  margin: 0;
+  text-align: left;
+  font-size: 12px;
+}
+.section[data-trend-layout="rail"] .card .quote strong {
+  font-size: 18px;
+  font-weight: 520;
+}
+@media (max-width: 480px) {
+  .section[data-trend-layout="rail"] .card {
+    grid-template-columns: minmax(0, 1fr) 22% auto;
+  }
+}

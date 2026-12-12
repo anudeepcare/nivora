@@ -27,7 +27,7 @@ import Search from "./Search";
 import { useProduct, useResource, useWorkspaceFilter } from "./Session";
 import { Empty, Notice, SecurityLogo } from "./Ui";
 
-import { Heading, SectionHead, useWorkspaceData } from "./WorkspaceShared";
+import { Heading, useWorkspaceData } from "./WorkspaceShared";
 export function Watchlist() {
   const accountPrefs = useWorkspacePreferences();
   const { demo: watchDemo, cache: watchCache } = useProduct();
@@ -150,7 +150,7 @@ export function Watchlist() {
           className={decisionStyles.moveSummary}
           aria-label="Latest quoted moves across all followed companies"
         >
-          <strong>Latest quoted moves</strong>
+          <strong>Daily moves</strong>
           <div className={decisionStyles.breadth} aria-hidden="true">
             {(["up", "flat", "down", "missing"] as const).map((key) => (
               <i key={key} data-direction={key} style={{ flex: moves[key] }} />
@@ -224,28 +224,6 @@ export function Watchlist() {
         </div>
       )}
       <section className="card" data-plaid-block="watch-queue">
-        <SectionHead
-          title="Followed companies"
-          subtitle={
-            accountPrefs.preferences.watchSort === "change"
-              ? "Latest quoted change · dates shown"
-              : accountPrefs.preferences.watchSort === "event"
-                ? "Next confirmed earnings date · undated companies last"
-                : accountPrefs.preferences.watchSort === "review"
-                  ? "Next review date · undated companies last"
-                  : "Alphabetical order"
-          }
-          action={
-            <button
-              className="icon-button"
-              disabled={quotes.loading}
-              onClick={quotes.refresh}
-              aria-label="Refresh watchlist prices"
-            >
-              <RefreshCw size={17} />
-            </button>
-          }
-        />
         {all.length > 0 && (
           <div className="approved-table-toolbar">
             <div
@@ -263,6 +241,15 @@ export function Watchlist() {
                 </button>
               ))}
             </div>
+            <small>
+              {accountPrefs.preferences.watchSort === "change"
+                ? "Latest quoted change · dates shown"
+                : accountPrefs.preferences.watchSort === "event"
+                  ? "Next confirmed earnings date · undated companies last"
+                  : accountPrefs.preferences.watchSort === "review"
+                    ? "Next review date · undated companies last"
+                    : "Alphabetical order"}
+            </small>
             <label>
               <SearchIcon size={16} />
               <input
@@ -272,6 +259,14 @@ export function Watchlist() {
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
+            <button
+              className="icon-button"
+              disabled={quotes.loading}
+              onClick={quotes.refresh}
+              aria-label="Refresh watchlist prices"
+            >
+              <RefreshCw size={17} />
+            </button>
           </div>
         )}
         {quotes.error && (
@@ -285,7 +280,7 @@ export function Watchlist() {
               <span>COMPANY</span>
               <span>POSTURE</span>
               <span>PACE</span>
-              <span>EVIDENCE / NEXT CONDITION</span>
+              <span>NEXT REVIEW</span>
               <span>TODAY</span>
               <span />
             </div>
@@ -333,36 +328,6 @@ export function Watchlist() {
                       className={decisionStyles.evidence}
                       data-watch-evidence=""
                     >
-                      {evidence.length > 140 && (
-                        <p
-                          className={
-                            expanded === symbol
-                              ? undefined
-                              : decisionStyles.evidencePreview
-                          }
-                          id={`watch-evidence-${symbol}`}
-                        >
-                          {evidence}
-                        </p>
-                      )}
-                      {evidence.length > 140 ? (
-                        <button
-                          className="auryn-inline-link"
-                          type="button"
-                          aria-expanded={expanded === symbol}
-                          aria-controls={`watch-evidence-${symbol}`}
-                          onClick={() =>
-                            setExpanded(expanded === symbol ? null : symbol)
-                          }
-                        >
-                          {expanded === symbol
-                            ? "Show less"
-                            : "Read full condition"}
-                          <ChevronDown size={15} aria-hidden="true" />
-                        </button>
-                      ) : (
-                        <p>{evidence}</p>
-                      )}
                       <small>
                         {nextDates.has(symbol)
                           ? `Earnings · ${dateLabel(nextDates.get(symbol))}`
@@ -372,6 +337,20 @@ export function Watchlist() {
                               ? "Earnings unavailable"
                               : "Next earnings unconfirmed"}
                       </small>
+                      <button
+                        className="auryn-inline-link"
+                        type="button"
+                        aria-expanded={expanded === symbol}
+                        aria-controls={`watch-evidence-${symbol}`}
+                        onClick={() =>
+                          setExpanded(expanded === symbol ? null : symbol)
+                        }
+                      >
+                        {expanded === symbol
+                          ? "Hide condition"
+                          : "View condition"}
+                        <ChevronDown size={15} aria-hidden="true" />
+                      </button>{" "}
                     </div>
                     <div className={decisionStyles.today}>
                       <strong>
@@ -404,6 +383,14 @@ export function Watchlist() {
                     >
                       <Trash2 size={16} />
                     </button>
+                    <div
+                      className={decisionStyles.conditionRow}
+                      hidden={expanded !== symbol}
+                      id={`watch-evidence-${symbol}`}
+                    >
+                      <strong>{symbol} · Next condition</strong>
+                      <p>{evidence}</p>
+                    </div>{" "}
                   </li>
                 );
               })}

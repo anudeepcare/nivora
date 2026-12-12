@@ -194,3 +194,46 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+.root.root .months {
+  gap: 4px;
+}
+.root.root .months button {
+  display: grid;
+  grid-template-rows: auto 6px auto;
+  gap: 5px;
+  align-items: center;
+  padding: 6px 0;
+  min-height: 62px;
+  border: 0;
+  border-radius: 6px;
+}
+.root.root .months button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--zone) 10%, var(--card));
+  box-shadow: inset 0 0 0 1px var(--zone);
+}
+.root.root .months button:hover {
+  background: var(--reading-soft);
+}
+.root.root .months small {
+  grid-row: 1;
+  font-size: 12px;
+}
+.root.root .months strong {
+  grid-row: 3;
+  font-size: 13px;
+}
+.root.root .months .track {
+  height: 6px;
+  grid-row: 2;
+}
+.root.root .months .track i {
+  max-width: none;
+  width: 100%;
+  border-radius: 2px;
+  max-height: 6px;
+}
+.root.root .readout {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}

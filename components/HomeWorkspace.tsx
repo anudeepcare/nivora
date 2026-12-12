@@ -112,7 +112,7 @@ type BriefingView = "week" | "quarter" | "compare" | "radar" | "note";
 function HomeOverview() {
   const [showFollowing, setShowFollowing] = useState(false);
   const [picked, setPicked] = useState("");
-  const [order, setOrder] = useState("Default");
+  const [order, setOrder] = useState("Saved order");
   const chosenCompany = useSearchParams().get("ticker") ?? "";
   function setChosenCompany(symbol: string) {
     setPicked("");
@@ -324,7 +324,7 @@ function HomeOverview() {
   const featuredData = featured ? state.research(featured) : undefined;
   const sorted = [...symbols].sort((a, b) => {
     if (order === "Symbol") return a.localeCompare(b);
-    if (order === "Default") return 0;
+    if (order === "Saved order") return 0;
     const av = quotes.data[a]?.quote?.changePct,
       bv = quotes.data[b]?.quote?.changePct;
     return av == null
@@ -876,9 +876,11 @@ function HomeOverview() {
             value={order}
             onChange={(e) => setOrder(e.target.value)}
           >
-            {["Default", "Top gainers", "Top losers", "Symbol"].map((label) => (
-              <option key={label}>{label}</option>
-            ))}
+            {["Saved order", "Top gainers", "Top losers", "Symbol"].map(
+              (label) => (
+                <option key={label}>{label}</option>
+              ),
+            )}
           </select>
           <HomeMarketCards
             density="rail"

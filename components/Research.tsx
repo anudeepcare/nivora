@@ -979,6 +979,7 @@ export default function Research({ symbol }: { symbol: string }) {
                 <ResearchWorkspace
                   key={`${r.company.symbol}-options-tools`}
                   label="Options research"
+                  workspaceId="company-options-research"
                   views={[
                     {
                       title: "Positioning & history",

@@ -209,7 +209,12 @@ function PriceArea({
           fill="currentColor"
         />
       </svg>
-      <span className={styles.historyLabel} aria-live="polite">
+      <span
+        className={styles.historyLabel}
+        data-active={!!point}
+        title={`Daily closes · ${dateLabel(points[0].time)}–${dateLabel(points.at(-1)!.time)}`}
+        aria-live="polite"
+      >
         {point
           ? `${dateLabel(point.time)} · Close ${amount(point.close, currency)}`
           : `Daily closes · ${dateLabel(points[0].time)}–${dateLabel(points.at(-1)!.time)}`}
@@ -349,7 +354,14 @@ export default function HomeMarketCards({
               ? "SAVED COMPANIES"
               : "YOUR FOLLOWED COMPANIES"}
           </span>
-          <h2 id="home-market-pulse">
+          <h2
+            id="home-market-pulse"
+            aria-label={
+              context === "research"
+                ? undefined
+                : "Following · Followed company trends"
+            }
+          >
             {context === "research" ? "Saved companies" : "Following"}
           </h2>
           <p>

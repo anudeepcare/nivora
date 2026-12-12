@@ -1,139 +1,250 @@
-/* The mark supplies hue. All market colors and P0–P4 codes retain their data mapping. */
 #auryn-app {
   --auryn-plum: #493b83;
   --auryn-sea: #086f70;
+  --auryn-active: linear-gradient(125deg, #493b83, #385787);
   --auryn-wash: linear-gradient(
-    112deg,
-    color-mix(in srgb, #aa98f5 22%, var(--card)) 0%,
-    color-mix(in srgb, #e9c78f 15%, var(--card)) 57%,
-    color-mix(in srgb, #69c7b4 26%, var(--card)) 100%
+    105deg,
+    color-mix(in srgb, var(--card) 88%, #9c8af0),
+    var(--card) 60%,
+    color-mix(in srgb, var(--card) 90%, #45bba9)
   );
-  --auryn-active: linear-gradient(125deg, #383065, #4d4075 62%, #34586b);
 }
-#auryn-app [data-appearance="plaid"][data-shell="mobile-first"] {
-  background-color: var(--plaid-canvas);
-  background-image:
-    radial-gradient(
-      ellipse 70% 270px at 18% 0,
-      color-mix(in srgb, #a499eb 12%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      ellipse 50% 210px at 95% 0,
-      color-mix(in srgb, #6fc5b5 13%, transparent),
-      transparent
-    );
-  background-repeat: no-repeat;
+#auryn-app [data-shell="mobile-first"][data-appearance="plaid"] {
+  --paper-shadow: 0 1px 3px #211c4608;
+  --reading-gap: 16px;
+  --accent-text: color-mix(in srgb, var(--ink) 30%, #7955df);
+  background: color-mix(in srgb, var(--card) 97%, #6b7ca6);
+}
+#auryn-app [data-shell] > header:first-of-type {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+@media (min-width: 768px) {
+  #auryn-app [data-shell][data-edition] > header:first-of-type {
+    width: 100%;
+    max-width: none;
+    padding: 0
+      max(
+        calc(var(--workspace-edge) + var(--workspace-inset)),
+        calc((100% - var(--workspace-measure)) / 2 + var(--workspace-inset))
+      );
+    height: 64px;
+    min-height: 64px;
+    margin: 0;
+    top: 0;
+    border-radius: 0;
+    gap: clamp(12px, 2vw, 30px);
+  }
+  #auryn-app [data-shell] nav[aria-label="Main navigation"] {
+    height: 100%;
+    gap: clamp(5px, 1.3vw, 22px);
+  }
+  #auryn-app [data-shell] nav[aria-label="Main navigation"] a {
+    height: 100%;
+    padding: 0 3px;
+    gap: 7px;
+    font-size: 14px;
+    border-radius: 0;
+    letter-spacing: 0;
+    font-weight: 450;
+  }
+  #auryn-app
+    [data-shell]
+    nav[aria-label="Main navigation"]
+    a[aria-current="page"] {
+    color: var(--accent-text);
+    box-shadow: inset 0 -3px currentColor;
+    background: none;
+    border-radius: 0;
+    font-weight: 550;
+  }
+  #auryn-app [data-shell] nav[aria-label="Main navigation"] a::after {
+    display: none;
+  }
+  #auryn-app [data-shell] > header button[aria-haspopup="dialog"] {
+    border-radius: 10px;
+    font-size: 13px;
+    min-height: 38px;
+    height: 38px;
+  }
 }
 #auryn-app
-  [data-shell="mobile-first"]
-  nav[aria-label="Main navigation"]
-  a[aria-current="page"] {
-  background: color-mix(in srgb, #9383d4 16%, var(--card));
-  color: var(--ink);
-}
-#auryn-app .research-page > header[data-company-mast],
-#auryn-app
-  :is(.approved-workspace, [aria-labelledby="market-options-title"])
-  > [data-workspace-heading],
-#auryn-app .research-discovery-heading {
+  [data-shell]
+  :is(
+    .research-page > header[data-company-mast],
+    .approved-workspace > [data-workspace-heading],
+    [aria-labelledby="market-options-title"] > [data-workspace-heading],
+    .research-discovery-heading
+  ) {
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
-  background: var(--auryn-wash);
   border: 0;
-  border-radius: 16px;
+  background: transparent;
+  border-radius: 0;
+  padding: 8px 0 12px;
+  margin: 0;
   box-shadow: none;
-  padding: clamp(15px, 2.1vw, 30px);
-  margin-block: 6px 12px;
 }
-/* Lift the search container above its sibling cards while suggestions are open. */
-#auryn-app .research-discovery-heading:has(.search-results) {
-  z-index: 4;
-  overflow: visible;
+#auryn-app
+  [data-shell]
+  :is(
+    [data-workspace-heading],
+    .research-discovery-heading,
+    header[data-company-mast]
+  )
+  h1 {
+  font-size: clamp(21px, 2vw, 27px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 540;
+  margin: 0;
 }
+#auryn-app .research-discovery-heading:has(.search-results),
 #auryn-app
   .research-discovery-heading
   .approved-research-search:has(.search-results) {
+  z-index: 10;
   overflow: visible;
 }
-#auryn-app .research-page nav[data-research-nav="primary"] {
+#auryn-app [data-shell] .research-page nav[data-research-nav="primary"] {
   display: flex;
-  gap: 3px;
-  padding: 3px;
+  gap: 6px;
   min-height: 44px;
+  align-items: center;
+  padding: 0;
+  margin: 0 0 12px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-block: 1px solid var(--line);
   border-radius: 0;
-  background: transparent;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--card);
+  box-shadow: none;
 }
 #auryn-app .research-page nav[data-research-nav="primary"] > button {
   min-height: 44px;
+  font-size: 14px;
+  border: 0;
+  border-radius: 0;
+  padding: 0 12px;
+  color: var(--muted);
+  background: none;
+}
+#auryn-app .research-page nav[data-research-nav="primary"] > button svg {
+  color: currentColor;
 }
 #auryn-app
   .research-page
   nav[data-research-nav="primary"]
   > button[aria-current="page"] {
-  background: var(--auryn-active);
-  color: #fff;
-  border-radius: 9px;
-  box-shadow: none;
-}
-#auryn-app [data-mobile-view-switch] select {
-  font-weight: 650;
-  border-radius: 9px;
+  color: var(--accent-text);
+  background: var(--reading-soft);
+  box-shadow: inset 0 -2px currentColor;
+  border-radius: 0;
 }
 #auryn-app
+  [data-edition]
+  :is([data-nested-navigation], .auryn-detail-tabs, .auryn-tab-inline)
+  button {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 7px;
+}
+#auryn-app
+  [data-edition]
+  :is([data-nested-navigation], .auryn-detail-tabs, .auryn-tab-inline)
+  button:is([aria-current="page"], [aria-pressed="true"]) {
+  background: var(--reading-soft);
+  color: var(--accent-text);
+  box-shadow: none;
+}
+#auryn-app [data-edition] :is(.btn, select, input[type="search"]) {
+  font-size: 14px;
+  min-height: 38px;
+  border-radius: 9px;
+}
+#auryn-app [data-edition] :is(table th, table td) {
+  padding: 10px 12px;
+  font-variant-numeric: tabular-nums;
+}
+#auryn-app [data-edition] table th {
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--muted);
+  background: var(--reading-soft);
+}
+#auryn-app [data-edition] details > summary {
+  font-size: 14px;
+  line-height: 1.4;
+  min-height: 40px;
+  cursor: pointer;
+}
+#auryn-app [data-edition] details[open] > summary {
+  color: var(--accent-text);
+}
+#auryn-app
+  [data-edition]
   :is(button, a, input, select, summary, [role="slider"]):focus-visible {
   outline: 3px solid var(--plaid-focus, var(--blue));
-  outline-offset: 3px;
-}
-#auryn-app :is(input, select)[disabled] {
-  cursor: not-allowed;
-}
-#auryn-app
-  :is([data-workspace-heading], .research-discovery-heading)
-  > div
-  > h1 {
-  font-weight: 710;
-  letter-spacing: -0.05em;
-  line-height: 1.1;
-  margin-top: 0;
-}
-#auryn-app .research-page > header[data-company-mast] h1 {
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-#auryn-app .approved-workspace [data-plaid-block="watch-queue"] {
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-  padding-inline: 0;
+  outline-offset: 2px;
 }
 #auryn-app [data-auryn-footer] {
+  border: 0;
   border-top: 1px solid var(--line);
-  border-bottom: 0;
   background: transparent;
-  padding-block: 5px;
+  padding: 12px 0;
+  margin-top: 18px;
 }
-:root[data-theme="dark"] #auryn-app {
-  --auryn-wash: linear-gradient(110deg, #292741, #282b36 57%, #1c3c3a);
-  --auryn-active: linear-gradient(120deg, #51447b, #3c5a6d);
+#auryn-app [data-auryn-footer] :is(a, button, span, summary) {
+  font-size: 13px;
+  font-weight: 420;
 }
-@media (max-width: 700px) {
-  #auryn-app .research-page > header[data-company-mast]::before,
-  #auryn-app
-    :is(.approved-workspace, [aria-labelledby="market-options-title"])
-    > [data-workspace-heading]::before {
-    display: none;
+#auryn-app [data-edition] .approved-workspace [data-plaid-block="watch-queue"] {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: none;
+}
+#auryn-app [data-edition] [aria-label="Portfolio summary"] {
+  border: 0;
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+#auryn-app
+  [data-edition]
+  :is(
+    .portfolio-holdings-panel,
+    .portfolio-allocation-panel,
+    [aria-label="Portfolio history"]
+  ) {
+  padding: 18px;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  background: var(--card);
+  border-radius: 12px;
+}
+@media (max-width: 767px) {
+  #auryn-app [data-shell] .research-page nav[data-research-nav="primary"] {
+    padding: 6px 0;
+    gap: 8px;
   }
-  #auryn-app .research-page > header[data-company-mast],
   #auryn-app
-    :is(.approved-workspace, [aria-labelledby="market-options-title"])
-    > [data-workspace-heading],
-  #auryn-app .research-discovery-heading {
-    padding: 14px;
-    border-radius: 12px;
+    [data-edition]
+    :is(.auryn-detail-tabs button, select, details > summary, .btn) {
+    min-height: 44px;
+  }
+  #auryn-app
+    [data-shell]
+    :is([data-workspace-heading], header[data-company-mast])
+    h1 {
+    font-size: 21px;
   }
 }
 @media (forced-colors: active) {
@@ -142,114 +253,80 @@
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
-  #auryn-app .research-page > header[data-company-mast]::before {
+}
+#auryn-app [data-edition] .research-page .accumulation-chart {
+  padding: 0;
+  margin: 0;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  background: none;
+}
+#auryn-app [data-edition] .research-page nav[data-research-nav="primary"] {
+  position: relative;
+  top: auto;
+}
+#auryn-app
+  [data-edition]
+  :is(.portfolio-allocation-panel, .portfolio-history-panel)
+  > .card {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+#auryn-app [data-edition] [data-workspace-heading] h1 {
+  font-size: 26px;
+  font-weight: 530;
+}
+@media (min-width: 768px) and (max-width: 1020px) {
+  #auryn-app [data-shell] nav[aria-label="Main navigation"] a svg {
+    display: none;
+  }
+  #auryn-app [data-shell] nav[aria-label="Main navigation"] {
+    gap: 7px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1000px) {
+  #auryn-app [data-shell] .research-page nav[data-research-nav="primary"] {
+    justify-content: space-between;
+    gap: 0;
+  }
+  #auryn-app
+    [data-shell]
+    .research-page
+    nav[data-research-nav="primary"]
+    > button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  #auryn-app
+    [data-shell]
+    .research-page
+    nav[data-research-nav="primary"]
+    > button
+    svg {
     display: none;
   }
 }
-
-#auryn-app [data-shell="mobile-first"][data-appearance="plaid"] {
-  --paper-shadow: 0 1px 3px #211c4610, 0 8px 30px #211c4606;
-  --reading-gap: clamp(14px, 1.4vw, 22px);
-  --reading-soft: color-mix(in srgb, var(--card) 89%, #9a93e8);
-  --auryn-active: linear-gradient(120deg, #423373, #58489a 60%, #345788);
-  background-color: color-mix(in srgb, var(--card) 94%, #656c9f);
-  background-image:
-    radial-gradient(ellipse 85% 400px at 0 0, #8672df20, transparent),
-    radial-gradient(ellipse 75% 400px at 105% 0, #2cb3a321, transparent);
+#auryn-app [data-shell] .research-page [data-research-workspace] {
+  margin-top: 0;
+  padding-top: 0;
+}
+#auryn-app [data-shell] .research-page [data-research-view] {
+  padding-top: 12px;
+  margin: 0;
+}
+#auryn-app [data-shell] .research-page [data-research-nav="detail"] button {
+  font-size: 14px;
+  border-radius: 7px;
+  padding: 7px 12px;
+  min-height: 38px;
 }
 #auryn-app
-  [data-shell="mobile-first"]
-  nav[aria-label="Main navigation"]
-  a[aria-current="page"] {
-  background: var(--auryn-active);
-  color: #fff;
-  border-radius: 12px;
-}
-#auryn-app
-  [data-shell="mobile-first"]
-  header
-  button[aria-label="More tools and account"] {
+  [data-shell]
+  .research-page
+  [data-research-nav="detail"]
+  button[aria-pressed="true"] {
+  color: var(--accent-text);
   background: var(--reading-soft);
-  font-weight: 700;
-}
-#auryn-app
-  [data-shell="mobile-first"]
-  :is(
-    .research-page > header[data-company-mast],
-    .approved-workspace > [data-workspace-heading],
-    [aria-labelledby="market-options-title"] > [data-workspace-heading],
-    .research-discovery-heading
-  ) {
-  background:
-    radial-gradient(ellipse 42% 230% at 107% 110%, #32c6ab47, transparent 80%),
-    radial-gradient(ellipse 50% 200% at 43% -75%, #ffc56f38, transparent 85%),
-    linear-gradient(
-      110deg,
-      color-mix(in srgb, var(--card) 81%, #a08def),
-      var(--card) 65%
-    );
-  padding: clamp(16px, 1.85vw, 28px);
-  border-radius: 18px;
-  box-shadow: var(--paper-shadow);
-  margin-block: 4px var(--reading-gap);
-}
-#auryn-app
-  [data-shell="mobile-first"]
-  :is(
-    [data-workspace-heading],
-    .research-discovery-heading,
-    header[data-company-mast]
-  )
-  h1 {
-  font-size: clamp(26px, 2.45vw, 36px);
-  letter-spacing: -0.04em;
-  line-height: 1.16;
-}
-#auryn-app
-  [data-shell="mobile-first"]
-  .research-page
-  nav[data-research-nav="primary"] {
-  background: var(--card);
-  padding: 5px;
-  gap: 4px;
-  border: 0;
-  border-radius: 14px;
-  box-shadow: var(--paper-shadow);
-}
-#auryn-app
-  [data-shell="mobile-first"]
-  :is([data-plaid-block="watch-queue"], [aria-label="Portfolio summary"]) {
-  border: 0;
-  background: var(--card);
-  border-radius: 16px;
-  box-shadow: var(--paper-shadow);
-}
-#auryn-app [data-shell="mobile-first"] [data-plaid-block="watch-queue"] {
-  padding: clamp(12px, 1.5vw, 22px);
-}
-#auryn-app [data-plaid-block="watch-queue"] ul > li:hover {
-  background: var(--reading-soft);
-}
-#auryn-app
-  [data-shell="mobile-first"]
-  :is(
-    [aria-label="Portfolio summary"],
-    [data-plaid-block="watch-queue"],
-    [aria-label="Company metric tape"]
-  ) {
-  font-variant-numeric: tabular-nums;
-}
-#auryn-app
-  [data-shell="mobile-first"]
-  .research-page
-  nav[data-research-nav="primary"] {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-}
-#auryn-app
-  [data-shell="mobile-first"]
-  .research-page
-  :is(button, summary, input, select, a) {
-  scroll-margin-top: 90px;
 }

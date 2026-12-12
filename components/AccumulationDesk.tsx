@@ -121,7 +121,7 @@ export default function AccumulationDesk({
               ? "Weekly conditions · separate time horizon"
               : "Cycle-relative · monthly discipline"}
           </span>
-          <h2>AURYN Pace</h2>
+          <h2>Pace</h2>
           <div className={styles.paceMeta}>
             <small>Settled prices</small>
             <PaceHelp trigger="What does P mean?" />
@@ -143,108 +143,114 @@ export default function AccumulationDesk({
           ))}
         </div>
       </header>
-      <div className={detail.observations}>
-        <div className={styles.paceReadings}>
-          <PaceReadings
-            compact
-            readings={pacePeriods(
-              { ...confirmed, forming: chosen.forming },
-              weekly,
-            )}
-          />
-        </div>
-        <div className={detail.priceBasis}>
-          <dl aria-label="Price observation basis">
-            <div>
-              <dt>Settled chart close</dt>
-              <dd>
-                <strong>
-                  {amount(monthly.at(-1)?.close, r.quote.currency)}
-                </strong>
-                <small>{dateLabel(monthly.at(-1)?.time)}</small>
-              </dd>
-            </div>
-            <div>
-              <dt>Latest quoted price</dt>
-              <dd>
-                <strong>{amount(r.quote.price, r.quote.currency)}</strong>
-                <small>
-                  {r.quote.asOf &&
-                  !/^\d{4}-\d{2}-\d{2}$/.test(r.quote.asOf) &&
-                  Number.isFinite(Date.parse(r.quote.asOf))
-                    ? new Date(r.quote.asOf)
-                        .toISOString()
-                        .replace("T", " ")
-                        .slice(0, 16) + " UTC"
-                    : r.quote.asOf && /^\d{4}-\d{2}-\d{2}$/.test(r.quote.asOf)
-                      ? `${dateLabel(r.quote.asOf)} · time not supplied`
-                      : "Observation time not supplied"}
-                  {r.quote.stale ? " · stale" : ""}
-                </small>
-              </dd>
-            </div>
-          </dl>
-          <small>
-            The quote is not used to overwrite settled chart history.
-          </small>
-        </div>
-      </div>
-      <figure className="accumulation-chart">
-        <figcaption className={detail.chartHeading}>
-          <span>{weekly ? "Weekly" : "Monthly"} price landscape</span>
-          <small>
-            {monthly.length} displayed {weekly ? "weeks" : "months"} · Pace
-            colors, not price direction
-          </small>
-        </figcaption>
-        <PriceChart
-          currency={r.quote.currency}
-          bars={monthly}
-          range={weekly ? "weekly-policy-v1" : chosen.version}
-          style="candles"
-          candleColors={candleColors}
-          levels={levels}
-          referenceValuesInLegend
-        />
-        <div className="accumulation-legend" aria-label="Chart zone legend">
-          <p className={detail.zoneKeyLabel}>
-            Pace zones · Price conditions, not recommendations
-          </p>
-          <div className={detail.stageScale}>
-            {[0, 1, 2, 3, 4].map((n) => (
-              <span
-                key={n}
-                className={paceStyles.palette}
-                data-pace-level={n}
-                style={
-                  {
-                    "--chart-zone": colours[n],
-                  } as import("react").CSSProperties
-                }
-              >
-                <strong>
-                  <i style={{ background: colours[n] }} aria-hidden="true" />
-                  {paceCode(n)}
-                </strong>
-                <small>
-                  {["Pause", "Watch", "Start small", "Build", "Deep zone"][n]}
-                </small>
-              </span>
-            ))}
-          </div>
-          <span>
-            <i style={{ background: paceExtensionColour }} aria-hidden="true" />
-            Price-extension review
-          </span>
-          <span>
-            <i
-              style={{ background: paceUnavailableColour }}
-              aria-hidden="true"
+      <div className={detail.study}>
+        <div className={detail.observations}>
+          <h3>Price conditions</h3>
+          <div className={styles.paceReadings}>
+            <PaceReadings
+              compact
+              readings={pacePeriods(
+                { ...confirmed, forming: chosen.forming },
+                weekly,
+              )}
             />
-            No eligible signal
-          </span>
+          </div>
+          <div className={detail.priceBasis}>
+            <dl aria-label="Price observation basis">
+              <div>
+                <dt>Settled chart close</dt>
+                <dd>
+                  <strong>
+                    {amount(monthly.at(-1)?.close, r.quote.currency)}
+                  </strong>
+                  <small>{dateLabel(monthly.at(-1)?.time)}</small>
+                </dd>
+              </div>
+              <div>
+                <dt>Latest quoted price</dt>
+                <dd>
+                  <strong>{amount(r.quote.price, r.quote.currency)}</strong>
+                  <small>
+                    {r.quote.asOf &&
+                    !/^\d{4}-\d{2}-\d{2}$/.test(r.quote.asOf) &&
+                    Number.isFinite(Date.parse(r.quote.asOf))
+                      ? new Date(r.quote.asOf)
+                          .toISOString()
+                          .replace("T", " ")
+                          .slice(0, 16) + " UTC"
+                      : r.quote.asOf && /^\d{4}-\d{2}-\d{2}$/.test(r.quote.asOf)
+                        ? `${dateLabel(r.quote.asOf)} · time not supplied`
+                        : "Observation time not supplied"}
+                    {r.quote.stale ? " · stale" : ""}
+                  </small>
+                </dd>
+              </div>
+            </dl>
+            <small>
+              The quote is not used to overwrite settled chart history.
+            </small>
+          </div>
         </div>
-      </figure>
+        <figure className="accumulation-chart">
+          <figcaption className={detail.chartHeading}>
+            <span>{weekly ? "Weekly" : "Monthly"} price history</span>
+            <small>
+              {monthly.length} displayed {weekly ? "weeks" : "months"} · Pace
+              colors, not price direction
+            </small>
+          </figcaption>
+          <PriceChart
+            currency={r.quote.currency}
+            bars={monthly}
+            range={weekly ? "weekly-policy-v1" : chosen.version}
+            style="candles"
+            candleColors={candleColors}
+            levels={levels}
+            referenceValuesInLegend
+          />
+          <div className="accumulation-legend" aria-label="Chart zone legend">
+            <p className={detail.zoneKeyLabel}>
+              Pace zones · Price conditions, not recommendations
+            </p>
+            <div className={detail.stageScale}>
+              {[0, 1, 2, 3, 4].map((n) => (
+                <span
+                  key={n}
+                  className={paceStyles.palette}
+                  data-pace-level={n}
+                  style={
+                    {
+                      "--chart-zone": colours[n],
+                    } as import("react").CSSProperties
+                  }
+                >
+                  <strong>
+                    <i style={{ background: colours[n] }} aria-hidden="true" />
+                    {paceCode(n)}
+                  </strong>
+                  <small>
+                    {["Pause", "Watch", "Start small", "Build", "Deep zone"][n]}
+                  </small>
+                </span>
+              ))}
+            </div>
+            <span>
+              <i
+                style={{ background: paceExtensionColour }}
+                aria-hidden="true"
+              />
+              Price-extension review
+            </span>
+            <span>
+              <i
+                style={{ background: paceUnavailableColour }}
+                aria-hidden="true"
+              />
+              No eligible signal
+            </span>
+          </div>
+        </figure>
+      </div>
       {!!levels.length && (
         <details open className={detail.levels}>
           <summary>Conditional zone prices</summary>
@@ -271,7 +277,12 @@ export default function AccumulationDesk({
             <small>
               Current forming context · {dateLabel(chosen.forming.date)}
             </small>
-            <p>{chosen.forming.reason}</p>
+            <p>
+              {chosen.forming.reason &&
+              chosen.forming.reason === confirmed.reason
+                ? "Same rationale as the last confirmed reading."
+                : chosen.forming.reason}
+            </p>
             <small>
               Provisional until the interval closes. Not a buy or sell
               instruction.

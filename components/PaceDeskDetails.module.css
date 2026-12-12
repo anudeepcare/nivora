@@ -493,3 +493,117 @@
 .desk .zoneKeyLabel {
   margin-top: 5px;
 }
+.desk.desk:has(.study) {
+  padding: 0;
+  gap: 14px;
+  box-shadow: none;
+  background: none;
+}
+.desk .study {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(242px, 23%);
+  grid-column: 1/-1;
+  align-items: stretch;
+  gap: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 18px;
+  border-radius: 12px;
+}
+.desk .study > figure {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.desk .study .observations {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0 0 0 18px;
+  min-width: 0;
+  border: none;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  --fact-size: 19px;
+}
+.desk .study .observations h3,
+.desk .study .chartHeading > span {
+  font-size: 17px;
+  margin: 0;
+  font-weight: 530;
+  letter-spacing: -0.02em;
+}
+.desk .study .observations > div {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.desk .study .observations :global(.pace-readings),
+.desk .study .priceBasis dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.desk .study .observations :global(.pace-period),
+.desk .study .priceBasis dl > div {
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+.desk .study .priceBasis dd strong,
+.desk .study .observations :global(.pace-period) > strong {
+  font-size: 20px;
+  font-weight: 510;
+}
+.desk .study .observations :global(.pace-period) > span,
+.desk .study .priceBasis dt {
+  font-size: 13px;
+  font-weight: 440;
+}
+.desk .study .priceBasis small {
+  line-height: 1.35;
+}
+.desk .study .chartHeading {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.desk .study :global([aria-label="Chart inspection"]) {
+  padding-block: 8px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.desk .study :global([aria-label="Chart inspection"]) :is(strong, dd) {
+  font-size: 16px;
+}
+@media (max-width: 960px) {
+  .desk .study {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 10px;
+  }
+  .desk .study .observations {
+    padding: 0;
+    border: 0;
+    gap: 8px;
+  }
+  .desk .study .observations :global(.pace-readings),
+  .desk .study .priceBasis dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .desk .study .priceBasis small {
+    font-size: 12px;
+  }
+  .desk .study .observations :global(.pace-period) > span {
+    font-size: 12px;
+  }
+}
