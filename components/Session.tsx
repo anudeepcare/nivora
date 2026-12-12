@@ -645,6 +645,38 @@ function Login({ initialError }: { initialError: string }) {
         </div>
       </header>
       <aside data-auth-side aria-label="About AURYN">
+        <svg
+          className="access-weave"
+          viewBox="0 0 540 155"
+          fill="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="auryn-thread">
+              <stop stopColor="#7962dd" />
+              <stop offset=".55" stopColor="#6876dc" />
+              <stop offset="1" stopColor="#16998c" />
+            </linearGradient>
+          </defs>
+          {Array.from({ length: 24 }, (_, i) => (
+            <path
+              key={i}
+              d={`M0 ${92 + i * 1.7} C120 ${148 - i * 5},150 ${-28 + i * 6},250 ${58 + i * 2.4} S390 ${173 - i * 6},535 ${7 + i * 2}`}
+              stroke="url(#auryn-thread)"
+              opacity={0.27 + i * 0.017}
+              strokeWidth="1.3"
+            />
+          ))}
+          <rect
+            x="451"
+            y="35"
+            width="12"
+            height="12"
+            rx="3"
+            transform="rotate(45 457 41)"
+            fill="#eab051"
+          />
+        </svg>
         <p>COMPANY RESEARCH</p>
         <h2>Know what changed.</h2>
         <p>

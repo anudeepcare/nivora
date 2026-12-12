@@ -728,3 +728,93 @@
 #auryn-app .auth-resources a {
   padding: 5px 0;
 }
+#auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] .access-weave {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 0 24px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 18%,
+    black 90%,
+    transparent
+  );
+}
+#auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] h2 {
+  font-size: clamp(44px, 4vw, 65px);
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-panel {
+  border-radius: 22px;
+  box-shadow:
+    0 20px 64px #2013540a,
+    0 3px 12px #19142f05;
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  .mp-auth-panel
+  input:focus-visible {
+  outline: 2px solid var(--auryn-violet);
+  outline-offset: 2px;
+}
+#auryn-app [data-edition] main :is(button, summary, a, input, select) {
+  scroll-margin-block: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #auryn-app
+    [data-edition]
+    :is(
+      .edition-story,
+      [data-nested-navigation] button,
+      [data-research-nav] button,
+      table tbody td
+    ) {
+    transition:
+      color 140ms ease,
+      background-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+  #auryn-app #edition-lead[data-reading="true"] {
+    animation: reading-in 180ms ease-out;
+  }
+  @keyframes reading-in {
+    from {
+      opacity: 0.5;
+      transform: translateY(4px);
+    }
+  }
+}
+
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-panel .mp-auth-heading {
+  margin-bottom: 20px;
+}
+#auryn-app [data-edition] :is(main, dialog) button.btn.primary:not(:disabled) {
+  background: linear-gradient(112deg, #5943be, #4059a4 68%, #236588);
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-weight: 600;
+  box-shadow: 0 2px 4px #28177016;
+}
+@media (hover: hover) {
+  #auryn-app
+    [data-edition]
+    :is(main, dialog)
+    button.btn.primary:not(:disabled):hover {
+    filter: brightness(1.08);
+  }
+}
+#auryn-app [data-edition] [data-indicator-layout] [role="region"] table {
+  font-size: 14px;
+  line-height: 1.45;
+}
+#auryn-app
+  [data-edition]
+  [data-indicator-layout]
+  [role="region"]
+  table
+  :is(td, th) {
+  padding: 9px 6px;
+}

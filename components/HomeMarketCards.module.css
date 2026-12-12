@@ -821,3 +821,11 @@
     grid-template-columns: minmax(0, 1fr) 22% auto;
   }
 }
+
+/* Closing history and quote changes span different intervals. */
+.section[data-trend-layout="rail"] .history[data-direction] {
+  color: var(--auryn-violet);
+}
+.section[data-trend-layout="rail"] .history:focus-within {
+  color: var(--auryn-teal);
+}

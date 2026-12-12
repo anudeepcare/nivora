@@ -1,6 +1,6 @@
 {
   "product": "AURYN",
-  "layoutRelease": "auryn-calm-20261211",
+  "layoutRelease": "auryn-studio-20261211-v2",
   "check": "Choose a headline on Today and inspect its closing history. Open Research for Atlas and other studies.",
   "baseCommit": "cf59d29"
 }

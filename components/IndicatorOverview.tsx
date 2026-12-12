@@ -69,7 +69,10 @@ export default function IndicatorOverview({
     );
   const observations = (row: Row) => (
     <details className={styles.observations}>
-      <summary>Dates &amp; values</summary>
+      <summary>
+        Dates &amp; values{" "}
+        <span className={coverage.count}>({row.points.length})</span>
+      </summary>
       <div tabIndex={0} role="region" aria-label={`${row.label} observations`}>
         <table>
           <thead>
@@ -175,6 +178,25 @@ export default function IndicatorOverview({
                 : "";
               if (output) output.textContent = text;
               node.setAttribute("aria-valuetext", text);
+              const dot = node.parentElement?.querySelector("[data-cursor]");
+              if (dot) {
+                dot.setAttribute(
+                  "cx",
+                  String((300 * index) / (row.points.length - 1)),
+                );
+                dot.setAttribute(
+                  "cy",
+                  String(
+                    point?.value == null || high === low
+                      ? 36
+                      : 64 - ((point.value - low) / (high - low)) * 56,
+                  ),
+                );
+                dot.setAttribute(
+                  "visibility",
+                  point?.value == null ? "hidden" : "visible",
+                );
+              }
               node.parentElement?.style.setProperty(
                 "--position",
                 (100 * index) / (row.points.length - 1) + "%",
@@ -206,7 +228,10 @@ export default function IndicatorOverview({
                     : display(last.value, row.unit)}
                 </strong>
                 <small className={wall.basis}>
-                  {group.label} · {observationDate(last)}
+                  <span className={coverage.source}>
+                    {group.family === "business" ? "Annual" : "Daily"}
+                  </span>{" "}
+                  {observationDate(last)}
                 </small>
                 {values.length > 1 && (
                   <div className={coverage.plot}>
@@ -260,6 +285,14 @@ export default function IndicatorOverview({
                           vectorEffect="non-scaling-stroke"
                         />
                       ))}
+                      <circle
+                        data-cursor=""
+                        r={4.5}
+                        fill="currentColor"
+                        stroke="var(--card)"
+                        strokeWidth="2"
+                        visibility="hidden"
+                      />
                     </svg>
                     <input
                       type="range"

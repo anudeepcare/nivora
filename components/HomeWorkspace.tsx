@@ -446,6 +446,7 @@ function HomeOverview() {
             <div>
               {frontStory && (
                 <button
+                  type="button"
                   className="edition-reset"
                   onClick={() => {
                     setPicked("");
@@ -462,7 +463,7 @@ function HomeOverview() {
               {frontStory && (
                 <div className={edition.frontStory}>
                   <div className={edition.frontMeta}>
-                    <span>Selected story</span>
+                    <h1>Selected story</h1>
                     <Link href={researchLink(frontStory.symbol, prefix)}>
                       {frontStory.symbol}
                     </Link>
@@ -598,6 +599,7 @@ function HomeOverview() {
         )}
         <section
           data-today-summary
+          hidden={!!frontStory}
           className={edition.markets}
           aria-labelledby="today-market-snapshot"
         >

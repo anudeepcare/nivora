@@ -1283,3 +1283,7 @@
     font-size: 18px;
   }
 }
+
+.page .opening .markets[data-today-summary][hidden] {
+  display: none;
+}

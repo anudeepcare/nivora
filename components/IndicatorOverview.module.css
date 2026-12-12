@@ -82,14 +82,13 @@
   min-width: 0;
   gap: 7px;
   padding: 14px 18px 4px;
-  border-radius: 16px;
-  box-shadow: 0 2px 8px #17274406;
+  border-radius: 12px;
   background: linear-gradient(
     160deg,
     color-mix(in srgb, var(--series) 6%, var(--card)),
     var(--card) 62%
   );
-  border: 1px solid var(--line);
+  border: none;
   font-variant-numeric: tabular-nums;
 }
 .board .tile[data-evidence-family="business"] {
@@ -124,7 +123,7 @@
   font-size: 13px;
   line-height: 1.4;
   color: var(--muted);
-  min-height: 2.8em;
+  min-height: 1.6em;
 }
 .tile > details {
   grid-row: 5;
@@ -263,4 +262,37 @@
   [data-indicator-layout="List"] .tile > details {
     grid-area: auto;
   }
+}
+
+.source {
+  font-weight: 600;
+  color: var(--series);
+  margin-right: 5px;
+}
+.count {
+  margin-inline: 7px auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.plot:not(:hover):not(:focus-within) [data-cursor] {
+  display: none;
+}
+.tile > details > div[role="region"] {
+  max-height: min(35dvh, 290px);
+  scrollbar-gutter: stable;
+  overflow: auto;
+}
+.tile > details > div[role="region"] thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--card);
+}
+.tile > details > div[role="region"] :is(th, td):last-child {
+  text-align: right;
+}
+.tile > details > div[role="region"]:focus-visible {
+  outline: 2px solid var(--series);
+  outline-offset: 1px;
 }
