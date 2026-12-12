@@ -167,7 +167,7 @@
     font-variant-numeric: tabular-nums;
   }
   .phoneValue small[data-direction="loss"] {
-    color: var(--portfolio-loss, var(--purple));
+    color: var(--red, #b33c51);
   }
   .phoneValue small[data-direction="gain"] {
     color: var(--green);
@@ -275,4 +275,45 @@
   padding: 10px 0;
   border: none;
   background: transparent;
+}
+
+@media (max-width: 600px) {
+  .root .phoneHoldings > li {
+    padding: 16px 0 10px;
+  }
+  .root a.phoneIdentity {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .root a.phoneIdentity > span:last-child {
+    min-width: 0;
+  }
+  .root a.phoneIdentity small {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .root .phoneActions {
+    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .root .phoneActions button {
+    min-height: 44px;
+    background: var(--paper);
+    border-radius: 9px;
+    justify-content: center;
+    font-size: 13px;
+    padding: 4px;
+  }
+  .root .phoneNote {
+    margin: 6px 0;
+    color: var(--muted);
+  }
+  .root .phoneFacts,
+  .root .phoneEvidence {
+    padding-block: 8px;
+    gap: 10px;
+  }
 }

@@ -738,7 +738,7 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     .approved-research-page
     nav[data-research-nav="primary"] {
     display: grid;
-    grid-template-columns: minmax(64px, 1fr) auto auto minmax(85px, 1.4fr);
+    grid-template-columns: 1fr 1fr 1.35fr;
     align-items: center;
     gap: clamp(6px, 3vw, 18px);
     padding: 3px 12px;
@@ -783,11 +783,11 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     > div
     .lens-picker {
     display: grid;
-    grid-column: 4;
+    grid-column: 3;
     grid-row: 1;
     position: relative;
     align-items: center;
-    justify-items: end;
+    justify-items: center;
     min-height: 44px;
     min-width: 0;
     color: var(--muted);
@@ -1058,5 +1058,772 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     .mobile-chart-toggle[aria-expanded="false"]
     + .edition-plot {
     display: none;
+  }
+}
+/* Shared detail controls */
+#auryn-app .product[data-edition] main#content .ticker-switch {
+  display: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  .segments[aria-label="Chart interval"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: stretch;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  .segments[aria-label="Chart interval"]
+  > button {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 42px;
+  justify-content: center;
+  padding-inline: 5px;
+  border-radius: 9px;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  .accumulation-desk
+  [data-pace-context] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  .accumulation-desk
+  [data-pace-context]
+  > div:last-child {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: flex-end;
+  gap: 10px;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  .accumulation-desk
+  [data-pace-context]
+  > details {
+  grid-column: 1/-1;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  :is([data-fold], .accumulation-desk > details, .ownership-workspace-tools) {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  :is(
+    [data-fold],
+    .accumulation-desk > details,
+    .ownership-workspace-tools
+  )[open] {
+  padding: 0 14px 14px;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  :is(
+    [data-fold],
+    .accumulation-desk > details,
+    .ownership-workspace-tools
+  )[open]
+  > summary {
+  margin-inline: -14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  :is(
+    .approved-research-page [data-fold],
+    .accumulation-desk > details,
+    .ownership-workspace-tools
+  )
+  > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  border: 0;
+  padding: 10px 14px;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  :is([data-fold], .accumulation-desk > details, .ownership-workspace-tools)
+  > summary::-webkit-details-marker {
+  display: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  :is([data-fold], .accumulation-desk > details, .ownership-workspace-tools)
+  > summary:after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid var(--journal-accent);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+  margin: 0 4px 4px 12px;
+  flex: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  :is(
+    [data-fold],
+    .accumulation-desk > details,
+    .ownership-workspace-tools
+  )[open]
+  > summary:after {
+  transform: rotate(225deg);
+  margin-top: 6px;
+}
+
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio
+  [data-tone="negative"]
+  > strong,
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio
+  [data-direction="loss"] {
+  color: var(--red, #b53e53);
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio
+  [aria-label="Portfolio summary"]
+  > [data-summary-metric] {
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-portfolio
+  [data-summary-metric]
+  > strong {
+  font-variant-numeric: tabular-nums;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  :is([data-plaid-page="settings"], [data-plaid-page="owner"])
+  h1 {
+  font: 400 clamp(30px, 3vw, 44px) / 1.16 var(--journal-head);
+  color: var(--forest);
+  letter-spacing: -0.035em;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .workspace-settings
+  .page-heading {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .workspace-settings
+  .settings-eyebrow {
+  display: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  :is(.settings-section-links, .admin-section-nav)
+  > :is([aria-current="location"], [aria-pressed="true"]) {
+  background: var(--tint);
+  color: var(--journal-accent);
+  box-shadow: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .workspace-settings
+  .workspace-setting-group
+  > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .workspace-settings
+  .workspace-setting-group
+  > header
+  p {
+  margin: 0;
+  max-width: 65ch;
+  line-height: 1.45;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .workspace-settings
+  .workspace-setting-group
+  > header
+  > span
+  small {
+  display: none;
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  [aria-label="Reported ownership positions"]
+  table
+  caption {
+  white-space: normal;
+  line-height: 1.45;
+  text-align: left;
+}
+@media (max-width: 767px) {
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    header[data-company-mast]
+    .desktop-symbol {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    header[data-company-mast]
+    .ticker-switch {
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+    min-height: 32px;
+    color: var(--journal-accent);
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  #auryn-app .product[data-edition] main#content .ticker-switch > span {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  #auryn-app .product[data-edition] main#content .ticker-switch svg {
+    transform: rotate(90deg);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    header[data-company-mast]
+    .ticker-switch
+    select {
+    position: absolute;
+    inset: -6px 0;
+    width: 100%;
+    height: 44px;
+    opacity: 0;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  #auryn-app .product[data-edition] main#content .ticker-switch:focus-within {
+    outline: 2px solid var(--journal-accent);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    nav[data-research-nav="primary"]
+    > button[data-section] {
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    nav[data-research-nav="primary"]
+    > div
+    > button {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    nav[data-research-nav="primary"]
+    > div
+    .lens-picker {
+    justify-items: center;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    header[data-company-mast][data-edition-stock="true"] {
+    margin: 0 12px 6px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding: 8px 2px;
+    gap: 4px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    header[data-company-mast][data-edition-stock]
+    .mobile-chart-toggle {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 2px;
+    color: var(--journal-accent);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    .accumulation-desk
+    [data-pace-context] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    .accumulation-desk
+    [data-pace-context]
+    > div:last-child {
+    grid-column: 1;
+    grid-row: auto;
+    justify-content: space-between;
+    order: 3;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Reported ownership positions"] {
+    overflow: visible;
+    max-height: none;
+    min-width: 0;
+    padding: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Reported ownership positions"]
+    :is(table, tbody, caption) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    text-align: left;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Reported ownership positions"]
+    thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Reported ownership positions"]
+    tbody
+    tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 10px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Reported ownership positions"]
+    tbody
+    tr
+    > :is(th, td) {
+    display: block;
+    position: static;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Reported ownership positions"]
+    tbody
+    tr
+    > td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+    font-weight: 700;
+    color: var(--forest);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Reported ownership positions"]
+    tbody
+    tr
+    > td:nth-child(3) {
+    grid-column: 1/-1;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    [aria-label="Reported ownership positions"]
+    tbody
+    tr
+    > td:nth-child(2) {
+    grid-column: 1/-1;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [aria-label="Reported ownership positions"]
+    td[data-field]:not(:last-child):before {
+    content: attr(data-field) "  ";
+    margin-right: 6px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [aria-label="Reported ownership positions"]
+    .holder-share {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    :is(.settings-section-links, .admin-section-nav) {
+    width: 100%;
+    max-width: none;
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+  }
+  #auryn-app .product[data-edition] main#content .admin-section-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    :is(.settings-section-links, .admin-section-nav)
+    > :is(button, a) {
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+    justify-content: center;
+    text-align: center;
+    border-radius: 9px;
+    padding: 4px;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  #auryn-app .product[data-edition] main#content .admin-section-nav button svg {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    [data-plaid-page="owner"]
+    .membership-panel
+    > header {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .workspace-settings
+    .workspace-account-row {
+    padding: 14px;
+    gap: 10px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .workspace-settings
+    .page-heading
+    p,
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [data-workspace-heading]
+    p {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio actions"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
+    width: 100%;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio actions"]
+    > button.btn {
+    grid-column: auto;
+    min-width: 0;
+    padding: 5px;
+    font-size: 13px;
+    line-height: 1.25;
+    min-height: 46px;
+    white-space: normal;
+    border-radius: 10px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio actions"]
+    > button
+    svg {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio summary"] {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 4px 14px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 6px;
+    padding: 12px 0;
+    min-height: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]:last-child {
+    border: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]
+    > span {
+    min-height: 0;
+    font-size: 13px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]
+    > span
+    > svg {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]
+    > strong {
+    font-size: clamp(15px, 4.3vw, 19px);
+    text-align: right;
+    overflow-wrap: anywhere;
+    max-width: 48vw;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]
+    > small {
+    grid-column: 1/-1;
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric][data-note-optional="true"]
+    > small {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 10px;
+    align-items: center;
+    justify-items: start;
+    padding: 14px 16px 28px;
+    margin-top: 28px;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer]::before {
+    display: none;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer]
+    > :is(
+      .auryn-footer-copy,
+      .auryn-footer-support,
+      .auryn-footer-guides,
+      button.help
+    ) {
+    margin: 0;
+    justify-self: start;
+    justify-content: flex-start;
+    padding: 0;
+    gap: 6px;
+    font-size: 13px;
+    min-height: 44px;
+    grid-column: auto;
+    grid-row: auto;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    > footer.product-footer[data-auryn-footer]
+    .auryn-footer-support
+    a {
+    font-size: 13px;
+    color: var(--muted);
+  }
+}
+#auryn-app
+  .product[data-edition]
+  main#content
+  .approved-research-page
+  .accumulation-desk
+  > details
+  > summary:before {
+  display: none;
+}
+@media (min-width: 380px) and (max-width: 700px) {
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    .accumulation-desk
+    > details
+    > dl:has(> div:nth-child(3):last-child) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
 }

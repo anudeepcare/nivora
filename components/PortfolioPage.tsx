@@ -874,8 +874,11 @@ function HoldingsTable({
                     className={composition.phoneIdentity}
                     href={researchLink(p.symbol, prefix)}
                   >
-                    <strong>{p.symbol}</strong>
-                    {companyName && <small>{companyName}</small>}
+                    <SecurityLogo symbol={p.symbol} size={30} />
+                    <span>
+                      <strong>{p.symbol}</strong>
+                      {companyName && <small>{companyName}</small>}
+                    </span>
                   </Link>
                 )}
                 <div className={composition.phoneValue}>
@@ -907,6 +910,7 @@ function HoldingsTable({
                   )}
                 </div>
               </div>
+              {row.note && <p className={composition.phoneNote}>{row.note}</p>}
               {!cash && (
                 <>
                   <dl
@@ -956,9 +960,6 @@ function HoldingsTable({
                       </div>
                     )}
                   </dl>
-                  {row.note && (
-                    <p className={composition.phoneNote}>{row.note}</p>
-                  )}
                 </>
               )}
               <div className={composition.phoneActions}>

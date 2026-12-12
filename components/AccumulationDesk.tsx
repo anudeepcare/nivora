@@ -216,7 +216,7 @@ export default function AccumulationDesk({
         </section>
       )}
       <BehindReading r={r} />
-      <div className={detail.interpretation}>
+      <div className={detail.interpretation} data-pace-context="">
         <>
           {weekly && <small>Company stance uses the monthly model</small>}
           {activeLevel != null && decision.context && (
@@ -224,7 +224,7 @@ export default function AccumulationDesk({
               <strong>{decision.context.title}</strong>
             </div>
           )}
-          <details className={detail.model}>
+          <details className={detail.model} data-fold="">
             <summary>
               {activeLevel == null
                 ? "Separate company assessment"
@@ -262,8 +262,8 @@ export default function AccumulationDesk({
           <PaceHelp trigger="What does P mean?" />
         </div>
       </div>
-      <details className={detail.advanced}>
-        <summary>Advanced chart · Candles, ranges &amp; price basis</summary>
+      <details className={detail.advanced} data-fold="">
+        <summary>Advanced chart</summary>
 
         <div className={detail.study}>
           <div className={detail.observations}>
@@ -434,7 +434,7 @@ export default function AccumulationDesk({
         </details>
       )}
       {signal && (
-        <details className="pace-rationale">
+        <details className="pace-rationale" data-fold="">
           <summary>Reading details &amp; trend risk</summary>
           <div className="accumulation-summary">
             {chosen.forming && confirmed && (

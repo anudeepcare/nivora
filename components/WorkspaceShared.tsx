@@ -90,7 +90,9 @@ export function Metric({
   value,
   note,
   tone = "",
+  optionalNote = false,
 }: {
+  optionalNote?: boolean;
   label: string;
   value: ReactNode;
   note: ReactNode;
@@ -107,6 +109,7 @@ export function Metric({
     <div
       className={visual.metric}
       data-summary-metric=""
+      data-note-optional={optionalNote}
       data-kind={kind}
       data-tone={tone || undefined}
     >
@@ -236,6 +239,11 @@ export function WealthStrip({
                 : "Net portfolio value"
               : "Priced assets & cash"
           }
+          optionalNote={
+            !partial &&
+            exactBalance &&
+            balances.data?.balances?.managed_value != null
+          }
           value={ready ? amount(model.net) : "—"}
           note={
             partial
@@ -262,6 +270,7 @@ export function WealthStrip({
         {portfolio ? (
           <>
             <Metric
+              optionalNote={balances.data?.balances?.managed_value != null}
               label="Cash & managed"
               value={ready ? amount(model.cashAndManaged) : "—"}
               note={
@@ -271,6 +280,7 @@ export function WealthStrip({
               }
             />
             <Metric
+              optionalNote={exactBalance}
               label="Margin used"
               value={amount(model.margin)}
               note={

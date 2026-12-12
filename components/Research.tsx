@@ -796,7 +796,49 @@ export default function Research({ symbol }: { symbol: string }) {
             </h1>
             <div className={cockpit.identityMeta}>
               <span>
-                {symbol} · {r.company.exchange || "Listing"}
+                <span className="desktop-symbol">{symbol}</span>{" "}
+                <label
+                  className="ticker-switch"
+                  onKeyDown={(event) => event.stopPropagation()}
+                >
+                  <span aria-hidden="true">
+                    {symbol}
+                    <ChevronRight size={14} />
+                  </span>
+                  <span className="sr-only">Company</span>
+                  <select
+                    aria-label="Research company"
+                    value={symbol}
+                    onChange={(event) =>
+                      companyRouter.push(
+                        researchLink(
+                          event.target.value,
+                          demo && demo.routePrefix !== "" ? "/preview" : "",
+                        ) +
+                          "?tab=" +
+                          encodeURIComponent(tab),
+                      )
+                    }
+                  >
+                    {Array.from(
+                      new Set([
+                        symbol,
+                        ...(workspace?.positions
+                          ?.filter(
+                            (p) => p.assetType !== "cash" && p.quantity > 0,
+                          )
+                          .map((p) => p.symbol) ?? []),
+                        ...(workspace?.watchlist?.map((item) => item.symbol) ??
+                          []),
+                      ]),
+                    ).map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>{" "}
+                · {r.company.exchange || "Listing"}
                 <span className={headerPaceStyles.currency}>
                   {" "}
                   · {r.quote.currency}
@@ -932,37 +974,6 @@ export default function Research({ symbol }: { symbol: string }) {
           className={cockpit.phoneSections}
           onKeyDown={(event) => event.stopPropagation()}
         >
-          <label>
-            <span className="sr-only">Company</span>
-            <select
-              aria-label="Research company"
-              value={symbol}
-              onChange={(event) =>
-                companyRouter.push(
-                  researchLink(
-                    event.target.value,
-                    demo && demo.routePrefix !== "" ? "/preview" : "",
-                  ) +
-                    "?tab=" +
-                    encodeURIComponent(tab),
-                )
-              }
-            >
-              {Array.from(
-                new Set([
-                  symbol,
-                  ...(workspace?.positions
-                    ?.filter((p) => p.assetType !== "cash" && p.quantity > 0)
-                    .map((p) => p.symbol) ?? []),
-                  ...(workspace?.watchlist?.map((item) => item.symbol) ?? []),
-                ]),
-              ).map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
           <button
             type="button"
             className={cockpit.step}
@@ -984,7 +995,7 @@ export default function Research({ symbol }: { symbol: string }) {
           >
             <span aria-hidden="true">
               {activeLens.label === "Atlas" || activeLens.label === "Pace"
-                ? "More"
+                ? "Sections"
                 : activeLens.label}{" "}
               <ChevronRight size={14} />
             </span>

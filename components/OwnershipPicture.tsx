@@ -77,9 +77,11 @@ export default function OwnershipPicture({
                 {e.holders.map((h, i) => (
                   <tr key={h.name + h.date + i}>
                     <th scope="row">{h.name}</th>
-                    <td>{dateLabel(h.date)}</td>
-                    <td>{h.shares?.toLocaleString() ?? "—"}</td>
-                    <td>
+                    <td data-field="Reported">{dateLabel(h.date)}</td>
+                    <td data-field="Shares">
+                      {h.shares?.toLocaleString() ?? "—"}
+                    </td>
+                    <td data-field="Ownership">
                       {h.percent != null &&
                         h.percent >= 0 &&
                         h.percent <= 100 && (
@@ -172,9 +174,11 @@ export default function OwnershipPicture({
               {e.holders.slice(0, 8).map((h, i) => (
                 <tr key={h.name + i}>
                   <th>{h.name}</th>
-                  <td>{dateLabel(h.date)}</td>
-                  <td>{h.shares?.toLocaleString() ?? "—"}</td>
-                  <td>
+                  <td data-field="Reported">{dateLabel(h.date)}</td>
+                  <td data-field="Shares">
+                    {h.shares?.toLocaleString() ?? "—"}
+                  </td>
+                  <td data-field="Ownership">
                     {h.percent != null &&
                       h.percent >= 0 &&
                       h.percent <= 100 && (

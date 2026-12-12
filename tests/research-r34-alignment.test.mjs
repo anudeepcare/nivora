@@ -66,8 +66,13 @@ test("all eight shipped research controls SSR with a unique active section and m
     true,
     ts.ScriptKind.TSX,
   );
-  let nav;
+  let nav, ticker;
   function walk(n) {
+    if (
+      ts.isJsxElement(n) &&
+      n.openingElement.getText(ast).includes('className="ticker-switch"')
+    )
+      ticker = n;
     if (
       ts.isJsxElement(n) &&
       n.openingElement.getText(ast).includes('aria-label="Research sections"')
@@ -77,9 +82,13 @@ test("all eight shipped research controls SSR with a unique active section and m
   }
   walk(ast);
   assert.ok(nav);
-  const js = ts.transpileModule("return " + nav.getText(ast), {
-    compilerOptions: { jsx: ts.JsxEmit.React },
-  }).outputText;
+  assert.ok(ticker);
+  const js = ts.transpileModule(
+    "return <>" + ticker.getText(ast) + nav.getText(ast) + "</>",
+    {
+      compilerOptions: { jsx: ts.JsxEmit.React },
+    },
+  ).outputText;
   const render = new Function(
     "React",
     "cockpit",

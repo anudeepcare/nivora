@@ -323,3 +323,17 @@
     border-inline-start: 1px solid var(--line);
   }
 }
+@media (max-width: 767px) {
+  .header.header .identity.identity > div > div:first-of-type {
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+  .header.header
+    .identity.identity
+    > div
+    > div:first-of-type
+    > span:first-child {
+    min-width: 0;
+    line-height: 1.3;
+  }
+}
