@@ -830,6 +830,8 @@ test("a dense Today feed retains every source URL and all company choices with f
   assert.equal((html.match(/aria-label="Filter Q[A-T], /g) || []).length, 4);
   assert.equal((html.match(/<option value="Q[A-T]"/g) || []).length, 20);
   assert.match(html,/41 company stories/);
+  assert.doesNotMatch(html, /id="edition-lead"/, "No automatic spotlight for ordinary news");
+  assert.equal((html.split("Show 34 more updates")[0].match(/class="edition-story"/g) || []).length, 7);
   assert.match(html,/Show 34 more updates/);
   for (const item of news) assert.equal(html.split('href="'+item.url+'"').length-1,1,item.url);
 });

@@ -297,7 +297,9 @@ function HomeOverview() {
     ? chosenCompany
     : "";
   const editionHeadlines = activeCompany
-    ? secondaryHeadlines.filter((item) => item.symbol === activeCompany)
+    ? headlines
+        .filter((item) => item.symbol === activeCompany)
+        .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
     : secondaryHeadlines;
   const hasFeed =
     symbols.length > 0 &&
@@ -311,16 +313,14 @@ function HomeOverview() {
   const coverageOrder = [...companyCounts].sort(
     (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
   );
-  const frontStory =
-    editionHeadlines.find((item) => item.url === picked) ??
-    (activeCompany || !story ? editionHeadlines[0] : undefined);
-  const feedStories = editionHeadlines.filter(
-    (item) => item.url !== frontStory?.url,
-  );
-  const featured =
-    frontStory?.symbol ??
-    (story?.kind === "report" ? story.report.symbol : story?.headline.symbol) ??
-    symbols[0];
+  const frontStory = editionHeadlines.find((item) => item.url === picked);
+  // Keep seven visible stories, including any separate event headline.
+  const visibleCount =
+    spotlight && !activeCompany && headlines.some((h) => h.url === spotlight)
+      ? 6
+      : 7;
+  const feedStories = editionHeadlines;
+  const featured = frontStory?.symbol;
   const featuredData = featured ? state.research(featured) : undefined;
   const sorted = [...symbols].sort((a, b) => {
     if (order === "Symbol") return a.localeCompare(b);
@@ -407,11 +407,14 @@ function HomeOverview() {
       <button
         type="button"
         className="edition-story"
+        aria-pressed={picked === news.url}
         onClick={() => {
           setPicked(news.url);
-          document
-            .getElementById("edition-lead")
-            ?.scrollIntoView({ block: "start" });
+          requestAnimationFrame(() => {
+            const lead = document.getElementById("edition-lead");
+            lead?.focus({ preventScroll: true });
+            lead?.scrollIntoView({ block: "start" });
+          });
         }}
       >
         {news.title}
@@ -433,168 +436,179 @@ function HomeOverview() {
       className={`approved-workspace approved-home home-decision-view ${homeStyles.home} ${edition.page}`}
     >
       <div className={edition.opening}>
-        <header className="edition-lead" id="edition-lead">
-          <div>
-            <h1>
-              Today · {dateLabel(day)} · {symbols.length} followed
-            </h1>
-            {picked && (
-              <button className="edition-reset" onClick={() => setPicked("")}>
-                ← Back to briefing
-              </button>
-            )}
-            {frontStory && (
-              <div className={edition.frontStory}>
-                <div className={edition.frontMeta}>
-                  <span>
-                    {picked || activeCompany
-                      ? "Selected story"
-                      : "Latest headline"}
-                  </span>
-                  <Link href={researchLink(frontStory.symbol, prefix)}>
-                    {frontStory.symbol}
-                  </Link>
-                  <time dateTime={frontStory.date}>
-                    {dateLabel(frontStory.date)}
-                  </time>
-                </div>
-                <a
-                  className="edition-title"
-                  href={frontStory.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+        {(frontStory || (story && !activeCompany)) && (
+          <header
+            className="edition-lead"
+            id="edition-lead"
+            data-reading={!!frontStory}
+            tabIndex={-1}
+          >
+            <div>
+              {frontStory && (
+                <button
+                  className="edition-reset"
+                  onClick={() => {
+                    setPicked("");
+                    document
+                      .querySelector<HTMLButtonElement>(
+                        ".edition-story[aria-pressed=true]",
+                      )
+                      ?.focus();
+                  }}
                 >
-                  {frontStory.title}
-                  <ArrowUpRight aria-hidden="true" size={18} />
-                </a>
-              </div>
-            )}
-            {!frontStory && story && (
-              <section
-                className={`${homeStyles.narrative} ${edition.rankedStory}`}
-                id="auryn-featured-news"
-                aria-label="Today’s story"
-              >
-                <div className={homeStyles.narrativeMain}>
-                  <p className={homeStyles.storyLabel}>
-                    {story.kind === "report" ? (
+                  ← Back to briefing
+                </button>
+              )}
+              {frontStory && (
+                <div className={edition.frontStory}>
+                  <div className={edition.frontMeta}>
+                    <span>Selected story</span>
+                    <Link href={researchLink(frontStory.symbol, prefix)}>
+                      {frontStory.symbol}
+                    </Link>
+                    <time dateTime={frontStory.date}>
+                      {dateLabel(frontStory.date)}
+                    </time>
+                  </div>
+                  <a
+                    className="edition-title"
+                    href={frontStory.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {frontStory.title}
+                    <ArrowUpRight aria-hidden="true" size={18} />
+                  </a>
+                </div>
+              )}
+              {!frontStory && story && (
+                <section
+                  className={`${homeStyles.narrative} ${edition.rankedStory}`}
+                  id="auryn-featured-news"
+                  aria-label="Today’s story"
+                >
+                  <div className={homeStyles.narrativeMain}>
+                    <p className={homeStyles.storyLabel}>
+                      {story.kind === "report" ? (
+                        <>
+                          Reported earnings ·{" "}
+                          <time dateTime={story.report.date}>
+                            {dateLabel(story.report.date)}
+                          </time>
+                        </>
+                      ) : (
+                        <>
+                          {story.scope === "market"
+                            ? "SPY market coverage · Source headline"
+                            : `${story.headline.symbol} · Source headline`}{" "}
+                          · {story.source} ·{" "}
+                          <time dateTime={story.headline.date}>
+                            {dateLabel(story.headline.date)}
+                          </time>
+                        </>
+                      )}
+                    </p>
+                    <h2>
+                      {story.kind === "report"
+                        ? `${story.report.symbol} reported earnings`
+                        : story.headline.title}
+                    </h2>
+                    {story.kind === "report" && (
                       <>
-                        Reported earnings ·{" "}
-                        <time dateTime={story.report.date}>
-                          {dateLabel(story.report.date)}
-                        </time>
-                      </>
-                    ) : (
-                      <>
-                        {story.scope === "market"
-                          ? "SPY market coverage · Source headline"
-                          : `${story.headline.symbol} · Source headline`}{" "}
-                        · {story.source} ·{" "}
-                        <time dateTime={story.headline.date}>
-                          {dateLabel(story.headline.date)}
-                        </time>
+                        <dl className={homeStyles.storyFacts}>
+                          <div>
+                            <dt>Reported EPS</dt>
+                            <dd>{story.report.actual?.toFixed(2)}</dd>
+                          </div>
+                          {typeof story.report.estimate === "number" &&
+                            Number.isFinite(story.report.estimate) && (
+                              <div>
+                                <dt>Feed estimate</dt>
+                                <dd>{story.report.estimate.toFixed(2)}</dd>
+                              </div>
+                            )}
+                        </dl>
+                        <p className={homeStyles.storyNote}>
+                          From the earnings feed. Currency and EPS basis not
+                          supplied; verify the filing before comparing.
+                        </p>
                       </>
                     )}
-                  </p>
-                  <h2>
-                    {story.kind === "report"
-                      ? `${story.report.symbol} reported earnings`
-                      : story.headline.title}
-                  </h2>
-                  {story.kind === "report" && (
-                    <>
-                      <dl className={homeStyles.storyFacts}>
-                        <div>
-                          <dt>Reported EPS</dt>
-                          <dd>{story.report.actual?.toFixed(2)}</dd>
-                        </div>
-                        {typeof story.report.estimate === "number" &&
-                          Number.isFinite(story.report.estimate) && (
-                            <div>
-                              <dt>Feed estimate</dt>
-                              <dd>{story.report.estimate.toFixed(2)}</dd>
-                            </div>
-                          )}
-                      </dl>
-                      <p className={homeStyles.storyNote}>
-                        From the earnings feed. Currency and EPS basis not
-                        supplied; verify the filing before comparing.
-                      </p>
-                    </>
+                    <p className={homeStyles.storyReason}>
+                      <strong>Why it matters</strong> {story.why}
+                    </p>
+                    {story.kind === "headline" ? (
+                      <a
+                        className={homeStyles.storyAction}
+                        href={story.headline.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Read the source{" "}
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <Link
+                        className={homeStyles.storyAction}
+                        href={`${researchLink(story.report.symbol, prefix)}?tab=News`}
+                      >
+                        Open earnings evidence
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
+                  {story.next && (
+                    <p className={homeStyles.storyCatalyst}>
+                      <strong>
+                        {story.next.date === day
+                          ? "Scheduled today"
+                          : "Next supplied event"}
+                      </strong>{" "}
+                      {story.next.kind} ·{" "}
+                      <time dateTime={story.next.date}>
+                        {dateLabel(story.next.date)}
+                      </time>
+                      {story.next.detail ? ` · ${story.next.detail}` : ""}
+                    </p>
                   )}
-                  <p className={homeStyles.storyReason}>
-                    <strong>Why it matters</strong> {story.why}
-                  </p>
-                  {story.kind === "headline" ? (
-                    <a
-                      className={homeStyles.storyAction}
-                      href={story.headline.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Read the source{" "}
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <Link
-                      className={homeStyles.storyAction}
-                      href={`${researchLink(story.report.symbol, prefix)}?tab=News`}
-                    >
-                      Open earnings evidence
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
-                  )}
-                </div>
-                {story.next && (
-                  <p className={homeStyles.storyCatalyst}>
-                    <strong>
-                      {story.next.date === day
-                        ? "Scheduled today"
-                        : "Next supplied event"}
-                    </strong>{" "}
-                    {story.next.kind} ·{" "}
-                    <time dateTime={story.next.date}>
-                      {dateLabel(story.next.date)}
-                    </time>
-                    {story.next.detail ? ` · ${story.next.detail}` : ""}
-                  </p>
-                )}
-              </section>
-            )}
-            {!story && !frontStory && (
-              <h2>
-                {featured ? names[featured] || featured : "Your daily briefing"}
-              </h2>
-            )}
+                </section>
+              )}
+              {featured && (
+                <Link
+                  className="edition-action"
+                  href={researchLink(featured, prefix)}
+                >
+                  Research {featured} →
+                </Link>
+              )}
+            </div>
             {featured && (
-              <Link
-                className="edition-action"
-                href={researchLink(featured, prefix)}
-              >
-                Research {featured} →
-              </Link>
+              <EditionChart
+                key={featured}
+                symbol={featured}
+                showSymbol
+                history={featuredData?.history}
+                currency={
+                  quotes.data[featured]?.quote?.currency ??
+                  featuredData?.quote?.currency
+                }
+              />
             )}
-          </div>
-          {featured && (
-            <EditionChart
-              key={featured}
-              symbol={featured}
-              showSymbol
-              history={featuredData?.history}
-              currency={
-                quotes.data[featured]?.quote?.currency ??
-                featuredData?.quote?.currency
-              }
-            />
-          )}
-        </header>
+          </header>
+        )}
         <section
+          data-today-summary
           className={edition.markets}
           aria-labelledby="today-market-snapshot"
         >
           <div className={edition.marketsHead}>
-            <h2 id="today-market-snapshot">Market snapshot</h2>
-            <span>U.S. ETFs</span>
+            <h1>Today</h1>
+            <span>
+              {dateLabel(day)} · {symbols.length} followed
+            </span>
+            <h2 id="today-market-snapshot" className="sr-only">
+              Market snapshot
+            </h2>
             {!demo && (
               <button
                 type="button"
@@ -771,7 +785,9 @@ function HomeOverview() {
                     <select
                       aria-label="Filter news by company"
                       value={activeCompany}
-                      onChange={(event) => setChosenCompany(event.target.value)}
+                      onChange={(event) => {
+                        setChosenCompany(event.target.value);
+                      }}
                     >
                       <option value="">All tickers</option>
                       {newsCompanies.map((sym) => (
@@ -827,7 +843,7 @@ function HomeOverview() {
               {feedStories.length ? (
                 <div className={edition.newsList}>
                   {feedStories
-                    .slice(0, 6)
+                    .slice(0, visibleCount)
                     .map((item, index) => renderHeadline(item, index === 0))}
                 </div>
               ) : (
@@ -843,11 +859,15 @@ function HomeOverview() {
                           : "No recent company-matched headlines returned."}
                 </p>
               )}
-              {feedStories.length > 6 && (
+              {feedStories.length > visibleCount && (
                 <details className={edition.more}>
-                  <summary>Show {feedStories.length - 6} more updates</summary>
+                  <summary>
+                    Show {feedStories.length - visibleCount} more updates
+                  </summary>
                   <div className={edition.newsList}>
-                    {feedStories.slice(6).map((item) => renderHeadline(item))}
+                    {feedStories
+                      .slice(visibleCount)
+                      .map((item) => renderHeadline(item))}
                   </div>
                 </details>
               )}

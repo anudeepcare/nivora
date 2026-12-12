@@ -671,26 +671,6 @@ function Login({ initialError }: { initialError: string }) {
               <p>We’ll email a link to reset your password.</p>
             )}
           </div>
-          {mode === "login" && (
-            <div className={experience.remember}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  aria-describedby={!remember ? "auth-session-note" : undefined}
-                  disabled={busy}
-                  onChange={(e) => setRemember(e.target.checked)}
-                />{" "}
-                Remember me on this browser
-              </label>
-              {!remember && (
-                <small id="auth-session-note">
-                  Browser restore can retain session cookies. Sign out on shared
-                  devices.
-                </small>
-              )}
-            </div>
-          )}
           {mode !== "reset" && (
             <>
               <div
@@ -869,6 +849,28 @@ function Login({ initialError }: { initialError: string }) {
                 )}
               </div>
             )}
+            {mode === "login" && (
+              <div className={experience.remember}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={remember}
+                    aria-describedby={
+                      !remember ? "auth-session-note" : undefined
+                    }
+                    disabled={busy}
+                    onChange={(e) => setRemember(e.target.checked)}
+                  />{" "}
+                  Remember me on this browser
+                </label>
+                {!remember && (
+                  <small id="auth-session-note">
+                    Browser restore can retain session cookies. Sign out on
+                    shared devices.
+                  </small>
+                )}
+              </div>
+            )}
             {error && (
               <p role="alert" className="mp-form-message error">
                 {error}
@@ -929,27 +931,8 @@ function Login({ initialError }: { initialError: string }) {
             </button>
           </p>
           <div className="mp-auth-disclaimer">
-            <svg
-              className="mp-icon"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-            >
-              <rect x="5" y="10" width="14" height="11" rx="3" />
-              <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
-            </svg>
             <AuthLegalLinks />
           </div>
-        </div>
-        <div className="mp-auth-help">
-          Need a hand?{" "}
-          <a href="/help">
-            Visit the help center <span aria-hidden="true">→</span>
-          </a>
         </div>
       </section>
     </main>

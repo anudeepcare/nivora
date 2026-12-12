@@ -678,3 +678,53 @@
 #auryn-app [data-edition] .workspace-setting-group:target > header strong {
   color: var(--auryn-violet);
 }
+
+#auryn-app #edition-lead {
+  scroll-margin-top: 90px;
+  padding: 20px 24px;
+}
+#auryn-app #edition-lead[data-reading="false"] {
+  display: block;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+#auryn-app
+  #edition-lead[data-reading="false"]
+  #auryn-featured-news
+  :is(p, a, h2, time, span, small) {
+  color: inherit;
+}
+#auryn-app #edition-lead :is(h2, a.edition-title),
+#auryn-app #edition-lead #auryn-featured-news h2 {
+  font: 650 clamp(19px, 2vw, 28px) / 1.25 var(--font-ui);
+  letter-spacing: -0.025em;
+}
+#auryn-app #edition-lead .edition-reset {
+  color: white;
+  background: transparent;
+}
+#auryn-app .edition-story[aria-pressed="true"] {
+  color: var(--accent-text);
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  .mp-auth-panel
+  .mp-auth-disclaimer {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  text-wrap: balance;
+  padding-top: 14px;
+  margin-top: 16px;
+}
+#auryn-app .mp-auth .mp-auth-disclaimer .auth-resources {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 6px;
+}
+#auryn-app .auth-resources a {
+  padding: 5px 0;
+}

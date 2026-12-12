@@ -1179,3 +1179,107 @@
     display: none;
   }
 }
+
+.page .opening .markets[data-today-summary] {
+  background:
+    radial-gradient(ellipse at 92% 110%, #14696c, transparent 57%),
+    linear-gradient(110deg, #23234b, #453a83 48%, #214362);
+  border: 0;
+  border-radius: 18px;
+  padding: 22px 28px;
+  color: white;
+  grid-template-columns: minmax(210px, 0.7fr) minmax(0, 2fr);
+}
+.page [data-today-summary] .marketsHead {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+}
+.page [data-today-summary] .marketsHead h1 {
+  font: 650 30px/1.15 var(--font-ui);
+  letter-spacing: -0.04em;
+  margin: 0;
+  color: white;
+}
+.page [data-today-summary] .marketsHead h2 {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.page [data-today-summary] .marketRows > div {
+  border-color: #ffffff38;
+}
+.page [data-today-summary] .marketRows :is(dt a, dd b) {
+  color: white;
+}
+.page
+  [data-today-summary]
+  :is(.marketRows dt span, .marketRows dd small, .marketsHead span) {
+  color: #e2e5fa;
+  font-size: 13px;
+}
+.page [data-today-summary] .marketsHead button {
+  color: #a7f4e4;
+  font-size: 13px;
+}
+.page [data-today-summary] .marketRows dd strong {
+  background: #ffffff19;
+  color: white;
+  border-radius: 7px;
+}
+.page [data-today-summary] .marketRows dd strong[data-direction="up"] {
+  color: #a3ffdf;
+  background: #0b464d80;
+}
+.page [data-today-summary] .marketRows dd strong[data-direction="down"] {
+  color: #ffcbd5;
+  background: #651f4380;
+}
+@media (max-width: 1000px) {
+  .page .opening .markets[data-today-summary] {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .page [data-today-summary] .marketsHead {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 12px;
+  }
+  .page [data-today-summary] .marketsHead button {
+    grid-column: 1/-1;
+  }
+  .page [data-today-summary] .marketRows > div:first-child {
+    padding-left: 0;
+    border: 0;
+  }
+}
+@media (max-width: 720px) {
+  .page [data-today-summary] .marketRows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .page [data-today-summary] .marketRows > div {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 0 0 0 10px;
+  }
+  .page [data-today-summary] .marketRows dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: start;
+    align-items: center;
+  }
+  .page [data-today-summary] .marketRows dd small {
+    width: 100%;
+    white-space: normal;
+    text-align: left;
+    font-size: 12px;
+  }
+  .page [data-today-summary] .marketRows dd b {
+    font-size: 18px;
+  }
+}

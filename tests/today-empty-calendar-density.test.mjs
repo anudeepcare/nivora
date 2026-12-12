@@ -20,7 +20,7 @@ test("empty calendar uses compact content-height status while keeping real news 
   assert.ok(src.indexOf('aria-label="What changed"') >= 0);
   assert.match(src, /Calendar coverage is incomplete/);
   assert.match(src, /No upcoming events returned/);
-  assert.match(src, /feedStories\s*\.slice\(0, 6\)\s*\.map\(\(item, index\) => renderHeadline/);
+  assert.match(src, /feedStories\s*\.slice\(0, visibleCount\)\s*\.map\(\(item, index\) => renderHeadline/);
   assert.ok(
     src.indexOf('aria-label="What changed"') <
       src.indexOf('aria-label="Workspace shortcuts"'),

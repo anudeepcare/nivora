@@ -40,7 +40,7 @@ export default function AuthLegalLinks() {
 
   return (
     <div>
-      By continuing, you agree to the{" "}
+      You agree to the{" "}
       <a href="/terms" onClick={preview("terms")}>
         Terms
       </a>{" "}
@@ -48,11 +48,12 @@ export default function AuthLegalLinks() {
       <a href="/privacy" onClick={preview("privacy")}>
         Privacy Policy
       </a>
-      .<br />
-      <small>
+      .
+      <small className="auth-resources">
         <a href="/risk" onClick={preview("risk")}>
-          Investing involves risk.
+          Risk disclosure
         </a>
+        <a href="/help">Help center</a>
       </small>
       <dialog
         className="mp-auth-legal-dialog"
