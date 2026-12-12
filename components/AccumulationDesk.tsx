@@ -157,13 +157,9 @@ export default function AccumulationDesk({
             {activeLevel != null && decision.context && (
               <div className={detail.reason}>
                 <strong>{decision.context.title}</strong>
-                <p>{decision.context.why}</p>
               </div>
             )}
-            <details
-              className={detail.model}
-              open={activeLevel != null && !decision.context}
-            >
+            <details className={detail.model}>
               <summary>
                 {activeLevel == null
                   ? "Separate company assessment"
@@ -188,7 +184,12 @@ export default function AccumulationDesk({
                   </>
                 )}
               </dl>
-              {decision.context && <p>{decision.context.next}</p>}
+              {decision.context && (
+                <>
+                  <p>{decision.context.why}</p>
+                  <p>{decision.context.next}</p>
+                </>
+              )}
             </details>
           </>
           <div className={styles.paceMeta}>
@@ -492,7 +493,7 @@ export default function AccumulationDesk({
           {evidenceOpened && <PaceEvidenceJourney research={r} />}
         </details>
       )}
-      {!weekly && <PaceHistoryInsights research={r} key={r.company.symbol} />}
+      {!weekly && <PaceHistoryInsights research={r} key={`insights-${r.company.symbol}`} />}
       <details className="policy-rules" data-research-disclosure>
         <summary>See the rules and price assumptions</summary>
         <p className="small muted">

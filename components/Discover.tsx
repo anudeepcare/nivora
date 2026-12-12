@@ -189,12 +189,8 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
           data-reading-heading=""
           data-plaid-tone="blue"
         >
-          <span>DISCOVER</span>
-          <h1>Find a reason to look closer.</h1>
-          <p>
-            Screen your companies by evidence, growth, cash generation and Pace,
-            not popularity.
-          </p>
+          <h1>Screener</h1>
+          <p>Compare growth, cash flow and Pace.</p>
         </header>
       )}
       <div
@@ -203,8 +199,7 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
       >
         <div className={discoverStyles.desk} data-plaid-block="results">
           <p className="small muted">
-            Your selected universe only · up to 12 instruments per requested
-            scan. No market-wide ranking or automatic background scan.
+            Scan up to 12 selected symbols at a time.
           </p>
           {saved.data?.documents.length ? (
             <div className="source-line">

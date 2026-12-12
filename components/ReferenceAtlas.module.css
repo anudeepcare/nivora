@@ -1490,3 +1490,149 @@
 .atlas .action .stanceDetails {
   width: 100%;
 }
+
+/* Each facet is a price zone. The outline preserves the settled reading. */
+.atlas .stage.stage {
+  background: var(--atlas-panel);
+  min-height: 0;
+  border: 1px solid var(--atlas-line);
+  border-radius: 18px;
+}
+.atlas .stage .action {
+  background: var(--atlas-panel);
+  padding: clamp(14px, 1.25vw, 24px);
+  justify-content: flex-start;
+}
+:global(#auryn-app) .atlas .stage .action .signature {
+  background:
+    radial-gradient(ellipse at 100% 0, #126764, transparent 58%),
+    linear-gradient(120deg, #181936, #352778);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 6px;
+  padding: 18px;
+  container-type: inline-size;
+}
+.atlas .stage .signature > strong,
+.atlas .signature > small,
+.facets {
+  grid-column: 1/-1;
+}
+.atlas .stage .signature > button {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.facets {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  align-items: end;
+  padding-block: 3px;
+}
+.facets span {
+  display: grid;
+  place-items: center;
+  background: #ffffff1c;
+  color: #fff;
+  font: 650 0.85rem/1 var(--font-ui);
+  border-radius: 6px;
+  height: 30px;
+}
+.facets span:nth-child(2) {
+  height: 36px;
+}
+.facets span:nth-child(3) {
+  height: 42px;
+}
+.facets span:nth-child(4) {
+  height: 48px;
+}
+.facets span:nth-child(5) {
+  height: 54px;
+}
+.facets [data-closed="true"] {
+  box-shadow: inset 0 0 0 1.5px #b8c1fa;
+}
+.facets [aria-current="step"] {
+  background: #74f1ce;
+  color: #0d2636;
+  box-shadow: 0 2px 17px #55f5cf38;
+}
+@container (max-width:315px) {
+  .atlas .stage .signature > button {
+    grid-area: auto/1/auto/-1;
+    justify-self: start;
+  }
+}
+.atlas .stage .action > dl:not(.holding) {
+  margin: 0;
+  display: grid;
+  gap: 0;
+  width: 100%;
+}
+.atlas .stage .action > dl:not(.holding) > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 12px;
+  align-items: baseline;
+  padding: 9px 0;
+}
+.atlas .stage .action > dl:not(.holding) dt {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.875rem;
+}
+.atlas .stage .action > dl:not(.holding) dd {
+  margin: 0;
+  font: 630 0.9rem/1.4 var(--font-ui);
+}
+.atlas .notes {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.atlas .stage .copy {
+  background: var(--atlas-panel);
+  padding: clamp(16px, 1.6vw, 32px);
+  border-inline-start: 1px solid var(--atlas-line);
+}
+.atlas .stage .copy h2 {
+  font-weight: 720;
+  max-width: 23ch;
+  text-wrap: balance;
+}
+.atlas .stage .copy .active {
+  border-left: 3px solid var(--atlas-cyan);
+  padding-left: 16px;
+}
+.atlas .stage .copy .active strong {
+  color: var(--atlas-cyan);
+  font-weight: 720;
+  font-size: clamp(24px, 2vw, 38px);
+}
+.atlas .stage .graphic {
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--atlas-cyan) 9%, var(--atlas-panel)),
+    var(--atlas-panel) 72%
+  );
+}
+.atlas .stage .diagram {
+  max-width: 390px;
+}
+.atlas .stage .diagram .orbitButtons button[aria-pressed="true"] span {
+  color: white;
+  background: transparent;
+  text-shadow: 0 1px 2px #073931;
+}
+@media (min-width: 1001px) {
+  .atlas .stage.stage {
+    grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.atlas .stage .diagram .selectedNode {
+  fill: #086b65;
+  stroke: #086b65;
+}

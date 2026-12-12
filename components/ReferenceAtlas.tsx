@@ -162,13 +162,19 @@ export default function ReferenceAtlas({
                     "Deep zone",
                   ][m.pace]}
             </strong>
-            {m.pace != null && (
-              <span className={s.steps} aria-hidden>
-                {[0, 1, 2, 3, 4].map((n) => (
-                  <i key={n} data-lit={n === m.pace} />
-                ))}
-              </span>
-            )}
+            <span className={s.facets} aria-label="Pace zones">
+              {[0, 1, 2, 3, 4].map((n) => (
+                <span
+                  key={n}
+                  aria-current={m.pace === n ? "step" : undefined}
+                  data-closed={
+                    m.paceState === "forming" && b.accumulation.multiplier === n
+                  }
+                >
+                  P{n}
+                </span>
+              ))}
+            </span>
             <small
               title={
                 m.paceState === "forming"
@@ -188,16 +194,25 @@ export default function ReferenceAtlas({
               type="button"
               onClick={() => onTab("Pace")}
             >
-              Open Pace evidence <span aria-hidden="true">↗</span>
+              Open Pace evidence{" "}
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 13 13 3M4 3h9v9"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  fill="none"
+                />
+              </svg>
             </button>
           </header>
           {m.context && !crypto && (
             <div className={s.rationale}>
               <strong>{m.context.title}</strong>
-              <p>{m.context.why}</p>
-              <p>
-                <b>What to watch</b> · {m.context.next}
-              </p>
               {m.targetComparison && (
                 <button type="button" onClick={() => onTab("Analysts")}>
                   Analyst target ·{" "}
@@ -213,37 +228,48 @@ export default function ReferenceAtlas({
                       ) +
                       ")"
                     : ""}{" "}
-                  ↗
-                  <small>
-                    Updated {dateLabel(m.targetComparison.asOf)}
-                    {m.targetComparison.referenceAsOf
-                      ? " · Reference " +
-                        dateLabel(m.targetComparison.referenceAsOf)
-                      : ""}
-                  </small>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 13 13 3M4 3h9v9"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      fill="none"
+                    />
+                  </svg>
                 </button>
               )}
-              {m.targetComparison?.change != null &&
-                m.targetComparison.change > 0 &&
-                ["Avoid", "Wait"].some((word) =>
-                  m.actionLabels.entry.startsWith(word),
-                ) && (
-                  <p>
-                    Analysts see upside if their assumptions hold. The target
-                    gap measures potential return, not the likelihood of
-                    reaching it.
-                  </p>
-                )}
             </div>
           )}
-          <details
-            className={s.stanceDetails}
-            open={m.pace != null && !m.context}
-          >
+          <dl>
+            <div>
+              <dt>Key risk</dt>
+              <dd>{b.risk}</dd>
+            </div>
+            {m.paceState === "forming" && (
+              <div>
+                <dt>Last completed Pace</dt>
+                <dd>
+                  {b.accumulation.multiplier == null
+                    ? "Unavailable"
+                    : `P${b.accumulation.multiplier}`}{" "}
+                  ·{" "}
+                  {b.accumulation.date
+                    ? dateLabel(b.accumulation.date)
+                    : "Date unavailable"}
+                </dd>
+              </div>
+            )}
+          </dl>
+          <details className={s.stanceDetails}>
             <summary>
               {m.pace == null
                 ? "Separate company assessment"
-                : "Model actions and price evidence"}
+                : "Why this reading?"}
             </summary>
             {m.pace == null && (
               <p>
@@ -271,38 +297,49 @@ export default function ReferenceAtlas({
               )}
             </dl>
             {m.pace != null && <p>{m.paceReason}</p>}
-          </details>
-          {m.pace == null && <p>{m.paceReason}</p>}
-          <dl>
-            <div>
-              <dt>Key risk to review</dt>
-              <dd>{b.risk}</dd>
-            </div>
-            {m.paceState === "forming" && (
-              <div>
-                <dt>Last completed Pace</dt>
-                <dd>
-                  {b.accumulation.multiplier == null
-                    ? "Unavailable"
-                    : `P${b.accumulation.multiplier}`}{" "}
-                  ·{" "}
-                  {b.accumulation.date
-                    ? dateLabel(b.accumulation.date)
-                    : "Date unavailable"}
-                </dd>
+            {m.context && !crypto && (
+              <div className={s.notes}>
+                {" "}
+                <p>{m.context.why}</p>
+                <p>
+                  <b>What to watch</b> · {m.context.next}
+                </p>
+                {m.targetComparison?.change != null &&
+                  m.targetComparison.change > 0 &&
+                  ["Avoid", "Wait"].some((word) =>
+                    m.actionLabels.entry.startsWith(word),
+                  ) && (
+                    <p>
+                      Analysts see upside if their assumptions hold. The target
+                      gap measures potential return, not the likelihood of
+                      reaching it.
+                    </p>
+                  )}
+                {m.targetComparison && (
+                  <small>
+                    Updated {dateLabel(m.targetComparison.asOf)}
+                    {m.targetComparison.referenceAsOf
+                      ? " · Reference " +
+                        dateLabel(m.targetComparison.referenceAsOf)
+                      : ""}
+                  </small>
+                )}
               </div>
             )}
-          </dl>
-          <small>
-            Independent model condition, not an order or personal
-            recommendation.{" "}
-          </small>
+            <small>
+              Independent model condition, not an order or personal
+              recommendation.{" "}
+            </small>
+          </details>
+          {m.pace == null && <p>{m.paceReason}</p>}
         </aside>
         <section className={s.copy}>
-          <span className={s.eyebrow}>Decision Atlas</span>
+          <span className={s.eyebrow}>
+            {crypto ? "Network" : "Business"} overview
+          </span>
           <h2>{b.business.title}</h2>
           <div className={s.active} aria-live="polite">
-            <small>{signal.label}</small>
+            <small>{centerLabel || signal.label}</small>
             <strong>{reading(signal, b.businessNumbers.currency)}</strong>
             {signal.label === "Value" && signal.value === null ? (
               <p>
@@ -319,7 +356,21 @@ export default function ReferenceAtlas({
               onClick={() => onTab(signal.target)}
             >
               Explore {crypto ? "technicals" : signal.label.toLowerCase()}{" "}
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 13 13 3M4 3h9v9"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    fill="none"
+                  />
+                </svg>
+              </span>
             </button>
           </div>
         </section>
@@ -448,7 +499,20 @@ export default function ReferenceAtlas({
                   type="button"
                   onClick={() => onTab("Valuation")}
                 >
-                  {modeled ? "Open model" : "Open Scenarios"} ↗
+                  {modeled ? "Open model" : "Open Scenarios"}{" "}
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 13 13 3M4 3h9v9"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      fill="none"
+                    />
+                  </svg>
                 </button>
               </header>
               <div className={s.caseGrid}>

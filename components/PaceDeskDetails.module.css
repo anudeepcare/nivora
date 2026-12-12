@@ -795,3 +795,36 @@
     font-size: 1rem;
   }
 }
+.desk.desk > :global(.accumulation-desk-head) {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: inset 4px 0 #5c47c9;
+}
+.desk .ladder ol {
+  align-items: end;
+  gap: 5px;
+}
+.desk .ladder li {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card) 87%, var(--level));
+  justify-content: center;
+  min-height: 56px;
+}
+.desk .ladder li:nth-child(2) {
+  min-height: 62px;
+}
+.desk .ladder li:nth-child(3) {
+  min-height: 68px;
+}
+.desk .ladder li:nth-child(4) {
+  min-height: 74px;
+}
+.desk .ladder li:nth-child(5) {
+  min-height: 80px;
+}
+.desk .ladder li[aria-current="step"] {
+  background: #302571;
+  color: white;
+  box-shadow: inset 0 -5px #45deb6;
+}
