@@ -183,7 +183,7 @@ export default function MarketContext({ research: r }: { research: Research }) {
                 </div>
               ))}
             </div>
-            <div className="table-scroll">
+            <div className="table-scroll" tabIndex={0}>
               <table>
                 <caption>
                   Performance on matched observation dates versus {active}

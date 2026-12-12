@@ -156,7 +156,7 @@
 .scroll {
   max-height: 270px;
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   scrollbar-width: thin;
 }
 .event {

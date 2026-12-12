@@ -262,9 +262,9 @@ export default function Shell({
             </div>
           )}
           {children}
-          <ProductFooter />
         </main>
       </div>
+      <ProductFooter />
       <nav className={experience.dock} aria-label="Mobile navigation">
         {primary
           .filter((item) =>

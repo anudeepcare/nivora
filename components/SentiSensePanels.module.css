@@ -115,7 +115,7 @@
 .records {
   max-height: 440px;
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   scrollbar-width: thin;
   min-height: 0;
   padding-right: 8px;
@@ -450,4 +450,57 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   font: inherit;
+}
+.datasetToolbar {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.datasetToolbar .tabs {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+.datasetToolbar .provider {
+  margin-left: auto;
+}
+.datasetToolbar .provider[open] {
+  flex: 1 0 100%;
+  padding: 8px 12px;
+  background: var(--rail);
+  border-radius: 12px;
+}
+.datasetToolbar .provider[open] > p {
+  max-width: 65ch;
+}
+.rowToggle:has(input:checked) + .tableRegion {
+  max-height: none;
+}
+.rowToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--accent-text);
+  font-size: 14px;
+  background: var(--rail);
+  border: 0;
+  border-radius: 9px;
+  min-height: 38px;
+  padding: 6px 12px;
+  margin-bottom: 8px;
+}
+.tableRegion .table thead th {
+  background: var(--rail);
+  color: var(--ink);
+  font-weight: 550;
+}
+.tableRegion .table tbody th {
+  background: var(--card);
+}
+.tableRegion .table tbody tr:hover th {
+  background: color-mix(in srgb, var(--auryn-teal) 8%, var(--card));
+}
+.rowToggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--auryn-violet);
 }

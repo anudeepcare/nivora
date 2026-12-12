@@ -204,7 +204,7 @@ export function Forecasts({ research: r }: { research: Research }) {
         </div>
       </header>
       {rows.length ? (
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>

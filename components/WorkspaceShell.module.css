@@ -1287,3 +1287,43 @@
     border-radius: 0;
   }
 }
+/* Keep the scroll track at the viewport edge. Constrain the reading column with padding. */
+:global(html):has(.shell[data-page="research"]) {
+  scrollbar-gutter: auto;
+}
+.shell[data-edition][data-appearance] {
+  --foot-height: 48px;
+  --dock-offset: 0px;
+}
+.shell[data-edition][data-appearance][data-page="research"] .workspace {
+  width: 100%;
+  max-width: none;
+  padding: 0 0 calc(var(--foot-height) + var(--dock-offset));
+}
+.shell[data-edition][data-appearance][data-page="research"] .content {
+  padding-inline: max(
+    var(--workspace-edge),
+    calc((100% - var(--workspace-measure)) / 2)
+  );
+  padding-bottom: 16px;
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
+}
+.shell[data-edition][data-appearance]:not([data-page="research"]) .content {
+  padding-bottom: calc(18px + var(--foot-height) + var(--dock-offset));
+}
+@media (max-width: 767px) {
+  .shell[data-edition][data-appearance] {
+    --foot-height: 44px;
+    --dock-offset: var(--mobile-dock-clearance);
+  }
+  .shell[data-edition][data-appearance][data-page="research"] .content {
+    padding-inline: 0;
+    scrollbar-gutter: auto;
+  }
+  :global(:is(.keyboard-open, [data-keyboard-open="true"]))
+    .shell[data-edition][data-appearance] {
+    --foot-height: 0px;
+    --dock-offset: 0px;
+  }
+}

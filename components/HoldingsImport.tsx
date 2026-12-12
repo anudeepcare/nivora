@@ -48,7 +48,7 @@ export default function HoldingsImport() {
       </label>
       {rows.length > 0 && (
         <>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <caption>{rows.length} new positions to import</caption>
               <thead>

@@ -90,7 +90,7 @@
 .scroll {
   max-height: 340px;
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
 }
 .activity small {
   display: block;

@@ -106,7 +106,7 @@ export default function HistoricalConditions({
             observations through {dateLabel(result.asOf)}. Signals are at least
             60 observations apart. Each horizon has its own completed sample.
           </p>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <caption>
                 Next-open entries; exit at the close of the 5th, 20th or 60th
@@ -148,7 +148,7 @@ export default function HistoricalConditions({
           )}
           <details>
             <summary>Inspect signal dates and outcomes</summary>
-            <div className="table-scroll">
+            <div className="table-scroll" tabIndex={0}>
               <table>
                 <thead>
                   <tr>

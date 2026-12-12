@@ -130,7 +130,7 @@ export default function ResearchWorkbench({
       </div>
       <details className="research-data-table">
         <summary>Reported values</summary>
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <caption>
               {scope === "annual" ? "Annual" : "Quarterly"} periods; currencies

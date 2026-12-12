@@ -119,7 +119,7 @@ export default function Accumulation({ research }: { research: Research }) {
       {result.history.length > 0 && (
         <section className="panel support">
           <h2>Confirmed monthly history</h2>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <thead>
                 <tr>

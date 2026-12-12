@@ -69,7 +69,7 @@
 .watchlist.watchlist ul[aria-label="Followed companies, scroll for more rows"] {
   max-height: min(65svh, 620px);
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   scrollbar-width: thin;
 }
 .market.market :global(.auryn-view-tabs) {

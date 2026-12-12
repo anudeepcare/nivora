@@ -4,7 +4,7 @@
   margin: 0;
   max-height: 28rem;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
 }
 .rows li {
   display: flex;

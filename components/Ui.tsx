@@ -348,6 +348,32 @@ export function Notice({
 export function ProductFooter() {
   const [guidesOpen, setGuidesOpen] = useState(false);
   const guidesId = useId();
+  useEffect(() => {
+    if (!guidesOpen) return;
+    const menu = document.getElementById(guidesId);
+    const toggle = menu?.parentElement?.querySelector<HTMLButtonElement>(
+      ".auryn-footer-guides",
+    );
+    function dismiss(e: Event) {
+      const target = e.target as Node;
+      if (!menu?.contains(target) && !toggle?.contains(target))
+        setGuidesOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setGuidesOpen(false);
+        toggle?.focus({ preventScroll: true });
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [guidesId, guidesOpen]);
   const previewCommit =
     process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
       ? process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
@@ -367,7 +393,7 @@ export function ProductFooter() {
   return (
     <footer className="product-footer" data-auryn-footer>
       <span className="auryn-footer-copy">
-        © {new Date().getFullYear()} AURYN. All rights reserved.
+        © {new Date().getFullYear()} AURYN<span>. All rights reserved.</span>
       </span>
       <nav className="auryn-footer-support" aria-label="Support">
         <ContextLink page="help">Help</ContextLink>
@@ -382,6 +408,9 @@ export function ProductFooter() {
       >
         Guides &amp; legal
       </button>
+      <nav id={guidesId} aria-label="Guides and legal" hidden={!guidesOpen}>
+        {links}
+      </nav>
       <Help label="Research disclosure" trigger="Research disclosure">
         <p>
           AURYN provides investment research and decision support. It does not
@@ -402,9 +431,6 @@ export function ProductFooter() {
           Preview build {previewCommit}
         </small>
       )}
-      <nav id={guidesId} aria-label="Guides and legal" hidden={!guidesOpen}>
-        {links}
-      </nav>
     </footer>
   );
 }

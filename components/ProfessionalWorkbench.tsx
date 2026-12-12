@@ -340,7 +340,7 @@ export function ContextWorkbench({ research: r }: { research: Research }) {
               </article>
             ))}
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <caption>
                 Stock versus {requested} · {c.matched} matched dates through{" "}

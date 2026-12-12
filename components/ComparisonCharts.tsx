@@ -145,7 +145,7 @@ export default function ComparisonCharts({
               onChange={(e) => setSelected(chart.dates[Number(e.target.value)])}
             />
           </label>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <caption>
                 Observed closes and price change at {chart.dates[index]}
