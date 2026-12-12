@@ -888,3 +888,69 @@
   height: clamp(64px, 7vw, 108px);
   opacity: 0.78;
 }
+@media (max-width: 760px) {
+  .opening.opening .header {
+    margin: 0;
+    padding: 0 max(16px, env(safe-area-inset-right)) 0
+      max(16px, env(safe-area-inset-left));
+    background: var(--chrome-surface);
+  }
+  .opening .header .nav {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    gap: 8px;
+    min-height: 52px;
+    flex-wrap: nowrap;
+    color: var(--ink);
+  }
+  .opening .nav .navActions > a:first-child {
+    display: flex;
+    align-items: center;
+  }
+  .opening .nav :is(.explore, .navActions a) {
+    background: none;
+    padding: 0 4px;
+    min-height: 44px;
+    font-size: 14px;
+    color: inherit;
+  }
+  :global(html[data-theme="dark"]) .opening .header .nav,
+  :global(html[data-theme="dark"]) .opening .header .nav .brand a {
+    color: #d5e0e6 !important;
+  }
+  .opening .header .mega {
+    inset-inline: 12px;
+  }
+  .opening.opening .hero {
+    padding: 30px max(18px, env(safe-area-inset-right)) 24px
+      max(18px, env(safe-area-inset-left));
+    gap: 24px;
+  }
+  .opening.opening .hero h1 {
+    font-size: clamp(2rem, 9vw, 2.55rem);
+    line-height: 1.1;
+    margin: 14px 0;
+  }
+  .opening.opening .hero p {
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0 0 14px;
+  }
+  .opening.opening .hero .heroCta {
+    font-size: 15px;
+    min-height: 46px;
+    padding: 10px 18px;
+  }
+  .opening.opening .hero .heroGuide {
+    padding: 12px 16px;
+  }
+  .opening.opening .hero .heroGuide strong {
+    font-size: 15px;
+  }
+  .opening.opening .hero .heroGuide > p {
+    font-size: 12px;
+    margin: 0;
+  }
+}

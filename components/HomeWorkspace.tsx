@@ -559,8 +559,11 @@ function HomeOverview() {
           >
             <div className={edition.session} data-session-brief="">
               <span>
-                {filterActive ? "Holdings" : "Your list"} ·{" "}
-                {dateLabel(latestDate)}
+                {filterActive ? "Holdings" : "Your list"}
+                <span data-same-day={latestDate === day}>
+                  {" "}
+                  · {dateLabel(latestDate)}
+                </span>
               </span>
               <strong>
                 {advancing} up <em>/</em> {declining} down

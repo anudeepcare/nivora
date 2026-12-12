@@ -394,7 +394,7 @@ export default function HomeMarketCards({
           </div>
         </div>
       ) : (
-        <div className={styles.grid}>
+        <div className={styles.grid} data-saved-companies="">
           {selected.map((symbol) => {
             const supplied =
               research.find((r) => r.company.symbol === symbol) ??

@@ -21,8 +21,7 @@ export default function EarningsWorkspace({
     <section className="earnings-workspace">
       <header className="section-head">
         <div>
-          <span className="eyebrow">Expectations & delivery</span>
-          <h3>Earnings checkpoints</h3>
+          <h3>Earnings</h3>
         </div>
       </header>
       {rows.length > 0 && (
@@ -33,13 +32,13 @@ export default function EarningsWorkspace({
           aria-label="EPS results and surprise"
         >
           <table>
-            <caption>EPS results and surprise</caption>
+            <caption>Reported EPS</caption>
             <thead>
               <tr>
-                <th>Report date</th>
-                <th>Period</th>
-                <th>Actual EPS</th>
-                <th>Estimate</th>
+                <th>Reported</th>
+                <th>Period end</th>
+                <th>Actual</th>
+                <th>Est.</th>
                 <th>Surprise</th>
               </tr>
             </thead>
@@ -78,13 +77,13 @@ export default function EarningsWorkspace({
           aria-label="Future earnings estimates"
         >
           <table>
-            <caption>Future estimates · not reported results</caption>
+            <caption>Analyst estimates</caption>
             <thead>
               <tr>
-                <th>Period ending</th>
+                <th>Period end</th>
                 <th>Scope</th>
-                <th>Revenue estimate</th>
-                <th>EPS estimate</th>
+                <th>Revenue</th>
+                <th>EPS</th>
                 <th>Analysts</th>
               </tr>
             </thead>
