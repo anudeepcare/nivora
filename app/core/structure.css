@@ -464,3 +464,130 @@ html #auryn-app .product[data-shell][data-edition] main#content {
     opacity: 0.62;
   }
 }
+
+/* Leave the status area clear when the installed app fills the iPad screen. */
+@media (display-mode: standalone) and (any-pointer: coarse) and (min-width: 600px) and (min-height: 500px) {
+  html {
+    --auryn-header-inset: calc(env(safe-area-inset-top, 0px) + 24px);
+    --phone-top: var(--auryn-header-inset);
+    scroll-padding-top: calc(72px + var(--auryn-header-inset));
+  }
+  html #auryn-app .product[data-shell][data-edition] > header:first-of-type {
+    background: var(--card);
+    backdrop-filter: none;
+    padding-top: calc(6px + var(--auryn-header-inset));
+    min-height: calc(64px + var(--auryn-header-inset));
+  }
+}
+
+html #auryn-app .product[data-shell][data-edition] {
+  &
+    input:is(
+      [type="date"],
+      [type="datetime-local"],
+      [type="time"],
+      [type="month"]
+    ) {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+  }
+  & dialog.dialog[open] [data-transaction-fields] {
+    align-items: end;
+    & label {
+      min-width: 0;
+    }
+    & :is(input, select) {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      height: max(46px, 2.875rem);
+      font-size: 1rem;
+    }
+  }
+  @media (min-width: 768px) {
+    & main#content {
+      & [data-atlas="library"] [data-saved-companies] {
+        display: grid;
+        gap: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        &:has(> article:only-child) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        &:has(> article:nth-child(3):last-child) {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        & > article[data-trend-symbol] {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: 1fr auto auto auto auto;
+          align-items: start;
+          border-inline: 0;
+          &:nth-child(even) {
+            border-inline-start: var(--seam);
+          }
+          &:nth-child(3):last-child {
+            border-inline-start: var(--seam);
+          }
+          @media (min-width: 1100px) {
+            & + article {
+              border-inline-start: var(--seam);
+            }
+          }
+        }
+        @media (min-width: 1100px) {
+          &:has(> article:nth-child(4):last-child) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+          }
+        }
+      }
+      & [data-atlas="moves"] [data-reading-list]:has(> a[data-move]) {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+        gap: 0;
+        & > a[data-move] + a {
+          border-top: 0;
+          border-inline-start: var(--seam);
+        }
+      }
+      & [aria-label="Today’s highlights"] [data-holding-impact] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 16px;
+        & strong {
+          grid-column: 2;
+          grid-row: 1 / 3;
+          align-self: center;
+          display: flex;
+          gap: 16px;
+        }
+      }
+      @media (max-width: 860px) {
+        &
+          .approved-portfolio[data-portfolio-focus="Holdings"]
+          > [data-portfolio-layout] {
+          margin-top: 16px;
+          & > #portfolio-holdings {
+            border-top: var(--seam);
+            padding-top: 8px;
+          }
+        }
+      }
+      @media (max-width: 920px) {
+        &
+          .approved-research-page
+          .accumulation-desk
+          > :is(
+            [data-research-disclosure],
+            [aria-label="Pace historical evidence"],
+            [aria-label^="Previous 12 months"]
+          ):not(:first-child) {
+          margin-block-start: 12px;
+        }
+      }
+    }
+  }
+}

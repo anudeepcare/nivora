@@ -243,7 +243,7 @@
   }
   @media (min-width: 768px) {
     & [data-entry="home"] {
-      padding: 0;
+      padding: var(--auryn-header-inset, 0px) 0 0;
     }
     & #ap-main,
     & [data-public-menu] {

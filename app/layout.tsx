@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   title: "AURYN · Investment Intelligence",
   description: "Understand the business. Put the price in perspective.",
-  manifest: "/manifest.webmanifest?v=20261117-reference",
+  manifest: "/manifest.webmanifest?v=20261213-rotate",
   appleWebApp: {
     capable: true,
     title: "AURYN",
