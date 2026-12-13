@@ -324,3 +324,21 @@ test("only documented ticker row identities receive Research navigation", () => 
     assert.equal(trackerSnapshot(x, id).rows[0].researchSymbol, undefined);
   }
 });
+test("heatmap reads numeric fields independently of unused row annotations", () => {
+  const x = fixture();
+  x.data.trackerId = "market-heatmap";
+  x.data.viewType = "heatmap";
+  const row = {
+    name: "Test",
+    rowId: "TEST",
+    price: 12,
+    changePercent: 0,
+    metrics: [{ malformed: true }],
+  };
+  x.data.rows = [row];
+  const r = trackerSnapshot(x, "market-heatmap");
+  assert.equal(r.rows[0].metrics[1].value, 0);
+  assert.equal(trackerSnapshot(x, "market-session"), null);
+  row.price = "unknown";
+  assert.equal(trackerSnapshot(x, "market-heatmap"), null);
+});

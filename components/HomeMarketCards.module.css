@@ -1008,3 +1008,75 @@
     font-size: 12px;
   }
 }
+
+/* Compact the quote independently from the trend and its availability message. */
+@media (max-width: 480px) {
+  :global(#auryn-app)
+    :global(main#content)
+    [data-section="following"]
+    .card[data-trend-symbol] {
+    grid-template-columns: minmax(0, 1fr) minmax(94px, 35%);
+    grid-template-areas: "company quote" "company change" "stamp trend";
+    gap: 4px 8px;
+    align-items: center;
+    & .company {
+      grid-area: company;
+      gap: 6px;
+      min-width: 0;
+    }
+    & .company > div {
+      min-width: 0;
+    }
+    & .company h3 {
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    & .symbol {
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+    & .quote {
+      grid-area: quote;
+      justify-self: end;
+    }
+    & .change {
+      grid-area: change;
+      justify-self: end;
+    }
+    & .asOf {
+      grid-area: stamp;
+      font-size: 0.8125rem;
+    }
+    & :is(.history, .unavailable) {
+      grid-area: trend;
+      width: 100%;
+      min-width: 0;
+    }
+    & .unavailable {
+      grid-column: 1/-1;
+      flex-flow: row wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0 8px;
+      min-height: 44px;
+      height: auto;
+      font-size: 0.8125rem;
+    }
+    &:has(.unavailable) .asOf {
+      grid-area: auto;
+      grid-column: 1/-1;
+    }
+    &:has(.unavailable) .unavailable {
+      grid-row: 4;
+    }
+    & .unavailable a {
+      font-size: 0.8125rem;
+    }
+    & .open {
+      width: 30px;
+      flex: none;
+    }
+  }
+}

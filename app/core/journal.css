@@ -2095,7 +2095,6 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-column: 1/-1;
     align-items: center;
-    border-bottom: 1px solid var(--line);
   }
   #auryn-app
     .product[data-edition]

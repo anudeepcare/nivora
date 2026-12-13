@@ -364,7 +364,12 @@ function StoreProvider({
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
-export function useResource<T>(key: string | null, preview?: T, ttl = 60_000) {
+export function useResource<T>(
+  key: string | null,
+  preview?: T,
+  ttl = 60_000,
+  deferFirstRead = false,
+) {
   const { cache, demo } = useProduct(),
     [revision, setRevision] = useState(0),
     [state, setState] = useState<{
@@ -386,6 +391,7 @@ export function useResource<T>(key: string | null, preview?: T, ttl = 60_000) {
     if (!key) return;
     if (demo) return;
     let active = true;
+    if (deferFirstRead && revision === 0) return;
     const old = cache.get(key);
     if (old && Date.now() - old.at < ttl) {
       setState((s) =>
@@ -417,7 +423,7 @@ export function useResource<T>(key: string | null, preview?: T, ttl = 60_000) {
     return () => {
       active = false;
     };
-  }, [key, cache, demo, revision, ttl]);
+  }, [key, cache, demo, revision, ttl, deferFirstRead]);
   const refresh = useCallback(() => {
     if (key) invalidateResource(cache, key);
     setRevision((r) => r + 1);
@@ -434,14 +440,21 @@ export function useResource<T>(key: string | null, preview?: T, ttl = 60_000) {
       refresh,
     };
   return {
-    ...(state.key === key
-      ? state
-      : {
+    ...(deferFirstRead && revision === 0
+      ? {
           key,
-          data: demo ? (preview ?? null) : resourceSnapshot<T>(cache, key),
-          loading: !!key && !cache.has(key),
+          data: resourceSnapshot<T>(cache, key),
+          loading: false,
           error: "",
-        }),
+        }
+      : state.key === key
+        ? state
+        : {
+            key,
+            data: demo ? (preview ?? null) : resourceSnapshot<T>(cache, key),
+            loading: !!key && !cache.has(key),
+            error: "",
+          }),
     refresh,
   };
 }

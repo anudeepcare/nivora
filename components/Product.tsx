@@ -2,6 +2,7 @@
 import "@/app/core/compatibility.css";
 import type { DocumentId } from "@/lib/legal-content";
 import { ProductSession, useProduct, type DemoData } from "./Session";
+import ResearchOpening from "./ResearchOpening";
 import Shell from "./Shell";
 import { symbolInput } from "@/lib/format";
 import dynamic from "next/dynamic";
@@ -34,7 +35,7 @@ const PasswordRecovery = dynamic(() => import("./PasswordRecovery"), {
   loading: opening,
 });
 const Research = dynamic(() => import("./Research"), {
-  loading: () => <PageSkeleton page="research" />,
+  loading: () => <ResearchOpening />,
 });
 const Overview = dynamic(
   () => import("./HomeWorkspace").then((m) => m.Overview),

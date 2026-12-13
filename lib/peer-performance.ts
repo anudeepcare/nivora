@@ -1,3 +1,4 @@
+import { issuerKey } from "./peer-issuer.ts";
 import type { Research } from "./types";
 import { latestFinancialEvidence } from "./analysis.ts";
 import { comparableGrowth } from "./research-summary.ts";
@@ -93,7 +94,16 @@ export function peerPerformance(
             Math.abs(Date.parse(row.end) - Date.parse(rows[0].end)) <=
               125 * 86400000),
       );
-    medians[key] = peerMedian(peers.map((r) => r[key]));
+    const issuers = new Set([
+      issuerKey(stock.company.name, stock.company.symbol),
+    ]);
+    const observations = peers.filter((row) => {
+      const id = issuerKey(row.company.name, row.company.symbol);
+      if (issuers.has(id) || row[key] === null) return false;
+      issuers.add(id);
+      return true;
+    });
+    medians[key] = peerMedian(observations.map((r) => r[key]));
     const values = rows.map((r) => r[key] ?? 0);
     const low = Math.min(0, ...values),
       high = Math.max(0, ...values);

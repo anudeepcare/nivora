@@ -727,6 +727,8 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
     font: 580 0.88rem var(--font-ui);
   }
   & > header a.legal-brand {
+    flex: none;
+    white-space: nowrap;
     font: 740 1rem var(--font-ui);
     letter-spacing: 0.13em;
   }
@@ -980,6 +982,17 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
     }
     & > header > div {
       width: auto;
+    }
+    @media (max-width: 380px) {
+      & > header {
+        flex-wrap: wrap;
+        gap: 2px 8px;
+        justify-content: space-between;
+      }
+      & > header > div {
+        margin-left: auto;
+        min-width: 0;
+      }
     }
     & .document-sections details > summary {
       overflow-wrap: anywhere;
@@ -1526,15 +1539,7 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
       ) {
       animation: studio-panel var(--settle);
     }
-    &
-      :is(
-        main#content > :is(section, article, div):not(.preview-label),
-        [role="tabpanel"]:not([hidden]),
-        [data-selected-section] > section,
-        [id^="professional-"]:not([hidden]),
-        [data-research-view] > :not([hidden]),
-        [data-sources] .source-row:nth-child(n + 5)
-      ) {
+    & :is([data-sources] .source-row:nth-child(n + 5)) {
       animation: studio-in var(--settle);
     }
     /* Native disclosures keep keyboard semantics and toggle immediately.

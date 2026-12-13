@@ -1199,14 +1199,6 @@ html[data-motion="reduce"] {
     }
     & [data-holding-impact] {
       color: var(--ink);
-      background: linear-gradient(
-        110deg,
-        color-mix(in srgb, var(--price-teal) 6%, var(--card)),
-        var(--card)
-      );
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
       gap: 7px;
       text-decoration: none;
     }
@@ -1215,6 +1207,8 @@ html[data-motion="reduce"] {
       font-size: 0.8125rem;
     }
     & [data-holding-impact] strong {
+      flex-wrap: wrap;
+      gap: 6px 10px;
       font: 650 1.125rem/1.4 var(--font-ui);
       font-variant-numeric: tabular-nums;
     }

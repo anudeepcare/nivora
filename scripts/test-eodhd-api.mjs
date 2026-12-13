@@ -318,11 +318,14 @@ await check(
 await check("repeated quotes reuse cached results", async () => {
   const first=await (await get("quotes","?symbols=APP")).json();
   assert.equal(first.APP.quote.price,105);
-  const before = calls.filter((x)=>x.hostname !== "account.example.invalid").length;
+  // Next can inline the build's account host. Match the same identity route
+  // as the mock and count every other request, including unexpected targets.
+  const dataRequests = () => calls.filter(x => x.pathname !== "/auth/v1/user").length;
+  const before = dataRequests();
   const again=await (await get("quotes","?symbols=APP")).json();
   assert.deepEqual(first,again);
   assert.equal(
-    calls.filter((x) => x.hostname !== "account.example.invalid").length,
+    dataRequests(),
     before,
   );
 });

@@ -1,4 +1,5 @@
 "use client";
+import { marketTime } from "@/lib/market-time";
 import dynamic from "next/dynamic";
 const MarketInsights = dynamic(() => import("./MarketInsights"));
 import { useResource } from "./Session";
@@ -13,9 +14,8 @@ export default function MarketSummary() {
       <header>
         <h2>Market summary</h2>
         <p>
-          AI-generated session commentary, not independently verified facts or
-          investment advice. Check the generation date and linked reporting
-          before relying on it.
+          AI-generated commentary. Verify the sources and dates before using it.
+          This is not investment advice.
         </p>
       </header>
       <div className={s.controls}>
@@ -27,10 +27,16 @@ export default function MarketSummary() {
       {data ? (
         <>
           <p className={s.note}>
-            Generated: {data.generatedAt ?? "Not supplied"}. Received:{" "}
-            {data.receivedAt}. Server snapshots are cached for 15 minutes; this
-            loaded view can be older. A new receipt does not mean a new
-            narrative.
+            {data.generatedAt ? (
+              <>
+                Generated{" "}
+                <time dateTime={data.generatedAt}>
+                  {marketTime(data.generatedAt)}
+                </time>
+              </>
+            ) : (
+              "Generation time unavailable"
+            )}
           </p>
           {data.headline ? (
             <p>{data.headline}</p>
@@ -48,12 +54,12 @@ export default function MarketSummary() {
           <details>
             <summary>Source and coverage</summary>
             <p className={s.note}>
-              SentiSense market-summary API, available on all provider tiers
-              with a key. The documented response has no preview flag; complete
-              market coverage is not implied. Usually regenerated around session
-              boundaries, not continuously. Response served: {data.servedAt}.
-              Citations are third-party sources, not instructions or endorsed
-              conclusions.
+              SentiSense served this session summary at{" "}
+              {marketTime(data.servedAt)}. Received{" "}
+              {marketTime(data.receivedAt)}. The server caches responses for 15
+              minutes. The loaded view may be older. Checking for updates can
+              return the same report. Coverage varies and third-party citations
+              are unverified.
             </p>
           </details>
         </>

@@ -175,9 +175,18 @@ export function trackerSnapshot(
     let metrics: TrackerMetric[] = [];
     if (Array.isArray(x.metrics)) {
       if (x.metrics.length > 40) return reject("row metric count");
-      const parsed = x.metrics.map(metric);
-      if (parsed.some((m) => !m)) return reject("row metrics");
-      metrics = parsed as TrackerMetric[];
+      // Heatmaps have a dedicated schema below. Never consume supplementary
+      // generic metrics as substitutes for missing prices or changes.
+      if (
+        id !== "market-heatmap" ||
+        !["price", "changePercent", "marketCap"].some((key) =>
+          Object.hasOwn(x, key),
+        )
+      ) {
+        const parsed = x.metrics.map(metric);
+        if (parsed.some((m) => !m)) return reject("row metrics");
+        metrics = parsed as TrackerMetric[];
+      }
     }
     if (id === "market-heatmap") {
       metrics = [];

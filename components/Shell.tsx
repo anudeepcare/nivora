@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 
 import { ProductFooter } from "./Ui";
+import { linkedSymbol, openResearch } from "./ResearchOpening";
 import Search from "./Search";
 import { signOutAndRedirect } from "@/lib/client";
 import { settingsHref, documentHref } from "@/lib/settings-navigation";
@@ -72,7 +73,7 @@ export default function Shell({
   children: React.ReactNode;
 }) {
   useEffect(() => installInfoDisclosures(document.body), []);
-  const { demo, workspace, theme, setTheme } = useProduct();
+  const { demo, workspace, theme, setTheme, cache } = useProduct();
   const { access } = useAccess();
   const pathname = usePathname();
   const router = useRouter();
@@ -250,6 +251,30 @@ export default function Shell({
       <div className={experience.workspace}>
         <main
           id="content"
+          onClickCapture={(event) => {
+            if (
+              demo ||
+              event.defaultPrevented ||
+              event.button !== 0 ||
+              event.altKey ||
+              event.ctrlKey ||
+              event.metaKey ||
+              event.shiftKey ||
+              !(event.target instanceof Element)
+            )
+              return;
+            const link = event.target.closest<HTMLAnchorElement>("a[href]");
+            if (
+              !link ||
+              link.hasAttribute("download") ||
+              (link.target && link.target !== "_self") ||
+              link.origin !== window.location.origin ||
+              link.pathname === pathname
+            )
+              return;
+            const symbol = linkedSymbol(link.pathname);
+            if (symbol) openResearch(cache, symbol);
+          }}
           data-workspace-scroll={page === "research" ? "true" : undefined}
           className={experience.content}
           tabIndex={-1}

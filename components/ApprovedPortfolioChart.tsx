@@ -111,7 +111,9 @@ export default function ApprovedPortfolioChart({
           source: research.historySource || "Supplied research history",
         };
     }
-    setHistory({ ...saved });
+    // Keep the last complete window while its replacement is loading.
+    const sameBasket = attempted.current.scope.startsWith(`${owner}:${key}:`);
+    if (!sameBasket) setHistory({});
     const scope = `${owner}:${key}:${historyRange}`;
     if (attempted.current.scope !== scope)
       attempted.current = { scope, symbols: new Set() };
@@ -122,6 +124,7 @@ export default function ApprovedPortfolioChart({
       selected.length,
     );
     if (demo || !missing.length) {
+      setHistory(saved);
       setLoading(false);
       return () => {
         active = false;
@@ -129,29 +132,31 @@ export default function ApprovedPortfolioChart({
     }
     setLoading(true);
     void (async () => {
-      // Bounded, sequential reads avoid consuming a whole account's market-data budget.
-      for (const symbol of missing) {
-        if (!active) break;
-        attempted.current.symbols.add(symbol);
-        const path = `chart/${encodeURIComponent(symbol.replace("/", "-"))}?range=${historyRange}`;
-        try {
-          const result = await readResource(cache, path, 900000, () =>
-            api<{ candles: Candle[]; source: string }>(path),
-          );
-          if (active) {
-            saved[symbol] = result;
-            // Paint the first available series promptly, then publish once per batch.
-            if (Object.keys(saved).length === 1) setHistory({ ...saved });
+      // Two concurrent reads at most. Stop dispatching as soon as the account
+      // is limited. Do not display a one-stock return while the others load.
+      let next = 0,
+        stop = false;
+      const worker = async () => {
+        while (active && !stop && next < missing.length) {
+          const symbol = missing[next++];
+          attempted.current.symbols.add(symbol);
+          const path = `chart/${encodeURIComponent(symbol.replace("/", "-"))}?range=${historyRange}`;
+          try {
+            const result = await readResource(cache, path, 900000, () =>
+              api<{ candles: Candle[]; source: string }>(path),
+            );
+            if (active) saved[symbol] = result;
+          } catch (error) {
+            if (
+              error instanceof ApiError &&
+              [401, 403, 429].includes(error.status)
+            )
+              stop = true;
+            /* Keep the valid partial series; coverage below names exclusions. */
           }
-        } catch (error) {
-          if (
-            error instanceof ApiError &&
-            [401, 403, 429].includes(error.status)
-          )
-            break;
-          /* Keep the valid partial series; coverage below names exclusions. */
         }
-      }
+      };
+      await Promise.all([worker(), worker()]);
       if (active) {
         setHistory(saved);
         setLoading(false);
@@ -826,7 +831,7 @@ export default function ApprovedPortfolioChart({
                 : matching closes unavailable.
               </>
             )}{" "}
-            Hover, tap or use arrow keys to inspect.
+            Tap the chart or use arrow keys to inspect a date.
           </p>
         )}
         {range && !loading && <PortfolioRange range={range} />}
