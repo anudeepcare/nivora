@@ -1342,9 +1342,13 @@
     transform 140ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.page.page.page :global(.ap-menu-button:hover),
 .page.page.page :global(.ap-menu-button[aria-expanded="true"]) {
   background: #eaf0eb;
+}
+@media (hover: hover) and (pointer: fine) {
+  .page.page.page :global(.ap-menu-button:hover) {
+    background: #eaf0eb;
+  }
 }
 .page.page.page :global(.ap-menu-button:active) {
   transform: scale(0.94);

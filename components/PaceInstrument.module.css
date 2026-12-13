@@ -123,9 +123,11 @@
 .stage[aria-pressed="true"] strong {
   font-weight: 750;
 }
-.stage:hover,
-.instrument button:hover {
-  background: #ffffff0b;
+@media (hover: hover) and (pointer: fine) {
+  .stage:hover,
+  .instrument button:hover {
+    background: #ffffff0b;
+  }
 }
 .status {
   display: flex;

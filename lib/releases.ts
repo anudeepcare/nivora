@@ -29,6 +29,10 @@ export const releases: Release[] = [
         "Choose which research panels to show in Signals. Change the theme in Appearance.",
         "Review your position and cash limits under Guardrails. These checks do not execute or block trades.",
       ],
+      "Research and Screener": [
+        "Open a section anywhere along its title row. Pace now explains when a zone has too little history for a return comparison.",
+        "On phones, earnings and insider activity group each company’s figures together. Scheduled calls show Eastern time.",
+      ],
       "Still being verified": [
         "This is a release preview, not a deployment announcement. Live quote comparisons and installed app checks are still pending.",
       ],

@@ -2685,9 +2685,9 @@
   main#content
   [aria-label="Previous 12 months Pace history"]
   [aria-pressed="true"] {
-  background: color-mix(in srgb, var(--journal-accent) 9%, transparent);
-  outline: 2px solid var(--journal-accent);
-  outline-offset: -2px;
+  background: color-mix(in srgb, var(--journal-accent) 12%, var(--card));
+  color: var(--journal-accent);
+  font-weight: 650;
 }
 @media (max-width: 600px) {
   #auryn-app

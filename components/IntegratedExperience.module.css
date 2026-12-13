@@ -872,9 +872,11 @@
 .scenario[data-tone="positive"] {
   --scenario-tone: #53b490;
 }
-.scenario:hover {
-  border-color: var(--scenario-tone);
-  background: color-mix(in srgb, var(--scenario-tone) 4%, var(--card));
+@media (hover: hover) and (pointer: fine) {
+  .scenario:hover {
+    border-color: var(--scenario-tone);
+    background: color-mix(in srgb, var(--scenario-tone) 4%, var(--card));
+  }
 }
 .scenario:focus-visible {
   outline: 2px solid var(--ink);
@@ -1374,10 +1376,12 @@
   border: 0;
   cursor: pointer;
 }
-.publicFooter a:hover,
-.publicFooter button:hover {
-  color: var(--ink);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .publicFooter a:hover,
+  .publicFooter button:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
 }
 .footerLegal {
   display: flex;

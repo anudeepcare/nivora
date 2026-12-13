@@ -685,10 +685,6 @@ html[data-theme="dark"]
   text-transform: none;
   letter-spacing: normal;
 }
-#auryn-app main#content [data-stock-overview] [data-checks] summary {
-  min-height: 42px;
-  border-block-start: 1px solid var(--line);
-}
 @media (max-width: 375px) {
   #auryn-app
     .product[data-shell][data-edition]

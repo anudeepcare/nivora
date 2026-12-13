@@ -72,9 +72,11 @@
   > :is(button, a) {
   font-size: max(1rem, 16px);
 }
-#auryn-app :is(.auryn-view-tabs, .auryn-detail-tabs) > :is(button, a):hover {
-  color: var(--ink);
-  background: var(--view-tab-hover);
+@media (hover: hover) and (pointer: fine) {
+  #auryn-app :is(.auryn-view-tabs, .auryn-detail-tabs) > :is(button, a):hover {
+    color: var(--ink);
+    background: var(--view-tab-hover);
+  }
 }
 #auryn-app
   .auryn-view-tabs

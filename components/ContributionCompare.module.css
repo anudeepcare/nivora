@@ -169,8 +169,10 @@
   line-height: 1.15;
   margin: 10px 0;
 }
-.open:hover {
-  background: var(--blue);
+@media (hover: hover) and (pointer: fine) {
+  .open:hover {
+    background: var(--blue);
+  }
 }
 .open:focus-visible {
   outline: 2px solid var(--ink);
@@ -351,8 +353,10 @@
 .toggle[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
-.toggle:hover {
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover {
+    background: var(--surface);
+  }
 }
 .toggle:focus-visible {
   outline: 2px solid var(--blue);

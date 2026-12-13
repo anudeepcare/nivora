@@ -77,8 +77,10 @@
   background: transparent;
   color: var(--plaid-muted, var(--muted));
 }
-.search > :global(form.search-box) > button:hover {
-  background: var(--plaid-ice, var(--surface-2));
+@media (hover: hover) and (pointer: fine) {
+  .search > :global(form.search-box) > button:hover {
+    background: var(--plaid-ice, var(--surface-2));
+  }
 }
 :global(#auryn-app) .search > :global(form.search-box) > button:focus-visible {
   outline: 2px solid var(--plaid-focus, var(--blue));

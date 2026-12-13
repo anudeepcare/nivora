@@ -250,6 +250,30 @@
   }
 }
 
+#auryn-app {
+  & main.ap-public :is(.public-tour-panel, .public-pace-note) a,
+  &
+    .plans-page.plans-public
+    :is(nav a:last-child, footer a, .button:not(.primary)) {
+    color: var(--journal-accent);
+  }
+  & main[data-plaid-page="contact"] button.button.primary {
+    color: #fff;
+    background-color: #6046c2;
+  }
+}
+
+/* Moving focus must finish positioning the target before a follow-up tap.
+   Native touch scrolling and transitions on the control remain independent. */
+@media (hover: none), (pointer: coarse) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+html[data-motion="reduce"] {
+  scroll-behavior: auto;
+}
+
 /* Hover only advertises the target. Selection and focus keep their own cues. */
 @media (hover: hover) and (pointer: fine) {
   #auryn-app {
@@ -506,14 +530,6 @@
 }
 
 /* Neutralize the historical blue wash and lift on legacy controls. */
-#auryn-app
-  .product[data-shell][data-edition]
-  main#content
-  .approved-research-page
-  details:not([data-quote-context])
-  > summary:hover {
-  background-color: transparent;
-}
 #auryn-app .mp-auth .mp-button:hover,
 #auryn-app .product[data-shell] :is(.button, .btn).primary:hover {
   filter: none;
@@ -535,6 +551,620 @@
     }
     & .text-link:hover {
       text-decoration: none;
+    }
+  }
+}
+
+/* Section navigation has an underline. Value selectors have an inset surface.
+   Keep the same font metrics in resting, selected and pointer states. */
+#auryn-app .product[data-shell][data-edition] main#content {
+  &
+    .auryn-view-tabs:not(
+      [data-nested-navigation],
+      [data-research-nav],
+      .research-compact-tabs
+    ) {
+    column-gap: clamp(3px, 0.6vw, 12px);
+    row-gap: 4px;
+    background: none;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    & > :is(button, a) {
+      padding: 9px clamp(6px, 0.53vw, 12px);
+      background: transparent;
+      color: var(--muted);
+      min-height: 44px;
+      font-weight: 550;
+      border-radius: 0;
+      box-shadow: none;
+      border: 0;
+      &:is(
+        [aria-pressed="true"],
+        [aria-selected="true"],
+        [aria-current="page"],
+        .active
+      ) {
+        color: var(--journal-accent);
+        background: none;
+        box-shadow: inset 0 -2px currentColor;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:enabled:not(
+            [aria-pressed="true"],
+            [aria-selected="true"],
+            [aria-current],
+            .active
+          ):hover,
+        &:any-link:hover {
+          background: transparent;
+          color: var(--journal-accent);
+          border-color: transparent;
+        }
+      }
+      &:focus-visible {
+        outline-offset: -3px;
+      }
+    }
+  }
+  &
+    :is(
+      .auryn-detail-tabs,
+      .auryn-view-tabs[data-research-nav="detail"],
+      [aria-label="Business path metric"]
+    ) {
+    align-items: stretch;
+    border-radius: 12px;
+    padding: 3px;
+    gap: 3px;
+    max-width: 100%;
+    background: color-mix(in srgb, var(--muted) 9%, var(--card));
+    & > button {
+      padding: 7px 12px;
+      line-height: 1.35;
+      font-weight: 560;
+      min-width: 0;
+      min-height: 36px;
+      background: none;
+      color: var(--muted);
+      border: 0;
+      border-radius: 9px;
+      box-shadow: none;
+      &:is(
+        .active,
+        [aria-pressed="true"],
+        [aria-selected="true"],
+        [aria-current="page"]
+      ) {
+        background: var(--card);
+        color: var(--journal-accent);
+        box-shadow:
+          inset 0 0 0 1px var(--line),
+          0 1px 3px #16203c10;
+      }
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+      @media (pointer: coarse), (max-width: 767px) {
+        min-height: 44px;
+        padding-inline: 9px;
+      }
+    }
+  }
+
+  /* Text disclosures share one non-shifting affordance. Keep compound
+     summaries like quote, contract and source controls in their own layouts. */
+  & details:not([data-info-disclosure], [data-quote-context]) > summary {
+    user-select: none;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid var(--journal-accent);
+      outline-offset: -2px;
+    }
+  }
+  &
+    :is(
+      .approved-research-page,
+      [data-market-workspace],
+      .approved-workspace,
+      [data-plaid-page]
+    )
+    details:not(
+      [data-info-disclosure],
+      [data-quote-context],
+      [data-more-records]
+    )
+    > summary:not(:has(> *)) {
+    display: flex;
+    inline-size: auto;
+    max-inline-size: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    line-height: 1.45;
+    list-style: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ink);
+    font-weight: 570;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    &::-webkit-details-marker,
+    &::before {
+      display: none;
+    }
+    &::after {
+      content: "";
+      display: block;
+      width: 8px;
+      height: 8px;
+      flex: none;
+      border: solid currentColor;
+      border-width: 0 1.6px 1.6px 0;
+      background: none;
+      color: var(--journal-accent);
+      margin: 0 4px 4px auto;
+      transform: rotate(45deg);
+    }
+  }
+  &
+    :is(
+      .approved-research-page,
+      [data-market-workspace],
+      .approved-workspace,
+      [data-plaid-page]
+    )
+    details[open]:not(
+      [data-info-disclosure],
+      [data-quote-context],
+      [data-more-records]
+    )
+    > summary:not(:has(> *))::after {
+    margin-block: 4px 0;
+    transform: rotate(225deg);
+  }
+  &
+    :is(
+      .approved-research-page,
+      [data-market-workspace],
+      .approved-workspace,
+      [data-plaid-page]
+    )
+    details:not([data-info-disclosure], [data-quote-context])
+    > summary:not(:has(> *)) {
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--journal-accent);
+        background: none;
+      }
+    }
+  }
+  & .approved-research-page {
+    & [data-checks] > details {
+      border: 0;
+      border-block-start: 1px solid var(--line);
+      border-radius: 0;
+      background: none;
+      & > summary {
+        min-height: 46px;
+        padding: 9px 0;
+        border: 0;
+        background: transparent;
+        border-radius: 0;
+        box-shadow: none;
+        font-size: 0.89rem;
+        line-height: 1.4;
+        color: var(--ink);
+        gap: 8px;
+        & > strong {
+          font-size: 0.82rem;
+          max-width: 43%;
+          text-align: right;
+          overflow-wrap: anywhere;
+        }
+      }
+      & > p {
+        font-size: 0.85rem;
+        line-height: 1.55;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        & > summary:hover span {
+          color: var(--journal-accent);
+        }
+      }
+    }
+    & details[data-research-disclosure]:not([open]),
+    & details[data-research-disclosure][open] {
+      inline-size: 100%;
+      justify-self: stretch;
+    }
+    &
+      :is(
+        [data-research-disclosure],
+        [data-event-method],
+        [data-quiet],
+        [data-ratio-guide],
+        .chart-context,
+        [aria-label="Previous 12 months Pace history"] details,
+        [data-metrics-sheet] details
+      )
+      > summary:not(:has(> *)) {
+      padding: 11px 0;
+      font-size: 0.875rem;
+    }
+    &
+      :is(
+        [data-fold],
+        .accumulation-desk > details,
+        .ownership-workspace-tools,
+        .financial-detail-table,
+        details.value-model-fit
+      ) {
+      --fold-space: clamp(14px, 1.45vw, 20px);
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--card);
+      box-shadow: none;
+      & > summary:not(:has(> *)) {
+        margin: 0;
+        min-height: 48px;
+        padding: 11px var(--fold-space);
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 0;
+      }
+      &[open] {
+        padding: 0 var(--fold-space) var(--fold-space);
+        & > summary:not(:has(> *)) {
+          margin: 0 calc(-1 * var(--fold-space)) 14px;
+          border-bottom: 1px solid var(--line);
+        }
+      }
+    }
+    & .financial-detail-table,
+    & .shared-stamp:has(+ .financial-detail-table) {
+      margin-block: 0;
+    }
+    & .pace-rationale .accumulation-summary,
+    & .policy-rules > [data-policy-notes] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 32px;
+      align-items: start;
+      & :is(p, small, dl, dd, dt) {
+        margin: 0;
+        line-height: 1.55;
+        text-align: start;
+      }
+      & :is(p, dd) {
+        color: var(--ink);
+        font-size: 0.92rem;
+      }
+      & :is(small, dt) {
+        display: block;
+        color: var(--muted);
+        font-size: 0.83rem;
+      }
+      @media (max-width: 750px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+    }
+    & .policy-rules > [data-policy-notes] {
+      & > p {
+        color: var(--muted);
+        font-size: 0.87rem;
+      }
+      & p > strong:first-child {
+        display: block;
+        color: var(--ink);
+        font-size: 0.92rem;
+        margin-bottom: 4px;
+      }
+    }
+    & .pace-rationale .accumulation-summary {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      & > div {
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+      }
+      & > div:only-of-type {
+        grid-column: 1/-1;
+      }
+      & > dl {
+        display: grid;
+        grid-column: 1/-1;
+        grid-template-columns: subgrid;
+        gap: inherit;
+        padding: 14px 0 0;
+        border-top: 1px solid var(--line);
+      }
+      & > dl > div {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 4px;
+        border: 0;
+        padding: 0;
+      }
+    }
+    & .stance-line[aria-label] {
+      gap: 14px 30px;
+      align-items: start;
+      flex-wrap: wrap;
+    }
+    & .stance-line[aria-label] > div {
+      display: grid;
+      gap: 3px;
+    }
+    & .stance-line[aria-label] :is(dt, dd) {
+      margin: 0;
+    }
+    &
+      [data-metrics-sheet]
+      > details
+      > [aria-label="Previous 12 months Pace history"] {
+      background: none;
+      border: 0;
+      box-shadow: none;
+      padding: 4px 0 10px;
+      margin: 0;
+      border-radius: 0;
+    }
+    &
+      [aria-label="Previous 12 months Pace history"]
+      [aria-label="Monthly Pace readings"]
+      button {
+      padding: 7px 5px;
+      box-shadow: none;
+      border: 0;
+      &:focus-visible {
+        outline: 2px solid var(--journal-accent);
+        outline-offset: -2px;
+      }
+      &[aria-pressed="true"] :is(small, strong) {
+        color: var(--journal-accent);
+        font-weight: 650;
+      }
+    }
+    &
+      [aria-label="Pace historical evidence"]
+      dl:has(> div:nth-child(2):last-child) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & [aria-label="Pace historical evidence"] .sr-only {
+      white-space: nowrap;
+    }
+    & [aria-label="Pace historical evidence"] > p[role="status"] {
+      margin: 12px 0;
+      line-height: 1.55;
+    }
+    & .value-model-fit > div {
+      padding: 0;
+      border: 0;
+    }
+    & [aria-label="Additional business evidence"] {
+      margin-block-start: 14px;
+    }
+    & .value-model-fit .desk-footnote {
+      border-top: 1px solid var(--line);
+      margin: 0;
+      padding: 14px 0 0;
+      line-height: 1.55;
+    }
+    &
+      [data-atlas="ownership"][aria-label="Additional dated ownership source records"] {
+      border-top: 1px solid var(--line);
+      margin-top: 14px;
+      padding: 18px 0 0;
+      & > .section-head {
+        margin: 0;
+      }
+      & .ownership-source-aggregates {
+        margin-block: 14px;
+      }
+      & table caption {
+        padding-block: 14px;
+      }
+      & tbody th[scope="row"] {
+        background: transparent;
+      }
+      & .holder-share {
+        width: clamp(60px, 7vw, 110px);
+        margin-inline-end: 9px;
+        vertical-align: middle;
+        accent-color: var(--green);
+      }
+      & td[data-field="Ownership"] {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+}
+
+#auryn-app .product[data-shell][data-edition] main#content {
+  & .approved-research-page [data-desk="Financials"] {
+    & .financial-picture {
+      row-gap: 16px;
+    }
+    & .financing-context {
+      padding: clamp(14px, 1.5vw, 22px);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--card);
+      & > header.section-head {
+        padding: 0;
+        margin: 0 0 18px;
+      }
+      & .funding-metrics {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0;
+        padding: 0;
+        gap: 1px;
+        border-block: 1px solid var(--line);
+        background: var(--line);
+        & > section[data-kind] {
+          display: flex;
+          flex-flow: column;
+          align-items: stretch;
+          flex: 1 1 calc(25% - 1px);
+          min-width: 0;
+          padding: 14px;
+          gap: 4px;
+          margin: 0;
+          border: 0;
+          border-radius: 0;
+          background: var(--card);
+          box-shadow: none;
+          & button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            min-height: 32px;
+            max-width: 100%;
+            padding: 0;
+            text-align: start;
+            line-height: 1.4;
+            color: var(--muted);
+            white-space: normal;
+          }
+          & svg {
+            flex: none;
+          }
+          & strong {
+            color: var(--ink);
+            font-size: clamp(1.12rem, 1.6vw, 1.4rem);
+            line-height: 1.3;
+            font-weight: 630;
+            overflow-wrap: anywhere;
+            margin-top: auto;
+            font-variant-numeric: tabular-nums;
+          }
+        }
+        @media (min-width: 960px) {
+          &:has(> :is(:nth-child(6), :nth-child(9)):last-child) > section {
+            flex-basis: calc(33.333% - 1px);
+          }
+        }
+        @media (max-width: 959px) {
+          & > section[data-kind] {
+            flex-basis: calc(50% - 1px);
+            padding: 11px 9px;
+          }
+        }
+        @media (max-width: 374px) {
+          & > section[data-kind] {
+            flex-basis: 100%;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            & strong {
+              margin: 0;
+              text-align: end;
+            }
+          }
+        }
+      }
+      & .funding-basis {
+        display: flex;
+        align-items: center;
+        gap: 6px 16px;
+        flex-wrap: wrap;
+        border: 0;
+        margin: 14px 0 0;
+        padding: 0;
+      }
+    }
+  }
+  & [data-market-workspace] {
+    & > section > header:first-child {
+      margin-bottom: 14px;
+    }
+    & [data-market-report] {
+      @media (max-width: 960px) {
+        & tbody tr > td[data-field] {
+          padding: 0;
+          text-align: start;
+        }
+      }
+      @media (min-width: 1060px) {
+        &[data-market-report="insider"] [role="group"].auryn-detail-tabs {
+          margin-block: 0;
+          align-self: end;
+          & > button {
+            min-height: 40px;
+          }
+        }
+      }
+      & > header h2 {
+        font-size: 1.3rem;
+        font-weight: 640;
+        margin: 0 0 5px;
+      }
+      & > p,
+      & > header > p {
+        margin: 0 0 12px;
+        line-height: 1.5;
+      }
+      & > details {
+        margin: 10px 0 14px;
+        border-block: 1px solid var(--line);
+      }
+      & > details[open] {
+        padding-bottom: 10px;
+      }
+      & > details summary:not(:has(> *)) {
+        width: 100%;
+        padding: 10px 0;
+        font-size: 0.875rem;
+      }
+      & label :is(input, select) {
+        min-height: 46px;
+        padding-block: 9px;
+        line-height: 1.4;
+      }
+      & [aria-label="Earnings view"] {
+        margin-bottom: 16px;
+      }
+      @media (max-width: 680px) {
+        & [aria-label="Earnings view"] {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 2px;
+          & button {
+            padding: 9px 5px;
+            width: 100%;
+          }
+        }
+        & [aria-label="Calendar window"],
+        & [aria-label="Activity direction"],
+        & [aria-label="Insider lookback"] {
+          display: flex;
+          width: 100%;
+          & button {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 7px 4px;
+            white-space: normal;
+          }
+        }
+      }
     }
   }
 }

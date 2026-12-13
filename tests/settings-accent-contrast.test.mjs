@@ -62,12 +62,26 @@ test("workspace navigation and action text uses readable accent without changing
   );
   const selectors = [
     '.nav a[aria-current="page"]',
-    ".nav a:hover,\n.nav button:hover",
+
     ".actions button:last-child",
     '.shell .dock a[aria-current="page"] svg',
   ];
   for (const selector of selectors) {
     const rule = css.nodes.find((r) => r.selector === selector);
+    assert.ok(rule, selector);
+    assert.equal(
+      rule.nodes.find((d) => d.prop === "color").value,
+      "var(--accent-text, var(--blue))",
+    );
+  }
+  const pointerRules = css.nodes
+    .filter(
+      (r) =>
+        r.name === "media" && r.params === "(hover: hover) and (pointer: fine)",
+    )
+    .flatMap((m) => m.nodes);
+  for (const selector of [".nav a:hover", ".nav button:hover"]) {
+    const rule = pointerRules.find((r) => r.selectors?.includes(selector));
     assert.ok(rule, selector);
     assert.equal(
       rule.nodes.find((d) => d.prop === "color").value,

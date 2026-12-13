@@ -276,9 +276,13 @@
 .watchLedger.watchLedger :global(.holdings-table) tbody tr {
   background: var(--card);
 }
-.watchLedger.watchLedger :global(.holdings-table) tbody tr:hover,
 .watchLedger.watchLedger :global(.holdings-table) tbody tr:focus-within {
   background: var(--surface-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .watchLedger.watchLedger :global(.holdings-table) tbody tr:hover {
+    background: var(--surface-2);
+  }
 }
 .watchLedger.watchLedger :global(.holdings-table) td {
   vertical-align: middle;

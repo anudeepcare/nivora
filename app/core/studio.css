@@ -131,10 +131,15 @@
       color: var(--ink);
       font-weight: 550;
     }
-    & [role="group"] button[aria-pressed="true"],
-    & :is(nav a, button):hover {
+    & [role="group"] button[aria-pressed="true"] {
       color: var(--journal-accent);
       background: var(--tint);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      & :is(nav a, button):hover {
+        color: var(--journal-accent);
+        background: var(--tint);
+      }
     }
     & nav small {
       color: var(--muted);
@@ -758,7 +763,7 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
     text-transform: uppercase;
   }
   & h1 {
-    font: 400 clamp(2.4rem, 5.5vw, 4rem) / 1.1 var(--journal-head);
+    font: 400 clamp(2.25rem, 4.5vw, 3.25rem) / 1.12 var(--journal-head);
     margin: 10px auto 22px;
     color: var(--ink);
     letter-spacing: -0.055em;
@@ -827,10 +832,15 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
   & [data-topics] button svg {
     color: var(--journal-accent);
   }
-  & [data-topics] button:hover,
   & .help-search-result button {
     background: var(--tint);
     color: var(--journal-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    & [data-topics] button:hover {
+      background: var(--tint);
+      color: var(--journal-accent);
+    }
   }
   & [data-topics] button[aria-pressed="true"],
   & [data-doc-contact] a {
@@ -872,9 +882,18 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
     gap: 16px;
     align-items: center;
     justify-content: space-between;
-    min-height: 62px;
+    min-height: 60px;
     padding: 16px 0;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    user-select: none;
     color: var(--ink);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--journal-accent);
+      }
+    }
     font: 620 1.03rem/1.45 var(--font-ui);
     list-style: none;
   }
@@ -974,7 +993,7 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
     & [data-topics] {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px;
+      gap: 8px;
     }
     & [data-topics] button {
       padding: 8px;
@@ -1043,7 +1062,9 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
   .document-sections
   details[open]
   > summary::after {
-  rotate: 45deg;
+  background-size:
+    14px 1.6px,
+    0 0;
 }
 #auryn-app
   .product[data-shell][data-edition]

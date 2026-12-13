@@ -48,9 +48,11 @@ body
   font-weight: 500;
   box-shadow: none;
 }
-body [data-nested-navigation] > button:hover {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+@media (hover: hover) and (pointer: fine) {
+  body [data-nested-navigation] > button:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  }
 }
 body [data-nested-navigation] > button:focus-visible {
   outline: 2px solid var(--blue);

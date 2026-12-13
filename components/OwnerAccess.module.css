@@ -211,8 +211,10 @@
   color: var(--red);
   margin-right: 0;
 }
-.members tr:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .members tr:hover {
+    background: var(--surface-2);
+  }
 }
 .danger {
   margin-top: 16px;
@@ -514,8 +516,10 @@
   font-size: 13px;
   text-decoration: none;
 }
-.back:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    color: var(--ink);
+  }
 }
 @media (max-width: 600px) {
   .heading {

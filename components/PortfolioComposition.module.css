@@ -242,8 +242,10 @@
     white-space: normal;
     cursor: pointer;
   }
-  .phoneActions button:hover {
-    background: var(--plaid-ice, var(--surface-2));
+  @media (hover: hover) and (pointer: fine) {
+    .phoneActions button:hover {
+      background: var(--plaid-ice, var(--surface-2));
+    }
   }
   .phoneHoldings :focus-visible {
     outline: 2px solid var(--plaid-focus, var(--blue));
@@ -266,8 +268,10 @@
   opacity: 0.14;
   z-index: -1;
 }
-.allocationList .weightRow:hover {
-  background: var(--reading-soft);
+@media (hover: hover) and (pointer: fine) {
+  .allocationList .weightRow:hover {
+    background: var(--reading-soft);
+  }
 }
 .expandWeights {
   font: 620 14px var(--font-ui);

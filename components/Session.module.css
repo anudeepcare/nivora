@@ -137,8 +137,10 @@
   font-size: 13px;
   font-weight: 700;
 }
-.auth .main :global(.mp-form-submit:hover:not(:disabled)) {
-  background: #3b4ed2;
+@media (hover: hover) and (pointer: fine) {
+  .auth .main :global(.mp-form-submit:hover:not(:disabled)) {
+    background: #3b4ed2;
+  }
 }
 .auth .main :global(.mp-switch-auth) {
   display: flex;
@@ -288,9 +290,11 @@
   color: var(--muted);
   cursor: pointer;
 }
-.auth .main :global(.mp-password-field) > button:hover {
-  background: var(--surface);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .auth .main :global(.mp-password-field) > button:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
 }
 .auth .main :global(.mp-password-field) svg {
   width: 20px;

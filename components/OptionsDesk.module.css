@@ -293,8 +293,10 @@
   font-weight: 400;
   color: var(--muted);
 }
-.options_scroll tbody tr:hover {
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  .options_scroll tbody tr:hover {
+    background: var(--surface);
+  }
 }
 .options_type {
   text-transform: capitalize;

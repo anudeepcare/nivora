@@ -110,8 +110,10 @@
   color: var(--plaid-ink, var(--ink));
   border-radius: 20px;
 }
-.page.page.page :global(.support-introduction) a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .page.page.page :global(.support-introduction) a:hover {
+    text-decoration: underline;
+  }
 }
 .page.page.page :global(.support-introduction) a:focus-visible {
   outline: 2px solid var(--accent-solid);

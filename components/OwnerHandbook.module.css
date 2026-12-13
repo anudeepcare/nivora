@@ -144,10 +144,15 @@
 .topics a > span {
   font-variant-numeric: tabular-nums;
 }
-.topics a:hover,
 .topics a[aria-current="location"] {
   background: var(--plaid-ice, var(--surface-2));
   color: var(--plaid-ink, var(--ink));
+}
+@media (hover: hover) and (pointer: fine) {
+  .topics a:hover {
+    background: var(--plaid-ice, var(--surface-2));
+    color: var(--plaid-ink, var(--ink));
+  }
 }
 .topics a[aria-current="location"] {
   background: var(--plaid-ice, var(--surface-2));

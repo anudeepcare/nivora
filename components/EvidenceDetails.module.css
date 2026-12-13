@@ -11,8 +11,10 @@
   min-height: 32px;
   align-content: center;
 }
-.details > summary:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .details > summary:hover {
+    color: var(--ink);
+  }
 }
 .details > summary:focus-visible {
   outline: 2px solid var(--blue);

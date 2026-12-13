@@ -52,13 +52,15 @@ function EvidencePath({
           {forecast ? "Not a price forecast" : "Annual fiscal periods"}
         </small>
       </header>
-      <div className={s.readout}>
-        <strong>{selected ? money(selected.value) : "Not supplied"}</strong>
-        <span>
-          {selected ? dateLabel(selected.date) : "No comparable periods"}
-          <small>{selected?.currency ?? "Currency not supplied"}</small>
-        </span>
-      </div>
+      {points.length > 0 && (
+        <div className={s.readout}>
+          <strong>{selected ? money(selected.value) : "Not supplied"}</strong>
+          <span>
+            {selected ? dateLabel(selected.date) : "No comparable periods"}
+            <small>{selected?.currency ?? "Currency not supplied"}</small>
+          </span>
+        </div>
+      )}
       {plot.dots.length ? (
         <>
           <div className={s.axisSummary} aria-label="Chart scale">
@@ -190,11 +192,13 @@ function EvidencePath({
             )}
         </div>
       )}
-      <p className={s.change}>
-        {growth == null
-          ? "Comparable annual growth not established."
-          : `${percent(growth, true)} between the latest two ${forecast ? "estimate" : "reported"} periods.`}
-      </p>
+      {plot.dots.length > 0 && (
+        <p className={s.change}>
+          {growth == null
+            ? "Comparable annual growth not established."
+            : `${percent(growth, true)} between the latest two ${forecast ? "estimate" : "reported"} periods.`}
+        </p>
+      )}
     </section>
   );
 }
@@ -238,8 +242,7 @@ export default function PaceEvidenceJourney({
     <section className={s.root} aria-label="Pace business evidence journey">
       <header className={s.heading}>
         <div>
-          <span>BUSINESS PATH</span>
-          <h3>What changed. What is expected next.</h3>
+          <h3>Reported results and analyst estimates</h3>
         </div>
         <div
           className={s.toggle}

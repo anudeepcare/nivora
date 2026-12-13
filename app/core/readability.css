@@ -156,9 +156,11 @@ body .approved-research-page .ask-auryn .prompt-row button {
   text-align: left;
   cursor: pointer;
 }
-body .approved-research-page .ask-auryn .prompt-row button:hover {
-  border-color: var(--ownership-icon);
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  body .approved-research-page .ask-auryn .prompt-row button:hover {
+    border-color: var(--ownership-icon);
+    background: var(--surface);
+  }
 }
 body .approved-research-page .financing-context > header p {
   max-width: 80ch;
@@ -226,13 +228,15 @@ body .approved-research-page .technical-dashboard .technical-desk-groups dd {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-body
-  .approved-research-page
-  .technical-dashboard
-  .technical-desk-groups
-  dl
-  > div:hover {
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  body
+    .approved-research-page
+    .technical-dashboard
+    .technical-desk-groups
+    dl
+    > div:hover {
+    background: var(--surface);
+  }
 }
 body .approved-research-page .technical-dashboard .technical-level-grid {
   border: 0;

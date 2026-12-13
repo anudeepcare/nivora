@@ -87,9 +87,11 @@
   border-radius: 3px;
   background: var(--blue);
 }
-.nav a:hover,
-.nav button:hover {
-  color: var(--accent-text, var(--blue));
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover,
+  .nav button:hover {
+    color: var(--accent-text, var(--blue));
+  }
 }
 .searchTrigger {
   margin-left: auto;
@@ -1002,9 +1004,13 @@
   font-size: 14px;
   font-weight: 600;
 }
-.shell .header .nav .moreTrigger:hover,
 .shell .header .nav .moreTrigger[data-active="true"] {
   color: var(--nav-active);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shell .header .nav .moreTrigger:hover {
+    color: var(--nav-active);
+  }
 }
 .shell .header .nav .moreTrigger[data-active="true"]::after {
   content: "";

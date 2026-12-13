@@ -130,9 +130,11 @@
 .row[data-kind="alert"] svg {
   color: var(--muted);
 }
-.action:hover,
-.read:hover {
-  color: var(--auryn-violet, var(--ink));
+@media (hover: hover) and (pointer: fine) {
+  .action:hover,
+  .read:hover {
+    color: var(--auryn-violet, var(--ink));
+  }
 }
 .actions {
   display: flex;

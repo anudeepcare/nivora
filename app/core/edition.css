@@ -309,8 +309,13 @@
 #auryn-app
   [data-edition]
   footer[data-auryn-footer]
-  :is(a:hover, button:hover, button[aria-expanded="true"]) {
+  button[aria-expanded="true"] {
   color: var(--auryn-violet);
+}
+@media (hover: hover) and (pointer: fine) {
+  #auryn-app [data-edition] footer[data-auryn-footer] :is(a, button):hover {
+    color: var(--auryn-violet);
+  }
 }
 #auryn-app
   [data-edition]

@@ -10,6 +10,8 @@ import {
   earningsSessions,
   earningsWindow,
 } from "@/lib/global-earnings";
+import { dateLabel } from "@/lib/format";
+import { marketTime } from "@/lib/market-time";
 import s from "./GlobalEarningsCalendar.module.css";
 const sessions = {
   before_open: "Before open",
@@ -40,7 +42,11 @@ export default function GlobalEarningsCalendar() {
     };
   }, []);
   return (
-    <section className={s.root} aria-label="Market earnings calendar">
+    <section
+      className={s.root}
+      aria-label="Market earnings calendar"
+      data-market-report="earnings"
+    >
       <header>
         <h2>Earnings calendar</h2>
         <p>
@@ -184,7 +190,7 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
             <div className={s.windowLabel}>
               <span>Window</span>
               <strong>
-                {data.windowStart} – {data.windowEnd}
+                {dateLabel(data.windowStart)} – {dateLabel(data.windowEnd)}
               </strong>
             </div>
           </div>
@@ -199,12 +205,12 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
               {data.windowStart}–{data.windowEnd} · calendar day boundary:
               America/New_York. Session labels follow the provider; exact
               release times are not inferred. Snapshot received{" "}
-              {data.retrievedAt.replace("T", " ").replace(/\.\d+Z$/, " UTC")}.
+              {marketTime(data.retrievedAt)}.
             </p>
             <p className={s.note}>
               Provider snapshot built{" "}
               {data.generatedAt
-                ? data.generatedAt.replace("T", " ")
+                ? marketTime(data.generatedAt)
                 : "at an unavailable time"}
               . Server snapshots are cached for 24 hours; this loaded view can
               be older. Check the receipt date above. Schedules may change
@@ -247,11 +253,11 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
                 <tbody>
                   {shown.map((e) => (
                     <tr key={`${e.ticker}:${e.date}`}>
-                      <td>
-                        <time dateTime={e.date}>{e.date}</time>
+                      <td data-field="Date / session">
+                        <time dateTime={e.date}>{dateLabel(e.date)}</time>
                         <small>{sessions[e.session]}</small>
                       </td>
-                      <td>
+                      <td data-field="Company">
                         <Link
                           href={`/research/${encodeURIComponent(e.ticker)}?tab=News`}
                         >
@@ -259,7 +265,7 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
                         </Link>
                         <small>{e.company}</small>
                       </td>
-                      <td>
+                      <td data-field="Status / period">
                         <span className={s.status} data-confirmed={e.confirmed}>
                           {e.confirmed ? "Confirmed" : "Estimated"}
                         </span>
@@ -267,14 +273,14 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
                           {e.quarter ?? "Fiscal quarter not supplied"}
                         </small>
                       </td>
-                      <td>
+                      <td data-field="EPS estimate">
                         <span
                           className={e.eps === null ? s.missing : s.metricValue}
                         >
                           {figure(e.eps)}
                         </span>
                       </td>
-                      <td>
+                      <td data-field="Revenue estimate">
                         <span
                           className={
                             e.revenue === null ? s.missing : s.metricValue
@@ -283,10 +289,10 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
                           {figure(e.revenue)}
                         </span>
                       </td>
-                      <td>
+                      <td data-field="Call details">
                         {e.callTime ? (
-                          <time dateTime={e.callTime}>
-                            {e.callTime.replace("T", " ")}
+                          <time dateTime={e.callTime} title={e.callTime}>
+                            {marketTime(e.callTime)}
                           </time>
                         ) : (
                           <span>Time not supplied</span>
@@ -312,20 +318,26 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
               This does not establish that no companies report in the window.
             </p>
           )}
-          <div className={s.controls}>
-            <button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-              Previous
-            </button>
-            <span>
-              Page {page + 1} of {Math.max(1, Math.ceil(filtered.length / 25))}
-            </span>
-            <button
-              disabled={(page + 1) * 25 >= filtered.length}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </button>
-          </div>
+          {filtered.length > 25 && (
+            <div className={s.controls}>
+              <button
+                disabled={page === 0}
+                onClick={() => setPage((p) => p - 1)}
+              >
+                Previous
+              </button>
+              <span>
+                Page {page + 1} of{" "}
+                {Math.max(1, Math.ceil(filtered.length / 25))}
+              </span>
+              <button
+                disabled={(page + 1) * 25 >= filtered.length}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </>
       ) : null}
     </>

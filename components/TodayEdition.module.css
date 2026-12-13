@@ -771,9 +771,13 @@
   font: 500 0.8125rem/1.4 var(--font-ui);
   color: var(--muted);
 }
-.reviewControl[aria-expanded="true"],
-.reviewControl:hover {
+.reviewControl[aria-expanded="true"] {
   background: var(--reading-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .reviewControl:hover {
+    background: var(--reading-soft);
+  }
 }
 .reviewChevron {
   display: inline-block;

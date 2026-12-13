@@ -3,11 +3,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { useResource } from "./Session";
 import type { MarketInsider } from "@/lib/market-insider";
+import { dateLabel } from "@/lib/format";
+import { marketTime } from "@/lib/market-time";
 import s from "./GlobalEarningsCalendar.module.css";
 export default function MarketInsiderActivity() {
   const [days, setDays] = useState(90);
   return (
-    <section className={s.root} aria-label="Market insider activity">
+    <section
+      className={s.root}
+      aria-label="Market insider activity"
+      data-market-report="insider"
+    >
       <header>
         <h2>Insider activity</h2>
         <p>
@@ -60,64 +66,73 @@ function Activity({ days }: { days: number }) {
   if (!data) return <p role="status">Insider activity unavailable.</p>;
   return (
     <>
-      <details>
-        <summary>Source and coverage</summary>
-        <p className={s.note}>
-          SentiSense insider activity API. Full provider data requires PRO; free
-          access is limited to a preview. These ranked company lists are not
-          exhaustive SEC filing coverage.
-        </p>
-      </details>
-      <p className={s.note}>
-        Received {data.receivedAt} · Server cache: 15 minutes. This loaded view
-        may be older; no provider update timestamp is supplied.
-      </p>
       {data.isPreview && (
         <p className={s.notice}>
-          Provider preview: up to five companies per direction. Full provider
-          access requires an eligible provider plan; this does not establish
-          your account entitlement.
+          Limited provider preview · up to five companies per direction.
         </p>
       )}
-      <p className={s.note}>
-        Selling totals exclude tax withholding (code F), but include
-        dispositions to the issuer (code D). They are not a measure of
-        discretionary open-market selling. No net-flow or market-wide total is
-        inferred from these ranked lists.
-      </p>
-      <div
-        className="auryn-detail-tabs"
-        role="group"
-        aria-label="Activity direction"
-      >
-        {(["buys", "sells"] as const).map((d) => (
-          <button
-            key={d}
-            aria-pressed={direction === d}
-            onClick={() => {
-              setDirection(d);
-              setPage(0);
-            }}
-          >
-            {d === "buys" ? "Reported buying" : "Reported selling"}
-          </button>
-        ))}
+      <div className={s.insiderFilters}>
+        <div
+          className="auryn-detail-tabs"
+          role="group"
+          aria-label="Activity direction"
+        >
+          {(["buys", "sells"] as const).map((d) => (
+            <button
+              key={d}
+              aria-pressed={direction === d}
+              onClick={() => {
+                setDirection(d);
+                setPage(0);
+              }}
+            >
+              {d === "buys" ? "Reported buying" : "Reported selling"}
+            </button>
+          ))}
+        </div>
+        <div className={s.filters}>
+          <label>
+            Company or ticker
+            <input
+              type="search"
+              placeholder="Filter companies"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(0);
+              }}
+            />
+          </label>
+        </div>
       </div>
-      <div className={s.filters}>
-        <label>
-          Company or ticker
-          <input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(0);
-            }}
-          />
-        </label>
-      </div>
+      {direction === "sells" && (
+        <p className={s.note}>
+          Reported sales can include transfers back to the issuer. They may
+          overstate open-market selling.
+        </p>
+      )}
+      <details className={s.disclosure}>
+        <summary>Source and coverage</summary>
+        <p className={s.note}>
+          SentiSense ranks companies from a subset of SEC filings. Selling
+          totals exclude tax withholding (code F) and include dispositions to
+          the issuer (code D). These lists cannot establish market-wide net
+          flows.
+        </p>
+        <p className={s.note}>
+          Received{" "}
+          <time dateTime={data.receivedAt} title={data.receivedAt}>
+            {marketTime(data.receivedAt)}
+          </time>
+          . The server caches results for 15 minutes. This page may be older.
+          The provider supplies no update time.
+        </p>
+      </details>
       {data.omitted > 0 && (
-        <p role="status">
-          {data.omitted} unsupported or out-of-window records withheld.
+        <p className={s.note} role="status">
+          {data.omitted}{" "}
+          {data.omitted === 1 ? "record excluded" : "records excluded"} for
+          incomplete data or dates outside this period.
         </p>
       )}
       {rows.length === 0 ? (
@@ -140,53 +155,60 @@ function Activity({ days }: { days: number }) {
                   <th>Reported value (USD)</th>
                   <th>Shares</th>
                   <th>Insiders / trades</th>
-                  <th>Latest transaction date</th>
+                  <th>Latest transaction</th>
                   <th>Latest insider / role</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.slice(page * 25, (page + 1) * 25).map((r) => (
                   <tr key={r.ticker}>
-                    <td>
+                    <td data-field="Company">
                       <Link
                         href={`/research/${encodeURIComponent(r.ticker)}?tab=Ownership`}
                       >
                         {r.ticker}
                       </Link>
-                      <br />
-                      {r.companyName}
+                      <small>{r.companyName}</small>
                     </td>
-                    <td>{number(r.totalValue)}</td>
-                    <td>{number(r.totalShares)}</td>
-                    <td>
+                    <td data-field="Value (USD)">{number(r.totalValue)}</td>
+                    <td data-field="Shares">{number(r.totalShares)}</td>
+                    <td data-field="Insiders / trades">
                       {r.insiderCount} / {r.tradeCount}
                     </td>
-                    <td>{r.latestDate}</td>
-                    <td>
+                    <td data-field="Latest transaction">
+                      <time dateTime={r.latestDate}>
+                        {dateLabel(r.latestDate)}
+                      </time>
+                    </td>
+                    <td data-field="Insider / role">
                       {r.latestInsider || "Not supplied"}
-                      <br />
-                      {r.latestTitle}
+                      <small>{r.latestTitle}</small>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className={s.controls}>
-            <button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-              Previous
-            </button>
-            <span>
-              {page * 25 + 1}–{Math.min(rows.length, (page + 1) * 25)} of{" "}
-              {rows.length} returned companies
-            </span>
-            <button
-              disabled={(page + 1) * 25 >= rows.length}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next
-            </button>
-          </div>
+          {rows.length > 25 && (
+            <div className={s.controls}>
+              <button
+                disabled={page === 0}
+                onClick={() => setPage((p) => p - 1)}
+              >
+                Previous
+              </button>
+              <span>
+                {page * 25 + 1}–{Math.min(rows.length, (page + 1) * 25)} of{" "}
+                {rows.length} returned companies
+              </span>
+              <button
+                disabled={(page + 1) * 25 >= rows.length}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </>
       )}
     </>

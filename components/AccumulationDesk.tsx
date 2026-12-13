@@ -524,43 +524,46 @@ export default function AccumulationDesk({
       {!weekly && <PaceHistoryInsights research={r} key={insightsKey} />}
       <details data-quiet="" className="policy-rules" data-research-disclosure>
         <summary>Pace assumptions</summary>
-        <p className="small muted">
-          P means Pace. Levels describe accumulation zones, not purchase
-          multiples, leverage or expected returns.{" "}
-          {signal &&
-            "historyBasis" in signal &&
-            signal.historyBasis === "limited" &&
-            "priorMonths" in signal && (
-              <strong className="dca-limited-history">
-                Limited listing history · {String(signal.priorMonths)} prior
-                completed months.{" "}
-              </strong>
-            )}
-          Completed periods stay fixed for unchanged input history; the forming
-          reading can change. A deeper price pullback does not establish a
-          better business or confirmed support.
-        </p>
-        <p>
-          <strong>Model {chosen.version}.</strong>{" "}
-          {weekly
-            ? "Weekly v1 uses 52 completed weeks and a robust fitted log-price trend. Its 2×/3×/4× gates use 12%/25%/40% drawdown and 0.7/1.35/2 robust spread units."
-            : "The current monthly model uses a fixed technical classifier across monthly price position, daily trend, volatility and momentum. Existing extension rules remain in place. Earlier observations and insufficient-history cases retain their original policy version. Conditional price levels are local transitions, not guarantees for all prices beyond a threshold."}{" "}
-          Weekly and monthly calculations differ. The historical simulation
-          remains monthly only. Historical readings do not establish future
-          outperformance.
-        </p>
-        <p>
-          US observations settle after 5 PM New York; crypto uses completed UTC
-          days. A completed month needs its final market session. Missing or
-          conflicting history is unscored, never a 0× instruction. Displayed
-          bands use the forming reading's window when available, otherwise the
-          last confirmed window; they do not predict future prices. Weekly
-          confirmation requires the final expected session (US Friday, adjusted
-          for standard Friday holidays; crypto Sunday UTC). Missing closes
-          withhold the reading. Weekly and monthly policies can disagree and
-          must not be combined as two contributions. Older v1/v2 evaluators
-          remain in the source for reproducibility.
-        </p>
+        <div data-policy-notes="">
+          <p className="small muted">
+            <strong>Reading a zone</strong>P means Pace. Each level describes an
+            accumulation zone. It sets no purchase amount, leverage or expected
+            return.{" "}
+            {signal &&
+              "historyBasis" in signal &&
+              signal.historyBasis === "limited" &&
+              "priorMonths" in signal && (
+                <strong className="dca-limited-history">
+                  Limited listing history · {String(signal.priorMonths)} prior
+                  completed months.{" "}
+                </strong>
+              )}
+            With the same data, closed readings stay fixed. The current reading
+            can change. A larger pullback alone says little about business
+            quality or support.
+          </p>
+          <p>
+            <strong>Model {chosen.version}</strong>
+            {weekly
+              ? "Weekly v1 fits a log-price trend to 52 completed weeks. Its 2×/3×/4× thresholds use drawdowns of 12%/25%/40% and 0.7/1.35/2 robust spread units."
+              : "Monthly readings use price position, daily trend, volatility and momentum. Earlier observations and short histories retain their original model versions. A conditional price marks a local transition. The same zone may not hold beyond a threshold."}{" "}
+            The historical simulation remains monthly only. Past readings cannot
+            establish future performance.
+          </p>
+          <p>
+            <strong>When readings close</strong>
+            US prices settle after 5 PM New York time. Crypto uses completed UTC
+            days. Each month needs its final session. Weeks close on the last
+            expected session, normally Friday for US markets and Sunday UTC for
+            crypto. Missing or conflicting closes leave the period unscored.
+          </p>
+          <p>
+            <strong>Using the bands</strong>
+            Bands use the current window when available, then the last confirmed
+            window. They describe observed prices. Weekly and monthly readings
+            can differ and should never be added together as two contributions.
+          </p>
+        </div>
       </details>
       {!weekly && (
         <button

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-function render(durationRange = null) {
+function render(durationRange = null, empty = false) {
   const source = fs.readFileSync("components/PaceHistoryInsights.tsx", "utf8");
   const ast = ts.createSourceFile("x.tsx", source, 99, true, 4);
   const js = ts.transpileModule(
@@ -34,6 +34,13 @@ function render(durationRange = null) {
     rows: [],
     version: "test",
   };
+  if (empty)
+    data.zones[0].outcomes = data.zones[0].outcomes.map(({ months }) => ({
+      months,
+      medianReturn: null,
+      worstDownside: null,
+      count: 0,
+    }));
   const Component = new Function(
     "React",
     "useMemo",
@@ -84,4 +91,11 @@ test("Pace duration range formats matching endpoints once with the right unit", 
       JSON.stringify(duration) + " should display as " + label,
     );
   }
+});
+
+test("Pace explains missing samples once and keeps the method accessible", () => {
+  const html = render(null, true);
+  assert.match(html, /No complete 6-, 12- or 24-month/);
+  assert.doesNotMatch(html, /Price change after entering the selected zone/);
+  assert.match(html, /Method and limitations/);
 });

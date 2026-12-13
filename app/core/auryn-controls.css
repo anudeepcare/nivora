@@ -202,8 +202,10 @@ html[data-theme="dark"]
   cursor: pointer;
   padding-block: 10px;
 }
-#auryn-app [data-auryn-footer] :is(a, summary, .help-trigger):hover {
-  color: var(--plaid-focus);
+@media (hover: hover) and (pointer: fine) {
+  #auryn-app [data-auryn-footer] :is(a, summary, .help-trigger):hover {
+    color: var(--plaid-focus);
+  }
 }
 @media (max-width: 767px) {
   #auryn-app [data-auryn-footer] {
@@ -242,9 +244,13 @@ html[data-theme="dark"]
   text-underline-offset: 0.15em;
   cursor: pointer;
 }
-#auryn-app .auryn-inline-link:hover,
 #auryn-app .auryn-inline-link:focus-visible {
   text-decoration: underline;
+}
+@media (hover: hover) and (pointer: fine) {
+  #auryn-app .auryn-inline-link:hover {
+    text-decoration: underline;
+  }
 }
 #auryn-app .auryn-inline-link > svg {
   flex: none;

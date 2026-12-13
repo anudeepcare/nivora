@@ -647,12 +647,15 @@ html[data-theme="dark"]
     gap: clamp(12px, 1.6vw, 26px);
   }
   @media (hover: hover) and (pointer: fine) {
-    & > summary:hover {
-      background: color-mix(in srgb, var(--auryn-violet) 6%, transparent);
+    & > summary:hover [data-reveal] {
+      color: var(--journal-accent);
     }
   }
+  & [data-reveal] {
+    color: var(--muted);
+  }
   & [data-close-track] {
-    margin-inline: 2px;
+    margin-inline: 9px;
     min-width: 30px;
   }
   & [data-close-track] i {

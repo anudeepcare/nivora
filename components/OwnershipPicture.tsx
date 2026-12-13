@@ -53,10 +53,9 @@ export default function OwnershipPicture({
           </div>
         </dl>
         <p className="small muted">
-          Source: {e.source || "not supplied"}. Aggregate reporting date not
-          supplied. Retrieval time is not the reporting date. Dates or share
-          bases can differ across sources, so these are not combined or shown as
-          a second current estimate.
+          {e.source || "Source unavailable"} · Aggregate reporting date not
+          supplied. Retrieval time is not the reporting date. Dates and share
+          bases can differ across sources.
         </p>
         {e.holders.length > 0 && (
           <div

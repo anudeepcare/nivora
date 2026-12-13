@@ -138,37 +138,31 @@ export default function ValueStudio({
       >
         <summary>Valuation methods</summary>
         <div className={layout.methodGrid}>
-          <header className="section-head">
-            <h3>
-              <SectionIcon name="Business" />
-              Valuation methods
-            </h3>
-          </header>
           {methods.methods.map((method) => (
             <div key={method.key}>
               <i data-state={method.status} />
               <div>
                 <strong>{method.name}</strong>
+                <span>
+                  {method.status === "available"
+                    ? "Available"
+                    : method.status === "unsuitable"
+                      ? "Different model"
+                      : "More evidence needed"}
+                </span>
                 <p>{method.reason}</p>
               </div>
-              <span>
-                {method.status === "available"
-                  ? "Available"
-                  : method.status === "unsuitable"
-                    ? "Different model"
-                    : "More evidence needed"}
-              </span>
             </div>
           ))}
         </div>
+        <p className="desk-footnote">
+          Multiples are reported observations and can use different dates from
+          the quote. A low multiple alone does not establish value.{" "}
+          {r.company.assetType === "crypto"
+            ? "Corporate earnings multiples do not apply to this instrument."
+            : "Review the reporting date, currency and earnings definition before comparing multiples."}
+        </p>
       </details>
-      <p className="desk-footnote">
-        Multiples are reported observations and can use different dates from the
-        quote. A low multiple alone does not establish value.{" "}
-        {r.company.assetType === "crypto"
-          ? "Corporate earnings multiples do not apply to this instrument."
-          : "Review the reporting date, currency and earnings definition before comparing multiples."}
-      </p>
     </div>
   );
 }
