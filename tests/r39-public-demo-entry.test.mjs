@@ -11,7 +11,7 @@ test("both public demo CTAs document-navigate directly to the account-free walkt
   );
   assert.match(
     opening,
-    /<a href="\/sample#product-guide" className=\{s.heroCta\}>\s*Explore the demo/,
+    /<a\s+href="\/sample#product-guide"\s+className=\{s.heroCta\}\s+data-demo-action=""\s*>\s*Explore the demo/,
   );
   assert.match(landing, /id="product-guide"/);
   assert.doesNotMatch(opening, /themeControl/);

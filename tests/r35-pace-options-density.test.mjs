@@ -5,9 +5,9 @@ import test from "node:test";
 const read = (file) => readFileSync(`components/${file}`, "utf8");
 test("Pace methods and Option positioning evidence remain native disclosures", () => {
   for (const [file, title] of [
-    ["AccumulationDesk.tsx", "See the rules and price assumptions"],
+    ["AccumulationDesk.tsx", "Pace assumptions"],
     ["PaceEvidenceJourney.tsx", "What would change the reading?"],
-    ["PaceHistoryInsights.tsx", "Confirmed vs temporary readings"],
+    ["PaceHistoryInsights.tsx", "Method and limitations"],
     ["SentiSensePanels.tsx", "Detailed positioning observations"],
   ]) {
     const source = read(file);
@@ -46,7 +46,7 @@ test("Options controls and guidance share a compact toolbar without removing sel
   const source = read("OptionsDesk.tsx");
   const toolbar =
     source
-      .split("<header className={deskStyles.commandBar}>")[1]
+      .split(/<header\s+className=\{deskStyles\.commandBar\}[^>]*>/)[1]
       ?.split("</header>")[0] ?? "";
   assert.match(toolbar, /aria-label="Expiration date"/);
   assert.match(toolbar, /aria-label="Options sections"/);

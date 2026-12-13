@@ -175,7 +175,8 @@ function loadComponent(file, name, bindings) {
     DecisionInsights: () => null,
     ...bindings,
   };
-  if (name === "AccumulationDesk") bindings.PaceDial = loadComponent(file, "PaceDial", { React });
+  if (name === "AccumulationDesk")
+    bindings.PaceDial = loadComponent(file, "PaceDial", { React });
   const ast = ts.createSourceFile(
     file,
     fs.readFileSync(file, "utf8"),
@@ -190,8 +191,8 @@ function loadComponent(file, name, bindings) {
     .filter(
       (node) =>
         ts.isVariableStatement(node) &&
-        node.declarationList.declarations.some(
-          (d) => ["lensColors", "dialInk", "dialZones"].includes(d.name.getText(ast)),
+        node.declarationList.declarations.some((d) =>
+          ["lensColors", "dialInk", "dialZones"].includes(d.name.getText(ast)),
         ),
     )
     .map((node) => node.getText(ast))
@@ -216,7 +217,11 @@ function loadComponent(file, name, bindings) {
   );
 }
 const empty = () => null;
-const PriceSensitivity = loadComponent("components/PriceSensitivity.tsx", "PriceSensitivity", { React, useState: React.useState, ...format });
+const PriceSensitivity = loadComponent(
+  "components/PriceSensitivity.tsx",
+  "PriceSensitivity",
+  { React, useState: React.useState, ...format },
+);
 
 test("Financials avoids duplicate overview tiles and retains statement rows with labelled detail groups", () => {
   const FinancialPicture = loadComponent(
@@ -374,7 +379,9 @@ test("Research outlook does not fill missing coverage with three empty scenario 
 
 test("Product footer supplies copyright and a research disclosure without provider marketing", () => {
   const ProductFooter = loadComponent("components/Ui.tsx", "ProductFooter", {
-    React, useId: React.useId, useState: React.useState,
+    React,
+    useId: React.useId,
+    useState: React.useState,
     Link: ({ children, ...props }) => React.createElement("a", props, children),
     Help: ({ children, trigger }) =>
       React.createElement(
@@ -942,7 +949,10 @@ test("the single settings page preserves account, membership and help", () => {
     React,
     useState: React.useState,
     useEffect: () => {},
-    useState: React.useState,
+    Radio: empty,
+    Palette: empty,
+    BookOpen: empty,
+    UserRound: empty,
     useProduct: () => ({
       demo: false,
       workspace: { email: "reader@example.com" },
@@ -1859,9 +1869,9 @@ test("new Advanced dashboard exposes actual distributions and risk charts with n
     React.createElement(View, { research: demoData.research.MSFT }),
   );
   assert.match(html, /Historical drawdown from the running closing peak/);
-  assert.match(html, /Return distribution/);
+  assert.match(html, /Daily return distribution/);
   assert.match(html, /Typical daily traded value/);
-  assert.match(html, /Volatility regime/);
+  assert.match(html, /Short- and long-term volatility/);
   assert.doesNotMatch(html, /NaN|Infinity|type="number"|win probability/);
 });
 
@@ -3161,7 +3171,10 @@ test("overview restores production historical fallback without replacing qualifi
     const html = render();
     assert.match(html, /\$100\.00/);
     assert.match(html, /aria-label="Selected AURYN valuation model"/);
-    assert.doesNotMatch(html, /aria-label="Historical return percentile cases"/);
+    assert.doesNotMatch(
+      html,
+      /aria-label="Historical return percentile cases"/,
+    );
   }
   valuation = null;
   r.history = [];
@@ -3169,12 +3182,14 @@ test("overview restores production historical fallback without replacing qualifi
 });
 
 test("Pace dial marks one categorical zone and names each reading", () => {
-  const Dial = loadComponent("components/AccumulationDesk.tsx", "PaceDial", { React });
+  const Dial = loadComponent("components/AccumulationDesk.tsx", "PaceDial", {
+    React,
+  });
   for (let level = 0; level <= 4; level++) {
     const html = renderToStaticMarkup(React.createElement(Dial, { level }));
-    assert.ok(html.includes('aria-label="P' + level + ' · '));
+    assert.ok(html.includes('aria-label="P' + level + " · "));
     assert.equal((html.match(/data-active="true"/g) ?? []).length, 1);
-    assert.ok(html.includes('rotate(' + (level * 36 + 18) + ' 170 161)'));
+    assert.ok(html.includes("rotate(" + (level * 36 + 18) + " 170 161)"));
     assert.doesNotMatch(html, /NaN|undefined/);
   }
 });

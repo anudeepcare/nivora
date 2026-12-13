@@ -75,8 +75,18 @@ const ResearchNotes = dynamic(() => import("./ResearchNotes"), {
 const CompanyBrief = dynamic(() => import("./CompanyBrief"), {
   loading: () => <p role="status">Opening export tools…</p>,
 });
-import { selectedEnds, subscribe as subscribePeriod } from "@/lib/scenario-period";
-import { useMemo, useState, useRef, useLayoutEffect, useEffect, useSyncExternalStore } from "react";
+import {
+  selectedEnds,
+  subscribe as subscribePeriod,
+} from "@/lib/scenario-period";
+import {
+  useMemo,
+  useState,
+  useRef,
+  useLayoutEffect,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
 import { researchLink } from "@/lib/approved-workspace";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -326,7 +336,11 @@ export default function Research({ symbol }: { symbol: string }) {
         workspacePreferences.preferences.chartRange as (typeof ranges)[number],
       );
   }, [workspacePreferences.ready, workspacePreferences.preferences.chartRange]);
-  const fiscalEnd = useSyncExternalStore(subscribePeriod, () => selectedEnds.get(symbol) ?? "", () => "");
+  const fiscalEnd = useSyncExternalStore(
+    subscribePeriod,
+    () => selectedEnds.get(symbol) ?? "",
+    () => "",
+  );
   const [retainedCharts, setRetainedCharts] = useState<string[]>(() =>
     tab === "Snapshot" || tab === "Technicals" ? [tab] : [],
   );

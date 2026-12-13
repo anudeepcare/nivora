@@ -195,51 +195,9 @@
 .paceEvaluation input {
   min-height: 44px;
 }
-.paceEvaluation :global(.policy-results) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin-block: 12px;
-}
-.paceEvaluation :global(.policy-results) article {
-  padding: 12px 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-  min-width: 0;
-}
-.paceEvaluation :global(.policy-results) h4 {
-  margin: 0 0 6px;
-  font-size: 13px;
-  font-weight: 500;
-}
-.paceEvaluation :global(.policy-results) article > strong {
-  font-size: 22px;
-  font-weight: 500;
-}
-.paceEvaluation :global(.policy-results) article > span {
-  font-size: 12px;
-}
-.paceEvaluation :global(.policy-results) dl {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 16px;
-  margin-top: 12px;
-}
-.paceEvaluation :global(.policy-results) dl > div {
-  display: grid;
-  gap: 3px;
-  font-size: 12px;
-}
-.paceEvaluation :global(.policy-results) dd {
-  overflow-wrap: anywhere;
-}
 @media (max-width: 600px) {
   .paceEvaluation {
     padding: 14px;
-  }
-  .paceEvaluation :global(.policy-results) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
   }
 }
 

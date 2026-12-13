@@ -65,17 +65,16 @@ export default function AdvancedDashboard({
           ))}
       </div>
       <div className="advanced-chart-grid">
-        <section className="drawdown-chart">
+        <section className="drawdown-chart" data-atlas="distribution">
           <header>
             <div>
-              <span className="eyebrow">Downside perspective</span>
-              <h3>Decline from the closing high</h3>
+              <h3>Decline from peak close</h3>
             </div>
             <strong>{percent(d.currentDrawdown)}</strong>
           </header>
           <p>
-            Below the highest supplied closing price. The curve shows the last{" "}
-            {n} observations; earlier peaks still count.
+            Last {n} sessions relative to the running high, including earlier
+            peaks.
           </p>
           <svg
             viewBox="0 0 1000 185"
@@ -109,9 +108,8 @@ export default function AdvancedDashboard({
             <span>{dateLabel(d.asOf)}</span>
           </footer>
         </section>
-        <section className="return-distribution">
+        <section className="return-distribution" data-atlas="distribution">
           <header>
-            <span className="eyebrow">Return distribution</span>
             <h3>Daily return distribution</h3>
             <p>
               {d.returnCount.toLocaleString()} observed close-to-close returns;
@@ -136,7 +134,6 @@ export default function AdvancedDashboard({
       <section className="advanced-measurements">
         <header className="section-head">
           <div>
-            <span className="eyebrow">Execution & recovery</span>
             <h3>Price gaps and recovery</h3>
           </div>
           <small>Completed prices · {dateLabel(d.asOf)}</small>
@@ -154,9 +151,8 @@ export default function AdvancedDashboard({
             ))}
         </div>
       </section>
-      <section className="volatility-comparison">
+      <section className="volatility-comparison" data-atlas="distribution">
         <div>
-          <span className="eyebrow">Volatility regime</span>
           <h3>Short- and long-term volatility</h3>
           <p>
             Annualized sample volatility. These windows overlap and do not
@@ -179,11 +175,14 @@ export default function AdvancedDashboard({
           ))}
         </div>
       </section>
-      <p className="desk-footnote">
-        Historical losses can be exceeded. Volume quality, splits and available
-        history affect these measurements. Use Trade plan to test explicit
-        sizing and slippage assumptions; no order is placed here.
-      </p>
+      <details data-quiet="">
+        <summary>Risk assumptions</summary>
+        <p className="desk-footnote">
+          Historical losses can be exceeded. Volume quality, splits and
+          available history affect these measurements. Use Trade plan to test
+          explicit sizing and slippage assumptions; no order is placed here.
+        </p>
+      </details>
     </section>
   );
 }

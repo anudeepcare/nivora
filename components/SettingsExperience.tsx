@@ -90,32 +90,14 @@ export function SettingsSignalPolicies({
               <small>DATA &amp; SIGNALS</small>
               <strong>Research panels</strong>
             </span>
-            <p>
-              Choose visible panels. Your data coverage and permissions stay
-              unchanged.
-            </p>
+            <p>Choose which panels appear in Research.</p>
           </header>
           {[
-            [
-              "Congressional transactions",
-              "House and Senate disclosures with filing-delay context.",
-            ],
-            [
-              "Insider transactions",
-              "Form 4 activity with role, plan, and 10b5-1 context.",
-            ],
-            [
-              "Institutional ownership",
-              "13F changes and concentration by reporting period.",
-            ],
-            [
-              "Options exposure",
-              "Available provider analytics; full option chains require separate entitlement.",
-            ],
-            [
-              "Technical indicators",
-              "Trend, momentum, volatility, volume, and reference levels.",
-            ],
+            ["Congressional transactions", "House and Senate disclosures"],
+            ["Insider transactions", "Form 4 filings and trading plans"],
+            ["Institutional ownership", "13F changes by reporting period"],
+            ["Options exposure", "Full chains require separate access"],
+            ["Technical indicators", "Trend, momentum, volume and volatility"],
           ].map(([label, detail], index) => (
             <label className="settings-policy-row" key={label}>
               <span>
@@ -159,8 +141,8 @@ export function SettingsSignalPolicies({
             </span>
           </header>
           <p className="settings-feature-status">
-            Create a rule for a company below. Results appear in Alerts after a
-            successful check, not by email or push.
+            Choose a rule to set up. Results appear in Alerts after a successful
+            check. Email and push delivery are off.
           </p>
           <div className="button-row" aria-label="Set up in-app alerts">
             <a className="button" href="alerts?type=monthly-zone">
@@ -187,15 +169,13 @@ export function SettingsSignalPolicies({
             </span>
           </header>
           <p className="settings-feature-status">
-            Saved review limits, not trade restrictions. Cash reserve is checked
-            for cash-funded additions; maximum loss is checked only for modeled
-            option strategies with defined loss.
+            These limits flag ideas for review. They never block a trade.
           </p>
           <label className="settings-policy-row">
             <span>
               <b>Single-position attention threshold</b>
               <small>
-                Your review threshold, not an allocation recommendation.
+                Flag a holding above this share of priced investments.
               </small>
             </span>
             <select
@@ -223,12 +203,12 @@ export function SettingsSignalPolicies({
               [
                 "maxLossPercent",
                 "Maximum loss per idea",
-                "Percentage of priced USD portfolio value, including recorded cash.",
+                "For defined-loss options, as a share of portfolio value including cash.",
               ],
               [
                 "cashReservePercent",
                 "Cash reserve",
-                "Protect this percentage of the same portfolio base in cash-funded addition reviews.",
+                "Share of portfolio value to keep in cash when reviewing purchases.",
               ],
             ] as const
           ).map(([key, label, detail]) => (

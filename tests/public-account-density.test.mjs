@@ -22,7 +22,9 @@ test("settings links to its notification section instead of duplicating the aler
   const source = read("SupportingViews.tsx").split(
     "export function Compare",
   )[0];
-  assert.match(source, /href="#settings-notifications"/);
+  assert.match(source, /\["settings-notifications", "Alerts", Bell\]/);
+  assert.match(source, /href=\{[`][#]\$\{id\}[`]\}/);
+  assert.match(source, /aria-controls=\{id\}/);
   assert.equal((source.match(/<span>Price alerts<\/span>/g) || []).length, 0);
 });
 test("research panel explanations have one visible accessible owner", () => {

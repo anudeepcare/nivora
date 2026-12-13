@@ -397,10 +397,10 @@ export default function OptionsDesk({
     (c) => c.delta !== null && c.type === "call",
   );
   return (
-    <div className={deskStyles.desk}>
+    <div className={deskStyles.desk} data-chain-desk="">
       {!!contracts.length && (
         <>
-          <header className={deskStyles.commandBar}>
+          <header className={deskStyles.commandBar} data-chain-nav="">
             <label className={deskStyles.expiryControl}>
               <span>Expiration date</span>
               <select

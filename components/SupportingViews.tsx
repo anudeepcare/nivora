@@ -27,6 +27,10 @@ import { settingsReturnHref } from "@/lib/settings-navigation";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  Radio,
+  Palette,
+  BookOpen,
+  UserRound,
   ArrowUpRight,
   Bell,
   FlaskConical,
@@ -66,42 +70,19 @@ export function Settings() {
   }, [prefix]);
   const [currentSection, setCurrentSection] = useState("settings-signals");
   useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        ".workspace-settings-groups section[id^=settings-]",
-      ),
-    );
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const visible = sections.filter((el) => el.getClientRects().length);
-      const hashTarget = visible.find(
-        (el) => "#" + el.id === window.location.hash,
+    const sync = () => {
+      const id = window.location.hash.slice(1);
+      setCurrentSection(
+        document
+          .getElementById(id)
+          ?.matches(".workspace-settings-groups > section")
+          ? id
+          : "settings-signals",
       );
-      const targetTop = hashTarget?.getBoundingClientRect().top;
-      const active =
-        targetTop != null &&
-        targetTop >= 60 &&
-        targetTop < window.innerHeight - 110
-          ? hashTarget
-          : (visible
-              .filter((el) => el.getBoundingClientRect().top <= 185)
-              .at(-1) ?? visible[0]);
-      if (active) setCurrentSection(active.id);
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    schedule();
-    window.addEventListener("scroll", schedule, true);
-    window.addEventListener("hashchange", schedule);
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule, true);
-      window.removeEventListener("hashchange", schedule);
-      window.removeEventListener("resize", schedule);
-    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
   }, []);
 
   useEffect(() => {
@@ -219,62 +200,49 @@ export function Settings() {
         </button>
       </div>
       <nav className="settings-section-links" aria-label="Settings sections">
-        <a
-          href="#settings-signals"
-          aria-current={
-            currentSection === "settings-signals" ? "location" : undefined
-          }
-        >
-          Signals
-        </a>
-        <a
-          href="#settings-appearance"
-          aria-current={
-            currentSection === "settings-appearance" ? "location" : undefined
-          }
-        >
-          Appearance
-        </a>
-        <a
-          href="#settings-research"
-          aria-current={
-            currentSection === "settings-research" ? "location" : undefined
-          }
-        >
-          Research
-        </a>
-        <a
-          href="#settings-policy"
-          aria-current={
-            currentSection === "settings-policy" ? "location" : undefined
-          }
-        >
-          Guardrails
-        </a>
-        <a
-          href="#settings-account"
-          aria-current={
-            currentSection === "settings-account" ? "location" : undefined
-          }
-        >
-          Account
-        </a>
-        <a
-          href="#settings-notifications"
-          aria-current={
-            currentSection === "settings-notifications" ? "location" : undefined
-          }
-        >
-          Alerts
-        </a>
+        {(
+          [
+            ["settings-signals", "Signals", Radio],
+            ["settings-appearance", "Appearance", Palette],
+            ["settings-research", "Research", BookOpen],
+            ["settings-policy", "Guardrails", ShieldCheck],
+            ["settings-account", "Account", UserRound],
+            ["settings-notifications", "Alerts", Bell],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            aria-current={currentSection === id ? "location" : undefined}
+            aria-controls={id}
+            onClick={(event) => {
+              if (
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey
+              )
+                return;
+              event.preventDefault();
+              window.history.replaceState(window.history.state, "", `#${id}`);
+              setCurrentSection(id);
+            }}
+          >
+            <Icon size={19} aria-hidden="true" />
+            {label}
+          </a>
+        ))}
       </nav>
-      <div className="workspace-settings-groups">
+      <div
+        className="workspace-settings-groups"
+        data-selected-section={currentSection}
+      >
         <SettingsSignalPolicies section="signals" />
         <section id="settings-appearance" className="workspace-setting-group">
           <header>
             <span>
               <small>APPEARANCE</small>
-              <strong>Accent and reading comfort</strong>
+              <strong>Display preferences</strong>
             </span>
           </header>
           <div className="workspace-setting-body">
@@ -285,7 +253,7 @@ export function Settings() {
           <header>
             <span>
               <small>RESEARCH</small>
-              <strong>Reading and workspace defaults</strong>
+              <strong>Research defaults</strong>
             </span>
           </header>
           <div className="workspace-setting-body">
@@ -351,6 +319,7 @@ export function Settings() {
       </div>
       <nav
         className="workspace-settings-shortcuts"
+        data-account-support={currentSection === "settings-account"}
         aria-label="Account and support"
       >
         <ContextLink page="help">

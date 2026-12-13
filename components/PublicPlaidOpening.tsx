@@ -315,7 +315,11 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
               Read company filings, compare valuations, and track what changed
               in the businesses you follow.
             </p>
-            <a href="/sample#product-guide" className={s.heroCta}>
+            <a
+              href="/sample#product-guide"
+              className={s.heroCta}
+              data-demo-action=""
+            >
               Explore the demo <ArrowRight size={21} />
             </a>
             <small>A product walkthrough. No invented live market data.</small>

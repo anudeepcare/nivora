@@ -12,7 +12,11 @@ function mobileDeclarations(file, selector) {
   postcss.parse(read(file)).walkRules(selector, (rule) => {
     if (
       rule.parent.type === "atrule" &&
-      rule.parent.params.includes(file.endsWith("PublicPlaidOpening.module.css") ? "max-width: 767px" : "max-width: 760px")
+      rule.parent.params.includes(
+        file.endsWith("PublicPlaidOpening.module.css")
+          ? "max-width: 767px"
+          : "max-width: 760px",
+      )
     ) {
       matching.push(...rule.nodes.filter(({ type }) => type === "decl"));
     }
@@ -74,7 +78,8 @@ test("X displays its recognizable logo once and retains the actual named provide
   const content = button.children.filter(
     (node) => !ts.isJsxText(node) || node.getText(ast).trim(),
   );
-  assert.equal(content.length, 1);
+  assert.equal(content.length, 2);
+  assert.match(content[1].getText(ast), /^<span>Continue with X<\/span>$/);
   assert.match(content[0].getText(ast), /^<svg[\s\S]*aria-hidden="true"/);
 });
 

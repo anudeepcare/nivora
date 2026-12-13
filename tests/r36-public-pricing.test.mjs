@@ -24,6 +24,9 @@ test("public checkout entry, price and actual feature source stay intact", () =>
   assert.match(ts, /\? "\$0" : "\$2\.99"/);
   assert.match(ts, /\/login\?mode=signup/);
   assert.match(ts, /\/login\?next=%2Fplans/);
-  assert.match(ts, /included\(plan\)\.map/);
+  assert.match(ts, /const features = included\(plan\)/);
+  assert.match(ts, /features\.filter\(\(k\) => !highlights\.includes\(k\)\)/);
+  assert.match(ts, /highlights\.map/);
+  assert.match(ts, /<details className="tier-extras">[\s\S]+more\.map/);
   assert.match(ts, /<SignedInPlans \/>/);
 });

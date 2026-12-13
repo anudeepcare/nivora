@@ -388,6 +388,71 @@ function Ownership({ research: r }: { research: Research }) {
     </section>
   );
 }
+// Headlines are rendered as text. Never interpret provider markup as HTML.
+function newsText(text: string) {
+  const codes: Record<string, string> = {
+    amp: "&",
+    lt: "<",
+    gt: ">",
+    apos: "'",
+    quot: '"',
+    nbsp: " ",
+    rsquo: "’",
+    lsquo: "‘",
+    ldquo: "“",
+    rdquo: "”",
+    ndash: "–",
+    mdash: "—",
+  };
+  return text.replace(
+    /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
+    (entity, key: string) => {
+      if (key[0] !== "#") return codes[key.toLowerCase()] ?? entity;
+      const hex = key[1]?.toLowerCase() === "x";
+      const n = Number.parseInt(key.slice(hex ? 2 : 1), hex ? 16 : 10);
+      return n >= 32 && n <= 0x10ffff && (n < 0xd800 || n > 0xdfff)
+        ? String.fromCodePoint(n)
+        : entity;
+    },
+  );
+}
+function CoverageList({
+  records,
+  kind,
+}: {
+  records: ReactNode[];
+  kind: "articles" | "filings";
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {open ? records : records.slice(0, 4)}
+      {records.length > 4 && (
+        <button
+          type="button"
+          data-record-toggle=""
+          aria-expanded={open}
+          onClick={(e) => {
+            const button = e.currentTarget;
+            setOpen(!open);
+            if (open)
+              requestAnimationFrame(() =>
+                button.scrollIntoView({
+                  block: "nearest",
+                  behavior: "instant",
+                }),
+              );
+          }}
+        >
+          {open
+            ? "Show fewer " + kind
+            : "Show all " + records.length + " " + kind}
+        </button>
+      )}
+    </>
+  );
+}
+
 export function NewsAndFilings({
   research: r,
   additionalEvidence,
@@ -429,7 +494,7 @@ export function NewsAndFilings({
     if (/^10-Q(?:\/A)?$/i.test(filing.form)) return "Quarterly report";
     if (/^10-K(?:\/A)?$/i.test(filing.form)) return "Annual report";
     if (/^8-K(?:\/A)?$/i.test(filing.form)) return "Current report";
-    return filing.title;
+    return newsText(filing.title);
   };
   return (
     <div
@@ -456,29 +521,31 @@ export function NewsAndFilings({
             aria-label="Recent coverage articles"
           >
             {(() => {
-              const records = [...news.data.items].sort(newestFirst).map((n, i) => (
-              <a
-                className="source-row"
-                key={n.url + i}
-                href={n.url}
-                title={n.title}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <span>
-                  <small>{dateLabel(n.date)}</small>
-                  <strong>{n.title}</strong>
-                </span>
-                <ArrowUpRight size={17} />
-              </a>
-            ));
-              return <>
-                {records.slice(0,4)}
-                {records.length>4 && <details data-more-records="">
-                  <summary><span>Show all {records.length} articles</span><span>Show fewer articles</span></summary>
-                  {records.slice(4)}
-                </details>}
-              </>;
+              const records = [...news.data.items]
+                .sort(newestFirst)
+                .map((n, i) => (
+                  <a
+                    className="source-row"
+                    key={n.url + i}
+                    href={n.url}
+                    title={newsText(n.title)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <span>
+                      <small>{dateLabel(n.date)}</small>
+                      <strong>{newsText(n.title)}</strong>
+                    </span>
+                    <ArrowUpRight size={17} />
+                  </a>
+                ));
+              return (
+                <CoverageList
+                  key={r.company.symbol}
+                  records={records}
+                  kind="articles"
+                />
+              );
             })()}
           </div>
         ) : (
@@ -503,33 +570,35 @@ export function NewsAndFilings({
               aria-label="Source filing records"
             >
               {(() => {
-              const records = [...filings.data.filings].sort(newestFirst).map((f) => (
-                <a
-                  className="source-row"
-                  key={f.url}
-                  href={f.url}
-                  title={f.title}
-                  aria-label={`${f.form} · ${dateLabel(f.date)} · ${f.title}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <span>
-                    <small>
-                      {f.form} · {dateLabel(f.date)}
-                    </small>
-                    <strong>{filingLabel(f)}</strong>
-                  </span>
-                  <ArrowUpRight size={17} />
-                </a>
-              ));
-              return <>
-                {records.slice(0,4)}
-                {records.length>4 && <details data-more-records="">
-                  <summary><span>Show all {records.length} filings</span><span>Show fewer filings</span></summary>
-                  {records.slice(4)}
-                </details>}
-              </>;
-            })()}
+                const records = [...filings.data.filings]
+                  .sort(newestFirst)
+                  .map((f) => (
+                    <a
+                      className="source-row"
+                      key={f.url}
+                      href={f.url}
+                      title={f.title}
+                      aria-label={`${f.form} · ${dateLabel(f.date)} · ${f.title}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span>
+                        <small>
+                          {f.form} · {dateLabel(f.date)}
+                        </small>
+                        <strong>{filingLabel(f)}</strong>
+                      </span>
+                      <ArrowUpRight size={17} />
+                    </a>
+                  ));
+                return (
+                  <CoverageList
+                    key={r.company.symbol}
+                    records={records}
+                    kind="filings"
+                  />
+                );
+              })()}
             </div>
           ) : (
             <p className="au-caption">

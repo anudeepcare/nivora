@@ -1,51 +1,76 @@
 {
-  "project": "AURYN Atlas Mobile",
+  "project": "AURYN Atlas Focus",
   "date": "2026-12-12",
   "base": "f88d81da5823a0e3bb4eb28c7b118e5b1864a163 plus local edits",
   "deployment": "No changes to hosted environments.",
-  "files": 2074,
-  "source_tree_sha256": "06398610ac62ebf5356b1674305408298a630a12770c3312af437ddb28dc5980",
+  "files": 2076,
+  "source_tree_sha256": "fe2e1ff7e3a9297a98fde860c0738f1c0b5ded765379033a8af7ea57f1cfb9c4",
   "hash_method": "SHA-256 of sorted sha256sum lines for the project files before adding .vercelignore and review/.",
-  "changes_since_AURYN_Atlas": [
+  "changes_since_AURYN_Atlas_Mobile": [
     "PREVIEW-LOCALLY.md",
-    "app/core/atlas.css",
-    "app/core/reading.css",
+    "app/core/focus.css",
+    "app/layout.tsx",
+    "components/AccumulationDesk.tsx",
     "components/AdvancedDashboard.tsx",
-    "components/AdvancedResearch.tsx",
-    "components/DirectResearchLenses.module.css",
-    "components/DirectResearchLenses.tsx",
-    "components/EntityMetricHistory.module.css",
-    "components/OptionsMarketPage.tsx",
-    "components/OwnerHandbook.tsx",
-    "components/PublicPlaidOpening.module.css",
-    "components/Session.module.css",
-    "components/SettingsPage.module.css",
-    "components/Shell.tsx",
-    "components/StockSentiment.module.css",
+    "components/CompanyEventCalendar.tsx",
+    "components/DiscoveryPlot.tsx",
+    "components/ExposureBoard.tsx",
+    "components/FinancialPicture.tsx",
+    "components/HomeMarketCards.module.css",
+    "components/MarketWorkspace.tsx",
+    "components/OptionsDesk.tsx",
+    "components/OptionsExpiryComparison.tsx",
+    "components/OptionsPositioningOverview.tsx",
+    "components/PaceHistoryInsights.tsx",
+    "components/Plans.tsx",
+    "components/PortfolioRange.tsx",
+    "components/PublicLanding.tsx",
+    "components/PublicPlaidOpening.tsx",
+    "components/ReferenceAtlas.tsx",
+    "components/Research.tsx",
+    "components/ResearchEvidence.tsx",
+    "components/ResearchLens.module.css",
+    "components/ScenarioLenses.tsx",
+    "components/SelectedValuation.tsx",
+    "components/SentiSenseStories.tsx",
+    "components/Session.tsx",
+    "components/SettingsExperience.tsx",
+    "components/StockFacts.tsx",
     "components/SupportingViews.tsx",
+    "components/ValueStudio.tsx",
     "components/WatchlistPage.tsx",
-    "scripts/atlas-handbook.mjs",
+    "components/WorkspaceShared.tsx",
+    "lib/format.ts",
+    "scripts/verify-focus.py",
     "scripts/verify-layouts.py",
-    "scripts/verify-phone.py",
-    "tests/market-mobile-polish.test.mjs",
-    "tests/public-plaid-opening.test.mjs",
-    "tests/r33-supporting-design.test.mjs",
-    "tests/r39-public-explore-density.test.mjs",
+    "scripts/verify-responsive.py",
+    "scripts/verify-workspaces.py",
+    "tests/evidence-scroll.test.mjs",
+    "tests/exposure-workspace-ui.test.mjs",
+    "tests/options-cleanup.test.mjs",
+    "tests/pace-disclosure-polish.test.mjs",
+    "tests/public-account-density.test.mjs",
+    "tests/r35-membership-layout.test.mjs",
+    "tests/r35-pace-options-density.test.mjs",
+    "tests/r36-public-pricing.test.mjs",
+    "tests/r37-options-evidence-layout.test.mjs",
+    "tests/r39-public-demo-entry.test.mjs",
     "tests/r42-mobile-entry.test.mjs",
-    "tests/r43-pwa-entry-surfaces.test.mjs"
+    "tests/settings-refinement.test.mjs",
+    "tests/ui-controls.test.mjs"
   ],
   "review": {
-    "file": "AURYN-Atlas-Mobile-Review.html",
-    "sha256": "0bbfeba7d40cc5b87034dca63c655517e078d809ad4bf95528b86d3f5c57620d",
+    "file": "AURYN-Atlas-Focus-Review.html",
+    "sha256": "6390ef7d91e9376711033edf08160bcb12c7f44641568153cfe03274424c4026",
     "chapters": 16,
     "checked_gallery_states": 64
   },
   "environment": "Local Next.js. Development preview with illustrative data and Chromium. The production build was compiled independently.",
-  "check_scope": "Measurements are browser states across routes, widths and themes. Checks for the updated login form were rerun at all phone and responsive sizes. The separate touch suite has eight scenarios.",
+  "check_scope": "Measurements are browser states across routes, widths and themes. The focus suite covers Settings, plans, sign in, home and the stock range strip. The phone suite was repeated after the last color changes. The separate touch suite has eight scenarios.",
   "limits": [
     "Safe-area tests emulate display insets. Native status bar icons, Safari and an installed iPhone PWA require device verification.",
     "Local sign-in is unavailable without service configuration. Authenticated sessions, owner-only actions, billing, live providers and Vercel were outside the local checks.",
-    "The six valuation multiples and owner handbook controls use isolated fixtures. The Watchlist stress test substitutes long display text. The keyboard test reduces the visual viewport."
+    "The expanded Events lists and Options grid in the review use local illustrative records. The six valuation multiples and owner handbook controls use isolated fixtures. The Watchlist stress test substitutes long display text. The keyboard test reduces the visual viewport."
   ],
   "build": "Passed. Application sources compared byte for byte with the build input.",
   "lint": "Passed with zero ESLint warnings.",
@@ -61,7 +86,7 @@
     "ℹ cancelled 0",
     "ℹ skipped 0",
     "ℹ todo 0",
-    "ℹ duration_ms 55854.003255"
+    "ℹ duration_ms 53284.86688"
   ],
   "touch": [
     "TodayFollowing ok",
@@ -73,7 +98,7 @@
     "DayTap ok",
     "ContractTap ok"
   ],
-  "layout_cases": 1048,
+  "layout_cases": 1268,
   "failed_layout_cases": 0,
   "suites": {
     "report": {
@@ -242,6 +267,38 @@
         375,
         402,
         430
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    "focus": {
+      "passed": 220,
+      "views": [
+        "/preview/plans",
+        "/pricing",
+        "login",
+        "public footer",
+        "settings-account",
+        "settings-appearance",
+        "settings-notifications",
+        "settings-policy",
+        "settings-research",
+        "settings-signals",
+        "stock strip"
+      ],
+      "widths": [
+        320,
+        375,
+        402,
+        430,
+        701,
+        768,
+        1024,
+        1101,
+        1440,
+        2048
       ],
       "themes": [
         "dark",
@@ -1281,7 +1338,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1289,7 +1346,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1297,7 +1354,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1305,7 +1362,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1313,7 +1370,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1321,7 +1378,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1329,7 +1386,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1337,7 +1394,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1345,7 +1402,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1353,7 +1410,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1361,7 +1418,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1369,7 +1426,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1377,7 +1434,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1385,7 +1442,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1393,7 +1450,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/pricing",
@@ -1401,7 +1458,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "More clarity. Your choice."
+        "title": "AURYN plans"
       },
       {
         "view": "/methodology",
@@ -3960,8 +4017,8 @@
         "width": 2048,
         "theme": "dark",
         "errors": [],
-        "seen": 0,
-        "title": "AURYN · Your workspace"
+        "seen": 13,
+        "title": "Microsoft"
       },
       {
         "view": "/preview/research/MSFT/Scenarios",
@@ -5505,7 +5562,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5513,7 +5570,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5521,7 +5578,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5529,7 +5586,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5537,7 +5594,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5545,7 +5602,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5553,7 +5610,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5561,7 +5618,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5569,7 +5626,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5577,7 +5634,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5585,7 +5642,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5593,7 +5650,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5601,7 +5658,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5609,7 +5666,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5617,7 +5674,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       },
       {
         "view": "/preview/plans",
@@ -5625,7 +5682,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Your membership."
+        "title": "Your membership"
       }
     ],
     "comparisons": [
@@ -8152,7 +8209,7 @@
         "sizes": {
           "logoTop": 72,
           "toolbarHeight": 115,
-          "listHeight": 1138
+          "listHeight": 1048
         }
       },
       {
@@ -8161,7 +8218,7 @@
         "theme": "light",
         "errors": [],
         "sizes": {
-          "listHeight": 1138
+          "listHeight": 1048
         }
       },
       {
@@ -8299,7 +8356,7 @@
         "sizes": {
           "logoTop": 72,
           "toolbarHeight": 115,
-          "listHeight": 1138
+          "listHeight": 1048
         }
       },
       {
@@ -8308,7 +8365,7 @@
         "theme": "dark",
         "errors": [],
         "sizes": {
-          "listHeight": 1138
+          "listHeight": 1048
         }
       },
       {
@@ -8446,322 +8503,28 @@
         "sizes": {
           "logoTop": 72,
           "toolbarHeight": 115,
-          "listHeight": 1345
-        }
-      },
-      {
-        "view": "LongLabelFixture",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {
-          "listHeight": 1369
-        }
-      },
-      {
-        "view": "WatchEnd",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Search",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {
-          "bottom": 460,
-          "top": 72
-        }
-      },
-      {
-        "view": "Settings",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "HandbookFixture",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Technicals",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {
-          "logoTop": 72,
-          "toolbarHeight": 115
-        }
-      },
-      {
-        "view": "Indicators",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Recovery",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Study-history",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Study-market",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Study-expectations",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Study-position",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Study-risk",
-        "width": 320,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Home",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {
-          "logoTop": 72,
-          "toolbarHeight": 115
-        }
-      },
-      {
-        "view": "HomeScroll",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {
-          "logoTop": 72,
-          "toolbarHeight": 115
-        }
-      },
-      {
-        "view": "Explore",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Login",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {
-          "logoTop": 72,
-          "toolbarHeight": 115
-        }
-      },
-      {
-        "view": "Watchlist",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {
-          "logoTop": 72,
-          "toolbarHeight": 115,
-          "listHeight": 1345
-        }
-      },
-      {
-        "view": "LongLabelFixture",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {
-          "listHeight": 1369
-        }
-      },
-      {
-        "view": "WatchEnd",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Search",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {
-          "bottom": 460,
-          "top": 72
-        }
-      },
-      {
-        "view": "Settings",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "HandbookFixture",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Technicals",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {
-          "logoTop": 72,
-          "toolbarHeight": 115
-        }
-      },
-      {
-        "view": "Indicators",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Recovery",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Study-history",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Study-market",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Study-expectations",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Study-position",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Study-risk",
-        "width": 320,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Home",
-        "width": 375,
-        "theme": "light",
-        "errors": [],
-        "sizes": {
-          "logoTop": 72,
-          "toolbarHeight": 115
-        }
-      },
-      {
-        "view": "HomeScroll",
-        "width": 375,
-        "theme": "light",
-        "errors": [],
-        "sizes": {
-          "logoTop": 72,
-          "toolbarHeight": 115
-        }
-      },
-      {
-        "view": "Explore",
-        "width": 375,
-        "theme": "light",
-        "errors": [],
-        "sizes": {}
-      },
-      {
-        "view": "Login",
-        "width": 375,
-        "theme": "light",
-        "errors": [],
-        "sizes": {
-          "logoTop": 72,
-          "toolbarHeight": 115
-        }
-      },
-      {
-        "view": "Watchlist",
-        "width": 375,
-        "theme": "light",
-        "errors": [],
-        "sizes": {
-          "logoTop": 72,
-          "toolbarHeight": 115,
-          "listHeight": 1249
-        }
-      },
-      {
-        "view": "LongLabelFixture",
-        "width": 375,
-        "theme": "light",
-        "errors": [],
-        "sizes": {
           "listHeight": 1255
         }
       },
       {
+        "view": "LongLabelFixture",
+        "width": 320,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1293
+        }
+      },
+      {
         "view": "WatchEnd",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "Search",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {
@@ -8771,21 +8534,21 @@
       },
       {
         "view": "Settings",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "HandbookFixture",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "Technicals",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {
@@ -8795,56 +8558,56 @@
       },
       {
         "view": "Indicators",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "Recovery",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "Study-history",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "Study-market",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "Study-expectations",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "Study-position",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "Study-risk",
-        "width": 375,
+        "width": 320,
         "theme": "light",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "Home",
-        "width": 375,
+        "width": 320,
         "theme": "dark",
         "errors": [],
         "sizes": {
@@ -8854,7 +8617,7 @@
       },
       {
         "view": "HomeScroll",
-        "width": 375,
+        "width": 320,
         "theme": "dark",
         "errors": [],
         "sizes": {
@@ -8864,14 +8627,14 @@
       },
       {
         "view": "Explore",
-        "width": 375,
+        "width": 320,
         "theme": "dark",
         "errors": [],
         "sizes": {}
       },
       {
         "view": "Login",
-        "width": 375,
+        "width": 320,
         "theme": "dark",
         "errors": [],
         "sizes": {
@@ -8881,25 +8644,319 @@
       },
       {
         "view": "Watchlist",
-        "width": 375,
+        "width": 320,
         "theme": "dark",
         "errors": [],
         "sizes": {
           "logoTop": 72,
           "toolbarHeight": 115,
-          "listHeight": 1249
-        }
-      },
-      {
-        "view": "LongLabelFixture",
-        "width": 375,
-        "theme": "dark",
-        "errors": [],
-        "sizes": {
           "listHeight": 1255
         }
       },
       {
+        "view": "LongLabelFixture",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1293
+        }
+      },
+      {
+        "view": "WatchEnd",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Search",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "bottom": 460,
+          "top": 72
+        }
+      },
+      {
+        "view": "Settings",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "HandbookFixture",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Technicals",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Indicators",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Recovery",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-history",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-market",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-expectations",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-position",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-risk",
+        "width": 320,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Home",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "HomeScroll",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Explore",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Login",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Watchlist",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115,
+          "listHeight": 1159
+        }
+      },
+      {
+        "view": "LongLabelFixture",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1174
+        }
+      },
+      {
+        "view": "WatchEnd",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Search",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "bottom": 460,
+          "top": 72
+        }
+      },
+      {
+        "view": "Settings",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "HandbookFixture",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Technicals",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Indicators",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Recovery",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-history",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-market",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-expectations",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-position",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Study-risk",
+        "width": 375,
+        "theme": "light",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Home",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "HomeScroll",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Explore",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {}
+      },
+      {
+        "view": "Login",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115
+        }
+      },
+      {
+        "view": "Watchlist",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "logoTop": 72,
+          "toolbarHeight": 115,
+          "listHeight": 1159
+        }
+      },
+      {
+        "view": "LongLabelFixture",
+        "width": 375,
+        "theme": "dark",
+        "errors": [],
+        "sizes": {
+          "listHeight": 1174
+        }
+      },
+      {
         "view": "WatchEnd",
         "width": 375,
         "theme": "dark",
@@ -9034,7 +9091,7 @@
         "sizes": {
           "logoTop": 72,
           "toolbarHeight": 115,
-          "listHeight": 1138
+          "listHeight": 1048
         }
       },
       {
@@ -9043,7 +9100,7 @@
         "theme": "light",
         "errors": [],
         "sizes": {
-          "listHeight": 1138
+          "listHeight": 1048
         }
       },
       {
@@ -9181,7 +9238,7 @@
         "sizes": {
           "logoTop": 72,
           "toolbarHeight": 115,
-          "listHeight": 1138
+          "listHeight": 1048
         }
       },
       {
@@ -9190,7 +9247,7 @@
         "theme": "dark",
         "errors": [],
         "sizes": {
-          "listHeight": 1138
+          "listHeight": 1048
         }
       },
       {
@@ -9282,6 +9339,1328 @@
         "theme": "dark",
         "errors": [],
         "sizes": {}
+      }
+    ],
+    "focus": [
+      {
+        "view": "settings-signals",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "settings-signals",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-appearance",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-research",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-policy",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-account",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "settings-notifications",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/pricing",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "/preview/plans",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "stock strip",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "login",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 320,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 320,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 375,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 375,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 402,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 402,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 430,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 430,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 701,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 701,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 768,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 768,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 1024,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 1024,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 1101,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 1101,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 1440,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 1440,
+        "theme": "dark",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 2048,
+        "theme": "light",
+        "errors": []
+      },
+      {
+        "view": "public footer",
+        "width": 2048,
+        "theme": "dark",
+        "errors": []
       }
     ]
   }

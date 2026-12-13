@@ -12,7 +12,7 @@ const css = readFileSync(
 test("large prints are near their scope caveat without turning each metric into a card", () => {
   assert.match(source, /<dl className=\{styles.printMetrics\}/);
   assert.match(source, /<summary>How large prints are measured<\/summary>/);
-  assert.match(source, /Latest published prints session; date not supplied/);
+  assert.match(source, /Latest session · Date unavailable/);
 });
 test("contract activity is a quiet selectable list preserving summary metrics and details", () => {
   assert.match(source, /<ul className=\{styles.contractList\}/);

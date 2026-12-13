@@ -78,17 +78,13 @@ export function Watchlist() {
       return "missing";
     return change > 0 ? "up" : change < 0 ? "down" : "flat";
   }
-  // Keep one scale across the full list, even while searching or filtering.
+  // Sort signed changes by magnitude and place unavailable quotes last.
   function moveSize(symbol: string) {
     const value = quotes.data[symbol]?.quote?.changePct;
     return typeof value === "number" && Number.isFinite(value)
       ? Math.abs(value)
       : -1;
   }
-  const largestMove = all.reduce(
-    (max, symbol) => Math.max(max, moveSize(symbol)),
-    0,
-  );
   const searchTerm = query.trim().toLowerCase();
   const symbols = all
     .filter(
@@ -209,15 +205,6 @@ export function Watchlist() {
             aria-label="Latest quoted moves across all followed companies"
           >
             <strong>Daily moves</strong>
-            <div className={decisionStyles.breadth} aria-hidden="true">
-              {(["up", "flat", "down", "missing"] as const).map((key) => (
-                <i
-                  key={key}
-                  data-direction={key}
-                  style={{ flex: moves[key] }}
-                />
-              ))}
-            </div>
             <div
               role="group"
               aria-label="Filter by price movement"
@@ -424,7 +411,11 @@ export function Watchlist() {
                         <ChevronDown size={15} aria-hidden="true" />
                       </button>{" "}
                     </div>
-                    <div data-watch-price="" className={decisionStyles.today}>
+                    <div
+                      data-watch-price=""
+                      data-magnitude={moveSize(symbol)}
+                      className={decisionStyles.today}
+                    >
                       <strong>
                         {amount(row?.quote?.price, row?.quote?.currency)}
                       </strong>
@@ -439,19 +430,6 @@ export function Watchlist() {
                       >
                         {percent(row?.quote?.changePct, true)}
                       </span>
-                      {largestMove > 0 && moveSize(symbol) >= 0 && (
-                        <span
-                          aria-hidden="true"
-                          data-move-track={direction(symbol)}
-                        >
-                          <i
-                            style={{
-                              width:
-                                (moveSize(symbol) / largestMove) * 50 + "%",
-                            }}
-                          />
-                        </span>
-                      )}
                       <small title={customerText(row?.quote?.source)}>
                         {row?.quote?.asOf
                           ? `${row.quote.stale ? "Older · " : ""}${quoteTime(row.quote.asOf, true)}`

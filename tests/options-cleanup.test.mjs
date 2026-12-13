@@ -53,7 +53,7 @@ test("large-print copy separates unknown session date from snapshot and makes no
     "components/OptionsPositioningOverview.tsx",
     "utf8",
   );
-  assert.match(source, /Latest published prints session; date not supplied/);
+  assert.match(source, /Latest session · Date unavailable/);
   assert.match(source, /not a probability or trade direction/);
   assert.match(source, /not supplied by this summary/);
   assert.match(source, /number\(p.prints.count\)/);

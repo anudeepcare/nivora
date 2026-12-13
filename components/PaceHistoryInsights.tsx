@@ -207,7 +207,11 @@ export default function PaceHistoryInsights({
           </tbody>
         </table>
       </div>
-      <details className={styles.methods} data-research-disclosure>
+      <details
+        className={styles.methods}
+        data-research-disclosure
+        data-quiet=""
+      >
         <summary>Method and limitations</summary>
         <p className={styles.note}>
           A visit is a consecutive run of confirmed monthly closes in the same
@@ -225,11 +229,7 @@ export default function PaceHistoryInsights({
           independent evidence or a forecast. Dividends, fees and business
           fundamentals are excluded.
         </p>
-      </details>
-      <details data-research-disclosure>
-        <summary>
-          Confirmed vs temporary readings · latest 12 observed months
-        </summary>
+        <h4>Confirmed vs temporary readings · latest 12 observed months</h4>
         <div
           className={styles.scroll}
           tabIndex={0}

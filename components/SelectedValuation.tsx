@@ -132,7 +132,12 @@ export default function SelectedValuation({
             {(["bear", "base", "bull"] as const).map((name, index) => {
               const Icon = [ShieldAlert, Scale, Sparkles][index];
               return (
-                <div className={s.case} key={name} data-case={name} data-outcome={name}>
+                <div
+                  className={s.case}
+                  key={name}
+                  data-case={name}
+                  data-outcome={name}
+                >
                   <span className={s.caseLabel}>
                     <Icon size={17} />
                     {name[0].toUpperCase() + name.slice(1)}
@@ -237,12 +242,25 @@ export default function SelectedValuation({
         <>
           <p className={s.referenceBasis}>
             {reference && reference > 0 ? (
-              <span data-price-key="">Reference <b>{amount(reference, d.reference?.currency ?? r.quote.currency)}</b> · {dateLabel(d.reference?.asOf)}</span>
-            ) : "Reference unavailable"}
+              <span data-price-key="">
+                Reference{" "}
+                <b>
+                  {amount(reference, d.reference?.currency ?? r.quote.currency)}
+                </b>{" "}
+                · {dateLabel(d.reference?.asOf)}
+              </span>
+            ) : (
+              "Reference unavailable"
+            )}
           </p>
           <div className={s.reasons} data-trio="">
             {(["bear", "base", "bull"] as const).map((name) => (
-              <div className={s.case} key={name} data-case={name} data-outcome={name}>
+              <div
+                className={s.case}
+                key={name}
+                data-case={name}
+                data-outcome={name}
+              >
                 <span className={s.caseLabel}>
                   {name === "bear" ? (
                     <ShieldAlert size={17} />
@@ -251,16 +269,24 @@ export default function SelectedValuation({
                   ) : (
                     <Sparkles size={17} />
                   )}
-                  <span className="sr-only">{name[0].toUpperCase() + name.slice(1) +
-                    (v.basis === "cash-flow" ? " model value" : " scenario")}</span>
-                  <span aria-hidden="true">{name[0].toUpperCase() + name.slice(1)}</span>
+                  <span className="sr-only">
+                    {name[0].toUpperCase() +
+                      name.slice(1) +
+                      (v.basis === "cash-flow" ? " model value" : " scenario")}
+                  </span>
+                  <span aria-hidden="true">
+                    {name[0].toUpperCase() + name.slice(1)}
+                  </span>
                 </span>
-                <strong data-length={scale.size}>{amount(v[name], d.reference?.currency ?? r.quote.currency)}</strong>
+                <strong data-length={scale.size}>
+                  {amount(v[name], d.reference?.currency ?? r.quote.currency)}
+                </strong>
                 <span data-value-bar="" aria-hidden="true">
                   <i style={scale.bar(v[name])} />
                   {scale.marker && <b style={scale.marker} />}
                 </span>
-                <small data-gap=""
+                <small
+                  data-gap=""
                   className={
                     d.reference && v[name] < d.reference.price
                       ? "negative"
@@ -297,8 +323,9 @@ export default function SelectedValuation({
           </div>
           <p data-case-note="">
             {scale.comparison && <strong>{scale.comparison} </strong>}
-            {lead ? "Historical price range. These are not forecasts." :
-              "Conditional model, not independent fair value."}
+            {lead
+              ? "Historical price range. These are not forecasts."
+              : "Conditional model, not independent fair value."}
           </p>
           {reference != null && reference > 0 && (
             <PriceSensitivity

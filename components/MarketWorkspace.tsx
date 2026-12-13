@@ -79,7 +79,7 @@ function AccountBoard(props: {
   }
   const path = `market-workspace/${encodeURIComponent(props.symbol)}`;
   const saveActions = (
-    <div className={s.actions}>
+    <div data-snapshot-actions="" className={s.actions}>
       <button
         type="button"
         disabled={busy || !!demo}

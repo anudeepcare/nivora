@@ -8,7 +8,7 @@ test("signed-in plan keeps provider status inside a single compact membership ra
     /data-membership=\{!publicPage \? "account" : undefined\}/,
   );
   const rail = source.match(
-    /<section className="plan-account-row"[\s\S]+?<\/section>/,
+    /<section\s+className="plan-account-row"[\s\S]+?<\/section>/,
   )?.[0];
   assert.ok(rail);
   assert.match(rail, /Admin controls/);

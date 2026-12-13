@@ -101,6 +101,29 @@ export default function ExposureBoard({
     expiry,
     chosen ? Date.parse(chosen.savedAt) : Date.now(),
   );
+  // Only paginate the table. Full-window calculations, CSV and selection stay intact.
+  const boardRef = useRef<HTMLElement>(null);
+  const [columns, setColumns] = useState(3);
+  const [cursor, setCursor] = useState<{ window: string; date: string } | null>(
+    null,
+  );
+  useEffect(() => {
+    const el = boardRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      setColumns(Math.max(1, Math.floor((entry.contentRect.width - 94) / 106)));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const windowKey = JSON.stringify([symbol, chosen?.id, expiry, months, dates]);
+  const dateIndex = Math.max(
+    0,
+    dates.indexOf(cursor?.window === windowKey ? cursor.date : (expiry ?? "")),
+  );
+  const firstDate = Math.floor(dateIndex / columns) * columns;
+  const pageDates = dates.slice(firstDate, firstDate + columns);
+  const revealDate = (date: string) => setCursor({ window: windowKey, date });
   const dateSet = new Set(dates);
   const strikes = [
     ...new Set(
@@ -212,6 +235,7 @@ export default function ExposureBoard({
   }
   return (
     <section
+      ref={boardRef}
       className={s.board}
       aria-label="Options exposure workspace"
       tabIndex={0}
@@ -230,6 +254,7 @@ export default function ExposureBoard({
         event.preventDefault();
         if (key === "f") center(nearest);
         if (key === "l" && largest) {
+          revealDate(largest.expiry);
           setSelected(largest.key);
           center(largest.strike);
         }
@@ -322,140 +347,148 @@ export default function ExposureBoard({
       )}
       {mode === "map" && (
         <>
-          <p className={s.reading}>
-            Loaded expirations · darker cells show more{" "}
-            {metric === "gex" ? "estimated gamma exposure" : "open contracts"}.
-            Select a level to inspect its data.
-          </p>
-          <div className={s.toolbar}>
-            <label>
-              Measure
-              <select
-                value={metric}
-                onChange={(e) => setMetric(e.target.value as "gex" | "oi")}
-              >
-                <option value="gex">Gamma estimate</option>
-                <option value="oi">Open contracts (OI)</option>
-              </select>
-            </label>
-            <label>
-              Nearby strikes
-              <select
-                value={range}
-                onChange={(e) => setRange(Number(e.target.value))}
-              >
-                {[12, 24, 40, 80].map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Expiration range
-              <select
-                value={months}
-                onChange={(e) => setMonths(Number(e.target.value))}
-              >
-                <option value={0}>All expirations</option>
-                <option value={1}>Next 1 month</option>
-                <option value={2}>Next 2 months</option>
-                <option value={6}>Next 6 months</option>
-                <option value={-1}>Selected date only</option>
-              </select>
-            </label>
-            <label>
-              Hide values below
-              <select
-                value={minimum}
-                onChange={(e) => setMinimum(Number(e.target.value))}
-              >
-                {[0, 100, 1000, 10000, 100000].map((n) => (
-                  <option key={n} value={n}>
-                    {n === 0 ? "Show all" : n.toLocaleString()}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={s.check}>
-              <input
-                type="checkbox"
-                checked={normalized}
-                onChange={(e) => setNormalized(e.target.checked)}
-              />{" "}
-              % of largest
-            </label>
-            <div className={s.actions}>
-              <button type="button" onClick={() => center(nearest)}>
-                <Focus size={16} /> Center
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (largest) {
-                    setSelected(largest.key);
-                    center(largest.strike);
-                  }
-                }}
-              >
-                <Star size={16} /> Largest
-              </button>
-              <button
-                type="button"
-                onClick={saveSnapshot}
-                disabled={!live.cells.length}
-              >
-                <Camera size={16} /> Save snapshot
-              </button>
-              <button
-                type="button"
-                onClick={exportBoard}
-                disabled={!cells.length}
-              >
-                <Download size={16} /> Export
-              </button>
-              {onContracts && (
-                <button type="button" onClick={onContracts}>
-                  Contracts →
-                </button>
-              )}
+          <details data-heat-filters="">
+            <summary>
+              Map filters{" "}
+              <span>
+                {metric === "gex" ? "Gamma" : "Open interest"} · {range} strikes
+              </span>
+            </summary>
+            <div className={s.toolbar}>
+              <label>
+                Measure
+                <select
+                  value={metric}
+                  onChange={(e) => setMetric(e.target.value as "gex" | "oi")}
+                >
+                  <option value="gex">Gamma estimate</option>
+                  <option value="oi">Open contracts (OI)</option>
+                </select>
+              </label>
+              <label>
+                Nearby strikes
+                <select
+                  value={range}
+                  onChange={(e) => setRange(Number(e.target.value))}
+                >
+                  {[12, 24, 40, 80].map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Expiration range
+                <select
+                  value={months}
+                  onChange={(e) => setMonths(Number(e.target.value))}
+                >
+                  <option value={0}>All expirations</option>
+                  <option value={1}>Next 1 month</option>
+                  <option value={2}>Next 2 months</option>
+                  <option value={6}>Next 6 months</option>
+                  <option value={-1}>Selected date only</option>
+                </select>
+              </label>
+              <label>
+                Hide values below
+                <select
+                  value={minimum}
+                  onChange={(e) => setMinimum(Number(e.target.value))}
+                >
+                  {[0, 100, 1000, 10000, 100000].map((n) => (
+                    <option key={n} value={n}>
+                      {n === 0 ? "Show all" : n.toLocaleString()}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={s.check}>
+                <input
+                  type="checkbox"
+                  checked={normalized}
+                  onChange={(e) => setNormalized(e.target.checked)}
+                />{" "}
+                % of largest
+              </label>
             </div>
+          </details>
+          <div className={s.actions} data-map-actions="">
+            <button type="button" onClick={() => center(nearest)}>
+              <Focus size={16} /> Center
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (largest) {
+                  revealDate(largest.expiry);
+                  setSelected(largest.key);
+                  center(largest.strike);
+                }
+              }}
+            >
+              <Star size={16} /> Largest
+            </button>
+            <button
+              type="button"
+              onClick={saveSnapshot}
+              disabled={!live.cells.length}
+            >
+              <Camera size={16} /> Save snapshot
+            </button>
+            <button
+              type="button"
+              onClick={exportBoard}
+              disabled={!cells.length}
+            >
+              <Download size={16} /> Export
+            </button>
+            {onContracts && (
+              <button type="button" onClick={onContracts}>
+                Contracts →
+              </button>
+            )}
           </div>
-          <div className={s.summary}>
+          <div className={s.summary} data-map-summary="">
             {[
               ["Strongest concentration", largest],
               ["Largest below stock price", below],
               ["Largest above stock price", above],
-            ].map(([label, c]) => {
-              const cell = c as ExposureCell | undefined;
-              return (
-                <article
-                  key={String(label)}
-                  data-location={
-                    String(label).includes("below")
-                      ? "below"
-                      : String(label).includes("above")
-                        ? "above"
-                        : "largest"
-                  }
-                >
-                  <span>{String(label)}</span>
-                  <strong>{cell ? amount(cell.strike) : "Not measured"}</strong>
-                  {cell && board.spot > 0 && (
+            ]
+              .filter(([, cell], i) => i === 0 || !largest || cell !== largest)
+              .map(([label, c]) => {
+                const cell = c as ExposureCell | undefined;
+                return (
+                  <article
+                    key={String(label)}
+                    data-location={
+                      String(label).includes("below")
+                        ? "below"
+                        : String(label).includes("above")
+                          ? "above"
+                          : "largest"
+                    }
+                  >
+                    <span>{String(label)}</span>
+                    <strong>
+                      {cell ? amount(cell.strike) : "Not measured"}
+                    </strong>
+                    {cell && board.spot > 0 && (
+                      <small>
+                        {Math.abs((cell.strike / board.spot - 1) * 100).toFixed(
+                          1,
+                        )}
+                        % {cell.strike >= board.spot ? "above" : "below"}{" "}
+                        current price
+                      </small>
+                    )}
                     <small>
-                      {Math.abs((cell.strike / board.spot - 1) * 100).toFixed(
-                        1,
-                      )}
-                      % {cell.strike >= board.spot ? "above" : "below"} current
-                      price
+                      {cell
+                        ? `${cell.expiry} · ${metric === "gex" ? amount(cell.gex, "USD", true) : cell.oi?.toLocaleString() + " contracts"}`
+                        : "No non-zero concentration in view"}
                     </small>
-                  )}
-                  <small>
-                    {cell
-                      ? `${cell.expiry} · ${metric === "gex" ? amount(cell.gex, "USD", true) : cell.oi?.toLocaleString() + " contracts"}`
-                      : "No non-zero concentration in view"}
-                  </small>
-                </article>
-              );
-            })}
+                  </article>
+                );
+              })}
           </div>
         </>
       )}
@@ -523,7 +556,7 @@ export default function ExposureBoard({
               )}
             </div>
           )}
-          <div className={s.legend}>
+          <div className={s.legend} data-map-key="">
             <span>
               {metric === "gex" ? "− Put-side estimate" : "Open contract count"}
             </span>
@@ -537,8 +570,36 @@ export default function ExposureBoard({
               ★ Largest · outlined row nearest price {amount(board.spot)}
             </span>
           </div>
+          {presentation === "heatmap" && dates.length > columns && (
+            <div
+              data-map-pages=""
+              role="group"
+              aria-label="Heatmap expirations"
+            >
+              <button
+                type="button"
+                aria-label="Earlier expirations"
+                disabled={!firstDate}
+                onClick={() => revealDate(dates[firstDate - columns])}
+              >
+                Earlier
+              </button>
+              <span aria-live="polite">
+                {firstDate + 1}–{firstDate + pageDates.length} of {dates.length}
+              </span>
+              <button
+                type="button"
+                aria-label="Later expirations"
+                disabled={firstDate + columns >= dates.length}
+                onClick={() => revealDate(dates[firstDate + columns])}
+              >
+                Later
+              </button>
+            </div>
+          )}
           <div
             className={s.scroll}
+            data-map-table=""
             ref={table}
             hidden={presentation !== "heatmap"}
           >
@@ -555,7 +616,7 @@ export default function ExposureBoard({
               <thead>
                 <tr>
                   <th>Strike</th>
-                  {dates.map((d) => (
+                  {pageDates.map((d) => (
                     <th key={d}>{dateLabel(d)}</th>
                   ))}
                 </tr>
@@ -573,7 +634,7 @@ export default function ExposureBoard({
                         <span className={s.priceMarker}>← Price</span>
                       )}
                     </th>
-                    {dates.map((d) => {
+                    {pageDates.map((d) => {
                       const c = byKey.get(`${strike}|${d}`),
                         v = c ? value(c) : null;
                       return (
@@ -594,7 +655,7 @@ export default function ExposureBoard({
                               backgroundColor:
                                 v === null || v === 0
                                   ? undefined
-                                  : `color-mix(in srgb, ${v > 0 ? "var(--green)" : "var(--red)"} ${18 + (62 * Math.abs(v)) / max}%, var(--card))`,
+                                  : `color-mix(in srgb, ${v > 0 ? "var(--green)" : "var(--red)"} calc(var(--heat-base, 14%) + var(--heat-depth, 43%) * ${Math.abs(v) / max}), var(--card))`,
                             }}
                             aria-pressed={selected === c?.key}
                             aria-label={`${strike} strike, ${d}, ${v === null ? "not measured" : v.toLocaleString()}${c?.key === largest?.key ? ", largest visible exposure" : ""}`}
@@ -623,7 +684,7 @@ export default function ExposureBoard({
               </p>
             )}
           </div>
-          <div className={s.status}>
+          <div className={s.status} data-map-status="">
             <span>
               <Activity size={14} />{" "}
               {externalSnapshot
@@ -638,7 +699,7 @@ export default function ExposureBoard({
             </span>
             <span>
               {board.contracts} contracts · {measured.length}/{cells.length}{" "}
-              visible cells measured
+              visible cells measured across all pages
             </span>
           </div>
           {focus && (

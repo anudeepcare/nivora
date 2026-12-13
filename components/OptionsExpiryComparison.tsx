@@ -38,6 +38,11 @@ export default function OptionsExpiryComparison({
       ["oi", "Open interest"],
     ] as const
   ).filter(([key]) => rows.some((row) => row[key] !== null));
+  const commonDate =
+    rows[0]?.oldest &&
+    rows.every((r) => r.oldest === rows[0].oldest && r.newest === r.oldest)
+      ? rows[0].oldest
+      : null;
   const hasVolume = columns.some(([key]) => key !== "oi");
   return (
     <section className={s.comparison} aria-label="Expiration comparison">
@@ -51,7 +56,11 @@ export default function OptionsExpiryComparison({
         tabIndex={0}
       >
         <table>
-          <caption>Select an expiration to inspect its contracts</caption>
+          <caption>
+            {commonDate
+              ? "Observed " + dateLabel(commonDate)
+              : "Select an expiration to inspect its contracts"}
+          </caption>
           <thead>
             <tr>
               <th scope="col">Expiration</th>
@@ -62,7 +71,7 @@ export default function OptionsExpiryComparison({
                 </th>
               ))}
               {hasVolume && <th scope="col">Volume coverage</th>}
-              <th scope="col">Observed</th>
+              {!commonDate && <th scope="col">Observed</th>}
             </tr>
           </thead>
           <tbody>
@@ -78,9 +87,9 @@ export default function OptionsExpiryComparison({
                     {active === row.expiry && <span>Selected</span>}
                   </button>
                 </th>
-                <td>{row.contracts.toLocaleString()}</td>
-                {columns.map(([key]) => (
-                  <td key={key}>
+                <td data-label="Contracts">{row.contracts.toLocaleString()}</td>
+                {columns.map(([key, label]) => (
+                  <td key={key} data-label={label}>
                     {row[key] === null ? (
                       <span aria-label="Not supplied">—</span>
                     ) : (
@@ -89,16 +98,18 @@ export default function OptionsExpiryComparison({
                   </td>
                 ))}
                 {hasVolume && (
-                  <td>
+                  <td data-label="Volume coverage">
                     {row.volumeCoverage}/{row.contracts}
                   </td>
                 )}
-                <td>
-                  {dateLabel(row.oldest)}
-                  {row.oldest !== row.newest
-                    ? ` – ${dateLabel(row.newest)}`
-                    : ""}
-                </td>
+                {!commonDate && (
+                  <td data-label="Observed">
+                    {dateLabel(row.oldest)}
+                    {row.oldest !== row.newest
+                      ? ` – ${dateLabel(row.newest)}`
+                      : ""}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

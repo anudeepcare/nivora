@@ -103,14 +103,14 @@ with sync_playwright() as p:
                 if route=='/preview/watchlist':
                     resize(402)
                     page.locator('#watch-order').select_option('magnitude')
-                    rows=page.locator('[data-watch-price]:visible [data-move-track] i')
+                    rows=page.locator('[data-watch-price]:visible')
                     rows.first.wait_for(state='attached')
-                    sizes=rows.evaluate_all("es=>es.map(e=>parseFloat(e.style.width))")
-                    assert sizes==sorted(sizes,reverse=True) and sizes[0]==50, sizes
+                    sizes=rows.evaluate_all("es=>es.map(e=>Number(e.dataset.magnitude))")
+                    assert sizes==sorted(sizes,reverse=True) and sizes[0]>0, sizes
                     symbol=page.locator('[data-watch-company]:visible b').first.inner_text()
                     page.locator('#watch-query input').fill(symbol)
                     assert page.locator('[data-watch-company]:visible b').first.inner_text()==symbol
-                    assert rows.first.evaluate('e=>parseFloat(e.style.width)')==50
+                    assert rows.first.evaluate('e=>Number(e.dataset.magnitude)')==sizes[0]
                     page.locator('#watch-query input').fill('')
                     toggle=page.locator('[data-watch-evidence] button:visible').first
                     toggle.click()

@@ -226,9 +226,15 @@ export function WealthStrip({
   const partial = model.unpriced.length > 0;
   const exactBalance = !!balances.data?.balances;
   const gross = model.invested + model.cashAndManaged;
-  const mix = portfolio && ready && !partial && gross > 0 &&
-    model.invested >= 0 && model.cashAndManaged >= 0
-    ? model.invested / gross * 100 : null;
+  const mix =
+    portfolio &&
+    ready &&
+    !partial &&
+    gross > 0 &&
+    model.invested >= 0 &&
+    model.cashAndManaged >= 0
+      ? (model.invested / gross) * 100
+      : null;
   return (
     <>
       <section
@@ -309,9 +315,15 @@ export function WealthStrip({
       </section>
       {mix != null && (
         <div data-asset-mix="">
-          <span>Invested <b>{percent(mix)}</b></span>
-          <span>Cash &amp; managed <b>{percent(100 - mix)}</b></span>
-          <div aria-hidden="true"><i style={{width: mix + "%"}} /></div>
+          <span>
+            Invested <b>{percent(mix)}</b>
+          </span>
+          <span>
+            Cash &amp; managed <b>{percent(100 - mix)}</b>
+          </span>
+          <div aria-hidden="true">
+            <i style={{ width: mix + "%" }} />
+          </div>
           <small>Recorded assets before margin</small>
         </div>
       )}

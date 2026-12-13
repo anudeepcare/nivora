@@ -30,13 +30,21 @@ export default function ScenarioLenses({
     () => decision ?? aurynDecision(r, { now }),
     [decision, r, now],
   );
-  const period = useSyncExternalStore(subscribe,
-    () => selectedEnds.get(r.company.symbol) ?? "", () => "");
+  const period = useSyncExternalStore(
+    subscribe,
+    () => selectedEnds.get(r.company.symbol) ?? "",
+    () => "",
+  );
   const model = useMemo<ScenarioLensModel | null>(() => {
     if (r.company.assetType !== "stock") return null;
-    const outlook = selectedScenarioProjection(scenarioResearchInput(r), !!d.valuation, period);
+    const outlook = selectedScenarioProjection(
+      scenarioResearchInput(r),
+      !!d.valuation,
+      period,
+    );
     // Apply the same check as Atlas before including a model in the comparison.
-    if (outlook.available && extremeRevenueModel(outlook, d.reference?.price)) return null;
+    if (outlook.available && extremeRevenueModel(outlook, d.reference?.price))
+      return null;
     if (outlook.available)
       return {
         label:

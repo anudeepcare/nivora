@@ -14,8 +14,18 @@ export default function DiscoveryPlot({
         <h2>Growth and cash generation</h2>
         <p>Run a screen to compare these two measures for each company.</p>
         <dl>
-          <div><dt>Revenue growth <span aria-hidden="true">→</span></dt><dd>Annual change in sales</dd></div>
-          <div><dt>Cash margin <span aria-hidden="true">↑</span></dt><dd>Free cash flow as a share of revenue</dd></div>
+          <div>
+            <dt>
+              Revenue growth <span aria-hidden="true">→</span>
+            </dt>
+            <dd>Annual change in sales</dd>
+          </div>
+          <div>
+            <dt>
+              Cash margin <span aria-hidden="true">↑</span>
+            </dt>
+            <dd>Free cash flow as a share of revenue</dd>
+          </div>
         </dl>
       </section>
     );

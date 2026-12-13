@@ -156,6 +156,7 @@ function settings(demo, overrides = {}) {
     useEffect: (fn) => effects.push(fn),
     Link: "Link",
     PageHeading: empty,
+    Radio: empty, Palette: empty, BookOpen: empty, UserRound: empty,
     DisplayPreferences: empty,
     ResearchPreferenceControls: empty,
     SettingsExperience: empty,

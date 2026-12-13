@@ -25,6 +25,7 @@ import "./core/journal.css";
 import "./core/reading.css";
 import "./core/comparisons.css";
 import "./core/atlas.css";
+import "./core/focus.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   verification: {

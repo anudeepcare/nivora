@@ -102,7 +102,7 @@ export default function ValueStudio({
             ))}
           </div>
           <details data-ratio-guide="">
-            <summary>How to read these ratios</summary>
+            <summary>Definitions &amp; coverage</summary>
             <dl>
               {available.map((m) => (
                 <div key={m.key}>
@@ -111,14 +111,14 @@ export default function ValueStudio({
                 </div>
               ))}
             </dl>
+            {!!missing.length && (
+              <p className="desk-footnote">
+                Not supplied or not meaningful:{" "}
+                {missing.map((m) => m.label).join(" · ")}. These measures are
+                not treated as zero.
+              </p>
+            )}
           </details>
-          {!!missing.length && (
-            <p className="desk-footnote">
-              Not supplied or not meaningful:{" "}
-              {missing.map((m) => m.label).join(" · ")}. These measures are not
-              treated as zero.
-            </p>
-          )}
         </section>
       )}
       {d.metrics.find((m) => m.key === "dividendYield")?.value != null && (
@@ -136,7 +136,7 @@ export default function ValueStudio({
         className={`value-model-fit ${layout.methods}`}
         data-research-disclosure
       >
-        <summary>Model fit & evidence</summary>
+        <summary>Valuation methods</summary>
         <div className={layout.methodGrid}>
           <header className="section-head">
             <h3>

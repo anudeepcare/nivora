@@ -31,7 +31,7 @@ with sync_playwright() as playwright:
                 page.emulate_media(color_scheme=theme)
                 page.wait_for_function("m=>document.documentElement.dataset.theme===m",arg=theme)
                 page.evaluate("()=>document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))")
-                errors=page.evaluate("""([route, selector])=>{
+                errors=page.evaluate(r"""([route, selector])=>{
                   const errors=[];
                   const list=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length);
                   const box=e=>e.getBoundingClientRect();
@@ -72,7 +72,7 @@ with sync_playwright() as playwright:
                   }
                   if(route==='watchlist'){
                     for(const label of ['All moves','All assets']){
-                      check(list('main button[aria-pressed=true]').some(b=>b.innerText.startsWith(label)),label);
+                      check(list('main button[aria-pressed=true]').some(b=>b.textContent.replace(/\s+/g," ").trim().startsWith(label)),label);
                     }
                   }
                   if(route==='research'){

@@ -522,8 +522,8 @@ export default function AccumulationDesk({
         </details>
       )}
       {!weekly && <PaceHistoryInsights research={r} key={insightsKey} />}
-      <details className="policy-rules" data-research-disclosure>
-        <summary>See the rules and price assumptions</summary>
+      <details data-quiet="" className="policy-rules" data-research-disclosure>
+        <summary>Pace assumptions</summary>
         <p className="small muted">
           P means Pace. Levels describe accumulation zones, not purchase
           multiples, leverage or expected returns.{" "}
@@ -575,13 +575,16 @@ export default function AccumulationDesk({
         </button>
       )}
       {showEvaluation && !weekly && (
-        <section className={`policy-evaluation ${styles.paceEvaluation}`}>
+        <section
+          data-atlas="policy"
+          className={`policy-evaluation ${styles.paceEvaluation}`}
+        >
           <header>
             <div>
               <span className="eyebrow">
                 Hypothetical historical comparison
               </span>
-              <h3>Same deposits. Same execution dates.</h3>
+              <h3>Fixed vs. legacy deposits</h3>
             </div>
             <label>
               Fees + slippage · bps
@@ -601,56 +604,57 @@ export default function AccumulationDesk({
           {evaluation?.available ? (
             <>
               <p>
-                100 model units per month · {evaluation.months} completed
-                execution months. This legacy price-only comparison spends 1–4
-                times a model deposit, using carried cash above the regular
-                deposit. It does not implement today’s P1 Watch/Hold rule or
-                historical business checks, and is not validation of AURYN’s
-                decisions.
+                100 model units per month · {evaluation.months} months. This
+                price-only test excludes current Pace rules and business checks.
               </p>
-              <div className="policy-results">
-                {[
-                  ["Fixed contributions", evaluation.fixed],
-                  ["Legacy price-only policy", evaluation.adaptive],
-                ].map(([name, result]) => {
-                  const x = result as typeof evaluation.fixed;
-                  return (
-                    <article key={String(name)}>
-                      <h4>{String(name)}</h4>
-                      <strong>{amount(x.value, "USD", true)}</strong>
-                      <span>Model units at end</span>
-                      <dl>
-                        <div>
-                          <dt>Deposited</dt>
-                          <dd>{amount(x.contributed, "USD", true)}</dd>
-                        </div>
-                        <div>
-                          <dt>Unspent cash</dt>
-                          <dd>{amount(x.cash, "USD", true)}</dd>
-                        </div>
-                        <div>
-                          <dt>Monthly drawdown</dt>
-                          <dd>{percent(x.drawdown)}</dd>
-                        </div>
-                        <div>
-                          <dt>Costs</dt>
-                          <dd>{amount(x.costs, "USD", true)}</dd>
-                        </div>
-                      </dl>
-                    </article>
-                  );
-                })}
-              </div>
-              <p>
-                Later {evaluation.holdout.months}-month slice, restarted at
-                zero: fixed contributions{" "}
-                {amount(evaluation.holdout.fixed.value, "USD", true)} ·
-                trend-adjusted{" "}
-                {amount(evaluation.holdout.adaptive.value, "USD", true)} model
-                units.
-              </p>
-              <details>
+              <table data-policy-grid="">
+                <thead>
+                  <tr>
+                    <th scope="col">Model units</th>
+                    <th scope="col">Fixed</th>
+                    <th scope="col">Legacy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(
+                    [
+                      ["End value", "value"],
+                      ["Deposited", "contributed"],
+                      ["Cash left", "cash"],
+                      ["Drawdown · monthly", "drawdown"],
+                      ["Costs", "costs"],
+                    ] as const
+                  ).map(([label, key]) => (
+                    <tr key={key}>
+                      <th scope="row">{label}</th>
+                      {[evaluation.fixed, evaluation.adaptive].map(
+                        (x, index) => (
+                          <td key={index}>
+                            {key === "drawdown"
+                              ? percent(x[key])
+                              : amount(x[key], "USD", true)}
+                          </td>
+                        ),
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <details data-quiet="">
                 <summary>Execution details and limitations</summary>
+                <p>
+                  Both policies use the same dates and deposits. The legacy
+                  policy spends 1–4 deposits using carried cash. This comparison
+                  does not validate current AURYN decisions.
+                </p>
+                <p>
+                  Restarting from zero for the last {evaluation.holdout.months}{" "}
+                  months gave{" "}
+                  {amount(evaluation.holdout.fixed.value, "USD", true)} for
+                  fixed deposits and{" "}
+                  {amount(evaluation.holdout.adaptive.value, "USD", true)} for
+                  the legacy policy.
+                </p>
                 {evaluation.limitations.map((x) => (
                   <p key={x}>{x}</p>
                 ))}

@@ -906,15 +906,8 @@ export default function PublicLanding({
           </Link>
         </div>
       </section>
-      <section
-        className="public-route-map"
-        id="use-cases"
-        aria-labelledby="reference-cases-title"
-      >
-        <header>
-          <span className={landing.eyebrow}>EXPLORE THE WORKSPACE</span>
-          <h2 id="reference-cases-title">Start with a question.</h2>
-        </header>
+      <details className="public-route-map" id="use-cases">
+        <summary>Explore more research tools</summary>
         <ul>
           {[
             [
@@ -954,41 +947,28 @@ export default function PublicLanding({
             </li>
           ))}
         </ul>
-      </section>
-      <section
-        className="public-account-strip"
-        id="pricing"
-        aria-labelledby="ap-closing-heading"
-      >
-        <h2 id="ap-closing-heading">Find the right plan.</h2>
-        <div>
-          <Link href="/pricing">
-            Compare plans <ArrowRight size={16} aria-hidden="true" />
+      </details>
+      <footer className="public-footer" id="pricing" data-compact-footer="">
+        <nav aria-label="Footer navigation">
+          <Link href="/pricing" aria-label="Compare plans">
+            Plans
           </Link>
-          <Link href="/login?mode=signup">
-            Create an account <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
-      <footer
-        className={`${experience.publicFooter} ${landing.footer} public-footer`}
-      >
-        <div className={experience.footerMain}>
-          <PublicBrand />
-          <nav aria-label="Footer navigation" className="public-footer-links">
+          <ContextLink page="help">Help</ContextLink>
+          <PrivacyChoices compact />
+          <details>
+            <summary>More</summary>
             <div>
-              <strong>Explore</strong>
-              <Link href="/#how-it-works">Product</Link>
+              <ContextLink page="terms">Terms</ContextLink>
+              <ContextLink page="privacy">Privacy</ContextLink>
+              <ContextLink page="risk">Risks</ContextLink>
+              <Link href="/login?mode=signup">Create an account</Link>
+              <Link href="/about">About</Link>
+              <Link href="/#how-it-works">How it works</Link>
               <Link href="/sample">Product guide</Link>
               <Link href="/pace">AURYN Accumulation Pace</Link>
-              <Link href="/pricing">Pricing</Link>
               <Link href="/portfolio-check">Check your portfolio</Link>
-            </div>
-            <div>
-              <strong>Company &amp; support</strong>
-              <Link href="/about">About</Link>
-              <ContextLink page="help">Help</ContextLink>
               <Link href="/track-record">Evidence &amp; track record</Link>
+              <ContextLink page="methodology">Methodology</ContextLink>
               <ContextLink page="changelog">What’s new</ContextLink>
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
@@ -997,23 +977,12 @@ export default function PublicLanding({
                 Email support
               </a>
             </div>
-          </nav>
-        </div>
-        <div className={experience.footerLegal}>
-          <span>© {new Date().getFullYear()} AURYN</span>
-          <nav aria-label="Legal and methodology">
-            <ContextLink page="methodology">Methodology</ContextLink>
-            <ContextLink page="terms">Terms</ContextLink>
-            <ContextLink page="privacy">Privacy</ContextLink>
-            <PrivacyChoices compact />
-            <ContextLink page="risk">Risks</ContextLink>
-          </nav>
-        </div>
-        <p>
-          Research supports your judgment. Investing involves risk. Product
-          illustrations explain how AURYN works; they are not live
-          recommendations.
-        </p>
+          </details>
+        </nav>
+        <small>
+          © {new Date().getFullYear()} AURYN · Research only. Investing
+          involves risk.
+        </small>
       </footer>
     </main>
   );

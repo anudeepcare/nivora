@@ -403,12 +403,17 @@ export default function FinancialPicture({
                   typeof value === "number" && Number.isFinite(value),
               );
               return available.length ? (
-                <section key={group.title} data-group={group.title}>
+                <section
+                  key={group.title}
+                  data-atlas="ratios"
+                  data-group={group.title}
+                >
                   <h3>{group.title}</h3>
                   <div className="detail-metric-grid">
                     {available.map(([label, value, unit, help]) => (
                       <div className="detail-metric" key={String(label)}>
                         <Help label={String(label)} trigger={String(label)}>
+                          <p>{interpretation(String(label), Number(value))}</p>
                           <p>{String(help)}</p>
                           <p>
                             Uses the selected financial period. Definitions and
@@ -435,9 +440,6 @@ export default function FinancialPicture({
                               <span style={{ width: `${Number(value)}%` }} />
                             </span>
                           )}
-                        <small>
-                          {interpretation(String(label), Number(value))}
-                        </small>
                       </div>
                     ))}
                   </div>

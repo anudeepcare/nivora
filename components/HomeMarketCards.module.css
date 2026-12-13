@@ -982,15 +982,21 @@
   }
   .research.section .card .company {
     display: grid;
-    grid-template-columns: 32px minmax(0,1fr);
+    grid-template-columns: 32px minmax(0, 1fr);
     align-items: center;
   }
-  .research.section .card .company > div { min-width: 0; }
+  .research.section .card .company > div {
+    min-width: 0;
+  }
   .research.section .card .company :global(.security-logo) {
     min-width: 0 !important;
     width: 32px !important;
     height: 32px !important;
   }
-  .research.section .card .history svg { height: 32px; }
-  .research.section .card .asOf { font-size: 12px; }
+  .research.section .card .history svg {
+    height: 32px;
+  }
+  .research.section .card .asOf {
+    font-size: 12px;
+  }
 }

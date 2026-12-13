@@ -7,7 +7,10 @@ const text = { Bear: "Rough stretch", Base: "Typical", Bull: "Strong stretch" };
 /** Portfolio-level bear/base/bull from the same shared history as the trend chart. */
 export default function PortfolioRange({ range: r }: { range: Range }) {
   if (!r.available) return null;
-  const scale = comparisonScale(r.cases.map(c => c.value), r.reference);
+  const scale = comparisonScale(
+    r.cases.map((c) => c.value),
+    r.reference,
+  );
   const weeks = Math.round(r.horizon / 5);
   const period =
     r.horizon === 21 ? "1 month" : `${weeks} week${weeks === 1 ? "" : "s"}`;
@@ -29,25 +32,47 @@ export default function PortfolioRange({ range: r }: { range: Range }) {
           investments · {dateLabel(r.from)}–{dateLabel(r.through)}
         </p>
       </header>
-      <div data-price-key="">Today <b>{amount(r.reference)}</b> · same holdings</div>
+      <div data-price-key="">
+        Today <b>{amount(r.reference)}</b> · same holdings
+      </div>
       <div className={s.cases} data-trio="">
         {r.cases.map((c) => (
-          <div key={c.name} data-case={c.name.toLowerCase()} data-outcome={c.name.toLowerCase()}>
+          <div
+            key={c.name}
+            data-case={c.name.toLowerCase()}
+            data-outcome={c.name.toLowerCase()}
+          >
             <span>{c.name}</span>
-            <strong data-length={scale.size} title={amount(c.value)}>{amount(c.value, "USD", c.value >= 1e4)}</strong>
-            <span data-value-bar="" aria-hidden="true"><i style={scale.bar(c.value)}/>{scale.marker && <b style={scale.marker}/>}</span>
+            <strong data-length={scale.size} title={amount(c.value)}>
+              {amount(c.value, "USD", c.value >= 1e4)}
+            </strong>
+            <span data-value-bar="" aria-hidden="true">
+              <i style={scale.bar(c.value)} />
+              {scale.marker && <b style={scale.marker} />}
+            </span>
             <small data-gap="">{percent(c.change, true)}</small>
-            <small>{c.delta >= 0 ? "+" : "−"}{amount(Math.abs(c.delta), "USD", Math.abs(c.delta) >= 1e4)}</small>
+            <small>
+              {c.delta >= 0 ? "+" : "−"}
+              {amount(Math.abs(c.delta), "USD", Math.abs(c.delta) >= 1e4)}
+            </small>
             <small>{text[c.name]}</small>
           </div>
         ))}
       </div>
-      {r.cases.some(c => Math.abs(c.value) >= 1e4 || Math.abs(c.delta) >= 1e4) && (
+      {r.cases.some(
+        (c) => Math.abs(c.value) >= 1e4 || Math.abs(c.delta) >= 1e4,
+      ) && (
         <details data-exact-values="">
           <summary>Exact values and changes</summary>
-          {r.cases.map(c => (
-            <div key={c.name}><strong>{c.name}</strong><span>{amount(c.value)}</span>
-              <span>{c.delta >= 0 ? "+" : "−"}{amount(Math.abs(c.delta))}</span></div>
+          {r.cases.map((c) => (
+            <div key={c.name}>
+              <strong>{c.name}</strong>
+              <span>{amount(c.value)}</span>
+              <span>
+                {c.delta >= 0 ? "+" : "−"}
+                {amount(Math.abs(c.delta))}
+              </span>
+            </div>
           ))}
         </details>
       )}

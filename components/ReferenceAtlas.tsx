@@ -41,14 +41,19 @@ export default function ReferenceAtlas({
   fiscalEnd?: string;
   onTab: (tab: AtlasTarget) => void;
 }) {
-  const m = useMemo(() => referenceAtlas(research, asOf, fiscalEnd), [research, asOf, fiscalEnd]);
+  const m = useMemo(
+    () => referenceAtlas(research, asOf, fiscalEnd),
+    [research, asOf, fiscalEnd],
+  );
   const crypto = research.company.assetType === "crypto";
   const combined = m.actionLabels.entry === m.actionLabels.holding;
   const actionText = (label: string) =>
     crypto && label === "Review business" ? "Review network risk" : label;
   const { referenceRange } = m;
   const modeled = m.cases.length === 3;
-  const prices = modeled ? m.cases.map(c => c.value) : referenceRange?.values ?? [];
+  const prices = modeled
+    ? m.cases.map((c) => c.value)
+    : (referenceRange?.values ?? []);
   const currency = referenceRange?.currency ?? m.outcome.currency;
   const reference = m.reference?.currency === currency ? m.reference : null;
   const scale = comparisonScale(prices, reference?.price);
@@ -58,9 +63,7 @@ export default function ReferenceAtlas({
         tone: item.tone,
         value: amount(item.value, m.outcome.currency),
         caption:
-          item.annual == null
-            ? null
-            : `${percent(item.annual)} annualized`,
+          item.annual == null ? null : `${percent(item.annual)} annualized`,
       }))
     : referenceRange
       ? referenceRange.values.map((value, index) => ({
@@ -414,14 +417,17 @@ export default function ReferenceAtlas({
                 </button>
               </header>
               {prices.length === 3 && reference && scale.marker && (
-                <div data-price-key="">Reference <b>{amount(reference.price,currency)}</b> · {dateLabel(reference.asOf)}</div>
+                <div data-price-key="">
+                  Reference <b>{amount(reference.price, currency)}</b> ·{" "}
+                  {dateLabel(reference.asOf)}
+                </div>
               )}
               <div className={s.caseGrid} data-trio="">
-                {rangeCards.map((card,index) => (
+                {rangeCards.map((card, index) => (
                   <button
                     key={card.label}
                     data-tone={card.tone}
-                    data-outcome={["bear","base","bull"][index]}
+                    data-outcome={["bear", "base", "bull"][index]}
                     onClick={() => onTab("Valuation")}
                   >
                     <span>{card.label}</span>
@@ -432,7 +438,9 @@ export default function ReferenceAtlas({
                         {scale.marker && <b style={scale.marker} />}
                       </span>
                     )}
-                    {scale.gap(prices[index]) && <small data-gap="">{scale.gap(prices[index])}</small>}
+                    {scale.gap(prices[index]) && (
+                      <small data-gap="">{scale.gap(prices[index])}</small>
+                    )}
                     {card.caption && <small>{card.caption}</small>}
                   </button>
                 ))}
@@ -619,21 +627,21 @@ export default function ReferenceAtlas({
           <p className={s.graphicNote}>Evidence map · not a synthetic score</p>
         </section>
         {!crypto && (
-            <section className={s.evidence} data-checks="">
-              <header>
-                <span className={s.eyebrow}>Evidence checks</span>
-                <span>Input availability · not confidence</span>
-              </header>
-              {b.checks.map((check) => (
-                <details className={s.evidenceCheck} key={check.label}>
-                  <summary>
-                    <span>{check.label}</span>
-                    <strong data-state={check.status}>{check.status}</strong>
-                  </summary>
-                  <p>{check.detail}</p>
-                </details>
-              ))}
-            </section>
+          <section className={s.evidence} data-checks="">
+            <header>
+              <span className={s.eyebrow}>Evidence checks</span>
+              <span>Input availability · not confidence</span>
+            </header>
+            {b.checks.map((check) => (
+              <details className={s.evidenceCheck} key={check.label}>
+                <summary>
+                  <span>{check.label}</span>
+                  <strong data-state={check.status}>{check.status}</strong>
+                </summary>
+                <p>{check.detail}</p>
+              </details>
+            ))}
+          </section>
         )}
       </div>
       {!crypto && (
@@ -674,12 +682,22 @@ export default function ReferenceAtlas({
           <details data-metric-notes="">
             <summary>Definitions & reporting periods</summary>
             <dl>
-              {values.map(({label,detail}) => {
+              {values.map(({ label, detail }) => {
                 const trend = trends[label];
-                return <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{detail}{trend && <div>{trend.basis} · {dateLabel(trend.from)} – {dateLabel(trend.to)}</div>}</dd>
-                </div>;
+                return (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>
+                      {detail}
+                      {trend && (
+                        <div>
+                          {trend.basis} · {dateLabel(trend.from)} –{" "}
+                          {dateLabel(trend.to)}
+                        </div>
+                      )}
+                    </dd>
+                  </div>
+                );
               })}
             </dl>
           </details>

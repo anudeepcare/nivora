@@ -243,12 +243,13 @@ export default function OptionsPositioningOverview({
         </section>
       </div>
       <section
+        data-atlas="prints"
         className={styles.activity}
         aria-label="Published large-print summary"
       >
         <header>
           <h4>Published large prints</h4>
-          <span>Latest published prints session; date not supplied</span>
+          <span>Latest session · Date unavailable</span>
         </header>
         <dl className={styles.printMetrics}>
           <div>
@@ -260,7 +261,7 @@ export default function OptionsPositioningOverview({
             <dd>{number(p.prints.percentile)}</dd>
           </div>
         </dl>
-        <details className={styles.printMethod}>
+        <details className={styles.printMethod} data-quiet="">
           <summary>How large prints are measured</summary>
           <p>
             One event groups a contract’s fills into an order after the close.

@@ -26,7 +26,8 @@ export default function SentiSenseStories({ symbol }: { symbol: string }) {
     r?.status === "available" || r?.status === "preview";
   return (
     <div className={s.content}>
-      <details className={s.intro}><summary>About these stories</summary>
+      <details className={s.intro}>
+        <summary>About these stories</summary>
 
         <p>
           Provider-authored story clusters, not publisher headlines. Open a
@@ -60,28 +61,31 @@ export default function SentiSenseStories({ symbol }: { symbol: string }) {
                   <h5>{row.title}</h5>
                   <span className={s.provider}>{row.authorship}</span>
                 </header>
-                <details data-story-dates=""><summary>Dates and coverage</summary><dl className={s.metrics}>
-                  <div>
-                    <dt>Story broke</dt>
-                    <dd>{stamp(row.brokeAt)}</dd>
-                  </div>
-                  <div>
-                    <dt>Cluster assembled</dt>
-                    <dd>{stamp(row.assembledAt)}</dd>
-                  </div>
-                  <div>
-                    <dt>Source articles</dt>
-                    <dd>{row.articleCount ?? "Not supplied"}</dd>
-                  </div>
-                  <div>
-                    <dt>Coverage state</dt>
-                    <dd>
-                      {row.developing
-                        ? "Developing story"
-                        : "Published cluster"}
-                    </dd>
-                  </div>
-                </dl></details>
+                <details data-story-dates="">
+                  <summary>Dates and coverage</summary>
+                  <dl className={s.metrics}>
+                    <div>
+                      <dt>Story broke</dt>
+                      <dd>{stamp(row.brokeAt)}</dd>
+                    </div>
+                    <div>
+                      <dt>Cluster assembled</dt>
+                      <dd>{stamp(row.assembledAt)}</dd>
+                    </div>
+                    <div>
+                      <dt>Source articles</dt>
+                      <dd>{row.articleCount ?? "Not supplied"}</dd>
+                    </div>
+                    <div>
+                      <dt>Coverage state</dt>
+                      <dd>
+                        {row.developing
+                          ? "Developing story"
+                          : "Published cluster"}
+                      </dd>
+                    </div>
+                  </dl>
+                </details>
                 <nav className={s.tabs} aria-label="Story detail">
                   <button
                     type="button"
