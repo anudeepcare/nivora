@@ -647,3 +647,13 @@
     color: var(--plaid-focus);
   }
 }
+
+.peerTarget {
+  scroll-margin-top: 90px;
+  min-width: 0;
+}
+.peerTarget:focus-visible {
+  outline: 2px solid var(--journal-accent);
+  outline-offset: 2px;
+  border-radius: 16px;
+}

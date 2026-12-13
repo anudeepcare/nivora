@@ -156,3 +156,30 @@
     font-size: 20px;
   }
 }
+.meta {
+  align-items: center;
+  font-size: 0.75rem;
+  gap: 6px 12px;
+}
+.meta details {
+  min-width: 0;
+}
+.meta details span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.meta summary {
+  cursor: pointer;
+  color: var(--journal-accent);
+}
+.reading > div {
+  align-content: start;
+}
+.reading span,
+.history small {
+  font-size: 0.75rem;
+}
+.history small {
+  font-size: 0.625rem;
+  height: 36px;
+}

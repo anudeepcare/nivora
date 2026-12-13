@@ -1,4 +1,5 @@
 "use client";
+import { SecurityLogo } from "./Ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { MarketEvent } from "@/lib/home-feed";
@@ -131,11 +132,43 @@ export default function ResearchInbox({
   const highlights = expanded ? ranked : short;
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   const incomplete = notes.error || alerts.error || coverageIssue;
-  if (!items.length && !incomplete && !impact) return null;
+  if (!items.length && !impact) {
+    const loading =
+      (!alerts.data && alerts.loading) || (!notes.data && notes.loading);
+    return (
+      <section className={styles.quiet} aria-label="Today’s highlights">
+        <div>
+          <h2>
+            <Bell size={16} aria-hidden="true" />
+            Alerts &amp; reviews
+          </h2>
+          <span role="status">
+            {incomplete
+              ? "Some updates couldn’t load."
+              : loading
+                ? "Checking for updates…"
+                : !followed.length
+                  ? "Follow a company to see updates here."
+                  : "No new items for the companies you follow."}
+          </span>
+        </div>
+        <Link
+          href={prefix + (demo || !followed.length ? "/watchlist" : "/alerts")}
+        >
+          {demo || !followed.length ? "Watchlist" : "Manage alerts"}{" "}
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
+      </section>
+    );
+  }
   return (
-    <section className={styles.inbox} aria-label="Today’s highlights">
+    <section
+      className={styles.inbox}
+      data-today-inbox=""
+      aria-label="Today’s highlights"
+    >
       <header>
-        <h2>{items.length ? "Needs your attention" : "Your holdings"}</h2>
+        <h2>{items.length ? "Needs your attention" : "Portfolio impact"}</h2>
         <Link href={prefix + (demo ? "/watchlist" : "/alerts")}>
           {demo ? "Watchlist" : "Alerts"} <ArrowUpRight size={16} />
         </Link>
@@ -143,19 +176,23 @@ export default function ResearchInbox({
       {impact && (
         <Link
           className={styles.impact}
+          data-holding-impact=""
           href={`${prefix}/research/${encodeURIComponent(impact.leader.symbol)}?tab=Snapshot`}
         >
           <span>Largest stock impact · {dateLabel(impact.day)}</span>
           <strong>
-            {impact.leader.symbol}{" "}
+            <span>
+              <SecurityLogo symbol={impact.leader.symbol} size={26} />
+              {impact.leader.symbol}
+            </span>
             <b data-gain={impact.leader.move > 0}>
               {impact.leader.move > 0 ? "+" : "−"}
               {amount(Math.abs(impact.leader.move), "USD")}
             </b>
           </strong>
           <small>
-            Estimated from current shares and quoted changes · {impact.covered}{" "}
-            of {impact.total} stocks
+            Estimate based on current shares · {impact.covered}/{impact.total}{" "}
+            stocks
           </small>
         </Link>
       )}
@@ -211,7 +248,9 @@ export default function ResearchInbox({
                     ? "Portfolio"
                     : earnings
                       ? "Earnings"
-                      : "Research"}{" "}
+                      : item.id.includes(":review:")
+                        ? "Review note"
+                        : "Research"}{" "}
                   <ArrowUpRight size={16} />
                 </Link>
                 {alert && !demo && (

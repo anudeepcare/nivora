@@ -1,4 +1,5 @@
 "use client";
+import { ArrowRight, Activity, Layers, ChartNoAxesColumn } from "lucide-react";
 import { useState } from "react";
 import { useProduct, useResource } from "./Session";
 import {
@@ -48,26 +49,44 @@ export default function MarketMood() {
       <header>
         <h2>Market mood & breadth</h2>
         <p>
-          Dated sentiment observations, not live prices or trading instructions.
-          Each view uses a different scale.
+          Dated sentiment readings, not live prices. Each view has its own
+          scale.
         </p>
       </header>
       <div
         className="auryn-view-tabs"
         role="group"
         aria-label="Sentiment datasets"
+        data-mood-choices={kind ? "active" : "choose"}
       >
-        {moodKinds.map((k) => (
-          <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>
-            <span>{names[k]}</span>
-          </button>
-        ))}
+        {moodKinds.map((k) => {
+          const Icon = {
+            mood: Activity,
+            sectors: Layers,
+            breadth: ChartNoAxesColumn,
+          }[k];
+          const hint = {
+            mood: "Track the score over time",
+            sectors: "Compare sentiment by sector",
+            breadth: "See how many stocks share the trend",
+          }[k];
+          return (
+            <button
+              key={k}
+              aria-pressed={kind === k}
+              onClick={() => setKind(k)}
+            >
+              {!kind && <Icon size={20} aria-hidden="true" />}
+              <span>
+                {names[k]}
+                {!kind && <small>{hint}</small>}
+              </span>
+              {!kind && <ArrowRight size={17} aria-hidden="true" />}
+            </button>
+          );
+        })}
       </div>
-      {!kind ? (
-        <p>
-          Select one dataset. Other views are not fetched in the background.
-        </p>
-      ) : demo ? (
+      {!kind ? null : demo ? (
         <p>Market sentiment is unavailable in the design preview.</p>
       ) : result.loading ? (
         <p role="status">Loading selected snapshot…</p>
@@ -91,16 +110,19 @@ export default function MarketMood() {
                 ? `${kind === "mood" ? "Latest history date" : "Snapshot date"} ${data.asOf}`
                 : "Snapshot date not supplied"}
             </span>
-            {data.generatedAt && (
+            <details>
+              <summary>Update times</summary>
+              {data.generatedAt && (
+                <span>
+                  Computed{" "}
+                  {data.generatedAt.replace("T", " ").replace(".000Z", " UTC")}
+                </span>
+              )}
               <span>
-                Computed{" "}
-                {data.generatedAt.replace("T", " ").replace(".000Z", " UTC")}
+                Retrieved{" "}
+                {data.retrievedAt.replace("T", " ").replace("Z", " UTC")}
               </span>
-            )}
-            <span>
-              Retrieved{" "}
-              {data.retrievedAt.replace("T", " ").replace("Z", " UTC")}
-            </span>
+            </details>
           </div>
           {data.partial && (
             <p>
@@ -117,99 +139,109 @@ export default function MarketMood() {
                   <span>{data.mood.phase || "Phase not supplied"}</span>
                 </div>
                 <div>
-                  <span>Reported weekly change</span>
+                  <span>Weekly change</span>
                   <strong>{show(data.mood.weeklyChange, 1)}</strong>
-                  <span>score points, not investment return</span>
+                  <span>Score points</span>
                 </div>
               </div>
-              <div className={styles.history} aria-label="Dated mood history">
-                {data.mood.history.map((p, i) => (
-                  <span
-                    key={`${p.date}-${i}`}
-                    title={`${p.date}: ${show(p.score)} / 100`}
-                  >
-                    <i
-                      style={{
-                        height:
-                          p.score === null ? "0px" : `${p.score * 0.75}px`,
-                      }}
-                    />
-                    <small>{p.date.slice(5)}</small>
-                  </span>
-                ))}
-              </div>
+              {data.mood.history.length > 0 && (
+                <div className={styles.history} aria-label="Dated mood history">
+                  {data.mood.history.map((p, i) => (
+                    <span
+                      key={`${p.date}-${i}`}
+                      title={`${p.date}: ${show(p.score)} / 100`}
+                    >
+                      <i
+                        style={{
+                          height:
+                            p.score === null ? "0px" : `${p.score * 0.75}px`,
+                        }}
+                      />
+                      <small>{p.date.slice(5)}</small>
+                    </span>
+                  ))}
+                </div>
+              )}
               <p className={styles.note}>
-                Higher composite readings indicate greedier sentiment. Missing
-                history is not filled. Component inputs may refer to the
-                previous session; this is not a live tick.
+                Higher scores indicate greedier sentiment. Some inputs may come
+                from the previous session. Gaps are left blank.
               </p>
-              <div
-                className={styles.scroll}
-                tabIndex={0}
-                role="region"
-                aria-label="Mood signals"
-              >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Component</th>
-                      <th>0–100 reading</th>
-                      <th>Weekly points</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.mood.signals.map((s) => (
-                      <tr key={s.key}>
-                        <th scope="row">{s.label || s.key}</th>
-                        <td>{show(s.value)}</td>
-                        <td>{show(s.change)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <details>
-                <summary>Exact history & sector composite readings</summary>
+              {data.mood.signals.length > 0 && (
                 <div
                   className={styles.scroll}
                   tabIndex={0}
                   role="region"
-                  aria-label="Exact mood history"
+                  aria-label="Mood signals"
                 >
-                  <table>
-                    <tbody>
-                      {data.mood.history.map((p, i) => (
-                        <tr key={`${p.date}-${i}`}>
-                          <th scope="row">{p.date}</th>
-                          <td>{show(p.score)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className={styles.scroll}>
                   <table>
                     <thead>
                       <tr>
-                        <th>Sector</th>
-                        <th>Composite</th>
-                        <th>Phase</th>
+                        <th>Component</th>
+                        <th>0–100 reading</th>
                         <th>Weekly points</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {data.mood.sectors.map((s) => (
-                        <tr key={s.name}>
-                          <th scope="row">{s.name}</th>
-                          <td>{show(s.score)}</td>
-                          <td>{s.phase || "Not supplied"}</td>
-                          <td>{show(s.weeklyChange)}</td>
+                      {data.mood.signals.map((s) => (
+                        <tr key={s.key}>
+                          <th scope="row">{s.label || s.key}</th>
+                          <td>{show(s.value)}</td>
+                          <td>{show(s.change)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-              </details>
+              )}
+              {(data.mood.history.length > 0 ||
+                data.mood.sectors.length > 0) && (
+                <details>
+                  <summary>Exact history & sector composite readings</summary>
+                  {data.mood.history.length > 0 && (
+                    <div
+                      className={styles.scroll}
+                      tabIndex={0}
+                      role="region"
+                      aria-label="Exact mood history"
+                    >
+                      <table>
+                        <tbody>
+                          {data.mood.history.map((p, i) => (
+                            <tr key={`${p.date}-${i}`}>
+                              <th scope="row">{p.date}</th>
+                              <td>{show(p.score)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                  {data.mood.sectors.length > 0 && (
+                    <div className={styles.scroll}>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Sector</th>
+                            <th>Composite</th>
+                            <th>Phase</th>
+                            <th>Weekly points</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {data.mood.sectors.map((s) => (
+                            <tr key={s.name}>
+                              <th scope="row">{s.name}</th>
+                              <td>{show(s.score)}</td>
+                              <td>{s.phase || "Not supplied"}</td>
+                              <td>{show(s.weeklyChange)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </details>
+              )}
             </>
           )}
           {data.sectors && (

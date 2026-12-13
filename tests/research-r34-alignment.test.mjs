@@ -216,6 +216,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
   for (const [tab, component] of Object.entries(paths)) {
     const bindings = {
       noteTarget: {current: null},
+      PeerPerformance: () => null,
       reviewingNote: false,
       detailChoice: () => ({}),
       React,

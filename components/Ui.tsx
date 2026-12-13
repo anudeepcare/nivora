@@ -405,10 +405,6 @@ export function ProductFooter() {
       document.removeEventListener("keydown", escape);
     };
   }, [guidesId, guidesOpen]);
-  const previewCommit =
-    process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
-      ? process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
-      : undefined;
   const links = Object.entries({
     changelog: "What’s new",
     methodology: "Methodology",
@@ -445,11 +441,6 @@ export function ProductFooter() {
         <small className="auryn-menu-credit">
           © {new Date().getFullYear()} AURYN. All rights reserved.
         </small>
-        {previewCommit && (
-          <small className="auryn-preview-build">
-            Preview build {previewCommit}
-          </small>
-        )}
       </nav>
       <Help label="Research disclosure" trigger="Research disclosure">
         <p>

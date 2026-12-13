@@ -635,7 +635,8 @@
 }
 .technicalChart {
   display: grid;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
 }
 .panel.panel.panel .technicalChart :global(.plot-section) {
   padding: 20px;
@@ -1028,6 +1029,7 @@
 }
 @media (min-width: 1101px) {
   .panel.panel .technicalWorkbench {
+    align-items: stretch;
     grid-template-columns: minmax(0, 2.3fr) minmax(310px, 1fr);
   }
   .technicalCurrent {
@@ -1092,7 +1094,7 @@
 }
 
 .technicalCurrent .sessionMetrics {
-  margin: 12px 0 16px;
+  margin: 0;
   gap: 0 16px;
 }
 .technicalCurrent .sessionMetrics > div {
@@ -1103,4 +1105,34 @@
 }
 .technicalCurrent .sessionMetrics strong {
   font-size: clamp(1.25rem, 1.65vw, 1.65rem);
+}
+
+/* Fill extra height with usable chart area. Keep its controls and risk strip intrinsic. */
+@media (min-width: 1101px) {
+  .technicalChart {
+    grid-template-rows: 1fr auto;
+  }
+  .technicalChart :global(.plot-section),
+  .technicalChart :global(.chart-wrap) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .technicalChart :global(.chart-wrap) {
+    flex: 1 0 auto;
+  }
+  .technicalChart :global(.price-chart) {
+    flex: 1 0 240px;
+    min-height: 240px;
+    contain: size;
+  }
+}
+:global(#auryn-app) .technicalCurrent :global(.technical-desk-heading) {
+  padding-block: 0;
+  margin-block: 0 14px;
+}
+@media (max-width: 767px) {
+  .technicalCurrent {
+    padding: 16px 0 0;
+  }
 }

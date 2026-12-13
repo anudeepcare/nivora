@@ -59,3 +59,28 @@ export function quickSearch(
     .slice(0, 8)
     .map((x) => x.company);
 }
+
+// Session cache only. Discovering peers and preloading results do not count as views.
+export function rememberCompany(cache: ResourceCache, company: Company) {
+  const rows = recentCompanies(cache).filter(
+    (c) => c.symbol !== company.symbol,
+  );
+  cache.set("view:recent-companies", {
+    at: Date.now(),
+    value: [
+      {
+        symbol: company.symbol,
+        name: company.name,
+        assetType: company.assetType,
+      },
+      ...rows,
+    ].slice(0, 4),
+  });
+}
+export function recentCompanies(cache: ResourceCache) {
+  return (
+    (cache.get("view:recent-companies")?.value as
+      | Pick<Company, "name" | "symbol" | "assetType">[]
+      | undefined) ?? []
+  );
+}

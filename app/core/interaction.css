@@ -1168,3 +1168,408 @@ html[data-motion="reduce"] {
     }
   }
 }
+
+/* A measured chart column holds one value and one fiscal year. */
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  .depth-business-history
+  .business-trend-charts
+  svg
+  text {
+  font: 550 13px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+#auryn-app .product[data-shell][data-edition][data-page] main#content {
+  & [data-today-inbox] {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    padding: 8px 14px 14px;
+    margin-block: 0;
+    & > header {
+      padding: 0;
+      margin: 0 0 4px;
+    }
+    & > header h2 {
+      margin: 0;
+      color: var(--ink);
+      font: 650 1rem/1.32 var(--font-ui);
+      letter-spacing: -0.02em;
+    }
+    & [data-holding-impact] {
+      color: var(--ink);
+      background: linear-gradient(
+        110deg,
+        color-mix(in srgb, var(--price-teal) 6%, var(--card)),
+        var(--card)
+      );
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      gap: 7px;
+      text-decoration: none;
+    }
+    & [data-holding-impact] > span {
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+    & [data-holding-impact] strong {
+      font: 650 1.125rem/1.4 var(--font-ui);
+      font-variant-numeric: tabular-nums;
+    }
+    & [data-holding-impact] small {
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      & [data-holding-impact]:hover {
+        border-color: var(--hover-line);
+      }
+    }
+  }
+  & [aria-label="Market mood and breadth"] {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(14px, 2vw, 24px);
+    & header p {
+      margin: 6px 0 14px;
+      color: var(--muted);
+    }
+    & [data-mood-choices="choose"] {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      overflow: visible;
+      border: 0;
+      & button {
+        width: 100%;
+        display: grid;
+        align-items: center;
+        justify-items: start;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        white-space: normal;
+        gap: 12px;
+        padding: 16px 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        text-align: start;
+        background: var(--card);
+        color: var(--ink);
+        font: 630 0.9375rem/1.4 var(--font-ui);
+        & svg {
+          color: var(--journal-accent);
+        }
+        & small {
+          display: block;
+          color: var(--muted);
+          font: 480 0.8125rem/1.45 var(--font-ui);
+          margin-top: 3px;
+        }
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            background: var(--hover-tint);
+            border-color: var(--hover-line);
+          }
+        }
+        &:active {
+          background: var(--hover-tint);
+        }
+      }
+      @media (max-width: 1000px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  }
+  @media (max-width: 767px) {
+    & [data-market-workspace] {
+      gap: 10px;
+      padding-top: 0;
+      margin-top: 0;
+      & > header[data-workspace-heading] {
+        margin: 0;
+        padding: 0;
+        gap: 6px;
+      }
+      & > header[data-workspace-heading] h1 {
+        font: 650 1.25rem/1.3 var(--font-ui);
+      }
+      & > label:has([aria-label="Market research view"]) {
+        margin: 0 0 4px;
+        font-size: 0.8125rem;
+      }
+      & :is(input:not([type="checkbox"], [type="radio"]), select) {
+        font-size: 1rem;
+        min-width: 0;
+        min-height: 44px;
+      }
+      & > [data-atlas="stocks"] {
+        & [aria-label="Examples for condition one"] {
+          margin: 8px 0 12px;
+          gap: 8px;
+          & > strong {
+            font: 600 0.875rem/1.4 var(--font-ui);
+            color: var(--muted);
+          }
+          & button {
+            padding: 9px 10px;
+            gap: 3px;
+            min-width: 0;
+            white-space: normal;
+          }
+          & button[aria-pressed="false"] {
+            background: color-mix(
+              in srgb,
+              var(--journal-accent) 3%,
+              var(--card)
+            );
+          }
+        }
+        & form {
+          padding-top: 10px;
+          gap: 12px;
+          margin-bottom: 6px;
+        }
+        & form:not(:has([aria-label="Additional condition"])) fieldset legend {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+        & form fieldset {
+          min-inline-size: 0;
+        }
+        & form label {
+          font-size: 0.8125rem;
+        }
+        & [data-screen-actions] {
+          display: grid;
+          grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+          gap: 8px;
+          scroll-margin-bottom: calc(86px + var(--phone-bottom));
+        }
+        & [data-screen-actions] button {
+          width: 100%;
+          justify-self: stretch;
+          min-width: 0;
+          white-space: normal;
+          font-size: 0.875rem;
+          min-height: 44px;
+          padding: 8px;
+        }
+      }
+      & [aria-label="Market mood and breadth"] {
+        margin-top: 12px;
+      }
+      & [data-mood-choices="active"] {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 4px;
+        & button[aria-pressed="true"] {
+          color: var(--journal-accent);
+          background: var(--hover-tint);
+        }
+        & button {
+          white-space: normal;
+          line-height: 1.3;
+          padding: 8px 3px;
+          min-height: 48px;
+          min-width: 0;
+        }
+      }
+    }
+    & [data-admin-heading] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+      gap: 12px 10px;
+      padding: 0;
+      margin: 0 0 16px;
+      & > div {
+        grid-column: 1/-1;
+      }
+      & > label {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: end;
+        gap: 5px;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        font: 540 0.8125rem/1.4 var(--font-ui);
+        color: var(--muted);
+      }
+      & select {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        min-height: 44px;
+        font-size: 1rem;
+        color: var(--ink);
+        text-overflow: ellipsis;
+      }
+    }
+    & [data-admin-heading] + nav.admin-section-nav {
+      display: none;
+    }
+    & .admin-member-tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 10px;
+      & :is(label, input, select) {
+        min-width: 0;
+        width: 100%;
+      }
+      & :is(input, select) {
+        font-size: 1rem;
+      }
+      @media (max-width: 359px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    & .depth-business-history {
+      & > header {
+        margin-bottom: 12px;
+      }
+      & > header h2 {
+        font: 650 1.1rem/1.35 var(--font-ui);
+        margin: 4px 0;
+        color: var(--ink);
+      }
+      & > header p {
+        font-size: 0.8125rem;
+        color: var(--muted);
+        margin: 0;
+      }
+      & .durability-grid {
+        display: grid;
+        padding: 0;
+        margin: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        & article {
+          display: grid;
+          grid-row: span 3;
+          grid-template-rows: subgrid;
+          gap: 5px;
+          min-width: 0;
+          align-items: start;
+          align-content: start;
+          border: 0;
+          padding: 12px;
+          background: var(--card);
+          border-radius: 0;
+        }
+        & article > span {
+          font: 550 0.8125rem/1.4 var(--font-ui);
+          color: var(--muted);
+        }
+        & article > strong {
+          margin: 0;
+          font: 650 1.375rem/1.35 var(--font-ui);
+          font-variant-numeric: tabular-nums;
+          align-self: start;
+        }
+        & article > small {
+          font: 450 0.75rem/1.45 var(--font-ui);
+          color: var(--muted);
+        }
+        @media (max-width: 345px) {
+          grid-template-columns: minmax(0, 1fr);
+          & article {
+            grid-row: auto;
+            grid-template-rows: auto auto;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 2px 8px;
+          }
+          & article > strong {
+            grid-column: 2;
+            grid-row: 1/3;
+            align-self: center;
+          }
+        }
+      }
+      & .business-trend-charts {
+        display: grid;
+        gap: 0;
+        margin: 14px 0;
+        border: 0;
+        padding: 0;
+      }
+      & .business-trend-charts figure {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin: 0 0 12px;
+        padding: 12px 4px 4px;
+      }
+      & .business-trend-charts figcaption {
+        padding-inline: 10px;
+        font: 630 0.9375rem/1.4 var(--font-ui);
+        margin-bottom: 6px;
+      }
+      & .business-trend-charts figcaption small {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+    }
+    & .approved-research-page .accumulation-desk [data-atlas="pace"] {
+      & > .accumulation-desk-head {
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+        border-radius: 0;
+        padding: 0;
+      }
+      &
+        > .accumulation-desk-head
+        > section[aria-label="Price and confirmed Pace history"],
+      & > section[aria-label="Behind the reading"],
+      & > .pace-change {
+        padding: 14px;
+        margin: 0;
+        border: 0;
+        border-top: 1px solid var(--line);
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+      }
+      & .pace-change p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.8125rem;
+      }
+      & [aria-label="Behind the reading"] > h3 {
+        margin-bottom: 6px;
+      }
+      & [aria-label="Behind the reading"] > div {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border: 0;
+        gap: 0;
+      }
+      & [aria-label="Behind the reading"] article {
+        padding: 10px 8px 10px 0;
+        align-content: start;
+        border: 0;
+      }
+      & [aria-label="Behind the reading"] article + article {
+        padding-left: 12px;
+        border-left: 1px solid var(--line);
+      }
+      & [aria-label="Behind the reading"] article:last-child {
+        grid-column: 1/-1;
+        border: 0;
+        border-top: 1px solid var(--line);
+        padding: 10px 0 0;
+      }
+    }
+  }
+}

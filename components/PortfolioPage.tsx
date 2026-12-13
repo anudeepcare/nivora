@@ -201,7 +201,23 @@ export function Portfolio() {
             type="button"
             key={name}
             aria-pressed={focus === name}
-            onClick={() => setFocus(name)}
+            onClick={() => {
+              setFocus(name);
+              if (window.matchMedia("(min-width: 861px)").matches) {
+                const target = document.getElementById(
+                  "portfolio-" + name.toLowerCase(),
+                );
+                target?.focus({ preventScroll: true });
+                target?.scrollIntoView({
+                  block: "start",
+                  behavior:
+                    document.documentElement.dataset.motion === "reduce"
+                      ? "instant"
+                      : "auto",
+                });
+              }
+            }}
+            aria-controls={"portfolio-" + name.toLowerCase()}
           >
             {name}
           </button>
@@ -220,7 +236,12 @@ export function Portfolio() {
         />
       )}
       <div className={reference.grid} data-portfolio-layout="reference">
-        <section className={reference.history} aria-label="Portfolio history">
+        <section
+          id="portfolio-performance"
+          tabIndex={-1}
+          className={reference.history}
+          aria-label="Portfolio history"
+        >
           <AccountHistory
             readOnly
             key={historyVersion}
@@ -235,6 +256,8 @@ export function Portfolio() {
           />
         </section>
         <div
+          id="portfolio-allocation"
+          tabIndex={-1}
           aria-label="Investment weights"
           className={reference.capitalOverview}
         >
@@ -359,7 +382,11 @@ export function Portfolio() {
             )}
           </section>
         </div>
-        <section className={`portfolio-holdings-panel ${reference.holdings}`}>
+        <section
+          id="portfolio-holdings"
+          tabIndex={-1}
+          className={`portfolio-holdings-panel ${reference.holdings}`}
+        >
           <button
             className="holding-tools"
             type="button"

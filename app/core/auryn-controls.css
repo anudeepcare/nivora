@@ -308,13 +308,6 @@ body .mp-auth .mp-switch-auth {
   font-variant-numeric: tabular-nums;
 }
 
-#auryn-app [data-auryn-footer] .auryn-preview-build {
-  margin-inline-start: auto;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.8125rem;
-  color: var(--ink);
-}
-
 #auryn-app .research-page [data-selection-navigation] > button {
   font-weight: 570;
   color: var(--ink);

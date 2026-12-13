@@ -2203,8 +2203,7 @@
     .coverage-grid > .au-panel,
     [aria-label="Research intelligence"],
     [aria-label="Company events calendar"],
-    [aria-label="Dividend and economic context"],
-    [aria-label="Completed daily readings"]
+    [aria-label="Dividend and economic context"]
   ) {
   background: var(--group-surface, var(--card));
   border: 1px solid var(--line);

@@ -319,6 +319,7 @@ test("opening mobile search offers the account's saved instruments without fabri
   const states = ["", [], false, null, false, ""];
   const Search = loadComponent("components/Search.tsx", "Search", {
     React,
+    recentCompanies: () => [],
     useId: React.useId,
     useRef: React.useRef,
     useEffect: React.useEffect,
@@ -1680,6 +1681,31 @@ test("Business starts with reported durability charts and keeps missing annual v
   assert.match(html, /aria-label="Revenue history"/);
   assert.match(html, /aria-label="Cash after capex history"/);
   assert.match(html, /Annual reported evidence/);
+  const foreign = structuredClone(demoData.research.MSFT);
+  foreign.company.currency = "CNY";
+  for (const fact of foreign.facts) {
+    if (fact.unit === "USD") {
+      fact.unit = "CNY";
+      fact.currency = "CNY";
+      if (fact.metric === "operatingCashFlow") fact.value = -30000000000;
+    }
+  }
+  const annual = renderToStaticMarkup(
+    React.createElement(View, { research: foreign }),
+  );
+  assert.match(annual, /<small>CNY<\/small>/);
+  assert.match(annual, /data-negative="true"/);
+  const texts = Array.from(
+    annual.matchAll(/<text [^>]*?y="(\d+)"[^>]*>([^<]*)<\/text>/g),
+  );
+  assert.ok(texts.length >= 4);
+  const bands = new Set(texts.map(([, y]) => y));
+  assert.equal(
+    bands.size,
+    2,
+    "Separate value and year rows for positive and negative bars",
+  );
+  for (const [, , text] of texts) assert.doesNotMatch(text, /CN¥|CNY/);
   const empty = renderToStaticMarkup(
     React.createElement(View, {
       research: { ...demoData.research.MSFT, facts: [] },

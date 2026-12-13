@@ -257,3 +257,44 @@
     font-size: 0.77rem;
   }
 }
+@container (max-width: 410px) {
+  .plot .top {
+    gap: 8px;
+  }
+  .plot .top h3,
+  .plot .top div {
+    width: 100%;
+  }
+  .plot .top div {
+    background: var(--rail);
+    border-radius: 10px;
+    gap: 4px;
+    padding: 2px;
+  }
+  :global(#auryn-app) .plot .top button {
+    flex: 1;
+    min-height: 44px;
+    padding-inline: 4px;
+    font-size: 0.875rem;
+  }
+  :global(#auryn-app) .plot .top button[aria-pressed="true"] {
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--hover-line);
+  }
+  .readout {
+    margin: 9px 0 14px;
+    font-size: 0.8125rem;
+  }
+  .field,
+  .dates {
+    --axis: 5rem;
+  }
+  .tick {
+    white-space: nowrap;
+    left: calc(100% + 10px);
+    font-size: 0.75rem;
+  }
+  .dates {
+    margin-right: 0;
+  }
+}

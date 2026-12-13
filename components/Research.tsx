@@ -23,6 +23,8 @@ import {
 } from "./ResearchPreferences";
 import { researchTabTarget } from "@/lib/research-interaction";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { rememberCompany } from "@/lib/quick-search";
 import useLivePrices from "./useLivePrices";
 import { quoteHealth } from "@/lib/quote-health";
 import { mergePriceTick } from "@/lib/live-price";
@@ -66,6 +68,7 @@ import { headerMarketContext } from "@/lib/business-history";
 const BusinessMap = dynamic(() => import("./BusinessMap"), {
   loading: () => <p role="status">Loading…</p>,
 });
+const PeerPerformance = dynamic(() => import("./PeerPerformance"));
 const TimingContext = dynamic(() => import("./TimingContext"));
 const DecisionWorkspace = dynamic(() => import("./DecisionWorkspace"));
 const DecisionWatch = dynamic(() => import("./DecisionWatch"));
@@ -252,6 +255,10 @@ export default function Research({ symbol }: { symbol: string }) {
       : undefined,
     60000,
   );
+  useEffect(() => {
+    if (baseResearch?.company && baseResearch.company.symbol === symbol)
+      rememberCompany(cache, baseResearch.company);
+  }, [cache, baseResearch?.company, symbol]);
   const refreshQuote = useRef(latestQuote.refresh);
   refreshQuote.current = latestQuote.refresh;
   useEffect(() => {
@@ -462,7 +469,10 @@ export default function Research({ symbol }: { symbol: string }) {
     });
     return () => incoming?.cancel();
   }, [tab, reduceMotion]);
-  const switchTab = (next: (typeof tabs)[number]) => {
+  const switchTab = (
+    next: (typeof tabs)[number],
+    anchor?: "peer-comparison",
+  ) => {
     if (next === "Technicals" || next === "Snapshot")
       setRetainedCharts((old) => (old.includes(next) ? old : [...old, next]));
     setTab(next);
@@ -474,6 +484,15 @@ export default function Research({ symbol }: { symbol: string }) {
       cancelAnimationFrame(scrollFrame.current);
     scrollFrame.current = requestAnimationFrame(() => {
       scrollFrame.current = undefined;
+      if (anchor === "peer-comparison") {
+        const target = document.getElementById(anchor);
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({
+          block: "start",
+          behavior: reduceMotion ? "instant" : "smooth",
+        });
+        return;
+      }
       const navigation = researchNavigation.current;
       const content = document.getElementById("content");
       if (!navigation || !content) return;
@@ -815,16 +834,34 @@ export default function Research({ symbol }: { symbol: string }) {
         onKeyDown={(event) => navigateSelection(event)}
         aria-label={`${activeLens.label} evidence`}
       >
-        {supportingSections.map((section) => (
-          <button
-            key={section}
-            aria-current={tab === section ? "page" : undefined}
-            onClick={() => switchTab(section)}
-          >
-            <ResearchTabIcon section={section} />
-            {tabPresentation[section].label}
-          </button>
-        ))}
+        {supportingSections.flatMap((section) => {
+          const option = (
+            <button
+              key={section}
+              aria-current={tab === section ? "page" : undefined}
+              onClick={() => switchTab(section)}
+            >
+              <ResearchTabIcon section={section} />
+              {tabPresentation[section].label}
+            </button>
+          );
+          if (
+            section !== "Snapshot" ||
+            r.company.assetType !== "stock" ||
+            !access.features.overview
+          )
+            return [option];
+          return [
+            option,
+            <button
+              key="peer-link"
+              type="button"
+              onClick={() => switchTab("Snapshot", "peer-comparison")}
+            >
+              Peers
+            </button>,
+          ];
+        })}
       </nav>
     ) : null;
   return (
@@ -1095,6 +1132,19 @@ export default function Research({ symbol }: { symbol: string }) {
               onTab={switchTab}
               asOf={headerPaceNow}
             />
+            {r.company.assetType === "stock" && (
+              <div
+                id="peer-comparison"
+                tabIndex={-1}
+                className={cockpit.peerTarget}
+              >
+                <PeerPerformance
+                  key={r.company.symbol}
+                  research={r}
+                  active={tab === "Snapshot"}
+                />
+              </div>
+            )}
             <div className={cockpit.primaryChart}>{chart}</div>
           </FeatureGate>
         )}
@@ -1267,9 +1317,9 @@ export default function Research({ symbol }: { symbol: string }) {
                   {workspacePreferences.error && (
                     <p role="alert">{workspacePreferences.error}</p>
                   )}
-                  <a href="/settings">
+                  <Link href="/settings">
                     Restore technical indicators in Settings →
-                  </a>
+                  </Link>
                 </section>
               )}
               {access.features.technicals &&

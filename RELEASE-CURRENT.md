@@ -1,4 +1,23 @@
-# Current source candidate — November 17, 2026
+# AURYN workspace review | December 13, 2026
+
+The 1.1.0-rc.1 candidate ships as complete source at the archive root. No deployment is included. Use the existing environment and the same root-level ZIP workflow. The historical installer for nested packages does not apply to this layout.
+
+## Locate the changes
+
+- Search after opening a company to find Recently viewed. Exact ticker matches take priority.
+- Today, under News or Following, shows alerts, reviews and the largest estimated stock impact if covered. Mark read and Show all act on the existing inbox.
+- Portfolio > Performance switches between Holdings prices and Actual account. Today's holdings at past prices can be compared with SPY and QQQ. This is a hypothetical price comparison.
+- Research > Atlas > Peers opens a comparison of growth, operating margin and price returns. Change peers to enter up to three stocks. Open peer analysis passes the selected tickers to Compare. Save comparison requires a signed-in account.
+- Research > Atlas > Business > Operating history shows compact annual charts with separate label rows. Research > Pace has larger range controls. On a phone, use the Section menu in Admin and Quick filters in Stock screener.
+- Guides & legal > What's new lists the changes. The public /auryn-release.json path identifies this source as auryn-workspace-20261213 without adding a build number to the footer.
+
+## Verification
+
+All 2,833 automated tests, type checks, lint, production build and offline API checks passed locally. UI checks used simulated data in Chromium. Before release confirm a signed-in account and the installed iOS app with real provider data, including the BE close discrepancy and NBIS zero-volume dates from the previous audit.
+
+## Earlier notes
+
+### Archived source candidate — November 17, 2026
 
 Version: 1.0.0. Status: implementation review and internal testing.
 

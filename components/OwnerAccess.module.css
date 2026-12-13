@@ -35,12 +35,12 @@
   color: var(--muted);
   font-size: 12px;
 }
-.preview {
-  display: flex !important;
+.root .heading .preview {
+  display: flex;
   align-items: center;
   gap: 9px;
   color: var(--muted);
-  font-size: 12px !important;
+  font-size: 12px;
   white-space: nowrap;
 }
 .root input,
@@ -632,4 +632,15 @@
   border-radius: 0;
   padding-inline: 0;
   background: transparent;
+}
+.root .heading .sectionChoice {
+  display: none;
+}
+.noMembers {
+  color: var(--muted);
+  text-align: center;
+  padding: 18px 12px;
+  background: var(--hover-tint);
+  border-radius: 10px;
+  margin: 12px 0;
 }

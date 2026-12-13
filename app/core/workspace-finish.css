@@ -408,14 +408,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 8px;
 }
-#auryn-app [data-edition] footer[data-auryn-footer] .auryn-preview-build {
-  display: block;
-  grid-column: 1/-1;
-  padding: 10px 12px 4px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.75rem;
-}
 @media (max-width: 767px) {
   #auryn-app [data-edition] main > footer[data-auryn-footer] {
     display: grid;

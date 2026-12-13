@@ -41,6 +41,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { useProduct, useResource } from "./Session";
+import { readResource } from "@/lib/resource-cache";
 import { PageHeading, Notice, Empty, SecurityLogo, Help } from "./Ui";
 import { ResearchHome } from "./Workspace";
 import { api, authClient, signOutAndRedirect } from "@/lib/client";
@@ -359,12 +360,13 @@ export function Settings() {
 }
 
 export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
-  const { demo, workspace } = useProduct(),
+  const { demo, workspace, cache } = useProduct(),
     prefix = demo && demo.routePrefix !== "" ? "/preview" : "",
     [draft, setDraft] = useState(initialSymbols),
     [symbols, setSymbols] = useState(initialSymbols),
     [rows, setRows] = useState<Research[]>([]),
     [success, setSuccess] = useState(""),
+    [saving, setSaving] = useState(false),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false),
     [editing, setEditing] = useState(!initialSymbols),
@@ -377,19 +379,14 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
       return;
     }
     let active = true;
-    const abort = new AbortController();
     setRows([]);
     setLoading(true);
     setError("");
-    loadComparison(symbols.split(","), (s) =>
-      demo
-        ? Promise.resolve(demo.research[s])
-        : api<Research>(
-            `research/${encodeURIComponent(s.replace("/", "-"))}`,
-            undefined,
-            abort.signal,
-          ),
-    )
+    loadComparison(symbols.split(","), (s) => {
+      if (demo) return Promise.resolve(demo.research[s]);
+      const key = `research/${encodeURIComponent(s.replace("/", "-"))}`;
+      return readResource(cache, key, 300000, () => api<Research>(key));
+    })
       .then(({ rows, issues }) => {
         if (active) {
           setRows(rows);
@@ -404,9 +401,8 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
       });
     return () => {
       active = false;
-      abort.abort();
     };
-  }, [symbols, demo]);
+  }, [symbols, demo, cache]);
   const savedPreview = useMemo(
       () => (demo ? { documents: [] } : undefined),
       [demo],
@@ -415,6 +411,9 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
       documents: { key: string; body: { name: string; symbols: string[] } }[];
     }>("documents?kind=comparison", savedPreview);
   async function saveComparison() {
+    if (saving || rows.length < 2) return;
+    setSaving(true);
+    setSuccess("");
     try {
       if (demo) throw Error("Sign in to save a comparison.");
       await api("documents", {
@@ -434,6 +433,8 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
       setSuccess("Comparison saved.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Save failed.");
+    } finally {
+      setSaving(false);
     }
   }
   function submit(e: React.FormEvent) {
@@ -487,18 +488,26 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
             side.
           </p>
         </div>
-        <button
-          className="button primary"
-          type="button"
-          aria-expanded={editing}
-          onClick={() => setEditing(!editing)}
-        >
-          {editing
-            ? "Done"
-            : values.length
-              ? "Change companies"
-              : "Choose companies"}
-        </button>
+        <div className={compareStyles.actions}>
+          <button
+            disabled={saving}
+            className="button primary"
+            type="button"
+            aria-expanded={editing}
+            onClick={() => setEditing(!editing)}
+          >
+            {editing
+              ? "Done"
+              : values.length
+                ? "Change companies"
+                : "Choose companies"}
+          </button>
+          {rows.length >= 2 && !demo && !editing && (
+            <button type="button" disabled={saving} onClick={saveComparison}>
+              {saving ? "Saving…" : "Save comparison"}
+            </button>
+          )}
+        </div>
       </header>
       <div className={compareStyles.editor} hidden={!editing}>
         <div className="source-line">
@@ -507,6 +516,7 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
               className="text-button"
               key={d.key}
               onClick={() => {
+                setSuccess("");
                 setDraft(d.body.symbols.join(","));
                 setSymbols(d.body.symbols.join(","));
                 setReferenceSymbol(d.body.symbols[0] ?? "");
@@ -516,11 +526,6 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
               {d.body.name}
             </button>
           ))}
-          {rows.length >= 2 && (
-            <button className="text-button" onClick={saveComparison}>
-              Save comparison
-            </button>
-          )}
         </div>
         <details className={decisionStyles.lookup}>
           <summary>Find companies by name</summary>
@@ -568,12 +573,8 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
             }}
           >
             <div className={decisionStyles.commandLabel}>
-              <span>DECISION</span>
               <strong>Decision context</strong>
-              <p>
-                Each company retains its own context. No automatic winner or
-                allocation is inferred.
-              </p>
+              <p>No automatic winner or allocation is inferred.</p>
             </div>
             {values.map(({ r, edge }) => (
               <div
@@ -585,7 +586,7 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
                 <Link
                   href={`${prefix}/research/${encodeURIComponent(r.company.symbol.replace("/", "-"))}`}
                 >
-                  <SecurityLogo symbol={r.company.symbol} />
+                  <SecurityLogo symbol={r.company.symbol} size={30} />
                   {r.company.symbol}
                 </Link>
                 <strong>
@@ -620,9 +621,10 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
             </colgroup>
             <thead>
               <tr>
-                <th>MEASUREMENT</th>
+                <th scope="col">Metric</th>
                 {values.map(({ r, p }) => (
                   <th
+                    scope="col"
                     key={r.company.symbol}
                     data-reference={
                       r.company.symbol === referenceSymbol || undefined
@@ -631,16 +633,19 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
                     <Link
                       href={`${prefix}/research/${encodeURIComponent(r.company.symbol.replace("/", "-"))}`}
                     >
-                      <SecurityLogo symbol={r.company.symbol} />
+                      <SecurityLogo symbol={r.company.symbol} size={30} />
                       {r.company.symbol}
                     </Link>
                     <button
+                      aria-label={"Use " + r.company.symbol + " as reference"}
                       className={compareStyles.referenceButton}
                       type="button"
                       aria-pressed={r.company.symbol === referenceSymbol}
                       onClick={() => setReferenceSymbol(r.company.symbol)}
                     >
-                      Use as reference
+                      {r.company.symbol === referenceSymbol
+                        ? "Reference"
+                        : "Use as reference"}
                     </button>
                     <small className={decisionStyles.basisDate}>
                       {p.periodBasis} · {dateLabel(p.last?.end)}
@@ -681,7 +686,7 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
                 "AURYN Pace",
               ].map((label, i) => (
                 <tr key={label}>
-                  <th>{label}</th>
+                  <th scope="row">{label}</th>
                   {values.map(({ r, p, edge }) => (
                     <td
                       key={r.company.symbol}
@@ -738,8 +743,7 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
           <p className="footnote">
             Highlighted column is a comparison reference, not a ranking.
             Different fiscal year ends and currencies can limit comparability.
-            Missing observations remain unavailable. No combined ranking is
-            inferred.
+            Missing observations remain unavailable.
           </p>
         </div>
       ) : (

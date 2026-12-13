@@ -311,7 +311,9 @@ export default function ApprovedPortfolioChart({
       {compact && (
         <div className={styles.chartToolbar}>
           <div>
-            <strong className={styles.axisLabel}>Price change</strong>
+            <strong className={styles.axisLabel}>
+              {showBenchmarks ? "Holdings vs. SPY & QQQ" : "Price change"}
+            </strong>
             <span>
               {chart.points.length > 1
                 ? `${dateLabel(chart.points[0].time)} – ${dateLabel(chart.points.at(-1)!.time)}`
@@ -796,8 +798,8 @@ export default function ApprovedPortfolioChart({
           </strong>
           <p>
             {positions.some((p) => p.assetType !== "cash")
-              ? "A chart needs at least two shared dates of supplied USD prices."
-              : "Add your holdings to see their value, allocation and historical price context."}
+              ? "To compare with SPY and QQQ, your USD holdings need at least two shared closing dates."
+              : "Add a USD holding to compare past prices with SPY and QQQ."}
           </p>
         </div>
       )}

@@ -66,6 +66,10 @@ export function PricePace({
   });
   const change = 100 * (values[last] / values[0] - 1);
   const money = (v: number) => amount(v, r.quote.currency);
+  const axis = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: max < 1 ? 6 : 2,
+    notation: max >= 100000 ? "compact" : "standard",
+  });
   const developing = formingAtClose(forming, selected.time, points[last].time);
   const status =
     dateLabel(selected.time) +
@@ -181,8 +185,13 @@ export function PricePace({
         </svg>
         {[max, (max + min) / 2, min].map((v, i) =>
           max === min && i ? null : (
-            <span className={s.tick} key={i} style={{ top: y(v) / 2 + "%" }}>
-              {money(v)}
+            <span
+              className={s.tick}
+              title={money(v)}
+              key={i}
+              style={{ top: y(v) / 2 + "%" }}
+            >
+              {axis.format(v)}
             </span>
           ),
         )}

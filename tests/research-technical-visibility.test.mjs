@@ -34,7 +34,7 @@ const make = new Function(
   "React",
   "workspacePreferences",
   "cockpit",
-  compiled + ";return view;",
+  "const Link = 'a';" + compiled + ";return view;",
 );
 test("hidden technicals exposes an actual working restoration control and save error", async () => {
   let saved;

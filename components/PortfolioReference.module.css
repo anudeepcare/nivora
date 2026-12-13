@@ -563,3 +563,11 @@
 .holdings {
   padding: clamp(14px, 1.75vw, 24px);
 }
+
+.grid > [id^="portfolio-"] {
+  scroll-margin-top: 88px;
+}
+.grid > [id^="portfolio-"]:focus-visible {
+  outline: 2px solid var(--journal-accent);
+  outline-offset: 2px;
+}

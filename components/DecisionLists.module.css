@@ -29,13 +29,6 @@
 .command > div:last-child {
   border: 0;
 }
-.commandLabel > span {
-  font:
-    10px "DM Mono",
-    monospace;
-  color: var(--muted);
-  letter-spacing: 0.7px;
-}
 .commandLabel > strong {
   margin-top: 18px;
   font-size: 23px;
@@ -244,17 +237,6 @@
   }
 }
 @media (max-width: 650px) {
-  .command {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-  .commandLabel {
-    grid-column: 1/-1;
-  }
-  .command > div {
-    min-height: 0;
-    padding: 18px;
-    border-bottom: 1px solid var(--line);
-  }
   .queue ul {
     border: 0;
     background: transparent;

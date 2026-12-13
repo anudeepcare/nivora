@@ -5,7 +5,7 @@ import { useId, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search as SearchIcon, ArrowUpRight, X } from "lucide-react";
 import { api } from "@/lib/client";
-import { quickSearch } from "@/lib/quick-search";
+import { quickSearch, recentCompanies } from "@/lib/quick-search";
 import { readResource } from "@/lib/resource-cache";
 import type { Company } from "@/lib/types";
 import {
@@ -61,14 +61,17 @@ export default function Search({
           .slice(0, 3)
       : [];
   const selected = searchHighlightIndex(results, selectedKey);
-  const recent = [
+  const viewed = autoFocus ? recentCompanies(cache) : [];
+  const saved = [
     ...new Set([
       ...(workspace?.watchlist.map((x) => x.symbol) ?? []),
       ...(workspace?.positions
         .filter((x) => x.assetType !== "cash")
         .map((x) => x.symbol) ?? []),
     ]),
-  ].slice(0, 6);
+  ]
+    .filter((ticker) => !viewed.some((c) => c.symbol === ticker))
+    .slice(0, 6 - viewed.length);
   useEffect(() => {
     if (!showResults || selected < 0) return;
     const item = document.getElementById(`${listId}-${selected}`);
@@ -295,29 +298,47 @@ export default function Search({
           <kbd>⌘ K</kbd>
         )}
       </form>
-      {autoFocus && !query.trim() && recent.length > 0 && (
-        <section className="search-suggestions" aria-label="Saved instruments">
-          <h3>Your saved instruments</h3>
-          {recent.map((symbol) => {
-            const quote = cache?.get("quote:" + symbol)?.value as
-              | { company?: Company }
-              | undefined;
-            return (
-              <button key={symbol} type="button" onClick={() => go(symbol)}>
-                <SecurityLogo symbol={symbol} size={38} />
+      {autoFocus &&
+        !query.trim() &&
+        (saved.length > 0 || viewed.length > 0) && (
+          <section
+            className="search-suggestions"
+            aria-label="Saved instruments"
+          >
+            {viewed.length > 0 && <h3>Recently viewed</h3>}
+            {viewed.map((c) => (
+              <button key={c.symbol} type="button" onClick={() => go(c.symbol)}>
+                <SecurityLogo symbol={c.symbol} size={38} />
                 <span>
-                  <b>{quote?.company?.name || symbol}</b>
-                  <small>
-                    {symbol} ·{" "}
-                    {symbol.includes("/") ? "Crypto pair" : "Saved company"}
-                  </small>
+                  <b>{c.name || c.symbol}</b>
+                  <small>{c.symbol}</small>
                 </span>
-                <ArrowUpRight size={17} />
+                <ArrowUpRight size={17} aria-hidden="true" />
               </button>
-            );
-          })}
-        </section>
-      )}
+            ))}
+            {saved.length > 0 && <h3>Your saved instruments</h3>}
+            {saved.map((symbol) => {
+              const quote = cache?.get("quote:" + symbol)?.value as
+                | { company?: Company }
+                | undefined;
+              return (
+                <button key={symbol} type="button" onClick={() => go(symbol)}>
+                  <SecurityLogo symbol={symbol} size={38} />
+                  <span>
+                    <b>{quote?.company?.name || symbol}</b>
+                    <small>
+                      {quote?.company?.name && quote.company.name !== symbol
+                        ? symbol + " · "
+                        : ""}
+                      {symbol.includes("/") ? "Crypto pair" : "Saved company"}
+                    </small>
+                  </span>
+                  <ArrowUpRight size={17} />
+                </button>
+              );
+            })}
+          </section>
+        )}
       {showResults && (
         <div
           className="search-results"

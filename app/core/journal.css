@@ -1727,7 +1727,8 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
 }
 /* Portfolio overview and phone views */
 #auryn-app .product[data-edition] main#content .portfolio-sections {
-  display: none;
+  display: grid;
+  width: min(100%, 415px);
 }
 #auryn-app
   .product[data-edition]
