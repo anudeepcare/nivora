@@ -79,7 +79,7 @@ test("X displays its recognizable logo once and retains the actual named provide
     (node) => !ts.isJsxText(node) || node.getText(ast).trim(),
   );
   assert.equal(content.length, 2);
-  assert.match(content[1].getText(ast), /^<span>Continue with X<\/span>$/);
+  assert.match(content[1].getText(ast), /^<span>Use X<\/span>$/);
   assert.match(content[0].getText(ast), /^<svg[\s\S]*aria-hidden="true"/);
 });
 

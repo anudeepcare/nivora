@@ -80,6 +80,7 @@ import {
   subscribe as subscribePeriod,
 } from "@/lib/scenario-period";
 import {
+  Suspense,
   useMemo,
   useState,
   useRef,
@@ -405,6 +406,34 @@ export default function Research({ symbol }: { symbol: string }) {
       window.removeEventListener("resize", revealWhenReady);
     };
   }, [tab, r?.company.symbol]);
+  // Keep chart instances and their zoom intact. Only the latest selection can
+  // reposition the desk or finish its entrance, even on rapid taps.
+  const scrollFrame = useRef<number | undefined>(undefined);
+  const previousTab = useRef(tab);
+  useEffect(
+    () => () => {
+      if (scrollFrame.current !== undefined)
+        cancelAnimationFrame(scrollFrame.current);
+    },
+    [],
+  );
+  useLayoutEffect(() => {
+    if (previousTab.current === tab) return;
+    previousTab.current = tab;
+    if (
+      reduceMotion ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+    )
+      return;
+    const panel = document.getElementById(
+      tab === "Snapshot" ? "research-overview" : "research-content",
+    );
+    const incoming = panel?.animate?.([{ opacity: 0.78 }, { opacity: 1 }], {
+      duration: 155,
+      easing: "cubic-bezier(.2,.75,.25,1)",
+    });
+    return () => incoming?.cancel();
+  }, [tab, reduceMotion]);
   const switchTab = (next: (typeof tabs)[number]) => {
     if (next === "Technicals" || next === "Snapshot")
       setRetainedCharts((old) => (old.includes(next) ? old : [...old, next]));
@@ -413,7 +442,10 @@ export default function Research({ symbol }: { symbol: string }) {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
     window.history.replaceState(null, "", url);
-    requestAnimationFrame(() => {
+    if (scrollFrame.current !== undefined)
+      cancelAnimationFrame(scrollFrame.current);
+    scrollFrame.current = requestAnimationFrame(() => {
+      scrollFrame.current = undefined;
       const navigation = researchNavigation.current;
       const content = document.getElementById("content");
       if (!navigation || !content) return;
@@ -1064,251 +1096,271 @@ export default function Research({ symbol }: { symbol: string }) {
           className={`approved-evidence-body au-stack ${deskLayout.content}`}
           data-desk={tab}
         >
-          <FeatureGate
-            feature={
-              (
-                {
-                  Snapshot: "overview",
-                  Thesis: "business",
-                  Financials: "financials",
-                  Valuation: "value",
-                  Technicals: "technicals",
-                  Analysts: "analysts",
-                  News: "news",
-                  Advanced: "advanced",
-                  Options: "options",
-                  Pace: "technicals",
-                } as const
-              )[tab]
-            }
+          {/* A first visit can suspend while a lens downloads. Keep the
+              company header and section controls available during that load. */}
+          <Suspense
             fallback={
-              tab === "Snapshot" ? <FreeSnapshot research={r} /> : undefined
+              <p role="status" data-desk-loading="">
+                Opening research…
+              </p>
             }
           >
-            {tab === "News" && (
-              <EventsLens
-                key={r.company.symbol}
-                research={r}
-                preview={!!demo}
-              />
-            )}
-            {tab === "Advanced" && (
-              <IndicatorsLens
-                key={r.company.symbol}
-                research={r}
-                preview={!!demo}
-              />
-            )}
-            {tab === "Options" && (
-              <section aria-label="Company positioning">
-                <ResearchWorkspace
-                  key={`${r.company.symbol}-options-tools`}
-                  {...detailChoice("options-tools")}
-                  label="Options research"
-                  workspaceId="company-options-research"
-                  views={[
-                    {
-                      title: "Positioning & history",
-                      content: demo?.optionsPositioning?.[r.company.symbol] ? (
-                        <OptionsPositioningOverview
-                          data={demo.optionsPositioning[r.company.symbol]}
-                        />
-                      ) : demo ? (
-                        <section className="card" role="status">
-                          <h2>Options positioning</h2>
-                          <p>
-                            No positioning history for {r.company.symbol} in
-                            this preview. Select Chain, gamma &amp; practice to
-                            explore the other tools.
-                          </p>
-                        </section>
-                      ) : (
-                        <SentiSensePanels
-                          symbol={r.company.symbol}
-                          preview={!!demo}
-                          group="options"
-                        />
-                      ),
-                    },
-                    {
-                      title: "Chain, gamma & practice",
-                      content: (
-                        <OptionsDesk
-                          key={r.company.symbol}
-                          research={r}
-                          preview={!!demo}
-                        />
-                      ),
-                    },
-                  ]}
+            <FeatureGate
+              feature={
+                (
+                  {
+                    Snapshot: "overview",
+                    Thesis: "business",
+                    Financials: "financials",
+                    Valuation: "value",
+                    Technicals: "technicals",
+                    Analysts: "analysts",
+                    News: "news",
+                    Advanced: "advanced",
+                    Options: "options",
+                    Pace: "technicals",
+                  } as const
+                )[tab]
+              }
+              fallback={
+                tab === "Snapshot" ? <FreeSnapshot research={r} /> : undefined
+              }
+            >
+              {tab === "News" && (
+                <EventsLens
+                  key={r.company.symbol}
+                  research={r}
+                  preview={!!demo}
                 />
-              </section>
-            )}
-            {tab === "Analysts" && (
-              <TargetsEstimates
-                {...detailChoice("targets")}
-                key={r.company.symbol}
-                research={r}
-                providerEvidence={
-                  !demo ? (
-                    <SentiSensePanels
-                      group="analysts"
-                      symbol={r.company.symbol}
-                      compactPresentation
-                    />
-                  ) : undefined
-                }
-                ratings={<AnalystRatings research={r} hideConsensus />}
-              />
-            )}
-            {tab === "Financials" && (
-              <section aria-label="Business evidence">
-                <Financials research={r} />
-                <ResearchWorkspace
-                  key={`${r.company.symbol}-business-support`}
-                  {...detailChoice("business-support")}
-                  label="Additional business evidence"
-                  views={[
-                    {
-                      title: "Operating history",
-                      content: <BusinessHistory research={r} />,
-                    },
-                    {
-                      title: "Funding & dilution",
-                      content: <FinancingContext research={r} />,
-                    },
-                  ]}
-                />
-              </section>
-            )}
-            {tab === "Valuation" && (
-              <ValueStudio research={r} preview={!!demo} />
-            )}
-            {tab === "Technicals" && technicalsHidden && (
-              <section className={cockpit.preferenceNotice} role="status">
-                <h2>Technical indicators are hidden</h2>
-                <p>
-                  Your research preference hides this evidence. It does not
-                  change your access or the separate Pace calculation.
-                </p>
-                <button
-                  className="button"
-                  disabled={
-                    workspacePreferences.saving || !workspacePreferences.ready
-                  }
-                  onClick={() =>
-                    void workspacePreferences.save({
-                      hiddenSignals:
-                        workspacePreferences.preferences.hiddenSignals.filter(
-                          (signal) => signal !== "technicals",
-                        ),
-                    })
-                  }
-                >
-                  Show technical indicators
-                </button>
-                {workspacePreferences.error && (
-                  <p role="alert">{workspacePreferences.error}</p>
-                )}
-                <a href="/settings">
-                  Restore technical indicators in Settings →
-                </a>
-              </section>
-            )}
-            {access.features.technicals &&
-              !technicalsHidden &&
-              (tab === "Technicals" ||
-                retainedCharts.includes("Technicals")) && (
-                <section
-                  data-retained-panel="Technicals"
-                  hidden={tab !== "Technicals"}
-                  className="au-stack"
-                >
-                  <TechnicalPicture
-                    research={r}
-                    dca={null}
-                    chart={
-                      <>
-                        {chart}
-                        <TimingContext research={r} />
-                      </>
-                    }
-                  />
-                </section>
               )}
-            {tab === "Pace" && (
-              <section
-                className="au-stack"
-                aria-label="Pace monthly price zones and historical evidence"
-              >
-                <DcaResearch research={r} />
-              </section>
-            )}
-            {tab === "Thesis" && (
-              <>
-                <section aria-label="Institutional and insider evidence">
-                  <SentiSensePanels
-                    symbol={r.company.symbol}
-                    preview={!!demo}
-                    group="ownership"
-                    supplementalOwnership={r}
-                  />
-                  {demo && <OwnershipPicture research={r} showEmpty />}
-                </section>
-                <details className="ownership-workspace-tools">
-                  <summary>Company context, alerts &amp; notes</summary>
+              {tab === "Advanced" && (
+                <IndicatorsLens
+                  key={r.company.symbol}
+                  research={r}
+                  preview={!!demo}
+                />
+              )}
+              {tab === "Options" && (
+                <section aria-label="Company positioning">
                   <ResearchWorkspace
-                    key={`${r.company.symbol}-ownership-context`}
-                    {...detailChoice("ownership-context")}
-                    label="Additional ownership evidence"
+                    key={`${r.company.symbol}-options-tools`}
+                    {...detailChoice("options-tools")}
+                    label="Options research"
+                    workspaceId="company-options-research"
                     views={[
                       {
-                        title: "Business context & assistant",
-                        shortTitle: "Business & assistant",
-                        content: (
-                          <>
-                            <BusinessMap
-                              key={r.company.symbol}
-                              research={r}
-                              preview={!!demo}
-                            />
-                            <Analyst research={r} compact />
-                          </>
+                        title: "Positioning & history",
+                        content: demo?.optionsPositioning?.[
+                          r.company.symbol
+                        ] ? (
+                          <OptionsPositioningOverview
+                            data={demo.optionsPositioning[r.company.symbol]}
+                          />
+                        ) : demo ? (
+                          <section className="card" role="status">
+                            <h2>Options positioning</h2>
+                            <p>
+                              No positioning history for {r.company.symbol} in
+                              this preview. Select Chain, gamma &amp; practice
+                              to explore the other tools.
+                            </p>
+                          </section>
+                        ) : (
+                          <SentiSensePanels
+                            symbol={r.company.symbol}
+                            preview={!!demo}
+                            group="options"
+                          />
                         ),
                       },
                       {
-                        title: "Evidence & alerts",
+                        title: "Chain, gamma & practice",
                         content: (
-                          <>
-                            <DecisionWorkspace
-                              research={r}
-                              onTab={switchTab}
-                              part="detail"
-                            />
-                            <DecisionWatch
-                              key={r.company.symbol}
-                              research={r}
-                            />
-                          </>
-                        ),
-                      },
-                      {
-                        title: "Notes & export",
-                        content: (
-                          <>
-                            <FeatureGate feature="advanced">
-                              <ResearchNotes research={r} />
-                            </FeatureGate>
-                            <CompanyBrief research={r} />
-                          </>
+                          <OptionsDesk
+                            key={r.company.symbol}
+                            research={r}
+                            preview={!!demo}
+                          />
                         ),
                       },
                     ]}
                   />
-                </details>
-              </>
-            )}
-          </FeatureGate>
+                </section>
+              )}
+              {tab === "Analysts" && (
+                <TargetsEstimates
+                  {...detailChoice("targets")}
+                  key={r.company.symbol}
+                  research={r}
+                  providerEvidence={
+                    !demo ? (
+                      <SentiSensePanels
+                        group="analysts"
+                        symbol={r.company.symbol}
+                        compactPresentation
+                      />
+                    ) : undefined
+                  }
+                  ratings={<AnalystRatings research={r} hideConsensus />}
+                />
+              )}
+              {tab === "Financials" && (
+                <section aria-label="Business evidence">
+                  <Financials research={r} />
+                  <ResearchWorkspace
+                    key={`${r.company.symbol}-business-support`}
+                    {...detailChoice("business-support")}
+                    label="Additional business evidence"
+                    views={[
+                      {
+                        title: "Operating history",
+                        content: <BusinessHistory research={r} />,
+                      },
+                      {
+                        title: "Funding & dilution",
+                        content: <FinancingContext research={r} />,
+                      },
+                    ]}
+                  />
+                </section>
+              )}
+              {tab === "Valuation" && (
+                <ValueStudio research={r} preview={!!demo} />
+              )}
+              {tab === "Technicals" && technicalsHidden && (
+                <section className={cockpit.preferenceNotice} role="status">
+                  <h2>Technical indicators are hidden</h2>
+                  <p>
+                    Your research preference hides this evidence. It does not
+                    change your access or the separate Pace calculation.
+                  </p>
+                  <button
+                    className="button"
+                    disabled={
+                      workspacePreferences.saving || !workspacePreferences.ready
+                    }
+                    onClick={() =>
+                      void workspacePreferences.save({
+                        hiddenSignals:
+                          workspacePreferences.preferences.hiddenSignals.filter(
+                            (signal) => signal !== "technicals",
+                          ),
+                      })
+                    }
+                  >
+                    Show technical indicators
+                  </button>
+                  {workspacePreferences.error && (
+                    <p role="alert">{workspacePreferences.error}</p>
+                  )}
+                  <a href="/settings">
+                    Restore technical indicators in Settings →
+                  </a>
+                </section>
+              )}
+              {access.features.technicals &&
+                !technicalsHidden &&
+                (tab === "Technicals" ||
+                  retainedCharts.includes("Technicals")) && (
+                  <section
+                    data-retained-panel="Technicals"
+                    hidden={tab !== "Technicals"}
+                    className="au-stack"
+                  >
+                    <Suspense
+                      fallback={
+                        <p role="status" data-desk-loading="">
+                          Opening technicals…
+                        </p>
+                      }
+                    >
+                      <TechnicalPicture
+                        research={r}
+                        dca={null}
+                        chart={
+                          <>
+                            {chart}
+                            <TimingContext research={r} />
+                          </>
+                        }
+                      />
+                    </Suspense>
+                  </section>
+                )}
+              {tab === "Pace" && (
+                <section
+                  className="au-stack"
+                  aria-label="Pace monthly price zones and historical evidence"
+                >
+                  <DcaResearch research={r} />
+                </section>
+              )}
+              {tab === "Thesis" && (
+                <>
+                  <section aria-label="Institutional and insider evidence">
+                    <SentiSensePanels
+                      symbol={r.company.symbol}
+                      preview={!!demo}
+                      group="ownership"
+                      supplementalOwnership={r}
+                    />
+                    {demo && <OwnershipPicture research={r} showEmpty />}
+                  </section>
+                  <details className="ownership-workspace-tools">
+                    <summary>Company context, alerts &amp; notes</summary>
+                    <ResearchWorkspace
+                      key={`${r.company.symbol}-ownership-context`}
+                      {...detailChoice("ownership-context")}
+                      label="Additional ownership evidence"
+                      views={[
+                        {
+                          title: "Business context & assistant",
+                          shortTitle: "Business & assistant",
+                          content: (
+                            <>
+                              <BusinessMap
+                                key={r.company.symbol}
+                                research={r}
+                                preview={!!demo}
+                              />
+                              <Analyst research={r} compact />
+                            </>
+                          ),
+                        },
+                        {
+                          title: "Evidence & alerts",
+                          content: (
+                            <>
+                              <DecisionWorkspace
+                                research={r}
+                                onTab={switchTab}
+                                part="detail"
+                              />
+                              <DecisionWatch
+                                key={r.company.symbol}
+                                research={r}
+                              />
+                            </>
+                          ),
+                        },
+                        {
+                          title: "Notes & export",
+                          content: (
+                            <>
+                              <FeatureGate feature="advanced">
+                                <ResearchNotes research={r} />
+                              </FeatureGate>
+                              <CompanyBrief research={r} />
+                            </>
+                          ),
+                        },
+                      ]}
+                    />
+                  </details>
+                </>
+              )}
+            </FeatureGate>
+          </Suspense>
         </div>
       </section>
     </article>

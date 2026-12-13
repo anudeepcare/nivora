@@ -232,6 +232,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
       access: { features: { technicals: true } },
       tabPresentation: { [tab]: { label: tab } },
       ResearchWorkspace,
+      Suspense: React.Suspense,
       FeatureGate,
       SentiSensePanels: stub("SentiSensePanels"),
       TargetsEstimates: ({ providerEvidence }) => providerEvidence,

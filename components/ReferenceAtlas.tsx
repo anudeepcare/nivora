@@ -644,69 +644,73 @@ export default function ReferenceAtlas({
           </section>
         )}
       </div>
-      {!crypto && (
-        <>
-          <h3 className={s.metricsHeading}>Business & timing metrics</h3>
-          <section className={s.tape} aria-label="Company metric tape">
-            {values.map((item) => (
-              <button
-                key={item.label}
-                data-tone={item.tone}
-                onClick={() => onTab(item.target)}
-              >
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
+      <section data-metrics-sheet="" aria-label="Metrics and history">
+        {!crypto && (
+          <>
+            <h3 className={s.metricsHeading}>Business & timing metrics</h3>
+            <section className={s.tape} aria-label="Company metric tape">
+              {values.map((item) => (
+                <button
+                  key={item.label}
+                  data-tone={item.tone}
+                  onClick={() => onTab(item.target)}
+                >
+                  <span>{item.label}</span>
+                  <strong data-missing={item.value === "—" || undefined}>
+                    {item.value === "—" ? "Unavailable" : item.value}
+                  </strong>
 
-                {trends[item.label] && (
-                  <>
-                    <svg
-                      className={s.metricTrend}
-                      viewBox="0 0 200 48"
-                      role="img"
-                      aria-label={`${item.label}: ${trends[item.label]!.observations}`}
-                    >
-                      <title>{trends[item.label]!.observations}</title>
-                      <polyline
-                        points={trends[item.label]!.points}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    </svg>
-                  </>
-                )}
-              </button>
-            ))}
-          </section>
-          <details data-metric-notes="">
-            <summary>Definitions & reporting periods</summary>
-            <dl>
-              {values.map(({ label, detail }) => {
-                const trend = trends[label];
-                return (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>
-                      {detail}
-                      {trend && (
-                        <div>
-                          {trend.basis} · {dateLabel(trend.from)} –{" "}
-                          {dateLabel(trend.to)}
-                        </div>
-                      )}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </details>
-        </>
-      )}
-      <details className={s.pastReadings}>
-        <summary>Explore the last 12 monthly readings</summary>
-        <PaceMonthHistory key={research.company.symbol} research={research} />
-      </details>
+                  {trends[item.label] && (
+                    <>
+                      <svg
+                        className={s.metricTrend}
+                        viewBox="0 0 200 48"
+                        role="img"
+                        aria-label={`${item.label}: ${trends[item.label]!.observations}`}
+                      >
+                        <title>{trends[item.label]!.observations}</title>
+                        <polyline
+                          points={trends[item.label]!.points}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      </svg>
+                    </>
+                  )}
+                </button>
+              ))}
+            </section>
+            <details data-metric-notes="">
+              <summary>Definitions & reporting periods</summary>
+              <dl>
+                {values.map(({ label, detail }) => {
+                  const trend = trends[label];
+                  return (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>
+                        {detail}
+                        {trend && (
+                          <div>
+                            {trend.basis} · {dateLabel(trend.from)} –{" "}
+                            {dateLabel(trend.to)}
+                          </div>
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </details>
+          </>
+        )}
+        <details className={s.pastReadings}>
+          <summary>Monthly readings · Last 12 months</summary>
+          <PaceMonthHistory key={research.company.symbol} research={research} />
+        </details>
+      </section>
     </section>
   );
 }

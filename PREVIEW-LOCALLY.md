@@ -1,6 +1,6 @@
-# AURYN Atlas Focus
+# AURYN Atlas Studio
 
-Open `review/AURYN-Atlas-Focus-Review.html` in a browser to compare local captures without running the app. The first comparison shows Watchlist. Select Headers to compare the public home, sign-in and Research with the same simulated safe area. The account screens display a local configuration warning when authentication is unavailable. The test summary and measurements are in `review/AURYN-Atlas-Checks.json`. Keep the existing environment configuration when deploying. The review folder is excluded from Vercel uploads.
+Open `review/AURYN-Atlas-Studio-Review.html` in a browser to compare local captures without running the app. Start with the homepage, then use the menu to compare Help, sign-in, stock research and account screens. The account screens display a local configuration warning when authentication is unavailable. The test summary and measurements are in `review/AURYN-Atlas-Checks.json`. Keep the existing environment configuration when deploying. The review folder is excluded from Vercel uploads.
 
 ## Local preview
 
@@ -31,7 +31,7 @@ python3 -m venv /tmp/auryn-ui-env
 AUDIT_DIR=/tmp/auryn-results CAPTURE=1 /tmp/auryn-ui-env/bin/python scripts/verify-layouts.py
 ```
 
-Set `PORT` if using a different port. Set `AURYN_CHROMIUM_PATH` to test with a local Chromium binary. Omit `CAPTURE` to skip optional screen captures. The runner executes all seven scripts and returns a nonzero exit code if any fail.
+Set `PORT` if using a different port. Set `AURYN_CHROMIUM_PATH` to test with a local Chromium binary. Omit `CAPTURE` to skip optional screen captures. The runner executes all eight scripts and returns a nonzero exit code if any fail.
 
 - Interface checks open every Settings category at ten widths. They exercise plan disclosures on both pricing pages, the range strip with an optional market cap, provider logos, the home page action and the compact footer in both themes.
 - Comparison checks cover the APP fixture at 12 widths in both themes. They measure the three outcomes, price bars, gaps from the reference, full-width Atlas rows and Options cells. They also open the price details, tap the base case and exercise the comparison slider.
@@ -49,3 +49,5 @@ Set `PORT` if using a different port. Set `AURYN_CHROMIUM_PATH` to test with a l
 - Check light and dark mode in both Safari and an installed app after updating the service worker. Confirm the keyboard, bottom navigation and status bar on a physical phone.
 
 Use the same symbol, period, theme and account to compare devices. Check large text, reduced motion and long company names. The measurements in the archive cover Chromium with simulated insets. They cannot establish which version a hosted deployment or an installed app serves.
+
+- Interaction checks cover the Explore menu, Help filters and answers, account modes and rapid Research switches. They check both the system and in-app reduced motion preferences.

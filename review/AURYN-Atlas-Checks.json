@@ -1,72 +1,54 @@
 {
-  "project": "AURYN Atlas Focus",
+  "project": "AURYN Atlas Studio",
   "date": "2026-12-12",
   "base": "f88d81da5823a0e3bb4eb28c7b118e5b1864a163 plus local edits",
   "deployment": "No changes to hosted environments.",
-  "files": 2076,
-  "source_tree_sha256": "fe2e1ff7e3a9297a98fde860c0738f1c0b5ded765379033a8af7ea57f1cfb9c4",
+  "files": 2078,
+  "source_tree_sha256": "48ed869582310d337cba04f18e4e6a05a06e13895adec6099e42656f191130c0",
   "hash_method": "SHA-256 of sorted sha256sum lines for the project files before adding .vercelignore and review/.",
-  "changes_since_AURYN_Atlas_Mobile": [
+  "changes_since_AURYN_Atlas_Focus": [
     "PREVIEW-LOCALLY.md",
+    "app/core/atlas.css",
     "app/core/focus.css",
+    "app/core/studio.css",
     "app/layout.tsx",
-    "components/AccumulationDesk.tsx",
-    "components/AdvancedDashboard.tsx",
-    "components/CompanyEventCalendar.tsx",
-    "components/DiscoveryPlot.tsx",
-    "components/ExposureBoard.tsx",
-    "components/FinancialPicture.tsx",
-    "components/HomeMarketCards.module.css",
-    "components/MarketWorkspace.tsx",
-    "components/OptionsDesk.tsx",
-    "components/OptionsExpiryComparison.tsx",
-    "components/OptionsPositioningOverview.tsx",
-    "components/PaceHistoryInsights.tsx",
-    "components/Plans.tsx",
-    "components/PortfolioRange.tsx",
+    "components/IndicatorOverview.tsx",
+    "components/LegalDocument.tsx",
+    "components/PaceMonthHistory.module.css",
     "components/PublicLanding.tsx",
     "components/PublicPlaidOpening.tsx",
     "components/ReferenceAtlas.tsx",
     "components/Research.tsx",
     "components/ResearchEvidence.tsx",
-    "components/ResearchLens.module.css",
-    "components/ScenarioLenses.tsx",
-    "components/SelectedValuation.tsx",
-    "components/SentiSenseStories.tsx",
     "components/Session.tsx",
-    "components/SettingsExperience.tsx",
-    "components/StockFacts.tsx",
-    "components/SupportingViews.tsx",
-    "components/ValueStudio.tsx",
-    "components/WatchlistPage.tsx",
-    "components/WorkspaceShared.tsx",
-    "lib/format.ts",
+    "components/Shell.tsx",
+    "components/TechnicalDashboard.tsx",
+    "lib/legal-content.ts",
+    "public/auryn-layers.svg",
     "scripts/verify-focus.py",
     "scripts/verify-layouts.py",
-    "scripts/verify-responsive.py",
-    "scripts/verify-workspaces.py",
-    "tests/evidence-scroll.test.mjs",
-    "tests/exposure-workspace-ui.test.mjs",
-    "tests/options-cleanup.test.mjs",
-    "tests/pace-disclosure-polish.test.mjs",
+    "scripts/verify-phone.py",
+    "scripts/verify-studio.py",
+    "tests/approved-public.test.mjs",
+    "tests/auth-side-banner-r36.test.mjs",
+    "tests/help-search-clarity.test.mjs",
     "tests/public-account-density.test.mjs",
-    "tests/r35-membership-layout.test.mjs",
-    "tests/r35-pace-options-density.test.mjs",
-    "tests/r36-public-pricing.test.mjs",
-    "tests/r37-options-evidence-layout.test.mjs",
-    "tests/r39-public-demo-entry.test.mjs",
+    "tests/public-auth-r33.test.mjs",
+    "tests/public-plaid-opening.test.mjs",
+    "tests/public-r34.test.mjs",
     "tests/r42-mobile-entry.test.mjs",
-    "tests/settings-refinement.test.mjs",
+    "tests/release-review.test.mjs",
+    "tests/research-r34-alignment.test.mjs",
     "tests/ui-controls.test.mjs"
   ],
   "review": {
-    "file": "AURYN-Atlas-Focus-Review.html",
-    "sha256": "6390ef7d91e9376711033edf08160bcb12c7f44641568153cfe03274424c4026",
+    "file": "AURYN-Atlas-Studio-Review.html",
+    "sha256": "466f7ef046c6d2a8517ecd400365215263bc943b5069e316be62e9bfda2dfae1",
     "chapters": 16,
     "checked_gallery_states": 64
   },
   "environment": "Local Next.js. Development preview with illustrative data and Chromium. The production build was compiled independently.",
-  "check_scope": "Measurements are browser states across routes, widths and themes. The focus suite covers Settings, plans, sign in, home and the stock range strip. The phone suite was repeated after the last color changes. The separate touch suite has eight scenarios.",
+  "check_scope": "Measurements are browser states across routes, widths and themes. The focus suite covers Settings, plans, sign in, home and the stock range strip. Studio checks cover the Explore menu, Help search, disclosure motion, sign-in modes, monthly history, first-load switching and reduced-motion preferences. Checks were conducted locally during development, with responsive and interaction suites covering final adjustments. The separate touch suite has eight scenarios.",
   "limits": [
     "Safe-area tests emulate display insets. Native status bar icons, Safari and an installed iPhone PWA require device verification.",
     "Local sign-in is unavailable without service configuration. Authenticated sessions, owner-only actions, billing, live providers and Vercel were outside the local checks.",
@@ -86,7 +68,7 @@
     "ℹ cancelled 0",
     "ℹ skipped 0",
     "ℹ todo 0",
-    "ℹ duration_ms 53284.86688"
+    "ℹ duration_ms 67124.799901"
   ],
   "touch": [
     "TodayFollowing ok",
@@ -98,7 +80,7 @@
     "DayTap ok",
     "ContractTap ok"
   ],
-  "layout_cases": 1268,
+  "layout_cases": 1300,
   "failed_layout_cases": 0,
   "suites": {
     "report": {
@@ -299,6 +281,29 @@
         1101,
         1440,
         2048
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ]
+    },
+    "studio": {
+      "passed": 32,
+      "views": [
+        "Create account",
+        "Explore",
+        "Help answer",
+        "Help search",
+        "Metrics",
+        "Monthly readings",
+        "Rapid switch",
+        "Reset"
+      ],
+      "widths": [
+        320,
+        402,
+        768,
+        1240
       ],
       "themes": [
         "dark",
@@ -5306,7 +5311,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5314,7 +5319,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5322,7 +5327,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5330,7 +5335,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5338,7 +5343,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5346,7 +5351,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5354,7 +5359,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5362,7 +5367,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5370,7 +5375,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5378,7 +5383,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5386,7 +5391,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5394,7 +5399,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5402,7 +5407,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5410,7 +5415,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5418,7 +5423,7 @@
         "theme": "light",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/help",
@@ -5426,7 +5431,7 @@
         "theme": "dark",
         "errors": [],
         "seen": 0,
-        "title": "Help & investing essentials"
+        "title": "How can we help?"
       },
       {
         "view": "/preview/settings",
@@ -10660,6 +10665,232 @@
         "view": "public footer",
         "width": 2048,
         "theme": "dark",
+        "errors": []
+      }
+    ],
+    "studio": [
+      {
+        "view": "Explore",
+        "width": 320,
+        "theme": "light",
+        "motion": "app",
+        "errors": []
+      },
+      {
+        "view": "Help answer",
+        "width": 320,
+        "theme": "light",
+        "motion": "app",
+        "errors": []
+      },
+      {
+        "view": "Help search",
+        "width": 320,
+        "theme": "light",
+        "motion": "app",
+        "errors": []
+      },
+      {
+        "view": "Create account",
+        "width": 320,
+        "theme": "light",
+        "motion": "app",
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 320,
+        "theme": "light",
+        "motion": "app",
+        "errors": []
+      },
+      {
+        "view": "Metrics",
+        "width": 320,
+        "theme": "light",
+        "motion": "app",
+        "errors": []
+      },
+      {
+        "view": "Monthly readings",
+        "width": 320,
+        "theme": "light",
+        "motion": "app",
+        "errors": []
+      },
+      {
+        "view": "Rapid switch",
+        "width": 320,
+        "theme": "light",
+        "motion": "app",
+        "errors": []
+      },
+      {
+        "view": "Explore",
+        "width": 402,
+        "theme": "dark",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Help answer",
+        "width": 402,
+        "theme": "dark",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Help search",
+        "width": 402,
+        "theme": "dark",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Create account",
+        "width": 402,
+        "theme": "dark",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 402,
+        "theme": "dark",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Metrics",
+        "width": 402,
+        "theme": "dark",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Monthly readings",
+        "width": 402,
+        "theme": "dark",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Rapid switch",
+        "width": 402,
+        "theme": "dark",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Explore",
+        "width": 768,
+        "theme": "dark",
+        "motion": "system",
+        "errors": []
+      },
+      {
+        "view": "Help answer",
+        "width": 768,
+        "theme": "dark",
+        "motion": "system",
+        "errors": []
+      },
+      {
+        "view": "Help search",
+        "width": 768,
+        "theme": "dark",
+        "motion": "system",
+        "errors": []
+      },
+      {
+        "view": "Create account",
+        "width": 768,
+        "theme": "dark",
+        "motion": "system",
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 768,
+        "theme": "dark",
+        "motion": "system",
+        "errors": []
+      },
+      {
+        "view": "Metrics",
+        "width": 768,
+        "theme": "dark",
+        "motion": "system",
+        "errors": []
+      },
+      {
+        "view": "Monthly readings",
+        "width": 768,
+        "theme": "dark",
+        "motion": "system",
+        "errors": []
+      },
+      {
+        "view": "Rapid switch",
+        "width": 768,
+        "theme": "dark",
+        "motion": "system",
+        "errors": []
+      },
+      {
+        "view": "Explore",
+        "width": 1240,
+        "theme": "light",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Help answer",
+        "width": 1240,
+        "theme": "light",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Help search",
+        "width": 1240,
+        "theme": "light",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Create account",
+        "width": 1240,
+        "theme": "light",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Reset",
+        "width": 1240,
+        "theme": "light",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Metrics",
+        "width": 1240,
+        "theme": "light",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Monthly readings",
+        "width": 1240,
+        "theme": "light",
+        "motion": "regular",
+        "errors": []
+      },
+      {
+        "view": "Rapid switch",
+        "width": 1240,
+        "theme": "light",
+        "motion": "regular",
         "errors": []
       }
     ]

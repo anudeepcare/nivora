@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 failures = []
-for check in ("comparisons", "workspaces", "touch", "responsive", "atlas", "phone", "focus"):
+for check in ("comparisons", "workspaces", "touch", "responsive", "atlas", "phone", "focus", "studio"):
     target = ROOT / "scripts" / f"verify-{check}.py"
     print(f"Running {target.name}", flush=True)
     run = subprocess.run([sys.executable, str(target)], cwd=ROOT,
@@ -16,4 +16,4 @@ for check in ("comparisons", "workspaces", "touch", "responsive", "atlas", "phon
 if failures:
     print("Failed checks — " + ", ".join(failures), file=sys.stderr)
     sys.exit(1)
-print("All seven layout suites passed.")
+print("All eight layout suites passed.")

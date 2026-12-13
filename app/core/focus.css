@@ -750,21 +750,6 @@ html[data-theme="dark"]
   }
 }
 #auryn-app main.ap-public.public-reading-layout {
-  & .public-route-map#use-cases {
-    margin: 16px auto;
-    padding: 0 18px;
-    max-width: 1130px;
-    border: 0;
-    background: none;
-  }
-  & .public-route-map summary {
-    min-height: 44px;
-    align-content: center;
-    color: var(--ink);
-    font-weight: 600;
-    font-size: 0.9rem;
-    cursor: pointer;
-  }
   & .public-footer[data-compact-footer]#pricing {
     background: none;
     display: flex;
@@ -778,14 +763,13 @@ html[data-theme="dark"]
     border: 0;
     border-top: 1px solid var(--line);
     color: var(--muted);
-    & nav,
-    & details div {
+    & nav {
       display: flex;
       align-items: center;
       gap: 0 16px;
       flex-wrap: wrap;
     }
-    & :is(a, button, summary) {
+    & :is(a, button) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -803,24 +787,6 @@ html[data-theme="dark"]
     & button:hover {
       color: var(--journal-accent);
       text-decoration: underline;
-    }
-    & details {
-      padding: 0;
-      border: 0;
-      background: none;
-    }
-    @media (max-width: 370px) {
-      padding-inline: 6px;
-      & nav {
-        column-gap: 9px;
-      }
-    }
-    & summary:after {
-      content: "+";
-      margin-left: 5px;
-    }
-    & details[open] summary:after {
-      content: "−";
     }
     & small {
       font: 450 0.77rem/1.5 var(--font-ui);

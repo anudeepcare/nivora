@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-test("the legal and account flow keep compact phone layout and the desktop side banner", () => {
+test("the legal and account flow keep a single centered sign-in form across widths", () => {
   const view = fs.readFileSync("components/Session.tsx", "utf8");
-  assert.match(view, /<aside data-auth-side/);
+  assert.doesNotMatch(view, /<aside data-auth-side/);
   assert.match(view, /<AuthLegalLinks\s*\/>/);
   assert.doesNotMatch(view, /data-auth-banner|Close sign in|rememberHelp/);
-  const css = fs.readFileSync("components/SessionAccess.css", "utf8");
-  assert.match(css, /\[data-auth-side\]\s*\{\s*display: none/);
+  const css = fs.readFileSync("app/core/studio.css", "utf8");
   assert.match(
     css,
-    /@media \(min-width: 901px\)[\s\S]*?\[data-auth-side\][\s\S]*?background: var\(--entry-canvas/,
+    /section\[aria-label\]\s*\{[^}]*width: min\(100%, 450px\);[^}]*margin: clamp\([^)]+\) auto/,
   );
+  assert.match(css, /\.mp-social-options\s*\{[^}]*grid-template-columns:/);
 });

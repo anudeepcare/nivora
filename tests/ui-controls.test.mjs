@@ -1,3 +1,4 @@
+import * as icons from "lucide-react";
 import { aurynDecision } from "../lib/auryn-decision.ts";
 import {
   searchHighlightIndex,
@@ -725,6 +726,16 @@ test("public legal and help documents render all cross-links and readable sectio
     "LegalDocument",
     {
       React,
+      ...Object.fromEntries(
+        [
+          "Search",
+          "Compass",
+          "ChartNoAxesCombined",
+          "Wallet",
+          "Layers3",
+          "Mail",
+        ].map((name) => [name, icons[name]]),
+      ),
       styles: { document: "document-owned" },
       PublicHomeLink: ({ children, ...props }) =>
         React.createElement("a", { ...props, href: "/" }, children),

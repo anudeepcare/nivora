@@ -26,7 +26,7 @@ import type { Research, Workspace } from "@/lib/types";
 import { Logo } from "./Ui";
 import LaunchScreen, { LaunchSequence } from "./LaunchScreen";
 import experience from "./Session.module.css";
-import { ArrowRight, Sun, Moon, Check } from "lucide-react";
+import { Sun, Moon, Check } from "lucide-react";
 import { readResource, resourceSnapshot } from "@/lib/resource-cache";
 import { accountCache, clearAccountCache } from "@/lib/account-cache";
 export type DemoData = {
@@ -618,6 +618,7 @@ function Login({ initialError }: { initialError: string }) {
           AURYN
         </a>
         <div className={experience.accessActions}>
+          <a href="/sample#product-guide">Try the demo</a>
           <button
             type="button"
             className={experience.themeToggle}
@@ -644,49 +645,6 @@ function Login({ initialError }: { initialError: string }) {
           </button>
         </div>
       </header>
-      <aside data-auth-side aria-label="About AURYN">
-        <svg
-          className="access-weave"
-          viewBox="0 0 540 155"
-          fill="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="auryn-thread">
-              <stop stopColor="#7962dd" />
-              <stop offset=".55" stopColor="#6876dc" />
-              <stop offset="1" stopColor="#16998c" />
-            </linearGradient>
-          </defs>
-          {Array.from({ length: 24 }, (_, i) => (
-            <path
-              key={i}
-              d={`M0 ${92 + i * 1.7} C120 ${148 - i * 5},150 ${-28 + i * 6},250 ${58 + i * 2.4} S390 ${173 - i * 6},535 ${7 + i * 2}`}
-              stroke="url(#auryn-thread)"
-              opacity={0.27 + i * 0.017}
-              strokeWidth="1.3"
-            />
-          ))}
-          <rect
-            x="451"
-            y="35"
-            width="12"
-            height="12"
-            rx="3"
-            transform="rotate(45 457 41)"
-            fill="#eab051"
-          />
-        </svg>
-        <p>COMPANY RESEARCH</p>
-        <h2>Know what changed.</h2>
-        <p>
-          Follow your companies, read their filings, and see the numbers behind
-          each move.
-        </p>
-        <a href="/sample" className="access-sample-link">
-          Explore the demo <ArrowRight size={16} aria-hidden="true" />
-        </a>
-      </aside>
       <section className={experience.main} aria-label="Account access">
         <div
           className={`mp-auth-panel ${mode === "reset" ? "mp-reset-panel" : ""}`}
@@ -697,7 +655,7 @@ function Login({ initialError }: { initialError: string }) {
                 ? "Sign in to Auryn"
                 : mode === "signup"
                   ? "Create your workspace"
-                  : "A fresh start."}
+                  : "Reset your password"}
             </h1>
             {mode === "reset" && (
               <p>We’ll email a link to reset your password.</p>
@@ -739,7 +697,7 @@ function Login({ initialError }: { initialError: string }) {
                       d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-9 5.5l3.4 2.7C7.2 7.8 9.4 6 12 6Z"
                     />
                   </svg>
-                  <span>Continue with Google</span>
+                  <span>Use Google</span>
                 </button>
                 <button
                   type="button"
@@ -764,7 +722,7 @@ function Login({ initialError }: { initialError: string }) {
                       d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-7.4L5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.4 6.8L18.9 2Zm-1.1 18h1.7L7.5 3.9H5.7L17.8 20Z"
                     />
                   </svg>
-                  <span>Continue with X</span>
+                  <span>Use X</span>
                 </button>
               </div>
               {socialProviders.google === false && (
@@ -782,7 +740,7 @@ function Login({ initialError }: { initialError: string }) {
                 </p>
               )}
               <div className="mp-form-divider">
-                <span>or continue with email</span>
+                <span>or use email</span>
               </div>
             </>
           )}

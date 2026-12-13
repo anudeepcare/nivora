@@ -156,6 +156,7 @@ function researchMarkup(issues = [], options = {}) {
         ),
       },
     }),
+    Suspense: React.Suspense,
     FeatureGate: ({ children }) => children,
     FreeSnapshot: () => null,
     React,

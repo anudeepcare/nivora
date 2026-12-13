@@ -112,7 +112,10 @@ with sync_playwright() as pw:
                 else:
                     if mode=='dark':
                         assert page.locator('[data-demo-action]').evaluate("b=>getComputedStyle(b).color==='rgb(13, 32, 50)'")
-                    disclosure(items.locator('details'))
+                    expect(items.locator('details')).to_have_count(0)
+                    expect(page.locator('.public-route-map')).to_have_count(0)
+                    for url in ['/terms','/privacy','/risk','/help','/pricing']:
+                        expect(items.locator('a[href^="'+url+'"]')).to_be_visible()
                     record('public footer',selector+' nav > *')
         print('checked', path, flush=True)
     browser.close()

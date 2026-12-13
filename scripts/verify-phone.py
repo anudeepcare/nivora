@@ -183,6 +183,8 @@ with sync_playwright() as pw:
               }
             """)
             picker.select_option(label='Indicators')
+            page.locator('[data-study-picker]').wait_for()
+            page.locator('#professional-risk').wait_for()
             focus('[data-atlas=conversation]')
             record('Indicators', """
               const groups=all('[data-atlas=conversation] > section');

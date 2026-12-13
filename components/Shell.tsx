@@ -228,7 +228,7 @@ export default function Shell({
           }}
         >
           <SearchIcon size={19} />
-          <span>Find a company or ticker</span>
+          <span>Search tickers</span>
           <kbd>⌘ K</kbd>
         </button>
         <div className={experience.actions}>

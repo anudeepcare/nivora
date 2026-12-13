@@ -18,9 +18,24 @@ const groups = [
     links: [
       ["Atlas", "Price and valuation", "/overview", Layers3],
       ["Pace", "Accumulation conditions", "/#pace-public", TrendingUp],
-      ["Scenarios", "Bear, base and bull", "/#how-it-works", Scale],
-      ["Evidence", "What supports the view", "/#how-it-works", FileSearch],
-      ["Screener", "Find companies to research", "/options", Filter],
+      [
+        "Scenarios",
+        "Bear, base and bull",
+        "/research/APP?tab=Valuation",
+        Scale,
+      ],
+      [
+        "Ownership",
+        "Review risk and ownership",
+        "/research/APP?tab=Thesis",
+        FileSearch,
+      ],
+      [
+        "Options",
+        "Contracts and exposure",
+        "/research/APP?tab=Options",
+        Filter,
+      ],
       ["Compare", "See stocks side by side", "/compare", Columns2],
     ],
   },
@@ -28,7 +43,12 @@ const groups = [
     name: "Portfolio",
     links: [
       ["Your holdings", "Positions and exposure", "/portfolio", Layers3],
-      ["Comparison", "Review account history", "/portfolio", Columns2],
+      [
+        "Portfolio check",
+        "Review diversification",
+        "/portfolio-check",
+        Columns2,
+      ],
       ["Your watchlist", "Keep companies in view", "/watchlist", FileSearch],
     ],
   },
@@ -37,7 +57,17 @@ const groups = [
     links: [
       ["Screener", "Explore available filters", "/options", Filter],
       ["Market radar", "Dated market context", "/overview", TrendingUp],
-      ["Events", "Company checkpoints", "/overview#home-earnings", FileSearch],
+      ["Events", "News and filings", "/research/APP?tab=News", FileSearch],
+    ],
+  },
+  {
+    name: "Guide",
+    links: [
+      ["About AURYN", "Our approach", "/about", Layers3],
+      ["How it works", "Explore research views", "/#how-it-works", FileSearch],
+      ["Product guide", "Try the demo", "/sample", Columns2],
+      ["Track record", "Evidence and limits", "/track-record", Scale],
+      ["What’s new", "Product updates", "/changelog", TrendingUp],
     ],
   },
 ] as const;
@@ -252,6 +282,7 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
                 ))}
               </div>
               <nav
+                key={category}
                 className={s.links}
                 aria-label={`${groups[category].name} destinations`}
               >
@@ -272,8 +303,10 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
                 href="/sample#product-guide"
                 onClick={() => setOpen(false)}
               >
-                <strong>See Atlas in action</strong>
-                <MethodPreview kind="Atlas" />
+                <strong>Explore the workspace</strong>
+                <MethodPreview
+                  kind={["Atlas", "Portfolio", "Radar", "Pace"][category]}
+                />
                 <span>
                   Open the product guide <ArrowRight size={20} />
                 </span>
@@ -292,7 +325,7 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
                   Help
                 </Link>
                 <Link href="/#use-cases" onClick={() => setOpen(false)}>
-                  Use cases
+                  Product tour
                 </Link>
               </nav>
             </div>
@@ -312,53 +345,31 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
               <em>you own.</em>
             </h1>
             <p>
-              Read company filings, compare valuations, and track what changed
-              in the businesses you follow.
+              See how a company makes money, what its price assumes, and what
+              changed since you last checked.
             </p>
-            <a
-              href="/sample#product-guide"
-              className={s.heroCta}
-              data-demo-action=""
-            >
-              Explore the demo <ArrowRight size={21} />
-            </a>
-            <small>A product walkthrough. No invented live market data.</small>
-          </div>
-          <nav className={s.heroGuide} aria-label="Start exploring Auryn">
-            <p>Explore AURYN</p>
-            {[
-              [
-                "01",
-                "Company research",
-                "Read the business and its valuation.",
-                "#how-it-works",
-              ],
-              ["02", "AURYN Pace", "See the five price zones.", "#pace-public"],
-              [
-                "03",
-                "Portfolio check",
-                "Review your holdings and exposure.",
-                "/portfolio-check",
-              ],
-            ].map(([number, label, detail, href]) => (
-              <Link key={number} href={href}>
-                <span aria-hidden="true">
-                  {number === "01" ? (
-                    <FileSearch size={19} />
-                  ) : number === "02" ? (
-                    <TrendingUp size={19} />
-                  ) : (
-                    <Layers3 size={19} />
-                  )}
-                </span>
-                <div>
-                  <strong>{label}</strong>
-                  <small>{detail}</small>
-                </div>
-                <ArrowRight size={17} aria-hidden="true" />
+            <div data-start-actions="">
+              <Link href="/login?mode=signup">
+                Create an account <ArrowRight size={17} aria-hidden="true" />
               </Link>
-            ))}
-          </nav>
+              <a
+                href="/sample#product-guide"
+                className={s.heroCta}
+                data-demo-action=""
+              >
+                Explore the demo <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+          <div data-atlas-art="" aria-hidden="true">
+            <img
+              src="/auryn-layers.svg"
+              width="600"
+              height="474"
+              alt=""
+              fetchPriority="high"
+            />
+          </div>
         </section>
       </div>
       <section
@@ -366,22 +377,23 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
         id="product"
         aria-labelledby="public-products"
       >
-        <span className={s.eyebrow}>ONE CONNECTED WORKSPACE</span>
-        <h2 id="public-products">See what moves a stock.</h2>
-        <div className={s.productGrid}>
-          {[
-            ["Decision Atlas", "Atlas", "/overview"],
-            ["Auryn Pace", "Pace", "/#pace-public"],
-            ["Portfolio", "Portfolio", "/portfolio"],
-            ["Market Radar", "Radar", "/overview"],
-            ["Screener", "Screener", "/options"],
-          ].map(([title, kind, href]) => (
-            <Link className={s.productCard} href={href} key={title}>
-              <header>
-                <h3>{title}</h3>
-                <ArrowRight size={23} />
-              </header>
-              <MethodPreview kind={kind} />
+        <h2 id="public-products" className="sr-only">
+          Explore AURYN
+        </h2>
+        <div data-product-links="">
+          {(
+            [
+              ["Decision Atlas", Layers3, "/#how-it-works"],
+              ["Auryn Pace", TrendingUp, "/#pace-public"],
+              ["Portfolio check", Columns2, "/portfolio-check"],
+              ["Market Radar", FileSearch, "/overview"],
+              ["Screener", Filter, "/options"],
+            ] as const
+          ).map(([title, Icon, href]) => (
+            <Link href={href} key={title}>
+              <Icon size={19} aria-hidden="true" />
+              {title}
+              <ArrowRight size={15} aria-hidden="true" />
             </Link>
           ))}
         </div>

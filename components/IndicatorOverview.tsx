@@ -374,18 +374,19 @@ export default function IndicatorOverview({
             <section
               key={group.family}
               className={coverage.missing}
+              data-coverage-note=""
               aria-label={`${group.metricBasis} coverage`}
             >
-              <p>
-                {group.rows.some((row) => row.points.length)
-                  ? group.partialHistory
-                  : group.noHistory}
-              </p>
               <details className={coverage.disclosure}>
                 <summary>
                   {group.unavailable.length} unavailable {group.metricBasis}{" "}
                   {group.unavailable.length === 1 ? "metric" : "metrics"}
                 </summary>
+                <p>
+                  {group.rows.some((row) => row.points.length)
+                    ? group.partialHistory
+                    : group.noHistory}
+                </p>
                 <dl className={coverage.metrics}>
                   {group.unavailable.map((row) => (
                     <div key={row.key}>

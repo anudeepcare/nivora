@@ -3,18 +3,19 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 const read = (p) =>
   fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
-test("public lower page uses a reading layout and direct use-case links, retaining all destinations", () => {
+test("public lower page uses a reading layout and one public menu, retaining all destinations", () => {
   const s = read("components/PublicLanding.tsx");
   assert.match(s, /public-reading-layout/);
-  assert.match(s, /className="public-route-map"/);
-  assert.match(s, /<Link href=\{href\}>/);
+  assert.doesNotMatch(s, /public-route-map|Explore more research tools/);
+  const opening = read("components/PublicPlaidOpening.tsx");
+  assert.match(opening, /<Link href=\{href\}/);
   for (const route of [
     "/compare",
     "/pace",
     "/pricing",
     "/research/APP?tab=Options",
   ])
-    assert.ok(s.includes(route));
+    assert.ok((s + opening).includes(route), route);
   assert.match(s, /role="tablist"/);
   assert.match(s, /ArrowLeft/);
 });

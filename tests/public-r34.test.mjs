@@ -39,7 +39,7 @@ test("public method and utility paths do not depend on opening repetitive questi
     "/track-record",
     "/login?mode=signup",
   ])
-    assert.ok(page.includes(path));
+    assert.ok((page + read("PublicPlaidOpening.tsx")).includes(path), path);
   assert.match(page, /page="help"/);
   assert.match(page, /<PrivacyChoices compact/);
 });

@@ -1532,40 +1532,6 @@
       font-size: 0.81rem;
     }
   }
-  &[data-atlas="coverage"] {
-    & .coverage-grid.evidence-with-activity:has(> .au-panel:nth-child(3)) {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0;
-      & > .au-panel {
-        padding: var(--inset);
-        border: 0;
-        margin: 0;
-        border-radius: 0;
-        background: none;
-      }
-      & > .au-panel + .au-panel {
-        border-left: var(--rule);
-      }
-      & > .au-panel.activity-evidence {
-        grid-column: 1/-1;
-        border-left: 0;
-        border-top: var(--rule);
-      }
-      & .au-panel-head {
-        margin: 0;
-        padding-bottom: 12px;
-        border-bottom: var(--rule);
-      }
-      @media (max-width: 850px) {
-        grid-template-columns: minmax(0, 1fr);
-        & > .au-panel + .au-panel {
-          border-left: 0;
-          border-top: var(--rule);
-        }
-      }
-    }
-  }
   &[data-atlas="signals"] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

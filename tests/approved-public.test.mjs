@@ -204,32 +204,26 @@ test("public home leads with the benefit and an account action without fabricate
   assert.match(html, /id="pace-public"/);
   assert.match(html, /id="use-cases"/);
   assert.match(html, /id="pricing"/);
-  assert.match(html, /Method preview · not live data/);
+  assert.doesNotMatch(html, /Explore more research tools|public-route-map/);
+  assert.match(html, /auryn-layers\.svg/);
+  assert.match(html, /href="\/login\?mode=signup"/);
+  const footer = html.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? "";
+  assert.match(footer, /Footer navigation/);
+  assert.doesNotMatch(footer, /<details|<summary/);
 
   assert.match(html, /href="\/sample#product-guide"[^>]*>Explore the demo/);
   assert.match(html, /AURYN Accumulation Pace/);
   assert.doesNotMatch(html, /id="investment-demo"/);
   assert.doesNotMatch(html, /class="ap-benefits/);
-  assert.match(html, /href="\/track-record"/);
   assert.match(html, /href="\/portfolio-check"/);
   assert.match(html, /What expectations are in the price/);
-  assert.match(
-    html,
-    /href="\/research\/APP\?tab=Valuation"[^>]*><span><strong>What expectations/,
-  );
+  for (const tab of ["Snapshot", "Valuation", "News", "Thesis", "Pace"]) {
+    assert.ok(html.includes('href="/research/APP?tab=' + tab + '"'), tab);
+  }
   assert.match(
     html,
     /Check the business first, then read the price conditions against your cash and position limits/,
   );
-  assert.match(
-    html,
-    /href="\/research\/APP\?tab=News"[^>]*><span><strong>What changed/,
-  );
-  assert.match(
-    html,
-    /href="\/research\/APP\?tab=Thesis"[^>]*><span><strong>What could prove me wrong/,
-  );
-  assert.match(html, /Review risk and ownership/);
   assert.doesNotMatch(
     html,
     /Three questions before every contribution|public-continuity/,
@@ -243,7 +237,6 @@ test("public home leads with the benefit and an account action without fabricate
   ])
     assert.match(html, new RegExp(title));
   assert.match(html, /Live coverage, dates and missing evidence/);
-  assert.match(html, /href="\/sample"/);
   assert.match(html, /href="\/pricing"/);
   assert.doesNotMatch(
     html,
@@ -296,7 +289,7 @@ test("public navigation opens accessibly, closes on Escape, and closes after a d
   const navigation = nodes(render(), (n) => n.props.id === "public-explore")[0];
   assert(navigation);
   for (const href of [
-    "/#how-it-works",
+    "/research/APP?tab=Options",
     "/#pace-public",
     "/#use-cases",
     "/pricing",
@@ -307,6 +300,30 @@ test("public navigation opens accessibly, closes on Escape, and closes after a d
       nodes(navigation, (n) => n.type === Link && n.props.href === href).length,
       `Explore menu retains ${href}`,
     );
+  for (const [group, paths] of [
+    [
+      "Research",
+      ["/research/APP?tab=Thesis", "/research/APP?tab=Valuation", "/compare"],
+    ],
+    ["Portfolio", ["/portfolio", "/watchlist", "/portfolio-check"]],
+    ["Markets", ["/options", "/research/APP?tab=News"]],
+    ["Guide", ["/#how-it-works", "/sample", "/track-record", "/changelog"]],
+  ]) {
+    nodes(
+      render(),
+      (n) => n.type === "button" && n.props.children[0] === group,
+    )[0].props.onClick();
+    const updated = nodes(render(), (n) => n.props.id === "public-explore")[0];
+    for (const href of paths)
+      assert.ok(
+        nodes(updated, (n) => n.type === Link && n.props.href === href).length,
+        group + " " + href,
+      );
+    assert.match(
+      renderToStaticMarkup(updated),
+      /Method preview · not live data/,
+    );
+  }
   nodes(render(), (n) => n.type === "header")[0].props.onKeyDown({
     key: "Escape",
   });
@@ -887,6 +904,16 @@ test("help and methodology show their publication date without internal release 
   );
   const LegalDocument = load("components/LegalDocument.tsx", "LegalDocument", {
     ...common,
+    ...Object.fromEntries(
+      [
+        "Search",
+        "Compass",
+        "ChartNoAxesCombined",
+        "Wallet",
+        "Layers3",
+        "Mail",
+      ].map((name) => [name, icons[name]]),
+    ),
     documents,
     legalConfiguration,
     styles: { document: "legal-document-owned" },

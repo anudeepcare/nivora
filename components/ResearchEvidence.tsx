@@ -8,7 +8,6 @@ import {
   Sparkles,
   Users,
   Building2,
-  FileText,
 } from "lucide-react";
 import type { Research, Filing } from "@/lib/types";
 import type { EodNews } from "@/lib/eodhd";
@@ -435,13 +434,26 @@ function CoverageList({
           onClick={(e) => {
             const button = e.currentTarget;
             setOpen(!open);
-            if (open)
-              requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              if (
+                !button.isConnected ||
+                button.getAttribute("aria-expanded") !== String(!open)
+              )
+                return;
+              if (open)
                 button.scrollIntoView({
                   block: "nearest",
                   behavior: "instant",
-                }),
-              );
+                });
+              else if (button.matches(":focus-visible")) {
+                const added = button.parentElement?.querySelectorAll("a")[4];
+                added?.focus({ preventScroll: true });
+                added?.scrollIntoView({
+                  block: "nearest",
+                  behavior: "instant",
+                });
+              }
+            });
           }}
         >
           {open
@@ -496,6 +508,12 @@ export function NewsAndFilings({
     if (/^8-K(?:\/A)?$/i.test(filing.form)) return "Current report";
     return newsText(filing.title);
   };
+  // Two subgrids share as many tracks as each list actually displays.
+  const tracks = (count = 0) =>
+    ({
+      "--short-rows": count ? 1 + Math.min(4, count) + Number(count > 4) : 2,
+      "--all-rows": 2 + count,
+    }) as React.CSSProperties;
   return (
     <div
       className={
@@ -504,12 +522,17 @@ export function NewsAndFilings({
           : "au-two coverage-grid"
       }
     >
-      <section className="au-panel">
+      <section
+        className="au-panel"
+        data-sources="articles"
+        style={tracks(news.data?.items.length)}
+      >
         <header className="au-panel-head">
           <h2>Recent coverage</h2>
           <small>
             {news.data?.items.length
-              ? `${news.data.items.length} articles`
+              ? news.data.items.length +
+                (news.data.items.length === 1 ? " article" : " articles")
               : ""}
           </small>
         </header>
@@ -557,10 +580,19 @@ export function NewsAndFilings({
         )}
       </section>
       {r.company.assetType === "stock" && (
-        <section className="au-panel">
+        <section
+          className="au-panel"
+          data-sources="filings"
+          style={tracks(filings.data?.filings.length)}
+        >
           <header className="au-panel-head">
             <h2>Source filings</h2>
-            <FileText size={18} />
+            <small>
+              {filings.data?.filings.length
+                ? filings.data.filings.length +
+                  (filings.data.filings.length === 1 ? " filing" : " filings")
+                : ""}
+            </small>
           </header>
           {filings.data?.filings.length ? (
             <div

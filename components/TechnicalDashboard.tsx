@@ -390,7 +390,6 @@ export default function TechnicalDashboard({
       >
         <header className={layout.priceMapHeader}>
           <div>
-            <span className="eyebrow">PRICE LEVELS · OBSERVED CONTEXT</span>
             <h3>
               <SectionIcon name="Price reference" />
               Price reference map

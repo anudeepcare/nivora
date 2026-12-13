@@ -43,7 +43,7 @@ function render() {
     }),
   );
 }
-test("public opening links real routes and explicitly labels methodology previews without fabricated prices", () => {
+test("public opening links real routes and illustrates the product without fabricated prices", () => {
   const html = render();
   for (const value of [
     "Know what",
@@ -53,7 +53,8 @@ test("public opening links real routes and explicitly labels methodology preview
     "/login",
     "/portfolio",
     "/options",
-    "Method preview",
+    "auryn-layers.svg",
+    "/login?mode=signup",
     "Decision Atlas",
     "Auryn Pace",
     "Market Radar",

@@ -653,35 +653,35 @@ function ReferenceProductTour() {
     [
       "Decision Atlas",
       "THE ANSWER",
-      "See the business before the price.",
+      "How does the company make money?",
       "Bring business evidence, valuation and your investment case into one connected view.",
       "Snapshot",
     ],
     [
       "Scenario engine",
       "THE ASSUMPTIONS",
-      "Make the future explicit.",
+      "What expectations are in the price?",
       "Compare bear, base and bull cases. Inspect the assumptions rather than treating a model as a promise.",
       "Valuation",
     ],
     [
       "Catalyst calendar",
       "WHAT CHANGED",
-      "Keep the next event in context.",
+      "What changed since I last checked?",
       "Review dated company news and events alongside your research, with sources and coverage visible.",
       "News",
     ],
     [
       "Ownership network",
       "WHO IS ACTING",
-      "Follow the filings, not the noise.",
+      "Who owns the company?",
       "Inspect available ownership and insider evidence with reporting dates and filing delays in view.",
       "Thesis",
     ],
     [
       "Pace simulator",
       "YOUR NEXT CONTRIBUTION",
-      "Build at your own pace.",
+      "Where does the price sit today?",
       "Explore accumulation conditions after business checks, within your cash and position limits.",
       "Pace",
     ],
@@ -858,11 +858,11 @@ export default function PublicLanding({
         id="how-it-works"
         aria-labelledby="reference-story-title"
       >
-        <span className={landing.eyebrow}>
-          ONE COMPANY · ONE CONNECTED STORY
+        <span className={landing.eyebrow} id="use-cases">
+          PRODUCT TOUR
         </span>
-        <h2 id="reference-story-title">One company. A clearer picture.</h2>
-        <p>Choose a view to see how the research connects.</p>
+        <h2 id="reference-story-title">Five ways to research a company.</h2>
+        <p>Start with a question, then explore the evidence.</p>
         {sampleOnly ? <InvestmentDemo /> : <ReferenceProductTour />}
       </section>
 
@@ -902,87 +902,32 @@ export default function PublicLanding({
             remains provisional.
           </p>
           <Link href="/pace">
-            Explore Pace methodology <ArrowRight size={16} aria-hidden="true" />
+            AURYN Accumulation Pace <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
       </section>
-      <details className="public-route-map" id="use-cases">
-        <summary>Explore more research tools</summary>
-        <ul>
-          {[
-            [
-              "Where could my next contribution go?",
-              "Compare companies",
-              "/compare",
-            ],
-            [
-              "What expectations are in the price?",
-              "Model scenarios",
-              "/research/APP?tab=Valuation",
-            ],
-            [
-              "What changed since I last checked?",
-              "See dated news and events",
-              "/research/APP?tab=News",
-            ],
-            [
-              "What could prove me wrong?",
-              "Review risk and ownership",
-              "/research/APP?tab=Thesis",
-            ],
-            [
-              "How could I express the view?",
-              "Explore options",
-              "/research/APP?tab=Options",
-            ],
-          ].map(([question, label, href]) => (
-            <li key={href}>
-              <Link href={href}>
-                <span>
-                  <strong>{question}</strong>
-                  <small>{label}</small>
-                </span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </details>
       <footer className="public-footer" id="pricing" data-compact-footer="">
+        <small>
+          <img src="/icon.svg" width="24" height="24" alt="" />©{" "}
+          {new Date().getFullYear()} AURYN · Research only. Investing involves
+          risk.
+        </small>
         <nav aria-label="Footer navigation">
           <Link href="/pricing" aria-label="Compare plans">
             Plans
           </Link>
           <ContextLink page="help">Help</ContextLink>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            aria-label={`Email support at ${SUPPORT_EMAIL}`}
+          >
+            Contact
+          </a>
+          <ContextLink page="terms">Terms</ContextLink>
+          <ContextLink page="privacy">Privacy</ContextLink>
+          <ContextLink page="risk">Risks</ContextLink>
           <PrivacyChoices compact />
-          <details>
-            <summary>More</summary>
-            <div>
-              <ContextLink page="terms">Terms</ContextLink>
-              <ContextLink page="privacy">Privacy</ContextLink>
-              <ContextLink page="risk">Risks</ContextLink>
-              <Link href="/login?mode=signup">Create an account</Link>
-              <Link href="/about">About</Link>
-              <Link href="/#how-it-works">How it works</Link>
-              <Link href="/sample">Product guide</Link>
-              <Link href="/pace">AURYN Accumulation Pace</Link>
-              <Link href="/portfolio-check">Check your portfolio</Link>
-              <Link href="/track-record">Evidence &amp; track record</Link>
-              <ContextLink page="methodology">Methodology</ContextLink>
-              <ContextLink page="changelog">What’s new</ContextLink>
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                aria-label={`Email support at ${SUPPORT_EMAIL}`}
-              >
-                Email support
-              </a>
-            </div>
-          </details>
         </nav>
-        <small>
-          © {new Date().getFullYear()} AURYN · Research only. Investing
-          involves risk.
-        </small>
       </footer>
     </main>
   );
