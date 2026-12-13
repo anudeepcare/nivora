@@ -1064,10 +1064,16 @@ function HomeOverview() {
         </section>
       )}
       {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
-      <div hidden={currentView !== "News"} className={homeStyles.leadGrid}>
+      <div
+        hidden={currentView !== "News" && currentView !== "Following"}
+        className={homeStyles.leadGrid}
+      >
         <div className={homeStyles.dayOverview}>
           <div className={homeStyles.attentionColumn}>
             <ResearchInbox
+              quotes={quotes.data}
+              now={today.getTime()}
+              visible={currentView === "News" || currentView === "Following"}
               today={day}
               events={(feed.data?.events ?? []).filter(
                 (event) =>

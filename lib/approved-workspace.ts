@@ -137,18 +137,24 @@ export function portfolioHistory(
   const series = new Map<string, Map<string, number>>();
   for (const [symbol, quantity] of holdings) {
     const rows = history[symbol];
-    const clean = new Map(
-      (rows?.candles ?? [])
-        .filter(
-          (b) =>
-            /^\d{4}-\d{2}-\d{2}$/.test(b.time) &&
-            Number.isFinite(Date.parse(b.time)) &&
-            b.time <= asOf &&
-            Number.isFinite(b.close) &&
-            b.close > 0,
-        )
-        .map((b) => [b.time, b.close]),
-    );
+    const clean = new Map<string, number>();
+    const conflicts = new Set<string>();
+    for (const { time, close } of rows?.candles ?? []) {
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(time) ||
+        !Number.isFinite(Date.parse(time)) ||
+        new Date(time).toISOString().slice(0, 10) !== time ||
+        time > asOf ||
+        !Number.isFinite(close) ||
+        close <= 0 ||
+        conflicts.has(time)
+      )
+        continue;
+      if (clean.has(time) && clean.get(time) !== close) {
+        clean.delete(time);
+        conflicts.add(time);
+      } else clean.set(time, close);
+    }
     if (
       quantity <= 0 ||
       quotes[symbol]?.quote?.currency !== "USD" ||
@@ -177,7 +183,25 @@ export function portfolioHistory(
       0,
     ),
   }));
+  // Use the exact validated common closes, quantities and currency coverage of the plot.
+  function drivers(first: string, last: string) {
+    if (first >= last || !dates.includes(first) || !dates.includes(last))
+      return [];
+    const rows = included.map((symbol) => {
+      const prices = series.get(symbol)!;
+      const change =
+        (prices.get(last)! - prices.get(first)!) * holdings.get(symbol)!;
+      return { symbol, change };
+    });
+    if (rows.some((row) => !Number.isFinite(row.change))) return [];
+    return rows.sort(
+      (a, b) =>
+        Math.abs(b.change) - Math.abs(a.change) ||
+        a.symbol.localeCompare(b.symbol),
+    );
+  }
   return {
+    drivers,
     points,
     included,
     excluded,

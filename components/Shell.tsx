@@ -417,6 +417,7 @@ export default function Shell({
           <button
             className="icon-button"
             aria-label="Close search"
+            onPointerDown={(event) => event.preventDefault()}
             onClick={() => search.current?.close()}
           >
             <X size={21} />

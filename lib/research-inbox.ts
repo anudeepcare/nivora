@@ -1,3 +1,82 @@
+import { marketDay } from "./home-feed.ts";
+import type { QuoteRows } from "./portfolio-quotes";
+import { portfolioDay } from "./portfolio-day.ts";
+import { quoteHealth } from "./quote-health.ts";
+
+export type InboxAlert = {
+  id: string;
+  symbol: string;
+  created_at: string;
+  read_at?: string | null;
+  message?: string;
+  title?: string;
+  detail?: string;
+  event_key?: string | null;
+  rule_key?: string | null;
+};
+export function alertDestination(
+  symbol: string,
+  eventKey?: string | null,
+  ruleKey?: string | null,
+) {
+  const kind = ruleKey?.startsWith("thesis:")
+    ? "thesis"
+    : (eventKey ?? "").split(":")[0];
+  const tab =
+    kind === "monthly"
+      ? "Pace"
+      : kind === "earnings" || kind === "filing"
+        ? "News"
+        : kind === "financial"
+          ? "Financials"
+          : kind === "exposure"
+            ? "Options"
+            : kind === "thesis"
+              ? "Thesis&view=notes"
+              : "Snapshot";
+  return `/research/${encodeURIComponent(symbol.replace("/", "-"))}?tab=${tab}`;
+}
+
+/** Compare current quantities on one observed US day. Do not mix trading sessions
+ * or infer a dollar change from a portfolio's cost basis. */
+export function holdingImpact(
+  positions: Position[],
+  quotes: QuoteRows,
+  now: number,
+) {
+  const stocks = positions.filter(
+    (p) =>
+      p.assetType === "stock" && p.quantity > 0 && Number.isFinite(p.quantity),
+  );
+  const symbols = new Set(stocks.map((p) => p.symbol));
+  const dated = new Map<string, string>();
+  for (const symbol of symbols) {
+    const q = quoteHealth(quotes[symbol]?.quote, now);
+    if (
+      q &&
+      !q.stale &&
+      q.currency === "USD" &&
+      q.asOf &&
+      q.price != null &&
+      Date.parse(q.asOf) <= now
+    )
+      dated.set(symbol, marketDay(q.asOf));
+  }
+  const day = [...dated.values()].sort().at(-1);
+  if (!day) return null;
+  const basket = portfolioDay(
+    stocks.filter((p) => dated.get(p.symbol) === day),
+    quotes,
+    now,
+  );
+  const leader = [...basket.gainers, ...basket.decliners].sort(
+    (a, b) =>
+      Math.abs(b.move) - Math.abs(a.move) || a.symbol.localeCompare(b.symbol),
+  )[0];
+  if (!leader || !Number.isFinite(leader.move) || Math.abs(leader.move) < 0.01)
+    return null;
+  return { leader, day, covered: basket.covered, total: symbols.size };
+}
 import type { Position } from "./types";
 import type { MarketEvent } from "./home-feed";
 export type InboxItem = {
@@ -27,17 +106,12 @@ export function researchInbox({
   followed?: string[];
   news?: { symbol: string; date: string; title: string; url: string }[];
   changes?: { symbol: string; at: string; changes: string[] }[];
-  alerts?: {
-    id: string;
-    symbol: string;
-    created_at: string;
-    read_at?: string | null;
-    message?: string;
-    title?: string;
-  }[];
+  alerts?: InboxAlert[];
 }): InboxItem[] {
   const output = new Map<string, InboxItem>();
+  const allowed = new Set(followed ?? positions.map((p) => p.symbol));
   for (const e of events) {
+    if (followed && !allowed.has(e.symbol)) continue;
     const days = (Date.parse(e.date) - Date.parse(today)) / 86400000;
     if (
       !Number.isFinite(days) ||
@@ -78,7 +152,6 @@ export function researchInbox({
       href: "/portfolio",
     });
   }
-  const allowed = new Set(followed ?? positions.map((p) => p.symbol));
   const recent = (value: string) => {
     const days =
       (Date.parse(today) - Date.parse(value.slice(0, 10))) / 86400000;
@@ -108,21 +181,24 @@ export function researchInbox({
         href: `/research/${encodeURIComponent(c.symbol)}`,
       });
     }
-  for (const a of alerts)
-    if (allowed.has(a.symbol) && !a.read_at && recent(a.created_at)) {
+  for (const a of alerts) {
+    if (!a.created_at || a.read_at || !allowed.has(a.symbol)) continue;
+    const date = marketDay(a.created_at);
+    if (recent(date)) {
       const id = `alert:${a.id}`;
       output.set(id, {
         id,
         symbol: a.symbol,
-        date: a.created_at.slice(0, 10),
-        title: `${a.symbol} · Saved alert reached`,
+        date,
+        title: a.title || `${a.symbol} · Saved alert reached`,
         detail:
+          a.detail ||
           a.message ||
-          a.title ||
           "Review the dated evidence for your saved alert.",
-        href: "/alerts",
+        href: alertDestination(a.symbol, a.event_key, a.rule_key),
       });
     }
+  }
   return [...output.values()].sort(
     (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id),
   );
@@ -139,7 +215,11 @@ export function visibleInbox<T extends { id: string }>(
 }
 
 /** Home is a short set of timely highlights, never a queue of every news item. */
-export function homeHighlights(items: InboxItem[], today: string) {
+export function rankedInbox(
+  items: InboxItem[],
+  today: string,
+  held: ReadonlySet<string> = new Set(),
+) {
   const rank = (x: InboxItem) =>
     x.id.includes(":earnings:")
       ? x.date === today
@@ -148,7 +228,7 @@ export function homeHighlights(items: InboxItem[], today: string) {
       : x.id.startsWith("alert:")
         ? 1
         : 3;
-  const seen = new Set<string>();
+
   return items
     .filter(
       (x) =>
@@ -159,10 +239,19 @@ export function homeHighlights(items: InboxItem[], today: string) {
     .sort(
       (a, b) =>
         rank(a) - rank(b) ||
+        Number(held.has(b.symbol)) - Number(held.has(a.symbol)) ||
         (rank(a) === 2
           ? a.date.localeCompare(b.date)
           : b.date.localeCompare(a.date)),
-    )
+    );
+}
+export function homeHighlights(
+  items: InboxItem[],
+  today: string,
+  held?: ReadonlySet<string>,
+) {
+  const seen = new Set<string>();
+  return rankedInbox(items, today, held)
     .filter((x) => {
       if (seen.has(x.symbol)) return false;
       seen.add(x.symbol);

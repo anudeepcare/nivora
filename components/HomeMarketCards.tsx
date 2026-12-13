@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { Candle, Research } from "@/lib/types";
 import type { QuoteRows } from "@/lib/portfolio-quotes";
+import { readResource } from "@/lib/resource-cache";
 import { api } from "@/lib/client";
 import { amount, dateLabel, percent } from "@/lib/format";
 import { useProduct } from "./Session";
@@ -251,20 +252,16 @@ export default function HomeMarketCards({
   const selected = allSymbols.slice(0, 4);
   const selectedKey = selected.join(",");
   const scope = `${owner}:${demo ? "demo" : "live"}:${selectedKey}`;
-  // A stable payload avoids restarting requests when a parent creates a new array.
-  const suppliedKey = JSON.stringify(
-    Object.fromEntries(
-      selected.map((symbol) => {
-        const supplied =
-          research.find((r) => r.company.symbol === symbol) ??
-          demo?.research[symbol];
-        const cached = cache.get(
-          `research/${encodeURIComponent(symbol.replace("/", "-"))}`,
-        )?.value as Research | undefined;
-        return [symbol, (supplied ?? cached)?.history ?? []];
-      }),
-    ),
-  );
+  // Track the four series by identity, without copying years of OHLC data on every tick.
+  const [first, second, third, fourth] = selected.map((symbol) => {
+    const supplied =
+      research.find((r) => r.company.symbol === symbol) ??
+      demo?.research[symbol];
+    const cached = cache.get(
+      `research/${encodeURIComponent(symbol.replace("/", "-"))}`,
+    )?.value as Research | undefined;
+    return (supplied ?? cached)?.history;
+  });
   const demoDate = demo
     ? Object.values(demo.research)[0]?.retrievedAt
     : undefined;
@@ -275,15 +272,18 @@ export default function HomeMarketCards({
   });
   useEffect(() => {
     let active = true;
-    const abort = new AbortController();
+
     const reference = demoDate ? Date.parse(demoDate) : Date.now();
-    const supplied = JSON.parse(suppliedKey) as Record<string, Candle[]>;
+    const supplied = [first, second, third, fourth];
     const rows: Record<string, Candle[]> = {};
     const missing: string[] = [];
-    for (const symbol of selectedKey ? selectedKey.split(",") : []) {
+    for (const [i, symbol] of (selectedKey
+      ? selectedKey.split(",")
+      : []
+    ).entries()) {
       const path = `chart/${encodeURIComponent(symbol.replace("/", "-"))}?range=1M`;
       const cached = cache.get(path);
-      const candles = usableHistory(supplied[symbol], reference);
+      const candles = usableHistory(supplied[i], reference);
       const chart =
         cached && Date.now() - cached.at < 900000
           ? (cached.value as HistoryReply)
@@ -301,12 +301,9 @@ export default function HomeMarketCards({
           const path = `chart/${encodeURIComponent(symbol.replace("/", "-"))}?range=1M`;
           let points: Candle[] = [];
           try {
-            const result = await api<HistoryReply>(
-              path,
-              undefined,
-              abort.signal,
+            const result = await readResource(cache, path, 900000, () =>
+              api<HistoryReply>(path),
             );
-            if (active) cache.set(path, { at: Date.now(), value: result });
             points = usableHistory(result.candles, Date.now());
           } catch {
             /* An honest unavailable state preserves the rest of the cards. */
@@ -325,9 +322,19 @@ export default function HomeMarketCards({
       })();
     return () => {
       active = false;
-      abort.abort();
     };
-  }, [cache, demo, demoDate, owner, scope, selectedKey, suppliedKey]);
+  }, [
+    cache,
+    demo,
+    demoDate,
+    owner,
+    scope,
+    selectedKey,
+    first,
+    second,
+    third,
+    fourth,
+  ]);
 
   const ready = selected.filter((symbol) => {
     const quote =

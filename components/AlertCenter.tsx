@@ -8,6 +8,8 @@ import { Bell, Plus, RefreshCw, Trash2, Check } from "lucide-react";
 import { api } from "@/lib/client";
 import { useProduct, useResource } from "./Session";
 import { PageHeading, Notice, Empty } from "./Ui";
+import { alertDestination } from "@/lib/research-inbox";
+import { marketDay } from "@/lib/home-feed";
 import { dateLabel } from "@/lib/format";
 type Rule = {
   key: string;
@@ -20,6 +22,8 @@ type Rule = {
   };
 };
 type Event = {
+  event_key?: string | null;
+  rule_key?: string | null;
   id: string;
   symbol: string;
   title: string;
@@ -50,7 +54,10 @@ export default function AlertCenter() {
     [threshold, setThreshold] = useState("2"),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
-  async function action(fn: () => Promise<unknown>) {
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const allEvents = events.data?.events ?? [];
+  const unread = allEvents.filter((event) => !event.read_at);
+  async function action(fn: () => Promise<unknown>, reloadRules = true) {
     setBusy(true);
     setMessage("");
     try {
@@ -59,7 +66,7 @@ export default function AlertCenter() {
           "This preview does not create alerts. Sign in to monitor your companies.",
         );
       await fn();
-      rules.refresh();
+      if (reloadRules) rules.refresh();
       events.refresh();
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Request failed.");
@@ -288,27 +295,60 @@ export default function AlertCenter() {
         </section>
         <section>
           <h2>Alert history</h2>
-          {events.data?.events.length ? (
-            events.data.events.map((e) => (
+          {!!allEvents.length && (
+            <div
+              className="segments"
+              role="group"
+              aria-label="Filter alert history"
+            >
+              <button
+                type="button"
+                aria-pressed={!unreadOnly}
+                className={!unreadOnly ? "active" : ""}
+                onClick={() => setUnreadOnly(false)}
+              >
+                All · {allEvents.length}
+              </button>
+              <button
+                type="button"
+                aria-pressed={unreadOnly}
+                className={unreadOnly ? "active" : ""}
+                onClick={() => setUnreadOnly(true)}
+              >
+                Unread · {unread.length}
+              </button>
+            </div>
+          )}
+          {allEvents.length && unreadOnly && !unread.length ? (
+            <p role="status">All caught up.</p>
+          ) : allEvents.length ? (
+            (unreadOnly ? unread : allEvents).map((e) => (
               <article className="compact-record" key={e.id}>
                 <div>
                   <Link
-                    href={`${prefix}/research/${encodeURIComponent(e.symbol.replace("/", "-"))}`}
+                    href={
+                      prefix +
+                      alertDestination(e.symbol, e.event_key, e.rule_key)
+                    }
                   >
                     <b>{e.title}</b>
                   </Link>
                   <p>{e.detail}</p>
                   <small>
-                    {dateLabel(e.created_at)}
+                    {dateLabel(marketDay(e.created_at))}
                     {e.read_at ? " · Read" : ""}
                   </small>
                 </div>
                 {!e.read_at && (
                   <button
                     className="icon-button"
-                    aria-label="Mark alert read"
+                    disabled={busy || events.loading}
+                    aria-label={`Mark alert read for ${e.symbol}`}
                     onClick={() =>
-                      action(() => api("alerts", { op: "read", id: e.id }))
+                      action(
+                        () => api("alerts", { op: "read", id: e.id }),
+                        false,
+                      )
                     }
                   >
                     <Check size={17} />

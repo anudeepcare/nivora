@@ -218,7 +218,11 @@ export default function Research({ symbol }: { symbol: string }) {
   const rangeTouched = useRef(false);
   const { preferences } = useResearchPreferences();
   const companyRouter = useRouter();
-  const requestedTab = useSearchParams().get("tab");
+  const params = useSearchParams();
+  const requestedTab = params.get("tab");
+  const reviewingNote =
+    requestedTab === "Thesis" && params.get("view") === "notes";
+  const noteTarget = useRef<HTMLDetailsElement>(null);
   const { demo, workspace, mutate, reduceMotion, cache } = useProduct();
   const [, sharedRevision] = useState(0);
   useEffect(
@@ -283,9 +287,22 @@ export default function Research({ symbol }: { symbol: string }) {
           : "Last streamed trade · reconnecting",
       })
     : restQuote;
-  const currentQuote = quoteHealth(
+  const nextQuote = quoteHealth(
     retainResearchQuote(observedRest, streamedQuote),
   );
+  // A clock tick can produce a fresh object for the same stale observation.
+  // Keep evidence stable unless a field (including freshness) really changed.
+  const currentQuote =
+    priorQuote &&
+    nextQuote &&
+    Object.keys(priorQuote).length === Object.keys(nextQuote).length &&
+    (Object.keys(nextQuote) as (keyof Quote)[]).every(
+      (key) =>
+        Object.hasOwn(priorQuote, key) &&
+        Object.is(priorQuote[key], nextQuote[key]),
+    )
+      ? priorQuote
+      : nextQuote;
   retainedQuote.current = { symbol, quote: currentQuote };
   useEffect(() => {
     if (!demo && currentQuote && baseResearch?.company)
@@ -362,8 +379,19 @@ export default function Research({ symbol }: { symbol: string }) {
   }>();
   useEffect(() => {
     if (lensForSection(tab)?.label === "Atlas")
-      setLastAtlas({ symbol, section: tab });
+      setLastAtlas((prev) =>
+        prev?.symbol === symbol && prev.section === tab
+          ? prev
+          : { symbol, section: tab },
+      );
   }, [symbol, tab]);
+  useEffect(() => {
+    if (!reviewingNote || tab !== "Thesis" || !r?.company.symbol) return;
+    const target = noteTarget.current;
+    if (!target) return;
+    target.open = true;
+    target.scrollIntoView({ block: "start" });
+  }, [reviewingNote, tab, r?.company.symbol]);
   function detailChoice(key: string) {
     const id = symbol + ":" + key;
     return {
@@ -493,22 +521,6 @@ export default function Research({ symbol }: { symbol: string }) {
     [bars, frequency],
   );
   const p = useMemo(() => (r ? perspective(r) : null), [r]);
-  const quickDemo = useMemo(
-    () =>
-      demo?.research[symbol]
-        ? {
-            [symbol]: {
-              company: demo.research[symbol].company,
-              quote: demo.research[symbol].quote,
-            },
-          }
-        : undefined,
-    [demo, symbol],
-  );
-  const quick = useResource<Record<string, { company: Company; quote: Quote }>>(
-    !r ? `quotes?symbols=${encodeURIComponent(symbol)}` : null,
-    quickDemo,
-  );
   async function save() {
     setSaving(true);
     setNotice("");
@@ -526,7 +538,9 @@ export default function Research({ symbol }: { symbol: string }) {
     }
   }
   if (!r || !p) {
-    const q = quick.data?.[symbol];
+    const q = demo
+      ? demo.research[symbol]
+      : cachedQuotes(cache, [symbol])[symbol];
     return resource.loading ? (
       <section aria-busy="true" className="research-loading">
         <header
@@ -537,12 +551,12 @@ export default function Research({ symbol }: { symbol: string }) {
           >
             <SecurityLogo symbol={symbol} />
             <div>
-              <h1>{q?.company.name ?? symbol}</h1>
+              <h1>{q?.company?.name ?? symbol}</h1>
               <small>Loading research</small>
             </div>
           </div>
           <div className={`au-price ${headerPaceStyles.price}`}>
-            {q ? amount(q.quote.price, q.quote.currency) : "—"}
+            {q?.quote ? amount(q.quote.price, q.quote.currency) : "—"}
           </div>
         </header>
         <div className="skeleton insights" />
@@ -1306,11 +1320,16 @@ export default function Research({ symbol }: { symbol: string }) {
                     />
                     {demo && <OwnershipPicture research={r} showEmpty />}
                   </section>
-                  <details className="ownership-workspace-tools">
+                  <details
+                    ref={noteTarget}
+                    style={{ scrollMarginTop: 80 }}
+                    className="ownership-workspace-tools"
+                  >
                     <summary>Company context, alerts &amp; notes</summary>
                     <ResearchWorkspace
-                      key={`${r.company.symbol}-ownership-context`}
+                      key={`${r.company.symbol}-ownership-context-${reviewingNote}`}
                       {...detailChoice("ownership-context")}
+                      {...(reviewingNote ? { initialSelection: 2 } : {})}
                       label="Additional ownership evidence"
                       views={[
                         {

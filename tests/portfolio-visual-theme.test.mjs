@@ -19,7 +19,8 @@ test("portfolio's scoped return and chart colors preserve series identity withou
 });
 test("holdings lens discloses the SPY comparison as same-date percentage points rather than account return", () => {
   const s = read("components/ApprovedPortfolioChart.tsx");
-  assert.match(s, /priceChangeGap\(chart.points, spy.points\)/);
+  assert.match(s, /priceChangeGap\(chart.points, benchmark.points\)/);
+  assert.match(s, /priceChangeGap\(\s*\[chart\.points\[0\], focus\]/);
   assert.match(s, /percentage points/);
   assert.match(s, /behind/);
   assert.match(s, /ahead of/);

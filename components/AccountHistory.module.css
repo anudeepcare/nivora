@@ -337,3 +337,37 @@
     min-height: 44px;
   }
 }
+.change {
+  display: grid;
+  gap: 5px;
+  background: color-mix(
+    in srgb,
+    var(--portfolio-basket, var(--blue)) 6%,
+    var(--card)
+  );
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.change strong,
+.change div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--ink);
+}
+.change strong {
+  font-size: 15px;
+}
+.change div {
+  justify-content: flex-start;
+}
+.change div:empty {
+  display: none;
+}

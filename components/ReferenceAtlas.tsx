@@ -3,7 +3,8 @@ import { useMemo, useState } from "react";
 import { atlasTrends } from "@/lib/atlas-trends";
 import type { Research } from "@/lib/types";
 import {
-  referenceAtlas,
+  atlasEvidence,
+  datedAtlas,
   atlasHorizonLabel,
   type AtlasSignal,
   type AtlasTarget,
@@ -41,10 +42,11 @@ export default function ReferenceAtlas({
   fiscalEnd?: string;
   onTab: (tab: AtlasTarget) => void;
 }) {
-  const m = useMemo(
-    () => referenceAtlas(research, asOf, fiscalEnd),
-    [research, asOf, fiscalEnd],
+  const evidence = useMemo(
+    () => atlasEvidence(research, fiscalEnd),
+    [research, fiscalEnd],
   );
+  const m = datedAtlas(evidence, asOf ?? Date.parse(research.retrievedAt));
   const crypto = research.company.assetType === "crypto";
   const combined = m.actionLabels.entry === m.actionLabels.holding;
   const actionText = (label: string) =>

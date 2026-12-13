@@ -5,7 +5,10 @@ import type { Transaction } from "@/lib/transaction-ledger";
 import type { AccountPerformancePoint } from "@/lib/account-performance";
 import styles from "./AccountHistory.module.css";
 import { amount } from "@/lib/format";
-import { accountHistoryWindow } from "@/lib/account-history-window";
+import {
+  accountHistoryWindow,
+  accountWindowChange,
+} from "@/lib/account-history-window";
 import type { BenchmarkResult } from "@/lib/account-benchmark";
 type History = {
   benchmarks?: BenchmarkResult[];
@@ -173,6 +176,10 @@ export default function AccountHistory({
     low = Math.min(0, ...values),
     high = Math.max(1, ...values),
     span = high - low || 1;
+  const windowChange =
+    result?.status === "available" && points.length > 1
+      ? accountWindowChange(points, benchmarks)
+      : null;
   const hasAccountHistory = result?.status === "available" && !!last;
   const displayHistory =
     historyView ?? (hasAccountHistory ? "account" : "holdings");
@@ -438,6 +445,39 @@ export default function AccountHistory({
             {amount(last.netContributions)} net contributions ·{" "}
             {amount(last.gain)} cumulative gain/loss · through {last.date}
           </p>
+          {windowChange && (
+            <section
+              className={styles.change}
+              aria-label="Account change for selected dates"
+            >
+              <strong>
+                Window gain or loss <b>{amount(windowChange.gain)}</b>
+              </strong>
+              <span>
+                Balance change {amount(windowChange.change)} · Net deposits{" "}
+                {amount(windowChange.flows)}
+              </span>
+              {windowChange.differences.length > 0 && (
+                <span>
+                  Gain or loss vs. hypothetical balances with the same cash
+                  flows
+                </span>
+              )}
+              <div>
+                {windowChange.differences.map((b) => (
+                  <span key={b.symbol}>
+                    {b.symbol}{" "}
+                    <b>
+                      {b.difference >= 0.005 ? "+" : ""}
+                      {amount(
+                        Math.abs(b.difference) < 0.005 ? 0 : b.difference,
+                      )}
+                    </b>
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
           <div className={styles.legend} aria-label="Chart series">
             <span data-series="equity">Account value</span>
             <span data-series="contributions">Net contributions</span>

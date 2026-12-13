@@ -5,6 +5,7 @@ import { useId, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search as SearchIcon, ArrowUpRight, X } from "lucide-react";
 import { api } from "@/lib/client";
+import { quickSearch } from "@/lib/quick-search";
 import { readResource } from "@/lib/resource-cache";
 import type { Company } from "@/lib/types";
 import {
@@ -32,6 +33,7 @@ export default function Search({
     router = useRouter(),
     box = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null),
+    lastEdit = useRef(-Infinity),
     [query, setQuery] = useState(""),
     [results, setResults] = useState<Company[]>([]),
     [open, setOpen] = useState(false),
@@ -84,49 +86,52 @@ export default function Search({
   }, [showResults, selected, listId]);
   useEffect(() => {
     const close = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (
+        !box.current?.contains(target) &&
+        !box.current?.closest("dialog")?.contains(target)
+      )
+        setOpen(false);
     };
+    const dialog = box.current?.closest("dialog");
+    const reset = () => {
+      setOpen(false);
+      setQuery("");
+    };
+    dialog?.addEventListener("close", reset);
     document.addEventListener("pointerdown", close);
     return () => {
+      dialog?.removeEventListener("close", reset);
       document.removeEventListener("pointerdown", close);
     };
   }, []);
   useEffect(() => {
     setSelectedKey(null);
-    setResults([]);
     setError("");
-    if (query.trim().length < 1) {
+    if (!showResults) {
       setResults([]);
       setLoading(false);
       return;
     }
     let active = true;
+    const started = performance.now();
+    // Coalesce active typing, while responding promptly to a pasted name or ticker.
+    const delay =
+      query.trim().length < 3
+        ? 170
+        : started - lastEdit.current < 110
+          ? 110
+          : 35;
+    lastEdit.current = started;
     const requestKey = searchRequestKey(query);
     const cached = !demo ? cache.get(requestKey) : null;
-    const local = !demo
-      ? [...cache.entries()]
-          .flatMap(([key, entry]) => {
-            if (!key.startsWith("research/") && !key.startsWith("research:"))
-              return [];
-            const company = (entry.value as { company?: Company })?.company;
-            return company &&
-              (company.symbol + " " + company.name)
-                .toLowerCase()
-                .includes(query.trim().toLowerCase())
-              ? [company]
-              : [];
-          })
-          .filter(
-            (company, index, all) =>
-              all.findIndex((other) => other.symbol === company.symbol) ===
-              index,
-          )
-          .slice(0, 8)
-      : [];
-    if (local.length) setResults(local);
-    setLoading(!cached || Date.now() - cached.at >= 300000);
+    const fresh = cached && Date.now() - cached.at < 300000;
+    const local = demo || fresh ? [] : quickSearch(query, cache);
+    setResults(
+      fresh ? (cached.value as { results: Company[] }).results : local,
+    );
+    setLoading(!fresh && !demo);
     const load = async () => {
-      const started = performance.now();
       try {
         const rows = demo
           ? Object.values(demo.research)
@@ -167,14 +172,13 @@ export default function Search({
         if (active) setLoading(false);
       }
     };
-    const timer =
-      cached && Date.now() - cached.at < 300000 ? null : setTimeout(load, 200);
+    const timer = fresh || demo ? null : setTimeout(load, delay);
     if (timer == null) void load();
     return () => {
       active = false;
       if (timer != null) clearTimeout(timer);
     };
-  }, [query, demo, cache]);
+  }, [query, demo, cache, showResults]);
   const go = (symbol: string) => {
     if (!demo) trackAnalytics("search_select");
     setOpen(false);
@@ -183,6 +187,13 @@ export default function Search({
     if (onSelect) {
       onSelect(symbol);
       return;
+    }
+    // Start the chosen company request alongside navigation. Research joins
+    // this account's in-flight request and handles retries on navigation.
+    if (!demo) {
+      const key = `research/${encodeURIComponent(symbol.replace("/", "-"))}`;
+      void readResource(cache, key, 300000, () => api(key)).catch(() => {});
+      void import("./Research").catch(() => {});
     }
     router.push(
       `${prefix}/research/${encodeURIComponent(symbol.replace("/", "-"))}`,
@@ -209,7 +220,11 @@ export default function Search({
       ref={box}
       className={`search ${searchStyles.search} ${large ? "large" : ""}`}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        if (
+          !e.currentTarget.contains(e.relatedTarget) &&
+          !e.currentTarget.closest("dialog")?.contains(e.relatedTarget)
+        )
+          setOpen(false);
       }}
     >
       <form className="search-box" onSubmit={submit}>
@@ -237,6 +252,8 @@ export default function Search({
           }}
           onKeyDown={(e) => {
             if (e.key === "Escape") {
+              e.preventDefault();
+              box.current?.closest("dialog")?.close();
               setOpen(false);
               setSelectedKey(null);
               return;
@@ -308,7 +325,7 @@ export default function Search({
           role="listbox"
           aria-label="Companies"
         >
-          {loading && <p role="status">Searching…</p>}
+          {loading && !results.length && <p role="status">Searching…</p>}
           {results.map((c, i) => (
             <button
               type="button"
