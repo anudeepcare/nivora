@@ -42,11 +42,13 @@
   :is(td, th) {
   padding-block: 16px;
 }
-.workspaceVisuals.workspaceVisuals.workspaceVisuals
-  :global(.holdings-table)
-  tbody
-  tr:hover {
-  background: color-mix(in srgb, var(--green) 4%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .workspaceVisuals.workspaceVisuals.workspaceVisuals
+    :global(.holdings-table)
+    tbody
+    tr:hover {
+    background: color-mix(in srgb, var(--green) 4%, transparent);
+  }
 }
 @media (max-width: 700px) {
   .workspaceVisuals.workspaceVisuals.workspaceVisuals :global(.card) {

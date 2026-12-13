@@ -43,8 +43,10 @@
   font-size: 14px;
   text-decoration: none;
 }
-.topics a:hover {
-  background: var(--plaid-surface, var(--blue-soft));
+@media (hover: hover) and (pointer: fine) {
+  .topics a:hover {
+    background: var(--plaid-surface, var(--blue-soft));
+  }
 }
 .topics a:focus-visible {
   outline: 2px solid var(--accent-solid);

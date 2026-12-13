@@ -1246,11 +1246,13 @@
   padding-inline: 0;
   background: transparent;
 }
-.home.home.home.home
-  .actionGrid
-  > :is(section, details)
-  > :is(button, summary):hover {
-  color: var(--plaid-violet, var(--blue));
+@media (hover: hover) and (pointer: fine) {
+  .home.home.home.home
+    .actionGrid
+    > :is(section, details)
+    > :is(button, summary):hover {
+    color: var(--plaid-violet, var(--blue));
+  }
 }
 
 /* Today keeps quote coverage inline and gives the contribution chart a useful companion. */
@@ -1335,8 +1337,10 @@
   border-radius: 9px;
   background: transparent;
 }
-.home .calendarRefresh:enabled:hover {
-  background: var(--plaid-ice, var(--surface));
+@media (hover: hover) and (pointer: fine) {
+  .home .calendarRefresh:enabled:hover {
+    background: var(--plaid-ice, var(--surface));
+  }
 }
 .home .calendarRefresh:focus-visible {
   outline: 2px solid var(--plaid-focus, var(--blue));

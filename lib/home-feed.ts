@@ -8,6 +8,12 @@ export type MarketEvent = {
   actual?: number | null;
   estimate?: number | null;
 };
+const exchangeDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/New_York",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 /** US corporate report dates use the exchange day, including after UTC midnight. */
 export function marketDay(asOf: string | number | Date = Date.now()) {
   const date = new Date(asOf);
@@ -18,14 +24,7 @@ export function marketDay(asOf: string | number | Date = Date.now()) {
     date.toISOString().slice(0, 10) === asOf
   )
     return asOf;
-  return Number.isFinite(date.getTime())
-    ? new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/New_York",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(date)
-    : "";
+  return Number.isFinite(date.getTime()) ? exchangeDate.format(date) : "";
 }
 export function earningsEventState(
   event: Pick<MarketEvent, "date" | "actual">,
@@ -107,8 +106,12 @@ export async function loadHomeFeed(
       result.events.push(...data.events);
       result.news.push(...data.news);
       result.issues.push(...data.issues);
-      result.followed += data.followed;
-      result.newsFollowed += data.newsFollowed;
+      const hasCount = (count: number) =>
+        Number.isInteger(count) && count >= 0 && count <= batch.length;
+      if (hasCount(data.followed)) result.followed += data.followed;
+      else result.eventsReady = false;
+      if (hasCount(data.newsFollowed)) result.newsFollowed += data.newsFollowed;
+      else result.newsReady = false;
       result.eventsReady &&= ready.eventsReady;
       result.newsReady &&= ready.newsReady;
       if (

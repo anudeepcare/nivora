@@ -40,8 +40,10 @@
   white-space: nowrap;
   padding: 8px 0;
 }
-.explore:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .explore:hover {
+    text-decoration: underline;
+  }
 }
 .grid {
   display: grid;
@@ -97,8 +99,10 @@
   border-radius: 50%;
   background: #ffffff30;
 }
-.open:hover {
-  background: #ffffff60;
+@media (hover: hover) and (pointer: fine) {
+  .open:hover {
+    background: #ffffff60;
+  }
 }
 .quote {
   display: flex;
@@ -187,8 +191,10 @@
   font-size: 10px;
   opacity: 0.8;
 }
-.unavailable a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .unavailable a:hover {
+    text-decoration: underline;
+  }
 }
 .empty {
   display: flex;
@@ -331,9 +337,11 @@
   background: var(--surface);
   color: var(--muted);
 }
-.open:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .open:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
 }
 .history {
   color: var(--muted);

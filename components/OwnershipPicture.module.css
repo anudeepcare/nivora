@@ -59,8 +59,10 @@
   font-size: 14px;
   color: var(--muted);
 }
-.table.table.table tbody tr:hover > :is(th, td) {
-  background: color-mix(in srgb, var(--blue) 7%, var(--surface));
+@media (hover: hover) and (pointer: fine) {
+  .table.table.table tbody tr:hover > :is(th, td) {
+    background: var(--table-hover-surface, var(--hover-tint));
+  }
 }
 @media (max-width: 600px) {
   .aggregates {

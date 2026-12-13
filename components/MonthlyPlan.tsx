@@ -64,13 +64,10 @@ export default function MonthlyPlan() {
   return (
     <main data-plaid-page="monthly" className={s.page}>
       <header data-reading-heading="">
-        <span className="eyebrow">Monthly plan</span>
-        <h1>Plan a contribution around your holdings.</h1>
+        <h1>Monthly contribution plan</h1>
         <p>
-          Choose companies and a position cap. This draft directs new money
-          toward the smallest selected holdings, aiming for equal final dollar
-          values within your cap. Pace does not set allocations or establish
-          that this approach outperforms alternatives.
+          Start with the smallest selected holdings and aim for equal dollar
+          amounts within your position cap. Pace does not set allocations.
         </p>
       </header>
       {demo && (
@@ -104,10 +101,9 @@ export default function MonthlyPlan() {
         </label>
       </div>
       <p id="budget-help">
-        Enter money you have available without borrowing. Existing cash holdings
-        are excluded so this contribution is not counted twice. The cap uses
-        your priced investments plus the whole contribution, including any
-        retained new cash.
+        Use new funds available without borrowing. The cap includes priced
+        investments and the full contribution, including any amount left
+        unspent. Existing cash is excluded.
       </p>
       <fieldset className={s.candidates}>
         <legend>Choose from your holdings and watchlist · up to 30</legend>

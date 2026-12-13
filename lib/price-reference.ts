@@ -37,6 +37,48 @@ function quoteAtOrAfterClose(r: Research, asOf: string, date: string) {
     Date.parse(date) + (r.company.assetType === "crypto" ? DAY : 36 * 3600000)
   );
 }
+// Reuse validation across the quote strip, movement summary and price cards.
+// Keep the policy code and fingerprint unchanged. Recheck mutable source bars,
+// including amendments to any earlier session and changes of ordering.
+type Bars = Research["history"];
+const settled = new WeakMap<
+  Bars,
+  { key: string; source: Bars; values: Bars; result: Bars }
+>();
+function validatedHistory(history: Bars, now: number, us: boolean) {
+  const date = new Date(now).toISOString();
+  const key = us ? "US" + newYorkClock.format(now) : "UTC" + date.slice(0, 10);
+  const old = settled.get(history);
+  if (
+    old &&
+    old.key === key &&
+    history.length === old.source.length &&
+    history.every((bar, i) => {
+      const v = old.values[i];
+      return (
+        old.source[i] === bar &&
+        v.time === bar.time &&
+        v.open === bar.open &&
+        v.high === bar.high &&
+        v.low === bar.low &&
+        v.close === bar.close
+      );
+    })
+  )
+    return old.result.slice();
+  const result = adaptiveSettledBars(
+    history,
+    date,
+    us ? "us-equity" : "crypto",
+  );
+  settled.set(history, {
+    key,
+    source: history.slice(),
+    values: history.map((b) => ({ ...b })),
+    result,
+  });
+  return result.slice();
+}
 /** Daily bars in listing currency; the source date is retained, not a fabricated timestamp. */
 export function settledPriceBars(r: Research, now: number) {
   if (
@@ -49,11 +91,7 @@ export function settledPriceBars(r: Research, now: number) {
   // Issuer domicile (foreignListing in existing provider metadata) does not
   // change the clock for an ADR actually listed on a US exchange.
   const us = !crypto && usExchange.test(r.company.exchange);
-  const bars = adaptiveSettledBars(
-    r.history,
-    new Date(now).toISOString(),
-    us ? "us-equity" : "crypto",
-  );
+  const bars = validatedHistory(r.history, now, us);
   // Unknown stock exchange calendars do not borrow the US session clock. By
   // following UTC noon, the source calendar date has ended in every time zone.
   return crypto || us

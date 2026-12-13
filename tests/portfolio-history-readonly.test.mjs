@@ -1,4 +1,7 @@
-import { accountHistoryWindow } from "../lib/account-history-window.ts";
+import {
+  accountHistoryWindow,
+  accountWindowChange,
+} from "../lib/account-history-window.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -26,6 +29,7 @@ function render(result, period = "ALL", restoring = false) {
   let i = 0;
   const bindings = {
     accountHistoryWindow,
+    accountWindowChange,
     React,
     useRef: (v) => ({ current: v }),
     useState: (v) => {
@@ -100,6 +104,8 @@ test("date ranges clip actual saved observations without fabricating returns", (
   assert.match(all, /from 2026-01-02 to 2026-11-17/);
   assert.match(month, /from 2026-11-17 to 2026-11-17/);
   assert.match(month, /Inspect account history date/);
+  assert.match(all, /Window gain or loss <b>10<\/b>/);
+  assert.doesNotMatch(month, /Window gain or loss/);
   assert.doesNotMatch(month, /14.8%|9.2%/);
 });
 

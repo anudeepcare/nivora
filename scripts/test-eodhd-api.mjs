@@ -90,56 +90,7 @@ globalThis.fetch = async (input) => { const accessFixture=fixtureAccessResponse(
       id: "00000000-0000-4000-8000-000000000001",
       email_confirmed_at: "2026-01-01",
     });
-  if (u.hostname === "api.twelvedata.com") {
-    const symbol = u.searchParams.get("symbol");
-    if (u.pathname === "/profile")
-      return Response.json({
-        symbol: u.searchParams.get("symbol"),
-        name: "Fallback company",
-        sector: "Technology",
-        industry: "Software",
-        exchange: "NASDAQ",
-        currency: "USD",
-        country: "United States",
-      });
-    if (u.pathname === "/symbol_search")
-      return Response.json({
-        data: [
-          {
-            symbol: "CRM",
-            instrument_name: "Salesforce",
-            exchange: "NYSE",
-            currency: "USD",
-            country: "United States",
-            instrument_type: "Common Stock",
-          },
-        ],
-      });
-    if (u.pathname === "/quote")
-      return Response.json({
-        symbol,
-        name: symbol,
-        exchange: "NYSE",
-        currency: "USD",
-        close: "200",
-        percent_change: "1.2",
-        timestamp: Math.floor(Date.now() / 1000),
-      });
-    if (u.pathname === "/time_series")
-      return Response.json({
-        meta: { symbol },
-        values: [
-          {
-            datetime: "2026-10-16 15:00:00",
-            open: "200",
-            high: "203",
-            low: "199",
-            close: "202",
-            volume: "40",
-          },
-        ],
-      });
-  }
+  if(u.hostname==="api.twelvedata.com") throw Error("Disabled provider contacted");
   if (u.hostname === "eodhd.com") {
     if(u.pathname==='/api/screener') return Response.json({data:[{code:'PEERBASE',name:'Base company',exchange:'US',industry:'Software',sector:'Technology',market_capitalization:1000000000},{code:'PEERONE',name:'Peer one',exchange:'US',industry:'Software',sector:'Technology',market_capitalization:900000000}]});
     if(u.pathname.includes('/sec-companies/')&&u.pathname.endsWith('/segments')) {
@@ -229,6 +180,10 @@ globalThis.fetch = async (input) => { const accessFixture=fixtureAccessResponse(
         timestamp: Math.floor(Date.now() / 1000) - 30,
         change_p: 0,
       });
+    if (u.pathname === "/api/exchange-symbol-list/US")
+      return Response.json([{Code:"CRM",Exchange:"NYSE",Currency:"USD",Type:"Common Stock",Name:"Salesforce"}]);
+    if (u.pathname === "/api/exchange-symbol-list/CC")
+      return Response.json([{Code:"BTC-USD",Exchange:"CC",Name:"Bitcoin"}]);
     if (u.pathname === "/api/search/CRM")
       return new Response("", { status: 403 });
     if (u.pathname.startsWith("/api/search/"))
@@ -303,11 +258,11 @@ async function check(name, fn) {
   }
 }
 await check(
-  "settings detect both providers without exposing credentials",
+  "settings honor EODHD-only routing even with a legacy key present",
   async () => {
     const r = await get("provider-status"),
       d = await r.json();
-    assert.equal(d.marketProvider, "hybrid");
+    assert.equal(d.marketProvider, "eodhd");
     assert.equal(d.configured, true);
     assert.doesNotMatch(JSON.stringify(d), /test-eodhd|test-twelve/);
   },
@@ -349,20 +304,23 @@ await check(
   },
 );
 await check(
-  "EODHD quote failure falls back once to a clearly labelled Twelve quote",
+  "EODHD quote failure stays explicit and never contacts a disabled provider",
   async () => {
     const r = await get("quotes", "?symbols=HIMS"),
       d = await r.json();
-    assert.equal(d.HIMS.quote.price, 200);
-    assert.match(d.HIMS.quote.source, /Twelve Data.*fallback/);
+    assert.equal(r.status,200);
+    assert.equal(d.HIMS.quote,undefined);
+    assert.ok(d.HIMS.error);
+    assert(!calls.some(x=>x.hostname==="api.twelvedata.com"));
     assert.equal(calls.filter(x=>x.pathname==="/api/real-time/HIMS.US").length,1);
   },
 );
 await check("repeated quotes reuse cached results", async () => {
-  const before = calls.filter(
-    (x) => x.hostname !== "account.example.invalid",
-  ).length;
-  await get("quotes", "?symbols=HIMS,APP");
+  const first=await (await get("quotes","?symbols=APP")).json();
+  assert.equal(first.APP.quote.price,105);
+  const before = calls.filter((x)=>x.hostname !== "account.example.invalid").length;
+  const again=await (await get("quotes","?symbols=APP")).json();
+  assert.deepEqual(first,again);
   assert.equal(
     calls.filter((x) => x.hostname !== "account.example.invalid").length,
     before,
@@ -430,13 +388,15 @@ await check(
   },
 );
 await check(
-  "CRM search survives an EODHD failure through configured Twelve Data and caches its result",
+  "CRM search uses the primary directory after a failed search and reuses it",
   async () => {
     const d = await (await get("search", "?q=CRM")).json();
     assert.equal(d.results?.[0]?.symbol, "CRM");
     assert.equal(d.results[0].name, "Salesforce");
-    const before = calls.length;
-    await get("search", "?q=CRM");
+    const before = calls.filter(x=>x.hostname==="eodhd.com").length;
+    assert.deepEqual(await (await get("search", "?q=CRM")).json(),d);
+    assert.equal(calls.filter(x=>x.hostname==="eodhd.com").length,before);
+    assert(!calls.some(x=>x.hostname==="api.twelvedata.com"));
     assert.equal(
       calls.filter(
         (x) => x.hostname === "eodhd.com" && x.pathname === "/api/search/CRM",
@@ -446,11 +406,13 @@ await check(
   },
 );
 await check(
-  "fundamentals outage preserves the available Twelve Data company profile",
+  "fundamentals outage retains the ticker and price without inventing a company profile",
   async () => {
     const d = await (await get("research/[symbol]", "", "FALLBACK")).json();
-    assert.equal(d.company.name, "Fallback company");
-    assert.equal(d.company.sector, "Technology");
+    assert.equal(d.company.name, "FALLBACK");
+    assert.equal(d.company.symbol, "FALLBACK");
+    assert.equal(d.company.sector, undefined);
+    assert(!calls.some(x=>x.hostname==="api.twelvedata.com"));
     assert.equal(d.quote.price, 105);
     assert(d.issues.length > 0);
     assert.equal(d.evidence, undefined);

@@ -19,13 +19,27 @@ export default function LaunchScreen({
   error,
   onRetry,
   onSignOut,
+  page,
 }: {
+  page?: string;
   error?: string;
   onRetry?: () => void;
   onSignOut?: () => void;
 } = {}) {
   const startedAt = useContext(LaunchStartedAt);
   const [slow, setSlow] = useState(false);
+  const [showBrand, setShowBrand] = useState(false);
+  // Only the indicator waits. The same budget covers both auth and access.
+  useEffect(() => {
+    if (page || error || startedAt === null) return;
+    const remaining = 180 - (Date.now() - startedAt);
+    if (remaining <= 0) {
+      setShowBrand(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowBrand(true), remaining);
+    return () => window.clearTimeout(timer);
+  }, [startedAt, page, error]);
   useEffect(() => {
     const remaining =
       startedAt === null
@@ -34,26 +48,44 @@ export default function LaunchScreen({
     const timer = window.setTimeout(() => setSlow(true), remaining);
     return () => window.clearTimeout(timer);
   }, [startedAt]);
+  // Once authorized, keep the navigation and footer in normal document flow.
+  if (page && !slow && !error) return <PageSkeleton page={page} />;
   return (
-    <section className={styles.launch} aria-label="Workspace launch">
+    <section
+      className={page ? styles.inline : styles.launch}
+      aria-label={page ? "Saved data" : "Workspace launch"}
+    >
       <div className={styles.content}>
-        <div className={styles.mark} aria-hidden="true">
-          <img src="/icon.svg" width="44" height="47" alt="" />
-        </div>
+        {!page && (
+          <div
+            className={styles.mark}
+            hidden={!showBrand && !slow && !error}
+            aria-hidden="true"
+          >
+            <img src="/icon.svg" width="34" height="34" alt="" />
+            AURYN
+            {!error && <span className={styles.track} />}
+          </div>
+        )}
         <div role={error ? "alert" : "status"} aria-busy={!error}>
-          <h1>
-            {error
-              ? "Your workspace could not be opened"
-              : "Opening your workspace"}
-          </h1>
+          {error ? (
+            <h1>
+              {page
+                ? "Couldn’t load your saved data"
+                : "Your workspace could not be opened"}
+            </h1>
+          ) : (
+            <span className={styles.sr}>
+              {page ? "Loading saved data" : "Opening your workspace"}
+            </span>
+          )}
         </div>
         <div className={styles.recovery}>
           {error ? (
             <p>{error}</p>
           ) : slow ? (
             <p role="status">
-              Taking longer than usual. Check your connection, or reload to try
-              again.
+              Taking longer than usual. Check your connection and try again.
             </p>
           ) : null}
           {(error || slow) && (
@@ -62,7 +94,7 @@ export default function LaunchScreen({
                 type="button"
                 onClick={onRetry || (() => window.location.reload())}
               >
-                {error ? "Try again" : "Reload"}
+                {error || onRetry ? "Try again" : "Reload"}
               </button>
               {onSignOut && (
                 <button type="button" onClick={onSignOut}>
@@ -94,7 +126,6 @@ export function PageSkeleton({ page = "workspace" }: { page?: string }) {
           <span key={i} />
         ))}
       </div>
-      <p>Opening {page}…</p>
     </section>
   );
 }

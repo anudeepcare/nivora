@@ -22,11 +22,12 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const { user, db } = await account(request, { market: false });
-    await limit(`alerts:${user.id}`, 2, 60000);
     const body = await request.json();
-    if (body.op === "check")
+    if (body?.op === "read") await limit(`alert-read:${user.id}`, 30, 60000);
+    else await limit(`alerts:${user.id}`, 2, 60000);
+    if (body?.op === "check")
       return privateJson(await checkAlerts(db, user.id, request));
-    if (body.op === "read") {
+    if (body?.op === "read") {
       const r = await db
         .from("auryn_alert_events")
         .update({ read_at: new Date().toISOString() })

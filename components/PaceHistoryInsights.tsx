@@ -39,6 +39,9 @@ export default function PaceHistoryInsights({
     data.zones.find((row) => row.months > 0)?.zone ??
     0;
   const zone = data.zones.find((row) => row.zone === selected)!;
+  const hasOutcomes = zone.outcomes.some((o) => o.count > 0);
+  const hasDuration =
+    zone.medianDuration !== null || zone.durationRange !== null;
   const returnScale = Math.max(
     1,
     ...zone.outcomes.map((o) => Math.abs(o.medianReturn ?? 0)),
@@ -102,111 +105,143 @@ export default function PaceHistoryInsights({
             </small>
           </dd>
         </div>
-        <div>
-          <dt>Median completed stay</dt>
-          <dd>
-            <strong>
-              {zone.medianDuration === null
-                ? "Not available"
-                : `${zone.medianDuration} ${zone.medianDuration === 1 ? "month" : "months"}`}
-            </strong>
-            <small>
-              {zone.completedVisits} fully observed{" "}
-              {zone.completedVisits === 1 ? "stay" : "stays"}
-            </small>
-          </dd>
-        </div>
-        <div>
-          <dt>Duration range</dt>
-          <dd>
-            <strong>{durationLabel(zone.durationRange)}</strong>
-            <small>Shortest to longest completed stay</small>
-          </dd>
-        </div>
+        {hasDuration ? (
+          <>
+            <div>
+              <dt>Median completed stay</dt>
+              <dd>
+                <strong>
+                  {zone.medianDuration === null
+                    ? "Not available"
+                    : `${zone.medianDuration} ${zone.medianDuration === 1 ? "month" : "months"}`}
+                </strong>
+                <small>
+                  {zone.completedVisits} fully observed{" "}
+                  {zone.completedVisits === 1 ? "stay" : "stays"}
+                </small>
+              </dd>
+            </div>
+            <div>
+              <dt>Duration range</dt>
+              <dd>
+                <strong>{durationLabel(zone.durationRange)}</strong>
+                <small>Shortest to longest completed stay</small>
+              </dd>
+            </div>
+          </>
+        ) : (
+          <div>
+            <dt>Duration range</dt>
+            <dd>
+              <strong>{durationLabel(zone.durationRange)}</strong>
+              <small>
+                {zone.completedVisits} visits with a known start and end
+              </small>
+            </dd>
+          </div>
+        )}
       </dl>
-      <h4>After entering {zoneLabel(zone.zone)}</h4>
-      <div
-        className={styles.scroll}
-        tabIndex={0}
-        role="region"
-        aria-label="Price change after entering the selected zone"
-      >
-        <table>
-          <caption className={styles.outcomeCaption}>
-            Price changes after a newly confirmed visit
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" aria-label="Horizon in months">
-                Months
-              </th>
-              <th scope="col" aria-label="Median change">
-                Median
-              </th>
-              <th scope="col" aria-label="Worst observed downside">
-                Worst drop
-              </th>
-              <th scope="col">Samples</th>
-            </tr>
-          </thead>
-          <tbody>
-            {zone.outcomes.map((outcome) => (
-              <tr key={outcome.months}>
-                <th scope="row">{outcome.months}</th>
-                <td>
-                  <span
-                    className={styles.returnValue}
-                    data-direction={
-                      outcome.medianReturn === null
-                        ? "missing"
-                        : outcome.medianReturn > 0
-                          ? "positive"
-                          : outcome.medianReturn < 0
-                            ? "negative"
-                            : "flat"
-                    }
-                  >
-                    {pct(outcome.medianReturn)}
-                  </span>
-                  {outcome.count > 0 && outcome.medianReturn !== null && (
-                    <span className={styles.outcomeBar} aria-hidden="true">
-                      <i
-                        style={{
-                          left: `${outcome.medianReturn < 0 ? 50 - (Math.abs(outcome.medianReturn) / returnScale) * 48 : 50}%`,
-                          width: `${(Math.abs(outcome.medianReturn) / returnScale) * 48}%`,
-                        }}
+      {hasOutcomes ? (
+        <>
+          <h4>After entering {zoneLabel(zone.zone)}</h4>
+          <div
+            className={styles.scroll}
+            tabIndex={0}
+            role="region"
+            aria-label="Price change after entering the selected zone"
+          >
+            <table>
+              <caption className={styles.outcomeCaption}>
+                Price changes after a newly confirmed visit
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" aria-label="Horizon in months">
+                    Months
+                  </th>
+                  <th scope="col" aria-label="Median change">
+                    Median
+                  </th>
+                  <th scope="col" aria-label="Worst observed downside">
+                    Worst drop
+                  </th>
+                  <th scope="col">Samples</th>
+                </tr>
+              </thead>
+              <tbody>
+                {zone.outcomes.map((outcome) => (
+                  <tr key={outcome.months}>
+                    <th scope="row">{outcome.months}</th>
+                    <td>
+                      <span
+                        className={styles.returnValue}
                         data-direction={
-                          outcome.medianReturn < 0 ? "negative" : "positive"
+                          outcome.medianReturn === null
+                            ? "missing"
+                            : outcome.medianReturn > 0
+                              ? "positive"
+                              : outcome.medianReturn < 0
+                                ? "negative"
+                                : "flat"
                         }
-                      />
-                    </span>
-                  )}
-                </td>
-                <td>
-                  <span className={styles.downside}>
-                    {pct(outcome.worstDownside)}
-                  </span>
-                </td>
-                <td>
-                  <span
-                    className={outcome.count < 5 ? styles.limited : undefined}
-                  >
-                    <span aria-hidden="true">
-                      {outcome.count}
-                      {outcome.count < 5 ? " · low" : ""}
-                    </span>
-                    <span className="sr-only">
-                      {outcome.count}{" "}
-                      {outcome.count === 1 ? "sample" : "samples"}
-                      {outcome.count < 5 ? " · limited" : ""}
-                    </span>
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                      >
+                        {pct(outcome.medianReturn)}
+                      </span>
+                      {outcome.count > 0 && outcome.medianReturn !== null && (
+                        <span className={styles.outcomeBar} aria-hidden="true">
+                          <i
+                            style={{
+                              left: `${outcome.medianReturn < 0 ? 50 - (Math.abs(outcome.medianReturn) / returnScale) * 48 : 50}%`,
+                              width: `${(Math.abs(outcome.medianReturn) / returnScale) * 48}%`,
+                            }}
+                            data-direction={
+                              outcome.medianReturn < 0 ? "negative" : "positive"
+                            }
+                          />
+                        </span>
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={
+                          outcome.worstDownside == null
+                            ? undefined
+                            : styles.downside
+                        }
+                      >
+                        {pct(outcome.worstDownside)}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        className={
+                          outcome.count < 5 ? styles.limited : undefined
+                        }
+                      >
+                        <span aria-hidden="true">
+                          {outcome.count}
+                          {outcome.count < 5 ? " · low" : ""}
+                        </span>
+                        <span className="sr-only">
+                          {outcome.count}{" "}
+                          {outcome.count === 1 ? "sample" : "samples"}
+                          {outcome.count < 5 ? " · limited" : ""}
+                        </span>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : (
+        <p className={styles.note} role="status">
+          No complete 6-, 12- or 24-month return samples for{" "}
+          {zoneLabel(zone.zone)}. Choose another zone to compare available
+          history.
+        </p>
+      )}
       <details
         className={styles.methods}
         data-research-disclosure

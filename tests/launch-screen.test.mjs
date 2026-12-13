@@ -52,3 +52,19 @@ test('access and workspace gates share elapsed startup time instead of restartin
   Launch();
   assert.equal(delay,2000);
 });
+
+test('a saved-data request stays in the page, and the inline error retains retry',()=>{
+  const Launch=load('LaunchScreen',{PageSkeleton:({page})=>React.createElement('span',null,page)});
+  const ready=renderToStaticMarkup(React.createElement(Launch,{page:'portfolio'}));
+  assert.match(ready,/portfolio/);
+  assert.doesNotMatch(ready,/Workspace launch|Opening your workspace/);
+  const error=renderToStaticMarkup(React.createElement(Launch,{page:'watchlist',error:'Check your connection'}));
+  assert.match(error,/class="inline"/);
+  assert.match(error,/Try again/);
+});
+test('a short sign-in does not flash a visible mark or headline',()=>{
+  const Launch=load('LaunchScreen');
+  const html=renderToStaticMarkup(React.createElement(Launch));
+  assert.match(html,/class="mark" hidden/);
+  assert.doesNotMatch(html,/<h1/);
+});

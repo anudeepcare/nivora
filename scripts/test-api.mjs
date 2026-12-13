@@ -66,7 +66,7 @@ for (const path of routes) {
 process.env.NEXT_PUBLIC_SUPABASE_URL = "https://account.example.invalid";
 process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "test-publishable";
 process.env.TWELVE_DATA_API_KEY = "test-not-a-key";
-delete process.env.EODHD_API_KEY;
+process.env.EODHD_API_KEY = "fixture-eodhd";
 delete process.env.EODHD_API_TOKEN;
 process.env.FINNHUB_API_KEY = "test-not-a-key";
 const headers = {
@@ -84,33 +84,16 @@ globalThis.fetch = async (input, options) => { const accessFixture=fixtureAccess
       app_metadata: {},
       user_metadata: { role: "admin" },
     });
-  if (url.includes("/symbol_search?"))
+  if (url.includes("/api/search/MICRO"))
+    return Response.json([
+      {Code:"ABC", Exchange:"LSE", Currency:"GBP", Type:"Common Stock",Name:"Wrong foreign listing"},
+      {Code:"MSFT", Exchange:"NASDAQ", Currency:"USD", Type:"Common Stock",Name:"Microsoft"},
+    ]);
+  if (url.includes("/api/v1.1/fundamentals/")) {
+    const symbol = new URL(url).pathname.split("/").at(-1).split(".")[0];
     return Response.json({
-      data: [
-        {
-          symbol: "ABC",
-          exchange: "LSE",
-          country: "United Kingdom",
-          currency: "GBP",
-          instrument_name: "Wrong foreign listing",
-        },
-        {
-          symbol: "MSFT",
-          exchange: "NASDAQ",
-          country: "United States",
-          currency: "USD",
-          instrument_name: "Microsoft",
-        },
-      ],
-    });
-  if (url.includes("/stock/profile2?")) {
-    const symbol = new URL(url).searchParams.get("symbol");
-    return Response.json({
-      ticker: symbol === "LOGOB" ? "OTHER" : symbol,
-      logo:
-        symbol === "LOGOC"
-          ? "https://unexpected.invalid/logo.png"
-          : "https://static2.finnhub.io/file/publicdatany/test.png",
+      Code: symbol === "LOGOB" ? "OTHER" : symbol, CurrencyCode:"USD",Name:symbol,Exchange:"NYSE",
+      LogoURL: symbol === "LOGOC" ? "https://unexpected.invalid/logo.png" : "/img/logos/US/test.png",
     });
   }
   throw Error("Unexpected network target");
@@ -185,7 +168,7 @@ assert.equal(logosResponse.status, 200);
 const logos = await logosResponse.json();
 assert.equal(
   logos.LOGOA,
-  "https://static2.finnhub.io/file/publicdatany/test.png",
+  "https://eodhd.com/img/logos/US/test.png",
 );
 assert.equal(logos.LOGOB, null);
 assert.equal(logos.LOGOC, null);

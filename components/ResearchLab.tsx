@@ -82,20 +82,27 @@ export default function ResearchLab() {
   }
   return (
     <section data-plaid-page="lab">
-      <PaceHelp trigger="Understand AURYN Pace" />
       <PageHeading
+        action={<PaceHelp trigger="Understand AURYN Pace" />}
         title="Strategy lab"
         subtitle="Compare contribution rules with the same cash, dates and modeled costs."
       />
-      <p className="footnote">
-        {mode === "current-v7"
-          ? "Current v7 technical rules: P0/P1 retain cash, P2 starts at 1×, P3 adds at 2× and P4 uses up to 4× the regular contribution, limited by available cash. Only completed months after model release qualify."
-          : "The legacy v5 simulation buys at P1. It does not implement current P1 Watch/Hold guidance or the v7 model."}{" "}
-        Neither replay includes historical business eligibility, valuation or
-        personal position limits. Results cannot validate the full AURYN
-        decision.
-      </p>
-      <form className="alert-builder panel" onSubmit={run}>
+      <details className="workspace-help">
+        <summary>Rules and limits</summary>
+        <p>
+          {mode === "current-v7"
+            ? "Current v7 technical rules: P0/P1 retain cash, P2 starts at 1×, P3 adds at 2× and P4 uses up to 4× the regular contribution, limited by available cash. Only completed months after model release qualify."
+            : "The legacy v5 simulation buys at P1. It does not implement current P1 Watch/Hold guidance or the v7 model."}{" "}
+          Neither replay includes historical business eligibility, valuation or
+          personal position limits. Results cannot validate the full AURYN
+          decision.
+        </p>
+        <p>
+          Both policies receive the same cash at the same time. Stronger
+          multipliers cannot borrow from future contributions.
+        </p>
+      </details>
+      <form className="alert-builder" onSubmit={run}>
         <label>
           Rule set
           <select
@@ -213,19 +220,19 @@ export default function ResearchLab() {
               ? mode === "current-v7"
                 ? "Current v7 evidence is still accumulating"
                 : "More completed history is required"
-              : "Compare before adopting a policy"
+              : "Choose a company to compare contributions"
           }
         >
           {result?.reason && <span>{result.reason} </span>}
           {mode === "current-v7" && (
             <span>
-              The frozen model was released November 12, 2026. No older
-              performance is relabeled as v7, and a price replay is not a
-              verified prospective record.{" "}
+              Only completed months after the November 12, 2026 release qualify.
+              The comparison is hypothetical.{" "}
             </span>
           )}
-          Both policies receive the same cash at the same time. Stronger
-          multipliers cannot borrow from future contributions.
+          {!result &&
+            mode === "legacy" &&
+            "Enter a ticker to compare fixed contributions with the legacy price rules."}
         </Empty>
       )}
     </section>

@@ -37,6 +37,10 @@ export function referenceAtlas(
   asOf = Date.parse(research.retrievedAt),
   fiscalEnd?: string,
 ) {
+  return datedAtlas(atlasEvidence(research, fiscalEnd), asOf);
+}
+
+export function atlasEvidence(research: Research, fiscalEnd?: string) {
   const brief = researchBrief(research);
   const catalyst = earningsCalendar(research, Date.parse(research.retrievedAt));
   const holders = (research.evidence?.holders ?? []).filter(
@@ -247,14 +251,6 @@ export function referenceAtlas(
       target: "Technicals",
     });
   }
-  const current = currentPace(brief.accumulation, asOf);
-  const reading = current.provisional
-    ? brief.accumulation.forming
-    : brief.accumulation;
-  const multiplier = current.level;
-  const completed =
-    current.historicalLevel !== null &&
-    Date.parse(current.historicalDate ?? "") <= asOf;
   return {
     brief,
     actionLabels: decision.actionLabels,
@@ -271,6 +267,23 @@ export function referenceAtlas(
     referenceRange,
     horizon: usable?.years ?? null,
     outcome,
+  };
+}
+export function datedAtlas(
+  evidence: ReturnType<typeof atlasEvidence>,
+  asOf: number,
+) {
+  const { brief } = evidence;
+  const current = currentPace(brief.accumulation, asOf);
+  const reading = current.provisional
+    ? brief.accumulation.forming
+    : brief.accumulation;
+  const multiplier = current.level;
+  const completed =
+    current.historicalLevel !== null &&
+    Date.parse(current.historicalDate ?? "") <= asOf;
+  return {
+    ...evidence,
     pace:
       multiplier !== null &&
       Number.isInteger(multiplier) &&

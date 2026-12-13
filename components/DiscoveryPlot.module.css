@@ -60,11 +60,17 @@
   font: 12px var(--font-mono, monospace);
   gap: 4px;
 }
-.plot > a:hover,
 .plot > a:focus-visible {
   z-index: 2;
   outline: 2px solid var(--green);
   background: var(--card);
+}
+@media (hover: hover) and (pointer: fine) {
+  .plot > a:hover {
+    z-index: 2;
+    outline: 2px solid var(--green);
+    background: var(--card);
+  }
 }
 .plot small {
   color: var(--green);

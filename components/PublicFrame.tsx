@@ -7,10 +7,12 @@ export default function PublicFrame({
   intro,
   children,
   tool,
+  education,
 }: {
   title: string;
   intro: string;
   children: ReactNode;
+  education?: "pace" | "about";
   tool?: "track-record" | "portfolio-check";
 }) {
   return (
@@ -20,11 +22,16 @@ export default function PublicFrame({
     >
       <header className={s.header}>
         <PublicHomeLink className={s.brand}>
-          <img src="/icon.svg" width="28" height="28" alt="" />
+          <img src="/icon.svg" width="32" height="32" alt="" />
           AURYN
         </PublicHomeLink>
         <nav aria-label="Public navigation">
-          <Link href="/about">How it works</Link>
+          <Link
+            href="/about"
+            aria-current={education === "about" ? "page" : undefined}
+          >
+            How it works
+          </Link>
           <Link
             href="/track-record"
             aria-current={tool === "track-record" ? "page" : undefined}
@@ -37,8 +44,10 @@ export default function PublicFrame({
           >
             Portfolio check
           </Link>
-          <Link href="/login">Sign in</Link>
         </nav>
+        <Link href="/login" className={s.login}>
+          Sign in
+        </Link>
       </header>
       <div className={s.intro}>
         {tool && (

@@ -15,7 +15,7 @@ export default function BusinessHistory({
       <header className="section-head">
         <div>
           <span className="eyebrow">Business durability</span>
-          <h2>What the record actually shows</h2>
+          <h2>Annual results</h2>
           <p>
             {dateLabel(h.start)} – {dateLabel(h.end)} · {h.periods} comparable
             annual periods
@@ -26,7 +26,7 @@ export default function BusinessHistory({
         <article data-tone="blue">
           <span>Revenue compounding</span>
           <strong>{percent(h.revenueCagr)}</strong>
-          <small>Annualized over the dated, consecutive reporting period</small>
+          <small>Annualized growth</small>
         </article>
         <article
           data-tone={
@@ -45,7 +45,7 @@ export default function BusinessHistory({
               ? `${h.profitYears} / ${h.profitObservations}`
               : "—"}
           </strong>
-          <small>Positive reported net income; observed years only</small>
+          <small>Net income above zero</small>
         </article>
         <article
           data-tone={
@@ -64,7 +64,7 @@ export default function BusinessHistory({
               ? `${h.cashYears} / ${h.cashObservations}`
               : "—"}
           </strong>
-          <small>Positive operating cash less capex</small>
+          <small>Positive cash after capex</small>
         </article>
         <article
           data-tone={
@@ -73,9 +73,7 @@ export default function BusinessHistory({
         >
           <span>Weighted share change</span>
           <strong>{percent(h.shareChange, true)}</strong>
-          <small>
-            Reported diluted weighted shares, not a forecast of future dilution
-          </small>
+          <small>Diluted shares over the period</small>
         </article>
       </div>
       <div className="business-trend-charts">
@@ -90,12 +88,17 @@ export default function BusinessHistory({
             .map((x) => x[key])
             .filter((v): v is number => v != null && Number.isFinite(v));
           if (!values.length) return null;
+          // Reserve separate rows for values, bars and years. Currency belongs in the caption.
+          const compact = new Intl.NumberFormat("en-US", {
+            notation: "compact",
+            maximumFractionDigits: 1,
+          });
           const low = Math.min(0, ...values),
             high = Math.max(0, ...values),
             span = high - low || 1,
-            y = (v: number) => 104 - ((v - low) / span) * 77,
+            y = (v: number) => 118 - ((v - low) / span) * 86,
             zero = y(0),
-            step = 320 / h.rows.length;
+            step = 336 / h.rows.length;
           return (
             <figure key={key} data-tone={tone}>
               <figcaption>
@@ -103,13 +106,13 @@ export default function BusinessHistory({
                 <small>{key === "margin" ? "% of revenue" : h.currency}</small>
               </figcaption>
               <svg
-                viewBox="0 0 360 136"
+                viewBox="0 0 360 156"
                 role="img"
                 aria-label={`${label} history`}
               >
                 <line
-                  x1="18"
-                  x2="342"
+                  x1="12"
+                  x2="348"
                   y1={zero}
                   y2={zero}
                   stroke="currentColor"
@@ -117,38 +120,38 @@ export default function BusinessHistory({
                 />
                 {h.rows.map((row, i) => {
                   const value = row[key],
-                    x = 20 + step * (i + 0.5);
-                  if (value == null || !Number.isFinite(value))
-                    return (
-                      <text key={row.end} x={x} y="126" textAnchor="middle">
-                        {row.end.slice(0, 4)} · —
-                      </text>
-                    );
+                    x = 12 + step * (i + 0.5);
+                  const valid = value != null && Number.isFinite(value);
+                  const display = !valid
+                    ? "—"
+                    : key === "margin"
+                      ? percent(value)
+                      : compact.format(value);
                   return (
                     <g key={row.end}>
-                      <title>{`${dateLabel(row.end)}: ${key === "margin" ? percent(value) : amount(value, h.currency ?? undefined, true)}`}</title>
-                      <rect
-                        x={x - 13}
-                        width="26"
-                        y={Math.min(y(value), zero)}
-                        height={Math.max(1, Math.abs(y(value) - zero))}
-                        rx="3"
-                        data-negative={value < 0}
-                      />
+                      <title>{`${dateLabel(row.end)} · ${!valid ? "Unavailable" : key === "margin" ? percent(value) : amount(value, h.currency ?? undefined)}`}</title>
+                      {valid && value !== 0 && (
+                        <rect
+                          x={x - 13}
+                          width="26"
+                          y={Math.min(y(value), zero)}
+                          height={Math.max(1, Math.abs(y(value) - zero))}
+                          rx="3"
+                          data-negative={value < 0}
+                        />
+                      )}
                       <text
                         x={x}
-                        y={
-                          value < 0
-                            ? Math.min(115, y(value) + 13)
-                            : Math.max(13, y(value) - 7)
-                        }
+                        y="17"
                         textAnchor="middle"
+                        textLength={
+                          display.length * 8 > step - 6 ? step - 6 : undefined
+                        }
+                        lengthAdjust="spacingAndGlyphs"
                       >
-                        {key === "margin"
-                          ? percent(value)
-                          : amount(value, h.currency ?? undefined, true)}
+                        {display}
                       </text>
-                      <text x={x} y="132" textAnchor="middle">
+                      <text x={x} y="145" textAnchor="middle">
                         {row.end.slice(0, 4)}
                       </text>
                     </g>

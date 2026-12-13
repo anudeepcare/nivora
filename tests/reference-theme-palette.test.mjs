@@ -83,9 +83,13 @@ test("Atlas evidence link retains contrast, keyboard affordance, mobile touch si
     "44px",
   );
   assert.equal(
-    decls(controls, selector + ":hover,\n" + selector + ":focus-visible")[
+    decls(controls, selector + ":hover", "(hover: hover) and (pointer: fine)")[
       "text-decoration"
     ],
+    "underline",
+  );
+  assert.equal(
+    decls(controls, selector + ":focus-visible")["text-decoration"],
     "underline",
   );
   const light = decls(file, ".atlas");

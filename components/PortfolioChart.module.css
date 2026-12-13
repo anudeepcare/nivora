@@ -399,7 +399,10 @@
   padding: 0 7px;
 }
 .chart[data-compact] .seriesReadout {
-  grid-template-columns: repeat(3, minmax(100px, 132px)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)) minmax(
+      115px,
+      1fr
+    );
   gap: 5px 0;
   margin-bottom: 5px;
 }
@@ -433,6 +436,8 @@
   font-size: 10px;
 }
 .windowGap {
+  grid-column: 4;
+  line-height: 1.6;
   align-self: center;
   justify-self: end;
   text-align: right;
@@ -507,6 +512,8 @@
   .chart[data-compact] .seriesReadout small {
     font-size: 10px;
   }
+}
+@media (max-width: 767px), (display-mode: standalone) and (max-height: 540px) {
   .windowGap {
     display: none;
   }
@@ -542,4 +549,92 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
+}
+.drivers {
+  min-width: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.drivers header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 16px;
+  align-items: center;
+}
+.drivers header strong {
+  font-size: 15px;
+}
+.drivers header span,
+.drivers p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 3px 0;
+}
+.drivers ul {
+  padding: 0;
+  margin: 9px 0 0;
+  list-style: none;
+}
+.drivers li {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: minmax(56px, 1fr) minmax(36px, 3fr) minmax(
+      80px,
+      1.25fr
+    );
+  min-height: 34px;
+}
+.drivers li strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.drivers li b {
+  overflow-wrap: anywhere;
+}
+.drivers li span {
+  position: relative;
+  height: 16px;
+  background: linear-gradient(
+    to right,
+    transparent calc(50% - 0.5px),
+    var(--line) calc(50% - 0.5px) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+.drivers i {
+  display: block;
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--portfolio-spy, var(--green));
+}
+.drivers i[data-negative="true"] {
+  left: auto;
+  right: 50%;
+  background: var(--portfolio-loss, var(--red));
+}
+.drivers button {
+  min-height: 44px;
+  padding: 0;
+  color: var(--auryn-violet, var(--ink));
+  border: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .chart[data-compact] .seriesReadout > div {
+    grid-template-rows: 1fr auto auto;
+    padding-right: 8px;
+    overflow-wrap: anywhere;
+  }
 }

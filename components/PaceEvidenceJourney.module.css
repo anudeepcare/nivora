@@ -43,15 +43,16 @@
 .paths {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 0;
 }
 .path {
   --path-color: var(--blue);
   min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 20px;
-  background: var(--card);
+  padding: 8px 22px 8px 0;
+}
+.path + .path {
+  border-inline-start: 1px solid var(--line);
+  padding-inline: 22px 0;
 }
 .path[data-forecast="true"] {
   --path-color: #b97624;
@@ -162,10 +163,23 @@
   cursor: pointer;
   padding: 12px 0;
 }
+.paths:has(.empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.paths:has(.empty) .path {
+  padding-inline: 0;
+}
+.paths:has(.empty) .path + .path {
+  border-inline-start: 0;
+  border-top: 1px solid var(--line);
+  padding: 16px 0 0;
+}
+.paths:has(.empty) .path svg {
+  max-width: 740px;
+  margin-inline: auto;
+}
 .empty {
-  min-height: 160px;
-  display: grid;
-  place-content: center;
+  line-height: 1.5;
   font-size: 13px;
   color: var(--muted);
 }
@@ -182,7 +196,12 @@
     gap: 10px;
   }
   .path {
-    padding: 16px;
+    padding: 12px 0;
+  }
+  .path + .path {
+    border: 0;
+    border-block-start: 1px solid var(--line);
+    padding: 18px 0 0;
   }
 }
 

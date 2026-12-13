@@ -279,7 +279,7 @@ documents.privacy.sections.push({
 });
 documents.help.sections.unshift({
   title: "Contact AURYN",
-  text: "Use Contact support for general enquiries, technical issues, billing, feedback or privacy concerns. After a successful save you receive a reference. A receipt is shown as sent only if the email provider accepted it; otherwise the saved request remains available to the owner.",
+  text: "Choose Contact support below for help with your account, billing, privacy or a technical issue. Save the reference number shown after you submit your request, even if you don’t receive an email.",
 });
 
 documents.privacy.sections.push({

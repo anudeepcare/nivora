@@ -469,8 +469,10 @@
 .page .holdingsScroll thead {
   background: var(--plaid-surface, var(--card));
 }
-.page .holdingsScroll tbody tr:hover :is(th, td) {
-  background: var(--plaid-ice, var(--surface));
+@media (hover: hover) and (pointer: fine) {
+  .page .holdingsScroll tbody tr:hover :is(th, td) {
+    background: var(--plaid-ice, var(--surface));
+  }
 }
 .page :is(a, button, summary, input, select):focus-visible {
   outline: 2px solid var(--plaid-focus, var(--blue));
@@ -560,4 +562,12 @@
 .capitalOverview,
 .holdings {
   padding: clamp(14px, 1.75vw, 24px);
+}
+
+.grid > [id^="portfolio-"] {
+  scroll-margin-top: 88px;
+}
+.grid > [id^="portfolio-"]:focus-visible {
+  outline: 2px solid var(--journal-accent);
+  outline-offset: 2px;
 }

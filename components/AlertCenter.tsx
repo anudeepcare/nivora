@@ -4,10 +4,12 @@ import { newRequestId } from "@/lib/client-id";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Bell, Plus, RefreshCw, Trash2, Check } from "lucide-react";
+import { Plus, RefreshCw, Trash2, Check } from "lucide-react";
 import { api } from "@/lib/client";
 import { useProduct, useResource } from "./Session";
-import { PageHeading, Notice, Empty } from "./Ui";
+import { PageHeading, Notice } from "./Ui";
+import { alertDestination } from "@/lib/research-inbox";
+import { marketDay } from "@/lib/home-feed";
 import { dateLabel } from "@/lib/format";
 type Rule = {
   key: string;
@@ -20,6 +22,8 @@ type Rule = {
   };
 };
 type Event = {
+  event_key?: string | null;
+  rule_key?: string | null;
   id: string;
   symbol: string;
   title: string;
@@ -50,7 +54,10 @@ export default function AlertCenter() {
     [threshold, setThreshold] = useState("2"),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
-  async function action(fn: () => Promise<unknown>) {
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const allEvents = events.data?.events ?? [];
+  const unread = allEvents.filter((event) => !event.read_at);
+  async function action(fn: () => Promise<unknown>, reloadRules = true) {
     setBusy(true);
     setMessage("");
     try {
@@ -59,7 +66,7 @@ export default function AlertCenter() {
           "This preview does not create alerts. Sign in to monitor your companies.",
         );
       await fn();
-      rules.refresh();
+      if (reloadRules) rules.refresh();
       events.refresh();
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Request failed.");
@@ -87,7 +94,7 @@ export default function AlertCenter() {
     <section data-plaid-page="alerts" className="alerts-studio">
       <PageHeading
         title="Alerts"
-        subtitle="Track price levels, confirmed Pace changes and company filings."
+        subtitle="Get in-app updates on prices, confirmed Pace readings and filings."
         action={
           <button
             className="button"
@@ -115,7 +122,7 @@ export default function AlertCenter() {
       {(message || rules.error || events.error) && (
         <Notice>{message || rules.error || events.error}</Notice>
       )}
-      <form onSubmit={add} className="alert-builder panel">
+      <form onSubmit={add} className="alert-builder">
         <label>
           Company
           <input
@@ -241,14 +248,19 @@ export default function AlertCenter() {
           </p>
         </div>
       )}
-      <p className="footnote">
-        Financial alerts establish a baseline on the first check, then report
-        later safe-to-breached crossings. They do not alert merely because the
-        first observed value is already weak. Missing data does not reset the
-        baseline. Checks use available source timestamps. Scheduled checks
-        require the included monitoring workflow to be configured. No email or
-        push messages are sent.
-      </p>
+      <details className="workspace-help">
+        <summary>How alerts work</summary>
+        <p>
+          Financial alerts use the first reading as a baseline. Later checks
+          flag a crossing from within your limit to outside it. Missing data
+          leaves the baseline in place.
+        </p>
+        <p>
+          Checks use available source timestamps. Use Check now for a manual
+          check. Scheduled checks require a configured monitoring workflow. No
+          email or push messages are sent.
+        </p>
+      </details>
       <div className="two-col support">
         <section>
           <h2>Your rules</h2>
@@ -281,34 +293,67 @@ export default function AlertCenter() {
               </div>
             ))
           ) : (
-            <Empty title="No alert rules yet" icon={Bell}>
-              Choose a company and a specific condition above.
-            </Empty>
+            <p className="quiet-state">
+              Choose a company and condition above to create your first alert.
+            </p>
           )}
         </section>
         <section>
           <h2>Alert history</h2>
-          {events.data?.events.length ? (
-            events.data.events.map((e) => (
+          {!!allEvents.length && (
+            <div
+              className="segments"
+              role="group"
+              aria-label="Filter alert history"
+            >
+              <button
+                type="button"
+                aria-pressed={!unreadOnly}
+                className={!unreadOnly ? "active" : ""}
+                onClick={() => setUnreadOnly(false)}
+              >
+                All · {allEvents.length}
+              </button>
+              <button
+                type="button"
+                aria-pressed={unreadOnly}
+                className={unreadOnly ? "active" : ""}
+                onClick={() => setUnreadOnly(true)}
+              >
+                Unread · {unread.length}
+              </button>
+            </div>
+          )}
+          {allEvents.length && unreadOnly && !unread.length ? (
+            <p role="status">All caught up.</p>
+          ) : allEvents.length ? (
+            (unreadOnly ? unread : allEvents).map((e) => (
               <article className="compact-record" key={e.id}>
                 <div>
                   <Link
-                    href={`${prefix}/research/${encodeURIComponent(e.symbol.replace("/", "-"))}`}
+                    href={
+                      prefix +
+                      alertDestination(e.symbol, e.event_key, e.rule_key)
+                    }
                   >
                     <b>{e.title}</b>
                   </Link>
                   <p>{e.detail}</p>
                   <small>
-                    {dateLabel(e.created_at)}
+                    {dateLabel(marketDay(e.created_at))}
                     {e.read_at ? " · Read" : ""}
                   </small>
                 </div>
                 {!e.read_at && (
                   <button
                     className="icon-button"
-                    aria-label="Mark alert read"
+                    disabled={busy || events.loading}
+                    aria-label={`Mark alert read for ${e.symbol}`}
                     onClick={() =>
-                      action(() => api("alerts", { op: "read", id: e.id }))
+                      action(
+                        () => api("alerts", { op: "read", id: e.id }),
+                        false,
+                      )
                     }
                   >
                     <Check size={17} />
@@ -317,10 +362,9 @@ export default function AlertCenter() {
               </article>
             ))
           ) : (
-            <Empty title="Nothing triggered yet">
-              New events appear here after a successful check. Missing data will
-              not trigger an invented alert.
-            </Empty>
+            <p className="quiet-state">
+              Alerts will appear here when a check matches one of your rules.
+            </p>
           )}
         </section>
       </div>

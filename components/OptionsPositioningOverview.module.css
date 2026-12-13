@@ -323,9 +323,15 @@
 .root .contractList details[open] summary::after {
   transform: rotate(225deg);
 }
-.root .contractList summary:is(:hover, :focus-visible) {
+.root .contractList summary:focus-visible {
   outline: 1px solid var(--plaid-line, var(--line));
   outline-offset: -1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .root .contractList summary:hover {
+    outline: 1px solid var(--plaid-line, var(--line));
+    outline-offset: -1px;
+  }
 }
 .root .contractList summary:focus-visible {
   outline: 2px solid var(--plaid-focus, var(--blue));

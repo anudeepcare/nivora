@@ -2203,8 +2203,7 @@
     .coverage-grid > .au-panel,
     [aria-label="Research intelligence"],
     [aria-label="Company events calendar"],
-    [aria-label="Dividend and economic context"],
-    [aria-label="Completed daily readings"]
+    [aria-label="Dividend and economic context"]
   ) {
   background: var(--group-surface, var(--card));
   border: 1px solid var(--line);
@@ -2685,9 +2684,9 @@
   main#content
   [aria-label="Previous 12 months Pace history"]
   [aria-pressed="true"] {
-  background: color-mix(in srgb, var(--journal-accent) 9%, transparent);
-  outline: 2px solid var(--journal-accent);
-  outline-offset: -2px;
+  background: color-mix(in srgb, var(--journal-accent) 12%, var(--card));
+  color: var(--journal-accent);
+  font-weight: 650;
 }
 @media (max-width: 600px) {
   #auryn-app

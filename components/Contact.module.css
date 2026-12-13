@@ -110,8 +110,10 @@
   color: var(--plaid-ink, var(--ink));
   border-radius: 20px;
 }
-.page.page.page :global(.support-introduction) a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .page.page.page :global(.support-introduction) a:hover {
+    text-decoration: underline;
+  }
 }
 .page.page.page :global(.support-introduction) a:focus-visible {
   outline: 2px solid var(--accent-solid);
@@ -122,7 +124,7 @@
 :global(#auryn-app) .page.page.page {
   inline-size: min(calc(100% - 32px), 1080px);
   max-inline-size: none;
-  margin: 20px auto 0;
+  margin: 0 auto;
   padding: 0 0 28px;
   box-sizing: border-box;
   background: transparent;

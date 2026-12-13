@@ -48,8 +48,10 @@
   font-variant-numeric: tabular-nums;
   font-size: 14px;
 }
-.root button:hover {
-  color: var(--green);
+@media (hover: hover) and (pointer: fine) {
+  .root button:hover {
+    color: var(--green);
+  }
 }
 .root button:focus-visible {
   outline: 2px solid var(--green);

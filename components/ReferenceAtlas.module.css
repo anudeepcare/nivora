@@ -369,7 +369,11 @@
 }
 .evidenceCheck summary::after {
   content: "+";
-  color: var(--atlas-muted);
+  font-size: 18px;
+  line-height: 1;
+  width: 1em;
+  text-align: center;
+  color: var(--journal-accent);
 }
 .evidenceCheck[open] summary::after {
   content: "−";
@@ -383,7 +387,8 @@
   outline-offset: 2px;
 }
 .evidenceCheck strong {
-  font-weight: 500;
+  text-transform: capitalize;
+  font-weight: 550;
   color: var(--atlas-orange);
 }
 .evidenceCheck strong[data-state="available"] {
@@ -671,8 +676,10 @@
     color-mix(in srgb, var(--blue) 4%, transparent)
   );
 }
-.tape > button:hover {
-  background: color-mix(in srgb, var(--blue) 7%, var(--atlas-panel));
+@media (hover: hover) and (pointer: fine) {
+  .tape > button:hover {
+    background: color-mix(in srgb, var(--blue) 7%, var(--atlas-panel));
+  }
 }
 .tape small {
   display: block;
@@ -1350,8 +1357,10 @@
     linear-gradient(114deg, #251c52, #483a96);
   font: 550 0.85rem/1.35 var(--font-ui);
 }
-.signature:hover {
-  box-shadow: 0 4px 18px #473b952e;
+@media (hover: hover) and (pointer: fine) {
+  .signature:hover {
+    box-shadow: 0 4px 18px #473b952e;
+  }
 }
 .atlas .signature .actionReading {
   display: flex;

@@ -170,16 +170,7 @@ export default function StockScreener({
       data-atlas="stocks"
     >
       <h2 id="stock-screener-title">Stock screener</h2>
-      <p>Find tracked stocks that meet one or two conditions.</p>
-      <details className={ui.scope}>
-        <summary>Screen coverage and sorting</summary>
-        <p>
-          The screen covers tracked stocks. A match requires both conditions
-          when two are selected. Stocks with a missing measurement are excluded.
-          Results are sorted by the first measurement. A match is not a buy
-          recommendation.
-        </p>
-      </details>
+
       {preview && (
         <p role="status">
           Live stock screening requires a connected data session.
@@ -190,7 +181,7 @@ export default function StockScreener({
         role="group"
         aria-label="Examples for condition one"
       >
-        <strong>Start with</strong>
+        <strong>Quick filters</strong>
         {examples.map((example) => (
           <button
             key={example.field}
@@ -304,15 +295,18 @@ export default function StockScreener({
             </label>
           </div>
         )}
-        <div className={ui.formActions}>
+        <div className={ui.formActions} data-screen-actions="">
           <button
             type="button"
             disabled={busy}
+            aria-label={
+              secondEnabled
+                ? "Remove additional condition"
+                : "Add another condition"
+            }
             onClick={() => setSecondEnabled(!secondEnabled)}
           >
-            {secondEnabled
-              ? "Remove additional condition"
-              : "Add another condition"}
+            {secondEnabled ? "Remove condition" : "Add condition"}
           </button>
           <button
             className={ui.run}
@@ -328,6 +322,15 @@ export default function StockScreener({
           </button>
         </div>
       </form>
+      <details className={ui.scope}>
+        <summary>Screen coverage and sorting</summary>
+        <p>
+          The screen covers tracked stocks. A match requires both conditions
+          when two are selected. Stocks with a missing measurement are excluded.
+          Results are sorted by the first measurement. A match is not a buy
+          recommendation.
+        </p>
+      </details>
       <ScreenerCatalog universe="STOCK" />
       {edited && (
         <p className={ui.changed} role="status">

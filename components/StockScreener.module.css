@@ -378,9 +378,15 @@
   background: var(--reading-soft);
   min-height: 42px;
 }
-.examples button:is(:hover, [aria-pressed="true"]) {
+.examples button[aria-pressed="true"] {
   background: var(--auryn-active);
   color: white;
+}
+@media (hover: hover) and (pointer: fine) {
+  .examples button:enabled:not([aria-pressed="true"]):hover {
+    background-color: var(--hover-tint);
+    box-shadow: inset 0 0 0 1px var(--hover-line);
+  }
 }
 @media (max-width: 620px) {
   .examples {

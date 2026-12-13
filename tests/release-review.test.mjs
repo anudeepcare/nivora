@@ -159,6 +159,8 @@ function researchMarkup(issues = [], options = {}) {
     Suspense: React.Suspense,
     FeatureGate: ({ children }) => children,
     FreeSnapshot: () => null,
+    PeerPerformance: () => null,
+    Link: "a",
     React,
     ...format,
     tabPresentation: Object.fromEntries(

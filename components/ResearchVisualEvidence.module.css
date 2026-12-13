@@ -85,11 +85,13 @@
   font-size: 11px;
   cursor: pointer;
 }
-.day:hover,
-.monthHead button:hover,
-.agendaHead button:hover,
-.expand:hover {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .day:hover,
+  .monthHead button:hover,
+  .agendaHead button:hover,
+  .expand:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
 }
 .day[aria-pressed="true"] {
   border-color: #7c78ed;

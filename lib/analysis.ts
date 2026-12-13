@@ -79,7 +79,8 @@ function computeIndicators(bars: Candle[], asOf: string) {
         }))
       : [];
   const averageVolume =
-    rows.length >= 21
+    rows.length >= 21 &&
+    rows.slice(-21).every((b) => Number.isFinite(b.volume) && b.volume > 0)
       ? rows.slice(-21, -1).reduce((s, b) => s + b.volume, 0) / 20
       : null;
   const trueRanges = rows

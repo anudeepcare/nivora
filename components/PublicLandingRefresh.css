@@ -199,9 +199,11 @@
   color: var(--ink);
   text-decoration: none;
 }
-.public-reading-layout .public-route-map li a:hover {
-  background: var(--blue-soft);
-  border-radius: 8px;
+@media (hover: hover) and (pointer: fine) {
+  .public-reading-layout .public-route-map li a:hover {
+    background: var(--blue-soft);
+    border-radius: 8px;
+  }
 }
 .public-reading-layout .public-route-map li a > span {
   display: flex;

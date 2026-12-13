@@ -10,7 +10,12 @@ export default function PublicEducation({ pace = false }: { pace?: boolean }) {
           ? "A clear rhythm for accumulation."
           : "Understand the business. Put the price in perspective."
       }
-      intro="AURYN connects business evidence, price conditions and portfolio limits so you can inspect the reasons behind your next decision."
+      education={pace ? "pace" : "about"}
+      intro={
+        pace
+          ? "See how the five Pace levels change the timing of new contributions."
+          : "Follow a company from its financial statements to its place in your portfolio."
+      }
     >
       {pace && (
         <section className={s.levels} aria-label="Pace levels">

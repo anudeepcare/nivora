@@ -570,8 +570,10 @@ body .wealth-strip.four {
   font-size: 11px;
   line-height: 1.4;
 }
-.product.approved-product .holdings-table tbody tr:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .product.approved-product .holdings-table tbody tr:hover {
+    background: var(--surface-2);
+  }
 }
 .product.approved-product .holdings-table :is(a, button):focus-visible {
   outline: 2px solid var(--green);
@@ -1419,14 +1421,16 @@ body .research-page > [data-selection-navigation] {
   max-width: calc(100% - 2 * var(--research-gutter, 12px));
 }
 
-body
-  .research-page
-  [data-selection-navigation]
-  > button:hover:not([aria-current="page"]):not([aria-selected="true"]):not(
-    [aria-pressed="true"]
-  ) {
-  background: color-mix(in srgb, var(--selection-ink) 6%, transparent);
-  color: var(--selection-ink);
+@media (hover: hover) and (pointer: fine) {
+  body
+    .research-page
+    [data-selection-navigation]
+    > button:hover:not([aria-current="page"]):not([aria-selected="true"]):not(
+      [aria-pressed="true"]
+    ) {
+    background: color-mix(in srgb, var(--selection-ink) 6%, transparent);
+    color: var(--selection-ink);
+  }
 }
 body .research-page [data-selection-navigation] > button:focus-visible {
   outline-offset: -2px;

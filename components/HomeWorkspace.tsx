@@ -1064,10 +1064,16 @@ function HomeOverview() {
         </section>
       )}
       {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
-      <div hidden={currentView !== "News"} className={homeStyles.leadGrid}>
+      <div
+        hidden={currentView !== "News" && currentView !== "Following"}
+        className={homeStyles.leadGrid}
+      >
         <div className={homeStyles.dayOverview}>
           <div className={homeStyles.attentionColumn}>
             <ResearchInbox
+              quotes={quotes.data}
+              now={today.getTime()}
+              visible={currentView === "News" || currentView === "Following"}
               today={day}
               events={(feed.data?.events ?? []).filter(
                 (event) =>
@@ -1081,6 +1087,7 @@ function HomeOverview() {
       <div
         className={edition.editorial}
         data-atlas={currentView === "News" ? "briefing" : undefined}
+        data-empty-feed={(!feed.loading && !feedStories.length) || undefined}
         hidden={currentView === "Markets" || currentView === "More"}
         data-section={currentView === "Following" ? "following" : "news"}
       >
@@ -1140,7 +1147,7 @@ function HomeOverview() {
                         ? "The latest company story appears in the briefing above."
                         : spotlight
                           ? "The selected update is in today’s story."
-                          : "No recent company-matched headlines returned."}
+                          : "No new headlines for the companies you follow."}
                 </p>
               )}
               {feedStories.length > visibleCount && (
@@ -1224,31 +1231,33 @@ function HomeOverview() {
               </Link>
             </header>
             <p>Share of priced investments</p>
-            {model.allocations.slice(0, 5).map((item, i) => (
-              <Link
-                className={edition.weight}
-                key={item.symbol}
-                href={researchLink(item.symbol, prefix)}
-              >
-                <SecurityLogo symbol={item.symbol} size={26} />
-                <b>{item.symbol}</b>
-                <strong>{percent(item.weight)}</strong>
-                <span aria-hidden>
-                  <i
-                    style={{
-                      width: item.weight + "%",
-                      background: [
-                        "#7255d0",
-                        "#108875",
-                        "#4284c6",
-                        "#b57728",
-                        "#917abf",
-                      ][i],
-                    }}
-                  />
-                </span>
-              </Link>
-            ))}
+            <div data-weights="">
+              {model.allocations.slice(0, 5).map((item, i) => (
+                <Link
+                  className={edition.weight}
+                  key={item.symbol}
+                  href={researchLink(item.symbol, prefix)}
+                >
+                  <SecurityLogo symbol={item.symbol} size={26} />
+                  <b>{item.symbol}</b>
+                  <strong>{percent(item.weight)}</strong>
+                  <span aria-hidden>
+                    <i
+                      style={{
+                        width: item.weight + "%",
+                        background: [
+                          "#7255d0",
+                          "#108875",
+                          "#4284c6",
+                          "#b57728",
+                          "#917abf",
+                        ][i],
+                      }}
+                    />
+                  </span>
+                </Link>
+              ))}
+            </div>
             <Link
               className={edition.modelLink}
               href={

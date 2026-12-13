@@ -52,7 +52,13 @@
       }
     }
   }
+  & .workspace-settings-groups:not([data-selected-section="settings-account"]) {
+    grid-column: 1 / -1;
+  }
   & .settings-section-links {
+    width: 100%;
+    justify-self: stretch;
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     overflow: visible;
@@ -61,6 +67,7 @@
     padding: 0;
     gap: 6px;
     & a {
+      width: 100%;
       --icon: #11847b;
       display: flex;
       flex-direction: column;
@@ -639,11 +646,16 @@ html[data-theme="dark"]
     min-height: 46px;
     gap: clamp(12px, 1.6vw, 26px);
   }
-  & > summary:hover {
-    background: color-mix(in srgb, var(--auryn-violet) 6%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    & > summary:hover [data-reveal] {
+      color: var(--journal-accent);
+    }
+  }
+  & [data-reveal] {
+    color: var(--muted);
   }
   & [data-close-track] {
-    margin-inline: 2px;
+    margin-inline: 9px;
     min-width: 30px;
   }
   & [data-close-track] i {
@@ -745,8 +757,10 @@ html[data-theme="dark"]
   & button[data-record-toggle][aria-expanded="true"]::after {
     transform: rotate(225deg);
   }
-  & button[data-record-toggle]:hover {
-    background: var(--reading-soft);
+  @media (hover: hover) and (pointer: fine) {
+    & button[data-record-toggle]:hover {
+      background: var(--reading-soft);
+    }
   }
 }
 #auryn-app main.ap-public.public-reading-layout {
@@ -783,10 +797,12 @@ html[data-theme="dark"]
       color: var(--ink);
       background: none;
     }
-    & a:hover,
-    & button:hover {
-      color: var(--journal-accent);
-      text-decoration: underline;
+    @media (hover: hover) and (pointer: fine) {
+      & a:hover,
+      & button:hover {
+        color: var(--journal-accent);
+        text-decoration: underline;
+      }
     }
     & small {
       font: 450 0.77rem/1.5 var(--font-ui);

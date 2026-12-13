@@ -388,7 +388,11 @@ export function useResource<T>(key: string | null, preview?: T, ttl = 60_000) {
     let active = true;
     const old = cache.get(key);
     if (old && Date.now() - old.at < ttl) {
-      setState({ key, data: old.value as T, loading: false, error: "" });
+      setState((s) =>
+        s.key === key && s.data === old.value && !s.loading && !s.error
+          ? s
+          : { key, data: old.value as T, loading: false, error: "" },
+      );
       return;
     }
     setState((s) => ({
@@ -435,7 +439,7 @@ export function useResource<T>(key: string | null, preview?: T, ttl = 60_000) {
       : {
           key,
           data: demo ? (preview ?? null) : resourceSnapshot<T>(cache, key),
-          loading: !!key,
+          loading: !!key && !cache.has(key),
           error: "",
         }),
     refresh,

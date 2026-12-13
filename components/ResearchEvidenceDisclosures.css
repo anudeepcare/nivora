@@ -36,9 +36,6 @@
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
-#auryn-app details[data-research-disclosure] > summary:hover {
-  background: var(--plaid-ice, var(--surface-2));
-}
 #auryn-app details[data-research-disclosure] > summary:focus-visible {
   outline: 2px solid var(--plaid-focus, var(--accent-solid));
   outline-offset: -2px;

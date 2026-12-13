@@ -652,8 +652,10 @@ body
   background: color-mix(in srgb, var(--auryn-violet) 10%, transparent);
   color: var(--auryn-violet);
 }
-body .public-route-map a:hover {
-  background: linear-gradient(110deg, #8564e514, #24ac9714);
+@media (hover: hover) and (pointer: fine) {
+  body .public-route-map a:hover {
+    background: linear-gradient(110deg, #8564e514, #24ac9714);
+  }
 }
 body [role="tablist"] button[id^="journey-tab-"][aria-selected="true"] {
   background: linear-gradient(112deg, #523bb3, #504ab7 54%, #216784);

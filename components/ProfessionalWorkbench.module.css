@@ -16,8 +16,10 @@
   color: var(--ink);
   background: transparent;
 }
-.modelSelector.modelSelector button:hover {
-  background: color-mix(in srgb, var(--ink) 8%, var(--surface));
+@media (hover: hover) and (pointer: fine) {
+  .modelSelector.modelSelector button:hover {
+    background: color-mix(in srgb, var(--ink) 8%, var(--surface));
+  }
 }
 .modelSelector.modelSelector button[aria-pressed="true"] {
   color: var(--surface);
@@ -38,6 +40,8 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.marketContext.marketContext tbody tr:hover {
-  background: color-mix(in srgb, var(--ink) 8%, var(--surface));
+@media (hover: hover) and (pointer: fine) {
+  .marketContext.marketContext tbody tr:hover {
+    background: color-mix(in srgb, var(--ink) 8%, var(--surface));
+  }
 }

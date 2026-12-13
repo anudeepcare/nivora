@@ -50,7 +50,7 @@ const Watchlist = dynamic(
 );
 const ResearchHome = dynamic(
   () => import("./ResearchHomePage").then((m) => m.ResearchHome),
-  { loading: opening },
+  { loading: () => <PageSkeleton page="research" /> },
 );
 const Settings = dynamic(
   () => import("./SupportingViews").then((m) => m.Settings),
@@ -64,11 +64,18 @@ const HelpPage = dynamic(
   () => import("./SupportingViews").then((m) => m.HelpPage),
   { loading: opening },
 );
-function WorkspaceGate({ children }: { children: React.ReactNode }) {
+function WorkspaceGate({
+  children,
+  page,
+}: {
+  children: React.ReactNode;
+  page: string;
+}) {
   const { workspace, workspaceError, reloadWorkspace } = useProduct();
   if (!workspace)
     return (
       <LaunchScreen
+        page={page}
         error={workspaceError || undefined}
         onRetry={() => void reloadWorkspace()}
       />
@@ -125,16 +132,16 @@ export default function Product({
       route[1] ? (
         <Research key={researchSymbol} symbol={researchSymbol} />
       ) : (
-        <WorkspaceGate>
+        <WorkspaceGate page={page}>
           <ResearchHome />
         </WorkspaceGate>
       )
     ) : page === "portfolio" ? (
-      <WorkspaceGate>
+      <WorkspaceGate page={page}>
         <Portfolio />
       </WorkspaceGate>
     ) : page === "watchlist" ? (
-      <WorkspaceGate>
+      <WorkspaceGate page={page}>
         <Watchlist />
       </WorkspaceGate>
     ) : page === "plans" ? (
@@ -158,7 +165,7 @@ export default function Product({
     ) : page === "help" ? (
       <HelpPage />
     ) : (
-      <WorkspaceGate>
+      <WorkspaceGate page={page}>
         <Overview />
       </WorkspaceGate>
     ),

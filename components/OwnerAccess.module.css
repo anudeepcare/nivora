@@ -35,12 +35,12 @@
   color: var(--muted);
   font-size: 12px;
 }
-.preview {
-  display: flex !important;
+.root .heading .preview {
+  display: flex;
   align-items: center;
   gap: 9px;
   color: var(--muted);
-  font-size: 12px !important;
+  font-size: 12px;
   white-space: nowrap;
 }
 .root input,
@@ -211,8 +211,10 @@
   color: var(--red);
   margin-right: 0;
 }
-.members tr:hover {
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .members tr:hover {
+    background: var(--surface-2);
+  }
 }
 .danger {
   margin-top: 16px;
@@ -514,8 +516,10 @@
   font-size: 13px;
   text-decoration: none;
 }
-.back:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    color: var(--ink);
+  }
 }
 @media (max-width: 600px) {
   .heading {
@@ -628,4 +632,15 @@
   border-radius: 0;
   padding-inline: 0;
   background: transparent;
+}
+.root .heading .sectionChoice {
+  display: none;
+}
+.noMembers {
+  color: var(--muted);
+  text-align: center;
+  padding: 18px 12px;
+  background: var(--hover-tint);
+  border-radius: 10px;
+  margin: 12px 0;
 }

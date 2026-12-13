@@ -1,5 +1,5 @@
 import type { Research } from "./types";
-import { adaptiveSettledBars } from "./accumulation-policy-v3.ts";
+import { selectPriceReference, settledPriceBars } from "./price-reference.ts";
 type PriceRiskCase = {
   name: "10th percentile" | "Historical median" | "90th percentile";
   target: number;
@@ -43,11 +43,7 @@ export function priceRiskScenarios(
       "Price and listing currencies differ; scenarios are withheld.",
     );
   const crypto = r.company.assetType === "crypto";
-  const bars = adaptiveSettledBars(
-    r.history,
-    new Date(now).toISOString(),
-    crypto ? "crypto" : "us-equity",
-  ).slice(-1260);
+  const bars = settledPriceBars(r, now).slice(-1260);
   if (bars.length < 80)
     return unavailable(
       "At least 80 valid settled daily observations are needed for historical price-risk cases.",
@@ -57,16 +53,14 @@ export function priceRiskScenarios(
     return unavailable(
       "The latest settled history is too old for a current price-risk range.",
     );
-  const at = Date.parse(r.quote.asOf ?? "");
-  const useQuote =
-    r.quote.price != null &&
-    Number.isFinite(r.quote.price) &&
-    r.quote.price > 0 &&
-    Number.isFinite(at) &&
-    at <= now + 60000 &&
-    now - at <= 7 * 86400000;
-  const reference = useQuote ? r.quote.price! : last.close,
-    referenceDate = useQuote ? r.quote.asOf! : last.time;
+  const selected = selectPriceReference(r, now);
+  if (!selected)
+    return unavailable("A recent quote or settled close is required.");
+  const {
+    price: reference,
+    asOf: referenceDate,
+    basis: referenceBasis,
+  } = selected;
   // The default is unchanged. A one-year horizon is opt-in and needs three
   // years of settled history so several non-overlapping years are observed.
   if (options.horizon === 252 && bars.length < 756)
@@ -134,7 +128,7 @@ export function priceRiskScenarios(
     currency: r.quote.currency,
     reference,
     referenceDate,
-    referenceBasis: useQuote ? "quote" : "settled-close",
+    referenceBasis,
     horizon,
     samples: returns.length,
     independent: Math.max(1, Math.floor((bars.length - 1) / horizon)),

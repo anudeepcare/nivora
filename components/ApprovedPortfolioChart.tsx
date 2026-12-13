@@ -53,7 +53,7 @@ export default function ApprovedPortfolioChart({
     symbols: new Set(),
   });
   const [width, setWidth] = useState(640);
-  const [inspection, setInspection] = useState<number | null>(null);
+  const [inspectedDate, setInspectedDate] = useState<string | null>(null);
   const [period, setPeriod] = useState("6M");
   const [historyRange, setHistoryRange] = useState("6M");
   useEffect(() => {
@@ -87,17 +87,23 @@ export default function ApprovedPortfolioChart({
     .join(",");
   useEffect(() => {
     let active = true;
-    const abort = new AbortController();
+
     const saved: WorkspaceHistory = {};
     const selected = key ? key.split(",") : [];
     for (const symbol of selected) {
+      const fresh = (path: string) => {
+        const entry = cache.get(path);
+        return entry && Date.now() - entry.at < 900000
+          ? entry.value
+          : undefined;
+      };
+      const encoded = encodeURIComponent(symbol.replace("/", "-"));
       const research =
         demo?.research[symbol] ??
-        (cache.get(`research/${encodeURIComponent(symbol.replace("/", "-"))}`)
-          ?.value as Research | undefined);
-      const chart = cache.get(
-        `chart/${encodeURIComponent(symbol.replace("/", "-"))}?range=${historyRange}`,
-      )?.value as { candles: Candle[]; source: string } | undefined;
+        (fresh(`research/${encoded}`) as Research | undefined);
+      const chart = fresh(`chart/${encoded}?range=${historyRange}`) as
+        | { candles: Candle[]; source: string }
+        | undefined;
       if (chart?.candles?.length) saved[symbol] = chart;
       else if (historyRange === "6M" && research?.history?.length)
         saved[symbol] = {
@@ -105,7 +111,7 @@ export default function ApprovedPortfolioChart({
           source: research.historySource || "Supplied research history",
         };
     }
-    setHistory(saved);
+    setHistory({ ...saved });
     const scope = `${owner}:${key}:${historyRange}`;
     if (attempted.current.scope !== scope)
       attempted.current = { scope, symbols: new Set() };
@@ -130,13 +136,13 @@ export default function ApprovedPortfolioChart({
         const path = `chart/${encodeURIComponent(symbol.replace("/", "-"))}?range=${historyRange}`;
         try {
           const result = await readResource(cache, path, 900000, () =>
-            api<{ candles: Candle[]; source: string }>(
-              path,
-              undefined,
-              abort.signal,
-            ),
+            api<{ candles: Candle[]; source: string }>(path),
           );
-          if (active) setHistory((prior) => ({ ...prior, [symbol]: result }));
+          if (active) {
+            saved[symbol] = result;
+            // Paint the first available series promptly, then publish once per batch.
+            if (Object.keys(saved).length === 1) setHistory({ ...saved });
+          }
         } catch (error) {
           if (
             error instanceof ApiError &&
@@ -146,11 +152,13 @@ export default function ApprovedPortfolioChart({
           /* Keep the valid partial series; coverage below names exclusions. */
         }
       }
-      if (active) setLoading(false);
+      if (active) {
+        setHistory(saved);
+        setLoading(false);
+      }
     })();
     return () => {
       active = false;
-      abort.abort();
     };
   }, [key, cache, demo, owner, revision, historyRange]);
   const fullHistory = useMemo(
@@ -197,24 +205,69 @@ export default function ApprovedPortfolioChart({
           ),
     [positions, quotes, history, demo, compact],
   );
-  useEffect(() => setInspection(null), [chart]);
+  // A price refresh can replace the chart object without changing any of
+  // its dates. Keep the user's selected session even if earlier bars arrive.
+  useEffect(() => setInspectedDate(null), [key]);
+  const selectedIndex = inspectedDate
+    ? chart.points.findIndex((p) => p.time === inspectedDate)
+    : -1;
+  const inspection = selectedIndex >= 0 ? selectedIndex : null;
+  function setInspection(index: number | null) {
+    setInspectedDate(
+      index == null ? null : (chart.points[index]?.time ?? null),
+    );
+  }
   const selectedPoint =
     inspection == null
       ? null
       : chart.points[Math.min(inspection, chart.points.length - 1)];
-  const overlays = showBenchmarks
-    ? (["SPY", "QQQ"] as const)
-        .map((symbol) => ({
-          symbol,
-          points: holdingsBenchmarkOverlay(
-            chart.points,
-            history[symbol]?.candles ?? [],
-          ),
-        }))
-        .filter((b) => b.points.length > 1)
-    : [];
-  const spy = overlays.find((b) => b.symbol === "SPY");
-  const gap = spy && !loading ? priceChangeGap(chart.points, spy.points) : null;
+  const overlays = useMemo(
+    () =>
+      showBenchmarks
+        ? (["SPY", "QQQ"] as const)
+            .map((symbol) => ({
+              symbol,
+              points: holdingsBenchmarkOverlay(
+                chart.points,
+                history[symbol]?.candles ?? [],
+              ),
+            }))
+            .filter((b) => b.points.length > 1)
+        : [],
+    [showBenchmarks, chart.points, history],
+  );
+  const focus = selectedPoint ?? chart.points.at(-1);
+  const gaps =
+    !loading && focus
+      ? overlays.flatMap((benchmark) => {
+          const value =
+            inspection === null
+              ? priceChangeGap(chart.points, benchmark.points)
+              : priceChangeGap(
+                  [chart.points[0], focus],
+                  [
+                    benchmark.points[0],
+                    benchmark.points[
+                      Math.min(inspection, benchmark.points.length - 1)
+                    ],
+                  ],
+                );
+          if (value === null) return [];
+          return [
+            Math.abs(value) < 0.05
+              ? `Even with ${benchmark.symbol}`
+              : `${Math.abs(value).toFixed(1)} pts ${value < 0 ? "behind" : "ahead of"} ${benchmark.symbol}`,
+          ];
+        })
+      : [];
+  const drivers = useMemo(
+    () =>
+      compact && !loading && focus && chart.points.length > 1
+        ? chart.drivers(chart.points[0].time, focus.time)
+        : [],
+    [chart, compact, loading, focus],
+  );
+  const [showDrivers, setShowDrivers] = useState(false);
   const plotted = (value: number) =>
     compact && chart.points[0]?.value > 0
       ? (value / chart.points[0].value - 1) * 100
@@ -241,6 +294,11 @@ export default function ApprovedPortfolioChart({
     58 + (i / Math.max(1, values.length - 1)) * (right - 58);
   const y = (v: number) =>
     plotFloor - ((v - bottom) / (top - bottom)) * (plotFloor - 30);
+  const endLabels = [chart.points, ...overlays.map((b) => b.points)]
+    .filter((series) => series.length > 0)
+    .map((series) => y(plotted(series.at(-1)!.value)))
+    .sort((a, b) => a - b);
+  const labelsFit = endLabels.every((v, i) => !i || v - endLabels[i - 1] >= 15);
   const path = values
     .map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(v).toFixed(2)}`)
     .join(" ");
@@ -253,7 +311,9 @@ export default function ApprovedPortfolioChart({
       {compact && (
         <div className={styles.chartToolbar}>
           <div>
-            <strong className={styles.axisLabel}>Price change</strong>
+            <strong className={styles.axisLabel}>
+              {showBenchmarks ? "Holdings vs. SPY & QQQ" : "Price change"}
+            </strong>
             <span>
               {chart.points.length > 1
                 ? `${dateLabel(chart.points[0].time)} – ${dateLabel(chart.points.at(-1)!.time)}`
@@ -338,10 +398,11 @@ export default function ApprovedPortfolioChart({
               );
             },
           )}
-          {gap !== null && !loading && (
+          {gaps.length > 0 && (
             <aside className={styles.windowGap}>
-              {Math.abs(gap).toFixed(1)} pts {gap < 0 ? "behind" : "above"} the
-              S&amp;P 500
+              {gaps.map((label) => (
+                <div key={label}>{label}</div>
+              ))}
             </aside>
           )}
           <p>
@@ -370,13 +431,6 @@ export default function ApprovedPortfolioChart({
               <strong>{priceMove(b.points)}</strong>
             </span>
           ))}
-          {compact && gap !== null && (
-            <small className={styles.gap}>
-              {Math.abs(gap) < 0.05
-                ? "In line with the S&P 500 over this window"
-                : `${Math.abs(gap).toFixed(1)} percentage points ${gap < 0 ? "behind" : "ahead of"} the S&P 500`}
-            </small>
-          )}
           {!loading && overlays.length < 2 && (
             <small>
               {["SPY", "QQQ"]
@@ -499,9 +553,17 @@ export default function ApprovedPortfolioChart({
             );
           }}
           onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") setInspection(null);
+            if (
+              event.pointerType === "mouse" &&
+              !event.currentTarget.matches(":focus-visible")
+            )
+              setInspection(null);
           }}
-          onFocus={() => setInspection((i) => i ?? chart.points.length - 1)}
+          onFocus={() =>
+            setInspectedDate(
+              (value) => value ?? chart.points.at(-1)?.time ?? null,
+            )
+          }
           onKeyDown={(event) => {
             if (
               !["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(
@@ -510,7 +572,7 @@ export default function ApprovedPortfolioChart({
             )
               return;
             event.preventDefault();
-            setInspection((i) =>
+            setInspection(
               event.key === "Escape"
                 ? null
                 : event.key === "Home"
@@ -521,7 +583,7 @@ export default function ApprovedPortfolioChart({
                         0,
                         Math.min(
                           values.length - 1,
-                          (i ?? values.length - 1) +
+                          (inspection ?? values.length - 1) +
                             (event.key === "ArrowLeft" ? -1 : 1),
                         ),
                       ),
@@ -678,6 +740,7 @@ export default function ApprovedPortfolioChart({
           )}
           {compact &&
             width >= 480 &&
+            labelsFit &&
             [{ symbol: "HOLDINGS", points: chart.points }, ...overlays].map(
               (b) => {
                 const value = plotted(b.points.at(-1)!.value);
@@ -735,8 +798,8 @@ export default function ApprovedPortfolioChart({
           </strong>
           <p>
             {positions.some((p) => p.assetType !== "cash")
-              ? "A chart needs at least two shared dates of supplied USD prices."
-              : "Add your holdings to see their value, allocation and historical price context."}
+              ? "To compare with SPY and QQQ, your USD holdings need at least two shared closing dates."
+              : "Add a USD holding to compare past prices with SPY and QQQ."}
           </p>
         </div>
       )}
@@ -749,12 +812,8 @@ export default function ApprovedPortfolioChart({
             {!loading && chart.availableFrom && (
               <> Available from {dateLabel(chart.availableFrom)}.</>
             )}
-            {gap !== null && !loading && (
-              <span className={styles.mobileGap}>
-                {" "}
-                {Math.abs(gap).toFixed(1)} pts {gap < 0 ? "behind" : "above"}{" "}
-                the S&amp;P 500.
-              </span>
+            {gaps.length > 0 && (
+              <span className={styles.mobileGap}>{gaps.join(" · ")}</span>
             )}
             {!loading && overlays.length < 2 && (
               <>
@@ -776,8 +835,10 @@ export default function ApprovedPortfolioChart({
             <summary>Data &amp; method</summary>
             <p>
               Price-only snapshot, not account return. Benchmarks use the same
-              starting value. Cash, managed balances, margin, dividends and
-              trades are excluded.
+              starting value. Gaps are percentage points through the selected
+              date. Each stock or crypto contribution uses current units times
+              the change in closing price. Cash, managed balances, margin,
+              dividends and trades are excluded.
             </p>
             <div>
               <table>
@@ -800,6 +861,50 @@ export default function ApprovedPortfolioChart({
           </details>
         )}
       </div>
+      {drivers.length > 0 && focus && (
+        <section className={styles.drivers} aria-label="Holdings price drivers">
+          <header>
+            <strong>What moved the basket</strong>
+            <span>
+              {dateLabel(chart.points[0].time)} – {dateLabel(focus.time)}
+            </span>
+          </header>
+          <p>
+            Price impact at current quantities
+            {chart.complete ? "" : " · partial coverage"}
+          </p>
+          <ul>
+            {(showDrivers ? drivers : drivers.slice(0, 3)).map((row) => (
+              <li key={row.symbol}>
+                <b>{row.symbol}</b>
+                <span aria-hidden="true">
+                  <i
+                    data-negative={row.change < 0}
+                    style={{
+                      width: `${drivers[0].change ? Math.abs(row.change / drivers[0].change) * 50 : 0}%`,
+                    }}
+                  />
+                </span>
+                <strong>
+                  {row.change >= 0.005 ? "+" : ""}
+                  {amount(Math.abs(row.change) < 0.005 ? 0 : row.change)}
+                </strong>
+              </li>
+            ))}
+          </ul>
+          {drivers.length > 3 && (
+            <button
+              type="button"
+              aria-expanded={showDrivers}
+              onClick={() => setShowDrivers((open) => !open)}
+            >
+              {showDrivers
+                ? "Show top three"
+                : `Show all ${drivers.length} holdings`}
+            </button>
+          )}
+        </section>
+      )}
       {!compact && (
         <p className="chart-note">
           {chart.included.length

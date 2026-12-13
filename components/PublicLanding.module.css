@@ -591,9 +591,11 @@
 .page :global(.ap-nav) {
   gap: 28px;
 }
-.primary:hover,
-.page :global(.ap-button-primary:hover) {
-  background: #e0fa79;
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover,
+  .page :global(.ap-button-primary:hover) {
+    background: #e0fa79;
+  }
 }
 .demoHeader {
   background: var(--surface);
@@ -636,9 +638,11 @@
   background: linear-gradient(115deg, #e1fa87, #c6ec58);
   border-color: #dbf591;
 }
-.page.page .header :global(.ap-nav a:hover),
-.page.page .header :global(.ap-signin:hover) {
-  color: #d6f35a;
+@media (hover: hover) and (pointer: fine) {
+  .page.page .header :global(.ap-nav a:hover),
+  .page.page .header :global(.ap-signin:hover) {
+    color: #d6f35a;
+  }
 }
 .page.page .header :global(.ap-mobile-navigation) {
   color: #f3f6ef;
@@ -646,9 +650,11 @@
   border: 1px solid #ffffff26;
   box-shadow: 0 18px 40px #00000035;
 }
-.page.page .header :global(.ap-mobile-navigation a:hover) {
-  background: #ffffff0c;
-  color: #d6f35a;
+@media (hover: hover) and (pointer: fine) {
+  .page.page .header :global(.ap-mobile-navigation a:hover) {
+    background: #ffffff0c;
+    color: #d6f35a;
+  }
 }
 .page.page.page :global(.ap-menu-button) {
   color: #f3f6ef;
@@ -719,8 +725,10 @@
   color: #edf5e8;
   border-color: #ffffff30;
 }
-.secondary:hover {
-  background: #ffffff0e;
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover {
+    background: #ffffff0e;
+  }
 }
 .heroVisual {
   position: relative;
@@ -1334,9 +1342,13 @@
     transform 140ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.page.page.page :global(.ap-menu-button:hover),
 .page.page.page :global(.ap-menu-button[aria-expanded="true"]) {
   background: #eaf0eb;
+}
+@media (hover: hover) and (pointer: fine) {
+  .page.page.page :global(.ap-menu-button:hover) {
+    background: #eaf0eb;
+  }
 }
 .page.page.page :global(.ap-menu-button:active) {
   transform: scale(0.94);
@@ -1945,10 +1957,12 @@
 .page.page.page .header :global(.ap-mobile-navigation a) {
   color: var(--ink);
 }
-.page.page.page .header :global(.ap-nav a:hover),
-.page.page.page .header :global(.ap-signin:hover),
-.page.page.page .header :global(.ap-mobile-navigation a:hover) {
-  color: var(--landing-accent);
+@media (hover: hover) and (pointer: fine) {
+  .page.page.page .header :global(.ap-nav a:hover),
+  .page.page.page .header :global(.ap-signin:hover),
+  .page.page.page .header :global(.ap-mobile-navigation a:hover) {
+    color: var(--landing-accent);
+  }
 }
 .themeToggle {
   display: grid;
@@ -1962,9 +1976,11 @@
   background: transparent;
   cursor: pointer;
 }
-.themeToggle:hover {
-  color: var(--ink);
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  .themeToggle:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
 }
 .themeToggle:focus-visible {
   outline: 2px solid var(--landing-accent);

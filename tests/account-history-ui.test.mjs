@@ -1,4 +1,7 @@
-import { accountHistoryWindow } from "../lib/account-history-window.ts";
+import {
+  accountHistoryWindow,
+  accountWindowChange,
+} from "../lib/account-history-window.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -32,6 +35,7 @@ test("history is explicit, confirmed, revision-bound and renders actual returned
   let resize;
   const bindings = {
     accountHistoryWindow,
+    accountWindowChange,
     React,
     styles: new Proxy({}, { get: (_, key) => key }),
     useEffect: (effect) => {
@@ -164,6 +168,15 @@ test("history is explicit, confirmed, revision-bound and renders actual returned
     { revision: 8, confirmComplete: true, id: "job1" },
   ]);
   assert.ok(tree.some((n) => n.type === "svg"));
+  const panel = tree.find(
+    (n) => n.props["aria-label"] === "Account change for selected dates",
+  );
+  const values = React.Children.toArray(panel.props.children);
+  assert.equal(values[0].props.children[1].props.children, "100");
+  assert.equal(
+    values.at(-1).props.children[0].props.children[2].props.children[1],
+    "-200",
+  );
   // Model content widths inside 320–430px phone layouts; no browser/render claim.
   tree.find((n) => n.props.className === "chart").props.ref.current = {};
   effects.at(-1)();

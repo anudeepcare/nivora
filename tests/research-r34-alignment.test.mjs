@@ -191,7 +191,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
     Financials: "Financials",
     Analysts: "analysts",
   };
-  const ResearchWorkspace = ({ views }) => views[0].content;
+  const ResearchWorkspace = ({ views, initialSelection = 0 }) => views[initialSelection].content;
   const FeatureGate = ({ children }) => children;
   const stub =
     (name) =>
@@ -215,6 +215,9 @@ test("populated Research routes open their actual top-level evidence branch", ()
   assert.ok(r.history.length);
   for (const [tab, component] of Object.entries(paths)) {
     const bindings = {
+      noteTarget: {current: null},
+      PeerPerformance: () => null,
+      reviewingNote: false,
       detailChoice: () => ({}),
       React,
       tab,
@@ -256,6 +259,13 @@ test("populated Research routes open their actual top-level evidence branch", ()
     };
     const render = new Function(...Object.keys(bindings), js);
     const html = renderToStaticMarkup(render(...Object.values(bindings)));
+    if (tab === "Thesis") {
+      const linked = renderToStaticMarkup(
+        render(...Object.values({ ...bindings, reviewingNote: true })),
+      );
+      assert.match(linked, /data-component="ResearchNotes" data-seed="MSFT"/);
+      assert.doesNotMatch(html, /data-component="ResearchNotes"/);
+    }
     assert.match(
       html,
       new RegExp(`data-component="${component}" data-seed="MSFT"`),

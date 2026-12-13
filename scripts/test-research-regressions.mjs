@@ -1,4 +1,7 @@
-import {setupFixtureAccess,fixtureAccessResponse} from "./fixture-access.mjs";
+import {
+  setupFixtureAccess,
+  fixtureAccessResponse,
+} from "./fixture-access.mjs";
 // Built-route regressions. Identity and provider transports are fixtures; no paid requests.
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
@@ -8,7 +11,7 @@ const route = (p) =>
 process.env.NEXT_PUBLIC_SUPABASE_URL = "https://account.example.invalid";
 process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "test-public";
 process.env.TWELVE_DATA_API_KEY = "test-provider";
-delete process.env.EODHD_API_KEY;
+process.env.EODHD_API_KEY = "fixture-eodhd";
 delete process.env.EODHD_API_TOKEN;
 process.env.SEC_USER_AGENT = "AURYN research-test@test.invalid";
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -21,31 +24,12 @@ const headers = {
   "Content-Type": "application/json",
 };
 const calls = [];
-const filing = (form, i) => ({
-  form,
-  filingDate: "2026-02-01",
-  accessionNumber: `0001000184-26-${String(i).padStart(6, "0")}`,
-  primaryDocument: `report${i}.htm`,
-  primaryDocDescription: form,
-});
-const submissions = [
-  ...Array.from({ length: 30 }, (_, i) => filing("4", i)),
-  filing("20-F", 31),
-  filing("6-K", 32),
-];
-const recent = Object.fromEntries(
-  Object.keys(submissions[0]).map((k) => [k, submissions.map((r) => r[k])]),
-);
-const observation = {
-  val: 1000,
-  start: "2025-01-01",
-  end: "2025-12-31",
-  filed: "2026-02-01",
-  form: "20-F",
-  accn: "0001000184-26-000031",
-};
+const cryptoStamp = Math.floor(Date.now() / 1000) - 60;
+const staleStamp = cryptoStamp - 86400;
 setupFixtureAccess();
-globalThis.fetch = async (input, options) => { const accessFixture=fixtureAccessResponse(input);if(accessFixture)return accessFixture;
+globalThis.fetch = async (input, options) => {
+  const accessFixture = fixtureAccessResponse(input);
+  if (accessFixture) return accessFixture;
   const u = new URL(String(input));
   calls.push(u);
   if (u.pathname === "/auth/v1/user")
@@ -73,131 +57,94 @@ globalThis.fetch = async (input, options) => { const accessFixture=fixtureAccess
     );
     return Response.json(null);
   }
-  if (u.pathname === "/symbol_search")
-    return Response.json({
-      data: [
+  if (u.hostname === "eodhd.com") {
+    const id = u.pathname.split("/").at(-1);
+    const symbol = id.split(".")[0];
+    if (u.pathname === "/api/search/SAP")
+      return Response.json([
         {
-          symbol: "SAP",
-          instrument_name: "SAP SE",
-          currency: "EUR",
-          exchange: "XETR",
-          country: "Germany",
+          Code: "SAP",
+          Exchange: "XETR",
+          Currency: "EUR",
+          Type: "Common Stock",
+          Name: "SAP SE",
         },
         {
-          symbol: "SAP",
-          instrument_name: "SAP SE Sponsored ADR",
-          currency: "USD",
-          exchange: "NYSE",
-          country: "United States",
+          Code: "SAP",
+          Exchange: "NYSE",
+          Currency: "USD",
+          Type: "American Depositary Receipt",
+          Name: "SAP SE Sponsored ADR",
         },
-      ],
-    });
-  if (u.pathname === "/quote")
-    return Response.json({
-      symbol:
-        u.searchParams.get("symbol") === "ADA/USD"
-          ? "BTC"
-          : u.searchParams.get("symbol"),
-      name:
-        u.searchParams.get("symbol") === "ETH/USD"
-          ? "Ethereum"
-          : u.searchParams.get("symbol") === "BTC/USD"
-            ? "Bitcoin"
-            : "SAP SE Sponsored ADR",
-      exchange: "NYSE",
-      currency: "USD",
-      close: "200",
-      timestamp: u.searchParams.get("symbol")?.includes("/")
-        ? Math.floor(Date.now() / 86400000) * 86400
-        : Math.floor(Date.now() / 1000),
-      previous_close: "180",
-      percent_change: "0",
-    });
-  if (
-    u.pathname === "/time_series" &&
-    u.searchParams.get("interval") === "1min" &&
-    u.searchParams.get("symbol") === "DOGE/USD"
-  )
-    return new Response("", { status: 503 });
-  if (
-    u.pathname === "/time_series" &&
-    u.searchParams.get("interval") === "1min"
-  )
-    return Response.json({
-      meta: {
-        symbol:
-          u.searchParams.get("symbol") === "SOL/USD"
-            ? "ETH/USD"
-            : u.searchParams.get("symbol"),
-      },
-      values: [
-        {
-          datetime: new Date(Math.floor(Date.now() / 60000) * 60000 - 60000)
-            .toISOString()
-            .slice(0, 19)
-            .replace("T", " "),
-          open: "201",
-          high: "203",
-          low: "200",
-          close: "202",
-          volume: "50",
-        },
-      ],
-    });
-  if (u.pathname === "/time_series")
-    return Response.json({
-      meta: {
-        symbol: u.searchParams.get("symbol"),
-        exchange: "NYSE",
-        currency: "USD",
-      },
-      values: [
-        {
-          datetime: "2026-10-16",
-          open: "199",
-          high: "201",
-          low: "198",
-          close: "200",
-          volume: "100",
-        },
-      ],
-    });
-  if (u.pathname.endsWith("company_tickers.json"))
-    return Response.json({
-      0: { ticker: "SAP", cik_str: 1000184, title: "SAP SE" },
-      1: { ticker: "NOW", cik_str: 1373715, title: "ServiceNow" },
-      2: { ticker: "ASTS", cik_str: 1780312, title: "AST SpaceMobile" },
-    });
-  if (u.pathname.includes("/submissions/")) {
-    if (u.pathname.includes("1780312"))
-      return new Response("", { status: 503 });
-    return Response.json({ filings: { recent } });
-  }
-  if (u.pathname.includes("/companyfacts/")) {
-    if (u.pathname.includes("1373715"))
-      return new Response("", { status: 503 });
-    if (u.pathname.includes("1780312"))
+      ]);
+    if (u.pathname.startsWith("/api/real-time/")) {
+      if (symbol === "DOGE-USD") return new Response("", { status: 503 });
       return Response.json({
-        entityName: "AST SpaceMobile",
-        facts: {
-          "us-gaap": {
-            RevenueFromContractWithCustomerIncludingAssessedTax: {
-              units: { USD: [{ ...observation, form: "10-K", val: 70 }] },
-            },
-          },
-        },
+        code: symbol === "ADA-USD" ? "OTHER-USD.CC" : id,
+        close: ["ETH-USD", "BTC-USD"].includes(symbol) ? 202 : 200,
+        timestamp: symbol === "SOL-USD" ? staleStamp : cryptoStamp,
       });
-    return Response.json({
-      entityName: "SAP SE",
-      facts: {
-        "ifrs-full": {
-          Revenue: { units: { EUR: [observation] } },
-          CashFlowsFromUsedInOperatingActivities: {
-            units: { EUR: [{ ...observation, val: 200 }] },
-          },
+    }
+    if (u.pathname.startsWith("/api/splits/")) return Response.json([]);
+    if (u.pathname.startsWith("/api/eod/"))
+      return Response.json([
+        {
+          date: "2026-01-05",
+          open: 199,
+          high: 203,
+          low: 199,
+          close: 200,
+          volume: 1000,
         },
-      },
-    });
+      ]);
+    if (u.pathname.includes("/fundamentals/")) {
+      const general = {
+        Code: symbol,
+        Name: symbol,
+        Exchange: "NYSE",
+        CurrencyCode: "USD",
+        CIK: "0001000184",
+        CountryISO: symbol === "SAP" ? "DE" : "US",
+      };
+      if (u.searchParams.has("filter")) return Response.json(general);
+      const row = {
+        date: "2025-12-31",
+        filing_date: "2026-02-01",
+        currency_symbol: symbol === "SAP" ? "EUR" : "USD",
+      };
+      const Financials =
+        symbol === "NOW"
+          ? {}
+          : {
+              Income_Statement: {
+                yearly: {
+                  one: { ...row, totalRevenue: symbol === "ASTS" ? 70 : 1000 },
+                },
+              },
+              Cash_Flow: {
+                yearly: {
+                  one: { ...row, totalCashFromOperatingActivities: 200 },
+                },
+              },
+            };
+      return Response.json({ General: general, Financials });
+    }
+    if (u.pathname.startsWith("/api/sec-filings/")) {
+      if (u.pathname.includes("ASTS.US"))
+        return new Response("", { status: 503 });
+      if (id === "10q") return Response.json({ data: [] });
+      const valid = {
+        accession_number: "0001000184-26-00003" + (id === "10k" ? "1" : "2"),
+        filed_at: id === "10k" ? "2026-02-01" : "2026-01-27",
+      };
+      return Response.json({
+        data: [
+          { ...valid, accession_number: "malformed" },
+          { ...valid, filed_at: "2099-11-01" },
+          valid,
+        ],
+      });
+    }
   }
   throw Error("Unexpected transport: " + u.hostname + u.pathname);
 };
@@ -229,7 +176,11 @@ await check(
   async () => {
     const d = await (await get("research/[symbol]", "ADA/USD")).json();
     assert.equal(d.quote.price, null);
-    assert.ok(d.issues.some((x) => x.includes("different instrument")));
+    assert.equal(d.company.symbol, "ADA/USD");
+    assert.equal(d.quote.stale, true);
+    assert.ok(
+      d.issues.some((x) => x.startsWith("Quote:") && x.includes("invalid")),
+    );
   },
 );
 for (const [symbol, name] of [
@@ -248,6 +199,15 @@ for (const [symbol, name] of [
     },
   );
 
+async function filings(symbol) {
+  const response = await route("filings").GET(
+    new Request("https://test.invalid/api/filings?symbol=" + symbol, {
+      headers,
+    }),
+  );
+  assert.equal(response.status, 200);
+  return response.json();
+}
 const sap = await (await get("research/[symbol]")).json();
 await check("SAP research remains usable with IFRS reporting currency", () => {
   assert.equal(sap.company.exchange, "NYSE");
@@ -255,11 +215,17 @@ await check("SAP research remains usable with IFRS reporting currency", () => {
   assert.equal(sap.facts.find((x) => x.metric === "revenue").currency, "EUR");
 });
 await check(
-  "Company reports survive a first page full of insider filings",
-  () => {
+  "Filings keep only valid dated reports across independently requested forms",
+  async () => {
+    const data = await filings("MSFT");
+    assert(
+      data.filings.every((f) =>
+        f.url.startsWith("https://www.sec.gov/Archives/edgar/data/1000184/"),
+      ),
+    );
     assert.deepEqual(
-      sap.filings.map((x) => x.form),
-      ["20-F", "6-K"],
+      data.filings.map((x) => x.form),
+      ["10-K", "8-K"],
     );
   },
 );
@@ -277,10 +243,10 @@ await check(
   },
 );
 await check(
-  "A facts outage does not discard available company filings",
+  "A missing financial dataset preserves separately sourced company filings",
   async () => {
     const d = await (await get("research/[symbol]", "NOW")).json();
-    assert.equal(d.filings.length, 2);
+    assert.equal((await filings("NOW")).filings.length, 2);
     assert.equal(d.facts.length, 0);
     assert.ok(d.issues.length);
   },
@@ -294,8 +260,9 @@ await check(
         ?.value,
       70,
     );
-    assert.equal(d.filings.length, 0);
-    assert.ok(d.issues.length);
+    const reports = await filings("ASTS");
+    assert.equal(reports.filings.length, 0);
+    assert.equal(reports.issues.length, 3);
   },
 );
 await check(
@@ -310,7 +277,7 @@ await check(
   },
 );
 await check(
-  "Crypto quote uses the timestamp of a completed minute bar",
+  "Crypto quote preserves the actual observation timestamp",
   async () => {
     const r = await route("quotes").GET(
       new Request(
@@ -322,7 +289,7 @@ await check(
     for (const symbol of ["BTC/USD", "ETH/USD"]) {
       assert.equal(d[symbol].quote.price, 202);
       assert.equal(d[symbol].quote.stale, false);
-      assert.ok(Date.now() - Date.parse(d[symbol].quote.asOf) < 180000);
+      assert.equal(Date.parse(d[symbol].quote.asOf), cryptoStamp * 1000);
     }
   },
 );
@@ -351,7 +318,7 @@ await check(
   },
 );
 await check(
-  "Crypto fallback never fabricates freshness on outage or mismatched instrument",
+  "Crypto quotes preserve a stale reading and isolate a separate outage",
   async () => {
     const r = await route("quotes").GET(
       new Request(
@@ -360,13 +327,12 @@ await check(
       ),
     );
     const d = await r.json();
-    for (const symbol of ["DOGE/USD", "SOL/USD"]) {
-      assert.equal(d[symbol].quote.price, 200);
-      assert.equal(
-        d[symbol].quote.asOf,
-        new Date(Math.floor(Date.now() / 86400000) * 86400000).toISOString(),
-      );
-    }
+    assert.ok(d["DOGE/USD"].error);
+    assert.equal(d["DOGE/USD"].quote, undefined);
+    assert.equal(d["SOL/USD"].quote.price, 200);
+    assert.equal(d["SOL/USD"].quote.stale, true);
+    assert.equal(Date.parse(d["SOL/USD"].quote.asOf), staleStamp * 1000);
+    assert(!calls.some((x) => x.hostname === "api.twelvedata.com"));
   },
 );
 await check(

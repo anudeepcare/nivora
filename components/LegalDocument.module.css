@@ -101,8 +101,10 @@
   white-space: nowrap;
 }
 
-.document[data-document] :global(.document-layout) > nav a:hover {
-  background: var(--plaid-ice, var(--surface-2));
+@media (hover: hover) and (pointer: fine) {
+  .document[data-document] :global(.document-layout) > nav a:hover {
+    background: var(--plaid-ice, var(--surface-2));
+  }
 }
 
 :global(#auryn-app) .document[data-document] :global(.document-reading) {
@@ -199,12 +201,6 @@
   color: var(--plaid-ink, var(--ink));
   font-size: 16px;
   font-weight: 550;
-}
-
-.helpTopic summary:hover,
-.methodologyDetails summary:hover {
-  border-radius: 10px;
-  background: var(--plaid-canvas, var(--surface-2));
 }
 
 .document[data-document] :is(.helpTopic, .methodologyDetails) p {

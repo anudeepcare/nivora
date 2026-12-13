@@ -1,6 +1,6 @@
 {
   "product": "AURYN",
-  "layoutRelease": "auryn-flow-20261211",
-  "check": "Choose a headline on Today and inspect its closing history. Open Research for Atlas and other studies.",
-  "baseCommit": "cf59d29"
+  "version": "1.1.0-rc.1",
+  "layoutRelease": "auryn-workspace-20261213",
+  "check": "Open a stock in Research, choose Atlas and select Peers."
 }

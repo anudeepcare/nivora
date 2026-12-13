@@ -118,9 +118,11 @@
   font-size: 14px;
   text-decoration: none;
 }
-.page :global(.settings-section-links) a:hover {
-  color: var(--accent-text, var(--blue));
-  background: var(--blue-soft);
+@media (hover: hover) and (pointer: fine) {
+  .page :global(.settings-section-links) a:hover {
+    color: var(--accent-text, var(--blue));
+    background: var(--blue-soft);
+  }
 }
 .page :global(.workspace-settings-groups) {
   grid-area: preferences;

@@ -114,7 +114,6 @@ export default function Contact() {
       </header>
       <div className="support-frame">
         <section className="support-introduction">
-          <span className="edge-eyebrow">WE’RE LISTENING</span>
           <h1>How can we help?</h1>
           <p>
             <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
@@ -123,7 +122,6 @@ export default function Contact() {
           <p>
             <ContextLink page="help">Browse help</ContextLink>
           </p>
-          <small>App version {APP_VERSION}</small>
           <div className="support-promise">
             <ShieldCheck size={20} />
             <div>

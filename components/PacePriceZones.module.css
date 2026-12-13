@@ -151,10 +151,15 @@
   background: transparent;
   color: inherit;
 }
-.zones.zones.zones tbody tr > :is(th, td),
-.zones.zones.zones tbody tr:hover > :is(th, td) {
+.zones.zones.zones tbody tr > :is(th, td) {
   background: transparent;
   color: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .zones.zones.zones tbody tr:hover > :is(th, td) {
+    background: transparent;
+    color: inherit;
+  }
 }
 .zones.zones.zones tbody tr[data-current="true"] > :is(th, td) {
   background: #d6f35a16;

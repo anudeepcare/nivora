@@ -59,8 +59,10 @@
   border-radius: 8px;
   padding: 8px 10px;
 }
-.ask-evidence-strip .ask-evidence-actions > button:enabled:hover {
-  background: var(--blue-soft);
+@media (hover: hover) and (pointer: fine) {
+  .ask-evidence-strip .ask-evidence-actions > button:enabled:hover {
+    background: var(--blue-soft);
+  }
 }
 .ask-evidence-strip
   :is(.ask-evidence-recheck, .ask-evidence-actions > button):focus-visible {

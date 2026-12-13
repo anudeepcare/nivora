@@ -106,6 +106,37 @@ export default function OwnerAccess() {
       setBusy(false);
     }
   }
+  const sections = [
+    ["people", "People"],
+    ["features", "Features"],
+    ["payments", "Payments"],
+    ["support", "Support"],
+    ["handbook", "Owner handbook"],
+    ["evidence", "Validation & records"],
+  ];
+  function selectPanel(id: string) {
+    if (
+      id !== "handbook" &&
+      handbookChapterFromHash(window.location.hash) !== null
+    )
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    setPanel(id);
+    setMessage("");
+  }
+  const filteredMembers = (data?.grants ?? []).filter(
+    (g) =>
+      g.email.toLowerCase().includes(memberSearch.toLowerCase()) &&
+      (memberFilter === "all" ||
+        (g.revoked_at
+          ? "revoked"
+          : Date.parse(g.expires_at) <= Date.now()
+            ? "expired"
+            : "active") === memberFilter),
+  );
   if (!access.owner)
     return (
       <section className="membership-state">
@@ -118,7 +149,7 @@ export default function OwnerAccess() {
       <Link className={styles.back} href="/settings">
         ← Back to settings
       </Link>
-      <header className={styles.heading}>
+      <header className={styles.heading} data-admin-heading="">
         <div>
           <h1>Admin controls</h1>
           {data && (
@@ -163,34 +194,29 @@ export default function OwnerAccess() {
             <option value="pro">Pro</option>
           </select>
         </label>
+        <label className={styles.sectionChoice}>
+          Section
+          <select
+            aria-label="Admin section"
+            value={panel}
+            onChange={(e) => selectPanel(e.currentTarget.value)}
+          >
+            {sections.map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
       </header>
       <nav className="admin-section-nav" aria-label="Admin sections">
-        {[
-          ["people", "People"],
-          ["features", "Features"],
-          ["payments", "Payments"],
-          ["support", "Support"],
-          ["handbook", "Owner handbook"],
-          ["evidence", "Validation & records"],
-        ].map(([id, label]) => (
+        {sections.map(([id, label]) => (
           <button
             type="button"
             key={id}
             aria-pressed={panel === id}
             aria-controls={`admin-${id}`}
-            onClick={() => {
-              if (
-                id !== "handbook" &&
-                handbookChapterFromHash(window.location.hash) !== null
-              )
-                window.history.replaceState(
-                  null,
-                  "",
-                  window.location.pathname + window.location.search,
-                );
-              setPanel(id);
-              setMessage("");
-            }}
+            onClick={() => selectPanel(id)}
           >
             {id === "people" ? (
               <Users size={17} aria-hidden="true" />
@@ -365,114 +391,93 @@ export default function OwnerAccess() {
                 </select>
               </label>
             </div>
-            {!data.grants.some(
-              (g) =>
-                g.email.toLowerCase().includes(memberSearch.toLowerCase()) &&
-                (memberFilter === "all" ||
-                  (g.revoked_at
-                    ? "revoked"
-                    : Date.parse(g.expires_at) <= Date.now()
-                      ? "expired"
-                      : "active") === memberFilter),
-            ) && <p>No members match this filter.</p>}
-            <div className={styles.tableWrap}>
-              <table className={styles.members}>
-                <caption className="sr-only">
-                  Complimentary member access
-                </caption>
-                <thead>
-                  <tr>
-                    <th>Member</th>
-                    <th>Group</th>
-                    <th>Access</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.grants.length ? (
-                    data.grants
-                      .filter(
-                        (g) =>
-                          g.email
-                            .toLowerCase()
-                            .includes(memberSearch.toLowerCase()) &&
-                          (memberFilter === "all" ||
-                            (g.revoked_at
-                              ? "revoked"
-                              : Date.parse(g.expires_at) <= Date.now()
-                                ? "expired"
-                                : "active") === memberFilter),
-                      )
-                      .map((g) => (
-                        <tr key={g.user_id}>
-                          <td data-label="Member">
-                            <strong>{g.email}</strong>
-                          </td>
-                          <td data-label="Group">{g.cohort}</td>
-                          <td data-label="Access">
-                            <small>
-                              {g.revoked_at
-                                ? "Revoked"
-                                : Date.parse(g.expires_at) < Date.now()
-                                  ? "Expired"
-                                  : `Until ${new Date(g.expires_at).toLocaleString()} · ${Math.max(0, Math.ceil((Date.parse(g.expires_at) - Date.now()) / 86400000))} days left`}
-                            </small>
-                          </td>
-                          <td
-                            data-label="Actions"
-                            className="admin-member-actions"
-                          >
-                            <button
-                              type="button"
-                              className="button"
-                              disabled={busy}
-                              onClick={() => {
-                                setEmail(g.email);
-                                setCohort(g.cohort);
-                                setExpiry(
-                                  new Date(
-                                    Math.max(
-                                      Date.now(),
-                                      Date.parse(g.expires_at),
-                                    ) +
-                                      30 * 86400000 -
-                                      new Date().getTimezoneOffset() * 60000,
-                                  )
-                                    .toISOString()
-                                    .slice(0, 16),
-                                );
-                                setDuration(null);
-                                setMessage(
-                                  `Review the new date for ${g.email}, then give access to save.`,
-                                );
-                                grantDialog.current?.showModal();
-                              }}
-                            >
-                              Extend 30 days
-                            </button>
-                            <button
-                              className="button"
-                              disabled={busy || !!g.revoked_at}
-                              onClick={() =>
-                                void save({
-                                  action: "revoke",
-                                  userId: g.user_id,
-                                })
-                              }
-                            >
-                              Revoke
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                  ) : (
+            {!filteredMembers.length ? (
+              <p className={styles.noMembers} role="status">
+                {data.grants.length
+                  ? "No members match this filter."
+                  : "No complimentary grants yet."}
+              </p>
+            ) : (
+              <div className={styles.tableWrap}>
+                <table className={styles.members}>
+                  <caption className="sr-only">
+                    Complimentary member access
+                  </caption>
+                  <thead>
                     <tr>
-                      <td colSpan={4}>No complimentary grants yet.</td>
+                      <th>Member</th>
+                      <th>Group</th>
+                      <th>Access</th>
+                      <th>Actions</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {filteredMembers.map((g) => (
+                      <tr key={g.user_id}>
+                        <td data-label="Member">
+                          <strong>{g.email}</strong>
+                        </td>
+                        <td data-label="Group">{g.cohort}</td>
+                        <td data-label="Access">
+                          <small>
+                            {g.revoked_at
+                              ? "Revoked"
+                              : Date.parse(g.expires_at) < Date.now()
+                                ? "Expired"
+                                : `Until ${new Date(g.expires_at).toLocaleString()} · ${Math.max(0, Math.ceil((Date.parse(g.expires_at) - Date.now()) / 86400000))} days left`}
+                          </small>
+                        </td>
+                        <td
+                          data-label="Actions"
+                          className="admin-member-actions"
+                        >
+                          <button
+                            type="button"
+                            className="button"
+                            disabled={busy}
+                            onClick={() => {
+                              setEmail(g.email);
+                              setCohort(g.cohort);
+                              setExpiry(
+                                new Date(
+                                  Math.max(
+                                    Date.now(),
+                                    Date.parse(g.expires_at),
+                                  ) +
+                                    30 * 86400000 -
+                                    new Date().getTimezoneOffset() * 60000,
+                                )
+                                  .toISOString()
+                                  .slice(0, 16),
+                              );
+                              setDuration(null);
+                              setMessage(
+                                `Review the new date for ${g.email}, then give access to save.`,
+                              );
+                              grantDialog.current?.showModal();
+                            }}
+                          >
+                            Extend 30 days
+                          </button>
+                          <button
+                            className="button"
+                            disabled={busy || !!g.revoked_at}
+                            onClick={() =>
+                              void save({
+                                action: "revoke",
+                                userId: g.user_id,
+                              })
+                            }
+                          >
+                            Revoke
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
             <details className={styles.danger}>
               <summary>End group access</summary>
               <p>
