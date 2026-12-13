@@ -80,6 +80,45 @@
       }
     }
   }
+  if (innerWidth >= 768) {
+    for (const grid of document.querySelectorAll(
+      "[data-saved-companies], [data-series-board]",
+    )) {
+      const tiles = [...grid.querySelectorAll(":scope > article")].filter(
+        (t) => t.offsetWidth,
+      );
+      if (!tiles.length) continue;
+      if (Math.abs(box(tiles.at(-1)).right - box(grid).right) > 2)
+        bad.add("unfinished row " + name(grid));
+      if (grid.hasAttribute("data-saved-companies")) {
+        const rows = new Map();
+        for (const tile of tiles) {
+          const y = box(tile).top,
+            quote = box(tile.children[1]).top;
+          if (Math.abs((rows.get(y) ?? quote) - quote) > 1)
+            bad.add("misaligned prices");
+          rows.set(y, quote);
+        }
+      }
+    }
+    const date = document.querySelector(
+      "dialog[open] [data-transaction-fields] input[type=date]",
+    );
+    if (date && box(date).right > box(date.closest("label")).right + 1)
+      bad.add("transaction date spills into next column");
+    for (const e of document.querySelectorAll(
+      ".accumulation-desk > [data-research-disclosure], .accumulation-desk > [aria-label='Pace historical evidence']",
+    )) {
+      const prev = e.previousElementSibling;
+      if (
+        prev?.offsetHeight &&
+        e.offsetHeight &&
+        style(prev).borderBottomWidth === "1px" &&
+        box(e).top - box(prev).bottom < 8
+      )
+        dup.add("Pace panel gap");
+    }
+  }
   return [
     [...bad],
     [...dup],

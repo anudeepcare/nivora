@@ -8,7 +8,7 @@
     "window-controls-overlay",
     "standalone"
   ],
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#080d18",
   "theme_color": "#080d18",
   "icons": [

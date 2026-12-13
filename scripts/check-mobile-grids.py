@@ -290,8 +290,12 @@ async def run():
             await pg.wait_for_timeout(700)
 
         async def scan(name):
-            for width in (320, 375, 402, 430, 768, 820, 1024, 1366):
-                await pg.set_viewport_size(dict(width=width, height=874))
+            # Rotate the same live page, then return to portrait.
+            sizes = [(w, 874) for w in (320, 375, 402, 430, 600)]
+            for x, y in [(768, 1024), (820, 1180), (834, 1194), (1024, 1366)]:
+                sizes.extend([(x, y), (y, x)])
+            for width, height in sizes + [(834, 1194)]:
+                await pg.set_viewport_size(dict(width=width, height=height))
                 await pg.wait_for_timeout(120)
                 result = await pg.evaluate(audit)
                 if name == "portfolio" and width <= 860:
@@ -302,15 +306,17 @@ async def run():
                       const card = document.querySelector('[data-atlas="wealth"]');
                       const rows = document.querySelector('#portfolio-holdings');
                       const gap = card.getBoundingClientRect().top - tabs.getBoundingClientRect().bottom;
-                      return {gap, divider: getComputedStyle(rows).borderTopWidth};
+                      const below = rows.getBoundingClientRect().top - card.getBoundingClientRect().bottom;
+                      return {gap, below, divider: getComputedStyle(rows).borderTopWidth};
                     }""")
-                    if spacing["gap"] < 8 or spacing["divider"] != "0px":
+                    if spacing["gap"] < 8 or (spacing["divider"] != "0px" if width < 768 else spacing["below"] < 8):
                         issues.append([name, width, spacing])
                 if any(result):
                     issues.append([name, width, result])
             await pg.set_viewport_size(dict(width=402, height=874))
             print("Checked", name)
 
+        assert json.loads(Path("public/manifest.webmanifest").read_text()).get("orientation", "any") == "any"
         await visit("research", "[data-atlas=library]")
         await scan("Saved companies")
         await pg.locator('a[href*="/research/MSFT"]:visible').first.click()
@@ -326,6 +332,10 @@ async def run():
             await picker.input_value() == "NVDA"
             and "NVIDIA" in await pg.locator("h1").first.inner_text()
         )
+        for tab, target in [("Pace", ".policy-rules"), ("Indicators", "[data-series-board] article")]:
+            await pg.get_by_label("Research section", exact=True).select_option(label=tab, force=True)
+            await pg.locator(target).first.wait_for()
+            await scan(tab)
         for path, selector in [
             ("overview", "[data-atlas=moves]"),
             ("watchlist", "[data-atlas=watchlist]"),
@@ -344,7 +354,12 @@ async def run():
         for n, name in enumerate(("Record", "Balances", "Add purchase")):
             await pg.locator('[aria-label="Portfolio actions"] button').nth(n).click()
             await pg.locator("dialog[open]").first.wait_for()
+            if name == "Record":
+                account = pg.locator('dialog[open] input[name="account"]').first
+                await account.fill("Rotation test")
             await scan(name)
+            if name == "Record":
+                assert await account.input_value() == "Rotation test"
             await pg.keyboard.press("Escape")
         await visit("options", 'select[aria-label="Market research view"]')
         for kind in (

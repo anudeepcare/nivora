@@ -1691,6 +1691,19 @@
       &:not(:nth-child(3n + 1)) {
         border-left: var(--rule);
       }
+      @media (min-width: 1040px) {
+        &:last-of-type:nth-of-type(3n + 1) {
+          grid-column: 1 / -1;
+        }
+        &:last-of-type:nth-of-type(3n + 2) {
+          grid-column: span 2;
+        }
+      }
+      @media (min-width: 641px) and (max-width: 1039px) {
+        &:last-of-type:nth-of-type(odd) {
+          grid-column: 1 / -1;
+        }
+      }
     }
     & > :is(details, footer, section) {
       margin: 0;
