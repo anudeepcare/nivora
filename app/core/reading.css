@@ -1407,7 +1407,6 @@
     main#content
     :is(
       .approved-home [aria-label="Largest moves across your list"],
-      .approved-home [data-section="news"] > div[data-reading-list],
       .approved-research-page [aria-label="Decision Atlas"] > div:first-child,
       .approved-research-page .accumulation-desk-head,
       .approved-research-page [data-price-workbench],
@@ -1416,9 +1415,7 @@
       .approved-research-page [aria-label="Source ranges by horizon"],
       .approved-research-page .ownership-picture,
       .approved-research-page [aria-label="Historical indicator overview"],
-      .approved-portfolio [aria-label="Portfolio summary"],
       .discover-workspace [aria-label="Company evidence map"],
-      .approved-research-home [data-saved-companies],
       .approved-research-page section.earnings-workspace
     ) {
     min-width: 0;
@@ -1908,20 +1905,12 @@
     main#content
     .approved-research-home
     [data-saved-companies]
-    article[data-trend-symbol]:first-child {
-    border-top: 0;
-  }
-  #auryn-app
-    .product[data-shell][data-edition]
-    main#content
-    .approved-research-home
-    [data-saved-companies]
     article[data-trend-symbol]
     h3 {
     display: block;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
     font: 500 0.8125rem/1.4 var(--font-ui);
     color: var(--muted);
     margin: 1px 0 0;

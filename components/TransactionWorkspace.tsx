@@ -586,8 +586,8 @@ function DirectTransactionRecord({
   return (
     <section className={`${s.root} ${s.direct}`}>
       <p>
-        Record dated activity in your USD transaction ledger. This does not add
-        or change snapshot Holdings.
+        This updates your USD transaction ledger. Snapshot holdings stay
+        unchanged.
       </p>
       <form onSubmit={record}>
         <fieldset
@@ -600,7 +600,7 @@ function DirectTransactionRecord({
             !resource.data
           }
         >
-          <div className={s.formGrid}>
+          <div className={s.formGrid} data-transaction-fields="">
             <label>
               Activity
               <select

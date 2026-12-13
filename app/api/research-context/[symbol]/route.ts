@@ -63,7 +63,14 @@ export async function GET(
         },
         86400000,
       ),
-      candidates = selectPeers(raw, symbol, field, value, marketCap);
+      candidates = selectPeers(
+        raw,
+        symbol,
+        field,
+        value,
+        marketCap,
+        f.company?.name ?? f.name,
+      );
     if (!candidates.length && industry && sector) {
       field = "sector";
       value = sector;
@@ -79,7 +86,14 @@ export async function GET(
         },
         86400000,
       );
-      candidates = selectPeers(raw, symbol, field, value, marketCap);
+      candidates = selectPeers(
+        raw,
+        symbol,
+        field,
+        value,
+        marketCap,
+        f.company?.name ?? f.name,
+      );
     }
     return privateJson({
       symbol,

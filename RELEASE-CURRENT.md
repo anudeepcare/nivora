@@ -9,11 +9,51 @@ The 1.1.0-rc.1 candidate ships as complete source at the archive root. No deploy
 - Portfolio > Performance switches between Holdings prices and Actual account. Today's holdings at past prices can be compared with SPY and QQQ. This is a hypothetical price comparison.
 - Research > Atlas > Peers opens a comparison of growth, operating margin and price returns. Change peers to enter up to three stocks. Open peer analysis passes the selected tickers to Compare. Save comparison requires a signed-in account.
 - Research > Atlas > Business > Operating history shows compact annual charts with separate label rows. Research > Pace has larger range controls. On a phone, use the Section menu in Admin and Quick filters in Stock screener.
-- Guides & legal > What's new lists the changes. The public /auryn-release.json path identifies this source as auryn-workspace-20261213 without adding a build number to the footer.
+- Guides & legal > What's new lists the changes. The public /auryn-release.json path identifies this source as auryn-mobile-20261213-r2 without adding a build number to the footer.
+
+## Mobile refinement | December 13, 2026
+
+A panel draws its outside edge. Its rows draw one divider between adjacent entries. When two columns stack, the divider changes direction. This applies to the shared layouts in Today, Research, Watchlist and Portfolio. The changes also cover long earnings summaries, price risk, alerts, the ETF form, transaction dates and narrow legal headers.
+
+- Research starts loading data and the page together on selection. A dated quote can appear while the rest loads. Reopening a recent ticker reuses its research when still available. The startup screen can still appear during initial sign-in or recovery.
+- On phones, Portfolio waits to request history until Performance opens. Prices for a basket load in bounded parallel requests. Holdings, Performance and Allocation share fewer repeated totals. The allocation list shows percentages. Amounts in the contribution chart keep the currency sign and cents together.
+- Peers checks for duplicate listings by normalizing company names. A depositary receipt and its corresponding ordinary shares can otherwise count twice. This is a name-based check and can miss spelling differences or merge matching names. The peer median excludes the selected stock.
+- The price heatmap accepts valid top-level price fields even when unused nested metrics have an unexpected format. It still rejects unusable price evidence. The original live provider response was unavailable for replay.
 
 ## Verification
 
-All 2,833 automated tests, type checks, lint, production build and offline API checks passed locally. UI checks used simulated data in Chromium. Before release confirm a signed-in account and the installed iOS app with real provider data, including the BE close discrepancy and NBIS zero-volume dates from the previous audit.
+The local production build, 2,835 automated tests, lint, type checks, formatting, data audit and offline API checks passed. The cache test now distinguishes the identity check by its request path because the compiled account host can differ from the fixture host.
+
+The browser review exercised 67 screens and interaction states at 320, 375, 402, 430, 768, 820, 1024 and 1366 CSS pixels. Additional checks covered populated and missing data, dark appearance, signed-out pages, long names and large dollar values. The last layout changes were rechecked on affected pages. These were Chromium checks with synthetic responses. Some panels exercised their missing-data states.
+
+### Local timing comparison
+
+Three runs per version used a 402 × 874 touch viewport with 180 ms added to route responses and 350 ms added to research responses. Times are medians from a saved company click or picker change. The baseline was the Workspace Flow archive. The comparison used the revised loading path before final layout adjustments.
+
+| Observation | Baseline | Revised |
+| --- | ---: | ---: |
+| Start of MSFT research request | 709 ms | 79 ms |
+| MSFT research page visible | 1,869 ms | 1,142 ms |
+| Switch to NVDA in company picker | 1,105 ms | 593 ms |
+| Blank heading between Research and MSFT | 3 of 3 runs | 0 of 3 runs |
+
+These numbers measure when the page appears. Secondary panels can still be loading. The test uses simulated network delays and does not measure real market-provider latency.
+
+### Repeat the regression check
+
+Use a local test build with Node 24, Python Playwright and Chromium. From the project root run the commands below. Use the synthetic project URL so the fixture cookie matches the compiled app. Keep your deployment environment separate.
+
+```sh
+npm ci
+NEXT_PUBLIC_SUPABASE_URL=https://auryntest.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=fake-key-test-only npm run build
+npm run start -- -H 127.0.0.1 -p 3000
+```
+
+In another terminal run `python scripts/check-mobile-grids.py 3000`. Set `AURYN_CHROMIUM_PATH` for a custom executable. The check intercepts application requests with synthetic data. It flags overflow, coincident borders, split amounts, extra initial history requests and a late AAPL response replacing NVDA. Inspect layout changes visually as well. A clean geometry check cannot establish that every intended divider is present.
+
+### Before rollout
+
+On an installed iPhone PWA, open a saved ticker on cellular, switch quickly between two other tickers, then use Back. Check the selected company and quote date after resuming. In Portfolio, open Record with the keyboard displayed, check the date field and scroll to the submit button without saving. Verify the heatmap with a real response and revisit the previously reported BE close discrepancy and NBIS zero-volume dates. This handoff leaves preproduction and production unchanged.
 
 ## Earlier notes
 

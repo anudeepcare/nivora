@@ -51,8 +51,15 @@ export function AccessBoundary({ children }: { children: React.ReactNode }) {
         if (!alive) return;
         setError("");
         setAccess((old) => {
-          if (old && JSON.stringify(old) !== JSON.stringify(a))
-            clearAccountCache();
+          if (old) {
+            if (JSON.stringify(old) === JSON.stringify(a)) return old;
+            // Counters change as stocks open. Only policy changes invalidate data.
+            if (
+              JSON.stringify({ ...old, researchUsed: a.researchUsed }) !==
+              JSON.stringify(a)
+            )
+              clearAccountCache();
+          }
           return a;
         });
       } catch (e) {

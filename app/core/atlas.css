@@ -147,7 +147,9 @@
     }
     & > [data-leaders] {
       padding: 10px var(--inset) 14px;
-      border-inline-start: var(--rule);
+      @media (min-width: 1081px) {
+        border-inline-start: var(--rule);
+      }
     }
     & [data-reading-list] > a[data-move] {
       background: none;
@@ -1374,7 +1376,7 @@
     & .statement-snapshot {
       margin: 0;
     }
-    @media (max-width: 999px) {
+    @media (max-width: 1100px) {
       grid-template-columns: minmax(0, 1fr);
       & > aside {
         border-inline-start: 0;
@@ -2015,8 +2017,10 @@
         font: 430 0.8rem/1.5 var(--font-ui);
         color: var(--muted);
       }
-      &:nth-child(even) {
-        border-left: var(--rule);
+      @media (min-width: 768px) {
+        &:nth-child(even) {
+          border-left: var(--rule);
+        }
       }
       &:nth-child(n + 3) {
         border-top: var(--rule);

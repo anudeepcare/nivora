@@ -1,4 +1,6 @@
 import { providerFixtureFunction } from "./helpers/sentisense-transport.mjs";
+import { dateLabel } from "../lib/format.ts";
+import { marketTime } from "../lib/market-time.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -33,9 +35,10 @@ function fn(file, name, b) {
       target: ts.ScriptTarget.ES2022,
     },
   }).outputText;
-  return providerFixtureFunction(...Object.keys(b), js + `;return ${name}`)(
-    ...Object.values(b),
-  );
+  return providerFixtureFunction(
+    ...Object.keys(b),
+    js + `;return ${name}`,
+  )(...Object.values(b));
 }
 function server() {
   return fn("lib/earnings-analysis.server.ts", "readEarningsAnalysis", {
@@ -68,6 +71,8 @@ function render(data) {
   }).outputText;
   const b = {
     React,
+    dateLabel,
+    marketTime,
     Link: ({ children, ...p }) => React.createElement("a", p, children),
     useResource: () => ({ data, loading: false, error: "" }),
     s: new Proxy({}, { get: (_, k) => k }),

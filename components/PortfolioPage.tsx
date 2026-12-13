@@ -25,7 +25,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FeatureGate } from "./Access";
 import AccountBalances from "./AccountBalances";
 import ApprovedPortfolioChart from "./ApprovedPortfolioChart";
@@ -64,6 +64,19 @@ import {
 export function Portfolio() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [focus, setFocus] = useState("Holdings");
+  // On phones Performance is a separate tab. Preserve its chart and selected
+  // date once visited, but do not fetch the entire portfolio just to show holdings.
+  const [historyOpened, setHistoryOpened] = useState(false);
+  useEffect(() => {
+    if (historyOpened) return;
+    const wide = window.matchMedia("(min-width: 861px)");
+    const reveal = () => {
+      if (wide.matches) setHistoryOpened(true);
+    };
+    reveal();
+    wide.addEventListener("change", reveal);
+    return () => wide.removeEventListener("change", reveal);
+  }, [historyOpened]);
   const preferences = useWorkspacePreferences();
   const state = useWorkspaceData("portfolio"),
     { workspace, quotes, model, q, prefix } = state;
@@ -202,6 +215,7 @@ export function Portfolio() {
             key={name}
             aria-pressed={focus === name}
             onClick={() => {
+              if (name === "Performance") setHistoryOpened(true);
               setFocus(name);
               if (window.matchMedia("(min-width: 861px)").matches) {
                 const target = document.getElementById(
@@ -242,18 +256,20 @@ export function Portfolio() {
           className={reference.history}
           aria-label="Portfolio history"
         >
-          <AccountHistory
-            readOnly
-            key={historyVersion}
-            onReviewRecords={openTransaction}
-            currentHoldingsHistory={
-              <ApprovedPortfolioChart
-                positions={positions}
-                quotes={quotes.data}
-                compact
-              />
-            }
-          />
+          {historyOpened && (
+            <AccountHistory
+              readOnly
+              key={historyVersion}
+              onReviewRecords={openTransaction}
+              currentHoldingsHistory={
+                <ApprovedPortfolioChart
+                  positions={positions}
+                  quotes={quotes.data}
+                  compact
+                />
+              }
+            />
+          )}
         </section>
         <div
           id="portfolio-allocation"

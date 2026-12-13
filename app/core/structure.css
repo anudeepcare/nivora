@@ -1,0 +1,466 @@
+/* One panel owns the perimeter. Interior lists and grids own only their seams. */
+html #auryn-app .product[data-shell][data-edition] main#content {
+  --seam: 1px solid var(--line);
+  --gutter: clamp(12px, 3.5vw, 18px);
+  & [data-atlas="briefing"] > [data-reading-list],
+  & [data-atlas="library"] [data-saved-companies],
+  & [data-atlas="business"] [data-quick-read] > div,
+  & [data-atlas="wealth"] > [aria-label="Portfolio summary"] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  & [data-atlas="briefing"] > [data-reading-list] {
+    padding: 8px var(--inset) 12px;
+  }
+  & [data-atlas="library"] [data-saved-companies] {
+    padding: 0;
+    margin: 0;
+    & article[data-trend-symbol] {
+      border-top: var(--seam);
+      border-radius: 0;
+      padding: 12px var(--inset);
+    }
+    & article[data-trend-symbol] h3 {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+      overflow: visible;
+      display: block;
+    }
+  }
+  & [data-atlas="library"] [data-trend-layout] > div:first-child h2,
+  & #home-market-pulse,
+  & [aria-label="Today’s highlights"] h2,
+  &
+    .approved-portfolio
+    :is(#portfolio-performance, .portfolio-allocation-panel)
+    h2 {
+    font: 650 1.0625rem/1.32 var(--font-ui);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  & [aria-label="Today’s highlights"] {
+    margin: 0;
+    padding: var(--gutter);
+    background: var(--card);
+    border: var(--seam);
+    border-radius: 14px;
+    & [data-holding-impact] {
+      padding: 12px 0 0;
+      margin-top: 10px;
+      border: 0;
+      border-top: var(--seam);
+      border-radius: 0;
+      background: none;
+    }
+    & [data-holding-impact] b {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  & ul[aria-label^="Followed companies,"] > li {
+    border-block: 0;
+    & + li {
+      border-top: var(--seam);
+    }
+  }
+  & [data-atlas="business"] [data-quick-read] {
+    border: 0;
+    border-radius: 0;
+    border-top: var(--seam);
+    & > div {
+      margin: 8px 0 0;
+    }
+  }
+  & .advanced-dashboard [data-atlas="risk"] > article:first-child {
+    border: 0;
+  }
+  & form.alert-builder + .empty {
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+  }
+  & [data-today-closing] > div:first-child {
+    border-bottom: 0;
+  }
+  & [data-reading-list] > ul[aria-label^="Followed companies,"] {
+    border: 0;
+    @media (min-width: 1101px) {
+      border-top: var(--seam);
+    }
+  }
+  @media (min-width: 768px) and (max-width: 920px) {
+    &
+      .approved-research-page
+      .accumulation-desk
+      :is(
+        details[data-fold] + details,
+        .pace-rationale + [aria-label^="Previous 12 months"]
+      ) {
+      margin-block-start: 12px;
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1080px) {
+    & [data-atlas="moves"] {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      & > [data-leaders] {
+        border-inline-start: 0;
+        border-top: var(--seam);
+      }
+      & > [data-session-brief] {
+        border-radius: 14px 14px 0 0;
+      }
+    }
+  }
+  @media (max-width: 767px) {
+    & [aria-label="Earnings evidence"] tbody tr td:nth-child(n) {
+      padding: 0;
+    }
+  }
+  & .approved-portfolio {
+    & [data-atlas="wealth"] [data-kind="return"][data-tone="negative"] strong {
+      color: var(--red);
+    }
+    & [data-atlas="wealth"] [data-summary-metric] strong {
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+    & [data-asset-mix] span b {
+      white-space: nowrap;
+    }
+    & .holding-tools {
+      border-top: 0;
+    }
+    & .weight-dial .dial-keys button {
+      display: grid;
+      grid-template-columns: 9px minmax(0, 1fr) max-content;
+      width: 100%;
+      text-align: start;
+      gap: 7px;
+      align-items: center;
+      min-height: 44px;
+      padding: 6px 8px;
+      & span {
+        overflow-wrap: anywhere;
+      }
+      & strong {
+        font: 600 0.8125rem/1.3 var(--font-ui);
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+  @media (max-width: 860px) {
+    & .approved-portfolio[data-portfolio-focus] {
+      & > .portfolio-sections {
+        margin-bottom: 12px;
+      }
+      & [data-atlas="wealth"] {
+        margin-block: 0;
+      }
+      & [data-portfolio-layout] > #portfolio-holdings {
+        border-top: none;
+        padding-top: 0;
+      }
+      & .holding-tools {
+        margin-block: 12px 6px;
+      }
+      &:not([data-portfolio-focus="Holdings"]) > [data-atlas="wealth"] {
+        display: none;
+      }
+      & [data-atlas="wealth"] > [aria-label="Portfolio summary"] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0;
+        gap: 0;
+        & > [data-summary-metric] {
+          border: 0;
+          padding: 12px var(--gutter);
+          min-width: 0;
+          & + [data-summary-metric] {
+            border-top: var(--seam);
+          }
+          &:first-child {
+            grid-column: 1/-1;
+            border-radius: 13px 13px 0 0;
+          }
+          &[data-kind="return"] {
+            grid-column: 1/-1;
+            display: flex;
+            flex-flow: row wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px 12px;
+          }
+          &[data-kind="return"] small {
+            flex-basis: 100%;
+          }
+          &:nth-child(4) {
+            border-left: var(--seam);
+          }
+        }
+      }
+      & [data-atlas="wealth"] [data-asset-mix] {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px var(--gutter);
+        & > :is(div, small) {
+          flex: 1 0 100%;
+        }
+        & > span {
+          white-space: nowrap;
+          font-size: 0.8125rem;
+        }
+      }
+      & #portfolio-performance,
+      & #portfolio-allocation .portfolio-allocation-panel {
+        margin: 0;
+        min-width: 0;
+        background: var(--card);
+        padding: var(--gutter);
+        border: var(--seam);
+        border-radius: 14px;
+        box-shadow: none;
+      }
+      & #portfolio-allocation {
+        padding: 0;
+        margin: 0;
+        border: 0;
+        & .weight-dial {
+          width: 100%;
+          display: grid;
+          grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+          gap: 10px;
+          align-items: center;
+          padding: 0;
+          & > svg {
+            width: 100%;
+            height: auto;
+            max-width: 180px;
+            justify-self: center;
+          }
+          & > div {
+            width: 100%;
+            min-width: 0;
+          }
+          & > div > span {
+            display: none;
+          }
+          & .dial-keys button {
+            font-size: 0.875rem;
+          }
+        }
+      }
+      & #portfolio-performance [data-series-readout] {
+        gap: 0;
+        & > div[data-benchmark] {
+          padding-block: 8px;
+          row-gap: 1px;
+          & strong {
+            white-space: nowrap;
+          }
+        }
+        & > p {
+          padding: 8px 0 0;
+          margin: 0;
+          font-size: 0.8125rem;
+        }
+      }
+    }
+    & [data-market-workspace] > section:not([data-atlas]) {
+      min-width: 0;
+      max-width: 100%;
+      margin: 0;
+      padding: var(--gutter);
+      border: var(--seam);
+      border-radius: 14px;
+      background: var(--card);
+      & > header:first-child {
+        padding: 0;
+        margin: 0 0 12px;
+        & h2 {
+          font: 650 1.0625rem/1.35 var(--font-ui);
+          margin: 0 0 4px;
+        }
+        & p {
+          font-size: 0.875rem;
+          line-height: 1.5;
+          margin: 0;
+        }
+      }
+      & > details > summary {
+        min-height: 44px;
+        align-content: center;
+      }
+    }
+    & [aria-label="ETF screener"] form {
+      display: grid;
+      gap: 12px;
+      padding: 0;
+      margin: 8px 0;
+      background: none;
+      & > div {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+        gap: 10px;
+        padding: 0;
+        background: none;
+        margin: 0;
+        & label:first-of-type,
+        & button {
+          grid-column: 1/-1;
+        }
+        & button {
+          min-height: 44px;
+          border: var(--seam);
+          border-radius: 10px;
+        }
+        & button:not([type="button"]):enabled {
+          background: var(--journal-accent);
+          color: white;
+        }
+      }
+    }
+  }
+  @media (max-width: 380px) {
+    &
+      .approved-portfolio[data-portfolio-focus]
+      #portfolio-allocation
+      .weight-dial {
+      grid-template-columns: minmax(0, 1fr);
+      & .dial-keys {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+      }
+    }
+    &
+      .approved-portfolio[data-portfolio-focus]
+      [data-atlas="wealth"]
+      > [aria-label="Portfolio summary"]
+      > [data-summary-metric]:nth-child(n + 3) {
+      grid-column: 1/-1;
+      border-left: 0;
+      display: flex;
+      flex-flow: row wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+      & small {
+        flex-basis: 100%;
+      }
+    }
+    & [data-atlas="wealth"] [data-asset-mix] > span b {
+      display: block;
+    }
+  }
+}
+@media (max-width: 767px) {
+  html #auryn-app .product[data-shell][data-edition] dialog.dialog[open] {
+    box-sizing: border-box;
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    transform: none;
+    width: calc(100% - 20px);
+    max-width: 560px;
+    min-width: 0;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 18px 18px 0 0;
+    padding: 0 16px max(20px, env(safe-area-inset-bottom, 0px));
+    scroll-padding-top: 72px;
+    & > .dialog-head {
+      position: sticky;
+      z-index: 3;
+      top: 0;
+      background: var(--card);
+      padding: 10px 0;
+      margin: 0 0 12px;
+      border-bottom: 1px solid var(--line);
+      & h2 {
+        font: 650 1.125rem/1.35 var(--font-ui);
+        color: var(--ink);
+      }
+      & .icon-button {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+    & :is(form, fieldset, label, [data-transaction-fields]) {
+      min-inline-size: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    &
+      :is(
+        select,
+        textarea,
+        input:not([type="checkbox"], [type="radio"], [type="range"])
+      ) {
+      box-sizing: border-box;
+      display: block;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      width: 100%;
+      min-height: 44px;
+      font-size: 1rem;
+    }
+    & input[type="date"]::-webkit-date-and-time-value {
+      min-width: 0;
+      text-align: start;
+    }
+    & [data-transaction-fields] {
+      display: grid;
+      gap: 12px 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+      &
+        label:has(
+          :is([name="type"], [name="account"], [name="fee"], [name="amount"])
+        ) {
+        grid-column: 1/-1;
+      }
+      & label:has([name="date"]):not(:has(+ label [name="symbol"])) {
+        grid-column: 1/-1;
+      }
+      @media (max-width: 359px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    & form:has([data-transaction-fields]) button:not([type="button"]) {
+      width: 100%;
+      min-height: 44px;
+    }
+  }
+}
+
+/* Use a static layout while data arrives, including reduced-motion mode. */
+.research-loading .au-price small {
+  display: block;
+  color: var(--muted);
+  font: 500 0.75rem/1.4 var(--font-ui);
+}
+[data-research-placeholder] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px var(--gutter);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  margin-top: 16px;
+  & > div {
+    height: 44px;
+    background:
+      linear-gradient(var(--line) 0 0) 0 0 / 55% 10px no-repeat,
+      linear-gradient(var(--line) 0 0) 0 100% / 85% 18px no-repeat;
+    opacity: 0.62;
+  }
+}

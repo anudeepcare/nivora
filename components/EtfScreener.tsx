@@ -78,10 +78,7 @@ export default function EtfScreener() {
       <header>
         <h2>ETF screener</h2>
         <p>
-          Filter tracked funds by size, annual cost, holdings or constituent
-          data coverage. Missing values never match; results are not
-          recommendations or an exhaustive fund list. Both conditions must
-          match; sorting uses the first measurement.
+          Filter tracked funds by size, annual cost, holdings or data coverage.
         </p>
       </header>
       <ScreenerCatalog universe="ETF" />
@@ -199,8 +196,8 @@ export default function EtfScreener() {
         </div>
       </form>
       <p className={s.note}>
-        Expense ratio uses percentage points: 0.09 means 0.09%. Coverage
-        describes the fund weight with constituent data, not fund quality.
+        For expense ratios, 0.09 means 0.09%. All conditions must match. Results
+        sort by the first metric.
       </p>
       {error && <p role="status">{error}</p>}
       {result && (
@@ -313,11 +310,13 @@ export default function EtfScreener() {
       <details>
         <summary>Source and limitations</summary>
         <p className={s.note}>
-          SentiSense ETF screener. These are documented factual numeric fields,
-          not the full dynamic filter catalog. The screen response has no
-          documented preview flag; limited returned rows are disclosed using the
-          matched count. Fund prices and expense ratios on this endpoint must
-          not be confused with differently scaled quote-endpoint values.
+          Missing values are excluded. Results cover tracked funds only and do
+          not represent investment recommendations. SentiSense supplies the ETF
+          screener. These are documented factual numeric fields, not the full
+          dynamic filter catalog. The screen response has no documented preview
+          flag; limited returned rows are disclosed using the matched count.
+          Fund prices and expense ratios on this endpoint must not be confused
+          with differently scaled quote-endpoint values.
         </p>
       </details>
     </section>

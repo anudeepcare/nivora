@@ -9,9 +9,11 @@ export async function GET(
 ) {
   try {
     const { user } = await account(request, { market: true });
-    await limit(`research:${user.id}`, 12);
     const symbol = researchSymbol((await params).symbol);
-    const access = await requestAccess(request, user.id);
+    const [, access] = await Promise.all([
+      limit(`research:${user.id}`, 12),
+      requestAccess(request, user.id),
+    ]);
     await reserveAccess(user.id, access, "research", symbol);
     const data = await research(symbol);
     return privateJson(

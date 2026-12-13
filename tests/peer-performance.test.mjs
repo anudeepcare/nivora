@@ -90,3 +90,19 @@ test("only opened companies are recent, in view order, bounded and removed on ac
   clearResources(cache);
   assert.deepEqual(recentCompanies(cache), []);
 });
+test("two listings of the same company cannot supply a two-company median", () => {
+  const ordinary = {
+    ...MSFT,
+    company: { ...MSFT.company, name: "Example Electric Corporation" },
+  };
+  const adr = {
+    ...MSFT,
+    company: {
+      ...MSFT.company,
+      name: "Example Electric Corp ADR",
+      symbol: "EXADR",
+    },
+  };
+  const model = peerPerformance(APP, [ordinary, adr], 12);
+  assert.deepEqual(model.medians, { growth: null, margin: null, change: null });
+});

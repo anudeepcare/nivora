@@ -315,6 +315,7 @@
 @media (max-width: 960px) {
   .root[data-market-report] .scroll:has(td[data-field]) {
     max-height: none;
+    border-radius: 0;
     overflow: visible;
     border: 0;
     & table {
@@ -338,19 +339,29 @@
       display: grid;
       align-content: start;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 13px 16px;
-      padding: 16px 0;
+      gap: 0;
+      padding: 0;
       border-top: 1px solid var(--line);
     }
     & tbody tr td[data-field]:nth-child(n) {
       display: block;
       min-width: 0;
       max-width: none;
-      padding: 0;
+      padding: 10px;
       text-align: start;
       white-space: normal;
       overflow-wrap: anywhere;
       border: 0;
+    }
+    & tbody tr td[data-field]:nth-child(-n + 2) {
+      background: color-mix(in srgb, var(--journal-accent) 4%, var(--card));
+      font-weight: 600;
+    }
+    & tbody tr td[data-field]:nth-child(even) {
+      border-inline-start: 1px solid var(--line);
+    }
+    & tbody tr td[data-field]:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
     }
     & td[data-field]::before {
       display: block;

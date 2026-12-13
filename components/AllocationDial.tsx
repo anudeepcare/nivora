@@ -80,7 +80,8 @@ export default function AllocationDial({
               onClick={() => choose(x.symbol)}
             >
               <i style={{ background: shades[i] }} />
-              {x.symbol}
+              <span>{x.symbol}</span>
+              <strong>{percent(x.weight)}</strong>
             </button>
           ))}
         </div>

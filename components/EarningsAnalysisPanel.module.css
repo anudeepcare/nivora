@@ -89,3 +89,65 @@
     font-size: 20px;
   }
 }
+
+@media (max-width: 760px) {
+  .panel .scroll {
+    border: 0;
+    max-height: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .panel .scroll table {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .scroll tbody {
+    display: block;
+  }
+  .scroll tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    border-top: 1px solid var(--line);
+    padding: 14px 0;
+  }
+  .panel .scroll tbody tr td:nth-child(n) {
+    display: block;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+    padding: 0;
+    border: 0;
+  }
+  .panel .scroll tbody tr td:first-child {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .scroll td:first-child a {
+    font-size: 1rem;
+    font-weight: 650;
+    color: var(--journal-accent);
+  }
+  .scroll td:first-child :is(time, small) {
+    margin: 0;
+  }
+  .panel .scroll td p {
+    margin: 0 0 4px;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    line-height: 1.48;
+  }
+}

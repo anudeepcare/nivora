@@ -1,4 +1,5 @@
 "use client";
+import { openResearch } from "./ResearchOpening";
 import searchStyles from "./Search.module.css";
 import { trackAnalytics } from "@/lib/analytics-policy";
 import { useId, useEffect, useRef, useState } from "react";
@@ -191,13 +192,7 @@ export default function Search({
       onSelect(symbol);
       return;
     }
-    // Start the chosen company request alongside navigation. Research joins
-    // this account's in-flight request and handles retries on navigation.
-    if (!demo) {
-      const key = `research/${encodeURIComponent(symbol.replace("/", "-"))}`;
-      void readResource(cache, key, 300000, () => api(key)).catch(() => {});
-      void import("./Research").catch(() => {});
-    }
+    if (!demo) openResearch(cache, symbol);
     router.push(
       `${prefix}/research/${encodeURIComponent(symbol.replace("/", "-"))}`,
     );

@@ -1,4 +1,6 @@
 "use client";
+import { dateLabel } from "@/lib/format";
+import { marketTime } from "@/lib/market-time";
 import Link from "next/link";
 import { useResource } from "./Session";
 import type {
@@ -23,11 +25,7 @@ function EarningsRows({
   if (!rows.length)
     return <p role="status">No verified rows returned for this window.</p>;
   return (
-    <div
-      className={s.scroll}
-      tabIndex={0}
-      aria-label="Earnings evidence, scroll for more"
-    >
+    <div className={s.scroll} tabIndex={0} aria-label="Earnings evidence">
       <table>
         <thead>
           <tr>
@@ -53,7 +51,7 @@ function EarningsRows({
                 >
                   {r.ticker}
                 </Link>
-                <time dateTime={r.date}>{r.date}</time>
+                <time dateTime={r.date}>{dateLabel(r.date)}</time>
                 {r.period && <small>{r.period}</small>}
               </td>
               <td>
@@ -61,7 +59,8 @@ function EarningsRows({
                 {kind === "recent" ? (
                   <small>
                     Provider editorial summary. Content updated{" "}
-                    {r.generatedAt ?? "Not supplied"}.
+                    {r.generatedAt ? marketTime(r.generatedAt) : "Not supplied"}
+                    .
                   </small>
                 ) : kind === "upcoming" ? (
                   <>
@@ -130,24 +129,27 @@ export default function EarningsAnalysisPanel({
     );
   return (
     <section className={s.panel} aria-label="Earnings analysis evidence">
-      <p className={s.note}>
-        {d.preview ? "Limited provider preview. " : ""}Covered-company evidence,
-        not an exhaustive market census. Retrieved {d.retrievedAt}.
-        {d.asOf ? ` Source computed ${d.asOf}.` : ""} This loaded view may be
-        older than current source data.
-        {d.omitted > 0
-          ? ` ${d.omitted} invalid, duplicate or out-of-window rows withheld.`
-          : ""}
-      </p>
+      {(d.preview || d.omitted > 0) && (
+        <p className={s.note}>
+          {d.preview && "Limited provider preview. "}
+          {d.omitted > 0 &&
+            `${d.omitted} invalid, duplicate or out-of-window rows withheld.`}
+        </p>
+      )}
+      <details>
+        <summary>Coverage and timing</summary>
+        <p className={s.note}>
+          Selected companies only. Retrieved {marketTime(d.retrievedAt)}.
+          {d.asOf ? ` Source computed ${marketTime(d.asOf)}.` : ""} Newer
+          reports may be available.
+        </p>
+      </details>
       {view === "recent" && (
         <>
           <h3>
-            Recently reported · {d.windowStart} to {d.windowEnd}
+            {dateLabel(d.windowStart)} – {dateLabel(d.windowEnd)}
           </h3>
-          <p>
-            Up to 25 returned quarters from the last seven days. Newest first;
-            not an upcoming schedule.
-          </p>
+          <p>Up to 25 quarterly reports, newest first.</p>
           <EarningsRows rows={d.rows} kind="recent" />
         </>
       )}
@@ -160,7 +162,7 @@ export default function EarningsAnalysisPanel({
             not supplied. No missing EPS or reaction is assumed zero.
           </p>
           <h4>
-            Reported · {d.windowStart} to {d.windowEnd}
+            Reported · {dateLabel(d.windowStart)} – {dateLabel(d.windowEnd)}
           </h4>
           <p>
             {d.rows.length} shown of {d.reportedTotal ?? "unknown"} in the
@@ -168,7 +170,7 @@ export default function EarningsAnalysisPanel({
           </p>
           <EarningsRows rows={d.rows} kind="reported" />
           <h4>
-            Upcoming · {d.windowEnd} to {d.upcomingEnd}
+            Upcoming · {dateLabel(d.windowEnd)} – {dateLabel(d.upcomingEnd)}
           </h4>
           <p>
             {d.upcoming.length} shown of {d.upcomingTotal ?? "unknown"} in the
@@ -186,7 +188,8 @@ export default function EarningsAnalysisPanel({
       {view === "statistics" && d.statistics && (
         <>
           <h3>
-            Last completed week · {d.statistics.start} to {d.statistics.end}
+            Last completed week · {dateLabel(d.statistics.start)} –{" "}
+            {dateLabel(d.statistics.end)}
           </h3>
           {!d.statistics.sufficient && (
             <p role="status">

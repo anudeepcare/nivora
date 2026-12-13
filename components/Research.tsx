@@ -1,5 +1,6 @@
 "use client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import ResearchOpening, { openResearch } from "./ResearchOpening";
 import headerPaceStyles from "./ResearchHeaderPace.module.css";
 import workspacePaceStyles from "./WorkspacePace.module.css";
 import { currentPace } from "@/lib/current-pace";
@@ -241,6 +242,13 @@ export default function Research({ symbol }: { symbol: string }) {
       300000,
     ),
     baseResearch = resource.data;
+  // A just-retrieved, usable quote already accompanies a full company report.
+  const hasCurrentPrice = useMemo(() => {
+    const received = Date.parse(baseResearch?.retrievedAt ?? "");
+    const supplied = quoteHealth(baseResearch?.quote);
+    const age = Date.now() - received;
+    return !!supplied?.price && !supplied.stale && age >= 0 && age < 60000;
+  }, [baseResearch]);
   const latestQuote = useResource<
     Record<string, { company: Company; quote: Quote }>
   >(
@@ -254,6 +262,7 @@ export default function Research({ symbol }: { symbol: string }) {
         } as Record<string, { company: Company; quote: Quote }>)
       : undefined,
     60000,
+    hasCurrentPrice,
   );
   useEffect(() => {
     if (baseResearch?.company && baseResearch.company.symbol === symbol)
@@ -442,9 +451,9 @@ export default function Research({ symbol }: { symbol: string }) {
     };
   }, [tab, r?.company.symbol]);
   // Keep chart instances and their zoom intact. Only the latest selection can
-  // reposition the desk or finish its entrance, even on rapid taps.
+  // reposition the desk, even on rapid taps.
   const scrollFrame = useRef<number | undefined>(undefined);
-  const previousTab = useRef(tab);
+
   useEffect(
     () => () => {
       if (scrollFrame.current !== undefined)
@@ -452,23 +461,6 @@ export default function Research({ symbol }: { symbol: string }) {
     },
     [],
   );
-  useLayoutEffect(() => {
-    if (previousTab.current === tab) return;
-    previousTab.current = tab;
-    if (
-      reduceMotion ||
-      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
-    )
-      return;
-    const panel = document.getElementById(
-      tab === "Snapshot" ? "research-overview" : "research-content",
-    );
-    const incoming = panel?.animate?.([{ opacity: 0.78 }, { opacity: 1 }], {
-      duration: 155,
-      easing: "cubic-bezier(.2,.75,.25,1)",
-    });
-    return () => incoming?.cancel();
-  }, [tab, reduceMotion]);
   const switchTab = (
     next: (typeof tabs)[number],
     anchor?: "peer-comparison",
@@ -557,30 +549,8 @@ export default function Research({ symbol }: { symbol: string }) {
     }
   }
   if (!r || !p) {
-    const q = demo
-      ? demo.research[symbol]
-      : cachedQuotes(cache, [symbol])[symbol];
     return resource.loading ? (
-      <section aria-busy="true" className="research-loading">
-        <header
-          className={`${experience.stockHeader} ${headerPaceStyles.header} ${headerPaceStyles.loading}`}
-        >
-          <div
-            className={`${experience.stockIdentity} ${headerPaceStyles.identity}`}
-          >
-            <SecurityLogo symbol={symbol} />
-            <div>
-              <h1>{q?.company?.name ?? symbol}</h1>
-              <small>Loading research</small>
-            </div>
-          </div>
-          <div className={`au-price ${headerPaceStyles.price}`}>
-            {q?.quote ? amount(q.quote.price, q.quote.currency) : "—"}
-          </div>
-        </header>
-        <div className="skeleton insights" />
-        <div className="skeleton plot" />
-      </section>
+      <ResearchOpening symbol={symbol} />
     ) : (
       <Empty
         title={`Open ${symbol} research`}
@@ -903,7 +873,8 @@ export default function Research({ symbol }: { symbol: string }) {
                   <select
                     aria-label="Research company"
                     value={symbol}
-                    onChange={(event) =>
+                    onChange={(event) => {
+                      if (!demo) openResearch(cache, event.target.value);
                       companyRouter.push(
                         researchLink(
                           event.target.value,
@@ -911,8 +882,8 @@ export default function Research({ symbol }: { symbol: string }) {
                         ) +
                           "?tab=" +
                           encodeURIComponent(tab),
-                      )
-                    }
+                      );
+                    }}
                   >
                     {Array.from(
                       new Set([

@@ -1,3 +1,4 @@
+import { uniqueIssuers } from "./peer-issuer.ts";
 import type { Candle } from "./types";
 const clean = (rows: Candle[], asOf: string) =>
   [
@@ -99,6 +100,7 @@ export function selectPeers(
   field: "industry" | "sector",
   value: string,
   marketCap: number | null,
+  subjectName?: string,
 ): PeerCandidate[] {
   const rows = (raw as any)?.data;
   if (!Array.isArray(rows)) return [];
@@ -126,17 +128,14 @@ export function selectPeers(
       industry: typeof p.industry === "string" ? p.industry : "",
     });
   }
-  return [...result.values()]
-    .sort((a, b) => {
-      const distance = (p: PeerCandidate) =>
-        marketCap && marketCap > 0 && p.marketCap
-          ? Math.abs(Math.log(p.marketCap / marketCap))
-          : Infinity;
-      return (
-        distance(a) - distance(b) || (b.marketCap ?? 0) - (a.marketCap ?? 0)
-      );
-    })
-    .slice(0, 5);
+  const ranked = [...result.values()].sort((a, b) => {
+    const distance = (p: PeerCandidate) =>
+      marketCap && marketCap > 0 && p.marketCap
+        ? Math.abs(Math.log(p.marketCap / marketCap))
+        : Infinity;
+    return distance(a) - distance(b) || (b.marketCap ?? 0) - (a.marketCap ?? 0);
+  });
+  return uniqueIssuers(ranked, subjectName).slice(0, 5);
 }
 export type SegmentRow = {
   axis: string;

@@ -402,9 +402,10 @@ export default function PeerPerformance({
           {!custom &&
             context &&
             `Suggestions use market size within the same ${context.field}. `}
-          Each median needs two peers with data. Financial medians use the same
-          period type as {symbol}, ending within 125 days. Bars share a scale
-          within each column.
+          Each median needs two distinct peers with data. Matching issuer names
+          count once across listings. Financial medians use the same period type
+          as {symbol}, ending within 125 days. Bars share a scale within each
+          column.
         </p>
         <p>
           {model.rows
