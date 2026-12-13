@@ -169,9 +169,11 @@
     background: var(--card);
     align-items: start;
   }
-  .ledger tr:hover,
-  .watchLedger tr:hover {
-    background: var(--card);
+  @media (hover: hover) and (pointer: fine) {
+    .ledger tr:hover,
+    .watchLedger tr:hover {
+      background: var(--card);
+    }
   }
   .ledger tr:focus-within,
   .watchLedger tr:focus-within {
@@ -295,8 +297,10 @@
   color: var(--ink);
   text-decoration: none;
 }
-.paceStatus:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .paceStatus:hover {
+    text-decoration: underline;
+  }
 }
 .paceStatus + small {
   display: block;

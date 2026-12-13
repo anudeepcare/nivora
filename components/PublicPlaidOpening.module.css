@@ -135,8 +135,10 @@
   padding: 8px;
   border-radius: 12px;
 }
-.links a:hover {
-  background: #e9eef8;
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover {
+    background: #e9eef8;
+  }
 }
 .links strong,
 .links small {
@@ -492,10 +494,6 @@
   outline: 3px solid #a8baff;
   outline-offset: 4px;
 }
-.opening a:hover,
-.productSection a:hover {
-  filter: brightness(1.06);
-}
 :global([data-theme="light"]) .productCard {
   background: #fff;
   border-color: #e2e4f3;
@@ -787,9 +785,11 @@
   color: var(--guide-faint);
   font-size: 14px;
 }
-.heroGuide a:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .heroGuide a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 @media (max-width: 767px) {
   .opening .hero {

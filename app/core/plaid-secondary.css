@@ -171,8 +171,7 @@ html[data-theme="dark"] #auryn-app [data-plaid-page] {
     [data-plaid-page="trading"]
   )
   > .page-heading,
-#auryn-app [data-plaid-page="owner"] > header,
-#auryn-app [data-plaid-page="updates"] > header {
+#auryn-app [data-plaid-page="owner"] > header {
   background: var(--secondary-exhibit);
   color: var(--plaid-ink);
   border: 1px solid var(--plaid-line);
@@ -210,7 +209,6 @@ html[data-theme="dark"] #auryn-app [data-plaid-page] {
 #auryn-app
   :is([data-plaid-page="alerts"], [data-plaid-page="lab"])
   .alert-builder,
-#auryn-app [data-plaid-page="updates"] > article,
 #auryn-app [data-plaid-page="owner"] .membership-panel,
 #auryn-app [data-plaid-page="monthly"] {
   padding: clamp(16px, 2.6vw, 27px);

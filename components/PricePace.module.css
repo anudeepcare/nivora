@@ -42,10 +42,19 @@
   color: var(--muted);
   cursor: pointer;
 }
-:global(#auryn-app) .plot .top button:is(:hover, [aria-pressed="true"]) {
+:global(#auryn-app) .plot .top button[aria-pressed="true"] {
   background: var(--rail);
   color: var(--plaid-focus);
   box-shadow: inset 0 -2px #9982ea;
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(#auryn-app)
+    .plot
+    .top
+    button:enabled:not([aria-pressed="true"]):hover {
+    background-color: var(--hover-tint);
+    box-shadow: inset 0 0 0 1px var(--hover-line);
+  }
 }
 .readout,
 .dates {

@@ -83,8 +83,10 @@
       border-color: var(--line);
       color: var(--ink);
     }
-    & [data-start-actions] a:hover {
-      box-shadow: 0 5px 20px #50369b2a;
+    @media (hover: hover) and (pointer: fine) {
+      & [data-start-actions] a:hover {
+        box-shadow: 0 5px 20px #50369b2a;
+      }
     }
     & [data-atlas-art] img {
       display: block;
@@ -105,9 +107,11 @@
       background: var(--tint);
       color: var(--journal-accent);
     }
-    & a:hover {
-      text-decoration: underline;
-      text-underline-offset: 4px;
+    @media (hover: hover) and (pointer: fine) {
+      & nav a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
     }
     & a[href^="/sample"] {
       border-radius: 12px;
@@ -190,8 +194,10 @@
       margin-left: auto;
       color: var(--muted);
     }
-    & a:hover {
-      background: var(--tint);
+    @media (hover: hover) and (pointer: fine) {
+      & a:hover {
+        background: var(--tint);
+      }
     }
   }
   & :is(.public-story, .public-pace) {
@@ -484,8 +490,10 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
       border-radius: 12px;
       box-shadow: none;
     }
-    & .mp-social-button[aria-label]:hover:enabled {
-      background: var(--tint);
+    @media (hover: hover) and (pointer: fine) {
+      & .mp-social-button[aria-label]:hover:enabled {
+        background: var(--tint);
+      }
     }
     & .mp-social-button svg {
       width: 21px;
@@ -564,8 +572,10 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
       text-decoration: none;
       font-weight: 620;
     }
-    & .mp-inline-link:hover {
-      text-decoration: underline;
+    @media (hover: hover) and (pointer: fine) {
+      & .mp-inline-link:hover {
+        text-decoration: underline;
+      }
     }
     & .mp-field-label button.mp-inline-link {
       min-height: 40px;
@@ -719,8 +729,10 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
     width: 32px;
     height: 32px;
   }
-  & > header a:hover {
-    color: var(--journal-accent);
+  @media (hover: hover) and (pointer: fine) {
+    & > header a:hover {
+      color: var(--journal-accent);
+    }
   }
   & > .document-layout,
   & > footer {
@@ -1116,8 +1128,10 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
         margin: 0;
         overflow: visible;
       }
-      &:hover {
-        background: var(--tint);
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background: var(--tint);
+        }
       }
     }
     @media (max-width: 760px) {
@@ -1364,8 +1378,10 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
           flex: none;
           color: var(--journal-accent);
         }
-        &:hover strong {
-          color: var(--journal-accent);
+        @media (hover: hover) and (pointer: fine) {
+          &:hover strong {
+            color: var(--journal-accent);
+          }
         }
         &:last-child {
           border-bottom: 0;
@@ -1379,8 +1395,10 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
         background: color-mix(in srgb, var(--journal-accent) 6%, var(--card));
         border-radius: 10px;
       }
-      & > section.au-panel button[data-record-toggle]:hover {
-        background: var(--tint);
+      @media (hover: hover) and (pointer: fine) {
+        & > section.au-panel button[data-record-toggle]:hover {
+          background: var(--tint);
+        }
       }
       @media (min-width: 851px) {
         &:has([data-sources="filings"]) {

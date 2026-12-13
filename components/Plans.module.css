@@ -234,7 +234,7 @@
 :global(#auryn-app) .page:global(.plans-public) {
   inline-size: min(calc(100% - 32px), 1080px);
   max-inline-size: none;
-  margin: 20px auto 0;
+  margin: 0 auto;
   padding: 0 0 28px;
   box-sizing: border-box;
   background: transparent;

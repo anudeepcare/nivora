@@ -170,7 +170,6 @@ export default function StockScreener({
       data-atlas="stocks"
     >
       <h2 id="stock-screener-title">Stock screener</h2>
-      <p>Find tracked stocks that meet one or two conditions.</p>
       <details className={ui.scope}>
         <summary>Screen coverage and sorting</summary>
         <p>

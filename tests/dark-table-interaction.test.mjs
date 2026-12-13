@@ -11,7 +11,10 @@ postcss.parse(css).walkRules((r) => {
   rules.push({
     selector: r.selector.replace(/\s+/g, " "),
     decl,
-    forced: r.parent.type === "atrule",
+    forced: Boolean(
+      r.parent.params?.includes("forced-colors") ||
+        r.parent.parent?.params?.includes("forced-colors"),
+    ),
   });
 });
 const lum = (h) => {
@@ -28,12 +31,16 @@ test("dark cell hover covers sticky cells and keyboard focus rather than only tr
   const r = rules.find(
     (r) =>
       !r.forced &&
-      r.selector.includes(
-        "table tbody tr:is(:hover, :focus-within) > :is(th, td)",
-      ) &&
+      r.selector.includes("table tbody tr:hover > :is(th, td)") &&
       !r.selector.includes(" a"),
   );
   assert.ok(r);
+  assert.deepEqual(
+    rules.find(
+      (x) => !x.forced && x.selector.endsWith("tr:focus-within > :is(th, td)"),
+    )?.decl,
+    r.decl,
+  );
   assert.equal(r.decl.background, "var(--table-hover-surface)");
   assert.ok(r.selector.includes("#auryn-app"));
   assert.equal(r.decl["--ink"], "var(--table-hover-ink)");
@@ -41,14 +48,18 @@ test("dark cell hover covers sticky cells and keyboard focus rather than only tr
   assert.match(css, /font-variant-numeric: tabular-nums/);
 });
 test("dark search pointer and keyboard option selection have explicit foreground and secondary colors", () => {
-  const r = rules.find(
-    (r) =>
-      !r.forced &&
-      r.selector.endsWith(
-        'button:is(:hover, :focus-visible, [aria-selected="true"])',
-      ),
-  );
+  const r = rules.find((r) => !r.forced && r.selector.endsWith("button:hover"));
   assert.equal(r.decl.background, "var(--table-hover-surface)");
+  assert.deepEqual(
+    rules.find(
+      (x) =>
+        !x.forced &&
+        x.selector.endsWith(
+          'button:is(:focus-visible, [aria-selected="true"])',
+        ),
+    )?.decl,
+    r.decl,
+  );
   assert.equal(r.decl.color, "var(--table-hover-ink)");
   assert.equal(
     r.decl["box-shadow"],

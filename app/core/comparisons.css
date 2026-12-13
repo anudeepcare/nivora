@@ -67,12 +67,15 @@ html[data-theme="dark"]
   --label: #83e8cf;
   --mark: #49c7ac;
 }
-#auryn-app
-  main#content
-  [data-trio]
-  > button[data-outcome]:is(:hover, :focus-visible) {
+#auryn-app main#content [data-trio] > button[data-outcome]:focus-visible {
   background: color-mix(in srgb, var(--mark) 17%, var(--card));
   outline-offset: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  #auryn-app main#content [data-trio] > button[data-outcome]:hover {
+    background: color-mix(in srgb, var(--mark) 17%, var(--card));
+    outline-offset: -3px;
+  }
 }
 #auryn-app main#content [data-trio] > [data-outcome] > span:first-child {
   display: flex;

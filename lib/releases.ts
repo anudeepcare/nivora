@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.1.0-rc.1";
 export type Release = {
   version: string;
   date: string;
@@ -9,6 +9,33 @@ export type Release = {
 export const releases: Release[] = [
   {
     version: APP_VERSION,
+    date: "2026-12-12",
+    status: "candidate",
+    title: "From a daily alert to the full picture",
+    groups: {
+      "Today & alerts": [
+        "See up to three companies that need attention. Open a review in your notes or mark an alert as read right from Today.",
+        "Select Show all to see every update, including multiple alerts for the same company.",
+      ],
+      "Search & research": [
+        "Exact ticker matches appear first. Recent results can appear while the full search loads.",
+        "Check the 52-week closing range above the research tabs. Expand it to see more context for the price.",
+      ],
+      Portfolio: [
+        "Compare today’s holdings with SPY and QQQ over one month to two years, where data is available. Select a date to inspect the difference.",
+        "Use Account history to see how your balance changed after deposits and withdrawals.",
+      ],
+      "Settings & guardrails": [
+        "Choose which research panels to show in Signals. Change the theme in Appearance.",
+        "Review your position and cash limits under Guardrails. These checks do not execute or block trades.",
+      ],
+      "Still being verified": [
+        "This is a release preview, not a deployment announcement. Live quote comparisons and installed app checks are still pending.",
+      ],
+    },
+  },
+  {
+    version: "1.0.0",
     date: "2026-11-17",
     status: "candidate",
     title: "A cleaner workspace, with your controls intact.",

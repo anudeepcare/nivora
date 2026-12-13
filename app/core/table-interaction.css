@@ -19,61 +19,99 @@
   --accent-soft: #283957;
 }
 /* Apply to cells, not just tr: sticky first columns have their own surfaces. */
-:root[data-theme="dark"]
-  #auryn-app
-  table
-  tbody
-  tr:is(:hover, :focus-within)
-  > :is(th, td) {
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="dark"] #auryn-app table tbody tr:hover > :is(th, td) {
+    --ink: var(--table-hover-ink);
+    --muted: var(--table-hover-muted);
+    background: var(--table-hover-surface);
+  }
+}
+:root[data-theme="dark"] #auryn-app table tbody tr:focus-within > :is(th, td) {
   --ink: var(--table-hover-ink);
   --muted: var(--table-hover-muted);
   background: var(--table-hover-surface);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="dark"]
+    #auryn-app
+    table
+    tbody
+    tr:hover
+    > :is(th, td)
+    a:not(.button):not(.btn) {
+    color: #b9ceff;
+  }
 }
 :root[data-theme="dark"]
   #auryn-app
   table
   tbody
-  tr:is(:hover, :focus-within)
+  tr:focus-within
   > :is(th, td)
   a:not(.button):not(.btn) {
   color: #b9ceff;
 }
 /* Pointer and keyboard listbox selection share exactly the same readable state. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="dark"] #auryn-app .search-results > button:hover {
+    --ink: var(--table-hover-ink);
+    --muted: var(--table-hover-muted);
+    background: var(--table-hover-surface);
+    color: var(--table-hover-ink);
+    box-shadow: none;
+  }
+}
 :root[data-theme="dark"]
   #auryn-app
   .search-results
-  > button:is(:hover, :focus-visible, [aria-selected="true"]) {
+  > button:is(:focus-visible, [aria-selected="true"]) {
   --ink: var(--table-hover-ink);
   --muted: var(--table-hover-muted);
   background: var(--table-hover-surface);
   color: var(--table-hover-ink);
   box-shadow: none;
 }
-:root[data-theme="dark"]
-  #auryn-app
-  .search-results
-  > button:is(:hover, :focus-visible, [aria-selected="true"])
-  :is(b, strong) {
-  color: var(--table-hover-ink);
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="dark"]
+    #auryn-app
+    .search-results
+    > button:hover
+    :is(b, strong) {
+    color: var(--table-hover-ink);
+  }
 }
 :root[data-theme="dark"]
   #auryn-app
   .search-results
-  > button:is(:hover, :focus-visible, [aria-selected="true"])
+  > button:is(:focus-visible, [aria-selected="true"])
+  :is(b, strong) {
+  color: var(--table-hover-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="dark"] #auryn-app .search-results > button:hover small {
+    color: var(--table-hover-muted);
+  }
+}
+:root[data-theme="dark"]
+  #auryn-app
+  .search-results
+  > button:is(:focus-visible, [aria-selected="true"])
   small {
   color: var(--table-hover-muted);
 }
 @media (forced-colors: active) {
-  :root[data-theme="dark"]
-    #auryn-app
-    table
-    tbody
-    tr:is(:hover, :focus-within)
-    > :is(th, td),
+  @media (hover: hover) and (pointer: fine) {
+    :root[data-theme="dark"] #auryn-app table tbody tr:hover > :is(th, td),
+    :root[data-theme="dark"] #auryn-app .search-results > button:hover {
+      background: Canvas;
+      outline: 1px solid Highlight;
+    }
+  }
+  :root[data-theme="dark"] #auryn-app table tbody tr:focus-within > :is(th, td),
   :root[data-theme="dark"]
     #auryn-app
     .search-results
-    > button:is(:hover, :focus-visible, [aria-selected="true"]) {
+    > button:is(:focus-visible, [aria-selected="true"]) {
     background: Canvas;
     outline: 1px solid Highlight;
   }

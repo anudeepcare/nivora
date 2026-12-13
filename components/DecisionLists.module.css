@@ -160,8 +160,10 @@
 .queue li:last-child {
   border-bottom: 0;
 }
-.queue li:hover {
-  background: color-mix(in srgb, var(--accent) 4%, var(--card));
+@media (hover: hover) and (pointer: fine) {
+  .queue li:hover {
+    background: color-mix(in srgb, var(--accent) 4%, var(--card));
+  }
 }
 .company {
   display: flex;
@@ -701,8 +703,10 @@
   color: var(--ink);
   min-height: 40px;
 }
-.movers button:hover {
-  background: var(--reading-soft);
+@media (hover: hover) and (pointer: fine) {
+  .movers button:hover {
+    background: var(--reading-soft);
+  }
 }
 .moveSummary .movers button[aria-pressed="true"] {
   background: var(--auryn-active);
@@ -765,8 +769,10 @@
   min-height: 0;
   padding-block: 10px;
 }
-.watchlist .queue ul > li:hover {
-  background: color-mix(in srgb, var(--card) 96%, #9d8ede);
+@media (hover: hover) and (pointer: fine) {
+  .watchlist .queue ul > li:hover {
+    background: color-mix(in srgb, var(--card) 96%, #9d8ede);
+  }
 }
 .watchlist .queue .conditionRow {
   grid-column: 1/-1;
@@ -890,8 +896,10 @@
 .watchlist .queue .evidence small {
   font: 500 0.8125rem/1.45 var(--font-ui);
 }
-.watchlist .queue > ul > li:hover {
-  background: color-mix(in srgb, var(--card) 95%, #9671e3);
+@media (hover: hover) and (pointer: fine) {
+  .watchlist .queue > ul > li:hover {
+    background: color-mix(in srgb, var(--card) 95%, #9671e3);
+  }
 }
 @media (max-width: 680px) {
   .watchlist .sortOrder {

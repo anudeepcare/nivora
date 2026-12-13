@@ -481,20 +481,10 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
         data-plaid-tone="purple"
       >
         <div>
-          <span className={compareStyles.eyebrow}>CONTRIBUTION COMPARISON</span>
-          <h1>
-            {values.length === 3
-              ? "Three companies."
-              : values.length === 2
-                ? "Two companies."
-                : values.length === 4
-                  ? "Four companies."
-                  : "Your companies."}{" "}
-            One next dollar.
-          </h1>
+          <h1>Compare companies</h1>
           <p>
-            Compare business evidence, expectations, Pace and portfolio capacity
-            on the same scale.
+            Review financials, expectations, Pace and portfolio limits side by
+            side.
           </p>
         </div>
         <button
@@ -503,7 +493,11 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
           aria-expanded={editing}
           onClick={() => setEditing(!editing)}
         >
-          + Change companies
+          {editing
+            ? "Done"
+            : values.length
+              ? "Change companies"
+              : "Choose companies"}
         </button>
       </header>
       <div className={compareStyles.editor} hidden={!editing}>

@@ -385,8 +385,17 @@
   [data-edition]
   main
   > footer[data-auryn-footer]
-  :is(a, button):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  :is(a, button):is(:focus-visible, [aria-expanded="true"]) {
   color: var(--plaid-focus);
+}
+@media (hover: hover) and (pointer: fine) {
+  #auryn-app
+    [data-edition]
+    main
+    > footer[data-auryn-footer]
+    :is(a, button):hover {
+    color: var(--plaid-focus);
+  }
 }
 #auryn-app
   [data-edition]
@@ -529,8 +538,8 @@
 }
 @media (min-width: 1024px) {
   #auryn-app [data-edition="reading"] {
-    --workspace-edge: clamp(12px, 1vw, 24px);
-    --workspace-inset: 8px;
+    --workspace-edge: clamp(20px, 2vw, 36px);
+    --workspace-inset: 0px;
   }
   #auryn-app main [data-briefing] .brief-title {
     margin-inline: 0;
@@ -795,15 +804,17 @@
   color: var(--auryn-secondary);
   font-weight: 650;
 }
-#auryn-app
-  [data-edition]
-  main#content
-  :is(.table-scroll, .card)
-  table
-  tbody
-  tr:hover
-  td {
-  background: color-mix(in srgb, var(--card) 94%, #098776);
+@media (hover: hover) and (pointer: fine) {
+  #auryn-app
+    [data-edition]
+    main#content
+    :is(.table-scroll, .card)
+    table
+    tbody
+    tr:hover
+    td {
+    background: color-mix(in srgb, var(--card) 94%, #098776);
+  }
 }
 #auryn-app
   [data-edition]
@@ -890,7 +901,7 @@
   main#content
   .approved-research-page
   [data-research-nav="primary"]
-  > button:is(:hover, [aria-current="page"]) {
+  > button[aria-current="page"] {
   color: var(--plaid-focus);
   background: color-mix(in srgb, var(--card) 92%, #7052d9);
   box-shadow: inset 0 -3px var(--plaid-focus);
@@ -962,7 +973,7 @@
   main#content
   .approved-research-page
   [data-research-nav="primary"]
-  > button:is(:hover, [aria-current="page"]) {
+  > button[aria-current="page"] {
   font-weight: 630;
   background: none;
   color: var(--ink);
@@ -1159,10 +1170,21 @@ html[data-theme="dark"] #auryn-app {
   main#content
   :is(header[data-edition-stock], #edition-lead)
   .edition-plot
-  :is(button[aria-pressed="true"], button:hover) {
+  button[aria-pressed="true"] {
   background: var(--rail);
   color: var(--plaid-focus);
   box-shadow: inset 0 0 0 1px var(--line);
+}
+@media (hover: hover) and (pointer: fine) {
+  #auryn-app
+    [data-edition]
+    main#content
+    :is(header[data-edition-stock], #edition-lead)
+    .edition-plot
+    button:enabled:not([aria-pressed="true"]):hover {
+    background-color: var(--hover-tint);
+    box-shadow: inset 0 0 0 1px var(--hover-line);
+  }
 }
 #auryn-app [data-edition] main#content #edition-lead :is(h2, a.edition-title) {
   font: 600 clamp(1.23rem, 1.75vw, 1.85rem) / 1.27 var(--font-ui);

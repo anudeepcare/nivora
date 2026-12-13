@@ -391,8 +391,17 @@
   border: 0;
   cursor: pointer;
 }
+.header:has(> .provider[open]) {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.header > .provider[open] {
+  flex: 1 1 100%;
+  min-width: 0;
+}
 .provider.provider > p {
-  max-width: 260px;
+  overflow-wrap: anywhere;
+  max-width: 65ch;
   font-size: 14px;
   line-height: 1.5;
   margin: 6px;

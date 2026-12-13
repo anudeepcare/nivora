@@ -90,8 +90,6 @@
 .nav a:hover,
 .nav button:hover {
   color: var(--accent-text, var(--blue));
-  background: var(--blue-soft);
-  border-radius: 8px;
 }
 .searchTrigger {
   margin-left: auto;
@@ -232,9 +230,11 @@
   background: var(--blue);
   bottom: 0;
 }
-.shell .header .nav a:hover {
-  background: transparent;
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .shell .header .nav a:hover {
+    background: transparent;
+    color: var(--ink);
+  }
 }
 .shell .brand {
   font-weight: 650;
@@ -718,8 +718,10 @@
   background: transparent;
   box-shadow: none;
 }
-.shell .toolsDialog :global(.dialog-tools) a:hover {
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  .shell .toolsDialog :global(.dialog-tools) a:hover {
+    background: var(--surface);
+  }
 }
 .shell .toolsDialog :global(.dialog-tools) a > span:nth-child(2) {
   min-width: 0;
@@ -987,8 +989,10 @@
   color: var(--nav-control-ink);
   border-color: var(--nav-control-line);
 }
-.shell .header .nav a:hover {
-  color: var(--nav-active);
+@media (hover: hover) and (pointer: fine) {
+  .shell .header .nav a:hover {
+    color: var(--nav-active);
+  }
 }
 
 .shell .header .nav .moreTrigger {
@@ -1164,10 +1168,6 @@
   .shell[data-appearance="plaid"] .header .nav a[aria-current="page"]::after {
     display: none;
   }
-  .shell[data-appearance="plaid"] .header .nav a:hover {
-    background: var(--plaid-card-purple);
-    color: var(--plaid-ink);
-  }
 }
 .shell[data-appearance="plaid"] .header .brand {
   color: var(--plaid-ink);
@@ -1182,8 +1182,10 @@
   color: var(--plaid-ink);
   background: transparent;
 }
-.shell[data-appearance="plaid"] .header .actions :is(button, a):hover {
-  background: var(--plaid-ice);
+@media (hover: hover) and (pointer: fine) {
+  .shell[data-appearance="plaid"] .header .actions :is(button, a):hover {
+    background: var(--plaid-ice);
+  }
 }
 .shell[data-appearance="plaid"] .header .actions button:last-child {
   color: var(--plaid-violet);
