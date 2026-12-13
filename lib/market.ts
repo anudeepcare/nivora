@@ -114,6 +114,7 @@ export function normalizeBars(
 ): Candle[] {
   if (!Array.isArray(raw)) return [];
   const unique = new Map<string, Candle>();
+  const conflicted = new Set<string>();
   for (const row of raw) {
     if (!row || typeof row !== "object") continue;
     const text = String(row.datetime),
@@ -147,13 +148,34 @@ export function normalizeBars(
     )
       continue;
     const time = intraday ? new Date(stamp).toISOString() : day;
+    const volume = Math.max(0, numeric(row.volume) ?? 0);
+    // Intraday streams can revise an open candle. Conflicting daily prices
+    // have no revision order, so no copy may win by arriving last.
+    if (!intraday) {
+      if (conflicted.has(time)) continue;
+      const prior = unique.get(time);
+      if (prior) {
+        if (
+          prior.open !== open ||
+          prior.high !== high ||
+          prior.low !== low ||
+          prior.close !== close
+        ) {
+          unique.delete(time);
+          conflicted.add(time);
+        } else if (prior.volume !== volume) {
+          prior.volume = 0; // existing sentinel for unavailable volume
+        }
+        continue;
+      }
+    }
     unique.set(time, {
       time,
       open,
       high,
       low,
       close,
-      volume: Math.max(0, numeric(row.volume) ?? 0),
+      volume,
     });
   }
   return [...unique.values()].sort((a, b) => a.time.localeCompare(b.time));

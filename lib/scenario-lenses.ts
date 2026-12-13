@@ -128,20 +128,15 @@ export function scenarioLenses(
     return unavailable(
       "Price and listing currencies differ; scenarios are not compared.",
     );
-  const selected = r.history?.length ? selectPriceReference(r, now) : null;
-  const quoteAt = Date.parse(r.quote.asOf ?? "");
+  // A comparison at an earlier cutoff must also exclude later price windows.
+  const observed =
+    options.now == null
+      ? r
+      : { ...r, priceObservedAt: new Date(now).toISOString() };
+  const selected = selectPriceReference(observed, now);
   const reference = selected
     ? { price: selected.price, asOf: selected.asOf, basis: selected.basis }
-    : positive(r.quote.price) &&
-        Number.isFinite(quoteAt) &&
-        quoteAt <= now + 60000 &&
-        now - quoteAt <= 4 * 86400000
-      ? {
-          price: r.quote.price,
-          asOf: r.quote.asOf!,
-          basis: "quote" as const,
-        }
-      : null;
+    : null;
   if (!reference)
     return unavailable(
       "A recent dated price is required to compare scenarios.",
@@ -171,7 +166,7 @@ export function scenarioLenses(
         "Conditional model outcomes from reported financials and supplied forecasts.",
     });
   if (r.company.assetType === "stock") {
-    const c = consensusOutlook(r);
+    const c = consensusOutlook(observed);
     if (c)
       lenses.push({
         id: "analyst",
@@ -194,8 +189,8 @@ export function scenarioLenses(
     market = r.company.assetType === "crypto" ? "crypto" : "us-equity";
   // One-year and three-month rows when the history supports them; a recently
   // listed stock falls back to the engine's 20-session row, labelled as such.
-  const yearly = priceRiskScenarios(r, { horizon: 252 });
-  const recent = priceRiskScenarios(r);
+  const yearly = priceRiskScenarios(observed, { horizon: 252 });
+  const recent = priceRiskScenarios(observed);
   for (const h of [yearly, recent]) {
     if (!h.available) continue;
     const [id, label, text] =
@@ -265,7 +260,7 @@ export function scenarioLenses(
       `Price history includes a one-session move of ${jump.change > 0 ? "+" : ""}${jump.change.toFixed(0)}% on ${jump.date.slice(0, 10)}. If that was a share split, reverse split or data error rather than a real move, the historical rows are distorted.`,
     );
   if (!lenses.some((x) => x.id === "model")) {
-    const s = revenueSensitivity(r);
+    const s = revenueSensitivity(observed);
     if (s.available)
       lenses.push({
         id: "revenue",

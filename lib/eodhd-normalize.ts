@@ -140,21 +140,29 @@ export function normalizeEodBars(
 ): Candle[] {
   if (!Array.isArray(raw)) return [];
   const day = asOf.slice(0, 10);
-  const actions = (Array.isArray(splits) ? splits : []).flatMap((x) => {
-    const d = date(x.date),
-      match = /^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(String(x.split));
-    if (
-      !d ||
-      d > day ||
-      !match ||
-      Number(match[1]) <= 0 ||
-      Number(match[2]) <= 0
-    )
-      return [];
-    return [{ date: d, ratio: Number(match[1]) / Number(match[2]) }];
-  });
+  // Applying a repeated corporate action twice would reprice the entire past.
+  // Withhold the series when we cannot establish one valid ratio per day.
+  const ratios = new Map<string, number>();
+  if (!intraday) {
+    if (!Array.isArray(splits)) return [];
+    for (const x of splits) {
+      const d = date(x?.date);
+      if (!d || new Date(d).toISOString().slice(0, 10) !== d) return [];
+      if (d > day) continue;
+      const match = /^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/.exec(
+        String(x.split).trim(),
+      );
+      if (!match) return [];
+      const ratio = Number(match[1]) / Number(match[2]);
+      if (!Number.isFinite(ratio) || ratio <= 0) return [];
+      if (ratios.has(d) && ratios.get(d) !== ratio) return [];
+      ratios.set(d, ratio);
+    }
+  }
+  const actions = Array.from(ratios, ([date, ratio]) => ({ date, ratio }));
   return normalizeBars(
     raw.map((x) => {
+      if (!x || typeof x !== "object") return null;
       const d = String(x.date ?? x.datetime ?? "").slice(0, 10);
       const factor = intraday
         ? 1

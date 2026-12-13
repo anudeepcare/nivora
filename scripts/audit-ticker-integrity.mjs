@@ -1,9 +1,8 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { sourceModule } from "../tests/helpers/provider-fixture.mjs";
-const { indicators } = sourceModule("lib/analysis.ts");
-const { researchAccumulation } = sourceModule("lib/accumulation-policy-v5.ts");
+import { indicators } from "../lib/analysis.ts";
+import { ACCUMULATION_VERSION, researchAccumulation } from "../lib/accumulation-policy-v7.ts";
 const root = process.argv[2] || "verification/ticker-audit-20261104";
 const asOf = process.argv[3] || "2026-11-04T00:00:00Z";
 assert.ok(Number.isFinite(Date.parse(asOf)));
@@ -27,7 +26,7 @@ const rows = symbols.map((symbol) => {
     external:{quotes:'not-compared',pace:'not-compared',scenarios:'not-compared',analysts:'not-compared',fundamentals:'not-compared',technicals:'not-compared'},
   };
   if (!input.raw.startsWith("datetime;"))
-    return { ...row, reason: input.raw.slice(0, 180) };
+    return { ...row, reason: "Missing or invalid daily history" };
   const bars = input.raw
     .trim()
     .split("\n")
@@ -124,8 +123,9 @@ const rows = symbols.map((symbol) => {
   check("Relative volume excludes current bar from baseline", () => {
     const prior = past.slice(-21, -1);
     const mean = prior.reduce((s, b) => s + b.volume, 0) / 20;
-    if (prior.length === 20 && mean > 0)
+    if (past.length >= 21 && past.slice(-21).every(b => Number.isFinite(b.volume) && b.volume > 0))
       closeTo(t.volumeRatio, past.at(-1).volume / mean);
+    else assert.equal(t.volumeRatio, null);
   });
   check("Future observations cannot change past Pace or technicals", () => {
     const future = [
@@ -145,8 +145,8 @@ const rows = symbols.map((symbol) => {
     }
   });
   check("Completed and forming month identities", () => {
-    if (p.confirmed) assert.ok(p.confirmed.month < asOf.slice(0, 7));
-    if (p.forming) assert.equal(p.forming.month, asOf.slice(0, 7));
+    if (p.confirmed) assert.ok(p.confirmed.date <= asOf.slice(0, 10));
+    if (p.forming) assert.equal(p.forming.month, new Intl.DateTimeFormat("en-CA", {timeZone:"America/New_York", year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(asOf)).slice(0,7));
     for (const h of p.history)
       assert.ok([0, 1, 2, 3, 4].includes(h.multiplier));
   });
@@ -155,6 +155,7 @@ const rows = symbols.map((symbol) => {
 });
 const report = {
   asOf,
+  activePolicy: ACCUMULATION_VERSION,
   generatedAt: new Date().toISOString(),
   sample:
     "Predeclared convenience sample, not representative or survivorship-free.",
@@ -163,7 +164,7 @@ const report = {
   limitations: [
     "Single provider; split adjustments and dividends not independently reconciled.",
     "Financial statements, analyst estimates, options/gamma and news are NOT verified by this run.",
-    "500 daily observations requested; long-history metrics may be unavailable.",
+    "Coverage varies by symbol. Check observations before comparing long windows.",
     "Competitor proprietary zones are not accuracy ground truth.",
   ],
   summary: {
