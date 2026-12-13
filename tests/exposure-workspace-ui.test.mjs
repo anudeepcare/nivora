@@ -169,7 +169,9 @@ test("focused board shortcuts act locally and leave controls and modified keys a
     ...extras,
   });
   tree.props.onKeyDown(event("l"));
-  assert.deepEqual(updates, ["100|2026-12-18"]);
+  assert.equal(updates.length, 2);
+  assert.equal(updates[0].date, "2026-12-18");
+  assert.equal(updates[1], "100|2026-12-18");
   assert.deepEqual(scrolls, ['[data-strike="100"]']);
   tree.props.onKeyDown(event("Escape"));
   assert.equal(updates.at(-1), null);

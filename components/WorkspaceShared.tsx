@@ -47,7 +47,7 @@ export function Heading({
   actions?: ReactNode;
 }) {
   return (
-    <div className={visual.heading}>
+    <div className={visual.heading} data-workspace-heading="">
       <div>
         <h1>{title}</h1>
         <p>{subtitle}</p>
@@ -60,13 +60,20 @@ export function SectionHead({
   title,
   subtitle,
   action,
+  className,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className={visual.sectionHead}>
+    <div
+      data-section-heading=""
+      className={
+        className ? `${visual.sectionHead} ${className}` : visual.sectionHead
+      }
+    >
       <div>
         <h2>
           <SectionIcon name={title} />
@@ -83,7 +90,9 @@ export function Metric({
   value,
   note,
   tone = "",
+  optionalNote = false,
 }: {
+  optionalNote?: boolean;
   label: string;
   value: ReactNode;
   note: ReactNode;
@@ -99,6 +108,8 @@ export function Metric({
   return (
     <div
       className={visual.metric}
+      data-summary-metric=""
+      data-note-optional={optionalNote}
       data-kind={kind}
       data-tone={tone || undefined}
     >
@@ -126,6 +137,7 @@ export function Metric({
 }
 export function useWorkspaceData(
   scope: "all" | "portfolio" | "watchlist" = "all",
+  { scanPace = true }: { scanPace?: boolean } = {},
 ) {
   const product = useProduct(),
     quotes = useWorkspaceQuotes(scope);
@@ -135,16 +147,20 @@ export function useWorkspaceData(
   );
   const prefix =
     product.demo && product.demo.routePrefix !== "" ? "/preview" : "";
-  const paceScan = useWorkspacePace([
-    ...(scope === "watchlist"
-      ? []
-      : (product.workspace?.positions ?? [])
-          .filter((p) => p.assetType === "stock")
-          .map((p) => p.symbol)),
-    ...(scope === "portfolio"
-      ? []
-      : (product.workspace?.watchlist ?? []).map((p) => p.symbol)),
-  ]);
+  const paceScan = useWorkspacePace(
+    scanPace
+      ? [
+          ...(scope === "watchlist"
+            ? []
+            : (product.workspace?.positions ?? [])
+                .filter((p) => p.assetType === "stock")
+                .map((p) => p.symbol)),
+          ...(scope === "portfolio"
+            ? []
+            : (product.workspace?.watchlist ?? []).map((p) => p.symbol)),
+        ]
+      : [],
+  );
   const research = (symbol: string) =>
     product.demo?.research[symbol] ??
     (product.cache.get(
@@ -209,6 +225,16 @@ export function WealthStrip({
   const ready = !!workspace && quotes.ready;
   const partial = model.unpriced.length > 0;
   const exactBalance = !!balances.data?.balances;
+  const gross = model.invested + model.cashAndManaged;
+  const mix =
+    portfolio &&
+    ready &&
+    !partial &&
+    gross > 0 &&
+    model.invested >= 0 &&
+    model.cashAndManaged >= 0
+      ? (model.invested / gross) * 100
+      : null;
   return (
     <>
       <section
@@ -222,6 +248,11 @@ export function WealthStrip({
                 ? "Known net portfolio value"
                 : "Net portfolio value"
               : "Priced assets & cash"
+          }
+          optionalNote={
+            !partial &&
+            exactBalance &&
+            balances.data?.balances?.managed_value != null
           }
           value={ready ? amount(model.net) : "—"}
           note={
@@ -242,13 +273,14 @@ export function WealthStrip({
           }
           note={
             model.returnPct != null
-              ? `${percent(model.returnPct, true)} · ${model.returnCovered}/${model.investmentCount} holdings with cost`
+              ? `${percent(model.returnPct, true)} vs. recorded cost · ${model.returnCovered}/${model.investmentCount} holdings with cost`
               : "Needs available price and recorded USD cost"
           }
         />
         {portfolio ? (
           <>
             <Metric
+              optionalNote={balances.data?.balances?.managed_value != null}
               label="Cash & managed"
               value={ready ? amount(model.cashAndManaged) : "—"}
               note={
@@ -258,6 +290,7 @@ export function WealthStrip({
               }
             />
             <Metric
+              optionalNote={exactBalance}
               label="Margin used"
               value={amount(model.margin)}
               note={
@@ -280,6 +313,20 @@ export function WealthStrip({
           </>
         )}
       </section>
+      {mix != null && (
+        <div data-asset-mix="">
+          <span>
+            Invested <b>{percent(mix)}</b>
+          </span>
+          <span>
+            Cash &amp; managed <b>{percent(100 - mix)}</b>
+          </span>
+          <div aria-hidden="true">
+            <i style={{ width: mix + "%" }} />
+          </div>
+          <small>Recorded assets before margin</small>
+        </div>
+      )}
       {balances.error && (
         <p className="approved-data-note" role="status">
           Account balances could not be checked. The total includes available

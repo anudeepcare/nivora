@@ -6,9 +6,11 @@ import { percent, dateLabel } from "@/lib/format";
 export default function OwnershipPicture({
   research: r,
   sourceRecords = false,
+  showEmpty = false,
 }: {
   research: Research;
   sourceRecords?: boolean;
+  showEmpty?: boolean;
 }) {
   const e = r.evidence;
   if (
@@ -17,21 +19,29 @@ export default function OwnershipPicture({
       e.ownership.insiders == null &&
       !e.holders.length)
   )
-    return null;
+    return showEmpty ? (
+      <section
+        className="ownership-picture"
+        data-atlas="ownership"
+        role="status"
+      >
+        <h2>Ownership</h2>
+        <p>
+          This preview has no reported institutional or insider holdings for{" "}
+          {r.company.symbol}.
+        </p>
+      </section>
+    ) : null;
   if (sourceRecords)
     return (
       <section
         className="ownership-picture"
+        data-atlas="ownership"
         aria-label="Additional dated ownership source records"
       >
         <header className="section-head">
           <h3>Additional source records</h3>
         </header>
-        <p className="small muted">
-          Source: {e.source || "not supplied"}. These records may use different
-          reporting dates and share bases from the institutional comparison
-          above. They are not a second current ownership estimate.
-        </p>
         <dl className={`ownership-source-aggregates ${layout.aggregates}`}>
           <div>
             <dt>Institutional aggregate</dt>
@@ -43,9 +53,10 @@ export default function OwnershipPicture({
           </div>
         </dl>
         <p className="small muted">
-          Aggregate reporting date not supplied. Provider retrieval is not the
-          reporting date; aggregates are not summed or reconciled with the other
-          source.
+          Source: {e.source || "not supplied"}. Aggregate reporting date not
+          supplied. Retrieval time is not the reporting date. Dates or share
+          bases can differ across sources, so these are not combined or shown as
+          a second current estimate.
         </p>
         {e.holders.length > 0 && (
           <div
@@ -71,9 +82,24 @@ export default function OwnershipPicture({
                 {e.holders.map((h, i) => (
                   <tr key={h.name + h.date + i}>
                     <th scope="row">{h.name}</th>
-                    <td>{dateLabel(h.date)}</td>
-                    <td>{h.shares?.toLocaleString() ?? "—"}</td>
-                    <td>{percent(h.percent)}</td>
+                    <td data-field="Reported">{dateLabel(h.date)}</td>
+                    <td data-field="Shares">
+                      {h.shares?.toLocaleString() ?? "—"}
+                    </td>
+                    <td data-field="Ownership">
+                      {h.percent != null &&
+                        h.percent >= 0 &&
+                        h.percent <= 100 && (
+                          <meter
+                            className="holder-share"
+                            min="0"
+                            max="100"
+                            value={h.percent}
+                            aria-label={h.name + " ownership percentage"}
+                          />
+                        )}{" "}
+                      {percent(h.percent)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -91,7 +117,7 @@ export default function OwnershipPicture({
     null,
   );
   return (
-    <section className="ownership-picture">
+    <section data-atlas="ownership" className="ownership-picture">
       <header className="section-head">
         <div>
           <span className="eyebrow">Reported ownership</span>
@@ -153,9 +179,24 @@ export default function OwnershipPicture({
               {e.holders.slice(0, 8).map((h, i) => (
                 <tr key={h.name + i}>
                   <th>{h.name}</th>
-                  <td>{dateLabel(h.date)}</td>
-                  <td>{h.shares?.toLocaleString() ?? "—"}</td>
-                  <td>{percent(h.percent)}</td>
+                  <td data-field="Reported">{dateLabel(h.date)}</td>
+                  <td data-field="Shares">
+                    {h.shares?.toLocaleString() ?? "—"}
+                  </td>
+                  <td data-field="Ownership">
+                    {h.percent != null &&
+                      h.percent >= 0 &&
+                      h.percent <= 100 && (
+                        <meter
+                          className="holder-share"
+                          min="0"
+                          max="100"
+                          value={h.percent}
+                          aria-label={h.name + " ownership percentage"}
+                        />
+                      )}{" "}
+                    {percent(h.percent)}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -54,7 +54,7 @@ test('legacy card rails are neutral without changing the Pace scale or loading s
 test('reference polish uses neutral evidence surfaces and legible metadata without decorative rails',()=>{
  const metric=read('components/ResearchMetrics.module.css').split('/* Quiet reference surfaces')[1];assert.match(metric,/background: transparent/);assert.match(metric,/font-weight: 500/);
  const map=read('components/TechnicalLevelMap.module.css').split('/* Reference-aligned level')[1];assert.match(map,/border-color: var\(--blue\)/);assert.doesNotMatch(map,/var\(--green\)/);
- const events=read('components/DirectResearchLenses.module.css').split('/* Reference evidence rhythm')[1];assert.match(events,/min-height: 44px/);assert.match(events,/font-size: 12px/);assert.doesNotMatch(events,/border-top: 3px/);
+ const events=read('components/DirectResearchLenses.module.css').split('/* Reference evidence rhythm')[1];assert.match(events,/min-height: 44px/);assert.match(events,/font-size: 14px/);assert.doesNotMatch(events,/border-top: 3px/);
 });
 
 test("research readability uses categorical icons and explicit dark-theme contrast without changing readings", () => {

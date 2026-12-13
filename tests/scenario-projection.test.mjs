@@ -155,3 +155,24 @@ test("GOOG missing currency withholds Atlas cases and the shared selected projec
   assert.equal(r.company.symbol, "GOOG");
   assert.equal(r.quote.currency, "");
 });
+
+test("the selected fiscal period carries through to Atlas and does not replace the default", async () => {
+  const { referenceAtlas } = await import("../lib/reference-atlas.ts");
+  const f = forecastInput();
+  const r = {
+    ...demoData.research.MSFT, ...f,
+    company:{...demoData.research.MSFT.company,...f.company},
+    quote:{...demoData.research.MSFT.quote,...f.quote},
+    snapshot:undefined, filings:[],
+  };
+  const end = "2027-12-31";
+  f.evidence.estimates[1].date = end;
+  const baseline = referenceAtlas(r);
+  const p = selectedScenarioProjection(scenarioResearchInput(r),false,end);
+  assert.equal(p.available,true);
+  assert.notEqual(baseline.outcome.end,end);
+  const chosen = referenceAtlas(r,undefined,end);
+  assert.equal(chosen.outcome.end,end);
+  assert.deepEqual(chosen.cases.map(x => x.value),p.cases.map(x => x.target));
+  assert.deepEqual(referenceAtlas(r).cases,baseline.cases);
+});

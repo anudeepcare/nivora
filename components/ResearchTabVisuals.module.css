@@ -101,12 +101,9 @@
   padding: 18px;
   border: 0;
   border-radius: 15px;
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--green) 4%, var(--card)),
-    var(--card)
-  );
-  box-shadow: 0 6px 22px #17342c06;
+  background: var(--card);
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
 }
 .root.root.root[data-research-section="Financials"]
   :global(article[data-metric-group]) {
@@ -153,7 +150,8 @@
   margin: 0;
 }
 .root.root.root[data-research-section] :global(.section-head p) {
-  font-size: 12px;
+  max-width: 72ch;
+  font-size: 0.875rem;
   line-height: 1.5;
   margin: 6px 0 0;
 }

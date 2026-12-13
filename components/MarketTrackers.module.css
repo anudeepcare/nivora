@@ -240,3 +240,42 @@
   outline-offset: 4px;
   border-radius: 4px;
 }
+
+/* Analyst coverage's third-level controls remain a compact subordinate pair. */
+.analystNotes {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.analystNotes > summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 12px;
+  cursor: pointer;
+}
+.analystControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+}
+.analystControls .analystPicker,
+.analystControls .analystViews {
+  margin-block: 0;
+}
+
+.analystHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.analystHeading .analystNotes {
+  margin: 0;
+}
+.analystHeading .analystNotes[open] {
+  flex-basis: 100%;
+}

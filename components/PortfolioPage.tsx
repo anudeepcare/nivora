@@ -1,4 +1,6 @@
 "use client";
+import HoldingImpact from "./HoldingImpact";
+import AllocationDial from "./AllocationDial";
 import DecisionAttention from "./DecisionAttention";
 import { useWorkspacePreferences } from "./WorkspacePreferences";
 import dynamic from "next/dynamic";
@@ -60,6 +62,8 @@ import {
   WealthStrip,
 } from "./WorkspaceShared";
 export function Portfolio() {
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [focus, setFocus] = useState("Holdings");
   const preferences = useWorkspacePreferences();
   const state = useWorkspaceData("portfolio"),
     { workspace, quotes, model, q, prefix } = state;
@@ -74,6 +78,7 @@ export function Portfolio() {
     [depthOpen, setDepthOpen] = useState(false),
     [currencySaving, setCurrencySaving] = useState(false),
     [currencyError, setCurrencyError] = useState("");
+  const [showWeights, setShowWeights] = useState(false);
   const [paceFilter, setPaceFilter] = useState("all");
   const [historyVersion, setHistoryVersion] = useState(0);
   const [transactionOpen, setTransactionOpen] = useState(false);
@@ -141,6 +146,7 @@ export function Portfolio() {
   }
   return (
     <section
+      data-portfolio-focus={focus}
       className={`approved-workspace approved-portfolio ${portfolioStyles.portfolio} ${workspaceVisuals.workspaceVisuals} ${reference.page} ${composition.root}`}
     >
       <Heading
@@ -152,15 +158,23 @@ export function Portfolio() {
             role="group"
             aria-label="Portfolio actions"
           >
-            <button type="button" className="btn" onClick={openTransaction}>
-              Record transaction
+            <button
+              type="button"
+              className="btn"
+              aria-label="Record transaction"
+              onClick={openTransaction}
+            >
+              <span data-full-action="">Record transaction</span>
+              <span data-short-action="">Record</span>
             </button>
             <button
               type="button"
               className="btn"
+              aria-label="Cash & balances"
               onClick={() => balances.current?.showModal()}
             >
-              Cash &amp; balances
+              <span data-full-action="">Cash &amp; balances</span>
+              <span data-short-action="">Balances</span>
             </button>
             <button
               type="button"
@@ -177,8 +191,34 @@ export function Portfolio() {
         }
       />
       {state.workspaceError && <Notice error>{state.workspaceError}</Notice>}
-      <WealthStrip state={state} portfolio className={reference.snapshot} />
+      <div
+        className="portfolio-sections"
+        role="group"
+        aria-label="Portfolio view"
+      >
+        {["Holdings", "Performance", "Allocation"].map((name) => (
+          <button
+            type="button"
+            key={name}
+            aria-pressed={focus === name}
+            onClick={() => setFocus(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div data-atlas="wealth">
+        <WealthStrip state={state} portfolio className={reference.snapshot} />
+      </div>
       <Coverage state={state} />
+      {quotes.ready && model.allocations.length > 0 && (
+        <HoldingImpact
+          items={model.allocations}
+          invested={model.invested}
+          net={model.net}
+          prefix={prefix}
+        />
+      )}
       <div className={reference.grid} data-portfolio-layout="reference">
         <section className={reference.history} aria-label="Portfolio history">
           <AccountHistory
@@ -194,7 +234,10 @@ export function Portfolio() {
             }
           />
         </section>
-        <div className={reference.capitalOverview}>
+        <div
+          aria-label="Investment weights"
+          className={reference.capitalOverview}
+        >
           <section className="portfolio-allocation-panel">
             <SectionHead
               title="Allocation"
@@ -202,69 +245,57 @@ export function Portfolio() {
             />
             {model.allocations.length ? (
               <>
-                <div
-                  className={composition.allocationTrack}
-                  role="img"
-                  aria-label={model.allocations
-                    .map((a) => `${a.symbol} ${percent(a.weight)}`)
-                    .join("; ")}
-                >
-                  {model.allocations.slice(0, 3).map((a, index) => (
-                    <i
-                      key={a.symbol}
-                      style={{
-                        width: `${a.weight}%`,
-                        background: [
-                          "var(--portfolio-basket)",
-                          "var(--portfolio-spy)",
-                          "var(--portfolio-qqq)",
-                        ][index],
-                      }}
-                    />
-                  ))}
-                  {model.allocations.length > 3 && (
-                    <i
-                      style={{
-                        width: `${model.allocations.slice(3).reduce((sum, a) => sum + a.weight, 0)}%`,
-                        background: "var(--line)",
-                      }}
-                    />
-                  )}
-                </div>
-                <div className={composition.allocationList}>
-                  {model.allocations.slice(0, 3).map((a, index) => (
-                    <Link key={a.symbol} href={researchLink(a.symbol, prefix)}>
-                      <span>
+                <AllocationDial items={model.allocations} />
+                {showWeights && (
+                  <div className={composition.allocationList}>
+                    {model.allocations.map((a, index) => (
+                      <Link
+                        key={a.symbol}
+                        href={researchLink(a.symbol, prefix)}
+                        className={composition.weightRow}
+                      >
                         <i
+                          aria-hidden="true"
                           style={{
-                            background: [
-                              "var(--portfolio-basket)",
-                              "var(--portfolio-spy)",
-                              "var(--portfolio-qqq)",
-                            ][index],
+                            width: a.weight + "%",
+                            background:
+                              [
+                                "var(--portfolio-basket)",
+                                "var(--portfolio-spy)",
+                                "var(--portfolio-qqq)",
+                              ][index] ?? "var(--muted)",
                           }}
                         />
-                        {a.symbol}
-                      </span>
-                      <strong>{percent(a.weight)}</strong>
-                    </Link>
-                  ))}
-                  {model.allocations.length > 3 && (
-                    <div>
-                      <span>
-                        <i style={{ background: "var(--line)" }} />
-                        Other holdings
-                      </span>
-                      <strong>
-                        {percent(
-                          model.allocations
-                            .slice(3)
-                            .reduce((sum, a) => sum + a.weight, 0),
-                        )}
-                      </strong>
-                    </div>
-                  )}
-                </div>
+                        <span>
+                          <i
+                            style={{
+                              background:
+                                [
+                                  "var(--portfolio-basket)",
+                                  "var(--portfolio-spy)",
+                                  "var(--portfolio-qqq)",
+                                ][index] ?? "var(--muted)",
+                            }}
+                          />
+                          {a.symbol}
+                        </span>
+                        <strong>{percent(a.weight)}</strong>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+                {model.allocations.length > 0 && (
+                  <button
+                    type="button"
+                    className={composition.expandWeights}
+                    aria-expanded={showWeights}
+                    onClick={() => setShowWeights(!showWeights)}
+                  >
+                    {showWeights
+                      ? "Hide holdings"
+                      : "See all " + model.allocations.length + " weights"}
+                  </button>
+                )}
                 <div className={composition.concentration}>
                   <span>
                     {model.allocations.length >= 3
@@ -329,7 +360,28 @@ export function Portfolio() {
           </section>
         </div>
         <section className={`portfolio-holdings-panel ${reference.holdings}`}>
+          <button
+            className="holding-tools"
+            type="button"
+            aria-expanded={toolsOpen}
+            aria-controls="holding-controls"
+            onClick={() => setToolsOpen((v) => !v)}
+          >
+            <span>
+              {visible.length} {visible.length === 1 ? "holding" : "holdings"}
+            </span>
+            <span>
+              {toolsOpen
+                ? "Close"
+                : query || paceFilter !== "all"
+                  ? "Filters active"
+                  : "Filters & refresh"}{" "}
+              {toolsOpen ? "−" : "+"}
+            </span>
+          </button>
           <div
+            id="holding-controls"
+            data-open={toolsOpen}
             className={`${portfolioStyles.holdingsToolbar} ${composition.toolbar}`}
           >
             <h2>
@@ -668,7 +720,7 @@ function HoldingsTable({
   return (
     <>
       <div
-        className={`table-scroll ${portfolioStyles.ledger} ${reference.holdingsScroll} ${composition.mobileHoldings}`}
+        className={`table-scroll ${portfolioStyles.ledger} ${reference.holdingsScroll} ${composition.desktopHoldings}`}
         role="region"
         aria-label="Portfolio holdings, scroll for more rows and columns"
         tabIndex={0}
@@ -843,6 +895,173 @@ function HoldingsTable({
           </tbody>
         </table>
       </div>
+      <ul
+        className={composition.phoneHoldings}
+        role="list"
+        aria-label="Portfolio holdings"
+      >
+        {rows.map((row) => {
+          const p = row.position;
+          const cash = p.assetType === "cash";
+          const quote = quotes.data[p.symbol]?.quote;
+          const companyName = quotes.data[p.symbol]?.company?.name;
+          const quantity = row.quantity?.toLocaleString(undefined, {
+            maximumFractionDigits: 8,
+          });
+          const cost =
+            row.avgCost != null && row.costCurrency
+              ? amount(row.avgCost, row.costCurrency)
+              : row.costState === "mixed"
+                ? "Mixed currencies"
+                : "Cost unavailable";
+          return (
+            <li key={row.groupKey}>
+              <div className={composition.phoneLead}>
+                {cash ? (
+                  <div className={composition.phoneIdentity}>
+                    <strong>{p.symbol} cash</strong>
+                    <small>Recorded balance</small>
+                  </div>
+                ) : (
+                  <Link
+                    className={composition.phoneIdentity}
+                    href={researchLink(p.symbol, prefix)}
+                  >
+                    <SecurityLogo symbol={p.symbol} size={30} />
+                    <span>
+                      <strong>{p.symbol}</strong>
+                      {companyName && <small>{companyName}</small>}
+                    </span>
+                  </Link>
+                )}
+                <div className={composition.phoneValue}>
+                  <strong>
+                    <span className="sr-only">
+                      {cash ? "Balance: " : "Market value: "}
+                    </span>
+                    {row.value == null
+                      ? "Value unavailable"
+                      : amount(row.value)}
+                  </strong>
+                  {!cash && (
+                    <small
+                      data-direction={
+                        row.pnl == null
+                          ? "unknown"
+                          : row.pnl < 0
+                            ? "loss"
+                            : row.pnl > 0
+                              ? "gain"
+                              : "flat"
+                      }
+                    >
+                      <span className="sr-only">Unrealized return: </span>
+                      {row.pnl == null
+                        ? "Return unavailable"
+                        : `${row.pnl > 0 ? "+" : ""}${amount(row.pnl)}${row.returnPct == null ? "" : ` · ${percent(row.returnPct, true)}`}`}
+                    </small>
+                  )}
+                </div>
+              </div>
+              {row.note && <p className={composition.phoneNote}>{row.note}</p>}
+              {!cash && (
+                <>
+                  <dl
+                    className={composition.phoneFacts}
+                    aria-label="Position metrics"
+                  >
+                    <div>
+                      <dt>{p.assetType === "crypto" ? "Units" : "Shares"}</dt>
+                      <dd>{quantity ?? "Unavailable"}</dd>
+                    </div>
+                    <div>
+                      <dt>Average cost</dt>
+                      <dd>{cost}</dd>
+                    </div>
+                    <div>
+                      <dt>Weight</dt>
+                      <dd>
+                        {percent(row.weight)}
+                        {row.weight != null &&
+                          row.weight >= 0 &&
+                          row.weight <= 100 && (
+                            <span className="weight-line" aria-hidden="true">
+                              <i style={{ width: row.weight + "%" }} />
+                            </span>
+                          )}
+                      </dd>
+                    </div>
+                  </dl>
+                  <dl
+                    className={composition.phoneEvidence}
+                    aria-label="Position evidence"
+                  >
+                    <div>
+                      <dt>Quoted price</dt>
+                      <dd>
+                        {quote?.price == null
+                          ? "Unavailable"
+                          : amount(quote.price, quote.currency)}
+                        {quote?.asOf && (
+                          <small>
+                            {quote.stale ? "Older · " : ""}
+                            {quoteTime(quote.asOf, true)}
+                          </small>
+                        )}
+                      </dd>
+                    </div>
+                    {p.assetType !== "crypto" && (
+                      <div>
+                        <dt aria-label="Accumulation Pace">Pace</dt>
+                        <dd>
+                          <PaceBadge
+                            signal={state.pace(p.symbol)}
+                            loading={state.paceScan.loading}
+                          />
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </>
+              )}
+              <div className={composition.phoneActions} data-holding-actions="">
+                {!cash && (
+                  <button
+                    type="button"
+                    aria-label={`Add purchase for ${p.symbol}`}
+                    onClick={() =>
+                      onAddPurchase({
+                        symbol: p.symbol,
+                        currency: row.costCurrency,
+                      })
+                    }
+                  >
+                    <Plus size={15} aria-hidden="true" />
+                    Add purchase
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label={
+                    cash
+                      ? `Edit ${p.symbol} cash`
+                      : `Manage ${p.symbol} purchases (${row.lots.length} recorded)`
+                  }
+                  onClick={() => {
+                    if (cash) onEdit(p);
+                    else {
+                      setActiveKey(row.groupKey);
+                      purchaseDialog.current?.showModal();
+                    }
+                  }}
+                >
+                  {cash ? "Edit balance" : `Purchases (${row.lots.length})`}
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
       <dialog
         ref={purchaseDialog}
         className="dialog approved-workspace-dialog"

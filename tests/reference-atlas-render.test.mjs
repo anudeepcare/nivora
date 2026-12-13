@@ -46,3 +46,36 @@ test('orbit selection changes real selected evidence and routes the action corre
  const detail=all(tree,node=>node.type==='button'&&node.props.children?.[0]==='Explore ');
  assert.equal(detail.length,1);detail[0].props.onClick();assert.deepEqual(routes,['Thesis']);
 });
+
+test("Atlas separates the two model stances from the independent price zone", async () => {
+  const Atlas = await load();
+  const research = demoData.research.MSFT;
+  const model = atlas.referenceAtlas(research);
+  const html = renderToStaticMarkup(React.createElement(Atlas, { research, onTab: () => {} }));
+  const card = html.match(/<aside[^>]+aria-label="Pace and decision conditions"[\s\S]+?<\/aside>/)?.[0];
+  assert.ok(card);
+  assert.match(card, /Model stance/);
+  assert.match(card, /Existing holding<\/dt><dd>/);
+  assert.match(card, /New purchase<\/dt><dd>/);
+  assert.match(card, /not an order or personal/);
+  assert.ok(card.includes(model.actionLabels.holding));
+  assert.ok(card.includes(model.actionLabels.entry));
+  assert.doesNotMatch(card, /Review planned accumulation/);
+});
+
+test("Crypto Atlas uses settled sessions and one shared review action when both decisions agree", async()=>{
+ const Atlas=await load();
+ const stock=demoData.research.MSFT;
+ const research={...stock,company:{...stock.company,assetType:"crypto",symbol:"BTC/USD",name:"Bitcoin"},facts:[]};
+ const m=atlas.referenceAtlas(research);
+ assert.equal(m.signals.length,6);
+ assert.equal(m.signals[0].label,"30 sessions");
+ assert.ok(Number.isFinite(m.signals[0].value));
+ assert.ok(m.signals.every(item=>item.target==="Technicals"));
+ const html=renderToStaticMarkup(React.createElement(Atlas,{research,onTab:()=>{}}));
+ assert.doesNotMatch(html,/REV GROWTH|INSTITUTIONAL %|Open Scenarios|Review business/);
+ assert.equal((html.match(/Open Pace evidence/g)||[]).length,1);
+ if(m.actionLabels.entry===m.actionLabels.holding)assert.match(html,/New purchase &amp; existing holding/);
+ const absent=atlas.referenceAtlas({...research, history:[]});
+ assert.equal(absent.signals[0].value,null);
+});

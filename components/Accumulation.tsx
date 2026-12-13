@@ -89,6 +89,7 @@ export default function Accumulation({ research }: { research: Research }) {
           <span className="muted small">Last 12 months</span>
         </header>
         <PriceChart
+          currency={research.quote.currency}
           bars={research.history.filter(
             (b) =>
               Date.parse(b.time) >=
@@ -118,7 +119,7 @@ export default function Accumulation({ research }: { research: Research }) {
       {result.history.length > 0 && (
         <section className="panel support">
           <h2>Confirmed monthly history</h2>
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0}>
             <table>
               <thead>
                 <tr>

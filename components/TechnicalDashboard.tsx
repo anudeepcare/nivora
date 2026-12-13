@@ -261,64 +261,70 @@ export default function TechnicalDashboard({
     });
   return (
     <section className={`technical-dashboard depth-technicals ${layout.panel}`}>
-      <div className={layout.technicalWorkbench}>
+      <div data-price-workbench="" className={layout.technicalWorkbench}>
         {chart && <div className={layout.technicalChart}>{chart}</div>}
         <div className={layout.technicalCurrent}>
           <header className="technical-desk-heading">
             <div>
-              <span className="eyebrow">
-                TECHNICALS · COMPLETED DAILY EVIDENCE
-              </span>
+              <span className="eyebrow">Completed daily readings</span>
               <h2>
                 {p.tech.trend === "Constructive"
-                  ? "Trend constructive. Check momentum."
+                  ? "Constructive price trend"
                   : p.tech.trend === "Weak"
-                    ? "Trend weak. Watch participation and support."
-                    : "Price signals are mixed. Keep risk in view."}
+                    ? "Weak price trend"
+                    : "Mixed price signals"}
               </h2>
               <p>
-                {a.count} valid completed observations · through{" "}
-                {dateLabel(a.asOf)}. Chart interval changes do not alter these
-                daily studies.
+                {a.count.toLocaleString("en-US")} completed observations through{" "}
+                {dateLabel(a.asOf)}. These daily studies keep their own interval
+                when the chart changes.
               </p>
             </div>
           </header>
 
-          <div className="technical-summary-strip">
+          <dl
+            className={layout.sessionMetrics}
+            aria-label="Completed daily readings"
+          >
             {[
               [
                 "Trend",
-                last != null && pro.ma50 != null
-                  ? last >= pro.ma50
-                    ? "Above 50 average"
-                    : "Below 50 average"
-                  : "History needed",
+                last == null || pro.ma50 == null
+                  ? "—"
+                  : last >= pro.ma50
+                    ? "Above"
+                    : "Below",
+                "50-session average",
               ],
               [
                 "Momentum",
-                p.tech.rsi == null
-                  ? "History needed"
-                  : `RSI ${p.tech.rsi.toFixed(1)}`,
+                p.tech.rsi == null ? "—" : p.tech.rsi.toFixed(1),
+                "14-session RSI",
               ],
               [
                 "Participation",
                 a.relativeVolume == null
-                  ? "Volume needed"
-                  : `${a.relativeVolume.toFixed(2)}× usual volume`,
+                  ? "—"
+                  : `${a.relativeVolume.toFixed(2)}×`,
+                "Usual volume",
               ],
               [
                 "Daily range",
-                x.atrPct == null
-                  ? "History needed"
-                  : `${percent(x.atrPct)} Wilder ATR`,
+                x.atrPct == null ? "—" : percent(x.atrPct),
+                "14-session Wilder ATR",
               ],
-            ].map(([label, value]) => (
+            ].map(([label, value, basis]) => (
               <div key={label}>
-                <span>{label}</span>
-                <strong>{value}</strong>
+                <dt>{label}</dt>
+                <dd>
+                  <strong>{value}</strong>
+                  <small>
+                    {value === "—" ? `${basis} · insufficient data` : basis}
+                  </small>
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
           <TechnicalLevelMap
             spot={r.quote.price}
             currency={currency}
@@ -351,15 +357,15 @@ export default function TechnicalDashboard({
           />
         </div>
       </div>
-      <div className="technical-desk-groups">
+      <div className="technical-desk-groups" data-atlas="signals">
         {groups.map((g) => (
           <section key={g.title} data-tone={g.tone}>
             <header>
               <h3>
                 <SectionIcon name={g.title} />
                 {g.title}
+                <Help label={g.title}>{g.note}</Help>
               </h3>
-              <p>{g.note}</p>
             </header>
             <dl>
               {g.rows.map(([label, value, definition]) => (
@@ -377,10 +383,13 @@ export default function TechnicalDashboard({
           </section>
         ))}
       </div>
-      <section className={layout.priceMap} aria-label="Price reference map">
+      <section
+        className={layout.priceMap}
+        aria-label="Price reference map"
+        data-atlas="levels"
+      >
         <header className={layout.priceMapHeader}>
           <div>
-            <span className="eyebrow">PRICE LEVELS · OBSERVED CONTEXT</span>
             <h3>
               <SectionIcon name="Price reference" />
               Price reference map
@@ -398,7 +407,7 @@ export default function TechnicalDashboard({
           </button>
         </header>
         <div className={layout.referenceGroups}>
-          <section className={layout.retracements}>
+          <section data-levels="" className={layout.retracements}>
             <header className={layout.referenceHeading}>
               <h4>Fibonacci retracements</h4>
               <span>63-observation window</span>
@@ -420,7 +429,12 @@ export default function TechnicalDashboard({
                       key={l.ratio}
                       data-position={last && l.price < last ? "below" : "above"}
                     >
-                      <dt>{(l.ratio * 100).toFixed(1)}%</dt>
+                      <dt>
+                        {(l.ratio * 100).toFixed(1)}%
+                        <span aria-hidden="true">
+                          <i style={{ width: l.ratio * 100 + "%" }} />
+                        </span>
+                      </dt>
                       <dd>{m(l.price)}</dd>
                       <dd className={layout.levelDistance}>
                         {last
@@ -437,7 +451,7 @@ export default function TechnicalDashboard({
               </p>
             )}
           </section>
-          <section className={layout.observedLevels}>
+          <section data-channels="" className={layout.observedLevels}>
             <header className={layout.referenceHeading}>
               <h4>Prior price channels</h4>
               <span>Latest close excluded</span>

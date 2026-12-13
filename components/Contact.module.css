@@ -30,7 +30,7 @@
   align-content: start;
 }
 .page.page.page form label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   gap: 6px;
 }
@@ -61,7 +61,7 @@
   accent-color: var(--blue);
 }
 .page.page.page input[type="file"] {
-  font-size: 13px;
+  font-size: 14px;
   min-height: 44px;
   padding: 6px;
 }
@@ -81,7 +81,7 @@
   margin: 0;
 }
 .page.page.page :global(.small) {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 @media (max-width: 700px) {
@@ -103,4 +103,41 @@
   .page.page.page form > button {
     width: 100%;
   }
+}
+
+.page.page.page :global(.support-introduction) {
+  background: var(--plaid-ice, var(--surface-2));
+  color: var(--plaid-ink, var(--ink));
+  border-radius: 20px;
+}
+.page.page.page :global(.support-introduction) a:hover {
+  text-decoration: underline;
+}
+.page.page.page :global(.support-introduction) a:focus-visible {
+  outline: 2px solid var(--accent-solid);
+  outline-offset: 3px;
+}
+
+/* Keep the form and navigation on a shared rail, not inside another shell. */
+:global(#auryn-app) .page.page.page {
+  inline-size: min(calc(100% - 32px), 1080px);
+  max-inline-size: none;
+  margin: 20px auto 0;
+  padding: 0 0 28px;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+:global(#auryn-app) .page.page.page > header {
+  position: static;
+  margin-block-end: 22px;
+  padding: 8px clamp(12px, 2.3vw, 24px);
+  min-height: 64px;
+  border-radius: 22px;
+}
+:global(#auryn-app) .page.page.page > header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

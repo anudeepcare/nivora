@@ -179,4 +179,84 @@ const workspace: Workspace = {
     createdAt: at,
   })),
 };
-export const demoData = { research, workspace };
+const optionsPositioning = {
+  APP: {
+    asOf: "2026-10-16",
+    latest: {
+      atmIv: 0.58,
+      expectedMove1d: 0.047,
+      callVol: 18400,
+      putVol: 10800,
+      pcVol: 0.59,
+      pcOi: 0.81,
+    },
+    oiWalls: {
+      expiry: "2026-11-20",
+      maxPain: 270,
+      callWalls: [
+        { strike: 260, oi: 1225 },
+        { strike: 270, oi: 2480 },
+        { strike: 280, oi: 3150 },
+        { strike: 300, oi: 2100 },
+      ],
+      putWalls: [
+        { strike: 240, oi: 1870 },
+        { strike: 250, oi: 2520 },
+        { strike: 260, oi: 2050 },
+        { strike: 270, oi: 1675 },
+      ],
+    },
+    largePrintCount: 2,
+    unusual: [
+      {
+        expiry: "2026-11-20",
+        type: "Call",
+        strike: 280,
+        volume: 4200,
+        oi: 3150,
+        contract: "APP261120C00280000",
+      },
+      {
+        expiry: "2026-11-20",
+        type: "Put",
+        strike: 250,
+        volume: 1630,
+        oi: 2520,
+        contract: "APP261120P00250000",
+      },
+    ],
+  },
+};
+const benchmarkQuotes = {
+  SPY: { ...research.APP.quote, price: 585.21, changePct: -0.6 },
+  QQQ: { ...research.APP.quote, price: 508.42, changePct: 0.4 },
+};
+const homeFeed = {
+  events: [],
+  news: [
+    ["APP", "AppLovin expands self-serve advertising tools"],
+    ["NVDA", "Nvidia highlights networking demand in its latest update"],
+    ["MSFT", "Microsoft outlines new cloud infrastructure spending"],
+    ["AAPL", "Apple updates its services roadmap"],
+    ["ASTS", "AST SpaceMobile shares an update on its satellite program"],
+    ["IREN", "IREN provides an update on data center capacity"],
+  ].map(([symbol, title], index) => ({
+    symbol,
+    date: new Date(Date.parse(at) - (index + 1) * 90 * 60_000).toISOString(),
+    title,
+    url: `https://example.com/auryn-preview/${symbol.toLowerCase()}`,
+  })),
+  issues: [],
+  retrievedAt: at,
+  followed: 6,
+  newsFollowed: 6,
+  eventsReady: true,
+  newsReady: true,
+};
+export const demoData = {
+  research,
+  workspace,
+  optionsPositioning,
+  benchmarkQuotes,
+  homeFeed,
+};

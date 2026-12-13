@@ -42,8 +42,7 @@ export default function TimingContext({ research: r }: { research: Research }) {
     <section className="timing-context">
       <header className="section-head">
         <div>
-          <span className="eyebrow">PRICE RISK</span>
-          <h3>Risk behind the price action</h3>
+          <h3>Price risk</h3>
           <p>{t.observations} completed daily observations.</p>
         </div>
       </header>

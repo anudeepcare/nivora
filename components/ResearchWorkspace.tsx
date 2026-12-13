@@ -4,23 +4,55 @@ import { useId, useState, type ReactNode } from "react";
 /** One visible evidence workspace, with every capability reachable in a labelled control. */
 export default function ResearchWorkspace({
   label,
+  workspaceId,
   views,
   preserveState = false,
   initialSelection = 0,
+  onSelection,
 }: {
   label: string;
+  workspaceId?: string;
   preserveState?: boolean;
   initialSelection?: number;
+  onSelection?: (index: number) => void;
   views: { title: string; shortTitle?: string; content: ReactNode }[];
 }) {
-  const [selected, setSelected] = useState(initialSelection);
-  const id = useId();
+  const [selected, updateSelected] = useState(
+    initialSelection < views.length ? initialSelection : 0,
+  );
+  function setSelected(index: number) {
+    updateSelected(index);
+    onSelection?.(index);
+  }
+  const generatedId = useId();
+  const id = workspaceId ?? generatedId;
   return (
-    <section aria-label={label}>
+    <section aria-label={label} data-research-workspace>
+      <label data-mobile-view-switch>
+        <span>{label}</span>
+        <select
+          aria-label={label + " view"}
+          aria-controls={id + "-content"}
+          value={selected}
+          onChange={(event) => setSelected(Number(event.target.value))}
+        >
+          {initialSelection < 0 && (
+            <option value={-1} disabled>
+              Choose a view
+            </option>
+          )}
+          {views.map((view, index) => (
+            <option key={view.title} value={index}>
+              {view.title}
+            </option>
+          ))}
+        </select>
+      </label>
       <div
         className="auryn-view-tabs research-compact-tabs"
         data-selection-navigation
         data-nested-navigation
+        data-research-nav="detail"
         onKeyDown={(event) => navigateSelection(event)}
         role="group"
         aria-label={`${label} views`}
@@ -40,6 +72,7 @@ export default function ResearchWorkspace({
         ))}
       </div>
       <div
+        data-research-view
         id={`${id}-content`}
         role="region"
         aria-label={views[selected]?.title}

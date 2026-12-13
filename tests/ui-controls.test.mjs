@@ -1,4 +1,9 @@
-import { searchHighlightIndex, searchListingKey } from "../lib/search-selection.ts";
+import * as icons from "lucide-react";
+import { aurynDecision } from "../lib/auryn-decision.ts";
+import {
+  searchHighlightIndex,
+  searchListingKey,
+} from "../lib/search-selection.ts";
 import { selectedScenarioProjection } from "../lib/scenario-projection.ts";
 import { scenarioResearchInput } from "../lib/scenario-reference.ts";
 import { earningsCalendar } from "../lib/earnings-calendar.ts";
@@ -35,7 +40,12 @@ import {
   ArrowUpRight,
   Minus,
 } from "lucide-react";
-import { paceChartColours as colours, paceChartLevels, paceUnavailableColour, paceExtensionColour } from "../lib/pace-chart-levels.ts";
+import {
+  paceChartColours as colours,
+  paceChartLevels,
+  paceUnavailableColour,
+  paceExtensionColour,
+} from "../lib/pace-chart-levels.ts";
 import { paceCode, pacePeriods } from "../lib/pace-presentation.ts";
 import * as format from "../lib/format.ts";
 import { homeComposition } from "../lib/home-presentation.ts";
@@ -50,6 +60,8 @@ function loadComponent(file, name, bindings) {
     revenueSensitivity: () => ({ available: false }),
     RevenueSensitivityCases: () => null,
     QuickRead: () => null,
+    aurynDecision,
+    PriceSensitivity: (props) => React.createElement(PriceSensitivity, props),
     SectionIcon: () => null,
     PaceBoard: () => null,
     PaceBadge: () => null,
@@ -156,11 +168,16 @@ function loadComponent(file, name, bindings) {
     useEffect: () => {},
     useState: React.useState,
     PaceHistoryInsights: () => null,
+    PricePace: () => null,
+    BehindReading: () => null,
+    paceStyles: { palette: "pacePalette" },
     PaceMonthHistory: () => null,
     ComparisonCharts: () => null,
     DecisionInsights: () => null,
     ...bindings,
   };
+  if (name === "AccumulationDesk")
+    bindings.PaceDial = loadComponent(file, "PaceDial", { React });
   const ast = ts.createSourceFile(
     file,
     fs.readFileSync(file, "utf8"),
@@ -171,12 +188,23 @@ function loadComponent(file, name, bindings) {
   const declaration = ast.statements.find(
     (node) => ts.isFunctionDeclaration(node) && node.name?.text === name,
   );
-  const localConstants = ast.statements.filter((node) => ts.isVariableStatement(node) && node.declarationList.declarations.some((d) => d.name.getText(ast) === "lensColors")).map((node) => node.getText(ast)).join("\n");
+  const localConstants = ast.statements
+    .filter(
+      (node) =>
+        ts.isVariableStatement(node) &&
+        node.declarationList.declarations.some((d) =>
+          ["lensColors", "dialInk", "dialZones"].includes(d.name.getText(ast)),
+        ),
+    )
+    .map((node) => node.getText(ast))
+    .join("\n");
   const code = ts.transpileModule(
-    localConstants + "\n" + declaration
-      .getText(ast)
-      .replace("export default ", "")
-      .replace("export ", ""),
+    localConstants +
+      "\n" +
+      declaration
+        .getText(ast)
+        .replace("export default ", "")
+        .replace("export ", ""),
     {
       compilerOptions: {
         jsx: ts.JsxEmit.React,
@@ -190,6 +218,11 @@ function loadComponent(file, name, bindings) {
   );
 }
 const empty = () => null;
+const PriceSensitivity = loadComponent(
+  "components/PriceSensitivity.tsx",
+  "PriceSensitivity",
+  { React, useState: React.useState, ...format },
+);
 
 test("Financials avoids duplicate overview tiles and retains statement rows with labelled detail groups", () => {
   const FinancialPicture = loadComponent(
@@ -348,6 +381,8 @@ test("Research outlook does not fill missing coverage with three empty scenario 
 test("Product footer supplies copyright and a research disclosure without provider marketing", () => {
   const ProductFooter = loadComponent("components/Ui.tsx", "ProductFooter", {
     React,
+    useId: React.useId,
+    useState: React.useState,
     Link: ({ children, ...props }) => React.createElement("a", props, children),
     Help: ({ children, trigger }) =>
       React.createElement(
@@ -662,7 +697,7 @@ test("News earnings do not infer estimate currency from a stock listing or compa
       React,
       amount: format.amount,
       dateLabel: format.dateLabel,
-      NewsAndFilings: empty,
+      NewsAndFilings: ({ additionalEvidence }) => additionalEvidence,
     },
   );
   const html = renderToStaticMarkup(
@@ -691,8 +726,19 @@ test("public legal and help documents render all cross-links and readable sectio
     "LegalDocument",
     {
       React,
+      ...Object.fromEntries(
+        [
+          "Search",
+          "Compass",
+          "ChartNoAxesCombined",
+          "Wallet",
+          "Layers3",
+          "Mail",
+        ].map((name) => [name, icons[name]]),
+      ),
       styles: { document: "document-owned" },
-      PublicHomeLink: ({children,...props}) => React.createElement("a", {...props,href:"/"},children),
+      PublicHomeLink: ({ children, ...props }) =>
+        React.createElement("a", { ...props, href: "/" }, children),
       useState: React.useState,
       ContextLink: loadComponent("components/ContextLink.tsx", "ContextLink", {
         React,
@@ -711,6 +757,9 @@ test("public legal and help documents render all cross-links and readable sectio
           React,
           useState: React.useState,
           useEffect: React.useEffect,
+          usePathname: () => "/help",
+          useSearchParams: () => new URLSearchParams(),
+
           Link: ({ children, ...props }) =>
             React.createElement("a", props, children),
         },
@@ -827,11 +876,21 @@ test("valuation tool withholds unsupported models rather than fabricating sensit
   assert.doesNotMatch(html, /type="range"|NaN|Infinity/);
 });
 
-test("authentication explains AURYN in sign-in, signup and recovery without fabricating investment results", () => {
+test("authentication exposes the required sign-in, signup and recovery controls without fabricating investment results", () => {
   const PublicSample = loadComponent(
     "components/PublicLanding.tsx",
     "PublicSample",
     { React, Layers3, Scale, ShieldCheck, ChartNoAxesCombined },
+  );
+  const AuthLegalLinks = loadComponent(
+    "components/AuthLegalLinks.tsx",
+    "AuthLegalLinks",
+    {
+      React,
+      useState: React.useState,
+      useRef: React.useRef,
+      useId: React.useId,
+    },
   );
   for (const mode of ["login", "signup", "reset"]) {
     let i = 0;
@@ -864,6 +923,7 @@ test("authentication explains AURYN in sign-in, signup and recovery without fabr
       useState: () => [values[i++], () => {}],
       Logo: () => React.createElement("span", null, "AURYN"),
       PublicSample,
+      AuthLegalLinks,
     });
     const html = renderToStaticMarkup(
       React.createElement(Login, { initialError: "" }),
@@ -875,11 +935,23 @@ test("authentication explains AURYN in sign-in, signup and recovery without fabr
     if (mode === "signup") assert.match(html, /Resend confirmation email/);
     assert.match(html, /name="email"/);
     if (mode !== "reset") assert.match(html, /name="password"/);
-    assert.match(html, /About AURYN/);
-    assert.match(html, /Business/);
-    assert.match(html, /Expectations/);
-    assert.match(html, /Pace/);
-    assert.match(html, /Keep the evidence in view/);
+    assert.match(html, /href="\/"[^>]*aria-label="AURYN home"/);
+    assert.doesNotMatch(html, /Close sign in and return to Auryn/);
+    for (const href of ["/terms", "/privacy", "/risk", "/help"])
+      assert.ok(html.includes(`href="${href}"`));
+    if (mode === "login") {
+      assert.match(html, /Remember me on this browser/);
+      assert.match(html, /Forgot password/);
+      assert.match(html, /Create an account/);
+      assert.match(html, /Sign in<\/button>|Sign in<span/);
+    } else {
+      assert.match(html, /Back to sign in/);
+      assert.doesNotMatch(html, /Remember me on this browser/);
+    }
+    if (mode === "reset") {
+      assert.doesNotMatch(html, /name="password"|Continue with Google/);
+      assert.match(html, /Send reset link/);
+    }
     assert.doesNotMatch(html, /desktop-nav|mobile-dock|guaranteed returns/);
   }
 });
@@ -888,7 +960,10 @@ test("the single settings page preserves account, membership and help", () => {
     React,
     useState: React.useState,
     useEffect: () => {},
-    useState: React.useState,
+    Radio: empty,
+    Palette: empty,
+    BookOpen: empty,
+    UserRound: empty,
     useProduct: () => ({
       demo: false,
       workspace: { email: "reader@example.com" },
@@ -944,12 +1019,23 @@ test("the single settings page preserves account, membership and help", () => {
   assert.doesNotMatch(html, /href="\/(discover|research-lab|trading)"/);
   assert.match(html, /Sign-in &amp; security/);
   assert.match(html, /href="\/help"/);
-  assert.equal((html.match(/<details/g) || []).length, 1);
-  assert.match(
-    html,
-    /<details class="settings-password-change"><summary>Change password<\/summary>/,
+  const password = html.match(
+    /<details class="settings-password-change"><summary>Change password<\/summary>([\s\S]*?)<\/details>/,
   );
-  assert.equal((html.match(/reader@example.com/g) || []).length, 1);
+  assert.ok(password, "password change stays inside a closed disclosure");
+  assert.match(password[1], /autocomplete="new-password"/i);
+  assert.doesNotMatch(
+    html.replace(password[0], ""),
+    /autocomplete="new-password"/i,
+  );
+  assert.equal(
+    (
+      html.match(
+        /<strong title="reader@example\.com">reader@example\.com<\/strong>/g,
+      ) || []
+    ).length,
+    1,
+  );
   assert.doesNotMatch(html, /hidden=""/);
   assert.match(html, /href="\/plans"/);
   assert.doesNotMatch(html, /<dialog/);
@@ -1763,11 +1849,12 @@ test("News leads with company coverage before earnings and transaction records",
     {
       React,
       dateLabel: format.dateLabel,
-      NewsAndFilings: () =>
+      NewsAndFilings: ({ additionalEvidence }) =>
         React.createElement(
           "section",
           { "data-news": "first" },
           "Company headlines and filings",
+          additionalEvidence,
         ),
     },
   );
@@ -1776,9 +1863,9 @@ test("News leads with company coverage before earnings and transaction records",
       research: { retrievedAt: "2026-10-22", evidence: { earnings: [] } },
     }),
   );
+  assert.match(html, /Reported activity/);
   assert.ok(
-    html.indexOf('data-news="first"') <
-      html.indexOf("Events &amp; reported transactions"),
+    html.indexOf('data-news="first"') < html.indexOf("Reported activity"),
   );
 });
 
@@ -1793,9 +1880,9 @@ test("new Advanced dashboard exposes actual distributions and risk charts with n
     React.createElement(View, { research: demoData.research.MSFT }),
   );
   assert.match(html, /Historical drawdown from the running closing peak/);
-  assert.match(html, /Return distribution/);
+  assert.match(html, /Daily return distribution/);
   assert.match(html, /Typical daily traded value/);
-  assert.match(html, /Volatility regime/);
+  assert.match(html, /Short- and long-term volatility/);
   assert.doesNotMatch(html, /NaN|Infinity|type="number"|win probability/);
 });
 
@@ -2458,11 +2545,19 @@ test("scenario change without a reference quote is neutral rather than a zero pe
 test("Pace help opens a labelled portal dialog and clears state when native close fires", () => {
   let open = false,
     modalCalls = 0,
-    closeCalls = 0;
+    closeCalls = 0,
+    focusCalls = 0,
+    refIndex = 0;
   let effect;
   const nativeDialog = {
     showModal: () => modalCalls++,
     close: () => closeCalls++,
+  };
+  const opener = {
+    focus: (options) => {
+      assert.deepEqual(options, { preventScroll: true });
+      focusCalls++;
+    },
   };
   const body = {};
   const Help = loadComponent("components/Ui.tsx", "Help", {
@@ -2470,7 +2565,7 @@ test("Pace help opens a labelled portal dialog and clears state when native clos
     styles: {},
     Info: empty,
     X: empty,
-    useRef: () => ({ current: nativeDialog }),
+    useRef: () => ({ current: refIndex++ % 2 === 0 ? nativeDialog : opener }),
     useId: () => "pace-explanation",
     useState: () => [
       open,
@@ -2511,10 +2606,15 @@ test("Pace help opens a labelled portal dialog and clears state when native clos
   assert.equal(modalCalls, 1);
   assert.equal(dialog.type, "dialog");
   assert.equal(dialog.props["aria-labelledby"], "pace-explanation");
-  dialog.props.children[0].props.onClick();
+  assert.equal(tree.props.children[0].props["aria-expanded"], true);
+  const close = dialog.props.children[0].props.children.find(
+    (child) => child.props["aria-label"] === "Close explanation",
+  );
+  close.props.onClick();
   assert.equal(closeCalls, 1);
   // Native Escape also dispatches close; the component must then unmount the portal.
   dialog.props.onClose();
+  assert.equal(focusCalls, 1);
   assert.equal(render().props.children[1], false);
 });
 
@@ -3081,9 +3181,26 @@ test("overview restores production historical fallback without replacing qualifi
     r.company.symbol = symbol;
     const html = render();
     assert.match(html, /\$100\.00/);
-    assert.doesNotMatch(html, /Historical price-risk cases/);
+    assert.match(html, /aria-label="Selected AURYN valuation model"/);
+    assert.doesNotMatch(
+      html,
+      /aria-label="Historical return percentile cases"/,
+    );
   }
   valuation = null;
   r.history = [];
   assert.equal(render(), "");
+});
+
+test("Pace dial marks one categorical zone and names each reading", () => {
+  const Dial = loadComponent("components/AccumulationDesk.tsx", "PaceDial", {
+    React,
+  });
+  for (let level = 0; level <= 4; level++) {
+    const html = renderToStaticMarkup(React.createElement(Dial, { level }));
+    assert.ok(html.includes('aria-label="P' + level + " · "));
+    assert.equal((html.match(/data-active="true"/g) ?? []).length, 1);
+    assert.ok(html.includes("rotate(" + (level * 36 + 18) + " 170 161)"));
+    assert.doesNotMatch(html, /NaN|undefined/);
+  }
 });

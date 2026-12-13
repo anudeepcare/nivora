@@ -1,5 +1,5 @@
 .page.page {
-  max-width: 1120px;
+  max-width: 100%;
   margin: 0 auto;
   padding: 36px 0 32px;
   min-width: 0;
@@ -27,7 +27,7 @@
 .heading p,
 .contribution > p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
 }
@@ -94,13 +94,13 @@
 }
 .page .matrix :is(th, td) {
   padding: 15px 16px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
   font-weight: 400;
 }
 .page .matrix thead th {
-  font-size: 11px;
+  font-size: 13px;
 }
 .page .matrix tbody th {
   text-align: left;
@@ -111,7 +111,7 @@
 .page .matrix :global(.footnote) {
   padding: 10px 16px;
   margin: 0;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .referenceButton {
@@ -121,7 +121,7 @@
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   text-align: left;
   cursor: pointer;
   min-height: 32px;
@@ -191,4 +191,20 @@
   .referenceButton {
     min-height: 44px;
   }
+}
+
+.contribution > summary {
+  min-height: 44px;
+  padding: 12px 0;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.contribution > summary:focus-visible {
+  outline: 2px solid var(--plaid-focus, var(--blue));
+  outline-offset: 3px;
+}
+.contribution:not([open]) {
+  padding-block: 8px;
 }

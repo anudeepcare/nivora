@@ -1,17 +1,14 @@
 import Link from "next/link";
-import { homeQuarterHighlights } from "@/lib/home-quarter-highlights";
-import type { Research } from "@/lib/types";
+import type { homeQuarterHighlights } from "@/lib/home-quarter-highlights";
+
 import s from "./HomeQuarterHighlights.module.css";
 export default function HomeQuarterHighlights({
-  research,
-  asOf,
+  rows,
   prefix = "",
 }: {
-  research: Research[];
-  asOf: string;
+  rows: ReturnType<typeof homeQuarterHighlights>;
   prefix?: string;
 }) {
-  const rows = homeQuarterHighlights(research, asOf);
   if (!rows.length) return null;
   const amount = (n: number, currency: string) =>
     `${new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 2 }).format(n)} ${currency}`;
@@ -19,10 +16,7 @@ export default function HomeQuarterHighlights({
     <section className={s.root} aria-label="Reported quarter highlights">
       <header>
         <h2>Latest reported quarter</h2>
-        <p>
-          Revenue versus the preceding reported quarter, among loaded company
-          research. Not the unfinished calendar quarter or a forecast.
-        </p>
+        <p>Reported revenue compared with the prior quarter.</p>
       </header>
       <div className={s.grid}>
         {rows.map((r) => {
@@ -35,7 +29,11 @@ export default function HomeQuarterHighlights({
                 >
                   {r.symbol} <span>{r.name}</span>
                 </Link>
-                <strong>
+                <strong
+                  data-direction={
+                    r.changePct > 0 ? "up" : r.changePct < 0 ? "down" : "flat"
+                  }
+                >
                   {r.changePct > 0 ? "+" : ""}
                   {r.changePct.toFixed(1)}% <small>quarter over quarter</small>
                 </strong>
@@ -45,7 +43,7 @@ export default function HomeQuarterHighlights({
                   { label: "Prior", date: r.from, value: r.previous },
                   { label: "Latest", date: r.to, value: r.current },
                 ].map((v, i) => (
-                  <div key={v.label}>
+                  <div key={v.label} data-latest={i === 1}>
                     <span>
                       {v.label} · <time dateTime={v.date}>{v.date}</time>
                     </span>
@@ -54,7 +52,6 @@ export default function HomeQuarterHighlights({
                       viewBox="0 0 100 8"
                       preserveAspectRatio="none"
                       aria-hidden="true"
-                      data-latest={i === 1}
                     >
                       <rect width={(v.value / max) * 100} height="8" rx="2" />
                     </svg>

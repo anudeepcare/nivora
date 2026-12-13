@@ -94,3 +94,42 @@ export const priceAmount = (n: number | null | undefined, currency = "USD") => {
     maximumFractionDigits: digits,
   }).format(n);
 };
+
+/** A single linear scale for all cases. The tick is the dated reference.
+ * Keep negative and zero values distinct from missing observations. */
+export function comparisonScale(
+  values: readonly number[],
+  reference?: number | null,
+) {
+  const ref =
+    reference != null && Number.isFinite(reference) && reference > 0
+      ? reference
+      : null;
+  const finite = values.filter(Number.isFinite);
+  const low = Math.min(0, ...finite);
+  const high = Math.max(0, ref ?? 0, ...finite);
+  const span = high - low;
+  const position = (n: number) => (span ? ((n - low) / span) * 100 : 0);
+  const zero = position(0);
+  const size = Math.max(...finite.map((n) => Math.abs(n)), 0);
+  return {
+    size: size >= 100000 ? "long" : size >= 1000 ? "medium" : "short",
+    bar: (n: number) => ({
+      left: Math.min(zero, position(n)) + "%",
+      width: Math.abs(position(n) - zero) + "%",
+    }),
+    comparison:
+      ref === null || finite.length !== 3
+        ? null
+        : finite.every((n) => n < ref)
+          ? "All three values are below the reference."
+          : finite.every((n) => n > ref)
+            ? "All three values are above the reference."
+            : "The reference falls within this range.",
+    marker: ref === null ? null : { left: position(ref) + "%" },
+    gap: (n: number) =>
+      ref !== null && Number.isFinite(n)
+        ? percent((n / ref - 1) * 100, true)
+        : null,
+  };
+}

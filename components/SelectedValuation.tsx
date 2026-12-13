@@ -1,9 +1,10 @@
 "use client";
+import PriceSensitivity from "./PriceSensitivity";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ShieldAlert, Scale, Sparkles, Info } from "lucide-react";
 import type { Research } from "@/lib/types";
 import { aurynDecision } from "@/lib/auryn-decision";
-import { amount, dateLabel, percent } from "@/lib/format";
+import { amount, dateLabel, percent, comparisonScale } from "@/lib/format";
 import { researchOutlook } from "@/lib/outlook";
 import { selectedScenarioProjection } from "@/lib/scenario-projection";
 import { scenarioResearchInput } from "@/lib/scenario-reference";
@@ -15,14 +16,7 @@ import { FeatureGate, useAccess } from "./Access";
 const FundedScenarios = dynamic(() => import("./FundedScenarios"), {
   loading: () => <p role="status">Opening funding assumptions…</p>,
 });
-const selectedEnds = new Map<string, string>();
-const listeners = new Set<() => void>();
-const subscribe = (fn: () => void) => {
-  listeners.add(fn);
-  return () => {
-    listeners.delete(fn);
-  };
-};
+import { subscribe, selectedEnds, listeners } from "@/lib/scenario-period";
 /** Shared scenario presentation. Price-anchored cases never alter the decision engine. */
 export default function SelectedValuation({
   research: r,
@@ -134,14 +128,19 @@ export default function SelectedValuation({
           {actions}
         </header>
         {!(fundingOpen && recovery && access.features.advanced) && (
-          <div className={s.reasons}>
+          <div className={s.reasons} data-trio="">
             {(["bear", "base", "bull"] as const).map((name, index) => {
               const Icon = [ShieldAlert, Scale, Sparkles][index];
               return (
-                <div className={s.case} key={name} data-case={name}>
+                <div
+                  className={s.case}
+                  key={name}
+                  data-case={name}
+                  data-outcome={name}
+                >
                   <span className={s.caseLabel}>
                     <Icon size={17} />
-                    {name[0].toUpperCase() + name.slice(1)} scenario
+                    {name[0].toUpperCase() + name.slice(1)}
                   </span>
                   <strong aria-label={`${name} target not calculated`}>
                     —
@@ -198,11 +197,7 @@ export default function SelectedValuation({
       </section>
     );
   const reference = d.reference?.price;
-  const prices = [v.bear, v.base, v.bull, ...(reference ? [reference] : [])];
-  const low = Math.min(...prices),
-    high = Math.max(...prices);
-  const position = (price: number) =>
-    6 + (88 * (price - low)) / (high - low || 1);
+  const scale = comparisonScale([v.bear, v.base, v.bull], reference);
   return (
     <section className={s.root} aria-label="Selected AURYN valuation model">
       <header className={s.heading}>
@@ -237,34 +232,35 @@ export default function SelectedValuation({
               : v
                 ? v.basis === "cash-flow"
                   ? "Present model values from a ten-year cash-flow projection."
-                  : `${projection.available && projection.basis === "revenue" ? "Conditional revenue sensitivity" : projection.available && projection.multipleSource === "price-implied" ? "Price-anchored earnings" : "Conditional earnings"} · ${dateLabel(v.end)} · scenario prices, not independent fair value.`
+                  : `${projection.available && projection.basis === "revenue" ? "Conditional revenue sensitivity" : projection.available && projection.multipleSource === "price-implied" ? "Price-anchored earnings" : "Conditional earnings"} · ${dateLabel(v.end)}.`
                 : "No suitable model has qualified. Analyst consensus and historical price risk remain separate."}
           </p>
-          <details className={s.methodInfo}>
-            <summary aria-label="Why scenario ranges differ">
-              ⓘ Method &amp; comparison
-            </summary>
-            <p>
-              {lead
-                ? lead.detail
-                : "These are conditional business scenarios. Analyst targets are published opinions; historical price-risk cases describe past returns over their stated session horizon. Different methods are not interchangeable."}
-            </p>
-          </details>
         </div>
         {actions}
       </header>
       {v && (
         <>
           <p className={s.referenceBasis}>
-            Comparison: {amount(d.reference?.price, r.quote.currency)} ·{" "}
-            {dateLabel(d.reference?.asOf)}.
-            {lead
-              ? " Source-defined range; not a valuation forecast."
-              : " Conditional model, not an analyst target or probability."}
+            {reference && reference > 0 ? (
+              <span data-price-key="">
+                Reference{" "}
+                <b>
+                  {amount(reference, d.reference?.currency ?? r.quote.currency)}
+                </b>{" "}
+                · {dateLabel(d.reference?.asOf)}
+              </span>
+            ) : (
+              "Reference unavailable"
+            )}
           </p>
-          <div className={s.reasons}>
+          <div className={s.reasons} data-trio="">
             {(["bear", "base", "bull"] as const).map((name) => (
-              <div className={s.case} key={name} data-case={name}>
+              <div
+                className={s.case}
+                key={name}
+                data-case={name}
+                data-outcome={name}
+              >
                 <span className={s.caseLabel}>
                   {name === "bear" ? (
                     <ShieldAlert size={17} />
@@ -273,23 +269,31 @@ export default function SelectedValuation({
                   ) : (
                     <Sparkles size={17} />
                   )}
-                  {name[0].toUpperCase() +
-                    name.slice(1) +
-                    (v.basis === "cash-flow" ? " model value" : " scenario")}
+                  <span className="sr-only">
+                    {name[0].toUpperCase() +
+                      name.slice(1) +
+                      (v.basis === "cash-flow" ? " model value" : " scenario")}
+                  </span>
+                  <span aria-hidden="true">
+                    {name[0].toUpperCase() + name.slice(1)}
+                  </span>
                 </span>
-                <strong>
+                <strong data-length={scale.size}>
                   {amount(v[name], d.reference?.currency ?? r.quote.currency)}
                 </strong>
+                <span data-value-bar="" aria-hidden="true">
+                  <i style={scale.bar(v[name])} />
+                  {scale.marker && <b style={scale.marker} />}
+                </span>
                 <small
+                  data-gap=""
                   className={
                     d.reference && v[name] < d.reference.price
                       ? "negative"
                       : undefined
                   }
                 >
-                  {d.reference
-                    ? percent((v[name] / d.reference.price - 1) * 100, true)
-                    : "Reference unavailable"}
+                  {scale.gap(v[name]) ?? "—"}
                 </small>
                 {!lead &&
                   projection.available &&
@@ -317,33 +321,30 @@ export default function SelectedValuation({
               </div>
             ))}
           </div>
-          <div
-            className={s.priceMap}
-            role="img"
-            aria-label={`Bear ${amount(v.bear, r.quote.currency)}, base ${amount(v.base, r.quote.currency)}, bull ${amount(v.bull, r.quote.currency)}${reference ? `; current ${amount(reference, r.quote.currency)}` : ""}`}
-          >
-            <div className={s.rail}>
-              {(["bear", "base", "bull"] as const).map((name) => (
-                <i
-                  key={name}
-                  className={s.point}
-                  data-side={name}
-                  style={{ left: `${position(v[name])}%` }}
-                />
-              ))}
-              {reference && (
-                <span
-                  className={s.now}
-                  style={{ left: `${position(reference)}%` }}
-                >
-                  <i />
-                  <small>Current {amount(reference, r.quote.currency)}</small>
-                </span>
-              )}
-            </div>
-          </div>
+          <p data-case-note="">
+            {scale.comparison && <strong>{scale.comparison} </strong>}
+            {lead
+              ? "Historical price range. These are not forecasts."
+              : "Conditional model, not independent fair value."}
+          </p>
+          {reference != null && reference > 0 && (
+            <PriceSensitivity
+              key={r.company.symbol}
+              reference={reference}
+              currency={d.reference?.currency ?? r.quote.currency}
+              cases={v}
+            />
+          )}
           <details className={s.assumptions}>
-            <summary>See inputs, assumptions & limits</summary>
+            <summary>Model inputs, assumptions &amp; limits</summary>
+            <p>
+              <strong>Why scenario ranges differ</strong>
+            </p>
+            <p>
+              {lead
+                ? lead.detail
+                : "These are conditional business scenarios. Analyst targets are published opinions. Historical price-risk cases describe past returns over their stated horizon."}
+            </p>
             <p>{v.assumptions}</p>
             <p>
               Price reference: {amount(d.reference?.price, r.quote.currency)} ·{" "}

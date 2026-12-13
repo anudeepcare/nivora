@@ -1,5 +1,8 @@
 "use client";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import headerPaceStyles from "./ResearchHeaderPace.module.css";
+import workspacePaceStyles from "./WorkspacePace.module.css";
+import { currentPace } from "@/lib/current-pace";
 import { navigateSelection } from "@/lib/selection-navigation";
 import { researchLenses, lensForSection } from "@/lib/reference-navigation";
 import cockpit from "./ReferenceCockpit.module.css";
@@ -13,7 +16,7 @@ import { startQuotePolling } from "@/lib/quote-refresh";
 import { FeatureGate, useAccess } from "./Access";
 import FreeSnapshot from "./FreeSnapshot";
 import type { Feature } from "@/lib/access-policy";
-import StockFacts from "./StockFacts";
+import StockFacts, { QuoteContext } from "./StockFacts";
 import {
   ResearchModeSwitch,
   useResearchPreferences,
@@ -72,8 +75,21 @@ const ResearchNotes = dynamic(() => import("./ResearchNotes"), {
 const CompanyBrief = dynamic(() => import("./CompanyBrief"), {
   loading: () => <p role="status">Opening export tools…</p>,
 });
-import { useMemo, useState, useRef, useLayoutEffect, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import {
+  selectedEnds,
+  subscribe as subscribePeriod,
+} from "@/lib/scenario-period";
+import {
+  Suspense,
+  useMemo,
+  useState,
+  useRef,
+  useLayoutEffect,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
+import { researchLink } from "@/lib/approved-workspace";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Bookmark,
   RefreshCw,
@@ -115,6 +131,7 @@ const DcaResearch = dynamic(() => import("./DcaResearch"), {
 });
 import experience from "./IntegratedExperience.module.css";
 import tabVisuals from "./ResearchTabVisuals.module.css";
+import plaidResearch from "./ResearchPlaid.module.css";
 import deskLayout from "./ResearchDeskLayout.module.css";
 import { selectPriceReference } from "@/lib/price-reference";
 import { movementContext } from "@/lib/movement-context";
@@ -130,6 +147,9 @@ const AnalystRatings = dynamic(() => import("./AnalystRatings"), {
 });
 
 import OverviewContext from "./OverviewContext";
+const OptionsPositioningOverview = dynamic(
+  () => import("./OptionsPositioningOverview"),
+);
 const tabs = [
   "Snapshot",
   "Thesis",
@@ -170,6 +190,21 @@ function ResearchTabIcon({
 }: {
   section: keyof typeof tabPresentation;
 }) {
+  if (section === "Pace")
+    return (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      >
+        <path d="M2 10 7 4h10l5 6-10 11Z M2 10h6l2-3 3 7 2-4h7" />
+      </svg>
+    );
   const Icon = tabPresentation[section].icon;
   return <Icon size={16} aria-hidden="true" />;
 }
@@ -182,6 +217,7 @@ export default function Research({ symbol }: { symbol: string }) {
     false;
   const rangeTouched = useRef(false);
   const { preferences } = useResearchPreferences();
+  const companyRouter = useRouter();
   const requestedTab = useSearchParams().get("tab");
   const { demo, workspace, mutate, reduceMotion, cache } = useProduct();
   const [, sharedRevision] = useState(0);
@@ -301,6 +337,11 @@ export default function Research({ symbol }: { symbol: string }) {
         workspacePreferences.preferences.chartRange as (typeof ranges)[number],
       );
   }, [workspacePreferences.ready, workspacePreferences.preferences.chartRange]);
+  const fiscalEnd = useSyncExternalStore(
+    subscribePeriod,
+    () => selectedEnds.get(symbol) ?? "",
+    () => "",
+  );
   const [retainedCharts, setRetainedCharts] = useState<string[]>(() =>
     tab === "Snapshot" || tab === "Technicals" ? [tab] : [],
   );
@@ -312,6 +353,25 @@ export default function Research({ symbol }: { symbol: string }) {
     if (next === "Snapshot" || next === "Technicals")
       setRetainedCharts((old) => (old.includes(next) ? old : [...old, next]));
   }, [requestedTab]);
+  // Keep navigation choices local to this mounted company workspace.
+  type Section = (typeof tabs)[number];
+  const [choices, setChoices] = useState<Record<string, number>>({});
+  const [lastAtlas, setLastAtlas] = useState<{
+    symbol: string;
+    section: Section;
+  }>();
+  useEffect(() => {
+    if (lensForSection(tab)?.label === "Atlas")
+      setLastAtlas({ symbol, section: tab });
+  }, [symbol, tab]);
+  function detailChoice(key: string) {
+    const id = symbol + ":" + key;
+    return {
+      initialSelection: choices[id] ?? 0,
+      onSelection: (index: number) =>
+        setChoices((previous) => ({ ...previous, [id]: index })),
+    };
+  }
   const researchNavigation = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const revealSelection = () => {
@@ -346,6 +406,34 @@ export default function Research({ symbol }: { symbol: string }) {
       window.removeEventListener("resize", revealWhenReady);
     };
   }, [tab, r?.company.symbol]);
+  // Keep chart instances and their zoom intact. Only the latest selection can
+  // reposition the desk or finish its entrance, even on rapid taps.
+  const scrollFrame = useRef<number | undefined>(undefined);
+  const previousTab = useRef(tab);
+  useEffect(
+    () => () => {
+      if (scrollFrame.current !== undefined)
+        cancelAnimationFrame(scrollFrame.current);
+    },
+    [],
+  );
+  useLayoutEffect(() => {
+    if (previousTab.current === tab) return;
+    previousTab.current = tab;
+    if (
+      reduceMotion ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+    )
+      return;
+    const panel = document.getElementById(
+      tab === "Snapshot" ? "research-overview" : "research-content",
+    );
+    const incoming = panel?.animate?.([{ opacity: 0.78 }, { opacity: 1 }], {
+      duration: 155,
+      easing: "cubic-bezier(.2,.75,.25,1)",
+    });
+    return () => incoming?.cancel();
+  }, [tab, reduceMotion]);
   const switchTab = (next: (typeof tabs)[number]) => {
     if (next === "Technicals" || next === "Snapshot")
       setRetainedCharts((old) => (old.includes(next) ? old : [...old, next]));
@@ -354,7 +442,10 @@ export default function Research({ symbol }: { symbol: string }) {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
     window.history.replaceState(null, "", url);
-    requestAnimationFrame(() => {
+    if (scrollFrame.current !== undefined)
+      cancelAnimationFrame(scrollFrame.current);
+    scrollFrame.current = requestAnimationFrame(() => {
+      scrollFrame.current = undefined;
       const navigation = researchNavigation.current;
       const content = document.getElementById("content");
       if (!navigation || !content) return;
@@ -489,6 +580,23 @@ export default function Research({ symbol }: { symbol: string }) {
   const availableLenses = researchLenses.filter((lens) =>
     lens.sections.some((section) => visible.includes(section)),
   );
+  const activeIndex = availableLenses.findIndex(
+    (lens) => lens.label === activeLens.label,
+  );
+  const previousLens = availableLenses[activeIndex - 1];
+  const nextLens = availableLenses[activeIndex + 1];
+  function destination(lens: (typeof availableLenses)[number]) {
+    if (
+      lens.label === "Atlas" &&
+      lastAtlas?.symbol === symbol &&
+      visible.includes(lastAtlas.section)
+    )
+      return lastAtlas.section;
+    return (
+      lens.sections.find((section) => visible.includes(section)) ??
+      lens.sections[0]
+    );
+  }
   const supportingSections = activeLens.sections.filter((section) =>
     visible.includes(section),
   );
@@ -511,22 +619,35 @@ export default function Research({ symbol }: { symbol: string }) {
         ))}
       </div>
     ) : undefined;
+  function changePeriod(x: (typeof ranges)[number]) {
+    rangeTouched.current = true;
+    setRange(x);
+    if (x === "1D" || x === "1W") setFrequency("Daily");
+  }
   const chart = (
     <section className="plot-section">
       <header className="row between chart-head">
         <h3>
           <LineChart size={18} aria-hidden="true" /> Price history
         </h3>
+        <select
+          aria-label="Price history period"
+          className="mobile-period"
+          value={range}
+          onChange={(e) => changePeriod(ranges[e.target.selectedIndex])}
+        >
+          {ranges.map((x) => (
+            <option key={x} value={x}>
+              {x}
+            </option>
+          ))}
+        </select>
         <div className="ranges" aria-label="Chart period">
           {ranges.map((x) => (
             <button
               key={x}
               aria-pressed={range === x}
-              onClick={() => {
-                rangeTouched.current = true;
-                setRange(x);
-                if (x === "1D" || x === "1W") setFrequency("Daily");
-              }}
+              onClick={() => changePeriod(x)}
             >
               {x}
             </button>
@@ -588,24 +709,28 @@ export default function Research({ symbol }: { symbol: string }) {
     now: demo ? Date.parse(r.retrievedAt) : Date.now(),
   });
   const headerContext = headerMarketContext(r);
-  const headerPace = p?.dca.forming ?? p?.dca.confirmed;
-  const headerPaceProvisional = p?.dca.forming != null;
-  const mobileCompanyName =
-    r.company.name
-      .trim()
-      .replace(
-        /,?\s+(?:holding\s+ltd\.?|incorporated|corporation|limited|inc\.?|corp\.?|ltd\.?|plc)$/i,
-        "",
-      ) || r.company.name;
+  const headerPaceNow = demo ? Date.parse(r.retrievedAt) : Date.now();
+  const headerPaceState = currentPace(
+    { ...p?.dca.confirmed, forming: p?.dca.forming },
+    headerPaceNow,
+  );
+  const headerPaceProvisional = headerPaceState.provisional;
+  const headerPace = headerPaceProvisional
+    ? (p?.dca.forming ?? null)
+    : headerPaceState.historicalLevel !== null &&
+        Date.parse(headerPaceState.historicalDate ?? "") <= headerPaceNow
+      ? (p?.dca.confirmed ?? null)
+      : null;
+  const headerPaceCarry = headerPace !== null && headerPaceState.level === null;
   const paceReading = (
     <div
-      className={headerPaceStyles.pace}
+      className={`${headerPaceStyles.pace} ${workspacePaceStyles.palette}`}
       data-pace-level={headerPace?.multiplier ?? "unavailable"}
     >
       <span className={headerPaceStyles.paceDot} aria-hidden="true" />
       {headerPace ? (
         <span className={headerPaceStyles.paceText}>
-          <span>Pace</span>
+          <span>{headerPaceCarry ? "Last completed" : "Pace"}</span>
           <span className={headerPaceStyles.paceStatus}>
             {headerPace.multiplier === 1
               ? "Watch"
@@ -614,6 +739,7 @@ export default function Research({ symbol }: { symbol: string }) {
           <span className={headerPaceStyles.paceLevel}>
             · {paceCode(headerPace.multiplier)}
             {headerPaceProvisional ? "*" : ""}
+            {headerPaceCarry ? "†" : ""}
           </span>
         </span>
       ) : (
@@ -623,9 +749,17 @@ export default function Research({ symbol }: { symbol: string }) {
       )}
       <span className={headerPaceStyles.mobileCode}>
         {headerPace ? paceCode(headerPace.multiplier) : "—"}
+        {(headerPaceProvisional || headerPaceCarry) && (
+          <sup aria-hidden="true">{headerPaceProvisional ? "*" : "†"}</sup>
+        )}
       </span>
       {headerPaceProvisional && (
         <span className="sr-only">Provisional current-month reading</span>
+      )}
+      {headerPaceCarry && (
+        <span className="sr-only">
+          Last completed month; current reading unavailable
+        </span>
       )}
       <Help label="this Pace reading">
         {headerPace && (
@@ -639,7 +773,9 @@ export default function Research({ symbol }: { symbol: string }) {
             <p>
               {headerPaceProvisional
                 ? "* Current month · provisional"
-                : "Completed month"}{" "}
+                : headerPaceCarry
+                  ? "† Last completed month; current reading unavailable"
+                  : "Completed month"}{" "}
               · {headerPace.month}
             </p>
             <p>{headerPace.reason}</p>
@@ -660,6 +796,7 @@ export default function Research({ symbol }: { symbol: string }) {
     supportingSections.length > 1 ? (
       <nav
         className={`${cockpit.supporting} auryn-view-tabs research-compact-tabs`}
+        data-research-nav="secondary"
         data-selection-navigation
         onKeyDown={(event) => navigateSelection(event)}
         aria-label={`${activeLens.label} evidence`}
@@ -678,11 +815,13 @@ export default function Research({ symbol }: { symbol: string }) {
     ) : null;
   return (
     <article
-      className={`research-page approved-research-page ${cockpit.root}`}
+      className={`research-page approved-research-page ${cockpit.root} ${plaidResearch.root}`}
       data-research-mode={preferences.detail}
       data-active-lens={activeLens.sections[0]}
+      data-reading-layout={tab === "Technicals" ? "technical" : undefined}
     >
       <header
+        data-company-mast=""
         className={`${experience.stockHeader} ${headerPaceStyles.header}`}
       >
         <div
@@ -695,12 +834,54 @@ export default function Research({ symbol }: { symbol: string }) {
                 {r.company.name}
               </span>
               <span className={headerPaceStyles.mobileName}>
-                {mobileCompanyName}
+                {r.company.name}
               </span>
             </h1>
             <div className={cockpit.identityMeta}>
               <span>
-                {symbol} · {r.company.exchange || "Listing"}
+                <span className="desktop-symbol">{symbol}</span>{" "}
+                <label
+                  className="ticker-switch"
+                  onKeyDown={(event) => event.stopPropagation()}
+                >
+                  <span aria-hidden="true">
+                    {symbol}
+                    <ChevronRight size={14} />
+                  </span>
+                  <span className="sr-only">Company</span>
+                  <select
+                    aria-label="Research company"
+                    value={symbol}
+                    onChange={(event) =>
+                      companyRouter.push(
+                        researchLink(
+                          event.target.value,
+                          demo && demo.routePrefix !== "" ? "/preview" : "",
+                        ) +
+                          "?tab=" +
+                          encodeURIComponent(tab),
+                      )
+                    }
+                  >
+                    {Array.from(
+                      new Set([
+                        symbol,
+                        ...(workspace?.positions
+                          ?.filter(
+                            (p) => p.assetType !== "cash" && p.quantity > 0,
+                          )
+                          .map((p) => p.symbol) ?? []),
+                        ...(workspace?.watchlist?.map((item) => item.symbol) ??
+                          []),
+                      ]),
+                    ).map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>{" "}
+                · {r.company.exchange || "Listing"}
                 <span className={headerPaceStyles.currency}>
                   {" "}
                   · {r.quote.currency}
@@ -784,7 +965,9 @@ export default function Research({ symbol }: { symbol: string }) {
                   ? "Latest close"
                   : r.quote.stale
                     ? "Older quote"
-                    : r.quote.session
+                    : r.quote.session === "Last available quote"
+                      ? "Quote"
+                      : r.quote.session
               }
             />
           </div>
@@ -799,6 +982,7 @@ export default function Research({ symbol }: { symbol: string }) {
           <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
         </button>
       </header>
+      <QuoteContext research={r} />
 
       {notice && <Notice error>{notice}</Notice>}
       {resource.error && <Notice error>{resource.error}</Notice>}
@@ -806,18 +990,78 @@ export default function Research({ symbol }: { symbol: string }) {
         className={cockpit.lenses}
         aria-label="Research sections"
         ref={researchNavigation}
+        data-research-nav="primary"
+        onKeyDown={(event) => navigateSelection(event)}
       >
+        <div
+          className={cockpit.phoneSections}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            className={cockpit.step}
+            disabled={!previousLens}
+            aria-label={
+              previousLens
+                ? "Previous section, " + previousLens.label
+                : "Previous section"
+            }
+            onClick={() => previousLens && switchTab(destination(previousLens))}
+          >
+            <ChevronLeft size={19} aria-hidden="true" />
+          </button>
+          <label
+            className="lens-picker"
+            data-other={
+              activeLens.label !== "Atlas" && activeLens.label !== "Pace"
+            }
+          >
+            <span aria-hidden="true">
+              {activeLens.label === "Atlas" || activeLens.label === "Pace"
+                ? "Sections"
+                : activeLens.label}{" "}
+              <ChevronRight size={14} />
+            </span>
+            <select
+              aria-label="Research section"
+              value={activeLens.label}
+              onChange={(event) => {
+                const next = availableLenses.find(
+                  (lens) => lens.label === event.target.value,
+                );
+                if (next) switchTab(destination(next));
+              }}
+            >
+              {availableLenses.map((lens) => (
+                <option key={lens.label} value={lens.label}>
+                  {lens.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className={cockpit.step}
+            disabled={!nextLens}
+            aria-label={
+              nextLens ? "Next section, " + nextLens.label : "Next section"
+            }
+            onClick={() => nextLens && switchTab(destination(nextLens))}
+          >
+            <ChevronRight size={19} aria-hidden="true" />
+          </button>
+        </div>
         {availableLenses.map((lens) => (
           <button
             key={lens.label}
             data-section={lens.sections[0]}
             aria-current={activeLens.label === lens.label ? "page" : undefined}
             aria-controls={
-              lens.sections[0] === "Snapshot"
+              destination(lens) === "Snapshot"
                 ? "research-overview"
                 : "research-content"
             }
-            onClick={() => switchTab(lens.sections[0])}
+            onClick={() => switchTab(destination(lens))}
           >
             <ResearchTabIcon section={lens.sections[0]} />
             {lens.label}
@@ -831,7 +1075,12 @@ export default function Research({ symbol }: { symbol: string }) {
             feature="overview"
             fallback={<FreeSnapshot research={r} />}
           >
-            <ReferenceAtlas research={r} onTab={switchTab} />
+            <ReferenceAtlas
+              research={r}
+              fiscalEnd={fiscalEnd}
+              onTab={switchTab}
+              asOf={headerPaceNow}
+            />
             <div className={cockpit.primaryChart}>{chart}</div>
           </FeatureGate>
         )}
@@ -847,246 +1096,271 @@ export default function Research({ symbol }: { symbol: string }) {
           className={`approved-evidence-body au-stack ${deskLayout.content}`}
           data-desk={tab}
         >
-          <FeatureGate
-            feature={
-              (
-                {
-                  Snapshot: "overview",
-                  Thesis: "business",
-                  Financials: "financials",
-                  Valuation: "value",
-                  Technicals: "technicals",
-                  Analysts: "analysts",
-                  News: "news",
-                  Advanced: "advanced",
-                  Options: "options",
-                  Pace: "technicals",
-                } as const
-              )[tab]
-            }
+          {/* A first visit can suspend while a lens downloads. Keep the
+              company header and section controls available during that load. */}
+          <Suspense
             fallback={
-              tab === "Snapshot" ? <FreeSnapshot research={r} /> : undefined
+              <p role="status" data-desk-loading="">
+                Opening research…
+              </p>
             }
           >
-            {tab === "News" && (
-              <EventsLens
-                key={r.company.symbol}
-                research={r}
-                preview={!!demo}
-              />
-            )}
-            {tab === "Advanced" && (
-              <IndicatorsLens
-                key={r.company.symbol}
-                research={r}
-                preview={!!demo}
-              />
-            )}
-            {tab === "Options" && (
-              <section aria-label="Company positioning">
-                <ResearchWorkspace
-                  key={`${r.company.symbol}-options-tools`}
-                  label="Options research"
-                  views={[
-                    {
-                      title: "Positioning & history",
-                      content: (
-                        <SentiSensePanels
-                          symbol={r.company.symbol}
-                          preview={!!demo}
-                          group="options"
-                        />
-                      ),
-                    },
-                    {
-                      title: "Chain, gamma & practice",
-                      content: (
-                        <OptionsDesk
-                          key={r.company.symbol}
-                          research={r}
-                          preview={!!demo}
-                        />
-                      ),
-                    },
-                  ]}
-                />
-              </section>
-            )}
-            {tab === "Analysts" && (
-              <ResearchWorkspace
-                key={`${r.company.symbol}-analysts`}
-                label="Analyst evidence"
-                views={[
+            <FeatureGate
+              feature={
+                (
                   {
-                    title: "Consensus & revisions",
-                    content: (
-                      <SentiSensePanels
-                        group="analysts"
-                        symbol={r.company.symbol}
-                        preview={!!demo}
-                      />
-                    ),
-                  },
-                  {
-                    title: "Estimates & model evidence",
-                    content: (
-                      <section aria-label="Separate estimates and model evidence">
-                        <p className="small muted">
-                          Separate source coverage and reporting periods. These
-                          figures are not merged with the consensus feed.
-                        </p>
-                        <TargetsEstimates
-                          research={r}
-                          ratings={
-                            <AnalystRatings research={r} hideConsensus />
-                          }
-                        />
-                      </section>
-                    ),
-                  },
-                ]}
-              />
-            )}
-            {tab === "Financials" && (
-              <section aria-label="Business evidence">
-                <Financials research={r} />
-                <ResearchWorkspace
-                  key={`${r.company.symbol}-business-support`}
-                  label="Additional business evidence"
-                  views={[
-                    {
-                      title: "Operating history",
-                      content: <BusinessHistory research={r} />,
-                    },
-                    {
-                      title: "Funding & dilution",
-                      content: <FinancingContext research={r} />,
-                    },
-                  ]}
+                    Snapshot: "overview",
+                    Thesis: "business",
+                    Financials: "financials",
+                    Valuation: "value",
+                    Technicals: "technicals",
+                    Analysts: "analysts",
+                    News: "news",
+                    Advanced: "advanced",
+                    Options: "options",
+                    Pace: "technicals",
+                  } as const
+                )[tab]
+              }
+              fallback={
+                tab === "Snapshot" ? <FreeSnapshot research={r} /> : undefined
+              }
+            >
+              {tab === "News" && (
+                <EventsLens
+                  key={r.company.symbol}
+                  research={r}
+                  preview={!!demo}
                 />
-              </section>
-            )}
-            {tab === "Valuation" && (
-              <ValueStudio research={r} preview={!!demo} />
-            )}
-            {tab === "Technicals" && technicalsHidden && (
-              <section className={cockpit.preferenceNotice} role="status">
-                <h2>Technical indicators are hidden</h2>
-                <p>
-                  Your research preference hides this evidence. It does not
-                  change your access or the separate Pace calculation.
-                </p>
-                <button
-                  className="button"
-                  disabled={
-                    workspacePreferences.saving || !workspacePreferences.ready
-                  }
-                  onClick={() =>
-                    void workspacePreferences.save({
-                      hiddenSignals:
-                        workspacePreferences.preferences.hiddenSignals.filter(
-                          (signal) => signal !== "technicals",
-                        ),
-                    })
-                  }
-                >
-                  Show technical indicators
-                </button>
-                {workspacePreferences.error && (
-                  <p role="alert">{workspacePreferences.error}</p>
-                )}
-                <a href="/settings">
-                  Restore technical indicators in Settings →
-                </a>
-              </section>
-            )}
-            {access.features.technicals &&
-              !technicalsHidden &&
-              (tab === "Technicals" ||
-                retainedCharts.includes("Technicals")) && (
-                <section
-                  data-retained-panel="Technicals"
-                  hidden={tab !== "Technicals"}
-                  className="au-stack"
-                >
-                  <TechnicalPicture
-                    research={r}
-                    dca={null}
-                    chart={
-                      <>
-                        {chart}
-                        <TimingContext research={r} />
-                      </>
-                    }
-                  />
-                </section>
               )}
-            {tab === "Pace" && (
-              <section
-                className="au-stack"
-                aria-label="Pace monthly price zones and historical evidence"
-              >
-                <DcaResearch research={r} />
-              </section>
-            )}
-            {tab === "Thesis" && (
-              <>
-                <section aria-label="Institutional and insider evidence">
-                  <SentiSensePanels
-                    symbol={r.company.symbol}
-                    preview={!!demo}
-                    group="ownership"
-                    supplementalOwnership={r}
-                  />
-                  {demo && <OwnershipPicture research={r} />}
-                </section>
-                <ResearchWorkspace
-                  key={`${r.company.symbol}-ownership-context`}
-                  label="Additional ownership evidence"
-                  views={[
-                    {
-                      title: "Business context & assistant",
-                      shortTitle: "Business & assistant",
-                      content: (
-                        <>
-                          <BusinessMap
+              {tab === "Advanced" && (
+                <IndicatorsLens
+                  key={r.company.symbol}
+                  research={r}
+                  preview={!!demo}
+                />
+              )}
+              {tab === "Options" && (
+                <section aria-label="Company positioning">
+                  <ResearchWorkspace
+                    key={`${r.company.symbol}-options-tools`}
+                    {...detailChoice("options-tools")}
+                    label="Options research"
+                    workspaceId="company-options-research"
+                    views={[
+                      {
+                        title: "Positioning & history",
+                        content: demo?.optionsPositioning?.[
+                          r.company.symbol
+                        ] ? (
+                          <OptionsPositioningOverview
+                            data={demo.optionsPositioning[r.company.symbol]}
+                          />
+                        ) : demo ? (
+                          <section className="card" role="status">
+                            <h2>Options positioning</h2>
+                            <p>
+                              No positioning history for {r.company.symbol} in
+                              this preview. Select Chain, gamma &amp; practice
+                              to explore the other tools.
+                            </p>
+                          </section>
+                        ) : (
+                          <SentiSensePanels
+                            symbol={r.company.symbol}
+                            preview={!!demo}
+                            group="options"
+                          />
+                        ),
+                      },
+                      {
+                        title: "Chain, gamma & practice",
+                        content: (
+                          <OptionsDesk
                             key={r.company.symbol}
                             research={r}
                             preview={!!demo}
                           />
-                          <Analyst research={r} compact />
-                        </>
-                      ),
-                    },
-                    {
-                      title: "Evidence & alerts",
-                      content: (
-                        <>
-                          <DecisionWorkspace
-                            research={r}
-                            onTab={switchTab}
-                            part="detail"
-                          />
-                          <DecisionWatch key={r.company.symbol} research={r} />
-                        </>
-                      ),
-                    },
-                    {
-                      title: "Notes & export",
-                      content: (
-                        <>
-                          <FeatureGate feature="advanced">
-                            <ResearchNotes research={r} />
-                          </FeatureGate>
-                          <CompanyBrief research={r} />
-                        </>
-                      ),
-                    },
-                  ]}
+                        ),
+                      },
+                    ]}
+                  />
+                </section>
+              )}
+              {tab === "Analysts" && (
+                <TargetsEstimates
+                  {...detailChoice("targets")}
+                  key={r.company.symbol}
+                  research={r}
+                  providerEvidence={
+                    !demo ? (
+                      <SentiSensePanels
+                        group="analysts"
+                        symbol={r.company.symbol}
+                        compactPresentation
+                      />
+                    ) : undefined
+                  }
+                  ratings={<AnalystRatings research={r} hideConsensus />}
                 />
-              </>
-            )}
-          </FeatureGate>
+              )}
+              {tab === "Financials" && (
+                <section aria-label="Business evidence">
+                  <Financials research={r} />
+                  <ResearchWorkspace
+                    key={`${r.company.symbol}-business-support`}
+                    {...detailChoice("business-support")}
+                    label="Additional business evidence"
+                    views={[
+                      {
+                        title: "Operating history",
+                        content: <BusinessHistory research={r} />,
+                      },
+                      {
+                        title: "Funding & dilution",
+                        content: <FinancingContext research={r} />,
+                      },
+                    ]}
+                  />
+                </section>
+              )}
+              {tab === "Valuation" && (
+                <ValueStudio research={r} preview={!!demo} />
+              )}
+              {tab === "Technicals" && technicalsHidden && (
+                <section className={cockpit.preferenceNotice} role="status">
+                  <h2>Technical indicators are hidden</h2>
+                  <p>
+                    Your research preference hides this evidence. It does not
+                    change your access or the separate Pace calculation.
+                  </p>
+                  <button
+                    className="button"
+                    disabled={
+                      workspacePreferences.saving || !workspacePreferences.ready
+                    }
+                    onClick={() =>
+                      void workspacePreferences.save({
+                        hiddenSignals:
+                          workspacePreferences.preferences.hiddenSignals.filter(
+                            (signal) => signal !== "technicals",
+                          ),
+                      })
+                    }
+                  >
+                    Show technical indicators
+                  </button>
+                  {workspacePreferences.error && (
+                    <p role="alert">{workspacePreferences.error}</p>
+                  )}
+                  <a href="/settings">
+                    Restore technical indicators in Settings →
+                  </a>
+                </section>
+              )}
+              {access.features.technicals &&
+                !technicalsHidden &&
+                (tab === "Technicals" ||
+                  retainedCharts.includes("Technicals")) && (
+                  <section
+                    data-retained-panel="Technicals"
+                    hidden={tab !== "Technicals"}
+                    className="au-stack"
+                  >
+                    <Suspense
+                      fallback={
+                        <p role="status" data-desk-loading="">
+                          Opening technicals…
+                        </p>
+                      }
+                    >
+                      <TechnicalPicture
+                        research={r}
+                        dca={null}
+                        chart={
+                          <>
+                            {chart}
+                            <TimingContext research={r} />
+                          </>
+                        }
+                      />
+                    </Suspense>
+                  </section>
+                )}
+              {tab === "Pace" && (
+                <section
+                  className="au-stack"
+                  aria-label="Pace monthly price zones and historical evidence"
+                >
+                  <DcaResearch research={r} />
+                </section>
+              )}
+              {tab === "Thesis" && (
+                <>
+                  <section aria-label="Institutional and insider evidence">
+                    <SentiSensePanels
+                      symbol={r.company.symbol}
+                      preview={!!demo}
+                      group="ownership"
+                      supplementalOwnership={r}
+                    />
+                    {demo && <OwnershipPicture research={r} showEmpty />}
+                  </section>
+                  <details className="ownership-workspace-tools">
+                    <summary>Company context, alerts &amp; notes</summary>
+                    <ResearchWorkspace
+                      key={`${r.company.symbol}-ownership-context`}
+                      {...detailChoice("ownership-context")}
+                      label="Additional ownership evidence"
+                      views={[
+                        {
+                          title: "Business context & assistant",
+                          shortTitle: "Business & assistant",
+                          content: (
+                            <>
+                              <BusinessMap
+                                key={r.company.symbol}
+                                research={r}
+                                preview={!!demo}
+                              />
+                              <Analyst research={r} compact />
+                            </>
+                          ),
+                        },
+                        {
+                          title: "Evidence & alerts",
+                          content: (
+                            <>
+                              <DecisionWorkspace
+                                research={r}
+                                onTab={switchTab}
+                                part="detail"
+                              />
+                              <DecisionWatch
+                                key={r.company.symbol}
+                                research={r}
+                              />
+                            </>
+                          ),
+                        },
+                        {
+                          title: "Notes & export",
+                          content: (
+                            <>
+                              <FeatureGate feature="advanced">
+                                <ResearchNotes research={r} />
+                              </FeatureGate>
+                              <CompanyBrief research={r} />
+                            </>
+                          ),
+                        },
+                      ]}
+                    />
+                  </details>
+                </>
+              )}
+            </FeatureGate>
+          </Suspense>
         </div>
       </section>
     </article>

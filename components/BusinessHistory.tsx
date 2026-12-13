@@ -159,7 +159,7 @@ export default function BusinessHistory({
           );
         })}
       </div>
-      <div className="table-scroll">
+      <div className="table-scroll" tabIndex={0}>
         <table>
           <caption>Annual reported evidence · {h.currency}</caption>
           <thead>

@@ -201,7 +201,7 @@ export default function ExpectationMap({
         <>
           <section className="sensitivity-table">
             <h4>How much does the conclusion depend on the margin?</h4>
-            <div className="table-scroll">
+            <div className="table-scroll" tabIndex={0}>
               <table>
                 <caption>
                   Operating-margin sensitivity · same funding and capital
@@ -244,7 +244,7 @@ export default function ExpectationMap({
           </section>
           <section className="sensitivity-table">
             <h4>Follow the operating cash.</h4>
-            <div className="table-scroll">
+            <div className="table-scroll" tabIndex={0}>
               <table>
                 <caption>
                   Assumed operating path · amounts in {r.quote.currency}

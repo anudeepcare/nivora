@@ -44,6 +44,10 @@ export default function AdvancedResearch({
     ["market", "Market context"],
     ["history", "Historical lens"],
   ];
+  function activate(id: string) {
+    setActive(id);
+    setVisited((old) => (old.includes(id) ? old : [...old, id]));
+  }
   return (
     <div className="professional-studio depth-advanced">
       <header className="professional-studio-heading">
@@ -60,6 +64,18 @@ export default function AdvancedResearch({
           Research tools · no order execution
         </span>
       </header>
+      <select
+        aria-label="Advanced research section"
+        data-study-picker=""
+        value={active}
+        onChange={(event) => activate(event.target.value)}
+      >
+        {sections.map(([id, label]) => (
+          <option key={id} value={id}>
+            {label}
+          </option>
+        ))}
+      </select>
       <nav
         className="professional-tabs auryn-view-tabs"
         data-selection-navigation
@@ -73,10 +89,7 @@ export default function AdvancedResearch({
             type="button"
             aria-pressed={active === id}
             aria-controls={`professional-${id}`}
-            onClick={() => {
-              setActive(id);
-              setVisited((old) => (old.includes(id) ? old : [...old, id]));
-            }}
+            onClick={() => activate(id)}
           >
             <span aria-hidden="true" data-nav-icon={label} />
             <span>{label}</span>

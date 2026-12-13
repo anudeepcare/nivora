@@ -31,6 +31,10 @@ const config: NextConfig = {
   async headers() {
     return [
       {
+        source: "/auryn-release.json",
+        headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }],
+      },
+      {
         source: "/sw.js",
         headers: [
           {

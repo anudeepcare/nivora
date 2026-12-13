@@ -12,10 +12,10 @@
   align-items: center;
   padding: 6px 9px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 0.875rem;
   line-height: 1.4;
   background: var(--surface);
-  color: var(--muted);
+  color: var(--ink);
   border: 0;
   white-space: nowrap;
 }
@@ -34,7 +34,7 @@
     gap: 5px;
   }
   .references > span {
-    font-size: 9px;
+    font-size: 0.8125rem;
     padding: 5px 7px;
   }
 }
@@ -92,7 +92,7 @@
   .references > span {
     padding: 2px 0;
     background: transparent;
-    font-size: 11px;
+    font-size: 0.8125rem;
     white-space: normal;
   }
   .referenceDetails summary {

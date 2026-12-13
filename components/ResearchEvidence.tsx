@@ -1,14 +1,13 @@
 "use client";
 import evidenceScroll from "./EvidenceScroll.module.css";
 import { customerText } from "@/lib/customer-language";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   ArrowUpRight,
   CalendarDays,
   Sparkles,
   Users,
   Building2,
-  FileText,
 } from "lucide-react";
 import type { Research, Filing } from "@/lib/types";
 import type { EodNews } from "@/lib/eodhd";
@@ -204,7 +203,7 @@ export function Forecasts({ research: r }: { research: Research }) {
         </div>
       </header>
       {rows.length ? (
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -388,7 +387,91 @@ function Ownership({ research: r }: { research: Research }) {
     </section>
   );
 }
-export function NewsAndFilings({ research: r }: { research: Research }) {
+// Headlines are rendered as text. Never interpret provider markup as HTML.
+function newsText(text: string) {
+  const codes: Record<string, string> = {
+    amp: "&",
+    lt: "<",
+    gt: ">",
+    apos: "'",
+    quot: '"',
+    nbsp: " ",
+    rsquo: "’",
+    lsquo: "‘",
+    ldquo: "“",
+    rdquo: "”",
+    ndash: "–",
+    mdash: "—",
+  };
+  return text.replace(
+    /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
+    (entity, key: string) => {
+      if (key[0] !== "#") return codes[key.toLowerCase()] ?? entity;
+      const hex = key[1]?.toLowerCase() === "x";
+      const n = Number.parseInt(key.slice(hex ? 2 : 1), hex ? 16 : 10);
+      return n >= 32 && n <= 0x10ffff && (n < 0xd800 || n > 0xdfff)
+        ? String.fromCodePoint(n)
+        : entity;
+    },
+  );
+}
+function CoverageList({
+  records,
+  kind,
+}: {
+  records: ReactNode[];
+  kind: "articles" | "filings";
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {open ? records : records.slice(0, 4)}
+      {records.length > 4 && (
+        <button
+          type="button"
+          data-record-toggle=""
+          aria-expanded={open}
+          onClick={(e) => {
+            const button = e.currentTarget;
+            setOpen(!open);
+            requestAnimationFrame(() => {
+              if (
+                !button.isConnected ||
+                button.getAttribute("aria-expanded") !== String(!open)
+              )
+                return;
+              if (open)
+                button.scrollIntoView({
+                  block: "nearest",
+                  behavior: "instant",
+                });
+              else if (button.matches(":focus-visible")) {
+                const added = button.parentElement?.querySelectorAll("a")[4];
+                added?.focus({ preventScroll: true });
+                added?.scrollIntoView({
+                  block: "nearest",
+                  behavior: "instant",
+                });
+              }
+            });
+          }}
+        >
+          {open
+            ? "Show fewer " + kind
+            : "Show all " + records.length + " " + kind}
+        </button>
+      )}
+    </>
+  );
+}
+
+export function NewsAndFilings({
+  research: r,
+  additionalEvidence,
+}: {
+  research: Research;
+  additionalEvidence?: ReactNode;
+}) {
   const { demo } = useProduct();
   const preview = useMemo(
     () =>
@@ -417,20 +500,39 @@ export function NewsAndFilings({ research: r }: { research: Research }) {
     demoFilings,
     3600000,
   );
+  const newestFirst = (a: { date: string }, b: { date: string }) =>
+    (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0);
   const filingLabel = (filing: Filing) => {
     if (/^10-Q(?:\/A)?$/i.test(filing.form)) return "Quarterly report";
     if (/^10-K(?:\/A)?$/i.test(filing.form)) return "Annual report";
     if (/^8-K(?:\/A)?$/i.test(filing.form)) return "Current report";
-    return filing.title;
+    return newsText(filing.title);
   };
+  // Two subgrids share as many tracks as each list actually displays.
+  const tracks = (count = 0) =>
+    ({
+      "--short-rows": count ? 1 + Math.min(4, count) + Number(count > 4) : 2,
+      "--all-rows": 2 + count,
+    }) as React.CSSProperties;
   return (
-    <div className="au-two coverage-grid">
-      <section className="au-panel">
+    <div
+      className={
+        additionalEvidence
+          ? "au-two coverage-grid evidence-with-activity"
+          : "au-two coverage-grid"
+      }
+    >
+      <section
+        className="au-panel"
+        data-sources="articles"
+        style={tracks(news.data?.items.length)}
+      >
         <header className="au-panel-head">
           <h2>Recent coverage</h2>
           <small>
             {news.data?.items.length
-              ? `${news.data.items.length} articles`
+              ? news.data.items.length +
+                (news.data.items.length === 1 ? " article" : " articles")
               : ""}
           </small>
         </header>
@@ -441,22 +543,33 @@ export function NewsAndFilings({ research: r }: { research: Research }) {
             role="region"
             aria-label="Recent coverage articles"
           >
-            {news.data.items.map((n, i) => (
-              <a
-                className="source-row"
-                key={n.url + i}
-                href={n.url}
-                title={n.title}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <span>
-                  <small>{dateLabel(n.date)}</small>
-                  <strong>{n.title}</strong>
-                </span>
-                <ArrowUpRight size={17} />
-              </a>
-            ))}
+            {(() => {
+              const records = [...news.data.items]
+                .sort(newestFirst)
+                .map((n, i) => (
+                  <a
+                    className="source-row"
+                    key={n.url + i}
+                    href={n.url}
+                    title={newsText(n.title)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <span>
+                      <small>{dateLabel(n.date)}</small>
+                      <strong>{newsText(n.title)}</strong>
+                    </span>
+                    <ArrowUpRight size={17} />
+                  </a>
+                ));
+              return (
+                <CoverageList
+                  key={r.company.symbol}
+                  records={records}
+                  kind="articles"
+                />
+              );
+            })()}
           </div>
         ) : (
           <p className="au-caption">
@@ -467,10 +580,19 @@ export function NewsAndFilings({ research: r }: { research: Research }) {
         )}
       </section>
       {r.company.assetType === "stock" && (
-        <section className="au-panel">
+        <section
+          className="au-panel"
+          data-sources="filings"
+          style={tracks(filings.data?.filings.length)}
+        >
           <header className="au-panel-head">
             <h2>Source filings</h2>
-            <FileText size={18} />
+            <small>
+              {filings.data?.filings.length
+                ? filings.data.filings.length +
+                  (filings.data.filings.length === 1 ? " filing" : " filings")
+                : ""}
+            </small>
           </header>
           {filings.data?.filings.length ? (
             <div
@@ -479,25 +601,36 @@ export function NewsAndFilings({ research: r }: { research: Research }) {
               role="region"
               aria-label="Source filing records"
             >
-              {filings.data.filings.map((f) => (
-                <a
-                  className="source-row"
-                  key={f.url}
-                  href={f.url}
-                  title={f.title}
-                  aria-label={`${f.form} · ${dateLabel(f.date)} · ${f.title}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <span>
-                    <small>
-                      {f.form} · {dateLabel(f.date)}
-                    </small>
-                    <strong>{filingLabel(f)}</strong>
-                  </span>
-                  <ArrowUpRight size={17} />
-                </a>
-              ))}
+              {(() => {
+                const records = [...filings.data.filings]
+                  .sort(newestFirst)
+                  .map((f) => (
+                    <a
+                      className="source-row"
+                      key={f.url}
+                      href={f.url}
+                      title={f.title}
+                      aria-label={`${f.form} · ${dateLabel(f.date)} · ${f.title}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span>
+                        <small>
+                          {f.form} · {dateLabel(f.date)}
+                        </small>
+                        <strong>{filingLabel(f)}</strong>
+                      </span>
+                      <ArrowUpRight size={17} />
+                    </a>
+                  ));
+                return (
+                  <CoverageList
+                    key={r.company.symbol}
+                    records={records}
+                    kind="filings"
+                  />
+                );
+              })()}
             </div>
           ) : (
             <p className="au-caption">
@@ -510,6 +643,7 @@ export function NewsAndFilings({ research: r }: { research: Research }) {
           )}
         </section>
       )}
+      {additionalEvidence}
     </div>
   );
 }

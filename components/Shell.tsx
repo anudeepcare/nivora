@@ -17,7 +17,7 @@ import {
   Bookmark,
   PieChart,
   Search as SearchIcon,
-  Bell,
+  History,
   X,
   Settings,
   Sun,
@@ -29,6 +29,7 @@ import {
   HelpCircle,
   ArrowUpRight,
 } from "lucide-react";
+
 import { ProductFooter } from "./Ui";
 import Search from "./Search";
 import { signOutAndRedirect } from "@/lib/client";
@@ -197,6 +198,8 @@ export default function Shell({
       className={`product approved-product ${experience.shell}`}
       data-page={page}
       data-shell="mobile-first"
+      data-edition="reading"
+      data-appearance="plaid"
     >
       <a className={experience.skip} href="#content">
         Skip to content
@@ -225,7 +228,7 @@ export default function Shell({
           }}
         >
           <SearchIcon size={19} />
-          <span>Find a company or ticker</span>
+          <span>Search tickers</span>
           <kbd>⌘ K</kbd>
         </button>
         <div className={experience.actions}>
@@ -235,9 +238,6 @@ export default function Shell({
           >
             {theme === "dark" ? <Moon size={19} /> : <Sun size={19} />}
           </button>
-          <Link href={`${prefix}/alerts`} aria-label="Price alerts">
-            <Bell size={19} />
-          </Link>
           <button
             aria-label="More tools and account"
             aria-haspopup="dialog"
@@ -274,13 +274,13 @@ export default function Shell({
       </nav>
       <dialog
         ref={tools}
+        data-auryn-dialog="workspace"
         className={`search-dialog approved-tools-dialog ${experience.toolsDialog}`}
         aria-label="Account & workspace"
       >
         <header className="dialog-head">
           <div>
-            <span className="eyebrow">Your workspace</span>
-            <h2>Research tools &amp; workspace</h2>
+            <h2>Account &amp; workspace</h2>
           </div>
           <button
             className="icon-button"
@@ -290,9 +290,6 @@ export default function Shell({
             <X size={21} />
           </button>
         </header>
-        <p className="tools-intro">
-          Discover ideas, compare companies, and test your thinking.
-        </p>
         <div className="dialog-tools">
           {[
             {
@@ -329,7 +326,7 @@ export default function Shell({
               path: "changelog",
               label: "What’s new",
               detail: "Release notes and current version",
-              icon: Bell,
+              icon: History,
             },
             {
               path: "settings",
@@ -342,12 +339,6 @@ export default function Shell({
               label: "Plans",
               detail: "Membership and access",
               icon: Scale,
-            },
-            {
-              path: "alerts",
-              label: "Price alerts",
-              detail: "Review your saved alerts",
-              icon: Bell,
             },
           ]
             .filter(
@@ -416,6 +407,7 @@ export default function Shell({
         </footer>
       </dialog>
       <dialog
+        data-auryn-dialog="search"
         className={`search-dialog ${experience.searchDialog}`}
         ref={search}
         aria-label="Search companies and crypto"
@@ -431,6 +423,19 @@ export default function Shell({
           </button>
         </header>
         <Search autoFocus onNavigate={() => search.current?.close()} />
+        <nav aria-label="Jump to workspace" className="command-shortcuts">
+          {primary
+            .filter((item) => item.path !== page)
+            .map((item) => (
+              <Link
+                key={item.path}
+                href={prefix + "/" + item.path}
+                onClick={() => search.current?.close()}
+              >
+                {item.label} <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            ))}
+        </nav>
       </dialog>
     </div>
   );

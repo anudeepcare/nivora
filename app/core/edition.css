@@ -1,0 +1,1306 @@
+#auryn-app [data-edition="reading"] {
+  --workspace-measure: 100vw;
+  font-variant-numeric: tabular-nums;
+}
+#auryn-app [data-edition] :is(h2, h3, dt, th, summary, button, select, nav a) {
+  font-weight: 500;
+}
+#auryn-app [data-edition] :is(h1, strong, [aria-current="page"]) {
+  font-weight: 550;
+}
+#auryn-app
+  [data-edition]
+  :is([data-workspace-heading] h1, [data-company-mast] h1) {
+  font-size: clamp(22px, 2vw, 30px);
+}
+#auryn-app .edition-lead,
+#auryn-app
+  [data-edition]
+  .research-page
+  header[data-company-mast][data-edition-stock="true"] {
+  background:
+    radial-gradient(ellipse 58% 142% at 106% 0%, #246e81, transparent),
+    radial-gradient(ellipse 68% 135% at 48% 120%, #5d439e, transparent),
+    linear-gradient(125deg, #131931, #232356 48%, #142a48);
+  border-radius: 20px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5%;
+  color: white;
+  padding: 26px 3%;
+  scroll-margin-top: 90px;
+}
+#auryn-app .edition-lead h1 {
+  font: 500 12px/1.5 var(--font-ui);
+  color: #bcf3e9;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  margin: 0 0 10px;
+}
+#auryn-app .edition-lead :is(h2, a.edition-title) {
+  font:
+    400 clamp(30px, 2.8vw, 42px) / 1.12 Georgia,
+    serif;
+  color: white;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+#auryn-app .edition-lead :is(p, small, time, span, dt, dd, a) {
+  color: inherit;
+}
+#auryn-app .edition-lead .edition-action {
+  display: inline-block;
+  color: white;
+  font: 450 14px/1.4 var(--font-ui);
+  margin-top: 16px;
+  padding: 9px 14px;
+  background: #ffffff15;
+  border: 1px solid #ffffff50;
+  border-radius: 9px;
+  text-decoration: none;
+}
+#auryn-app .edition-lead a:hover {
+  text-decoration: underline;
+}
+#auryn-app .edition-plot {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  color: #e6ecff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#auryn-app .edition-plot > div,
+.edition-plot > div > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#auryn-app .edition-plot strong {
+  font-size: 21px;
+  color: white;
+  margin-left: auto;
+  font-weight: 450;
+}
+#auryn-app .edition-plot button {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 6px 9px;
+  min-height: 32px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+#auryn-app .edition-plot button:is(:hover, [aria-pressed="true"]) {
+  background: #ffffff30;
+  color: white;
+}
+#auryn-app .edition-plot > div:last-child span {
+  margin-left: auto;
+  font-size: 12px;
+}
+#auryn-app .edition-plot .edition-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.edition-line svg {
+  width: 100%;
+  height: 116px;
+  touch-action: pan-y;
+}
+.edition-line div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  font-size: 12px;
+  text-align: right;
+}
+#auryn-app
+  [data-edition]
+  .research-page
+  header[data-company-mast][data-edition-stock="true"] {
+  grid-template-columns: 1fr 1.2fr auto auto;
+  gap: 14px;
+}
+#auryn-app
+  header[data-edition-stock="true"]
+  :is(
+    h1,
+    span:not(.au-positive, .au-negative),
+    p,
+    strong,
+    button,
+    time,
+    small
+  ) {
+  color: white;
+}
+#auryn-app header[data-edition-stock="true"] .au-positive {
+  color: #96f5cf;
+}
+#auryn-app header[data-edition-stock="true"] .au-negative {
+  color: #ffc1c1;
+}
+#auryn-app .edition-story {
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: left;
+  font-weight: 450;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+#auryn-app .edition-sort {
+  float: right;
+  position: relative;
+  z-index: 1;
+  width: auto;
+  min-height: 36px;
+  font-size: 13px;
+  padding: 6px 28px 6px 10px;
+}
+@media (max-width: 1080px) {
+  #auryn-app
+    [data-edition]
+    .research-page
+    header[data-company-mast][data-edition-stock="true"] {
+    grid-template-columns: 1fr auto auto;
+  }
+  #auryn-app [data-edition-stock] .edition-plot {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 760px) {
+  #auryn-app .edition-lead {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 18px;
+  }
+  #auryn-app .edition-lead :is(h2, a.edition-title) {
+    font-size: 26px;
+  }
+  #auryn-app .edition-story {
+    font-size: 15px;
+  }
+  #auryn-app .edition-plot > div {
+    gap: 3px;
+  }
+  #auryn-app .edition-plot button {
+    padding: 6px;
+    min-height: 40px;
+  }
+  #auryn-app .edition-plot strong {
+    font-size: 17px;
+  }
+  .edition-line svg {
+    height: 95px;
+  }
+}
+#auryn-app [data-edition] .research-page header[data-edition-stock="true"] {
+  grid-template-areas: "identity plot price watch";
+}
+#auryn-app [data-edition-stock] .edition-plot {
+  grid-area: plot;
+}
+#auryn-app .edition-title svg {
+  display: inline;
+  margin-left: 6px;
+}
+#auryn-app .edition-lead #auryn-featured-news,
+#auryn-app .edition-lead #auryn-featured-news > div {
+  background: none;
+  padding: 0;
+  border: none;
+  color: white;
+  display: block;
+}
+#auryn-app #edition-lead #auryn-featured-news h2 {
+  color: white;
+  margin: 12px 0;
+}
+#auryn-app .edition-lead #auryn-featured-news a {
+  color: white;
+}
+#auryn-app .approved-home select.edition-sort {
+  position: static;
+  float: none;
+  justify-self: end;
+  min-height: 44px;
+  width: auto;
+  max-width: 100%;
+  font-size: 1rem;
+}
+@media (max-width: 1080px) {
+  #auryn-app [data-edition] .research-page header[data-edition-stock="true"] {
+    grid-template-areas: "identity price watch" "plot plot plot";
+  }
+}
+@media (max-width: 760px) {
+  #auryn-app [data-edition] .research-page header[data-edition-stock="true"] {
+    grid-template-areas: "identity watch" "price price" "plot plot";
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 10px;
+    padding: 15px;
+  }
+  #auryn-app .edition-lead .edition-action {
+    margin-top: 10px;
+  }
+}
+#auryn-app .edition-reset {
+  background: none;
+  color: #c1faed;
+  border: 0;
+  padding: 6px 0;
+  font-size: 13px;
+}
+#auryn-app [data-edition] main > footer[data-auryn-footer] {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 52px;
+  margin: 36px auto 0;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 18px;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  z-index: 2;
+  color: var(--muted);
+  box-shadow: 0 -4px 16px #20265504;
+}
+#auryn-app [data-edition] footer[data-auryn-footer] .auryn-footer-copy {
+  margin-right: auto;
+}
+#auryn-app
+  [data-edition]
+  footer[data-auryn-footer]
+  :is(a, button, span, small) {
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+#auryn-app [data-edition] footer[data-auryn-footer] :is(a, button) {
+  font-weight: 500;
+  color: var(--ink);
+  padding: 0;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+}
+#auryn-app
+  [data-edition]
+  footer[data-auryn-footer]
+  :is(a:hover, button:hover, button[aria-expanded="true"]) {
+  color: var(--auryn-violet);
+}
+#auryn-app
+  [data-edition]
+  footer[data-auryn-footer]
+  nav[aria-label="Guides and legal"]:not([hidden]) {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 10%;
+  background: var(--card);
+  width: min(260px, 94vw);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  max-height: 55dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px #23224b22;
+  padding: 6px;
+}
+#auryn-app
+  [data-edition]
+  footer[data-auryn-footer]
+  nav[aria-label="Guides and legal"]
+  a {
+  padding: 0 14px;
+  border-radius: 10px;
+}
+#auryn-app
+  [data-edition]
+  footer[data-auryn-footer]
+  nav[aria-label="Guides and legal"]
+  a:hover {
+  background: var(--rail);
+}
+@media (max-width: 960px) {
+  #auryn-app
+    [data-edition]
+    footer[data-auryn-footer]
+    :is(.auryn-footer-copy span, .auryn-preview-build) {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  #auryn-app [data-edition] main > footer[data-auryn-footer] {
+    padding: 0 8px;
+    gap: 6px;
+    justify-content: space-evenly;
+  }
+  #auryn-app [data-edition] footer[data-auryn-footer] .auryn-footer-copy {
+    display: none;
+  }
+  #auryn-app [data-edition] footer[data-auryn-footer] .auryn-footer-support {
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+  #auryn-app [data-edition] footer[data-auryn-footer] :is(a, button, span) {
+    font-size: 12px;
+  }
+  :is(.keyboard-open, [data-keyboard-open="true"])
+    #auryn-app
+    [data-edition]
+    main
+    > footer[data-auryn-footer],
+  #auryn-app:is(.keyboard-open, [data-keyboard-open="true"])
+    [data-edition]
+    main
+    > footer[data-auryn-footer] {
+    display: none;
+  }
+}
+#auryn-app [data-edition] :is(.settings-section-links, .admin-section-nav) {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--rail);
+  padding: 4px;
+  border-radius: 13px;
+  width: fit-content;
+  max-width: 100%;
+}
+#auryn-app
+  [data-edition]
+  :is(.settings-section-links, .admin-section-nav)
+  :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 10px;
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 14px;
+  text-decoration: none;
+}
+#auryn-app
+  [data-edition][data-appearance][data-page]
+  :is(
+    .settings-section-links,
+    [aria-label="Options sections"],
+    [aria-label="Advanced options tools"],
+    [aria-label="Contract type"],
+    [aria-label="Financial metric group"],
+    [aria-label="Financial detail period"],
+    .admin-section-nav,
+    .auryn-detail-tabs,
+    .auryn-view-tabs,
+    [data-nested-navigation],
+    [role="tablist"]
+  ):not([data-research-nav="primary"])
+  > :is(
+    a[aria-current="location"],
+    button[aria-selected="true"],
+    button[aria-pressed="true"],
+    button[aria-current="page"]
+  ) {
+  color: white;
+  background: linear-gradient(112deg, #563eb3, #4c4db2 60%, #33698d);
+  border-color: transparent;
+  box-shadow: 0 2px 5px #251b641c;
+  border-radius: 9px;
+  text-decoration: none;
+  font-weight: 550;
+}
+#auryn-app
+  [data-edition]
+  :is(.admin-section-nav, .auryn-detail-tabs, [data-nested-navigation])
+  button[aria-pressed="true"]
+  svg {
+  color: inherit;
+}
+#auryn-app
+  [data-edition]
+  :is(.workspace-setting-group, .settings-page section[id]) {
+  scroll-margin-top: 18px;
+}
+#auryn-app
+  [data-edition]
+  [data-company-mast][data-edition-stock="true"]
+  :is(.help-trigger, summary, button[aria-label*="Pace"]) {
+  background: transparent;
+  color: white;
+  border: 0;
+  box-shadow: none;
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Monthly Pace readings"]
+  button[aria-pressed="true"] {
+  background: var(--rail);
+  color: var(--auryn-violet);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  border-radius: 11px;
+}
+#auryn-app
+  [data-edition]
+  :is(main, [role="region"], [tabindex="0"]:has(table), div:has(> table)) {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 50%, transparent) transparent;
+}
+#auryn-app
+  [data-edition]
+  main
+  :is([role="region"]:has(table), div:has(> table)) {
+  max-width: 100%;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: auto;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+#auryn-app [data-edition] main table tbody tr:is(:hover, :focus-within) td {
+  background-color: color-mix(in srgb, var(--auryn-teal) 8%, var(--card));
+}
+#auryn-app dialog[open].dialog.portfolio-editor {
+  height: auto;
+  min-height: 0;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  inline-size: min(490px, calc(100vw - 24px));
+  padding: 20px;
+  scrollbar-gutter: auto;
+  border-radius: 18px;
+}
+#auryn-app dialog[open].dialog.portfolio-editor .dialog-head {
+  padding: 0 0 8px;
+  margin: 0 0 12px;
+}
+#auryn-app dialog[open].dialog.portfolio-editor h2 {
+  font-size: 22px;
+  margin: 0 0 6px;
+}
+#auryn-app dialog[open].dialog.portfolio-editor p {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+#auryn-app dialog[open].dialog.portfolio-editor form {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+}
+#auryn-app dialog[open].dialog.portfolio-editor form label {
+  margin: 0;
+  gap: 6px;
+}
+#auryn-app dialog[open].dialog.portfolio-editor form .approved-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#auryn-app
+  :is(
+    dialog.portfolio-editor .btn.primary,
+    .mp-auth[data-plaid-page="access"] .mp-auth-form button.mp-form-submit
+  ) {
+  background: linear-gradient(112deg, #533cab, #494bb3 55%, #216886);
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  min-height: 44px;
+  width: 100%;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-panel {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 18px 68px #423c8010;
+  padding: clamp(18px, 3vw, 32px);
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  .mp-auth-panel
+  :is(.mp-auth-help, .mp-auth-disclaimer) {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+#auryn-app dialog.dialog.approved-workspace-dialog.portfolio-editor[open] {
+  inset: 0;
+  margin: auto;
+  block-size: fit-content;
+  min-block-size: 0;
+  max-block-size: calc(100dvh - 32px);
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  .mp-auth-panel
+  .mp-auth-disclaimer {
+  margin: 18px 0 0;
+  border-top: 1px solid var(--line);
+  padding: 14px 0 0;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  :is(.mp-auth-disclaimer, .mp-auth-help)
+  a {
+  color: var(--accent-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  :is(.mp-auth-disclaimer, .mp-auth-help)
+  a:hover {
+  text-decoration: underline;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-disclaimer small {
+  font-size: inherit;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-panel .mp-social-button {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  .mp-auth-panel
+  .mp-form-message.error {
+  color: var(--red);
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--red) 6%, var(--card));
+  border-radius: 10px;
+  font-size: 14px;
+}
+@media (max-width: 359px) {
+  #auryn-app [data-edition] main > footer[data-auryn-footer] {
+    gap: 3px;
+    padding-inline: 3px;
+  }
+  #auryn-app [data-edition] footer[data-auryn-footer] .auryn-footer-support {
+    gap: 5px;
+  }
+}
+#auryn-app [data-edition] .table-scroll:focus-visible {
+  outline: 2px solid var(--auryn-violet);
+  outline-offset: 2px;
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Company positioning"]
+  article[data-family] {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--metric-ink, var(--auryn-violet)) 7%, var(--card)),
+    var(--card)
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 0;
+  padding: 14px;
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Company positioning"]
+  article[data-family="volume"] {
+  --metric-ink: var(--auryn-teal);
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Company positioning"]
+  article[data-family="interest"] {
+  --metric-ink: #3973c5;
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Company positioning"]
+  article[data-family]:last-child {
+  --metric-ink: var(--auryn-ochre);
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Company positioning"]
+  article[data-family]
+  svg {
+  color: var(--metric-ink, var(--auryn-violet));
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Company positioning"]
+  article[data-family]
+  strong {
+  font-size: clamp(20px, 1.8vw, 26px);
+  margin: 0;
+  line-height: 1.2;
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Company positioning"]
+  details:not([data-info-disclosure])
+  > summary {
+  font-size: 14px;
+  color: var(--accent-text);
+  padding-block: 8px;
+}
+#auryn-app
+  [data-edition]
+  [aria-label="Company positioning"]
+  details[open]
+  > summary {
+  font-weight: 600;
+}
+@media (min-width: 900px) {
+  #auryn-app [data-edition] .workspace-settings .settings-section-links {
+    position: sticky;
+    top: 68px;
+    z-index: 5;
+    box-shadow: 0 3px 12px #152b4a0a;
+  }
+  #auryn-app [data-edition] .workspace-settings .workspace-setting-group[id] {
+    scroll-margin-top: 44px;
+  }
+}
+#auryn-app [data-edition] .workspace-setting-group:target > header strong {
+  color: var(--auryn-violet);
+}
+
+#auryn-app #edition-lead {
+  scroll-margin-top: 90px;
+  padding: 20px 24px;
+}
+#auryn-app #edition-lead[data-reading="false"] {
+  display: block;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+#auryn-app
+  #edition-lead[data-reading="false"]
+  #auryn-featured-news
+  :is(p, a, h2, time, span, small) {
+  color: inherit;
+}
+#auryn-app #edition-lead :is(h2, a.edition-title),
+#auryn-app #edition-lead #auryn-featured-news h2 {
+  font: 650 clamp(19px, 2vw, 28px) / 1.25 var(--font-ui);
+  letter-spacing: -0.025em;
+}
+#auryn-app #edition-lead .edition-reset {
+  color: white;
+  background: transparent;
+}
+#auryn-app .edition-story[aria-pressed="true"] {
+  color: var(--accent-text);
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  .mp-auth-panel
+  .mp-auth-disclaimer {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  text-wrap: balance;
+  padding-top: 14px;
+  margin-top: 16px;
+}
+#auryn-app .mp-auth .mp-auth-disclaimer .auth-resources {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 6px;
+}
+#auryn-app .auth-resources a {
+  padding: 5px 0;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] .access-weave {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 0 24px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 18%,
+    black 90%,
+    transparent
+  );
+}
+#auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] h2 {
+  font-size: clamp(44px, 4vw, 65px);
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-panel {
+  border-radius: 22px;
+  box-shadow:
+    0 20px 64px #2013540a,
+    0 3px 12px #19142f05;
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  .mp-auth-panel
+  input:focus-visible {
+  outline: 2px solid var(--auryn-violet);
+  outline-offset: 2px;
+}
+#auryn-app [data-edition] main :is(button, summary, a, input, select) {
+  scroll-margin-block: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #auryn-app
+    [data-edition]
+    :is(
+      .edition-story,
+      [data-nested-navigation] button,
+      [data-research-nav] button,
+      table tbody td
+    ) {
+    transition:
+      color 140ms ease,
+      background-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+  #auryn-app #edition-lead[data-reading="true"] {
+    animation: reading-in 180ms ease-out;
+  }
+  @keyframes reading-in {
+    from {
+      opacity: 0.5;
+      transform: translateY(4px);
+    }
+  }
+}
+
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-panel .mp-auth-heading {
+  margin-bottom: 20px;
+}
+#auryn-app [data-edition] :is(main, dialog) button.btn.primary:not(:disabled) {
+  background: linear-gradient(112deg, #5943be, #4059a4 68%, #236588);
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-weight: 600;
+  box-shadow: 0 2px 4px #28177016;
+}
+@media (hover: hover) {
+  #auryn-app
+    [data-edition]
+    :is(main, dialog)
+    button.btn.primary:not(:disabled):hover {
+    filter: brightness(1.08);
+  }
+}
+#auryn-app [data-edition] [data-indicator-layout] [role="region"] table {
+  font-size: 14px;
+  line-height: 1.45;
+}
+#auryn-app
+  [data-edition]
+  [data-indicator-layout]
+  [role="region"]
+  table
+  :is(td, th) {
+  padding: 9px 6px;
+}
+#auryn-app .edition-plot .edition-line svg {
+  cursor: crosshair;
+  overflow: visible;
+}
+#auryn-app .edition-plot .edition-line svg:focus-visible {
+  outline: 2px solid #aff4eb;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+#auryn-app .edition-plot .edition-periods {
+  gap: 3px;
+}
+#auryn-app .edition-plot .edition-periods .measure-close {
+  margin-left: auto;
+  box-shadow: inset 0 0 0 1px #ffffff45;
+}
+#auryn-app .edition-plot .edition-periods button[aria-pressed="true"] {
+  color: #25264d;
+  background: #f4f6ff;
+  font-weight: 650;
+}
+#auryn-app .edition-plot .edition-result {
+  justify-content: space-between;
+  font-size: 12px;
+  gap: 5px;
+}
+#auryn-app .edition-plot .edition-result span {
+  margin: 0;
+  color: #e2e7ff;
+}
+#auryn-app .edition-plot .edition-result b {
+  font-size: 14px;
+  color: #fff;
+}
+@media (max-width: 600px) {
+  #auryn-app .edition-plot .edition-periods button {
+    flex: 1;
+    min-height: 44px;
+  }
+}
+
+#auryn-app main [data-briefing] {
+  max-width: 100%;
+  margin-inline: auto;
+  padding-top: clamp(12px, 2vw, 32px);
+}
+#auryn-app main [data-briefing] [hidden] {
+  display: none;
+}
+#auryn-app
+  main
+  [data-briefing]
+  :is(.brief-title, .brief-controls, .brief-switch) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#auryn-app main [data-briefing] .brief-title {
+  justify-content: space-between;
+  padding: 0 0 22px;
+  color: var(--muted);
+  font-size: 14px;
+}
+#auryn-app main [data-briefing] .brief-title h1 {
+  font-size: clamp(30px, 3vw, 42px);
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  line-height: 1.12;
+  margin: 0;
+}
+#auryn-app main [data-briefing] .brief-controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+#auryn-app main [data-briefing] .brief-switch {
+  padding: 4px;
+  background: color-mix(in srgb, var(--auryn-violet) 7%, var(--card));
+  border-radius: 15px;
+  gap: 3px;
+}
+#auryn-app main [data-briefing] .brief-switch button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--ink);
+  background: transparent;
+}
+#auryn-app main [data-briefing] .brief-switch button:hover {
+  background: var(--card);
+}
+#auryn-app main [data-briefing] .brief-switch button[aria-pressed="true"] {
+  background: linear-gradient(120deg, #5941ba, #3d569e 66%, #25647e);
+  box-shadow: 0 2px 6px #31256625;
+  color: #fff;
+}
+#auryn-app main [data-briefing] .brief-controls select {
+  min-height: 42px;
+  width: auto;
+  max-width: 100%;
+  font-size: 14px;
+}
+#auryn-app main [data-briefing] .edition-story {
+  font-weight: 540;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+}
+#auryn-app main [data-briefing] [data-today-summary] h2 {
+  clip-path: none;
+  position: static;
+  width: auto;
+  height: auto;
+  color: white;
+  font-size: 20px;
+}
+#auryn-app main [data-briefing] [data-today-summary] button.auryn-inline-link {
+  color: #bcfff3;
+}
+@media (max-width: 660px) {
+  #auryn-app main [data-briefing] .brief-switch {
+    width: 100%;
+  }
+  #auryn-app main [data-briefing] .brief-switch button {
+    flex: 1 1 auto;
+    padding: 0 6px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  #auryn-app main [data-briefing] .brief-switch svg {
+    display: none;
+  }
+  #auryn-app main [data-briefing] .brief-controls select {
+    width: 100%;
+    min-height: 44px;
+  }
+  #auryn-app main [data-briefing] .brief-title {
+    padding-bottom: 14px;
+  }
+  #auryn-app [data-edition] main > footer[data-auryn-footer] {
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+}
+
+#auryn-app .weight-dial {
+  display: grid;
+  grid-template-columns: minmax(105px, 1.2fr) 1fr;
+  align-items: center;
+  gap: 14px;
+  margin-block: 15px 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.weight-dial svg {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  margin: auto;
+}
+.weight-dial svg text {
+  fill: var(--ink);
+  pointer-events: none;
+}
+.weight-dial svg circle {
+  cursor: pointer;
+}
+#auryn-app .dial-keys {
+  display: grid;
+  gap: 3px;
+  margin-top: 6px;
+}
+#auryn-app .dial-keys button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  background: none;
+  border: none;
+  font-size: 14px;
+  min-height: 36px;
+  padding: 4px 9px;
+  color: var(--ink);
+  border-radius: 9px;
+}
+#auryn-app .dial-keys button i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+#auryn-app .dial-keys button[aria-pressed="true"] {
+  background: var(--rail);
+  font-weight: 650;
+}
+#auryn-app .sensitivity {
+  padding: 8px 0 0;
+  color: var(--ink);
+}
+#auryn-app .sensitivity summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-weight: 600;
+  min-height: 40px;
+  line-height: 1.55;
+  padding-block: 8px;
+}
+.sensitivity-head,
+.sensitivity-values {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.sensitivity-values span {
+  text-transform: capitalize;
+  font-weight: 600;
+  display: grid;
+  gap: 2px;
+}
+.sensitivity-values b,
+.sensitivity-head strong {
+  font-size: clamp(16px, 1.55vw, 21px);
+  font-variant-numeric: tabular-nums;
+}
+.sensitivity-plot {
+  position: relative;
+  margin: 14px 6px 0;
+}
+.sensitivity-plot svg {
+  display: block;
+  height: 154px;
+  width: 100%;
+  overflow: visible;
+}
+#auryn-app .sensitivity-plot input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  height: 100%;
+  opacity: 0;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.sensitivity-plot:focus-within {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+#auryn-app .sensitivity-head button {
+  border: 0;
+  background: var(--rail);
+  color: var(--accent-text);
+  padding: 8px 14px;
+  border-radius: 10px;
+  min-height: 40px;
+}
+#auryn-app .sensitivity-head button:disabled {
+  opacity: 0.55;
+}
+#auryn-app .stance-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px 22px;
+  flex-wrap: wrap;
+  margin: 10px 0 6px;
+}
+#auryn-app .stance-line div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+#auryn-app .stance-line dt {
+  color: var(--muted);
+}
+#auryn-app .stance-line dd {
+  font-size: 16px;
+  margin: 0;
+  font-weight: 650;
+  color: var(--auryn-violet);
+}
+#auryn-app .event-move {
+  display: block;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#auryn-app .event-move b {
+  color: var(--ink);
+}
+#auryn-app .holder-share {
+  width: clamp(40px, 7vw, 110px);
+  height: 12px;
+  vertical-align: middle;
+}
+#auryn-app .holder-share::-webkit-meter-optimum-value {
+  background: var(--auryn-teal);
+}
+#auryn-app .candle-delta [data-rise="up"] {
+  color: var(--green);
+}
+#auryn-app .candle-delta [data-rise="down"] {
+  color: var(--red);
+}
+#auryn-app .command-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+#auryn-app .command-shortcuts a {
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--accent-text);
+  padding: 10px 6px;
+  border-radius: 8px;
+}
+#auryn-app .command-shortcuts a:hover {
+  background: var(--rail);
+}
+#auryn-app [data-briefing] .brief-switch {
+  position: relative;
+  isolation: isolate;
+}
+#auryn-app main [data-briefing] .brief-switch:has(> button:nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+#auryn-app .brief-switch:has(> button:nth-child(4))::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(25% - 2px);
+  border-radius: 11px;
+  background: linear-gradient(120deg, #5941ba, #3d569e 66%, #25647e);
+  box-shadow: 0 2px 6px #31256625;
+  z-index: -1;
+}
+#auryn-app .brief-switch[data-view="Following"]::before {
+  transform: translateX(100%);
+}
+#auryn-app .brief-switch[data-view="Markets"]::before {
+  transform: translateX(200%);
+}
+#auryn-app .brief-switch[data-view="More"]::before {
+  transform: translateX(300%);
+}
+#auryn-app
+  main
+  [data-briefing]
+  .brief-switch:has(> button:nth-child(4))
+  button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+#auryn-app main [data-briefing] .brief-switch button {
+  padding-inline: 9px;
+}
+#auryn-app [data-briefing] .brief-title h1 {
+  font-weight: 680;
+}
+#auryn-app main [data-briefing] .brief-title {
+  position: relative;
+  isolation: isolate;
+}
+#auryn-app main [data-briefing] .brief-title::before {
+  content: "";
+  position: absolute;
+  inset: -24px 0 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 27% 50%, #8061d514, transparent 58%),
+    radial-gradient(ellipse at 70% 50%, #2db69a12, transparent 55%);
+  pointer-events: none;
+}
+@media (max-width: 660px) {
+  #auryn-app main [data-briefing] .brief-switch button {
+    padding-inline: 1px;
+    font-size: 12px;
+  }
+  #auryn-app main [data-briefing] .brief-switch:has(> button:nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #auryn-app .dial-keys button {
+    min-height: 42px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #auryn-app .brief-switch::before {
+    transition: transform 0.24s cubic-bezier(0.22, 0.8, 0.18, 1);
+  }
+  .weight-dial circle {
+    transition: stroke-width 0.2s ease;
+  }
+  #auryn-app [aria-label="Select evidence orbit"] button {
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      box-shadow 0.2s;
+  }
+  #auryn-app dialog[open][data-auryn-dialog] {
+    animation: dialog-enter 0.2s ease-out;
+  }
+  @keyframes dialog-enter {
+    from {
+      opacity: 0.3;
+      translate: 0 12px;
+    }
+  }
+}
+#auryn-app .market-breadth {
+  margin: 24px auto;
+  max-width: 100%;
+  padding: clamp(14px, 2vw, 26px);
+  border-radius: 20px;
+  background: var(--surface);
+}
+#auryn-app .market-breadth p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0 17px;
+}
+#auryn-app .market-breadth a {
+  display: grid;
+  grid-template-columns: minmax(62px, 1fr) 4fr minmax(66px, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  text-decoration: none;
+  font-size: 14px;
+}
+#auryn-app .market-breadth a:hover {
+  background: color-mix(in srgb, var(--auryn-violet) 6%, transparent);
+}
+#auryn-app .market-breadth b {
+  text-align: right;
+}
+.market-breadth span {
+  position: relative;
+  height: 12px;
+  background: linear-gradient(
+    90deg,
+    transparent 49.7%,
+    var(--muted) 50%,
+    transparent 50.3%
+  );
+}
+.market-breadth i {
+  position: absolute;
+  top: 2px;
+  height: 8px;
+  border-radius: 6px;
+}
+
+@media (max-width: 360px) {
+  #auryn-app .edition-plot .edition-periods {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  }
+  #auryn-app .edition-plot .edition-periods button {
+    min-width: 0;
+    padding-inline: 4px;
+  }
+}

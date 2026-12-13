@@ -34,24 +34,20 @@ test("research workspace mounts only chosen evidence and buttons switch actual c
     { title: "Earnings", content: "actual-eps" },
   ];
   const render = () => mod.exports.default({ label: "Events", views });
+  const region = (tree) => tree.props.children.find((node) => node.props.role === "region");
+  const group = (tree) => tree.props.children.find((node) => node.props.role === "group");
   let tree = render();
-  assert.equal(tree.props.children[1].props.children, "dated-calendar");
-  tree.props.children[0].props.children[1].props.onClick();
+  assert.equal(region(tree).props.children, "dated-calendar");
+  group(tree).props.children[1].props.onClick();
   tree = render();
-  assert.equal(tree.props.children[1].props.children, "actual-eps");
-  assert.equal(
-    tree.props.children[0].props.children[1].props["aria-pressed"],
-    true,
-  );
-  assert.equal(
-    tree.props.children[0].props.children[0].props["aria-pressed"],
-    false,
-  );
-  const preserved = mod.exports.default({
-    label: "Tools",
-    views,
-    preserveState: true,
-  }).props.children[1].props.children;
+  assert.equal(region(tree).props.children, "actual-eps");
+  assert.equal(group(tree).props.children[1].props["aria-pressed"],true);
+  assert.equal(group(tree).props.children[0].props["aria-pressed"],false);
+  const select = tree.props.children.find(node=>node.type === "label").props.children[1];
+  select.props.onChange({target:{value:"0"}});
+  assert.equal(region(render()).props.children,"dated-calendar");
+  select.props.onChange({target:{value:"1"}});
+  const preserved = region(mod.exports.default({label:"Tools",views,preserveState:true})).props.children;
   assert.equal(preserved.length, 2);
   assert.equal(preserved[0].props.hidden, true);
   assert.equal(preserved[1].props.hidden, false);
@@ -63,7 +59,8 @@ test("Ownership retains unique evidence and controls without duplicated investme
     s.indexOf('{tab === "Thesis" && ('),
     s.indexOf("</FeatureGate>", s.indexOf('{tab === "Thesis" && (')),
   );
-  assert.doesNotMatch(ownership, /<ThesisPicture|<details/);
+  assert.doesNotMatch(ownership, /<ThesisPicture/);
+  assert.match(ownership, /<details className="ownership-workspace-tools">\s*<summary>Company context, alerts &amp; notes<\/summary>/);
   for (const component of [
     "OwnershipPicture",
     "BusinessMap",
@@ -79,8 +76,14 @@ test("Ownership retains unique evidence and controls without duplicated investme
   );
   assert.match(ownership, /Additional ownership evidence/);
   const panels = fs.readFileSync("components/SentiSensePanels.tsx", "utf8");
-  const officials = fs.readFileSync("components/PublicOfficialsEvidence.tsx", "utf8");
-  assert.match(panels, /dataset === "politicians" \? \([\s\S]*?<PublicOfficialsEvidence/);
+  const officials = fs.readFileSync(
+    "components/PublicOfficialsEvidence.tsx",
+    "utf8",
+  );
+  assert.match(
+    panels,
+    /dataset === "politicians" \? \([\s\S]*?<PublicOfficialsEvidence/,
+  );
   assert.match(officials, /congress\?symbol=/);
   assert.match(officials, /dataset=politicians/);
   assert.match(officials, /href: r.filingUrl/);
@@ -122,7 +125,12 @@ test("Options, analyst sources and Business retain default evidence and unique s
   const analysts = section("Analysts", "Financials");
   for (const name of ["SentiSensePanels", "TargetsEstimates", "AnalystRatings"])
     assert.match(analysts, new RegExp("<" + name + "[ \\n]"));
-  assert.match(analysts, /not merged with the consensus feed/);
+  assert.doesNotMatch(analysts, /not merged with the consensus feed/);
+  const evidence = fs.readFileSync("components/TargetsEstimates.tsx", "utf8");
+  assert.match(
+    evidence,
+    /Sources &amp; reporting periods[\s\S]*not merged with the\s+consensus\s+feed/,
+  );
   const business = section("Financials", "Valuation");
   for (const name of ["Financials", "BusinessHistory", "FinancingContext"])
     assert.match(business, new RegExp("<" + name + "[ \\n]"));
@@ -168,10 +176,10 @@ test("optional market tools mount neither dataset until explicit selection", () 
       initialSelection: -1,
     });
   let tree = render();
-  assert.equal(tree.props.children[1].props.children, undefined);
-  tree.props.children[0].props.children[0].props.onClick();
+  assert.equal(tree.props.children.find(n=>n.props.role==="region").props.children, undefined);
+  tree.props.children.find(n=>n.props.role==="group").props.children[0].props.onClick();
   tree = render();
-  assert.equal(tree.props.children[1].props.children, "market-dataset");
+  assert.equal(tree.props.children.find(n=>n.props.role==="region").props.children, "market-dataset");
   assert.match(
     fs.readFileSync("components/Research.tsx", "utf8"),
     /label="Options research"/,

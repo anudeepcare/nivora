@@ -159,9 +159,7 @@ export default function SentiSenseConsensus({
       aria-label="Analyst consensus"
     >
       <h3>Analyst target range</h3>
-      <p className={s.caption}>
-        Provider consensus is separate from AURYN’s calculated scenarios.
-      </p>
+      <p className={s.caption}>Analyst estimates exclude AURYN scenarios.</p>
       {r.loading ? (
         <p role="status">Loading analyst coverage…</p>
       ) : r.error && !fallback ? (
@@ -182,6 +180,15 @@ export default function SentiSenseConsensus({
         </p>
       ) : (
         <>
+          {typeof data.targetMean === "number" && (
+            <details>
+              <summary>How to read the range</summary>
+              <p className={s.caption}>
+                A recent price drop can widen the gap to a target. Check the
+                estimate date and the earnings needed to support it.
+              </p>
+            </details>
+          )}
           {result?.isPreview && (
             <p>
               Limited provider preview. This is not complete analyst coverage.

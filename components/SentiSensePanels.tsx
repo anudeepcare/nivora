@@ -1,4 +1,5 @@
 "use client";
+import "./ResearchEvidenceDisclosures.css";
 import PublicOfficialsEvidence from "./PublicOfficialsEvidence";
 import OwnershipPicture from "./OwnershipPicture";
 import type { Research } from "@/lib/types";
@@ -74,13 +75,16 @@ export default function SentiSensePanels({
   group,
   preview = false,
   supplementalOwnership,
+  compactPresentation = false,
 }: {
   symbol: string;
   group: SentiSenseGroupName;
   preview?: boolean;
   supplementalOwnership?: Research;
+  compactPresentation?: boolean;
 }) {
-  const compact = group === "options" || group === "ownership";
+  const compact =
+    compactPresentation || group === "options" || group === "ownership";
   const { preferences } = useWorkspacePreferences();
   const hidden = preferences.hiddenSignals ?? [];
   const categories: Partial<Record<SentiSenseDataset, string>> = {
@@ -115,6 +119,8 @@ export default function SentiSensePanels({
     <section
       className={compact ? s.optionsPanel : s.panel}
       aria-label="Research intelligence"
+      data-atlas="provider"
+      data-provider={group}
     >
       {!compact && (
         <header className={s.header}>
@@ -144,29 +150,63 @@ export default function SentiSensePanels({
           </details>
         </header>
       )}
-      <div className={compact ? s.datasetToolbar : undefined}>
-        <nav
-          className={`${s.tabs} auryn-detail-tabs`}
-          data-selection-navigation
-          data-nested-navigation
-          onKeyDown={(event) => navigateSelection(event)}
-          aria-label={`${group} intelligence datasets`}
-        >
-          {choices.map(([id, label]) => (
-            <button
-              type="button"
-              key={id}
-              aria-pressed={dataset === id}
-              onClick={() => setSelection(id)}
+      <div
+        className={compact ? s.datasetToolbar : undefined}
+        data-dataset-tools=""
+      >
+        {(compact && choices.length > 3) || choices.length > 5 ? (
+          <label className={s.datasetSelect}>
+            <span>Dataset</span>
+            <select
+              value={dataset}
+              onChange={(event) => setSelection(event.target.value)}
             >
-              <span aria-hidden="true" data-nav-icon={label} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
+              {choices.map(([id, label]) => (
+                <option value={id} key={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <nav
+            className={`${s.tabs} auryn-detail-tabs`}
+            data-selection-navigation
+            data-nested-navigation
+            data-research-nav="detail"
+            onKeyDown={(event) => navigateSelection(event)}
+            aria-label={`${group} intelligence datasets`}
+          >
+            {choices.map(([id, label]) => (
+              <button
+                type="button"
+                key={id}
+                aria-pressed={dataset === id}
+                onClick={() => setSelection(id)}
+              >
+                <span aria-hidden="true" data-nav-icon={label} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+        )}
+        {compact && choices.length > 1 && choices.length <= 3 && (
+          <select
+            data-phone-dataset=""
+            aria-label="Dataset"
+            value={dataset}
+            onChange={(event) => setSelection(event.target.value)}
+          >
+            {choices.map(([id, label]) => (
+              <option value={id} key={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        )}
         {compact && (
           <details className={s.provider} data-info-disclosure>
-            <summary aria-label="Data source details">ⓘ</summary>
+            <summary aria-label="Data source details">ⓘ Source</summary>
             <p>
               Source:{" "}
               {dataset === "politicians"
@@ -361,29 +401,49 @@ function Dataset({
               {tables}
             </details>
           ) : dataset === "options" ? (
-            <details>
+            <details data-research-disclosure>
               <summary>Detailed positioning observations</summary>
               {tables}
             </details>
           ) : (
             tables
           )}
-          <details className={s.provenance}>
+          <details
+            className={s.provenance}
+            data-research-disclosure={dataset === "options" ? "" : undefined}
+          >
             <summary>Evidence dates & coverage</summary>
-            <span>Source: {result?.source ?? "SentiSense"}</span>
-            <span>
-              Evidence date {result?.asOf?.slice(0, 10) ?? "not supplied"}
-            </span>
-            <span>
-              Retrieved {result?.retrievedAt?.slice(0, 19).replace("T", " ")}{" "}
-              UTC
-            </span>
-            {result?.totalCount != null && (
-              <span>
-                {result.totalCount.toLocaleString()} provider records in scope;
-                this view may be a subset
-              </span>
-            )}
+            <dl className={s.provenanceFields}>
+              <div>
+                <dt>Source</dt>
+                <dd>{result?.source ?? "SentiSense"}</dd>
+              </div>
+              <div>
+                <dt>Evidence date</dt>
+                <dd>{result?.asOf?.slice(0, 10) ?? "Not supplied"}</dd>
+              </div>
+              <div>
+                <dt>Retrieved</dt>
+                <dd>
+                  {result?.retrievedAt ? (
+                    <time dateTime={result.retrievedAt}>
+                      {result.retrievedAt.slice(0, 19).replace("T", " ")} UTC
+                    </time>
+                  ) : (
+                    "Not supplied"
+                  )}
+                </dd>
+              </div>
+              {result?.totalCount != null && (
+                <div>
+                  <dt>Coverage</dt>
+                  <dd>
+                    {result.totalCount.toLocaleString()} provider records in
+                    scope; this view may be a subset.
+                  </dd>
+                </div>
+              )}
+            </dl>
           </details>
         </>
       )}

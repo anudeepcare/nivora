@@ -571,3 +571,432 @@
     gap: 12px;
   }
 }
+
+/* A useful miniature market view, never a decorative synthetic sparkline. */
+.section {
+  color: var(--plaid-ink, var(--ink));
+  margin: 20px 0;
+}
+.heading h2 {
+  font-size: clamp(22px, 2vw, 28px);
+  letter-spacing: -0.035em;
+}
+.card.card {
+  border: 1px solid var(--plaid-line, var(--line));
+  border-radius: 22px;
+  background: linear-gradient(
+    135deg,
+    var(--plaid-card-blue, var(--card)),
+    var(--plaid-surface, var(--card))
+  );
+  padding: 20px;
+  box-shadow: none;
+}
+.card.card:nth-child(2n) {
+  background: linear-gradient(
+    135deg,
+    var(--plaid-card-purple, var(--card)),
+    var(--plaid-surface, var(--card))
+  );
+}
+.card.card:nth-child(3n) {
+  background: linear-gradient(
+    135deg,
+    var(--plaid-card-teal, var(--card)),
+    var(--plaid-surface, var(--card))
+  );
+}
+.company h3 {
+  font-size: 13px;
+  color: var(--plaid-muted, var(--muted));
+}
+.symbol {
+  font-size: 14px;
+  color: var(--plaid-ink, var(--ink));
+}
+@media (max-width: 700px) {
+  .card.card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+}
+
+.quoteContext:empty {
+  display: none;
+}
+.section .heading .quoteContext :global(.approved-data-note) {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 1px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--plaid-muted, var(--muted));
+  font-size: 13px;
+}
+.quoteContext button {
+  min-height: 44px;
+  padding: 2px 4px;
+  color: var(--plaid-ink, var(--ink));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.quoteContext button:focus-visible {
+  outline: 2px solid var(--plaid-focus, var(--blue));
+  outline-offset: 2px;
+}
+
+.section[data-trend-layout="rail"] {
+  margin: 0;
+}
+.section[data-trend-layout="rail"] .heading {
+  display: block;
+  margin: 0 0 8px;
+}
+.section[data-trend-layout="rail"] .heading h2 {
+  font: 720 clamp(21px, 1.6vw, 27px) / 1.23 var(--font-ui);
+  letter-spacing: -0.035em;
+}
+.section[data-trend-layout="rail"] .eyebrow {
+  color: var(--business-icon);
+  font: 700 0.71rem/1.4 var(--font-ui);
+  letter-spacing: 0.095em;
+}
+.section[data-trend-layout="rail"] .heading p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+}
+.section[data-trend-layout="rail"] .explore {
+  display: none;
+}
+.section[data-trend-layout="rail"] .grid {
+  display: block;
+}
+.section[data-trend-layout="rail"] .card {
+  display: grid;
+  grid-template-areas: "company company quote" "history history change" "history history date";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.3fr) minmax(100px, 0.9fr);
+  align-items: center;
+  padding: 10px 0;
+  gap: 1px 10px;
+  min-height: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  overflow: visible;
+}
+.section[data-trend-layout="rail"] .company {
+  grid-area: company;
+  min-height: 35px;
+  gap: 7px;
+}
+.section[data-trend-layout="rail"] .company :global(.security-logo) {
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px !important;
+  border-radius: 8px;
+}
+.section[data-trend-layout="rail"] .company h3 {
+  font-size: 0.79rem;
+  line-height: 1.35;
+  margin: 0;
+}
+.section[data-trend-layout="rail"] .company .open {
+  background: transparent;
+  min-width: 30px;
+  min-height: 44px;
+  margin: 0;
+}
+.section[data-trend-layout="rail"] .quote {
+  grid-area: quote;
+  justify-content: end;
+  margin: 0;
+}
+.section[data-trend-layout="rail"] .quote strong {
+  font: 700 1.25rem/1.2 var(--font-ui);
+  letter-spacing: -0.035em;
+}
+.section[data-trend-layout="rail"] .change {
+  grid-area: change;
+  justify-content: flex-end;
+  align-self: end;
+  margin: 0;
+}
+.section[data-trend-layout="rail"] .change > span:last-child:not(:first-child) {
+  display: none;
+}
+.section[data-trend-layout="rail"] .asOf {
+  grid-area: date;
+  text-align: right;
+  font: 500 0.75rem/1.4 var(--font-ui);
+  margin: 0;
+  opacity: 1;
+  color: var(--muted);
+}
+.section[data-trend-layout="rail"] .history,
+.section[data-trend-layout="rail"] .unavailable {
+  grid-area: history;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.section[data-trend-layout="rail"] .history svg {
+  height: auto;
+  max-height: none;
+  width: clamp(90px, 75%, 155px);
+  aspect-ratio: 300/106;
+}
+.section[data-trend-layout="rail"] .historyLabel {
+  font: 500 0.75rem/1.35 var(--font-ui);
+  color: var(--muted);
+  opacity: 1;
+  margin: 1px 0;
+}
+.section[data-trend-layout="rail"] .unavailable {
+  font-size: 13px;
+}
+.section[data-trend-layout="rail"] .quoteContext {
+  margin: 2px 0;
+}
+.section[data-trend-layout="rail"] .heading h2 {
+  padding-right: 140px;
+}
+.section[data-trend-layout="rail"] .eyebrow {
+  display: none;
+}
+.section[data-trend-layout="rail"] .card {
+  grid-template-areas: "company history quote" "company history change" "date date date";
+  grid-template-columns: minmax(0, 1fr) 30% auto;
+  gap: 4px 10px;
+  padding: 12px 0;
+}
+.section[data-trend-layout="rail"] .history svg {
+  width: 100%;
+  max-height: 46px;
+}
+.section[data-trend-layout="rail"] .historyLabel {
+  font-size: 11px;
+}
+.section[data-trend-layout="rail"] .asOf {
+  text-align: left;
+}
+@media (max-width: 510px) {
+  .section[data-trend-layout="rail"] .card {
+    grid-template-areas: "company quote" "history change" "history date";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+.section[data-trend-layout="rail"] .historyLabel[data-active="false"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.section[data-trend-layout="rail"] .card {
+  grid-template-areas: "company history quote" "company history change" "date history change";
+  gap: 1px 10px;
+  align-items: center;
+  padding: 10px 0;
+}
+.section[data-trend-layout="rail"] .card .company {
+  gap: 9px;
+}
+.section[data-trend-layout="rail"] .card .asOf {
+  margin: 0;
+  text-align: left;
+  font-size: 12px;
+}
+.section[data-trend-layout="rail"] .card .quote strong {
+  font-size: 18px;
+  font-weight: 520;
+}
+@media (max-width: 480px) {
+  .section[data-trend-layout="rail"] .card {
+    grid-template-columns: minmax(0, 1fr) 22% auto;
+  }
+}
+
+/* Closing history and quote changes span different intervals. */
+.section[data-trend-layout="rail"] .history[data-direction] {
+  color: var(--auryn-violet);
+}
+.section[data-trend-layout="rail"] .history:focus-within {
+  color: var(--auryn-teal);
+}
+@media (min-width: 1450px) {
+  .research .history svg {
+    height: clamp(110px, 7vw, 170px);
+    max-height: none;
+  }
+  .research .history svg path {
+    vector-effect: non-scaling-stroke;
+  }
+  .research .card .company h3,
+  .research .card .asOf,
+  .research .card .historyLabel {
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 760px) {
+  :global(#auryn-app) .research.section .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  :global(#auryn-app) .research.section .card[data-trend-symbol] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "company quote" "company change" "date history";
+    align-items: center;
+    min-height: 0;
+    gap: 2px 6px;
+    padding: 12px;
+    box-shadow: none;
+    background: none;
+    border: none;
+    border-radius: 0;
+  }
+  :global(#auryn-app) .research.section .card[data-trend-symbol] + .card {
+    border-top: 1px solid var(--line);
+  }
+  .research.section .card .company {
+    grid-area: company;
+    position: relative;
+    gap: 8px;
+    min-width: 0;
+  }
+  .research.section .card .company :global(.security-logo) {
+    width: 34px !important;
+    height: 34px !important;
+    flex: none;
+  }
+  .research.section .card .company h3 {
+    font: 500 13px/1.35 var(--font-ui);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 1px 0 0;
+    color: var(--muted);
+  }
+  .research.section .card .symbol {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+  .research.section .card .open {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: none;
+  }
+  .research.section .card .open svg {
+    display: none;
+  }
+  .research.section .card .quote {
+    grid-area: quote;
+    margin: 0;
+    justify-content: end;
+  }
+  .research.section .card .quote strong {
+    font-size: 18px;
+    letter-spacing: -0.025em;
+  }
+  .research.section .card .quote .currency {
+    font-size: 10px;
+    max-width: 66px;
+  }
+  .research.section .card .change {
+    grid-area: change;
+    margin: 0;
+    justify-content: end;
+  }
+  .research.section .changeValue + span {
+    display: none;
+  }
+  .research.section .card .asOf {
+    grid-area: date;
+    font-size: 11px;
+    margin: 0;
+  }
+  .research.section .card :is(.history, .unavailable) {
+    grid-area: history;
+    width: 100px;
+    justify-self: end;
+    margin: 0;
+    min-height: 0;
+    padding: 0;
+    position: relative;
+  }
+  .research.section .card .history svg {
+    height: 42px;
+    width: 100%;
+    min-height: 0;
+  }
+  .research.section .historyLabel[data-active="false"] {
+    display: none;
+  }
+  .research.section .historyLabel[data-active="true"] {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    background: var(--card);
+    width: max-content;
+    font-size: 12px;
+    pointer-events: none;
+  }
+  .research.section .heading {
+    align-items: center;
+    margin: 0 0 10px;
+  }
+  .research.section .heading h2 {
+    font-size: 18px;
+  }
+  .research.section .heading p {
+    font-size: 12px;
+    margin: 3px 0 0;
+  }
+  .research.section .heading .explore {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--reading-soft);
+  }
+}
+@media (max-width: 760px) {
+  :global(#auryn-app) .research.section .grid .card[data-trend-symbol] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "company quote" "company change" "date history";
+    gap: 2px 10px;
+    padding: 12px 0 8px;
+  }
+  .research.section .card .company {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: center;
+  }
+  .research.section .card .company > div {
+    min-width: 0;
+  }
+  .research.section .card .company :global(.security-logo) {
+    min-width: 0 !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .research.section .card .history svg {
+    height: 32px;
+  }
+  .research.section .card .asOf {
+    font-size: 12px;
+  }
+}

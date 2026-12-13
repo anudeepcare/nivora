@@ -859,8 +859,11 @@
     width: min(240px, 18vw);
   }
 }
-/* One bounded workspace pane owns scroll, including the disclosure footer.
-   Evidence keeps natural height rather than collapsing below fixed metrics. */
+/* Research uses one scroll container from the tabs through the footer. */
+:global(html):has(.shell[data-page="research"]),
+:global(body):has(.shell[data-page="research"]) {
+  overflow: hidden;
+}
 .shell[data-page="research"] {
   position: relative;
   height: var(--visual-height, 100dvh);
@@ -886,6 +889,7 @@
   min-height: 0;
   padding: 0;
   overflow: auto;
+  overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
 }
 .shell[data-page="research"] .content > :global(.research-page) {
@@ -1012,7 +1016,7 @@
   outline-offset: -2px;
 }
 
-/* Four 44px utilities plus the full wordmark cannot fit a 320px header. */
+/* At the narrowest phone widths, reserve room for accessible controls. */
 @media (max-width: 360px) {
   .shell .brand span {
     display: none;
@@ -1097,5 +1101,229 @@
   :global([data-keyboard-open="true"]) .shell[data-page="research"] .workspace,
   :global(.keyboard-open) .shell[data-page="research"] .workspace {
     padding-bottom: 0;
+  }
+}
+
+/* Keep the Plaid workspace chrome on the same rail as the content.
+   Route selection, keyboard handling and the phone dock's geometry stay intact. */
+.shell[data-appearance="plaid"] {
+  --workspace-measure: 1440px;
+  --workspace-edge: clamp(12px, 1.5vw, 24px);
+  --workspace-inset: clamp(12px, 1.4vw, 20px);
+  --nav-ink: var(--plaid-muted);
+  --nav-active: var(--plaid-ink);
+  --nav-solid: var(--plaid-surface);
+  --nav-surface: var(--plaid-glass);
+  --nav-line: var(--plaid-line);
+  --nav-control: var(--plaid-surface);
+  --nav-control-ink: var(--plaid-ink);
+  --nav-control-line: var(--plaid-line);
+  background: var(--plaid-canvas);
+  color: var(--plaid-ink);
+}
+@media (min-width: 768px) {
+  .shell[data-appearance="plaid"] .header {
+    top: 8px;
+    width: calc(100% - 2 * var(--workspace-edge));
+    max-width: var(--workspace-measure);
+    margin: 8px auto 0;
+    padding: 6px 0;
+    padding-inline: var(--workspace-inset);
+    min-height: 60px;
+    border: 1px solid var(--plaid-line);
+    border-radius: 28px;
+    background: var(--plaid-surface);
+    box-shadow: 0 5px 18px rgba(38, 57, 99, 0.05);
+  }
+  .shell[data-appearance="plaid"] .workspace {
+    width: calc(100% - 2 * var(--workspace-edge));
+    max-width: var(--workspace-measure);
+    margin-inline: auto;
+  }
+  .shell[data-appearance="plaid"]:not([data-page="research"]) .content {
+    padding: 18px var(--workspace-inset) 16px;
+  }
+  .shell[data-appearance="plaid"][data-page="research"] .content {
+    scrollbar-gutter: auto;
+  }
+  .shell[data-appearance="plaid"][data-page="research"]
+    .content
+    > :global(.research-page[data-active-lens]) {
+    --research-gutter: var(--workspace-inset);
+    padding-top: 10px;
+  }
+  .shell[data-appearance="plaid"] .header .nav a {
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .shell[data-appearance="plaid"] .header .nav a[aria-current="page"] {
+    background: var(--plaid-ice);
+    color: var(--plaid-ink);
+    font-weight: 650;
+  }
+  .shell[data-appearance="plaid"] .header .nav a[aria-current="page"]::after {
+    display: none;
+  }
+  .shell[data-appearance="plaid"] .header .nav a:hover {
+    background: var(--plaid-card-purple);
+    color: var(--plaid-ink);
+  }
+}
+.shell[data-appearance="plaid"] .header .brand {
+  color: var(--plaid-ink);
+}
+.shell[data-appearance="plaid"] .header .searchTrigger {
+  border-radius: 999px;
+  color: var(--plaid-muted);
+  background: var(--plaid-surface);
+}
+.shell[data-appearance="plaid"] .header .actions :is(button, a) {
+  border-radius: 999px;
+  color: var(--plaid-ink);
+  background: transparent;
+}
+.shell[data-appearance="plaid"] .header .actions :is(button, a):hover {
+  background: var(--plaid-ice);
+}
+.shell[data-appearance="plaid"] .header .actions button:last-child {
+  color: var(--plaid-violet);
+}
+@media (max-width: 767px) {
+  .shell[data-appearance="plaid"] .header {
+    background: var(--plaid-surface);
+    border-bottom-color: var(--plaid-line);
+  }
+  .shell[data-appearance="plaid"] .dock {
+    border-top-color: var(--plaid-line);
+    background: var(--plaid-surface);
+    box-shadow: 0 -6px 24px rgba(20, 30, 50, 0.04);
+  }
+  .shell[data-appearance="plaid"] .dock a[aria-current="page"] {
+    color: var(--plaid-focus);
+    background: var(--plaid-ice);
+    border-radius: 14px;
+  }
+}
+
+/* Compact desktop fit */
+@media (min-width: 768px) and (max-width: 1080px) {
+  .shell[data-appearance="plaid"] .header {
+    gap: clamp(5px, 1vw, 10px);
+    padding-inline: var(--workspace-inset);
+  }
+  .shell[data-appearance="plaid"] .header .nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 2px;
+    overflow: visible;
+  }
+  .shell[data-appearance="plaid"] .header .nav a {
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 2px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-radius: 12px;
+  }
+  .shell[data-appearance="plaid"] .header .nav a > svg {
+    flex: 0 0 17px;
+  }
+  .shell[data-appearance="plaid"] .header .actions {
+    gap: 3px;
+  }
+}
+
+/* Phone shell fit */
+@media (max-width: 767px) {
+  .shell[data-appearance="plaid"] .header .actions :is(a, button) {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .shell[data-appearance="plaid"]
+    .content
+    :is(a, button, input, select, summary, [tabindex]) {
+    scroll-margin-bottom: calc(var(--mobile-dock-clearance) + 8px);
+  }
+  :global([data-keyboard-open="true"]) .shell[data-appearance="plaid"] .dock,
+  :global(.keyboard-open) .shell[data-appearance="plaid"] .dock {
+    display: none;
+  }
+  :global([data-keyboard-open="true"])
+    .shell[data-appearance="plaid"]
+    .content
+    :is(a, button, input, select, summary, [tabindex]),
+  :global(.keyboard-open)
+    .shell[data-appearance="plaid"]
+    .content
+    :is(a, button, input, select, summary, [tabindex]) {
+    scroll-margin-bottom: 12px;
+  }
+}
+@media (min-width: 768px) {
+  .shell[data-appearance="plaid"][data-edition] .header {
+    margin-top: 0;
+    top: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: 0 1px 0 var(--nav-line);
+    min-height: 64px;
+  }
+  .shell[data-appearance="plaid"][data-edition]
+    .header
+    .nav
+    a[aria-current="page"] {
+    background: none;
+    color: var(--blue);
+    box-shadow: inset 0 -2px var(--blue);
+    border-radius: 0;
+  }
+}
+/* Keep the scroll track at the viewport edge. Constrain the reading column with padding. */
+:global(html):has(.shell[data-page="research"]) {
+  scrollbar-gutter: auto;
+}
+.shell[data-edition][data-appearance] {
+  --foot-height: 0px;
+  --dock-offset: 0px;
+}
+.shell[data-edition][data-appearance][data-page="research"] .workspace {
+  width: 100%;
+  max-width: none;
+  padding: 0 0 calc(var(--foot-height) + var(--dock-offset));
+}
+.shell[data-edition][data-appearance][data-page="research"] .content {
+  padding-inline: max(
+    var(--workspace-edge),
+    calc((100% - var(--workspace-measure)) / 2)
+  );
+  padding-bottom: 16px;
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
+}
+.shell[data-edition][data-appearance]:not([data-page="research"]) .content {
+  padding-bottom: calc(18px + var(--foot-height) + var(--dock-offset));
+}
+@media (max-width: 767px) {
+  .shell[data-edition][data-appearance] {
+    --foot-height: 0px;
+    --dock-offset: var(--mobile-dock-clearance);
+  }
+  .shell[data-edition][data-appearance][data-page="research"] .content {
+    padding-inline: 0;
+    scrollbar-gutter: auto;
+  }
+  :global(:is(.keyboard-open, [data-keyboard-open="true"]))
+    .shell[data-edition][data-appearance] {
+    --foot-height: 0px;
+    --dock-offset: 0px;
   }
 }

@@ -91,7 +91,13 @@ export function useHomeFeed(symbols: string[]) {
     invalidateHomeFeed(cache, key);
     setRevision((value) => value + 1);
   };
-  if (demo) return { data: emptyFeed, loading: false, error: "", refresh };
+  if (demo)
+    return {
+      data: demo.homeFeed ?? emptyFeed,
+      loading: false,
+      error: "",
+      refresh,
+    };
   return {
     ...(state.key === key
       ? state

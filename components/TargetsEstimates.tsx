@@ -19,13 +19,32 @@ const tabs = [
 ] as const;
 export default function TargetsEstimates({
   research: r,
+  initialSelection = 0,
+  onSelection,
   ratings,
+  providerEvidence,
 }: {
   research: Research;
+  initialSelection?: number;
+  onSelection?: (index: number) => void;
   ratings?: ReactNode;
+  providerEvidence?: ReactNode;
 }) {
-  const model = useMemo(() => targetsEstimates(r), [r]);
-  const [active, setActive] = useState(0);
+  const hasProvider = providerEvidence != null;
+  const views = hasProvider ? ["Provider evidence", ...tabs] : tabs;
+  const [active, updateActive] = useState(
+    initialSelection < views.length ? initialSelection : 0,
+  );
+  function setActive(index: number) {
+    updateActive(index);
+    onSelection?.(index);
+  }
+  const modelView = active - (hasProvider ? 1 : 0);
+  const showModel = modelView >= 0;
+  const model = useMemo(
+    () => (showModel ? targetsEstimates(r) : null),
+    [r, showModel],
+  );
   const id = `auryn-targets-${encodeURIComponent(r.company.symbol)}`;
   const [multipleInput, setMultipleInput] = useState({
     symbol: r.company.symbol,
@@ -35,28 +54,55 @@ export default function TargetsEstimates({
     multipleInput.symbol === r.company.symbol ? multipleInput.value : "";
   const forecast = useMemo(
     () =>
-      multipleValue.trim()
+      model && multipleValue.trim()
         ? researchOutlook(scenarioResearchInput(r), {
             earningsMultiple: Number(multipleValue),
           })
-        : model.forecast,
-    [r, model.forecast, multipleValue],
+        : model?.forecast,
+    [r, model, multipleValue],
   );
   return (
-    <section className={styles.root} aria-label="Targets and estimates">
+    <section
+      className={styles.root}
+      aria-label="Targets and estimates"
+      data-flat-analysts={hasProvider || undefined}
+    >
       <header className={styles.header}>
         <div>
           <h2>Targets & estimates</h2>
+          {modelView >= 0 && (
+            <details className={styles.sourceNote}>
+              <summary>Sources &amp; reporting periods</summary>
+              <p>
+                These separately sourced figures are not merged with the
+                consensus feed.
+              </p>
+            </details>
+          )}
         </div>
       </header>
+      <label className={styles.mobileView}>
+        <span>Estimate view</span>
+        <select
+          value={active}
+          onChange={(event) => setActive(Number(event.target.value))}
+        >
+          {views.map((label, index) => (
+            <option key={label} value={index}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
       <div
         className={`${styles.tabs} auryn-view-tabs`}
         data-selection-navigation
         data-nested-navigation
+        data-research-nav="detail"
         role="tablist"
         aria-label="Target and estimate views"
       >
-        {tabs.map((label, index) => (
+        {views.map((label, index) => (
           <button
             key={label}
             type="button"
@@ -69,13 +115,13 @@ export default function TargetsEstimates({
             onKeyDown={(event) => {
               const next =
                 event.key === "ArrowRight"
-                  ? (index + 1) % tabs.length
+                  ? (index + 1) % views.length
                   : event.key === "ArrowLeft"
-                    ? (index + tabs.length - 1) % tabs.length
+                    ? (index + views.length - 1) % views.length
                     : event.key === "Home"
                       ? 0
                       : event.key === "End"
-                        ? tabs.length - 1
+                        ? views.length - 1
                         : null;
               if (next != null) {
                 event.preventDefault();
@@ -90,19 +136,21 @@ export default function TargetsEstimates({
         ))}
       </div>
       <div
-        className={`${styles.panel} ${active === 0 && ratings ? styles.consensusGrid : ""}`}
+        className={`${styles.panel} ${modelView === 0 && ratings ? styles.consensusGrid : ""}`}
+        data-atlas="estimates"
         role="tabpanel"
         id={`${id}-panel-${active}`}
         aria-labelledby={`${id}-tab-${active}`}
         tabIndex={0}
       >
-        {active === 0 && (
+        {modelView < 0 && providerEvidence}
+        {modelView === 0 && (
           <>
             <AnalystTargets research={r} showUnavailable />
             {ratings}
           </>
         )}
-        {active === 1 && (
+        {modelView === 1 && model && (
           <>
             <div className={styles.subhead}>
               <h3>Annual EPS & revenue consensus</h3>
@@ -169,7 +217,7 @@ export default function TargetsEstimates({
             <EstimateRevisions research={r} />
           </>
         )}
-        {active === 2 && (
+        {modelView === 2 && model && forecast && (
           <>
             <section
               className={styles.assumptionBar}
@@ -258,12 +306,19 @@ export default function TargetsEstimates({
                     {r.evidence?.source ?? "Estimate provider"} forecast data.
                   </p>
                 )}
-                <div className={styles.cases}>
+                <div className={styles.cases} data-trio="">
                   {forecast.cases.map((c) => (
-                    <article key={c.name} data-case={c.name.toLowerCase()}>
-                      <span>{c.name} scenario</span>
+                    <article
+                      key={c.name}
+                      data-case={c.name.toLowerCase()}
+                      data-outcome={c.name.toLowerCase()}
+                    >
+                      <span>
+                        <span className="sr-only">{c.name} scenario</span>
+                        <span aria-hidden="true">{c.name}</span>
+                      </span>
                       <strong>{amount(c.target, forecast.currency)}</strong>
-                      <b>{percent(c.change, true)} vs reference</b>
+                      <b data-gap="">{percent(c.change, true)} vs reference</b>
                       <small>
                         {c.eps != null
                           ? `EPS ${amount(c.eps, forecast.currency)} × ${c.multiple.toFixed(1)}× P/E`
@@ -295,7 +350,7 @@ export default function TargetsEstimates({
             )}
           </>
         )}
-        {active === 3 && (
+        {modelView === 3 && model && (
           <>
             <div className={styles.subhead}>
               <h3>Historical price risk</h3>
@@ -313,6 +368,17 @@ export default function TargetsEstimates({
           </>
         )}
       </div>
+      {views.map((label, index) =>
+        active === index ? null : (
+          <div
+            key={label}
+            role="tabpanel"
+            id={`${id}-panel-${index}`}
+            aria-labelledby={`${id}-tab-${index}`}
+            hidden
+          />
+        ),
+      )}
     </section>
   );
 }

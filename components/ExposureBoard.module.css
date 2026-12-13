@@ -183,7 +183,7 @@
 .scroll {
   overflow: auto;
   max-height: 520px;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   border: 1px solid var(--line);
 }
 .scroll[hidden] {

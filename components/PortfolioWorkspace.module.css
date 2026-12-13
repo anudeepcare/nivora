@@ -900,3 +900,11 @@
     min-height: 44px;
   }
 }
+
+.portfolio .ledger,
+.portfolio .watchLedger {
+  margin-block: 8px;
+}
+.portfolio :is(th, td)[data-numeric="true"] {
+  font-variant-numeric: tabular-nums;
+}

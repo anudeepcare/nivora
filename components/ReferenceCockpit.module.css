@@ -115,7 +115,7 @@
 }
 .deepEvidence > summary {
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   min-height: 30px;
 }
@@ -144,7 +144,7 @@
 .lensHeading {
   display: flex;
   justify-content: space-between;
-  align-items: end;
+  align-items: flex-end;
   gap: 24px;
   padding: 8px 0 18px;
   border-bottom: 1px solid var(--line);
@@ -166,7 +166,7 @@
 .lensHeading p {
   margin: 0;
   max-width: 280px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.6;
 }
@@ -205,7 +205,7 @@
 .facts {
   margin-left: auto;
   min-width: 0;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .facts summary {
@@ -230,7 +230,7 @@
   outline-offset: -3px;
 }
 .library {
-  width: min(1420px, calc(100% - 52px));
+  width: 100%;
   margin: 0 auto;
   padding: 28px 0;
   min-width: 0;
@@ -246,7 +246,7 @@
     gap: 5px;
   }
   .supporting button {
-    font-size: 11px;
+    font-size: 13px;
     min-height: 40px;
   }
   .library {
@@ -280,7 +280,7 @@
   width: fit-content;
   min-height: 32px;
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 13px;
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -293,7 +293,7 @@
   gap: 4px 10px;
   min-width: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 .identityMeta > span {
@@ -441,4 +441,201 @@
 .supporting button svg {
   color: currentColor;
   opacity: 0.9;
+}
+
+/* Shade the stock summary only. Inset the surface without moving the
+   shared reading rail or clipping the header's information popovers. */
+.root[data-active-lens] > header {
+  --research-stock-inset: clamp(4px, 1.3vw, 14px);
+  width: auto;
+  min-height: 0;
+  margin-block: 8px 14px;
+  margin-inline: var(--research-stock-inset);
+  padding-inline: calc(var(--research-gutter) - var(--research-stock-inset));
+  border: 0;
+  border-radius: clamp(10px, 1.3vw, 14px);
+  background: var(--plaid-ice, var(--surface-2));
+  box-shadow: none;
+}
+.root[data-active-lens] > .lenses {
+  flex-basis: auto;
+  flex-wrap: wrap;
+  min-height: 48px;
+  gap: 0 6px;
+  align-items: center;
+  padding-block: 4px 8px;
+  overflow: visible;
+  border: 0;
+  border-top: 0;
+  background: transparent;
+}
+.root[data-active-lens] > .lenses button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.root[data-active-lens] > .lenses button[aria-current="page"] {
+  color: var(--ink);
+  background: var(--plaid-ice, var(--surface));
+  font-weight: 700;
+}
+.root[data-active-lens] > .lenses button[aria-current="page"]::after {
+  content: none;
+}
+@media (max-width: 767px) {
+  .root[data-active-lens] > .lenses {
+    flex-wrap: nowrap;
+    gap: 0 3px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: var(--research-gutter);
+  }
+  .root[data-active-lens] > .lenses button {
+    min-width: 44px;
+    padding-inline: 9px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
+:global(:root[data-text-size="large"])
+  .root[data-active-lens]
+  > .lenses
+  button {
+  font-size: max(1rem, 16px);
+}
+@media (forced-colors: active) {
+  .root[data-active-lens] > .lenses button[aria-current="page"] {
+    border: 1px solid Highlight;
+    color: LinkText;
+  }
+}
+
+.root.root :global(.plot-section) > details > summary {
+  min-height: 44px;
+  align-content: center;
+  padding: 8px 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  font: 600 0.875rem/1.45 var(--font-ui);
+}
+
+.root.root :global(.plot-section .ranges) {
+  font-variant-numeric: tabular-nums;
+}
+.phoneSections {
+  display: none;
+}
+@media (max-width: 767px) {
+  .root[data-active-lens] .lenses[data-research-nav] > button {
+    display: none;
+  }
+  .phoneSections {
+    display: grid;
+    grid-template-columns: minmax(80px, 0.7fr) 44px minmax(0, 1.25fr) 44px;
+    gap: 4px;
+    align-items: end;
+    width: 100%;
+    padding: 2px;
+  }
+  .phoneSections label {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+    color: var(--muted);
+    font: 600 12px/1.4 var(--font-ui);
+  }
+  .phoneSections select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font: 650 16px var(--font-ui);
+    padding: 5px 9px;
+    border: 0;
+    border-radius: 10px;
+    color: var(--ink);
+    background: var(--reading-soft);
+    appearance: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  :global(#auryn-app) .root .phoneSections .step {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    background: var(--reading-soft);
+    border: 0;
+    border-radius: 12px;
+    color: var(--plaid-focus);
+  }
+  .phoneSections .step:disabled {
+    opacity: 0.4;
+  }
+  .phoneSections .step svg {
+    display: block;
+  }
+  .phoneSections label {
+    min-width: 0;
+  }
+}
+@media (max-width: 350px) {
+  .phoneSections {
+    grid-template-columns: minmax(75px, 0.7fr) minmax(0, 1.25fr);
+  }
+  :global(#auryn-app) .root .phoneSections .step {
+    display: none;
+  }
+}
+.symbolIndex {
+  border-top: 1px solid var(--line);
+  margin-block: 22px 12px;
+  padding-top: 16px;
+}
+.symbolIndex h3 {
+  font-size: 1rem;
+  margin: 0 0 12px;
+}
+.symbolIndex > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 8px;
+}
+.symbolIndex button {
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 8px 10px;
+  min-height: 44px;
+  gap: 4px;
+  color: var(--ink);
+  background: var(--card);
+  font-size: 0.84rem;
+  cursor: pointer;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.symbolIndex button:hover,
+.symbolIndex button[aria-pressed="true"] {
+  border-color: var(--plaid-focus);
+  background: color-mix(in srgb, var(--card) 90%, #8873ef);
+  color: var(--plaid-focus);
 }

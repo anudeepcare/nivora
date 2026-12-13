@@ -25,7 +25,7 @@
 }
 .condition legend,
 .conditionLabel {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
   padding: 0 0 10px;
@@ -38,7 +38,7 @@
   min-width: 0;
   gap: 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .form :is(input, select) {
   width: 100%;
@@ -49,7 +49,7 @@
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
 }
 .form button {
   min-height: 44px;
@@ -91,7 +91,7 @@
   text-align: left;
   padding: 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .table tbody th {
   position: sticky;
@@ -140,7 +140,7 @@
 }
 .visualSummary p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .breadthBar {
@@ -175,7 +175,7 @@
 }
 .breadthLegend dt {
   text-transform: capitalize;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .breadthLegend dd {
@@ -189,7 +189,7 @@
   align-items: center;
   gap: 12px;
   margin: 12px 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .comparisonRow strong {
   text-align: right;
@@ -262,4 +262,136 @@
 
 .table a {
   color: var(--accent-text, var(--blue));
+}
+
+@media (max-width: 600px) {
+  .form {
+    padding: 12px;
+    gap: 12px;
+    margin-block: 12px;
+  }
+  .condition,
+  .additional {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .form :is(input, select) {
+    font-size: 16px;
+  }
+  .form .run {
+    width: 100%;
+  }
+}
+
+.root .form {
+  padding: clamp(14px, 2vw, 24px);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.form label {
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.table :is(th, td):not(:first-child) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.scope summary {
+  cursor: pointer;
+  color: var(--plaid-focus);
+  font-weight: 600;
+  line-height: 1.5;
+  padding-block: 8px;
+}
+.scope p {
+  max-width: 64ch;
+  line-height: 1.55;
+}
+
+.root .form {
+  gap: 8px 12px;
+}
+.root .condition {
+  padding: var(--reading-inset);
+  row-gap: 6px;
+}
+.root .results,
+.root .visualSummary {
+  margin-block: 10px;
+}
+.root .table :is(th, td) {
+  padding-block: 8px;
+}
+
+.root .form {
+  margin: 12px 0 16px;
+  padding: clamp(14px, 1.5vw, 20px);
+  gap: 16px;
+  background: var(--reading-soft);
+  border-radius: 12px;
+}
+.root .condition {
+  padding: 0;
+  column-gap: 16px;
+}
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.formActions .run {
+  width: auto;
+  min-width: 7rem;
+}
+@media (max-width: 600px) {
+  .formActions {
+    justify-content: flex-start;
+  }
+  .formActions button {
+    flex: 1 1 auto;
+  }
+}
+.examples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px;
+}
+.examples strong {
+  font: 650 14px var(--font-ui);
+  margin-right: 6px;
+}
+.examples button {
+  font: 580 14px var(--font-ui);
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: var(--plaid-focus);
+  background: var(--reading-soft);
+  min-height: 42px;
+}
+.examples button:is(:hover, [aria-pressed="true"]) {
+  background: var(--auryn-active);
+  color: white;
+}
+@media (max-width: 620px) {
+  .examples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .examples strong {
+    grid-column: 1/-1;
+  }
+  .examples button {
+    padding: 9px 7px;
+    min-height: 46px;
+  }
 }

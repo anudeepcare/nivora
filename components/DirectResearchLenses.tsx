@@ -31,9 +31,7 @@ export function EventsLens({
 }) {
   return (
     <section className={s.lens} aria-label="Events lens">
-      <CompanyEventCalendar research={research} />
-      <EconomicContext symbol={research.company.symbol} preview={preview} />
-      <div className={s.supporting}>
+      <div className={s.eventsSupporting}>
         <CompanyUpdates research={research} preview={preview} />
         <EarningsWorkspace research={research} />
         <EarningsReview research={research} contextOnly />
@@ -43,6 +41,8 @@ export function EventsLens({
           group="events"
         />
       </div>
+      <CompanyEventCalendar research={research} />
+      <EconomicContext symbol={research.company.symbol} preview={preview} />
     </section>
   );
 }
@@ -56,17 +56,19 @@ export function IndicatorsLens({
   return (
     <section className={s.lens} aria-label="Indicators lens">
       <IndicatorOverview research={research} />
-      <EntityMetricHistory
-        key={`history-${research.company.symbol}`}
-        symbol={research.company.symbol}
-        preview={preview}
-      />
-      <StockSentiment
-        key={research.company.symbol}
-        symbol={research.company.symbol}
-        preview={preview}
-      />
-      <div className={s.supporting}>
+      <div data-atlas="conversation">
+        <EntityMetricHistory
+          key={`history-${research.company.symbol}`}
+          symbol={research.company.symbol}
+          preview={preview}
+        />
+        <StockSentiment
+          key={research.company.symbol}
+          symbol={research.company.symbol}
+          preview={preview}
+        />
+      </div>
+      <div className={s.indicatorSupporting}>
         <AdvancedResearch research={research} overviewPresent />
         <SentiSensePanels
           symbol={research.company.symbol}

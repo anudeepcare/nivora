@@ -12,12 +12,12 @@ export const mobileNavigation = desktopNavigation.filter((item) =>
 );
 export const researchLenses = [
   { label: "Atlas", sections: ["Snapshot", "Financials", "Analysts"] },
+  { label: "Pace", sections: ["Pace"] },
   { label: "Scenarios", sections: ["Valuation"] },
   { label: "Technicals", sections: ["Technicals"] },
   { label: "Ownership", sections: ["Thesis"] },
   { label: "Events", sections: ["News"] },
   { label: "Indicators", sections: ["Advanced"] },
-  { label: "Pace", sections: ["Pace"] },
   { label: "Options", sections: ["Options"] },
 ] as const;
 export function lensForSection(section: string) {

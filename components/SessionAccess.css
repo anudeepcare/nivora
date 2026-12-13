@@ -1,0 +1,447 @@
+/* Bound decorative assets even when global SVG defaults change. */
+.mp-auth[data-plaid-page="access"] .mp-auth-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 24px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.mp-auth[data-plaid-page="access"] .mp-auth-disclaimer > svg {
+  width: 18px;
+  height: 18px;
+  max-width: 18px;
+  max-height: 18px;
+  flex: 0 0 18px;
+  margin-top: 2px;
+}
+.mp-auth[data-plaid-page="access"] .mp-auth-panel {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .mp-auth[data-plaid-page="access"] .mp-auth-disclaimer {
+    margin-top: 18px;
+  }
+}
+
+/* Keep the entry controls at the top, with ordinary document scrolling at
+   text zoom, on shorter viewports, or when the keyboard is open. */
+.mp-auth[data-plaid-page="access"] {
+  box-sizing: border-box;
+  min-height: 100svh;
+  height: auto;
+  overflow: visible;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, 2vh, 18px);
+  padding: max(8px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+}
+@media (max-width: 760px) {
+  #auryn-app .mp-auth[data-plaid-page="access"] {
+    gap: 8px;
+    padding-block-start: max(6px, env(safe-area-inset-top, 0px));
+    background: var(--chrome-surface);
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] > header {
+    min-height: 44px;
+    padding: 0;
+    align-items: center;
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] > section {
+    background: transparent;
+  }
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-panel {
+  width: 100%;
+  max-width: 28rem;
+  padding: clamp(16px, 3vw, 24px);
+  border-radius: 20px;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-heading {
+  margin: 0 0 8px;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-heading h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  margin: 0;
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  :is(.mp-form-divider, .mp-form-field) {
+  margin: 8px 0 0;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-form-field input {
+  margin-top: 4px;
+  min-height: 46px;
+  height: auto;
+  padding-block: 8px;
+}
+#auryn-app
+  .mp-auth[data-plaid-page="access"]
+  :is(.mp-form-submit, .mp-switch-auth, .mp-auth-disclaimer, .mp-auth-help) {
+  margin-top: 10px;
+}
+
+/* Original contour artwork belongs beside the desktop form, not above it. */
+.mp-auth[data-plaid-page="access"] [data-auth-side] {
+  display: none;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-social-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-social-options button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] .mp-provider-note {
+  margin: 4px 0 0;
+  line-height: 1.4;
+  font-size: 12px;
+  color: var(--plaid-muted, var(--muted));
+}
+@media (min-width: 901px) {
+  #auryn-app .mp-auth[data-plaid-page="access"] {
+    grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+    grid-template-rows: auto minmax(min-content, 1fr);
+    gap: 0;
+    padding: 0;
+    align-content: stretch;
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] > header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    z-index: 1;
+    box-sizing: border-box;
+    max-width: none;
+    min-height: 64px;
+    padding: max(8px, env(safe-area-inset-top, 0px))
+      max(24px, env(safe-area-inset-right, 0px)) 8px
+      max(24px, env(safe-area-inset-left, 0px));
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] > header > a {
+    color: var(--entry-ink, #182739);
+    /* Keep the brand on the blue plane even when default text is enlarged. */
+    overflow-wrap: anywhere;
+    max-width: 42%;
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] > header > a:focus-visible {
+    outline-color: #d9e7ff;
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    padding: max(76px, env(safe-area-inset-top, 0px)) clamp(36px, 7vw, 124px)
+      max(40px, env(safe-area-inset-bottom, 0px));
+    border-radius: 0;
+    color: var(--entry-ink, #182739);
+    position: relative;
+    overflow: hidden;
+    background: var(--entry-canvas, #f7f7f5);
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] h2 {
+    font:
+      600 clamp(2.5rem, 5vw, 5rem) / 1.04 Georgia,
+      serif;
+    max-width: 10ch;
+    line-height: 1.08;
+    margin: 12px 0;
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] p {
+    margin: 0;
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] > section {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: stretch;
+    justify-content: center;
+    padding: 10px clamp(24px, 4vw, 60px)
+      max(28px, env(safe-area-inset-bottom, 0px));
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] .mp-auth-panel {
+    max-width: 26rem;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+}
+.mp-auth[data-plaid-page="access"] .mp-auth-legal-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(42rem, calc(100% - 28px));
+  max-height: min(42rem, 88dvh);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--plaid-line, var(--line));
+  border-radius: 18px;
+  overflow: hidden;
+  color: var(--plaid-ink, var(--ink));
+  background: var(--plaid-surface, var(--card));
+}
+.mp-auth[data-plaid-page="access"] .mp-auth-legal-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.mp-auth[data-plaid-page="access"] .mp-auth-legal-dialog::backdrop {
+  background: #101a35a6;
+}
+.mp-auth-legal-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--plaid-line, var(--line));
+}
+.mp-auth-legal-dialog > header > h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.mp-auth-legal-dialog > header > button {
+  flex: 0 0 44px;
+  min-height: 44px;
+  color: inherit;
+  border-radius: 9px;
+  font-size: 1.5rem;
+  background: var(--plaid-ice, var(--card));
+}
+.mp-auth-legal-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.mp-auth-legal-body:focus-visible {
+  outline: 2px solid var(--plaid-focus, var(--blue));
+  outline-offset: -3px;
+}
+.mp-auth-legal-body a {
+  color: var(--plaid-focus, var(--blue));
+}
+body:has(.mp-auth-legal-dialog[open]) {
+  overflow: hidden;
+}
+
+[data-auth-side] .auth-brand-facets {
+  position: absolute;
+  right: -8%;
+  top: 12%;
+  width: min(41%, 16rem);
+  height: auto;
+  pointer-events: none;
+}
+[data-auth-side] > p {
+  max-width: 38ch;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+[data-auth-side] > p:first-of-type {
+  color: var(--entry-accent, #236c68);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+}
+.mp-auth-panel form label:not(:has(input[type="checkbox"])) {
+  font-size: 0.9375rem;
+}
+
+html[data-theme="light"] #auryn-app [data-plaid-page="access"] {
+  --entry-ink: #1c293b;
+  --entry-accent: #236962;
+  --entry-paper: #fff;
+  --entry-muted: #465769;
+  --entry-canvas: linear-gradient(
+    111deg,
+    #f5eefb 0%,
+    #faf9f4 54%,
+    #eaf5f1 100%
+  );
+}
+html[data-theme="dark"] #auryn-app [data-plaid-page="access"] {
+  --entry-ink: #eff2f9;
+  --entry-accent: #9ad7c8;
+  --entry-paper: #202b3d;
+  --entry-muted: #c5cdd8;
+  --entry-canvas: linear-gradient(111deg, #26263c, #1b2431 55%, #1a3435);
+}
+#auryn-app [data-plaid-page="access"].mp-auth {
+  background: var(--entry-canvas);
+  color: var(--entry-ink);
+}
+#auryn-app [data-plaid-page="access"].mp-auth .mp-auth-heading h1 {
+  font-size: clamp(23px, 2.1vw, 30px);
+  line-height: 1.16;
+}
+#auryn-app .mp-auth [data-auth-side] .access-sample-link {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: var(--entry-accent);
+  font-weight: 650;
+  text-underline-offset: 4px;
+  margin-top: 4px;
+}
+#auryn-app .mp-auth[data-plaid-page="access"] > header > a {
+  color: var(--entry-ink);
+}
+#auryn-app .mp-auth[data-plaid-page="access"] > header > a:focus-visible {
+  outline-color: var(--entry-accent);
+}
+@media (min-width: 901px) {
+  #auryn-app .mp-auth[data-plaid-page="access"]:not([data-recovery-entry]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(24px, 5vw, 72px);
+    padding-inline: max(32px, calc((100% - 1080px) / 2));
+  }
+  #auryn-app
+    .mp-auth[data-plaid-page="access"]:not([data-recovery-entry])
+    > header {
+    padding-inline: 0;
+    background: transparent;
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--entry-muted) 23%, transparent);
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] {
+    background: none;
+    grid-row: 2;
+    align-self: center;
+    padding: 24px 0 60px;
+    color: var(--entry-ink);
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] h2 {
+    font:
+      600 clamp(36px, 3.5vw, 50px) / 1.08 Georgia,
+      serif;
+    letter-spacing: -0.035em;
+    max-width: 15ch;
+    color: var(--entry-ink);
+    margin: 10px 0;
+  }
+  #auryn-app .mp-auth[data-plaid-page="access"] [data-auth-side] > p {
+    color: var(--entry-muted);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  #auryn-app
+    .mp-auth[data-plaid-page="access"]
+    [data-auth-side]
+    > p:first-of-type {
+    color: var(--entry-accent);
+    font-size: 0.75rem;
+  }
+  #auryn-app
+    .mp-auth[data-plaid-page="access"]:not([data-recovery-entry])
+    > section {
+    align-self: center;
+    background: var(--entry-paper);
+    padding: clamp(20px, 2.5vw, 32px);
+    margin-block: 20px;
+    min-height: auto;
+    border: 1px solid color-mix(in srgb, var(--entry-muted) 22%, transparent);
+    border-radius: 14px;
+  }
+}
+@media (max-width: 900px) {
+  #auryn-app .mp-auth[data-plaid-page="access"]:not([data-recovery-entry]) {
+    background: var(--entry-canvas);
+    min-height: 100svh;
+  }
+  #auryn-app
+    .mp-auth[data-plaid-page="access"]:not([data-recovery-entry])
+    > section {
+    background: transparent;
+  }
+  #auryn-app
+    .mp-auth[data-plaid-page="access"]:not([data-recovery-entry])
+    .mp-auth-panel {
+    background: var(--entry-paper);
+    padding: clamp(14px, 3.5vw, 22px);
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--entry-muted) 22%, transparent);
+  }
+}
+#auryn-app .mp-auth[data-recovery-entry] {
+  background: var(--entry-canvas);
+}
+#auryn-app .mp-auth[data-recovery-entry] .mp-auth-story {
+  background: transparent;
+  color: var(--entry-ink);
+}
+#auryn-app .mp-auth[data-recovery-entry] .mp-auth-story :is(h2, p, .mp-brand) {
+  color: var(--entry-ink);
+}
+#auryn-app .mp-auth[data-recovery-entry] .mp-auth-story .mp-overline {
+  color: var(--entry-accent);
+}
+
+@media (min-width: 901px) {
+  #auryn-app .mp-auth.ap-auth[data-recovery-entry] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr);
+    gap: clamp(24px, 5vw, 72px);
+    align-items: center;
+    padding: 24px max(32px, calc((100% - 1080px) / 2));
+  }
+  #auryn-app .mp-auth[data-recovery-entry] > .mp-auth-story {
+    grid-area: 1 / 1;
+    padding: 0;
+    min-height: 0;
+  }
+  #auryn-app .mp-auth[data-recovery-entry] > .mp-auth-main {
+    grid-area: 1 / 2;
+    align-self: center;
+    gap: 10px;
+    min-height: 0;
+    max-width: 32rem;
+    padding: clamp(20px, 2.5vw, 32px);
+    border: 1px solid color-mix(in srgb, var(--entry-muted) 22%, transparent);
+    border-radius: 14px;
+    background: var(--entry-paper);
+  }
+  #auryn-app .mp-auth[data-recovery-entry] .mp-auth-panel {
+    margin: 4px auto;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+  #auryn-app .mp-auth.ap-auth[data-recovery-entry] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: start;
+    padding: 24px;
+  }
+  #auryn-app .mp-auth[data-recovery-entry] > .mp-auth-story {
+    display: none;
+  }
+  #auryn-app .mp-auth[data-recovery-entry] > .mp-auth-main {
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-self: center;
+    justify-content: start;
+    gap: 12px;
+    width: min(100%, 29rem);
+    min-height: 0;
+    padding: 24px;
+    border-radius: 14px;
+    background: var(--entry-paper);
+  }
+  #auryn-app .mp-auth[data-recovery-entry] .mp-auth-mobile-brand {
+    display: flex;
+  }
+}

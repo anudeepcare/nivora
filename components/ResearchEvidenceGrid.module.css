@@ -105,7 +105,7 @@
 .empty {
   font-size: 12px;
   color: var(--muted);
-  min-height: 88px;
+  min-height: 0;
 }
 @media (max-width: 1199px) {
   .grid {
@@ -259,4 +259,16 @@
   .panel {
     padding: 12px;
   }
+}
+
+.grid.grid {
+  gap: var(--reading-gap);
+}
+.grid .panel {
+  padding: var(--reading-inset);
+  border-radius: 10px;
+}
+.panel header p {
+  line-height: 1.45;
+  margin-block: 3px;
 }

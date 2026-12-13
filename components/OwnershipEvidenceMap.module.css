@@ -1,6 +1,10 @@
 .root {
+  --ownership-columns: minmax(0, 24fr) minmax(0, 76fr) 5rem;
   min-width: 0;
   margin: 18px 0;
+  padding: clamp(14px, 1.5vw, 20px);
+  border-radius: 16px;
+  background: var(--plaid-surface, var(--card));
   color: var(--ink);
 }
 .header {
@@ -16,7 +20,7 @@
   gap: 9px;
 }
 .header svg {
-  color: var(--blue);
+  color: var(--plaid-focus, var(--blue));
   flex: none;
 }
 .header h3 {
@@ -28,7 +32,7 @@
 .description,
 .footnote {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .description {
@@ -36,9 +40,9 @@
 }
 .axis {
   display: grid;
-  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr) 70px;
+  grid-template-columns: var(--ownership-columns);
   gap: 14px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .axis > div {
@@ -49,7 +53,7 @@
 }
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr) 70px;
+  grid-template-columns: var(--ownership-columns);
   align-items: center;
   gap: 14px;
   min-height: 62px;
@@ -60,13 +64,13 @@
   min-width: 0;
 }
 .identity strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 .identity small {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -82,7 +86,7 @@
 .track > span {
   display: block;
   height: 100%;
-  background: var(--blue);
+  background: var(--plaid-focus, var(--blue));
   border-radius: 4px;
 }
 .value {
@@ -90,10 +94,10 @@
   font-weight: 500;
   font-size: 17px;
   font-variant-numeric: tabular-nums;
-  color: var(--blue);
+  color: var(--plaid-focus, var(--blue));
 }
 .missing {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .expand {

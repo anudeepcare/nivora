@@ -46,3 +46,17 @@
     max-width: 220px;
   }
 }
+
+.table.table.table :is(th, td) {
+  padding: 8px 11px;
+}
+.table.table.table thead th {
+  background: var(--reading-soft);
+  font-size: 0.8rem;
+}
+.table.table.table tbody :is(td, th) {
+  font-size: 0.875rem;
+}
+.table.table.table [data-numeric="true"] {
+  font-variant-numeric: tabular-nums;
+}

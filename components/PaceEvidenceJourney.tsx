@@ -240,10 +240,6 @@ export default function PaceEvidenceJourney({
         <div>
           <span>BUSINESS PATH</span>
           <h3>What changed. What is expected next.</h3>
-          <p>
-            Read growth evidence alongside Pace’s price conditions, not as a
-            prediction of the stock price.
-          </p>
         </div>
         <div
           className={s.toggle}
@@ -280,7 +276,7 @@ export default function PaceEvidenceJourney({
         Separate scales · dashed paths are supplied estimates, not predictions.
         Snapshot {dateLabel(r.retrievedAt)}.
       </p>
-      <details className={s.explain}>
+      <details className={s.explain} data-research-disclosure>
         <summary>What would change the reading?</summary>
         <p>
           Reported results and estimates use separate accounting bases. Dashed

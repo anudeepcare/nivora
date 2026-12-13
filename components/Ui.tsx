@@ -88,6 +88,7 @@ export function SecurityLogo({
   onAccent?: (color: string) => void;
 }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState<string | null>(null);
   const [remote, setRemote] = useState<{
     symbol: string;
     url: string | null;
@@ -95,6 +96,7 @@ export function SecurityLogo({
   useEffect(() => {
     let active = true;
     setFailed(false);
+
     setRemote(null);
     if (!logos[symbol] && !["MSFT", "BTC/USD", "ETH/USD"].includes(symbol))
       void requestLogo(symbol).then((url) => {
@@ -104,6 +106,18 @@ export function SecurityLogo({
       active = false;
     };
   }, [symbol]);
+  const ticker = symbol.split("/")[0];
+  const fallback = (
+    <b
+      className="ticker-monogram"
+      title={symbol}
+      style={{
+        fontSize: `min(15px, ${106 / Math.max(2, ticker.length)}cqi)`,
+      }}
+    >
+      {ticker}
+    </b>
+  );
   const imageSrc = logos[symbol]
     ? `/logos/${logos[symbol]}`
     : remote?.symbol === symbol
@@ -131,38 +145,55 @@ export function SecurityLogo({
           <path fill="#8c8c8c" d="m1 28 15 20 15-20-15 9z" />
         </svg>
       ) : imageSrc && !failed ? (
-        <img
-          alt=""
-          src={imageSrc}
-          width={size}
-          height={size}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onLoad={(event) => {
-            if (!onAccent) return;
-            try {
-              const canvas = document.createElement("canvas");
-              canvas.width = canvas.height = 24;
-              const context = canvas.getContext("2d", {
-                willReadFrequently: true,
-              });
-              if (!context) return;
-              context.drawImage(event.currentTarget, 0, 0, 24, 24);
-              const accent = dominantLogoColor(
-                context.getImageData(0, 0, 24, 24).data,
-              );
-              if (accent) onAccent(accent);
-            } catch {
-              /* Cross-origin or undecodable logos retain the stable fallback. */
+        <>
+          {!logos[symbol] && loaded !== imageSrc && fallback}
+          <img
+            key={imageSrc}
+            ref={(el) => {
+              if (
+                el?.complete &&
+                el.naturalWidth &&
+                !logos[symbol] &&
+                loaded !== imageSrc
+              )
+                setLoaded(imageSrc);
+            }}
+            alt=""
+            style={
+              !logos[symbol] && loaded !== imageSrc
+                ? { position: "absolute", opacity: 0 }
+                : undefined
             }
-          }}
-          onError={() => setFailed(true)}
-        />
+            src={imageSrc}
+            width={size}
+            height={size}
+            loading={logos[symbol] ? "eager" : "lazy"}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onLoad={(event) => {
+              setLoaded(imageSrc);
+              if (!onAccent) return;
+              try {
+                const canvas = document.createElement("canvas");
+                canvas.width = canvas.height = 24;
+                const context = canvas.getContext("2d", {
+                  willReadFrequently: true,
+                });
+                if (!context) return;
+                context.drawImage(event.currentTarget, 0, 0, 24, 24);
+                const accent = dominantLogoColor(
+                  context.getImageData(0, 0, 24, 24).data,
+                );
+                if (accent) onAccent(accent);
+              } catch {
+                /* Cross-origin or undecodable logos retain the stable fallback. */
+              }
+            }}
+            onError={() => setFailed(true)}
+          />
+        </>
       ) : (
-        <b className="ticker-monogram" title={symbol}>
-          {symbol.split("/")[0]}
-        </b>
+        fallback
       )}
     </span>
   );
@@ -177,6 +208,7 @@ export function Help({
   trigger?: React.ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
+    opener = useRef<HTMLButtonElement>(null),
     id = useId(),
     [open, setOpen] = useState(false);
   useEffect(() => {
@@ -193,6 +225,8 @@ export function Help({
         type="button"
         aria-label={`About ${label}`}
         aria-haspopup="dialog"
+        aria-expanded={open}
+        ref={opener}
         onClick={() => setOpen(true)}
       >
         {typeof trigger === "string" ? (
@@ -207,10 +241,14 @@ export function Help({
       {open &&
         createPortal(
           <dialog
+            data-auryn-dialog="explanation"
             className="dialog help-dialog"
             ref={dialog}
             aria-labelledby={id}
-            onClose={() => setOpen(false)}
+            onClose={() => {
+              setOpen(false);
+              opener.current?.focus({ preventScroll: true });
+            }}
             onClick={(e) => {
               if (e.target !== e.currentTarget) return;
               const bounds = e.currentTarget.getBoundingClientRect();
@@ -223,22 +261,32 @@ export function Help({
                 e.currentTarget.close();
             }}
           >
-            <button
-              className="icon-button close"
-              aria-label="Close explanation"
-              onClick={() => dialog.current?.close()}
-            >
-              <X size={20} />
-            </button>
-            <span className="eyebrow">UNDERSTAND THE METRIC</span>
-            <h2 id={id}>{label}</h2>
-            <div className="help-copy">{children}</div>
-            <button
-              className="button primary"
-              onClick={() => dialog.current?.close()}
-            >
-              Got it
-            </button>
+            <header className="auryn-dialog-heading">
+              <div>
+                <span className="auryn-help-kicker">
+                  <Info size={14} aria-hidden="true" /> About this metric
+                </span>
+                <h2 id={id}>{label}</h2>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Close explanation"
+                onClick={() => dialog.current?.close()}
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </header>
+            <div className="auryn-dialog-content help-copy">{children}</div>
+            <footer className="auryn-dialog-actions">
+              <button
+                type="button"
+                className="button primary"
+                onClick={() => dialog.current?.close()}
+              >
+                Got it
+              </button>
+            </footer>
           </dialog>,
           document.body,
         )}
@@ -329,9 +377,39 @@ export function Notice({
 }
 
 export function ProductFooter() {
+  const [guidesOpen, setGuidesOpen] = useState(false);
+  const guidesId = useId();
+  useEffect(() => {
+    if (!guidesOpen) return;
+    const menu = document.getElementById(guidesId);
+    const toggle = menu?.parentElement?.querySelector<HTMLButtonElement>(
+      ".auryn-footer-guides",
+    );
+    function dismiss(e: Event) {
+      const target = e.target as Node;
+      if (!menu?.contains(target) && !toggle?.contains(target))
+        setGuidesOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setGuidesOpen(false);
+        toggle?.focus({ preventScroll: true });
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [guidesId, guidesOpen]);
+  const previewCommit =
+    process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
+      ? process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
+      : undefined;
   const links = Object.entries({
-    help: "Help",
-    contact: "Contact",
     changelog: "What’s new",
     methodology: "Methodology",
     terms: "Terms",
@@ -344,15 +422,35 @@ export function ProductFooter() {
     </ContextLink>
   ));
   return (
-    <footer className="product-footer">
-      <span>© {new Date().getFullYear()} AURYN. All rights reserved.</span>
-      <nav className="footer-desktop" aria-label="Help and legal">
-        {links}
+    <footer className="product-footer" data-auryn-footer>
+      <span className="auryn-footer-copy">
+        <img src="/icon.svg" alt="" width="22" height="22" /> AURYN{" "}
+        <span>© {new Date().getFullYear()}</span>
+      </span>
+      <nav className="auryn-footer-support" aria-label="Support">
+        <ContextLink page="help">Help</ContextLink>
+        <ContextLink page="contact">Contact</ContextLink>
       </nav>
-      <details className="footer-links">
-        <summary>Help & legal</summary>
-        <nav aria-label="Help and legal">{links}</nav>
-      </details>
+      <button
+        type="button"
+        className="auryn-footer-guides"
+        aria-expanded={guidesOpen}
+        aria-controls={guidesId}
+        onClick={() => setGuidesOpen((open) => !open)}
+      >
+        Guides &amp; legal
+      </button>
+      <nav id={guidesId} aria-label="Guides and legal" hidden={!guidesOpen}>
+        {links}
+        <small className="auryn-menu-credit">
+          © {new Date().getFullYear()} AURYN. All rights reserved.
+        </small>
+        {previewCommit && (
+          <small className="auryn-preview-build">
+            Preview build {previewCommit}
+          </small>
+        )}
+      </nav>
       <Help label="Research disclosure" trigger="Research disclosure">
         <p>
           AURYN provides investment research and decision support. It does not

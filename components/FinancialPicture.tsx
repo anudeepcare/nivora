@@ -213,78 +213,83 @@ export default function FinancialPicture({
     <section
       className={`financial-picture depth-financial ${layout.panel} ${businessLayout.root}`}
     >
-      <header className="section-head">
-        <div>
-          <h2>Business performance</h2>
-          <p>
-            {p
-              ? `${dateLabel(p.end)} · ${p.currency}`
-              : "Select a reporting period"}
-          </p>
-        </div>
-        <div className="segments" aria-label="Financial period">
-          {(["ttm", "annual", "quarterly"] as const).map((v) => (
-            <button
-              key={v}
-              className={scope === v ? "active" : ""}
-              aria-pressed={scope === v}
-              onClick={() => setScope(v)}
-            >
-              {v === "ttm" ? "TTM" : v === "annual" ? "Annual" : "Quarterly"}
-            </button>
-          ))}
-        </div>
-      </header>
-      {p && (
-        <QuickRead
-          title="The business in 30 seconds"
-          items={[
-            ...(growth != null
-              ? [
-                  {
-                    label: "Revenue · same period a year ago",
-                    value: percent(growth, true),
-                    detail: `${amount(p.revenue, p.currency, true)} in this ${scope === "ttm" ? "rolling twelve-month" : scope} period.`,
-                    tone:
-                      growth >= 0
-                        ? ("positive" as const)
-                        : ("caution" as const),
-                  },
-                ]
-              : []),
-            ...(p.margin != null
-              ? [
-                  {
-                    label: "Operating margin",
-                    value: percent(p.margin),
-                    detail: "Revenue retained before interest and tax.",
-                    tone:
-                      p.margin >= 0
-                        ? ("positive" as const)
-                        : ("caution" as const),
-                  },
-                ]
-              : []),
-            ...(p.fcf != null
-              ? [
-                  {
-                    label: "Cash after capital spending",
-                    value: amount(p.fcf, p.currency, true),
-                    detail: "Operating cash less reported capital expenditure.",
-                    tone:
-                      p.fcf >= 0 ? ("positive" as const) : ("caution" as const),
-                  },
-                ]
-              : []),
-          ]}
-        />
-      )}
+      <div data-atlas="business">
+        <header className="section-head">
+          <div>
+            <h2>Business performance</h2>
+            <p>
+              {p
+                ? `${dateLabel(p.end)} · ${p.currency}`
+                : "Select a reporting period"}
+            </p>
+          </div>
+          <div className="segments" aria-label="Financial period">
+            {(["ttm", "annual", "quarterly"] as const).map((v) => (
+              <button
+                key={v}
+                className={scope === v ? "active" : ""}
+                aria-pressed={scope === v}
+                onClick={() => setScope(v)}
+              >
+                {v === "ttm" ? "TTM" : v === "annual" ? "Annual" : "Quarterly"}
+              </button>
+            ))}
+          </div>
+        </header>
+        {p && (
+          <QuickRead
+            title="The business in 30 seconds"
+            items={[
+              ...(growth != null
+                ? [
+                    {
+                      label: "Revenue · same period a year ago",
+                      value: percent(growth, true),
+                      detail: `${amount(p.revenue, p.currency, true)} in this ${scope === "ttm" ? "rolling twelve-month" : scope} period.`,
+                      tone:
+                        growth >= 0
+                          ? ("positive" as const)
+                          : ("caution" as const),
+                    },
+                  ]
+                : []),
+              ...(p.margin != null
+                ? [
+                    {
+                      label: "Operating margin",
+                      value: percent(p.margin),
+                      detail: "Revenue retained before interest and tax.",
+                      tone:
+                        p.margin >= 0
+                          ? ("positive" as const)
+                          : ("caution" as const),
+                    },
+                  ]
+                : []),
+              ...(p.fcf != null
+                ? [
+                    {
+                      label: "Cash after capital spending",
+                      value: amount(p.fcf, p.currency, true),
+                      detail:
+                        "Operating cash less reported capital expenditure.",
+                      tone:
+                        p.fcf >= 0
+                          ? ("positive" as const)
+                          : ("caution" as const),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        )}
+      </div>
       {r.company.assetType === "stock" && (
         <MarketCapHistory key={r.company.symbol} symbol={r.company.symbol} />
       )}
       {p ? (
         <>
-          <div className={layout.financialWorkbench}>
+          <div className={layout.financialWorkbench} data-atlas="financials">
             <FinancialExplorer research={r} scope={scope} />
             <aside
               className={layout.financialCurrent}
@@ -398,12 +403,17 @@ export default function FinancialPicture({
                   typeof value === "number" && Number.isFinite(value),
               );
               return available.length ? (
-                <section key={group.title} data-group={group.title}>
+                <section
+                  key={group.title}
+                  data-atlas="ratios"
+                  data-group={group.title}
+                >
                   <h3>{group.title}</h3>
                   <div className="detail-metric-grid">
                     {available.map(([label, value, unit, help]) => (
                       <div className="detail-metric" key={String(label)}>
                         <Help label={String(label)} trigger={String(label)}>
+                          <p>{interpretation(String(label), Number(value))}</p>
                           <p>{String(help)}</p>
                           <p>
                             Uses the selected financial period. Definitions and
@@ -430,9 +440,6 @@ export default function FinancialPicture({
                               <span style={{ width: `${Number(value)}%` }} />
                             </span>
                           )}
-                        <small>
-                          {interpretation(String(label), Number(value))}
-                        </small>
                       </div>
                     ))}
                   </div>

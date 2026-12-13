@@ -1,4 +1,5 @@
 "use client";
+import plaidDiscovery from "./PlaidDiscovery.module.css";
 import EvidenceDetails from "./EvidenceDetails";
 import DiscoveryPlot from "./DiscoveryPlot";
 import SentiSenseCoverage from "./SentiSenseCoverage";
@@ -65,6 +66,7 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
         .map((p) => p.symbol) || []),
     ]),
   ].slice(0, 12);
+  const typed = draft.split(/[ ,]+/).filter(Boolean);
   async function scan(e?: React.FormEvent) {
     e?.preventDefault();
     setBusy(true);
@@ -73,13 +75,10 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
       const symbols = draft.trim()
         ? [
             ...new Map(
-              draft
-                .split(/[ ,]+/)
-                .filter(Boolean)
-                .map((s) => [
-                  providerIdentity(providerSymbol(s)),
-                  providerSymbol(s),
-                ]),
+              typed.map((s) => [
+                providerIdentity(providerSymbol(s)),
+                providerSymbol(s),
+              ]),
             ).values(),
           ]
         : universe;
@@ -180,26 +179,31 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
   }
   return (
     <section
-      className={`discover-workspace ${embedded ? discoverStyles.embedded : discoverStyles.workspace}`}
+      className={`discover-workspace ${!embedded ? plaidDiscovery.discovery : ""} ${embedded ? discoverStyles.embedded : discoverStyles.workspace}`}
     >
       {!embedded && (
-        <header className={discoverStyles.hero}>
-          <span>DISCOVER</span>
-          <h1>Find a reason to look closer.</h1>
-          <p>
-            Screen your companies by evidence, growth, cash generation and Pace,
-            not popularity.
-          </p>
+        <header
+          className={discoverStyles.hero}
+          data-reading-heading=""
+          data-plaid-tone="blue"
+        >
+          <h1>Screener</h1>
+          <p>Compare growth, cash flow and Pace.</p>
         </header>
       )}
       <div
         className={embedded ? discoverStyles.embedded : discoverStyles.layout}
+        data-plaid-layout="discovery"
       >
-        <div className={discoverStyles.desk}>
-          <p className="small muted">
-            Your selected universe only · up to 12 instruments per requested
-            scan. No market-wide ranking or automatic background scan.
-          </p>
+        <div
+          className={discoverStyles.desk}
+          data-plaid-block="results"
+          data-atlas="screen"
+        >
+          <header data-screen-heading="">
+            <h2>Choose companies</h2>
+            <span>Up to 12 symbols</span>
+          </header>
           {saved.data?.documents.length ? (
             <div className="source-line">
               Saved screens:{" "}
@@ -241,6 +245,43 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
               {busy ? "Reviewing sources…" : "Screen companies"}
             </button>
           </form>
+          {universe.length > 0 && (
+            <div
+              data-saved-picks=""
+              role="group"
+              aria-label="Choose from saved companies"
+            >
+              <span>Saved</span>
+              {universe.map((symbol) => {
+                const picked = typed.some((ticker) =>
+                  sameProviderSymbol(ticker, symbol),
+                );
+                return (
+                  <button
+                    key={symbol}
+                    type="button"
+                    aria-pressed={picked}
+                    disabled={busy || (!picked && typed.length >= 12)}
+                    onClick={() =>
+                      setDraft(
+                        (picked
+                          ? typed.filter(
+                              (ticker) => !sameProviderSymbol(ticker, symbol),
+                            )
+                          : [...typed, symbol]
+                        ).join(", "),
+                      )
+                    }
+                  >
+                    {symbol}
+                  </button>
+                );
+              })}
+              {!typed.length && (
+                <small>Leave blank to screen all {universe.length}.</small>
+              )}
+            </div>
+          )}
           <details className={discoverStyles.filterPanel}>
             <summary>Filters &amp; saved screen</summary>
             <div className="analyst-controls discover-controls">
@@ -322,27 +363,32 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
             </p>
           )}
           {message && <Notice>{message}</Notice>}
-          <DiscoveryPlot
-            prefix={prefix}
-            rows={values.map(({ r, p, opportunity }) => ({
-              symbol: r.company.symbol,
-              growth: p.growth,
-              cash: p.last?.fcf ?? null,
-              revenue: p.last?.revenue ?? null,
-              pace: opportunity.pace,
-            }))}
-          />
-          {!!requested.length && (
-            <OpportunityMap
-              research={rows}
-              requested={requested}
+          {(values.length > 0 || !requested.length) && (
+            <DiscoveryPlot
               prefix={prefix}
-              demo={!!demo}
-              onSector={(sector) => {
-                setFilter("all");
-                setCriteria({ ...criteria, sector });
-              }}
+              rows={values.map(({ r, p, opportunity }) => ({
+                symbol: r.company.symbol,
+                growth: p.growth,
+                cash: p.last?.fcf ?? null,
+                revenue: p.last?.revenue ?? null,
+                pace: opportunity.pace,
+              }))}
             />
+          )}
+          {!!requested.length && (
+            <details className={discoverStyles.optionalContext}>
+              <summary>Sector map &amp; relative opportunities</summary>
+              <OpportunityMap
+                research={rows}
+                requested={requested}
+                prefix={prefix}
+                demo={!!demo}
+                onSector={(sector) => {
+                  setFilter("all");
+                  setCriteria({ ...criteria, sector });
+                }}
+              />
+            </details>
           )}
           {rows.length > 0 && (
             <details className="panel">
@@ -395,7 +441,8 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                                 : ""
                           }
                         >
-                          {edge.pacePresentation.actionLabel}
+                          {edge.decision.context?.title ??
+                            edge.pacePresentation.actionLabel}
                         </strong>
                         <small className="block">
                           {edge.decision.contextLabel}
@@ -427,7 +474,7 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                 </tbody>
               </table>
             </div>
-          ) : (
+          ) : requested.length > 0 ? (
             <Empty
               title={
                 rows.length
@@ -448,10 +495,10 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                 >
                   Reset filters
                 </button>
-              )}
+              )}{" "}
               A filter match is a research lead, not a recommendation.
             </Empty>
-          )}
+          ) : null}
         </div>
         {!embedded && (
           <aside

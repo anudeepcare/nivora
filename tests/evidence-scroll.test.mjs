@@ -4,7 +4,7 @@ import fs from "node:fs";
 import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-test("long news and filing lists keep every supplied row in keyboard-accessible bounded regions", () => {
+test("news and filings show four rows and place accessible collapse buttons after the last record", () => {
   const ast = ts.createSourceFile(
     "research.tsx",
     fs.readFileSync("components/ResearchEvidence.tsx", "utf8"),
@@ -12,10 +12,11 @@ test("long news and filing lists keep every supplied row in keyboard-accessible 
     true,
     ts.ScriptKind.TSX,
   );
-  const fn = ast.statements.find(
-    (n) => ts.isFunctionDeclaration(n) && n.name?.text === "NewsAndFilings",
-  );
-  const code = ts.transpileModule(fn.getText(ast).replace(/^export /, ""), {
+  const source = ast.statements.filter(
+    (n) => ts.isFunctionDeclaration(n) && ["newsText", "CoverageList", "NewsAndFilings"].includes(n.name?.text),
+  ).map(n=>n.getText(ast).replace(/^export /,"")).join("\n");
+  let expanded = false;
+  const code = ts.transpileModule(source, {
     compilerOptions: {
       jsx: ts.JsxEmit.React,
       module: ts.ModuleKind.CommonJS,
@@ -25,13 +26,14 @@ test("long news and filing lists keep every supplied row in keyboard-accessible 
   const bindings = {
     React,
     useMemo: React.useMemo,
+    useState: () => [expanded, () => {}],
     useProduct: () => ({}),
     useResource: (key) => ({
       data: key.startsWith("news?")
         ? {
             items: Array.from({ length: 23 }, (_, i) => ({
               url: `https://example.com/news/${i}`,
-              title: `Article ${i}`,
+              title: i===0 ? "S&amp;P &lt;b&gt; &#x2014;" : `Article ${i}`,
               date: "2026-11-17",
             })),
           }
@@ -53,7 +55,7 @@ test("long news and filing lists keep every supplied row in keyboard-accessible 
     ...Object.keys(bindings),
     code + ";return NewsAndFilings;",
   )(...Object.values(bindings));
-  const html = renderToStaticMarkup(
+  const render = () => renderToStaticMarkup(
     React.createElement(View, {
       research: {
         company: { symbol: "AAPL", assetType: "stock" },
@@ -62,6 +64,16 @@ test("long news and filing lists keep every supplied row in keyboard-accessible 
       },
     }),
   );
+  const collapsed = render();
+  assert.equal((collapsed.match(/class="source-row"/g) || []).length, 8);
+  assert.match(collapsed, /Show all 23 articles/);
+  assert.match(collapsed, /Show all 17 filings/);
+  assert.match(collapsed, /S&amp;P &lt;b&gt; —/);
+  assert.doesNotMatch(collapsed, /S&amp;amp;P|<b>/);
+  expanded = true;
+  const html = render();
+  assert.match(html, /Article 22<\/strong>.*?<\/a><button[^>]*aria-expanded="true"[^>]*>Show fewer articles<\/button><\/div>/);
+  assert.match(html, /Filing 16[^>]*>.*?<\/a><button[^>]*aria-expanded="true"[^>]*>Show fewer filings<\/button><\/div>/);
   assert.equal((html.match(/class="source-row"/g) || []).length, 40);
   assert.match(html, /23 articles/);
   assert.match(html, /Article 22/);

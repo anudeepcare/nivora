@@ -40,12 +40,21 @@ test("missing evidence remains unavailable instead of borrowing prototype figure
 test("scenario cases retain model horizon and source values, not a hardcoded five years", () => {
   for (const source of Object.values(demoData.research)) {
     const m = referenceAtlas(source);
-    const d = aurynDecision(source, {now: Date.parse(source.priceObservedAt ?? source.retrievedAt)});
-    const p = selectedScenarioProjection(scenarioResearchInput(source), !!d.valuation);
+    const d = aurynDecision(source, {
+      now: Date.parse(source.priceObservedAt ?? source.retrievedAt),
+    });
+    const p = selectedScenarioProjection(
+      scenarioResearchInput(source),
+      !!d.valuation,
+    );
     if (p.available && m.cases.length) {
       assert.equal(m.horizon, p.years);
-      assert.deepEqual(m.cases.map(x=>x.value),p.cases.map(x=>x.target));
-      assert.equal(m.outcome.end,p.end);assert.equal(m.outcome.currency,p.currency);
+      assert.deepEqual(
+        m.cases.map((x) => x.value),
+        p.cases.map((x) => x.target),
+      );
+      assert.equal(m.outcome.end, p.end);
+      assert.equal(m.outcome.currency, p.currency);
     } else if (!d.valuation) assert.deepEqual(m.cases, []);
   }
 });
@@ -74,6 +83,7 @@ test("Catalysts uses next scheduled event rather than count of past reports", ()
 });
 
 test("Atlas horizon rounds presentation without changing modeled duration", () => {
+  assert.equal(atlasHorizonLabel(1.02), "1 year");
   assert.equal(atlasHorizonLabel(1.6157771480404086), "1.6 years");
   assert.equal(atlasHorizonLabel(2), "2 years");
   for (const missing of [null, undefined, NaN, Infinity, 0, -1])
@@ -116,4 +126,15 @@ test("risk node exposes measured drawdown with an explicit bounded observation p
     referenceAtlas({ ...source, history: [] }).signals[5].value,
     null,
   );
+});
+
+test("Atlas retains completed evidence separately when the current reading expires", () => {
+  const m = referenceAtlas(source);
+  assert.equal(m.paceState, "forming");
+  assert.equal(m.paceDate, m.brief.accumulation.forming.date);
+  const later = referenceAtlas(source, Date.parse(m.paceDate) + 5 * 86400000);
+  assert.equal(later.pace, null);
+  assert.equal(later.paceDate, null);
+  assert.equal(later.hasCompleted, true);
+  assert.equal(later.brief.accumulation.date, m.brief.accumulation.date);
 });

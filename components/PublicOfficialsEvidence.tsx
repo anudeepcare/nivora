@@ -70,25 +70,10 @@ export default function PublicOfficialsEvidence({
       )}
       {readyA && readyB && !count && (
         <p className={s.empty}>
-          No displayable disclosures returned from the checked sources. This
-          does not prove no transactions occurred.
+          <strong>No disclosures returned for {symbol}.</strong> The checked
+          sources can omit transactions.
         </p>
       )}
-      <div className={s.coverage}>
-        <span>
-          Source A ·{" "}
-          {readyA
-            ? `${groups.reduce((n, g) => n + g.rows.length, 0)} displayed`
-            : "not checked"}{" "}
-          · evidence {a.data?.asOf?.slice(0, 10) || "date not supplied"}
-        </span>
-        <span>
-          Source B · last 180 days ·{" "}
-          {readyB ? `${rows.length} displayed` : "not checked"} · checked{" "}
-          {b.data?.asOf?.slice(0, 10) || "date not supplied"}
-          {b.data?.truncated ? " · capped at 100 records" : ""}
-        </span>
-      </div>
       {groups
         .filter((g) => g.rows.length)
         .map((g) => (
@@ -123,6 +108,22 @@ export default function PublicOfficialsEvidence({
       )}
       <details>
         <summary>Sources &amp; limitations</summary>
+        <div className={s.coverage}>
+          <span>
+            Source A ·{" "}
+            {readyA
+              ? `${groups.reduce((n, g) => n + g.rows.length, 0)} displayed`
+              : "not checked"}{" "}
+            · evidence {a.data?.asOf?.slice(0, 10) || "date not supplied"}
+          </span>
+          <span>
+            Source B · last 180 days ·{" "}
+            {readyB ? `${rows.length} displayed` : "not checked"} · checked{" "}
+            {b.data?.asOf?.slice(0, 10) || "date not supplied"}
+            {b.data?.truncated ? " · capped at 100 records" : ""}
+          </span>
+        </div>
+
         {a.data?.totalCount != null && (
           <p>
             {a.data.totalCount.toLocaleString()} provider records in scope for

@@ -7,13 +7,12 @@ test('phone tools scroll as one row without shrinking or removing controls',()=>
  assert.match(css,/flex-shrink: 0/); assert.match(css,/min-height: 44px/);
  assert.doesNotMatch(css,/display: none/);
 });
-test('compact reference titles preserve axis numbers and visible legend, not Fibonacci ratios',()=>{
+test('study reference values use the visible legend while Fibonacci ratios stay on the plot',()=>{
  const chart=readFileSync('components/Charts.tsx','utf8');
- assert.match(chart,/if \(width > 0\) setCompact\(width < 480\)/);
- assert.match(chart,/title: compactLevelTitles && compact \? "" : l.label/);
- assert.match(chart,/axisLabelVisible: true/);
+ assert.match(chart,/title: referenceValuesInLegend \? "" : l.label/);
+ assert.match(chart,/axisLabelVisible: !referenceValuesInLegend/);
  const study=readFileSync('components/PriceStudyChart.tsx','utf8');
- assert.match(study,/compactLevelTitles=\{!overlay\}/);
+ assert.match(study,/referenceValuesInLegend=\{!overlay\}/);
  assert.match(study,/<details className=\{s.referenceDetails\} open>/);
  assert.match(study,/\{row.label\} \{amount\(row.price, research.quote.currency\)\}/);
 });

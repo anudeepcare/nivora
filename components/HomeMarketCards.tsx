@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { companyAccent, seriesDirection } from "@/lib/visual-signals";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useId, useState } from "react";
 import {
   ArrowDownRight,
@@ -96,6 +96,7 @@ function PriceArea({
     >
       <svg
         viewBox="0 0 300 106"
+        preserveAspectRatio="none"
         role="slider"
         tabIndex={0}
         aria-valuemin={0}
@@ -209,7 +210,12 @@ function PriceArea({
           fill="currentColor"
         />
       </svg>
-      <span className={styles.historyLabel} aria-live="polite">
+      <span
+        className={styles.historyLabel}
+        data-active={!!point}
+        title={`Daily closes · ${dateLabel(points[0].time)}–${dateLabel(points.at(-1)!.time)}`}
+        aria-live="polite"
+      >
         {point
           ? `${dateLabel(point.time)} · Close ${amount(point.close, currency)}`
           : `Daily closes · ${dateLabel(points[0].time)}–${dateLabel(points.at(-1)!.time)}`}
@@ -224,14 +230,20 @@ export default function HomeMarketCards({
   research,
   prefix,
   context = "home",
+  density = "regular",
   total,
+  quoteContext,
+  destination,
 }: {
+  destination?: "Snapshot" | "Pace" | "Technicals";
   symbols: string[];
   quotes: QuoteRows;
   research: Research[];
   prefix: string;
   context?: "home" | "research";
+  density?: "regular" | "rail";
   total?: number;
+  quoteContext?: ReactNode;
 }) {
   const { cache, demo, owner } = useProduct();
   const [logoAccents, setLogoAccents] = useState<Record<string, string>>({});
@@ -334,29 +346,34 @@ export default function HomeMarketCards({
   return (
     <section
       className={`${styles.section} ${context === "research" ? styles.research : ""}`}
+      data-trend-layout={density}
       aria-labelledby="home-market-pulse"
     >
       <div className={styles.heading}>
         <div>
-          <span className={styles.eyebrow}>
-            <ChartNoAxesCombined size={15} aria-hidden="true" />{" "}
-            {context === "research"
-              ? "SAVED COMPANIES"
-              : "YOUR FOLLOWED COMPANIES"}
-          </span>
-          <h2 id="home-market-pulse">
-            {context === "research"
-              ? "Saved companies"
-              : "Followed company trends"}
+          <h2
+            id="home-market-pulse"
+            aria-label={
+              context === "research"
+                ? undefined
+                : "Following · Followed company trends"
+            }
+          >
+            {context === "research" ? "Saved companies" : "Following"}
           </h2>
           <p>
             {selected.length
               ? `${selected.length} of ${total ?? allSymbols.length} ${context === "research" ? "saved" : "followed"} companies · ${ready} quotes available`
               : "Follow a company to see its reported price history here."}
           </p>
+          {quoteContext && (
+            <div className={styles.quoteContext}>{quoteContext}</div>
+          )}
         </div>
         <Link href={`${prefix}/watchlist`} className={styles.explore}>
-          View all followed companies{" "}
+          {density === "rail"
+            ? "Open watchlist"
+            : "View all followed companies"}{" "}
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </div>
@@ -377,7 +394,7 @@ export default function HomeMarketCards({
           </div>
         </div>
       ) : (
-        <div className={styles.grid}>
+        <div className={styles.grid} data-saved-companies="">
           {selected.map((symbol) => {
             const supplied =
               research.find((r) => r.company.symbol === symbol) ??
@@ -395,9 +412,12 @@ export default function HomeMarketCards({
               quote.asOf &&
               Number.isFinite(Date.parse(quote.asOf)) &&
               Date.parse(quote.asOf) <= Date.now();
-            const href = `${prefix}/research/${encodeURIComponent(symbol.replace("/", "-"))}`;
+            const href =
+              `${prefix}/research/${encodeURIComponent(symbol.replace("/", "-"))}` +
+              (destination ? "?tab=" + destination : "");
             return (
               <article
+                data-trend-symbol={symbol}
                 key={symbol}
                 className={styles.card}
                 style={
@@ -426,7 +446,7 @@ export default function HomeMarketCards({
                   <Link
                     href={href}
                     className={styles.open}
-                    aria-label={`Research ${company?.name || symbol}`}
+                    aria-label={`Research ${company?.name || symbol}${destination ? " · " + (destination === "Snapshot" ? "Atlas" : destination) : ""}`}
                   >
                     <ArrowUpRight size={20} aria-hidden="true" />
                   </Link>

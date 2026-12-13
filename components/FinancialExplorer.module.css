@@ -188,3 +188,95 @@
     padding: 16px 14px;
   }
 }
+.explorer.explorer.explorer {
+  container-type: inline-size;
+}
+:global(#auryn-app) .explorer :global(.explorer-statistics) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr));
+  gap: 12px;
+}
+:global(#auryn-app) .explorer :global(.explorer-statistics) > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0;
+  border: none;
+}
+:global(#auryn-app)
+  .explorer
+  :global(.explorer-table)
+  :is(td, th):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+:global(#auryn-app) .explorer :global(.explorer-table) th {
+  white-space: normal;
+}
+@container (min-width: 825px) {
+  :global(#auryn-app) .explorer :global(.explorer-mobile-picker) {
+    display: none;
+  }
+  :global(#auryn-app) .explorer :global(.explorer-body) {
+    display: grid;
+    grid-template-columns: clamp(206px, 22cqi, 268px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  :global(#auryn-app) .explorer :global(.explorer-metrics) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: 0;
+    padding: 0 12px 0 0;
+    border-right: 1px solid var(--line);
+    width: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .explorer input[type="search"] {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-size: 14px;
+  }
+  :global(#auryn-app) .explorer :global(.explorer-metrics) .list {
+    display: block;
+    overflow: auto;
+    max-height: 420px;
+    scrollbar-width: thin;
+    padding: 2px 6px 2px 2px;
+  }
+  .list h4 {
+    color: var(--muted);
+    margin: 14px 8px 6px;
+    font-size: 12px;
+  }
+  .list section:first-child h4 {
+    margin-top: 3px;
+  }
+  :global(#auryn-app) .explorer .list button {
+    display: block;
+    width: 100%;
+    min-height: 34px;
+    padding: 7px 8px;
+    text-align: left;
+    line-height: 1.4;
+    font-size: 13px;
+    white-space: normal;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+  }
+  :global(#auryn-app) .explorer .list button:hover {
+    background: color-mix(in srgb, var(--auryn-violet) 9%, transparent);
+  }
+  :global(#auryn-app) .explorer .list button[aria-pressed="true"] {
+    background: #5344b8;
+    color: white;
+  }
+}

@@ -1,9 +1,13 @@
 "use client";
+import "./SessionAccess.css";
+import AuthLegalLinks from "./AuthLegalLinks";
 import { settleWithDeadline } from "@/lib/request-deadline";
 import { invalidateResource } from "@/lib/resource-cache";
 import { usePathname, useRouter } from "next/navigation";
 import { authDestination, authErrorMessage } from "@/lib/auth-navigation";
 import {
+  DAYLIGHT_EVENT,
+  type ThemePreference,
   themePreference as parseThemePreference,
   resolvedTheme,
 } from "@/lib/theme-preference";
@@ -22,13 +26,16 @@ import type { Research, Workspace } from "@/lib/types";
 import { Logo } from "./Ui";
 import LaunchScreen, { LaunchSequence } from "./LaunchScreen";
 import experience from "./Session.module.css";
-import { ArrowRight, Sun, Moon, Check } from "lucide-react";
+import { Sun, Moon, Check } from "lucide-react";
 import { readResource, resourceSnapshot } from "@/lib/resource-cache";
 import { accountCache, clearAccountCache } from "@/lib/account-cache";
 export type DemoData = {
+  homeFeed?: import("@/lib/home-feed").HomeFeed;
+  benchmarkQuotes?: Record<string, Research["quote"]>;
   /** Empty for authenticated synthetic-data beta; undefined for localhost preview. */
   routePrefix?: "";
   research: Record<string, Research>;
+  optionsPositioning?: Record<string, unknown>;
   workspace: Workspace;
 };
 type Store = {
@@ -42,8 +49,8 @@ type Store = {
   mutate: (body: unknown) => Promise<void>;
   cache: Map<string, { at: number; value: unknown }>;
   theme: "light" | "dark";
-  setTheme: (v: "light" | "dark" | "system") => void;
-  themePreference: "light" | "dark" | "system";
+  setTheme: (v: ThemePreference) => void;
+  themePreference: ThemePreference;
   textSize: "standard" | "large";
   setTextSize: (v: "standard" | "large") => void;
   reduceMotion: boolean;
@@ -210,11 +217,9 @@ function StoreProvider({
         null,
     ),
     [workspaceError, setWorkspaceError] = useState(""),
-    [theme, setThemeState] = useState<"light" | "dark">("dark"),
+    [theme, setThemeState] = useState<"light" | "dark">("light"),
     // Match the server render; the boot script already applies saved appearance.
-    [themePreference, setThemePreference] = useState<
-      "light" | "dark" | "system"
-    >("dark"),
+    [themePreference, setThemePreference] = useState<ThemePreference>("light"),
     [textSize, setTextSizeState] = useState<"standard" | "large">("standard"),
     [reduceMotion, setReduceMotionState] = useState(false),
     [preferencesReady, setPreferencesReady] = useState(false);
@@ -246,7 +251,7 @@ function StoreProvider({
   useEffect(() => {
     try {
       const saved = localStorage.getItem("auryn-product-theme");
-      setThemePreference(parseThemePreference(saved));
+      setThemePreference(parseThemePreference(saved ?? "light"));
       setTextSizeState(
         localStorage.getItem("auryn-product-text") === "large"
           ? "large"
@@ -273,6 +278,10 @@ function StoreProvider({
       setThemeState(value);
     };
     apply();
+    if (themePreference === "daylight") {
+      window.addEventListener(DAYLIGHT_EVENT, apply);
+      return () => window.removeEventListener(DAYLIGHT_EVENT, apply);
+    }
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
   }, [preferencesReady, themePreference]);
@@ -286,7 +295,7 @@ function StoreProvider({
       ? "reduce"
       : "system";
   }, [preferencesReady, reduceMotion]);
-  const setTheme = useCallback((value: "light" | "dark" | "system") => {
+  const setTheme = useCallback((value: ThemePreference) => {
     setThemePreference(value);
     try {
       localStorage.setItem("auryn-product-theme", value);
@@ -405,10 +414,10 @@ export function useResource<T>(key: string | null, preview?: T, ttl = 60_000) {
       active = false;
     };
   }, [key, cache, demo, revision, ttl]);
-  const refresh = () => {
+  const refresh = useCallback(() => {
     if (key) invalidateResource(cache, key);
     setRevision((r) => r + 1);
-  };
+  }, [cache, key]);
   if (demo)
     return {
       key,
@@ -468,11 +477,18 @@ function Login({ initialError }: { initialError: string }) {
     google: boolean | null;
     x: boolean | null;
   }>({ google: null, x: null });
-  const [loginTheme, setLoginTheme] = useState<"light" | "dark">("dark");
+  const [loginTheme, setLoginTheme] = useState<"light" | "dark">("light");
   useEffect(() => {
-    setLoginTheme(
-      document.documentElement.dataset.theme === "light" ? "light" : "dark",
-    );
+    const root = document.documentElement;
+    const sync = () =>
+      setLoginTheme(root.dataset.theme === "light" ? "light" : "dark");
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
   }, []);
   const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -591,107 +607,60 @@ function Login({ initialError }: { initialError: string }) {
     }
   }
   return (
-    <main className={`mp-auth ${experience.auth}`} data-auth-mode={mode}>
-      <aside className={experience.story} aria-label="About AURYN">
-        <a href="/" aria-label="AURYN home">
-          <img src="/icon.svg" alt="" width="30" height="30" /> AURYN
+    <main
+      className={`mp-auth ${experience.auth}`}
+      data-auth-mode={mode}
+      data-plaid-page="access"
+    >
+      <header className={experience.accessBar}>
+        <a href="/" className={experience.accessBrand} aria-label="AURYN home">
+          <img src="/icon.svg" alt="" width="28" height="28" />
+          AURYN
         </a>
-        <div className={experience.storyContent}>
-          <span className={experience.eyebrow}>YOUR RESEARCH, CONTINUED</span>
-          <h2>Return to the reasons behind every position.</h2>
-          <div className={experience.researchCard}>
-            <small>YOUR DECISION WORKSPACE</small>
-            <h3>Keep the evidence in view.</h3>
-            <p>
-              Connect the business, its expectations and your accumulation
-              conditions before making a decision.
-            </p>
-            <div>
-              <span>
-                <b>Business</b>Understand the evidence
-              </span>
-              <span>
-                <b>Expectations</b>Explore the scenarios
-              </span>
-              <span>
-                <b>Pace</b>Review your conditions
-              </span>
-            </div>
-          </div>
+        <div className={experience.accessActions}>
+          <a href="/sample#product-guide">Try the demo</a>
+          <button
+            type="button"
+            className={experience.themeToggle}
+            aria-label={`Use ${loginTheme === "dark" ? "day" : "night"} theme`}
+            onClick={() => {
+              const next = loginTheme === "dark" ? "light" : "dark";
+              document.documentElement.dataset.theme = next;
+              document.documentElement.style.colorScheme = next;
+              document
+                .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+                .forEach((tag) => {
+                  tag.content = next === "dark" ? "#080d18" : "#f7f7f5";
+                  tag.removeAttribute("media");
+                });
+              try {
+                localStorage.setItem("auryn-product-theme", next);
+              } catch {
+                /* Optional preference persistence. */
+              }
+              setLoginTheme(next);
+            }}
+          >
+            {loginTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
         </div>
-      </aside>
-      <button
-        type="button"
-        className={experience.themeToggle}
-        aria-label={`Use ${loginTheme === "dark" ? "day" : "night"} theme`}
-        onClick={() => {
-          const next = loginTheme === "dark" ? "light" : "dark";
-          document.documentElement.dataset.theme = next;
-          try {
-            localStorage.setItem("auryn-product-theme", next);
-          } catch {
-            /* Optional preference persistence. */
-          }
-          setLoginTheme(next);
-        }}
-      >
-        {loginTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-      </button>
+      </header>
       <section className={experience.main} aria-label="Account access">
-        <div className="mp-auth-mobile-brand">
-          <a className="mp-brand" href="/" aria-label="Auryn home">
-            <span className="mp-brand-mark" aria-hidden="true">
-              <img src="/icon.svg" alt="" width="29" height="31" />
-            </span>
-            <span>AURYN</span>
-          </a>
-        </div>
-        <a className="mp-auth-home" href="/">
-          ← Back to Auryn
-        </a>
         <div
           className={`mp-auth-panel ${mode === "reset" ? "mp-reset-panel" : ""}`}
         >
           <div className="mp-auth-heading">
-            <span className="mp-overline">
-              {mode === "reset"
-                ? "RESET PASSWORD"
-                : mode === "signup"
-                  ? "START WITH YOUR JUDGMENT"
-                  : "WELCOME BACK"}
-            </span>
             <h1>
               {mode === "login"
                 ? "Sign in to Auryn"
                 : mode === "signup"
                   ? "Create your workspace"
-                  : "A fresh start."}
+                  : "Reset your password"}
             </h1>
-            <p>
-              {mode === "signup"
-                ? "Build a research system around the way you invest."
-                : mode === "reset"
-                  ? "We’ll email a secure link to restore access to your workspace."
-                  : "Continue your research and saved decisions."}
-            </p>
+            {mode === "reset" && (
+              <p>We’ll email a link to reset your password.</p>
+            )}
           </div>
-          {mode === "login" && (
-            <div className={experience.remember}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  disabled={busy}
-                  onChange={(e) => setRemember(e.target.checked)}
-                />{" "}
-                Remember me on this browser
-              </label>
-              <small>
-                Unchecked uses browser-session cookies. Browser restore can
-                retain them; sign out on shared devices.
-              </small>
-            </div>
-          )}
           {mode !== "reset" && (
             <>
               <div
@@ -712,11 +681,48 @@ function Login({ initialError }: { initialError: string }) {
                     aria-hidden="true"
                   >
                     <path
-                      fill="currentColor"
-                      d="M21.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.4a4.6 4.6 0 0 1-2 3v2.6h3.3c1.9-1.8 2.9-4.4 2.9-7.5ZM12 22c2.7 0 5-1 6.7-2.4l-3.3-2.6c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.2H3v2.7A10 10 0 0 0 12 22ZM6.4 13.8a6 6 0 0 1 0-3.6V7.5H3a10 10 0 0 0 0 9l3.4-2.7ZM12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-9 5.5l3.4 2.7C7.2 7.8 9.4 6 12 6Z"
+                      fill="#4285F4"
+                      d="M21.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.4a4.6 4.6 0 0 1-2 3v2.6h3.3c1.9-1.8 2.9-4.4 2.9-7.5Z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 22c2.7 0 5-1 6.7-2.4l-3.3-2.6c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.2H3v2.7A10 10 0 0 0 12 22Z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M6.4 13.8a6 6 0 0 1 0-3.6V7.5H3a10 10 0 0 0 0 9l3.4-2.7Z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-9 5.5l3.4 2.7C7.2 7.8 9.4 6 12 6Z"
                     />
                   </svg>
-                  <span>Continue with Google</span>
+                  <span>Use Google</span>
+                </button>
+                <button
+                  type="button"
+                  className="mp-social-button"
+                  aria-label="Continue with X"
+                  disabled={busy || socialProviders.x === false}
+                  aria-describedby={
+                    socialProviders.x === false
+                      ? "auth-x-unavailable"
+                      : undefined
+                  }
+                  onClick={() => social("x")}
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-7.4L5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.4 6.8L18.9 2Zm-1.1 18h1.7L7.5 3.9H5.7L17.8 20Z"
+                    />
+                  </svg>
+                  <span>Use X</span>
                 </button>
               </div>
               {socialProviders.google === false && (
@@ -724,8 +730,17 @@ function Login({ initialError }: { initialError: string }) {
                   Google sign-in is not enabled yet. Continue with email below.
                 </p>
               )}
+              {socialProviders.x === false && (
+                <p
+                  className="mp-provider-note"
+                  id="auth-x-unavailable"
+                  role="status"
+                >
+                  X sign-in is unavailable. Continue with email.
+                </p>
+              )}
               <div className="mp-form-divider">
-                <span>or continue with email</span>
+                <span>or use email</span>
               </div>
             </>
           )}
@@ -837,6 +852,28 @@ function Login({ initialError }: { initialError: string }) {
                 )}
               </div>
             )}
+            {mode === "login" && (
+              <div className={experience.remember}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={remember}
+                    aria-describedby={
+                      !remember ? "auth-session-note" : undefined
+                    }
+                    disabled={busy}
+                    onChange={(e) => setRemember(e.target.checked)}
+                  />{" "}
+                  Remember me on this browser
+                </label>
+                {!remember && (
+                  <small id="auth-session-note">
+                    Browser restore can retain session cookies. Sign out on
+                    shared devices.
+                  </small>
+                )}
+              </div>
+            )}
             {error && (
               <p role="alert" className="mp-form-message error">
                 {error}
@@ -897,32 +934,8 @@ function Login({ initialError }: { initialError: string }) {
             </button>
           </p>
           <div className="mp-auth-disclaimer">
-            <svg
-              className="mp-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-            >
-              <rect x="5" y="10" width="14" height="11" rx="3" />
-              <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
-            </svg>
-            <span>
-              By continuing, you agree to our <a href="/terms">Terms</a> and
-              acknowledge our <a href="/privacy">Privacy Policy</a>.<br />
-              <small>
-                Research supports your judgment.{" "}
-                <a href="/risk">Investing involves risk.</a>
-              </small>
-            </span>
+            <AuthLegalLinks />
           </div>
-        </div>
-        <div className="mp-auth-help">
-          Need a hand?{" "}
-          <a href="/help">
-            Visit the help center <span aria-hidden="true">→</span>
-          </a>
         </div>
       </section>
     </main>

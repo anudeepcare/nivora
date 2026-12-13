@@ -19,13 +19,12 @@ test("compact review surfaces evidence, date and trigger before disclosure, not 
 test("workspace signal reuses existing decision evidence without a second policy", () => {
   assert.match(read("lib/edge-research.ts"), /evidence: edge.decision.reasons/);
 });
-test("allocation uses a thin composition bar with top three and a single priced remainder", () => {
-  const s = read("components/PortfolioPage.tsx"),
-    css = read("components/PortfolioComposition.module.css");
-  assert.match(s, /className=\{composition.allocationTrack\}/);
-  assert.match(s, /className=\{composition.allocationList\}/);
-  assert.match(css, /\.allocationTrack\s*\{[^}]*display: flex/s);
-  assert.match(s, /model\.allocations\.slice\(0, 3\)/);
-  assert.match(s, /\.slice\(3\)/);
-  assert.match(s, /Other holdings/);
+test("allocation dial groups the priced remainder and exposes interactive weights", () => {
+ const s = read("components/AllocationDial.tsx");
+ assert.match(s, /items\.slice\(0, 3\)/);
+ assert.match(s, /\.slice\(3\)/);
+ assert.match(s, /aria-pressed=/);
+ assert.match(s, /<circle/);
+ assert.equal((s.match(/Other holdings/g)||[]).length,1);
+ assert.match(read("components/PortfolioPage.tsx"), /className=\{composition.allocationList\}/);
 });

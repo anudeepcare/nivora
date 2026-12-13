@@ -62,7 +62,7 @@ const filings = {
 test("both empty sources produce one compact empty statement with separate dated coverage", () => {
   const html = render(empty, filings);
   assert.equal(
-    (html.match(/No displayable disclosures returned/g) || []).length,
+    (html.match(/No disclosures returned for/g) || []).length,
     1,
   );
   assert.match(html, /Source A/);
@@ -100,7 +100,7 @@ test("error is not empty and successful other source rows remain visible", () =>
   assert.match(html, /Member X/);
   assert.match(html, /2026-11-10/);
   assert.match(html, /Source A unavailable/);
-  assert.doesNotMatch(html, /No displayable disclosures returned/);
+  assert.doesNotMatch(html, /No disclosures returned for/);
 });
 test("loading and preview never claim complete absence", () => {
   assert.match(
@@ -109,7 +109,7 @@ test("loading and preview never claim complete absence", () => {
   );
   assert.doesNotMatch(
     render({ ...empty, loading: true }, filings),
-    /No displayable disclosures returned/,
+    /No disclosures returned for/,
   );
   assert.match(
     render(

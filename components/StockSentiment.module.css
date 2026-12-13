@@ -2,7 +2,7 @@
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: 14px 0;
+  padding: var(--inset, 14px);
   color: var(--ink);
 }
 .root header {

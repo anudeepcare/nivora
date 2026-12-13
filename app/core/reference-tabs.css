@@ -133,7 +133,7 @@
   }
 }
 
-/* Compact Research evidence rails: primary lenses intentionally keep their underline. */
+/* Compact Research evidence rails: primary lens navigation is styled separately. */
 #auryn-app
   :is(
     .research-compact-tabs.research-compact-tabs,
@@ -157,13 +157,6 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-}
-/* Leave a small gap below the Atlas underline without moving the other rails. */
-#auryn-app
-  .approved-research-page
-  > .research-compact-tabs[aria-label="Atlas evidence"] {
-  margin-block-start: 8px;
-  margin-block-end: 8px;
 }
 #auryn-app
   :is(
@@ -261,4 +254,176 @@
     border-color: Highlight;
     color: LinkText;
   }
+}
+
+/* Research destinations and evidence selectors sit on separate visual tiers,
+   not inside a second framed navigation card. */
+#auryn-app
+  .approved-research-page
+  > [data-research-nav="secondary"].research-compact-tabs {
+  align-self: stretch;
+  width: auto;
+  max-width: calc(100% - 2 * var(--research-gutter));
+  margin-block: 12px 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#auryn-app
+  .approved-research-page
+  [data-research-nav="detail"]:is(.auryn-view-tabs, .auryn-detail-tabs)
+  > button,
+#auryn-app
+  .approved-research-page
+  > [data-research-nav="secondary"].research-compact-tabs
+  > button {
+  color: var(--plaid-muted, var(--muted));
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+#auryn-app
+  .approved-research-page
+  [data-research-nav="detail"]:is(.auryn-view-tabs, .auryn-detail-tabs)
+  > button:is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-current="page"]
+  ),
+#auryn-app
+  .approved-research-page
+  > [data-research-nav="secondary"].research-compact-tabs
+  > button[aria-current="page"] {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--plaid-card-purple, var(--view-tab-quiet));
+  color: var(--plaid-ink, var(--ink));
+  font-weight: 600;
+  box-shadow: none;
+}
+#auryn-app
+  .approved-research-page
+  [data-research-nav="detail"]:is(.auryn-view-tabs, .auryn-detail-tabs)
+  > button:focus-visible,
+#auryn-app
+  .approved-research-page
+  > [data-research-nav="secondary"].research-compact-tabs
+  > button:focus-visible {
+  outline: 2px solid var(--plaid-focus, var(--accent-text, var(--blue)));
+  outline-offset: -2px;
+}
+:root[data-text-size="large"]
+  #auryn-app
+  .approved-research-page
+  [data-research-nav="detail"]:is(.auryn-view-tabs, .auryn-detail-tabs)
+  > button,
+:root[data-text-size="large"]
+  #auryn-app
+  .approved-research-page
+  > [data-research-nav="secondary"].research-compact-tabs
+  > button {
+  font-size: max(1rem, 16px);
+}
+@media (forced-colors: active) {
+  #auryn-app
+    .approved-research-page
+    [data-research-nav="detail"]:is(.auryn-view-tabs, .auryn-detail-tabs)
+    > button:is(
+      [aria-pressed="true"],
+      [aria-selected="true"],
+      [aria-current="page"]
+    ),
+  #auryn-app
+    .approved-research-page
+    > [data-research-nav="secondary"].research-compact-tabs
+    > button[aria-current="page"] {
+    border-color: Highlight;
+    color: LinkText;
+  }
+}
+
+/* Separate Research destinations, workspace views and in-panel controls. */
+#auryn-app .approved-research-page > [data-research-nav="primary"] {
+  background: color-mix(in srgb, var(--blue) 8%, var(--card));
+  border-block: 1px solid var(--line);
+}
+#auryn-app
+  .approved-research-page
+  > [data-research-nav="primary"]
+  > button[aria-current="page"] {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+}
+#auryn-app .approved-research-page > [data-research-nav="secondary"],
+#auryn-app
+  .approved-research-page
+  [data-research-workspace]
+  > [data-research-nav="detail"] {
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+#auryn-app
+  .approved-research-page
+  [data-research-workspace]
+  > [data-research-nav="detail"]
+  > button[aria-pressed="true"],
+#auryn-app
+  .approved-research-page
+  > [data-research-nav="secondary"]
+  > button[aria-current="page"] {
+  background: color-mix(in srgb, var(--blue) 12%, var(--card));
+  color: var(--ink);
+  font-weight: 650;
+}
+#auryn-app
+  .approved-research-page
+  [data-research-nav="secondary"]
+  > button
+  > svg,
+#auryn-app
+  .approved-research-page
+  [data-research-workspace]
+  > [data-research-nav="detail"]
+  [data-nav-icon] {
+  display: none;
+}
+#auryn-app
+  .approved-research-page
+  [data-research-view]
+  nav[data-research-nav="detail"] {
+  border: 0;
+  background: transparent;
+}
+#auryn-app
+  .approved-research-page
+  [data-research-view]
+  nav[data-research-nav="detail"]
+  > button[aria-pressed="true"] {
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+#auryn-app .approved-research-page > [data-research-nav="primary"] {
+  margin: 10px var(--research-gutter) 12px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+
+#auryn-app .approved-research-page > [data-research-nav="primary"] > button {
+  border-radius: 10px;
+}
+
+#auryn-app
+  .approved-research-page
+  > [data-research-nav="primary"]
+  > button[aria-current="page"] {
+  background: color-mix(
+    in srgb,
+    var(--workspace-accent, var(--blue)) 18%,
+    var(--card)
+  );
 }

@@ -7,6 +7,8 @@
   --atlas-line: #d6dde8;
   --atlas-ink: #172033;
   --atlas-muted: #627086;
+  --atlas-label: #495970;
+  --atlas-guide: #b4c0d0;
   color: var(--atlas-ink);
 }
 :global([data-theme="dark"]) .atlas {
@@ -18,6 +20,8 @@
   --atlas-line: #253146;
   --atlas-ink: #eef2f8;
   --atlas-muted: #8f9caf;
+  --atlas-label: #b2bed0;
+  --atlas-guide: #465571;
 }
 .stage {
   display: grid;
@@ -77,38 +81,34 @@
   margin: 10px 0;
   font-weight: 500;
 }
-.active button,
-.scenarios header button {
-  border: 0;
-  background: none;
-  color: var(--atlas-cyan);
-  padding: 8px 0;
-  min-height: 40px;
-  font: 600 11px var(--font-ui);
-  cursor: pointer;
-}
 .graphic {
   display: grid;
   place-items: center;
   position: relative;
   min-width: 0;
-  min-height: 340px;
+  min-height: 0;
   padding: 14px;
   color: var(--atlas-cyan);
 }
-.graphic svg {
+.diagram {
+  position: relative;
   width: 100%;
   max-width: 460px;
   aspect-ratio: 1;
+}
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
 .ring {
   fill: none;
-  stroke: var(--atlas-line);
+  stroke: var(--atlas-guide);
   stroke-width: 1;
 }
 .axis {
-  stroke: var(--atlas-line);
+  stroke: var(--atlas-guide);
   stroke-dasharray: 3 5;
 }
 .node {
@@ -125,7 +125,7 @@
   stroke-width: 1;
 }
 .coreLabel {
-  fill: var(--atlas-muted);
+  fill: var(--atlas-label);
   font: 6px var(--font-mono, monospace);
   letter-spacing: 1px;
 }
@@ -134,13 +134,8 @@
   font: 500 14px var(--font-mono, monospace);
 }
 .orbitButtons {
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
   position: absolute;
-  width: calc(100% - 28px);
-  max-width: 460px;
-  aspect-ratio: 1;
+  inset: 0;
 }
 .orbitButtons button {
   position: absolute;
@@ -166,6 +161,7 @@
 }
 .orbitButtons button small {
   font: 500 8px var(--font-mono, monospace);
+  color: var(--atlas-label);
   text-transform: uppercase;
   letter-spacing: 0.6px;
 }
@@ -198,11 +194,10 @@
   top: 28.67%;
 }
 .graphicNote {
-  position: absolute;
-  bottom: 14px;
+  margin: 12px 0 0;
   text-align: center;
-  color: var(--atlas-muted);
-  font-size: 10px;
+  color: var(--atlas-label);
+  font-size: 11px;
 }
 .action {
   padding: 26px 24px;
@@ -210,7 +205,7 @@
   background: color-mix(in srgb, var(--atlas-panel) 75%, transparent);
   min-width: 0;
 }
-.action > strong {
+.actionReading > strong {
   display: block;
   font: 500 36px/1 var(--font-mono, monospace);
   letter-spacing: -4px;
@@ -240,18 +235,6 @@
   margin: 6px 0 0;
   font-size: 11px;
   line-height: 1.6;
-}
-.action button {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px;
-  border: 1px solid var(--atlas-line);
-  color: var(--atlas-ink);
-  background: var(--atlas-panel);
-  border-radius: 7px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
 }
 .action > small {
   display: block;
@@ -427,16 +410,13 @@
     border-left: 0;
     padding: 24px;
   }
-  .action > strong {
+  .actionReading > strong {
     font-size: 48px;
   }
   .action dl {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
-  }
-  .action button {
-    max-width: 280px;
   }
   .copy {
     padding: 28px 22px;
@@ -464,8 +444,7 @@
     order: 2;
     min-height: 320px;
   }
-  .graphic svg,
-  .orbitButtons {
+  .diagram {
     max-width: 340px;
   }
   .action {
@@ -605,9 +584,6 @@
     min-height: 260px;
     padding: 10px;
   }
-  .orbitButtons {
-    width: calc(100% - 20px);
-  }
   .orbitButtons button {
     width: 60px;
     margin-left: -30px;
@@ -647,14 +623,6 @@
   }
 }
 
-.action button:hover {
-  background: var(--atlas-mid);
-  border-color: var(--atlas-cyan);
-}
-.action button:focus-visible {
-  outline: 2px solid var(--atlas-cyan);
-  outline-offset: 3px;
-}
 @media (min-width: 761px) and (max-width: 1100px) {
   .tape {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -761,4 +729,944 @@
   .caseGrid button > small {
     font-size: 11px;
   }
+}
+
+/* The real evidence orbit is the product visual, not decorative mock data. */
+.stage.stage {
+  border-radius: 24px;
+  background: linear-gradient(
+    135deg,
+    var(--plaid-card-purple, var(--atlas-mid)),
+    var(--plaid-card-blue, var(--atlas-panel))
+  );
+  box-shadow:
+    inset 0 1px 0 var(--atlas-panel),
+    0 12px 32px #1823440a;
+}
+.graphic.graphic {
+  align-self: center;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--atlas-panel) 0%,
+    color-mix(in srgb, var(--atlas-panel) 60%, transparent) 55%,
+    transparent 72%
+  );
+}
+.lower > .scenarios,
+.lower > .evidence {
+  border-radius: 20px;
+  box-shadow: 0 8px 24px #1823440a;
+}
+.caseGrid.caseGrid button {
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    var(--atlas-panel),
+    var(--plaid-card-purple, var(--atlas-mid))
+  );
+  box-shadow: 0 3px 10px #1823440a;
+}
+@media (max-width: 600px) {
+  .stage.stage {
+    border-radius: 18px;
+  }
+  .lower > .scenarios,
+  .lower > .evidence {
+    border-radius: 16px;
+  }
+}
+
+/* r33: keep the evidence orbit, surface the outcome range before supporting
+   metrics, and remove frames nested inside the two peer evidence panels. */
+.active.active {
+  border-left: 0;
+  padding-left: 0;
+  margin-top: 22px;
+}
+.metricsHeading {
+  margin: 24px 0 10px;
+  color: var(--atlas-ink);
+  font: 600 16px/1.4 var(--font-ui);
+  letter-spacing: -0.015em;
+}
+.caseGrid.caseGrid button {
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--case-tint) 6%, var(--atlas-panel));
+  gap: 8px;
+  padding: 14px 12px;
+  min-height: 104px;
+}
+.lower.lower > :is(.scenarios, .evidence) {
+  box-shadow: none;
+  border-radius: 16px;
+  padding: 18px;
+}
+.scenarios header,
+.evidence header {
+  flex-wrap: wrap;
+}
+.scenarios.scenarios p,
+.evidence.evidence header > span:last-child {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.tape.tape {
+  margin-top: 0;
+  border-radius: 16px;
+}
+.tape.tape small {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.tape.tape strong {
+  margin-block: 8px 6px;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .lower.lower {
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .lower.lower > :is(.scenarios, .evidence) {
+    padding: 14px;
+  }
+  .caseGrid.caseGrid {
+    gap: 6px;
+  }
+  .caseGrid.caseGrid button {
+    padding: 12px 8px;
+  }
+  .metricsHeading {
+    margin-top: 20px;
+  }
+  .tape.tape > button {
+    padding: 12px;
+  }
+}
+
+/* The model stance and the price zone carry different evidence. */
+.action .stanceTitle {
+  margin-block-start: 14px;
+}
+.action .stances {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 7px 0 12px;
+}
+.action .stances > div {
+  padding: 0;
+  border: 0;
+}
+.action .stances dd {
+  margin-block-start: 3px;
+  color: var(--atlas-ink);
+  font-size: 13px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .graphic.graphic {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 0;
+    padding-block: 12px 16px;
+  }
+  .action.action {
+    padding: 16px 14px;
+  }
+  .actionReading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+  }
+  .action .actionReading strong {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: -0.04em;
+  }
+  .action > p {
+    margin: 6px 0;
+    line-height: 1.5;
+  }
+  .action .stanceTitle {
+    margin-block-start: 10px;
+    font-size: 15px;
+  }
+  .action .stances dd {
+    font-weight: 550;
+  }
+  .action > dl:not(.holding) {
+    margin: 10px 0;
+  }
+  .action > dl:not(.holding) > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 4px 8px;
+    padding-block: 7px;
+  }
+  .action > dl:not(.holding) dd {
+    margin: 0;
+    font-size: 12px;
+  }
+  .action > small {
+    margin-top: 6px;
+  }
+}
+
+.actionReading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 9px;
+}
+
+.actionReading .eyebrow {
+  flex-basis: 100%;
+  font: 600 0.8125rem/1.4 var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.actionReading .zoneCode {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--atlas-cyan) 12%, var(--atlas-panel));
+  color: var(--atlas-cyan);
+  font: 650 0.8125rem/1.5 var(--font-ui);
+}
+
+.active p,
+.action p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.lower .eyebrow {
+  color: var(--atlas-ink);
+  font: 650 0.9375rem/1.4 var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tape.tape > button {
+  display: grid;
+  align-content: start;
+  grid-template-rows: minmax(2.5em, auto) auto minmax(3em, auto);
+}
+
+.tape.tape > button > strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.outcomeBasis {
+  margin: 12px 0 0;
+}
+
+.modelNotes > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.tape.tape {
+  gap: 12px;
+  border: 0;
+  background: transparent;
+}
+
+.tape.tape > button {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--card);
+  color: var(--ink);
+  grid-template-rows: minmax(2.5em, auto) auto minmax(3em, auto);
+}
+
+.tape.tape > button > span,
+.tape.tape > button > small {
+  color: var(--ink);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tape.tape > button[data-tone="teal"] {
+  background: color-mix(in srgb, var(--green) 6%, var(--card));
+}
+
+.tape.tape > button[data-tone="violet"] {
+  background: color-mix(in srgb, var(--blue) 7%, var(--card));
+}
+
+@media (max-width: 520px) {
+  .tape.tape {
+    gap: 8px;
+  }
+  .tape.tape > button {
+    padding: 10px;
+  }
+}
+
+.tape.tape > button {
+  grid-template-rows: minmax(1.5em, auto) auto minmax(2.5em, auto);
+  row-gap: 5px;
+}
+.tape.tape > button > strong {
+  margin: 0;
+}
+.tape.tape > button > span {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.tape.tape > button > small {
+  font-size: 0.8125rem;
+}
+.tape.tape .metricTrend {
+  height: 30px;
+  margin-block: 2px;
+}
+
+.tape.tape {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 24px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.tape.tape > button,
+.tape.tape > button[data-tone] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr);
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  align-content: start;
+  gap: 4px 12px;
+  padding: 14px 0;
+  min-height: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  text-align: start;
+}
+.tape.tape > button > span {
+  grid-area: 1/1/2/-1;
+  font: 600 0.875rem/1.4 var(--font-ui);
+  color: var(--ink);
+}
+.tape.tape > button > strong {
+  grid-area: 2/1/3/-1;
+  justify-self: start;
+  font: 680 clamp(21px, 1.7vw, 26px) / 1.18 var(--font-ui);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+.tape.tape > button:has(.metricTrend) > strong {
+  grid-column: 1;
+}
+.tape.tape .metricTrend {
+  grid-area: 2/2;
+  justify-self: end;
+  width: 100%;
+  max-width: 92px;
+  height: 24px;
+  margin: 0;
+}
+.tape.tape > button > small {
+  grid-column: 1/-1;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.tape.tape > button > small:first-of-type {
+  grid-row: 3;
+}
+.tape.tape > button:nth-last-child(-n + 3) {
+  border-bottom: 0;
+}
+@media (max-width: 1050px) {
+  .tape.tape {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tape.tape > button:nth-last-child(3) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 620px) {
+  .tape.tape {
+    padding-inline: 12px;
+    column-gap: 16px;
+  }
+  .tape.tape > button,
+  .tape.tape > button[data-tone] {
+    grid-template-columns: minmax(0, 1fr) 30%;
+    padding-block: 12px;
+    column-gap: 4px;
+  }
+  .tape.tape > button > span {
+    min-height: 2.8em;
+  }
+  .tape.tape > button > small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 350px) {
+  .tape.tape {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tape.tape > button > span {
+    min-height: 0;
+  }
+  .tape.tape > button:nth-last-child(2) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+.atlas .stage {
+  border: 0;
+  background:
+    radial-gradient(
+      ellipse at 51% 53%,
+      color-mix(in srgb, var(--atlas-cyan) 14%, transparent),
+      transparent 43%
+    ),
+    linear-gradient(
+      116deg,
+      color-mix(in srgb, var(--atlas-violet) 11%, var(--atlas-panel)),
+      var(--atlas-panel) 72%
+    );
+}
+.atlas .stage .copy {
+  border-right: 0;
+}
+.atlas .stage .action {
+  background: transparent;
+}
+.atlas .stage .copy > p,
+.atlas .stage .action p {
+  font-size: 0.9rem;
+  line-height: 1.52;
+  color: var(--atlas-label);
+}
+.atlas .stage .action dd {
+  font: 550 0.9rem/1.5 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.atlas .stage .action dt,
+.atlas .stage .eyebrow {
+  font: 650 0.75rem/1.45 var(--font-ui);
+  letter-spacing: 0.045em;
+}
+.atlas .stage .orbitButtons button:focus-visible {
+  outline: 3px solid var(--atlas-violet);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+@media (min-width: 1001px) {
+  .atlas .stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr) minmax(0, 0.97fr);
+  }
+  .atlas .stage .copy,
+  .atlas .stage .action {
+    align-self: center;
+  }
+}
+
+.atlas .stage .copy,
+.atlas .stage .action {
+  padding: clamp(13px, 1.6vw, 22px);
+}
+.atlas .stage .copy h2 {
+  margin: 10px 0;
+}
+.atlas .stage .active {
+  margin-top: 16px;
+}
+.atlas .stage .action dl {
+  margin-block: 12px;
+}
+.atlas .stage .action dl > div {
+  padding-block: 7px;
+}
+.atlas .lower {
+  gap: var(--reading-gap);
+  margin-top: var(--reading-gap);
+}
+
+.atlas .metricsHeading {
+  margin: var(--section-space, 20px) 0 8px;
+}
+.atlas .tape {
+  column-gap: var(--column-space, 20px);
+}
+.atlas .tape > button {
+  align-content: start;
+  row-gap: 4px;
+}
+.atlas .tape > button > small {
+  line-height: 1.45;
+}
+.atlas .tape + section {
+  margin-top: var(--section-space, 20px);
+}
+.atlas .stage .action {
+  order: -1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--card) 82%, #6bd3b5),
+    var(--card) 80%
+  );
+  border: 0;
+}
+.atlas .stage .action .holding {
+  margin: 6px 0 0;
+  padding: 0;
+}
+.atlas .stage .action .holding > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-block: 1px solid var(--atlas-line);
+  padding: 12px 0;
+}
+.atlas .stage .action .holding dt {
+  font: 550 0.9375rem/1.4 var(--font-ui);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.atlas .stage .action .holding dd {
+  font: 700 1.125rem/1.4 var(--font-ui);
+  color: var(--atlas-violet);
+  margin: 0;
+}
+.atlas .stage .action .actionReading strong {
+  font-size: clamp(26px, 2.3vw, 36px);
+}
+.atlas .stage .copy {
+  border: 0;
+}
+.atlas .stage .copy h2 {
+  font-size: clamp(23px, 2vw, 32px);
+  font-weight: 660;
+}
+@media (min-width: 1001px) {
+  .atlas .stage.stage {
+    grid-template-columns: minmax(0, 1.03fr) minmax(0, 0.86fr) minmax(0, 1.15fr);
+  }
+}
+@media (max-width: 760px) {
+  .atlas .stage .copy {
+    order: 0;
+  }
+  .atlas .stage .graphic {
+    order: 1;
+  }
+  .atlas .stage .action dl:not(.holding) > div:first-child {
+    display: block;
+  }
+}
+
+.atlas .stage .action .actionReading .eyebrow {
+  flex-basis: auto;
+}
+.atlas .stage .action dl.holding {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.atlas .stage .action dl.holding > div {
+  display: grid;
+  justify-content: start;
+  align-content: start;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+}
+.atlas .stage .action dl.holding dt {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.atlas .stage .action dl.holding dd {
+  font-size: clamp(1.25rem, 1.65vw, 1.625rem);
+  letter-spacing: -0.03em;
+}
+.atlas .diagram .orbitButtons button small {
+  text-transform: none;
+  font: 600 0.75rem/1.2 var(--font-ui);
+  letter-spacing: 0;
+  color: var(--atlas-label);
+}
+.atlas .diagram .orbitButtons button span {
+  font: 680 0.8125rem/1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.atlas .diagram .orbitButtons button[aria-pressed="true"] small {
+  color: var(--atlas-cyan);
+}
+.atlas .diagram .orbitButtons button {
+  gap: 4px;
+}
+.atlas .diagram .orbitButtons .orbit2 {
+  left: 87%;
+}
+.atlas .diagram .orbitButtons .orbit4 {
+  left: 13%;
+}
+:global(#auryn-app) .atlas .stage .action .signature {
+  position: relative;
+  display: grid;
+  gap: 9px;
+  align-content: center;
+  justify-items: stretch;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: #fff;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at top right, #1b777b, transparent 72%),
+    linear-gradient(114deg, #251c52, #483a96);
+  font: 550 0.85rem/1.35 var(--font-ui);
+}
+.signature:hover {
+  box-shadow: 0 4px 18px #473b952e;
+}
+.atlas .signature .actionReading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.13em;
+  font-size: 0.77rem;
+  color: #ccfff5;
+}
+.signature b {
+  margin-left: auto;
+  font-size: 1.1rem;
+}
+.atlas .stage .signature strong {
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: white;
+}
+.atlas .signature small {
+  font-size: 0.8125rem;
+  color: #e6eaff;
+}
+.signature .steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.signature .steps i {
+  height: 6px;
+  border-radius: 10px;
+  background: #ffffff40;
+}
+.signature .steps i[data-lit="true"] {
+  background: #72f8d2;
+  box-shadow: 0 0 9px #58fed955;
+}
+.atlas .stage .action dl.holding .combined {
+  grid-column: 1/-1;
+}
+.atlas .stage .action .holding dd {
+  overflow-wrap: anywhere;
+}
+.atlas .pastReadings {
+  margin-block: 18px;
+  border-top: 1px solid var(--line);
+}
+.pastReadings summary {
+  cursor: pointer;
+  font: 620 0.9375rem/1.5 var(--font-ui);
+  padding-block: 14px;
+  color: var(--plaid-focus);
+}
+.atlas .signature .actionReading {
+  flex-wrap: nowrap;
+}
+
+:global(#auryn-app) .atlas .stage .signature > button {
+  color: #b9ffea;
+  font: 650 0.875rem/1.35 var(--font-ui);
+  min-height: 26px;
+  padding: 0;
+  position: static;
+}
+.signature > button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.signature:focus-within {
+  outline: 3px solid var(--plaid-focus);
+  outline-offset: 4px;
+}
+.atlas .diagram {
+  container-type: inline-size;
+}
+.atlas .diagram .orbitButtons button {
+  width: 25%;
+  height: auto;
+  margin: 0;
+  transform: translate(-50%, -7.34cqw);
+  gap: 5px;
+}
+.atlas .diagram .orbitButtons button span {
+  height: 14.68cqw;
+  flex-shrink: 0;
+  font-size: clamp(0.69rem, 3.3cqw, 0.94rem);
+}
+.atlas .diagram .orbitButtons button small {
+  font-size: clamp(0.66rem, 3cqw, 0.8rem);
+  overflow-wrap: anywhere;
+}
+.atlas .action .rationale {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 8px;
+  line-height: 1.5;
+}
+.atlas .action .rationale > strong {
+  font: 650 clamp(17px, 1.1vw, 22px) / 1.28 var(--font-ui);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.atlas .action .rationale p,
+.atlas .stanceDetails p {
+  font-size: 0.91rem;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--muted);
+  max-width: 68ch;
+}
+.atlas .action .rationale button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card) 90%, #6c5fdd);
+  font-size: 0.92rem;
+  color: var(--plaid-focus);
+  text-align: left;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.atlas .action .rationale button small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.atlas .action .stanceDetails summary {
+  padding: 10px 0;
+  color: var(--plaid-focus);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.atlas .action .stanceDetails {
+  width: 100%;
+}
+
+/* Each facet is a price zone. The outline preserves the settled reading. */
+.atlas .stage.stage {
+  background: var(--atlas-panel);
+  min-height: 0;
+  border: 1px solid var(--atlas-line);
+  border-radius: 18px;
+}
+.atlas .stage .action {
+  background: var(--atlas-panel);
+  padding: clamp(14px, 1.25vw, 24px);
+  justify-content: flex-start;
+}
+:global(#auryn-app) .atlas .stage .action .signature {
+  background:
+    radial-gradient(ellipse at 100% 0, #126764, transparent 58%),
+    linear-gradient(120deg, #181936, #352778);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 6px;
+  padding: 18px;
+  container-type: inline-size;
+}
+.atlas .stage .signature > strong,
+.atlas .signature > small,
+.facets {
+  grid-column: 1/-1;
+}
+.atlas .stage .signature > button {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.facets {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  align-items: end;
+  padding-block: 3px;
+}
+.facets span {
+  display: grid;
+  place-items: center;
+  background: #ffffff1c;
+  color: #fff;
+  font: 650 0.85rem/1 var(--font-ui);
+  border-radius: 6px;
+  height: 30px;
+}
+.facets span:nth-child(2) {
+  height: 36px;
+}
+.facets span:nth-child(3) {
+  height: 42px;
+}
+.facets span:nth-child(4) {
+  height: 48px;
+}
+.facets span:nth-child(5) {
+  height: 54px;
+}
+.facets [data-closed="true"] {
+  box-shadow: inset 0 0 0 1.5px #b8c1fa;
+}
+.facets [aria-current="step"] {
+  background: #74f1ce;
+  color: #0d2636;
+  box-shadow: 0 2px 17px #55f5cf38;
+}
+@container (max-width:315px) {
+  .atlas .stage .signature > button {
+    grid-area: auto/1/auto/-1;
+    justify-self: start;
+  }
+}
+.atlas .stage .action > dl:not(.holding) {
+  margin: 0;
+  display: grid;
+  gap: 0;
+  width: 100%;
+}
+.atlas .stage .action > dl:not(.holding) > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 12px;
+  align-items: baseline;
+  padding: 9px 0;
+}
+.atlas .stage .action > dl:not(.holding) dt {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.875rem;
+}
+.atlas .stage .action > dl:not(.holding) dd {
+  margin: 0;
+  font: 630 0.9rem/1.4 var(--font-ui);
+}
+.atlas .notes {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.atlas .stage .copy {
+  background: var(--atlas-panel);
+  padding: clamp(16px, 1.6vw, 32px);
+  border-inline-start: 1px solid var(--atlas-line);
+}
+.atlas .stage .copy h2 {
+  font-weight: 720;
+  max-width: 23ch;
+  text-wrap: balance;
+}
+.atlas .stage .copy .active {
+  border-left: 3px solid var(--atlas-cyan);
+  padding-left: 16px;
+}
+.atlas .stage .copy .active strong {
+  color: var(--atlas-cyan);
+  font-weight: 720;
+  font-size: clamp(24px, 2vw, 38px);
+}
+.atlas .stage .graphic {
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--atlas-cyan) 9%, var(--atlas-panel)),
+    var(--atlas-panel) 72%
+  );
+}
+.atlas .stage .diagram {
+  max-width: 390px;
+}
+.atlas .stage .diagram .orbitButtons button[aria-pressed="true"] span {
+  color: white;
+  background: transparent;
+  text-shadow: 0 1px 2px #073931;
+}
+@media (min-width: 1001px) {
+  .atlas .stage.stage {
+    grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.atlas .stage .diagram .selectedNode {
+  fill: #086b65;
+  stroke: #086b65;
+}
+:global(#auryn-app) .atlas .stage .action .signature {
+  background:
+    radial-gradient(ellipse at right top, #204559, transparent 64%),
+    linear-gradient(120deg, #182039, #212044);
+}
+.atlas .stage .signature strong,
+.atlas .stage .copy h2,
+.atlas .stage .copy .active strong {
+  font-weight: 630;
+}
+.atlas .stage .signature .facets span {
+  height: 32px;
+  border-radius: 6px;
+}
+.atlas .stage .signature .facets [aria-current="step"] {
+  background: #94dfce;
+  box-shadow: none;
+}
+:global(#auryn-app) .atlas .stage .action .signature {
+  background: var(--auryn-wave);
+  padding-bottom: 50px;
+}
+.atlas .stage .signature .facets [aria-current="step"] {
+  color: #163935;
+  background: #adf3dc;
+}
+.atlas .stage .copy h2 {
+  font-weight: 600;
 }

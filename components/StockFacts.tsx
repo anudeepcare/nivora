@@ -5,9 +5,9 @@ import {
   headerBusinessMetrics,
   headerBusinessFamily,
 } from "@/lib/company-header";
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import type { Research } from "@/lib/types";
-import { amount, dateLabel } from "@/lib/format";
+import { amount, dateLabel, priceAmount } from "@/lib/format";
 import { Help } from "./Ui";
 import styles from "./StockFacts.module.css";
 
@@ -37,8 +37,13 @@ export function stockFactRows(r: Research) {
     ).values(),
   ].sort((a, b) => a.time.localeCompare(b.time));
   const latest = bars.at(-1);
-  const rows: { label: string; value: string; date: string; help: string }[] =
-    [];
+  const rows: {
+    label: string;
+    value: string;
+    date: string;
+    help: string;
+    range?: { low: number; high: number; last: number; end: string };
+  }[] = [];
   const cap = r.evidence?.highlights?.MarketCapitalization;
   const capObservation = r.evidence?.listingObservations?.marketCap;
   const update = r.evidence?.updatedAt?.slice(0, 10);
@@ -91,6 +96,12 @@ export function stockFactRows(r: Research) {
     const range = covered ? window : bars;
     const prices = range.map((b) => b.close);
     rows.push({
+      range: {
+        low: Math.min(...prices),
+        high: Math.max(...prices),
+        last: latest.close,
+        end: latest.time,
+      },
       label: covered ? "52-week closing range" : "Available closing range",
       value: `${amount(Math.min(...prices), r.quote.currency)} – ${amount(Math.max(...prices), r.quote.currency)}`,
       date: `${dateLabel(range[0].time)} – ${dateLabel(latest.time)}`,
@@ -121,6 +132,101 @@ export function stockFactRows(r: Research) {
       help: "The next earnings report date supplied by the data source, as of the stated dataset update. For example, a November 12 date is a scheduled report date, not the fiscal quarter end. Schedules can change; no trading-session time is inferred.",
     });
   return rows;
+}
+
+/** Keep the history marker anchored to a completed close even during trading. */
+export function QuoteContext({ research }: { research: Research }) {
+  const facts = useMemo(() => stockFactRows(research), [research]);
+  const history = facts.find((row) => row.range);
+  if (!history?.range) return null;
+  const { low, high, last, end } = history.range;
+  const display = (n: number) => priceAmount(n, research.quote.currency);
+  const volume = facts.find((row) => row.label.startsWith("Relative volume"));
+  const cap = facts.find((row) => row.label === "Market cap");
+  const earnings = facts.find(
+    (row) => row.label === "Next reported earnings date",
+  );
+  const fromHigh =
+    high > 0 && high !== low
+      ? ((last / high - 1) * 100).toFixed(1) + "%"
+      : null;
+  const position = high === low ? null : (last - low) / (high - low);
+  return (
+    <details data-quote-context="">
+      <summary>
+        <span data-history-band="">
+          <span>{history.label}</span>
+          <strong>
+            {display(low)}
+            {position !== null && (
+              <>
+                <span aria-hidden="true" data-close-track="">
+                  <i style={{ left: position * 100 + "%" }} />
+                </span>
+                {display(high)}
+              </>
+            )}
+          </strong>
+        </span>
+        {fromHigh && (
+          <span
+            data-off-high=""
+            title={"Last close vs. highest close · " + dateLabel(end)}
+          >
+            <span>From high</span>
+            <strong>{fromHigh === "-0.0%" ? "0.0%" : fromHigh}</strong>
+          </span>
+        )}
+        {volume && (
+          <span>
+            <span>Rel. volume</span>
+            <strong>{volume.value}</strong>
+          </span>
+        )}
+        {cap && (
+          <span data-cap="">
+            <span>{cap.label}</span>
+            <strong>{cap.value}</strong>
+          </span>
+        )}
+        <span aria-hidden="true" data-reveal="" />
+      </summary>
+      <div>
+        <p>
+          <strong>
+            Close {display(last)} · {dateLabel(end)}
+          </strong>
+          <br />
+          {position === null
+            ? "All available closes were equal."
+            : "The diamond marks the last completed close."}{" "}
+          Range from {history.date}.
+        </p>
+        {fromHigh && (
+          <p>
+            From high compares the last completed close with the highest close
+            in this range.
+          </p>
+        )}
+        {earnings && (
+          <p>
+            Next earnings {earnings.value} · {earnings.date}. Dates can change.
+          </p>
+        )}
+        {volume && (
+          <p>
+            Volume on {volume.date} was {volume.value} the average of the
+            previous 20 sessions.
+          </p>
+        )}
+        {cap && (
+          <p>
+            Market cap {cap.value} · {cap.date}
+          </p>
+        )}
+      </div>
+    </details>
+  );
 }
 
 export default function StockFacts({

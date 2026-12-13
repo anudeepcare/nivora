@@ -1,6 +1,5 @@
 "use client";
 import GuardrailReview from "./GuardrailReview";
-import QuickRead from "./QuickRead";
 import { optionsLiquidity } from "@/lib/options-liquidity";
 import { volatilityContext, rankContracts } from "@/lib/options-context";
 import OptionsSnapshot from "./OptionsSnapshot";
@@ -362,6 +361,12 @@ export default function OptionsDesk({
         .sort((a, b) => b.putOi - a.putOi)
         .find((b) => b.putOi > 0)
     : null;
+  const unverifiedDeliverables = displaySnapshot.some((c) => !c.standard);
+  const indicativeContracts = /^indicative feed\b/i.test(
+    chain?.frequency ?? "",
+  );
+  const underlyingBasis =
+    research.quote.session?.trim() || dateLabel(research.quote.asOf);
   const observed = summary.asOf
     ? dateLabel(summary.asOf)
     : "No observation for this expiry";
@@ -392,17 +397,10 @@ export default function OptionsDesk({
     (c) => c.delta !== null && c.type === "call",
   );
   return (
-    <div className={deskStyles.desk}>
+    <div className={deskStyles.desk} data-chain-desk="">
       {!!contracts.length && (
         <>
-          <div className={deskStyles.orientation}>
-            <strong>Options, in context</strong>
-            <p>
-              Choose an expiration, explore price levels, then inspect a
-              contract or try it with simulated cash.
-            </p>
-          </div>
-          <header className={deskStyles.commandBar}>
+          <header className={deskStyles.commandBar} data-chain-nav="">
             <label className={deskStyles.expiryControl}>
               <span>Expiration date</span>
               <select
@@ -491,17 +489,6 @@ export default function OptionsDesk({
           </button>
         </p>
       )}
-      {!!contracts.length && chain?.message && (
-        <p className={deskStyles.options_notice}>{chain.message}</p>
-      )}
-      {!!contracts.length && displaySnapshot.some((c) => !c.standard) && (
-        <p className={deskStyles.options_notice}>
-          Reported contract Greeks are available under Calls &amp; puts. Their
-          independent observation time is not supplied. Unverified deliverables
-          are excluded from position sizing, payoff and gamma-exposure
-          calculations.
-        </p>
-      )}
       {busy && (
         <p role="status" className={deskStyles.options_loading}>
           Loading contract prices…
@@ -525,33 +512,39 @@ export default function OptionsDesk({
         </section>
       ) : (
         <>
-          <QuickRead
-            title="The options snapshot"
-            items={[
-              {
-                label: "Selected expiration",
-                value: expiryLabel(active),
-                detail: `${days} days · ${displaySnapshot.length} contracts in this snapshot.`,
-              },
-              ...(summary.straddle !== null && spot > 0
-                ? [
-                    {
-                      label: "Option-priced range",
-                      value: `${amount(Math.max(0, spot - summary.straddle))} – ${amount(spot + summary.straddle)}`,
-                      detail:
-                        "At-the-money straddle estimate, not a guaranteed range.",
-                      tone: "caution" as const,
-                    },
-                  ]
-                : []),
-              {
-                label: "Read before choosing a contract",
-                value: "Check spread and liquidity",
-                detail:
-                  "Exposure estimates describe positioning; they do not establish direction.",
-              },
-            ]}
-          />
+          <dl
+            className={deskStyles.snapshotStrip}
+            aria-label="Options snapshot"
+          >
+            <div>
+              <dt>Loaded contracts</dt>
+              <dd>{displaySnapshot.length.toLocaleString()}</dd>
+              <small>
+                · {days} {days === 1 ? "day" : "days"} to expiry
+              </small>
+            </div>
+            {summary.straddle !== null && spot > 0 && (
+              <div>
+                <dt>Option-priced range</dt>
+                <dd>
+                  {amount(Math.max(0, spot - summary.straddle))} –{" "}
+                  {amount(spot + summary.straddle)}
+                </dd>
+              </div>
+            )}
+          </dl>
+          {view === "positioning" && (
+            <>
+              <MarketWorkspace
+                contracts={contracts}
+                spot={spot}
+                symbol={research.company.symbol}
+                complete={!!chain?.complete}
+                expiry={active}
+                onContracts={() => setView("chain")}
+              />
+            </>
+          )}
           <div
             className={deskStyles.marketLine}
             aria-label="Selected options snapshot"
@@ -564,27 +557,46 @@ export default function OptionsDesk({
                   : "Not priced"}
               </span>
             </strong>
-            <small>
-              Underlying quote · {optionsObservationTime(research.quote.asOf)} ·{" "}
-              {research.quote.source || "Source not supplied"} ·{" "}
-              {research.quote.session || "Session not supplied"}
-              {research.quote.stale ? " · stale" : ""}
-            </small>
-            <small>
-              Contract observation date · {observed}. The stock header may show
-              a settled close; this workspace uses the research quote above.
+            <small className={deskStyles.snapshotBasis}>
+              Underlying · {underlyingBasis} ·{" "}
+              {summary.asOf ? `Contracts dated ${observed}` : observed}
+              {indicativeContracts &&
+                " · Indicative contracts · not executable"}
+              {!chain?.complete && " · Partial snapshot"}
+              {unverifiedDeliverables &&
+                " · Verified contracts only for sizing"}
+              {research.quote.stale && " · Stale underlying quote"}
             </small>
             <details className={deskStyles.dataHelp}>
               <summary>Data & definitions</summary>
               <div>
                 <p>
+                  Underlying quote ·{" "}
+                  {optionsObservationTime(research.quote.asOf)} ·{" "}
+                  {research.quote.source || "Source not supplied"} ·{" "}
+                  {research.quote.session || "Session not supplied"}
+                  {research.quote.stale ? " · stale" : ""}.
+                </p>
+                <p>
+                  Contract observation date · {observed}. The stock header may
+                  show a settled close; this workspace uses the research quote
+                  above.
+                </p>
+                <p>
                   {chain?.frequency || "Snapshot pricing"}.{" "}
                   {!chain?.complete &&
                     "Partial chain; totals cover only returned contracts."}{" "}
-                  Underlying observation:{" "}
-                  {optionsObservationTime(research.quote.asOf)}. Confirm
-                  execution prices with your broker.
+                  Confirm execution prices with your broker.
                 </p>
+                {chain?.message && <p>{chain.message}</p>}
+                {unverifiedDeliverables && (
+                  <p>
+                    Reported contract Greeks are available under Calls &amp;
+                    puts. Their independent observation time is not supplied.
+                    Unverified deliverables are excluded from position sizing,
+                    payoff and gamma-exposure calculations.
+                  </p>
+                )}
                 <p>
                   Quote quality · {quoteQuality.twoSided}/
                   {quoteQuality.contracts} contracts have two-sided quotes.
@@ -616,18 +628,6 @@ export default function OptionsDesk({
             </details>
           </div>
           {view === "positioning" && (
-            <>
-              <MarketWorkspace
-                contracts={contracts}
-                spot={spot}
-                symbol={research.company.symbol}
-                complete={!!chain?.complete}
-                expiry={active}
-                onContracts={() => setView("chain")}
-              />
-            </>
-          )}
-          {view === "positioning" && (
             <div className={deskStyles.secondaryTools}>
               <OptionsExpiryComparison
                 contracts={contracts}
@@ -643,14 +643,13 @@ export default function OptionsDesk({
                 (c) =>
                   c.volume != null && Number.isFinite(c.volume) && c.volume > 0,
               ) && (
-                <details>
-                  <summary>Most traded strikes</summary>
+                <section aria-label="Most traded strikes">
                   <OptionsSnapshot
                     contracts={summary.rows}
                     spot={spot}
                     expiry={active}
                   />
-                </details>
+                </section>
               )}
               {(hasGamma || hasOi) && (
                 <div>
@@ -742,11 +741,11 @@ export default function OptionsDesk({
                   </article>
                 </div>
                 {volatility.term.length > 0 && (
-                  <details>
-                    <summary>
+                  <section aria-label="Volatility term structure">
+                    <h4>
                       Term structure · {volatility.term.length} loaded
                       expirations
-                    </summary>
+                    </h4>
                     <div className={deskStyles.options_scroll}>
                       <table>
                         <thead>
@@ -769,12 +768,8 @@ export default function OptionsDesk({
                         </tbody>
                       </table>
                     </div>
-                  </details>
+                  </section>
                 )}
-                <p>
-                  Implied volatility describes option pricing, not the direction
-                  of the next move.
-                </p>
               </section>
               {!!summary.profile.length && (
                 <section className={deskStyles.options_card}>

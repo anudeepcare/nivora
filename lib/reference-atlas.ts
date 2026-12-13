@@ -1,3 +1,4 @@
+import { currentPace } from "./current-pace.ts";
 import { scenarioHeadline } from "./scenario-headline.ts";
 import { consensusOutlook } from "./outlook.ts";
 import { aurynDecision } from "./auryn-decision.ts";
@@ -31,7 +32,11 @@ export type AtlasSignal = {
 };
 const finite = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
-export function referenceAtlas(research: Research) {
+export function referenceAtlas(
+  research: Research,
+  asOf = Date.parse(research.retrievedAt),
+  fiscalEnd?: string,
+) {
   const brief = researchBrief(research);
   const catalyst = earningsCalendar(research, Date.parse(research.retrievedAt));
   const holders = (research.evidence?.holders ?? []).filter(
@@ -59,6 +64,7 @@ export function referenceAtlas(research: Research) {
   const projection = selectedScenarioProjection(
     scenarioResearchInput(research),
     !!decision.valuation,
+    fiscalEnd,
   );
   const extreme =
     projection.available &&
@@ -216,12 +222,52 @@ export function referenceAtlas(research: Research) {
       score: null,
     },
   ];
-  const reading = brief.accumulation.forming ?? brief.accumulation;
-  const multiplier = finite(reading.multiplier);
+  if (research.company.assetType === "crypto") {
+    const move = (sessions: number): AtlasSignal => {
+      const from = riskBars.at(-sessions - 1),
+        to = riskBars.at(-1);
+      return {
+        label: sessions + " sessions",
+        metricLabel: sessions + " SESSIONS",
+        unit: "percent",
+        target: "Technicals",
+        score: null,
+        value:
+          from && to && from.close > 0
+            ? finite((to.close / from.close - 1) * 100)
+            : null,
+        detail:
+          from && to
+            ? "Settled close change from " + from.time + " to " + to.time + "."
+            : "Needs " + (sessions + 1) + " settled closes.",
+      };
+    };
+    signals.splice(0, 6, move(30), move(7), signals[2], move(90), move(180), {
+      ...signals[5],
+      target: "Technicals",
+    });
+  }
+  const current = currentPace(brief.accumulation, asOf);
+  const reading = current.provisional
+    ? brief.accumulation.forming
+    : brief.accumulation;
+  const multiplier = current.level;
+  const completed =
+    current.historicalLevel !== null &&
+    Date.parse(current.historicalDate ?? "") <= asOf;
   return {
     brief,
+    actionLabels: decision.actionLabels,
+    context: decision.context,
+    targetComparison:
+      decision.context &&
+      !research.company.foreignListing &&
+      /^[A-Z]{3}$/.test(research.quote.currency)
+        ? consensusOutlook(research)
+        : null,
     signals,
     cases,
+    reference: decision.reference,
     referenceRange,
     horizon: usable?.years ?? null,
     outcome,
@@ -232,14 +278,26 @@ export function referenceAtlas(research: Research) {
       multiplier <= 4
         ? multiplier
         : null,
-    paceState: brief.accumulation.forming ? "forming" : "confirmed",
-    paceDate: reading.date,
-    paceReason: reading.reason,
+    hasCompleted: completed,
+    paceState:
+      multiplier === null
+        ? "unavailable"
+        : current.provisional
+          ? "forming"
+          : "confirmed",
+    paceDate: current.date,
+    paceReason:
+      multiplier === null && completed
+        ? "No recent reading is available. The previous close is shown for context."
+        : reading?.reason,
   };
 }
 
 /** Presentation precision only; original model horizon remains unchanged. */
 export function atlasHorizonLabel(years: number | null | undefined): string {
   if (years == null || !Number.isFinite(years) || years <= 0) return "";
-  return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(years)} years`;
+  const label = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 1,
+  }).format(years);
+  return `${label} ${label === "1" ? "year" : "years"}`;
 }

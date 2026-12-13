@@ -1,5 +1,7 @@
 "use client";
+import plaidDiscovery from "./PlaidDiscovery.module.css";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 const EtfScreener = dynamic(() => import("./EtfScreener"));
@@ -19,26 +21,31 @@ import OptionsMarketOverview from "./OptionsMarketOverview";
 /** Market observations are independent of the currently researched ticker. */
 export default function OptionsMarketPage() {
   const { demo } = useProduct();
-  const [view, setView] = useState("options");
+  const [view, setView] = useState("stocks");
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   return (
-    <section className={layout.page} aria-labelledby="market-options-title">
-      <header className={layout.pageHeader}>
+    <section
+      className={`${layout.page} ${plaidDiscovery.market}`}
+      aria-labelledby="market-options-title"
+      data-market-workspace=""
+    >
+      <header
+        className={layout.pageHeader}
+        data-workspace-heading
+        data-plaid-tone="teal"
+      >
         <h1 id="market-options-title">Explore the market</h1>
         <p>
-          Screen stocks, inspect market-wide options, or open one categorized
-          tracker, sentiment snapshot or alternative index.
+          Screen stocks and ETFs, or explore market-wide options and events.
         </p>
         <p>
           <Link href={`${prefix}/research`}>
-            Research a ticker and its contracts ↗
+            Research a ticker <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </p>
       </header>
       {demo ? (
-        <p role="status">
-          Market-wide observations are not included in this design preview.
-        </p>
+        <StockScreener preview />
       ) : (
         <>
           <label className={layout.mobileViewChoice}>

@@ -20,18 +20,9 @@
 .basis {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   margin-top: 5px;
-}
-.supporting {
-  margin-top: 20px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-}
-.supporting > * {
-  min-width: 0;
 }
 .events.events {
   padding: 0;
@@ -82,7 +73,7 @@
     padding: 12px;
   }
   .basis {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 .events.events .calendarPanel .calendarDay {
@@ -103,7 +94,7 @@
   border: 1px solid var(--line);
   border-radius: 7px;
   background: transparent;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .eventFilters button[aria-pressed="true"] {
@@ -162,7 +153,7 @@
   align-items: start;
 }
 .metric.metric h3 {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .metric.metric > strong {
@@ -180,7 +171,7 @@
 
 /* Reference evidence rhythm: readable dates and compact real-data charts. */
 .basis {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .metric.metric {
@@ -190,7 +181,7 @@
   min-height: 44px;
   display: flex;
   align-items: center;
-  font-size: 12px;
+  font-size: 14px;
 }
 .calendarPanel,
 .streamPanel {
@@ -209,7 +200,7 @@
 .eventFilters button {
   min-height: 44px;
   border-color: transparent;
-  font-size: 12px;
+  font-size: 14px;
 }
 .eventFilters button[aria-pressed="true"] {
   background: var(--card);
@@ -226,7 +217,7 @@
     padding: 14px;
   }
   .basis {
-    font-size: 12px;
+    font-size: 14px;
   }
 }
 
@@ -249,7 +240,7 @@
   outline-offset: 2px;
 }
 .basis {
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 :global([data-theme="dark"]) .metric {
@@ -260,12 +251,162 @@
 }
 @media (max-width: 650px) {
   .basis {
-    font-size: 12px;
+    font-size: 14px;
   }
   .eventFilters {
     width: 100%;
   }
   .eventFilters button {
     flex: 1 1 auto;
+  }
+}
+
+/* Calendar and indicator evidence share a deliberate, responsive card grid. */
+.lens.lens {
+  display: grid;
+  gap: 18px;
+}
+.lens > * {
+  min-width: 0;
+}
+.eventsSupporting,
+.indicatorSupporting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-width: 0;
+}
+.eventsSupporting > *,
+.indicatorSupporting > * {
+  min-width: 0;
+  margin-block: 0;
+}
+.eventsSupporting > :global(.earnings-workspace) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.eventsSupporting > :global(.depth-news) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.eventsSupporting > :global(.earnings-workspace) > header {
+  margin-block-start: 0;
+}
+.indicatorSupporting :global(.depth-advanced .professional-tabs) {
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 4px 8px;
+}
+.indicatorSupporting :global(.depth-advanced .professional-tabs) > button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.eventsSupporting :global(.depth-news .evidence-with-activity) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(10px, 1.2vw, 16px);
+}
+.eventsSupporting
+  :global(.depth-news .evidence-with-activity:not(:has(> :nth-child(3)))) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.eventsSupporting :global(.depth-news .evidence-with-activity > .au-panel) {
+  margin: 0;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.eventsSupporting :global(.depth-news .evidence-with-activity .source-row) {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
+.eventsSupporting :global(.activity-items) {
+  display: grid;
+  gap: 14px;
+}
+.eventsSupporting :global(.activity-items h3) {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+.eventsSupporting :global(.activity-next > p) {
+  margin: 3px 0 0;
+}
+.eventsSupporting :global(.activity-trades .stat-pair) {
+  gap: 8px;
+  align-items: start;
+  padding: 7px 0;
+  font-size: 14px;
+}
+.eventsSupporting :global(.activity-trades .stat-pair span) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.eventsSupporting :global(.activity-trades .stat-pair strong) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.eventsSupporting :global(.activity-trades .transaction-note) {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+@media (max-width: 850px) {
+  .eventsSupporting :global(.depth-news .evidence-with-activity),
+  .eventsSupporting
+    :global(.depth-news .evidence-with-activity:not(:has(> :nth-child(3)))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .lens.lens,
+  .eventsSupporting,
+  .indicatorSupporting {
+    gap: 12px;
+  }
+}
+
+.eventsSupporting :global(.activity-items h3) {
+  font-size: 16px;
+  font-weight: 650;
+}
+.eventsSupporting :global(.evidence-with-activity:has(> :only-child)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lens .grid {
+  border: 0;
+  gap: 1px;
+  border-radius: 10px;
+}
+.lens .metric.metric {
+  padding: var(--reading-inset);
+}
+.events.events .eventColumns {
+  gap: var(--reading-gap);
+}
+.events .calendarPanel,
+.events .streamPanel {
+  padding: var(--reading-inset);
+  border: 0;
+  border-radius: 10px;
+}
+.eventFilters {
+  row-gap: 4px;
+}
+@media (min-width: 1300px) {
+  .lens[aria-label="Indicators lens"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .lens[aria-label="Indicators lens"] > * {
+    grid-column: 1/-1;
+    min-width: 0;
   }
 }

@@ -95,9 +95,9 @@ export default function PriceStudyChart({
             type="button"
             className="btn"
             aria-pressed={showReferences}
-            onClick={() => setShowReferences(!showReferences)}
+            onClick={() => setShowReferences((shown) => !shown)}
           >
-            {showReferences ? "Hide" : "Show"} references
+            Reference lines
           </button>
         )}
         {onOptions && (
@@ -107,16 +107,19 @@ export default function PriceStudyChart({
         )}
       </div>
       <PriceChart
+        currency={research.quote.currency}
         bars={bars}
         range={range}
         style={style}
         contrast={contrast}
-        compactLevelTitles={!overlay}
+        referenceValuesInLegend={!overlay}
         levels={overlay ? levels : showReferences ? references : []}
       />
       {!overlay && references.length > 0 && (
         <details className={s.referenceDetails} open>
-          <summary>Reference prices</summary>
+          <summary>
+            Reference prices{!showReferences && " · not plotted"}
+          </summary>
           <div className={s.references} aria-label="Chart references">
             {references.map((row) => (
               <span key={row.label}>
@@ -127,7 +130,7 @@ export default function PriceStudyChart({
           </div>
         </details>
       )}
-      <details className="chart-context" open>
+      <details className="chart-context">
         <summary>Price range & completed volume</summary>
         <StockFacts research={research} priceContext />
       </details>

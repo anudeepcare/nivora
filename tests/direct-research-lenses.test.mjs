@@ -14,8 +14,8 @@ test('events and indicators expose core content without workspace navigation',()
 test('wall keeps reporting basis with each metric and uses one continuous grid',()=>{
  const s=read('IndicatorOverview.tsx');
  assert.match(s,/group\.label/);
- assert.match(s,/wall\.grid/);
- assert.match(read('DirectResearchLenses.module.css'),/repeat\(4, minmax\(0, 1fr\)\)/);
+ assert.match(s,/coverage\.board/);
+ assert.match(read('IndicatorOverview.module.css'),/repeat\(3, minmax\(0, 1fr\)\)/);
 });
 test('event stream avoids unsupported impact claims',()=>{
  const s=read('CompanyEventCalendar.tsx');

@@ -61,10 +61,13 @@ function shell(
   let signOutCalls = 0;
   const Shell = load("components/Shell.tsx", "Shell", {
     usePathname: () => location.pathname,
+    useSearchParams: () => new URLSearchParams(location.search),
+    PanelLeftClose: empty,
+    PanelLeftOpen: empty,
     useRouter: () => ({ push: (url) => pushes.push(url) }),
     useProduct: () => ({
       theme: "light",
-      workspace: { email: "person@example.com" },
+      workspace: { email: "person@example.com", watchlist: [] },
     }),
     useState: (value) => [value, () => {}],
     signOutAndRedirect: async () => { signOutCalls++; },
@@ -86,7 +89,7 @@ function shell(
     Sun: empty,
     Moon: empty,
     X: empty,
-    Bell: empty,
+    History: empty,
     LayoutGrid: empty,
     Compass: empty,
     FlaskConical: empty,
@@ -153,6 +156,7 @@ function settings(demo, overrides = {}) {
     useEffect: (fn) => effects.push(fn),
     Link: "Link",
     PageHeading: empty,
+    Radio: empty, Palette: empty, BookOpen: empty, UserRound: empty,
     DisplayPreferences: empty,
     ResearchPreferenceControls: empty,
     SettingsExperience: empty,

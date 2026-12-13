@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 474" fill="none">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2=".8">
+      <stop stop-color="#ffffff"/><stop offset=".52" stop-color="#f1efff"/><stop offset="1" stop-color="#b7b6ff"/>
+    </linearGradient>
+    <linearGradient id="iris"><stop stop-color="#9585ff"/><stop offset=".46" stop-color="#6351cd"/><stop offset=".54" stop-color="#4535aa"/><stop offset="1" stop-color="#8c7dfb"/></linearGradient>
+    <linearGradient id="jade"><stop stop-color="#95edda"/><stop offset=".46" stop-color="#30acaa"/><stop offset=".57" stop-color="#158180"/><stop offset="1" stop-color="#4bc7b7"/></linearGradient>
+    <linearGradient id="sun"><stop stop-color="#ffdf93"/><stop offset=".46" stop-color="#f1b24b"/><stop offset=".6" stop-color="#c87b24"/><stop offset="1" stop-color="#fdd080"/></linearGradient>
+    <linearGradient id="tide" x2=".06" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#7d6de9"/></linearGradient>
+    <linearGradient id="fill" x2="0" y2="1"><stop stop-color="#a69aff" stop-opacity=".78"/><stop offset="1" stop-color="#6750cc" stop-opacity=".06"/></linearGradient>
+    <radialGradient id="bloom"><stop stop-color="#8879ed" stop-opacity=".28"/><stop offset="1" stop-color="#786ae4" stop-opacity="0"/></radialGradient>
+    <path id="plane" d="M83 142Q60 130 83 118L277 18Q300 6 323 18L517 118Q540 130 517 142L323 242Q300 254 277 242Z"/>
+    <path id="rim" d="M71.5 130V144Q71.5 151 83 156L277 256Q300 268 323 256L517 156Q528.5 151 528.5 144V130L300 242Z"/>
+    <pattern id="net" width="72" height="36" patternUnits="userSpaceOnUse"><path d="M0 0L72 36M0 36L72 0" stroke="#6c60cc" opacity=".23" stroke-width="1"/></pattern>
+    <clipPath id="clip"><use href="#plane"/></clipPath>
+    <g id="spark"><path d="M0 -9Q0 0 9 0Q0 0 0 9Q0 0 -9 0Q0 0 0 -9" fill="currentColor"/></g>
+  </defs>
+  <ellipse cx="300" cy="343" rx="284" ry="131" fill="url(#bloom)"/>
+  <g stroke="#8d85ce" stroke-width="1.2" opacity=".5">
+    <path d="M29 151 270 27Q300 12 330 27L570 151M29 310 270 434Q300 449 330 434L570 310" stroke-dasharray="3 6"/>
+    <path d="M46 164V296M554 164V296" stroke-dasharray="2 5"/>
+  </g>
+  <g transform="translate(0 160)">
+    <use href="#rim" fill="url(#sun)"/><use href="#plane" fill="#ffdfa2" stroke="#fff6cd" stroke-width="2"/>
+    <g clip-path="url(#clip)"><use href="#plane" y="-27" fill="#bc6535" opacity=".24"/></g>
+    <path d="M142 154l148 76M168 158l122 62M455 152l-126 65" stroke="#fff7dd" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(0 90)">
+    <use href="#rim" fill="url(#jade)"/><use href="#plane" fill="#92edda" stroke="#e1fff6" stroke-width="2"/>
+    <g clip-path="url(#clip)"><use href="#plane" y="-34" fill="#03686e" opacity=".35"/><use href="#plane" fill="url(#net)"/></g>
+    <path d="M137 151l63 33M209 189l37 19M256 213l16 8M361 198l99-50" stroke="#f2fffb" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(0 14)">
+    <use href="#rim" fill="url(#iris)"/><use href="#plane" fill="url(#glass)" stroke="white" stroke-width="2"/>
+    <use href="#plane" fill="url(#net)"/>
+    <path d="M134 133l76 -3 30 -38 46 6 32 -33 49 7 66 -59v86l-187 97Z" fill="url(#fill)"/>
+    <path d="M134 133l76 -3 30 -38 46 6 32 -33 49 7 66 -59" stroke="url(#iris)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M433 14v88l-187 96" stroke="#6457b5" stroke-width="1.7" stroke-dasharray="3 5"/>
+    <circle cx="240" cy="92" r="5.5" fill="#6750cc" stroke="white" stroke-width="2"/>
+    <circle cx="367" cy="72" r="5.5" fill="#6750cc" stroke="white" stroke-width="2"/>
+    <rect transform="rotate(45 433 13)" x="419" y="-1" width="28" height="28" rx="5" fill="#efb35e" stroke="white" stroke-width="3"/>
+    <g fill="url(#tide)">
+      <path d="M298 190l18 -9v16l-18 9zM327 161l18 -9v30l-18 9zM356 161l18 -9v15l-18 9zM385 126l18 -9v35l-18 9zM414 125l18 -9v21l-18 9z"/>
+    </g>
+  </g>
+  <g color="#9283ed"><use href="#spark" x="127" y="48"/><use href="#spark" x="509" y="344"/></g>
+  <use href="#spark" x="70" y="356" color="#31b8a5"/>
+</svg>

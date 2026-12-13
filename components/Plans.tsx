@@ -47,93 +47,124 @@ export function PricingCards({
   const owner = access?.owner;
   return (
     <div className={`pricing-cards ${layout.cards}`}>
-      {(["pro", "free"] as const).map((plan) => (
-        <section
-          key={plan}
-          className={plan === "pro" ? "pricing-pro" : ""}
-          aria-label={`${plan === "free" ? "Free" : "Pro"} plan`}
-        >
-          <div className="pricing-card-title">
-            <div>
-              <h2>{plan === "free" ? "Free" : "Pro"}</h2>
-              {plan === "pro" && (
-                <span className="pricing-recommended">
-                  Most complete research
+      {(["pro", "free"] as const).map((plan) => {
+        const features = included(plan);
+        const highlights = (
+          plan === "pro"
+            ? (["value", "options", "portfolio", "advanced"] as Feature[])
+            : (["overview", "news", "home"] as Feature[])
+        )
+          .filter((k) => features.includes(k))
+          .slice(0, 2);
+        const more = features.filter((k) => !highlights.includes(k));
+        return (
+          <section
+            key={plan}
+            data-plan={plan}
+            className={plan === "pro" ? "pricing-pro" : ""}
+            aria-label={`${plan === "free" ? "Free" : "Pro"} plan`}
+          >
+            <div className="pricing-card-title">
+              <div>
+                <span className="tier-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" width="38" height="38">
+                    <path fill="currentColor" d="M3 17 13 6h14l10 11-17 18Z" />
+                    <path
+                      fill="#fff"
+                      opacity=".48"
+                      d="m3 17 10-11 1 11zm11 0 6-11 6 11Z"
+                    />
+                    <path fill="#112756" opacity=".22" d="M26 17h11L20 35Z" />
+                    <path fill="#fff" opacity=".26" d="m14 17 6 18L3 17Z" />
+                  </svg>
+                </span>
+                <h2>{plan === "free" ? "Free" : "Pro"}</h2>
+              </div>
+              {!publicPage && access?.plan === plan && (
+                <span className="plan-pill">
+                  {owner ? "Included" : "Current plan"}
                 </span>
               )}
             </div>
-            {!publicPage && access?.plan === plan && (
-              <span className="plan-pill">
-                {owner ? "Included" : "Current plan"}
-              </span>
-            )}
-          </div>
-          <p className="pricing-amount">
-            {plan === "free" ? "$0" : "$2.99"}
-            <small>{plan === "free" ? " / forever" : " / month"}</small>
-          </p>
-          <p>
-            {plan === "free"
-              ? "Get to know a company."
-              : "Go deeper before your next decision."}
-          </p>
-          {publicPage ? (
-            <Link
-              className={`button ${plan === "pro" ? "primary" : ""}`}
-              href={
-                plan === "free" ? "/login?mode=signup" : "/login?next=%2Fplans"
-              }
-            >
-              {plan === "free" ? "Get started free" : "Explore Pro"}
-            </Link>
-          ) : plan === "free" ? (
-            access?.plan === "free" && access.admitted ? (
-              <Link className="button" href="/overview">
-                Continue with Free
+            <p className="pricing-amount">
+              {plan === "free" ? "$0" : "$2.99"}
+              <small>{plan === "free" ? " / forever" : " / month"}</small>
+            </p>
+
+            {publicPage ? (
+              <Link
+                className={`button ${plan === "pro" ? "primary" : ""}`}
+                href={
+                  plan === "free"
+                    ? "/login?mode=signup"
+                    : "/login?next=%2Fplans"
+                }
+              >
+                {plan === "free" ? "Get started free" : "Explore Pro"}
               </Link>
+            ) : plan === "free" ? (
+              access?.plan === "free" && access.admitted ? (
+                <Link className="button" href="/overview">
+                  Continue with Free
+                </Link>
+              ) : (
+                <span className="pricing-current">
+                  {access?.plan === "free"
+                    ? "Your current plan"
+                    : "Always available"}
+                </span>
+              )
             ) : (
-              <span className="pricing-current">
-                {access?.plan === "free"
-                  ? "Your current plan"
-                  : "Always available"}
-              </span>
-            )
-          ) : (
-            <button
-              className="button primary"
-              disabled={
-                busy ||
-                owner ||
-                (access?.plan === "pro" && access.source !== "complimentary") ||
-                !ready
-              }
-              onClick={onUpgrade}
-            >
-              {busy
-                ? "Opening…"
-                : owner
-                  ? "Included with owner access"
-                  : access?.source === "complimentary" && ready
-                    ? "Subscribe for $2.99/month"
-                    : access?.plan === "pro"
-                      ? "Your Pro access"
-                      : ready
-                        ? "Upgrade to Pro"
-                        : "Coming soon"}
-            </button>
-          )}
-          <ul>
-            <li>
-              {plan === "pro"
-                ? "Unlimited company research"
-                : "100 companies / month"}
-            </li>
-            {included(plan).map((k) => (
-              <li key={k}>{featureNames[k]}</li>
-            ))}
-          </ul>
-        </section>
-      ))}
+              <button
+                className="button primary"
+                disabled={
+                  busy ||
+                  owner ||
+                  (access?.plan === "pro" &&
+                    access.source !== "complimentary") ||
+                  !ready
+                }
+                onClick={onUpgrade}
+              >
+                {busy
+                  ? "Opening…"
+                  : owner
+                    ? "Included with owner access"
+                    : access?.source === "complimentary" && ready
+                      ? "Subscribe for $2.99/month"
+                      : access?.plan === "pro"
+                        ? "Your Pro access"
+                        : ready
+                          ? "Upgrade to Pro"
+                          : "Coming soon"}
+              </button>
+            )}
+            <ul className="tier-highlights">
+              <li>
+                {plan === "pro"
+                  ? "Unlimited company research"
+                  : "100 companies / month"}
+              </li>
+              {highlights.map((k) => (
+                <li key={k}>{featureNames[k]}</li>
+              ))}
+            </ul>
+            {more.length > 0 && (
+              <details className="tier-extras">
+                <summary>
+                  {more.length} more{" "}
+                  {more.length === 1 ? "feature" : "features"}
+                </summary>
+                <ul>
+                  {more.map((k) => (
+                    <li key={k}>{featureNames[k]}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -232,7 +263,11 @@ function SignedInPlans() {
           )}
         </section>
       )}
-      <section className="plan-account-row" aria-label="Your membership">
+      <section
+        className="plan-account-row"
+        data-atlas="membership"
+        aria-label="Your membership"
+      >
         <div>
           <strong>
             {owner
@@ -280,18 +315,33 @@ function SignedInPlans() {
             Manage or cancel subscription
           </button>
         ) : null}
+        {billing && (
+          <details
+            className="billing-notes"
+            open={
+              !!(
+                billing.canManage &&
+                (!billing.ready || sub?.cancel_at_period_end)
+              )
+            }
+          >
+            <summary>
+              {billing.canManage
+                ? "Billing & cancellation"
+                : "No billing account linked"}
+            </summary>
+            <p className="plans-footnote plan-billing-status" role="status">
+              {billing.canManage
+                ? billing.ready
+                  ? sub?.cancel_at_period_end
+                    ? "Cancellation is scheduled. Open Stripe to review your access end date and available options."
+                    : "Open Stripe to manage billing or cancel your subscription. Review the effective date and confirm there; opening the portal does not cancel anything. If cancellation is not offered, contact billing support using your Stripe receipt."
+                  : "Subscription management is temporarily unavailable. No subscription has been cancelled. Contact billing support using your Stripe receipt."
+                : "No Stripe billing account is linked to this sign-in. Free and complimentary access do not require cancellation. If you paid using another account or provider, manage the subscription there."}
+            </p>
+          </details>
+        )}
       </section>
-      {billing && (
-        <p className="plans-footnote" role="status">
-          {billing.canManage
-            ? billing.ready
-              ? sub?.cancel_at_period_end
-                ? "Cancellation is scheduled. Open Stripe to review your access end date and available options."
-                : "Open Stripe to manage billing or cancel your subscription. Review the effective date and confirm there; opening the portal does not cancel anything. If cancellation is not offered, contact billing support using your Stripe receipt."
-              : "Subscription management is temporarily unavailable. No subscription has been cancelled. Contact billing support using your Stripe receipt."
-            : "No Stripe billing account is linked to this sign-in. Free and complimentary access do not require cancellation. If you paid using another account or provider, manage the subscription there."}
-        </p>
-      )}
       <PricingCards
         config={billing?.config}
         access={a}
@@ -319,33 +369,26 @@ export default function Plans({
 }) {
   return (
     <div
+      data-plaid-page="plans"
+      data-membership={!publicPage ? "account" : undefined}
       className={`plans-page ${layout.page} ${publicPage ? "plans-public" : ""}`}
     >
       {publicPage && (
-        <nav aria-label="Plans navigation">
+        <nav aria-label="Plans navigation" data-phone-header="plans">
           <Link href="/" className="brand-link">
             <img src="/icon.svg" width="32" height="32" alt="" /> AURYN
           </Link>
           <Link href="/login">Sign in →</Link>
         </nav>
       )}
-      <header className="plans-heading">
-        <span className="eyebrow">AURYN membership</span>
-        <h1>
-          {publicPage ? "More clarity. Your choice." : "Your membership."}
-        </h1>
-        <p>
-          {publicPage
-            ? "Start free. Go deeper with Pro."
-            : "Your plan, billing and research access."}
-        </p>
+      <header className="plans-heading" data-reading-heading="">
+        <h1>{publicPage ? "AURYN plans" : "Your membership"}</h1>
+        {publicPage && <p>Start free. Upgrade when you need more detail.</p>}
       </header>
       {publicPage ? <PricingCards /> : <SignedInPlans />}
       <p className="plans-footnote">
-        Secure checkout by Stripe. AURYN does not store full card numbers or
-        security codes. Monthly billing. Manage or cancel subscription opens
-        Stripe, where the effective date and any available cancellation options
-        are shown. Research support, not investment advice.
+        Stripe handles checkout and cancellation. Pro renews monthly. Research
+        support, not investment advice.
       </p>
       {publicPage && (
         <footer>

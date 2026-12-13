@@ -303,6 +303,7 @@ export default function ApprovedPortfolioChart({
       {compact && chart.points.length > 1 && (
         <div
           className={styles.seriesReadout}
+          data-series-readout=""
           aria-live="polite"
           aria-atomic="true"
         >
@@ -320,7 +321,7 @@ export default function ApprovedPortfolioChart({
                 <div key={b.symbol} data-benchmark={b.symbol}>
                   <span>
                     {b.symbol === "HOLDINGS"
-                      ? "Your holdings"
+                      ? "Current holdings at past prices"
                       : b.symbol === "SPY"
                         ? "S&P 500 · SPY"
                         : "Nasdaq-100 · QQQ"}

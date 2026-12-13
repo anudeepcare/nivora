@@ -62,15 +62,17 @@ export default function MonthlyPlan() {
   const available = !!workspace && !workspaceError && result.complete;
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   return (
-    <main className={s.page}>
-      <p>Your monthly research routine</p>
-      <h1>Plan a contribution around your holdings.</h1>
-      <p>
-        Choose companies and a position cap. This draft directs new money toward
-        the smallest selected holdings, aiming for equal final dollar values
-        within your cap. Pace does not set allocations or establish that this
-        approach outperforms alternatives.
-      </p>
+    <main data-plaid-page="monthly" className={s.page}>
+      <header data-reading-heading="">
+        <span className="eyebrow">Monthly plan</span>
+        <h1>Plan a contribution around your holdings.</h1>
+        <p>
+          Choose companies and a position cap. This draft directs new money
+          toward the smallest selected holdings, aiming for equal final dollar
+          values within your cap. Pace does not set allocations or establish
+          that this approach outperforms alternatives.
+        </p>
+      </header>
       {demo && (
         <p className={s.notice}>
           Illustration using sample holdings and quotes at the sample research

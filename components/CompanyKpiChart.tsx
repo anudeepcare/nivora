@@ -14,10 +14,10 @@ export default function CompanyKpiChart({ data }: { data: unknown }) {
   const low = Math.min(0, ...points.map((p) => p.value)),
     high = Math.max(0, ...points.map((p) => p.value));
   const x = (time: number) =>
-    70 +
+    94 +
     ((time - (first?.time ?? 0)) /
       Math.max(1, (last?.time ?? 0) - (first?.time ?? 0))) *
-      610;
+      580;
   const y = (value: number) =>
     high === low ? 120 : 210 - ((value - low) / (high - low)) * 180;
   const format = (value: number) =>
@@ -83,6 +83,8 @@ export default function CompanyKpiChart({ data }: { data: unknown }) {
             <g key={p.date} className={p.estimate ? s.estimated : s.reported}>
               {selected.kind === "bar" && (
                 <rect
+                  rx="3"
+                  fill="currentColor"
                   x={x(p.time) - Math.min(12, 250 / points.length)}
                   y={Math.min(y(0), y(p.value))}
                   width={Math.min(24, 500 / points.length)}
@@ -114,10 +116,10 @@ export default function CompanyKpiChart({ data }: { data: unknown }) {
               </circle>
             </g>
           ))}
-          <text x="70" y="240">
+          <text x="94" y="240">
             {first?.date}
           </text>
-          <text x="680" y="240" textAnchor="end">
+          <text x="674" y="240" textAnchor="end">
             {points.length > 1 ? last?.date : ""}
           </text>
         </svg>

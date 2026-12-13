@@ -16,7 +16,7 @@ export default function QuickRead({
 }) {
   if (!items.length) return null;
   return (
-    <section className={s.root} aria-label={title}>
+    <section className={s.root} data-quick-read="" aria-label={title}>
       <h3>{title}</h3>
       <div className={s.grid}>
         {items.map(({ label, value, detail, tone = "neutral" }) => {

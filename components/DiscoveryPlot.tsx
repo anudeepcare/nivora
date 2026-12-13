@@ -8,6 +8,28 @@ export default function DiscoveryPlot({
   rows: Parameters<typeof discoveryPlot>[0];
   prefix: string;
 }) {
+  if (rows.length === 0) {
+    return (
+      <section data-screen-guide="" aria-label="Company evidence map">
+        <h2>Growth and cash generation</h2>
+        <p>Run a screen to compare these two measures for each company.</p>
+        <dl>
+          <div>
+            <dt>
+              Revenue growth <span aria-hidden="true">→</span>
+            </dt>
+            <dd>Annual change in sales</dd>
+          </div>
+          <div>
+            <dt>
+              Cash margin <span aria-hidden="true">↑</span>
+            </dt>
+            <dd>Free cash flow as a share of revenue</dd>
+          </div>
+        </dl>
+      </section>
+    );
+  }
   const plot = discoveryPlot(rows);
   return (
     <section className={styles.map} aria-label="Company evidence map">
@@ -19,7 +41,7 @@ export default function DiscoveryPlot({
           financial metrics, not a valuation or quality score.
         </p>
       </header>
-      <div className={styles.plot}>
+      <div className={styles.plot} data-empty={!plot.points.length}>
         {plot.points.map((p) => (
           <Link
             key={p.symbol}
@@ -38,10 +60,15 @@ export default function DiscoveryPlot({
             generation. Missing evidence stays off the chart.
           </p>
         )}
-        <span className={styles.x}>
-          REVENUE GROWTH → {plot.x[0].toFixed(0)}% to {plot.x[1].toFixed(0)}%
-        </span>
-        <span className={styles.y}>FCF MARGIN →</span>
+        {plot.points.length > 0 && (
+          <>
+            <span className={styles.x}>
+              REVENUE GROWTH → {plot.x[0].toFixed(0)}% to {plot.x[1].toFixed(0)}
+              %
+            </span>
+            <span className={styles.y}>FCF MARGIN →</span>
+          </>
+        )}
       </div>
       <footer>
         {plot.points.length} plotted · {plot.omitted} omitted for incomplete

@@ -1,4 +1,5 @@
 "use client";
+import "./ResearchEvidenceDisclosures.css";
 import layout from "./ValueStudio.module.css";
 import SentiSenseConsensus from "./SentiSenseConsensus";
 import AnalystTargets from "./AnalystTargets";
@@ -45,18 +46,20 @@ export default function ValueStudio({
       className={`${layout.root} value-studio depth-value`}
       data-has-consensus={!preview}
     >
-      <div className={layout.scenarios}>
-        <SelectedValuation research={r} headline={headline} />
-      </div>
-      {!preview && (
-        <div className={layout.consensus}>
-          <SentiSenseConsensus
-            symbol={r.company.symbol}
-            preview={preview}
-            fallback={<AnalystTargets research={r} showUnavailable />}
-          />
+      <div data-atlas="valuation">
+        <div className={layout.scenarios} data-model="">
+          <SelectedValuation research={r} headline={headline} />
         </div>
-      )}
+        {!preview && (
+          <div className={layout.consensus} data-consensus="">
+            <SentiSenseConsensus
+              symbol={r.company.symbol}
+              preview={preview}
+              fallback={<AnalystTargets research={r} showUnavailable />}
+            />
+          </div>
+        )}
+      </div>
       <div className={layout.crosscheck}>
         <ScenarioLenses research={r} hideSingle excludeAnalyst />
       </div>
@@ -64,6 +67,7 @@ export default function ValueStudio({
         <section
           className={`valuation-board ${layout.market}`}
           aria-labelledby="market-pricing-title"
+          data-atlas="pricing"
         >
           <header className="section-head">
             <div>
@@ -94,17 +98,27 @@ export default function ValueStudio({
                       : ""}
                   </small>
                 )}
-                <p>{m.note}</p>
               </article>
             ))}
           </div>
-          {!!missing.length && (
-            <p className="desk-footnote">
-              Not supplied or not meaningful:{" "}
-              {missing.map((m) => m.label).join(" · ")}. These measures are not
-              treated as zero.
-            </p>
-          )}
+          <details data-ratio-guide="">
+            <summary>Definitions &amp; coverage</summary>
+            <dl>
+              {available.map((m) => (
+                <div key={m.key}>
+                  <dt>{m.label}</dt>
+                  <dd>{m.note}</dd>
+                </div>
+              ))}
+            </dl>
+            {!!missing.length && (
+              <p className="desk-footnote">
+                Not supplied or not meaningful:{" "}
+                {missing.map((m) => m.label).join(" · ")}. These measures are
+                not treated as zero.
+              </p>
+            )}
+          </details>
         </section>
       )}
       {d.metrics.find((m) => m.key === "dividendYield")?.value != null && (
@@ -113,25 +127,22 @@ export default function ValueStudio({
           {percent(d.metrics.find((m) => m.key === "dividendYield")!.value)}
         </p>
       )}
-      {!available.length && (
-        <details className="value-data-note">
-          <summary>About the pricing evidence</summary>
-          <p className="desk-footnote">
-            Reported market multiples are not supplied for this report.
-            Available scenarios remain above; missing measures are never treated
-            as zero.
-          </p>
-        </details>
+      {!available.length && r.company.assetType !== "crypto" && (
+        <p className="desk-footnote">
+          Market multiples not supplied; missing values are not zero.
+        </p>
       )}
-      <details className={`value-model-fit ${layout.methods}`}>
-        <summary>Model fit & evidence</summary>
+      <details
+        className={`value-model-fit ${layout.methods}`}
+        data-research-disclosure
+      >
+        <summary>Valuation methods</summary>
         <div className={layout.methodGrid}>
           <header className="section-head">
             <h3>
               <SectionIcon name="Business" />
-              The right lens for this business.
+              Valuation methods
             </h3>
-            <span className="eyebrow">Model fit</span>
           </header>
           {methods.methods.map((method) => (
             <div key={method.key}>

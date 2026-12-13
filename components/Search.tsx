@@ -40,6 +40,24 @@ export default function Search({
     [error, setError] = useState("");
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   const showResults = open && query.trim().length > 0;
+  const typed = query.trim().toUpperCase();
+  const near =
+    !loading && !error && !results.length && /^[A-Z]{3,6}$/.test(typed)
+      ? [
+          ...new Set([
+            ...(workspace?.watchlist ?? []).map((item) => item.symbol),
+            ...(workspace?.positions ?? []).map((item) => item.symbol),
+            ...Object.keys(demo?.research ?? {}),
+          ]),
+        ]
+          .filter(
+            (symbol) =>
+              symbol.length === typed.length &&
+              [...symbol].filter((letter, i) => letter !== typed[i]).length ===
+                1,
+          )
+          .slice(0, 3)
+      : [];
   const selected = searchHighlightIndex(results, selectedKey);
   const recent = [
     ...new Set([
@@ -314,7 +332,20 @@ export default function Search({
             </button>
           ))}
           {error && <p>{error}</p>}
-          {!loading && !results.length && (
+          {near.map((symbol) => (
+            <button
+              type="button"
+              key={symbol}
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => go(symbol)}
+            >
+              <SecurityLogo symbol={symbol} size={34} />
+              <span>
+                Did you mean <b>{symbol}</b>?
+              </span>
+            </button>
+          ))}
+          {!loading && !results.length && !near.length && (
             <p>
               {error
                 ? "Search is temporarily unavailable. You can still open an exact ticker below."

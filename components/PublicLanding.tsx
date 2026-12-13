@@ -1,53 +1,22 @@
 "use client";
+import "./PublicLandingRefresh.css";
+import PublicPlaidOpening from "./PublicPlaidOpening";
 import { ContextLink } from "./ContextLink";
 import PaceInstrument from "./PaceInstrument";
 import experience from "./IntegratedExperience.module.css";
 import landing from "./PublicLanding.module.css";
 import { PrivacyChoices } from "./AnalyticsConsent";
 import { SUPPORT_EMAIL } from "@/lib/site-metadata";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Sun,
-  Moon,
   ChartNoAxesCombined,
-  Menu,
-  X,
   Check,
   ShieldCheck,
   Layers3,
   Scale,
 } from "lucide-react";
-
-function PublicThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
-  useEffect(() => {
-    setTheme(
-      document.documentElement.dataset.theme === "light" ? "light" : "dark",
-    );
-  }, []);
-  return (
-    <button
-      type="button"
-      className={landing.themeToggle}
-      aria-label={`Use ${theme === "dark" ? "day" : "night"} theme`}
-      onClick={() => {
-        const next = theme === "dark" ? "light" : "dark";
-        document.documentElement.dataset.theme = next;
-        document.documentElement.style.colorScheme = next;
-        try {
-          localStorage.setItem("auryn-product-theme", next);
-        } catch {
-          /* Optional preference. */
-        }
-        setTheme(next);
-      }}
-    >
-      {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-    </button>
-  );
-}
 
 function PublicBrand() {
   return (
@@ -684,45 +653,46 @@ function ReferenceProductTour() {
     [
       "Decision Atlas",
       "THE ANSWER",
-      "See the business before the price.",
+      "How does the company make money?",
       "Bring business evidence, valuation and your investment case into one connected view.",
       "Snapshot",
     ],
     [
       "Scenario engine",
       "THE ASSUMPTIONS",
-      "Make the future explicit.",
+      "What expectations are in the price?",
       "Compare bear, base and bull cases. Inspect the assumptions rather than treating a model as a promise.",
       "Valuation",
     ],
     [
       "Catalyst calendar",
       "WHAT CHANGED",
-      "Keep the next event in context.",
+      "What changed since I last checked?",
       "Review dated company news and events alongside your research, with sources and coverage visible.",
       "News",
     ],
     [
       "Ownership network",
       "WHO IS ACTING",
-      "Follow the filings, not the noise.",
+      "Who owns the company?",
       "Inspect available ownership and insider evidence with reporting dates and filing delays in view.",
       "Thesis",
     ],
     [
       "Pace simulator",
       "YOUR NEXT CONTRIBUTION",
-      "Build at your own pace.",
+      "Where does the price sit today?",
       "Explore accumulation conditions after business checks, within your cash and position limits.",
       "Pace",
     ],
   ];
   return (
-    <div className={landing.productTour}>
+    <div className={`${landing.productTour} public-tour`}>
       <div
         role="tablist"
+        aria-orientation="vertical"
         aria-label="Explore the research workspace"
-        className={landing.tourTabs}
+        className={`${landing.tourTabs} public-tour-tabs`}
       >
         {lenses.map(([title], index) => (
           <button
@@ -735,17 +705,18 @@ function ReferenceProductTour() {
             tabIndex={active === index ? 0 : -1}
             onClick={() => setActive(index)}
             onKeyDown={(event) => {
-              if (
-                !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
-              )
+              if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key))
                 return;
               event.preventDefault();
               const next =
                 event.key === "Home"
                   ? 0
                   : event.key === "End"
-                    ? 4
-                    : (index + (event.key === "ArrowRight" ? 1 : 4)) % 5;
+                    ? lenses.length - 1
+                    : (index +
+                        (event.key === "ArrowDown" ? 1 : -1) +
+                        lenses.length) %
+                      lenses.length;
               setActive(next);
               event.currentTarget.parentElement
                 ?.querySelectorAll<HTMLButtonElement>("button")
@@ -764,9 +735,8 @@ function ReferenceProductTour() {
           id={`tour-panel-${index}`}
           aria-labelledby={`tour-tab-${index}`}
           hidden={active !== index}
-          className={landing.tourPanel}
+          className={`${landing.tourPanel} public-tour-panel`}
         >
-          <ResearchDiagram lens={index} />
           <div className={landing.tourReadout}>
             <span className={landing.eyebrow}>{kicker}</span>
             <h3>{headline}</h3>
@@ -778,6 +748,9 @@ function ReferenceProductTour() {
             <Link href={`/research/APP?tab=${tab}`}>
               Open the live workspace <ArrowRight size={16} />
             </Link>
+          </div>
+          <div className="public-tour-visual">
+            <ResearchDiagram lens={index} />
           </div>
         </div>
       ))}
@@ -870,424 +843,91 @@ export default function PublicLanding({
 }: {
   sampleOnly?: boolean;
 }) {
-  const [menu, setMenu] = useState(false);
-  useEffect(() => {
-    if (!sampleOnly) return;
-    const tags = Array.from(
-      document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
-    );
-    const previous = tags.map((tag) => tag.content);
-    tags.forEach((tag) => {
-      tag.content = "#fafbf9";
-    });
-    return () =>
-      tags.forEach((tag, index) => {
-        tag.content = previous[index];
-      });
-  }, [sampleOnly]);
-
   return (
     <main
-      className={`mp-public ap-public ${experience.public} ${landing.page} ${sampleOnly ? "ap-sample-page" : ""}`}
+      className={`mp-public ap-public public-reading-layout ${experience.public} ${landing.page} ${sampleOnly ? "ap-sample-page" : ""}`}
     >
       <a className="ap-skip-link" href="#ap-main">
         Skip to content
       </a>
-      <div className="ap-opening">
-        <header
-          className={`ap-header ${landing.header}`}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setMenu(false);
-          }}
-        >
-          <div className="ap-header-inner ap-container">
-            <PublicBrand />
-            <nav className="ap-nav" aria-label="Main navigation">
-              <Link href="/#how-it-works">Product</Link>
-              <Link href="/#pace-public">Pace</Link>
-              <Link href="/#use-cases">Use cases</Link>
-              <Link href="/pricing">Pricing</Link>
-              <Link href="/methodology">Method</Link>
-            </nav>
-            <div className="ap-header-actions">
-              <PublicThemeToggle />
-              <Link className="ap-signin" href="/login">
-                Sign in
-              </Link>
-              <Link
-                className="ap-button ap-button-primary ap-header-cta"
-                href="/overview"
-              >
-                Explore workspace <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <button
-                className="ap-menu-button"
-                type="button"
-                aria-label={menu ? "Close navigation" : "Open navigation"}
-                aria-expanded={menu}
-                aria-controls="ap-mobile-navigation"
-                onClick={() => setMenu(!menu)}
-              >
-                {menu ? (
-                  <X size={20} aria-hidden="true" />
-                ) : (
-                  <Menu size={20} aria-hidden="true" />
-                )}
-              </button>
-            </div>
-          </div>
-          {menu && (
-            <nav
-              id="ap-mobile-navigation"
-              className="ap-mobile-navigation"
-              aria-label="More public navigation"
-            >
-              <Link href="/#how-it-works" onClick={() => setMenu(false)}>
-                Product
-              </Link>
-              <Link href="/#pace-public" onClick={() => setMenu(false)}>
-                Pace
-              </Link>
-              <Link href="/#use-cases" onClick={() => setMenu(false)}>
-                Use cases
-              </Link>
-              <Link href="/pricing" onClick={() => setMenu(false)}>
-                Pricing
-              </Link>
-              <Link href="/methodology" onClick={() => setMenu(false)}>
-                Method
-              </Link>
-              <Link href="/login" onClick={() => setMenu(false)}>
-                Sign in
-              </Link>
-              <Link href="/overview" onClick={() => setMenu(false)}>
-                Explore workspace
-              </Link>
-              <Link href="/help" onClick={() => setMenu(false)}>
-                Help
-              </Link>
-            </nav>
-          )}
-        </header>
-        <section
-          className={landing.hero}
-          id="ap-main"
-          aria-labelledby="ap-hero-heading"
-        >
-          <div className={landing.heroCopy}>
-            <span className={landing.eyebrow}>
-              STOCK RESEARCH FOR THE DECISION, NOT THE DASHBOARD
-            </span>
-            <h1 id="ap-hero-heading">
-              {sampleOnly ? (
-                "Explore a more considered way to invest."
-              ) : (
-                <>
-                  Understand any stock
-                  <br />
-                  <span>in thirty seconds.</span>
-                </>
-              )}
-            </h1>
-            <p>
-              See the business, what the price assumes, what changed, who is
-              acting, and how fast to build. Then open the evidence behind each
-              conclusion.
-            </p>
-            <div className={landing.actions}>
-              <Link className={landing.primary} href="/login?mode=signup">
-                Get started <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <a className={landing.secondary} href="#how-it-works">
-                See the method <ArrowRight size={17} aria-hidden="true" />
-              </a>
-            </div>
-            <div className={landing.heroPrinciples}>
-              <span>
-                <Check size={15} /> Evidence before conviction
-              </span>
-              <span>
-                <Check size={15} /> Your judgment, always
-              </span>
-            </div>
-          </div>
-          <div className={landing.heroVisual} id="product">
-            <section
-              className={landing.referenceBrief}
-              aria-label="Research framework · no live company scores"
-            >
-              <header>
-                <span>AURYN · DECISION BRIEF</span>
-                <small>Research framework · no live company scores</small>
-              </header>
-              <div>
-                <small>THE QUESTIONS THAT MATTER</small>
-                <h2>
-                  Understand the business.
-                  <br />
-                  Test the price. Plan your pace.
-                </h2>
-                <p>
-                  Financials, scenarios, events and ownership, connected to your
-                  next contribution.
-                </p>
-              </div>
-              <footer>
-                {[
-                  [
-                    "Business",
-                    "Read evidence",
-                    "Growth · profit · cash",
-                    Layers3,
-                  ],
-                  [
-                    "Expectations",
-                    "Test assumptions",
-                    "Bear · base · bull",
-                    Scale,
-                  ],
-                  [
-                    "Change",
-                    "Track the case",
-                    "News · events · filings",
-                    ChartNoAxesCombined,
-                  ],
-                  [
-                    "Pace",
-                    "Plan additions",
-                    "Price zones · your limits",
-                    ShieldCheck,
-                  ],
-                ].map(([name, action, detail, Icon], index) => {
-                  const StepIcon = Icon as typeof Layers3;
-                  return (
-                    <span key={name as string} className={landing.briefStep}>
-                      <span className={landing.briefIcon}>
-                        <StepIcon size={24} aria-hidden="true" />
-                      </span>
-                      <small>
-                        0{index + 1} / {name as string}
-                      </small>
-                      <strong>{action as string}</strong>
-                      <em>{detail as string}</em>
-                      {index < 3 && (
-                        <ArrowRight
-                          className={landing.briefConnector}
-                          size={18}
-                          aria-hidden="true"
-                        />
-                      )}
-                    </span>
-                  );
-                })}
-              </footer>
-            </section>
-          </div>
-        </section>
-      </div>
+      <PublicPlaidOpening brand={<PublicBrand />} />
 
       {sampleOnly && <ProductWalkthrough />}
       <section
-        className={landing.referenceStory}
+        className={`${landing.referenceStory} public-story`}
         id="how-it-works"
         aria-labelledby="reference-story-title"
       >
-        <span className={landing.eyebrow}>
-          ONE COMPANY · ONE CONNECTED STORY
+        <span className={landing.eyebrow} id="use-cases">
+          PRODUCT TOUR
         </span>
-        <h2 id="reference-story-title">
-          Stop rebuilding the decision in your head.
-        </h2>
-        <p>Five connected views. Open the evidence behind each conclusion.</p>
+        <h2 id="reference-story-title">Five ways to research a company.</h2>
+        <p>Start with a question, then explore the evidence.</p>
         {sampleOnly ? <InvestmentDemo /> : <ReferenceProductTour />}
       </section>
 
       <section
-        className={`${landing.evidence} ap-container`}
-        aria-labelledby="evidence-heading"
-      >
-        <div>
-          <span className={landing.eyebrow}>STAY WITH THE CASE</span>
-          <h2 id="evidence-heading">
-            A decision is a starting point.
-            <br />
-            Keep the reasons in view.
-          </h2>
-          <p>Follow the companies and changes that matter to you.</p>
-          <ContextLink page="methodology">
-            Explore our methodology <ArrowRight size={17} aria-hidden="true" />
-          </ContextLink>
-        </div>
-        <div className={landing.evidenceList}>
-          <article>
-            <span>01</span>
-            <div>
-              <h3>Turn earnings into questions</h3>
-              <p>
-                Review the results, their dates and what could change your case.
-              </p>
-            </div>
-          </article>
-          <article>
-            <span>02</span>
-            <div>
-              <h3>Make waiting deliberate</h3>
-              <p>
-                Use alerts for supported conditions. Keep other checks in your
-                research notes.
-              </p>
-            </div>
-          </article>
-          <article>
-            <span>03</span>
-            <div>
-              <h3>Return to what matters to you</h3>
-              <p>Return to dated updates from the companies you follow.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-      <section
-        className={landing.referencePace}
+        className="public-pace"
         id="pace-public"
         aria-labelledby="reference-pace-title"
       >
-        <span className={landing.eyebrow}>AURYN ACCUMULATION PACE</span>
-        <h2 id="reference-pace-title">A buying rhythm, not another rating.</h2>
-        <p>
-          Pace separates business qualification from price conditions and
-          portfolio capacity.
-        </p>
-        <div>
+        <div className="public-section-intro">
+          <span className={landing.eyebrow}>AURYN ACCUMULATION PACE</span>
+          <h2 id="reference-pace-title">
+            Five stages. One decision at a time.
+          </h2>
+          <p>
+            Check the business first, then read the price conditions against
+            your cash and position limits.
+          </p>
+        </div>
+        <ol className="public-pace-path" aria-label="Pace stages">
           {[
-            ["P0", "Pause", "Price extension or unsupported conditions"],
+            ["P0", "Pause", "Extended price or unsupported conditions"],
             ["P1", "Watch", "No accumulation zone established"],
             ["P2", "Start small", "Initial qualifying price zone"],
             ["P3", "Build", "Deeper qualifying price zone"],
             ["P4", "Deep zone", "Strongest planned accumulation zone"],
           ].map(([level, label, description]) => (
-            <article key={level}>
+            <li key={level} data-stage={level}>
               <span>{level}</span>
-              <h3>{label}</h3>
-              <p>{description}</p>
-            </article>
+              <strong>{label}</strong>
+              <small>{description}</small>
+            </li>
           ))}
-        </div>
-        <p>
-          Pace is a condition, not a position-size instruction. Cash,
-          concentration, and your saved limits still apply. Current-month
-          readings remain forming.
-        </p>
-        <Link href="/pace">Explore Pace methodology →</Link>
-      </section>
-      <section
-        className={landing.referenceCases}
-        id="use-cases"
-        aria-labelledby="reference-cases-title"
-      >
-        <span className={landing.eyebrow}>
-          BUILT AROUND THE QUESTIONS INVESTORS ACTUALLY ASK
-        </span>
-        <h2 id="reference-cases-title">
-          From interesting to a decision you can explain.
-        </h2>
-        <div>
-          {[
-            [
-              "Where should my next contribution go?",
-              "Compare business evidence, valuation, Pace, and portfolio capacity across followed companies.",
-              "/compare",
-            ],
-            [
-              "What does this price need to be true?",
-              "Change growth, margins, horizon, and exit multiple in an interactive assumption engine.",
-              "/research/APP?tab=Valuation",
-            ],
-            [
-              "Did the business change, or just the stock?",
-              "Separate operating evidence from market moves and repeated news.",
-              "/research/APP?tab=News",
-            ],
-            [
-              "What could prove me wrong?",
-              "Keep risk checks and explicit invalidation conditions beside the evidence.",
-              "/research/APP?tab=Thesis",
-            ],
-            [
-              "Who is buying or selling?",
-              "Inspect ownership and insider activity with filing-delay and coverage context.",
-              "/research/APP?tab=Thesis",
-            ],
-            [
-              "How should I express the view?",
-              "Explore accumulation conditions or defined-risk options with visible assumptions.",
-              "/research/APP?tab=Options",
-            ],
-          ].map(([title, description, href], index) => (
-            <article key={title}>
-              <span>0{index + 1}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <Link href={href}>Explore use case →</Link>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section
-        className={`${landing.closing} ap-container`}
-        id="pricing"
-        aria-labelledby="ap-closing-heading"
-      >
-        <div>
-          <span className={landing.eyebrow}>YOUR RESEARCH. YOUR PACE.</span>
-          <h2 id="ap-closing-heading">A clearer view starts here.</h2>
+        </ol>
+        <div className="public-pace-note">
           <p>
-            Compare Free and Pro features, availability, and billing terms
-            before choosing.
+            A stage describes conditions, not how much to buy. The current month
+            remains provisional.
           </p>
-        </div>
-        <div className={landing.actions}>
-          <Link className={landing.primary} href="/login?mode=signup">
-            Get started <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-          <Link className={landing.secondary} href="/pricing">
-            Compare plans <ArrowRight size={16} aria-hidden="true" />
+          <Link href="/pace">
+            AURYN Accumulation Pace <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
       </section>
-      <footer
-        className={`${experience.publicFooter} ${landing.footer} ap-container`}
-      >
-        <div className={experience.footerMain}>
-          <PublicBrand />
-          <nav aria-label="Footer navigation">
-            <Link href="/#how-it-works">Product</Link>
-            <Link href="/sample">Product guide</Link>
-            <Link href="/pricing">Pricing</Link>
-            <ContextLink page="help">Help</ContextLink>
-            <Link href="/about">About</Link>
-            <Link href="/track-record">Evidence & track record</Link>
-            <Link href="/portfolio-check">Check your portfolio</Link>
-            <ContextLink page="changelog">What’s new</ContextLink>
-            <Link href="/pace">AURYN Accumulation Pace</Link>
-            <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-          </nav>
-        </div>
-        <div className={experience.footerLegal}>
-          <span>© {new Date().getFullYear()} AURYN</span>
-          <nav aria-label="Legal and methodology">
-            <ContextLink page="methodology">Methodology</ContextLink>
-            <ContextLink page="terms">Terms</ContextLink>
-            <ContextLink page="privacy">Privacy</ContextLink>
-            <PrivacyChoices compact />
-            <ContextLink page="risk">Risks</ContextLink>
-          </nav>
-        </div>
-        <p>
-          Research supports your judgment. Investing involves risk. Product
-          illustrations explain how AURYN works; they are not live
-          recommendations.
-        </p>
+      <footer className="public-footer" id="pricing" data-compact-footer="">
+        <small>
+          <img src="/icon.svg" width="24" height="24" alt="" />©{" "}
+          {new Date().getFullYear()} AURYN · Research only. Investing involves
+          risk.
+        </small>
+        <nav aria-label="Footer navigation">
+          <Link href="/pricing" aria-label="Compare plans">
+            Plans
+          </Link>
+          <ContextLink page="help">Help</ContextLink>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            aria-label={`Email support at ${SUPPORT_EMAIL}`}
+          >
+            Contact
+          </a>
+          <ContextLink page="terms">Terms</ContextLink>
+          <ContextLink page="privacy">Privacy</ContextLink>
+          <ContextLink page="risk">Risks</ContextLink>
+          <PrivacyChoices compact />
+        </nav>
       </footer>
     </main>
   );

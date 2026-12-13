@@ -13,6 +13,7 @@ import * as format from "../lib/format.ts";
 import { latestFinancialEvidence } from "../lib/analysis.ts";
 import { selectPriceReference } from "../lib/price-reference.ts";
 import { movementContext } from "../lib/movement-context.ts";
+import { currentPace } from "../lib/current-pace.ts";
 import { headerMarketContext } from "../lib/business-history.ts";
 import { retainResearchQuote } from "../lib/research-quote.ts";
 import { normalizeBars } from "../lib/market.ts";
@@ -155,6 +156,7 @@ function researchMarkup(issues = [], options = {}) {
         ),
       },
     }),
+    Suspense: React.Suspense,
     FeatureGate: ({ children }) => children,
     FreeSnapshot: () => null,
     React,
@@ -175,9 +177,13 @@ function researchMarkup(issues = [], options = {}) {
     tabs: ["Snapshot", "Financials", "Valuation", "Technicals", "Thesis"],
     ranges: ["1D", "1W", "1M", "6M", "1Y", "5Y"],
     useState: (v) => [typeof v === "function" ? v() : v, empty],
+    useRouter: () => ({ push: empty }),
     useSearchParams: () =>
       new URLSearchParams(options.tab ? { tab: options.tab } : {}),
     useMemo: (f) => f(),
+    useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
+    subscribePeriod: empty,
+    selectedEnds: new Map(),
     useRef: (value) => ({ current: value }),
     useLayoutEffect: () => {},
     useEffect: () => {},
@@ -204,6 +210,7 @@ function researchMarkup(issues = [], options = {}) {
       growth: null,
       last: null,
       tech: { trend: "Weak" },
+      dca: { forming: null, confirmed: null, reason: "Insufficient monthly history" },
     }),
     rangeBars: () => [],
     retainResearchQuote,
@@ -251,6 +258,7 @@ function researchMarkup(issues = [], options = {}) {
   );
   for (const name of [
     "StockFacts",
+    "QuoteContext",
     "SecurityLogo",
     "Help",
     "Notice",
@@ -296,6 +304,8 @@ function researchMarkup(issues = [], options = {}) {
     "ResearchCoverage",
     "CompanyMetrics",
     "DcaResearch",
+    "ChevronLeft",
+    "ChevronRight",
     "Bookmark",
     "RefreshCw",
     "X",
@@ -305,9 +315,13 @@ function researchMarkup(issues = [], options = {}) {
   bindings.researchLenses = researchLenses;
   bindings.lensForSection = lensForSection;
   bindings.cockpit = new Proxy({}, { get: (_, key) => String(key) });
+  bindings.headerPaceStyles = new Proxy({}, { get: (_, key) => String(key) });
+  bindings.workspacePaceStyles = { palette: "pace-palette" };
+  bindings.currentPace = currentPace;
   bindings.ReferenceAtlas = () =>
     React.createElement("section", { "data-reference-atlas": true });
   bindings.tabVisuals = { root: "research-tab-visuals" };
+  bindings.plaidResearch = { root: "research-plaid" };
   bindings.deskLayout = { content: "research-desk-layout" };
   bindings.Help = (props) => {
     const Help = loadActualHelp(options.openHelp === true || options.openHelp === props.label ? {

@@ -10,7 +10,7 @@ test("call and put volume and OI share distinct categorical tokens and visible s
   assert.match(ui, /className=\{styles\.legend\}/);
   assert.match(ui, /data-side="Call"/);
   assert.match(ui, /data-side="Put"/);
-  assert.match(ui, /data-side=\{wall\.side\}/);
+  assert.match(ui, /data-side=\{side\}/);
   assert.match(ui, /Colors distinguish contract types, not trade direction/);
   assert.match(css, /--option-call: #2563b8/);
   assert.match(css, /--option-put: #a65b0b/);

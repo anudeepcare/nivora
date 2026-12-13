@@ -528,31 +528,68 @@
   font-size: 11px;
   line-height: 1.5;
 }
-.methodInfo {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-.methodInfo summary {
-  cursor: pointer;
-  width: fit-content;
-  min-height: 32px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ink);
-}
-.methodInfo summary:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 3px;
-}
-.methodInfo p {
-  padding: 8px 0;
-}
 .root .reasons {
   margin-top: 20px;
 }
 .root .heading h2 {
   font-size: clamp(23px, 2.5vw, 30px);
   font-weight: 500;
+}
+
+.root.root .case {
+  font-variant-numeric: tabular-nums;
+}
+
+.root.root .referenceBasis {
+  width: fit-content;
+  max-width: 100%;
+  margin-block: 10px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  font-size: 0.8125rem;
+}
+
+.root.root .case .caseLabel {
+  font: 650 0.875rem/1.35 var(--font-ui);
+  letter-spacing: -0.01em;
+  gap: 7px;
+}
+.root.root .case .caseLabel svg {
+  flex: none;
+}
+.root.root .case strong {
+  font: 700 clamp(1.375rem, 2.25vw, 2rem) / 1.2 var(--font-ui);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.root.root .case small {
+  font: 600 0.875rem/1.4 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.root.root .heading p {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.root.root .case {
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--case-color) 9%, var(--card)),
+    var(--card) 95%
+  );
+  box-shadow: none;
+}
+@media (max-width: 420px) {
+  .root.root .case {
+    padding: 12px 10px;
+  }
+  .root.root .case .caseLabel {
+    font-size: 0.8125rem;
+  }
+}
+.now[data-edge="right"] small {
+  transform: translateX(-100%);
+}
+.now[data-edge="left"] small {
+  transform: none;
 }

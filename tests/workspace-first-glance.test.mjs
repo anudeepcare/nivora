@@ -51,7 +51,7 @@ test("Portfolio starts with compact metrics and keeps coverage warnings visible"
   );
   assert.match(
     read("components/PortfolioReference.module.css"),
-    /clamp\(28px, 2\.4vw, 34px\)/,
+    /clamp\(30px, 3vw, 42px\)/,
   );
 });
 

@@ -40,7 +40,7 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
     <section className={s.root} aria-label="Previous 12 months Pace history">
       <header>
         <h3>Monthly Pace history</h3>
-        <span>{count} of 12 previous months covered</span>
+        <span>{count} of 12 months</span>
       </header>
       <div
         className={s.scroll}
@@ -73,7 +73,7 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
                 }
               >
                 <span className={s.track} aria-hidden="true">
-                  <i style={{ height: level == null ? 4 : 12 + level * 9 }} />
+                  <i style={{ height: level == null ? 3 : 8 + level * 4 }} />
                 </span>
                 <strong>{level == null ? "—" : `P${level}`}</strong>
                 <small>{label}</small>
@@ -92,9 +92,6 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
             <span>
               Completed {dateLabel(active.reading.date)} · close{" "}
               {amount(active.reading.close, research.company.currency)}
-              {active.reading.policyVersion
-                ? ` · Historical policy ${active.reading.policyVersion}`
-                : ""}
             </span>
             <p>{active.reading.reason}</p>
           </>
@@ -111,12 +108,18 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
           </p>
         )}
       </div>
-      <small className={s.note}>
-        Historical readings retain their original policy version; newer models
-        are not backfilled into earlier months. Historical price zones are not
-        executed purchases or returns. Current forming month is separate;
-        business and risk checks still apply.
-      </small>
+      <details className={s.notes}>
+        <summary>How to read this history</summary>
+        {active?.reading?.policyVersion && (
+          <p>Historical policy {active.reading.policyVersion}</p>
+        )}
+        <small className={s.note}>
+          Historical readings retain their original policy version; newer models
+          are not backfilled into earlier months. Historical price zones are not
+          executed purchases or returns. Current forming month is separate;
+          business and risk checks still apply.
+        </small>
+      </details>
     </section>
   );
 }
