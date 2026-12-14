@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import styles from "./OwnerAccess.module.css";
 import Link from "next/link";
+import OwnerAccounts from "./OwnerAccounts";
 import SupportInbox from "./SupportInbox";
 import OwnerHandbook, { handbookChapterFromHash } from "./OwnerHandbook";
 import OwnerEvidenceTools from "./OwnerEvidenceTools";
@@ -159,7 +160,7 @@ export default function OwnerAccess() {
                   (g) => !g.revoked_at && Date.parse(g.expires_at) > Date.now(),
                 ).length
               }{" "}
-              active members ·{" "}
+              active Pro grants ·{" "}
               {
                 data.grants.filter(
                   (g) =>
@@ -247,6 +248,25 @@ export default function OwnerAccess() {
         <p className="membership-feedback" role="status">
           {message}
         </p>
+      )}
+      {panel === "people" && (
+        <OwnerAccounts
+          grants={data?.grants}
+          busy={busy}
+          onGrant={(address) => {
+            setEmail(address);
+            setCohort("trial");
+            setDuration(7);
+            const until = new Date(Date.now() + 7 * 86400000);
+            setExpiry(
+              new Date(until.getTime() - until.getTimezoneOffset() * 60000)
+                .toISOString()
+                .slice(0, 16),
+            );
+            setMessage("");
+            grantDialog.current?.showModal();
+          }}
+        />
       )}
       {!data ? (
         <button
@@ -357,6 +377,7 @@ export default function OwnerAccess() {
                 className="button primary"
                 onClick={() => {
                   setEmail("");
+                  setCohort("friends");
                   setExpiry("");
                   setDuration(null);
                   setMessage("");

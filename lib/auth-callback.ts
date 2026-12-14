@@ -18,7 +18,16 @@ export async function completeAuthCallback(
   if (!code || code.length > 4096) return failure;
   try {
     const { error, data } = await exchange(code);
-    if (error) return failure;
+    if (error) {
+      if (
+        failure.startsWith("/login") &&
+        typeof error === "object" &&
+        "code" in error &&
+        error.code === "pkce_code_verifier_not_found"
+      )
+        return "/login?auth_error=browser";
+      return failure;
+    }
     return data?.redirectType === "recovery" ||
       url.searchParams.get("next") === "/reset-password"
       ? "/reset-password"
@@ -59,4 +68,50 @@ export async function completeEmailConfirmation(
   } catch {
     return failure;
   }
+}
+
+/** A provider can fall back to the configured Site URL without the requested
+ * callback path. Handle it before rendering a public page or starting the SPA.
+ * Only forward the fields consumed by our two existing verification handlers. */
+export function authReturnPath(
+  path: string,
+  params: URLSearchParams,
+): string | null {
+  if (!["/", "/login", "/overview", "/reset-password"].includes(path))
+    return null;
+  const type = params.get("type");
+  const reset =
+    path === "/reset-password" ||
+    type === "recovery" ||
+    params.get("next") === "/reset-password";
+  const failed = reset
+    ? "/reset-password?auth_error=callback"
+    : "/login?auth_error=callback";
+  if (params.has("error_code") || params.has("error")) {
+    return !reset &&
+      params.get("error") === "access_denied" &&
+      !params.has("error_code")
+      ? "/login?auth_error=cancelled"
+      : failed;
+  }
+  const hashes = params.getAll("token_hash");
+  const codes = params.getAll("code");
+  if (hashes.length) {
+    if (
+      hashes.length !== 1 ||
+      codes.length ||
+      !hashes[0] ||
+      hashes[0].length > 4096 ||
+      (type !== "email" && type !== "recovery")
+    )
+      return failed;
+    return (
+      "/auth/confirm?" + new URLSearchParams({ token_hash: hashes[0], type })
+    );
+  }
+  if (!codes.length) return null;
+  if (codes.length !== 1 || !codes[0] || codes[0].length > 4096) return failed;
+  const query = new URLSearchParams({ code: codes[0] });
+  if (reset) query.set("next", "/reset-password");
+  return "/auth/callback?" + query;
 }

@@ -509,6 +509,7 @@ function Login({ initialError }: { initialError: string }) {
   }, []);
   const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [unconfirmed, setUnconfirmed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/auth/providers", { signal: controller.signal })
@@ -543,7 +544,7 @@ function Login({ initialError }: { initialError: string }) {
       });
       if (r.error) throw r.error;
       setNotice(
-        "Confirmation requested. Check your inbox and spam folder, then return to sign in.",
+        "Check your inbox and spam folder. Open the newest confirmation link in this browser.",
       );
       setResendUntil(Date.now() + 60000);
     } catch (e) {
@@ -583,8 +584,9 @@ function Login({ initialError }: { initialError: string }) {
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || resendPending || (mode === "signup" && notice)) return;
     setBusy(true);
+    setUnconfirmed(false);
     setError("");
     setNotice("");
     try {
@@ -605,18 +607,44 @@ function Login({ initialError }: { initialError: string }) {
             : await auth.resetPasswordForEmail(email.trim(), {
                 redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
               });
-      if (result.error) throw result.error;
-      if (
-        mode === "login" ||
-        ("data" in result && "session" in result.data && result.data.session)
-      )
+      if (result.error) {
+        if (mode === "login" && result.error.code === "email_not_confirmed") {
+          setUnconfirmed(true);
+          setNotice(
+            "Confirm your email first. Check your inbox and spam folder, or request another confirmation below.",
+          );
+          return;
+        }
+        if (
+          mode === "signup" &&
+          ["user_already_exists", "email_exists"].includes(
+            result.error.code ?? "",
+          )
+        ) {
+          setMode("login");
+          setPassword("");
+          setShowPassword(false);
+          setNotice(
+            "If you already signed up, continue with Google or sign in with your password. Use Forgot password to set a new one.",
+          );
+          return;
+        }
+        throw result.error;
+      }
+      if ("data" in result && "session" in result.data && result.data.session)
         router.replace("/overview");
-      else
+      else if (mode === "signup") {
         setNotice(
-          mode === "signup"
-            ? `Confirm your email to finish creating your account. Check the inbox and spam folder for ${email.trim()}. After confirming, sign in to choose your plan.`
-            : "Check your email for the password reset link.",
+          `Check the inbox and spam folder for ${email.trim()}. Open the latest confirmation link in this browser. If you already have an account, sign in with Google or your password.`,
         );
+        setResendUntil(Date.now() + 60000);
+      } else if (mode === "reset") {
+        setNotice(
+          "Check your email for the password reset link. Open the newest link in this browser to choose a new password.",
+        );
+      } else {
+        setError("Sign-in did not complete. Please try again.");
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to sign in.");
     } finally {
@@ -796,7 +824,11 @@ function Login({ initialError }: { initialError: string }) {
                 required
                 placeholder="you@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setNotice("");
+                  setUnconfirmed(false);
+                }}
               />
             </div>
             {mode !== "reset" && (
@@ -827,7 +859,7 @@ function Login({ initialError }: { initialError: string }) {
                     autoComplete={
                       mode === "login" ? "current-password" : "new-password"
                     }
-                    minLength={8}
+                    minLength={mode === "signup" ? 8 : undefined}
                     required
                     placeholder={
                       mode === "signup"
@@ -901,34 +933,37 @@ function Login({ initialError }: { initialError: string }) {
                 {notice}
               </p>
             )}
-            {mode === "signup" && notice && (
+            {(mode === "signup" || (mode === "login" && unconfirmed)) &&
+              notice && (
+                <button
+                  type="button"
+                  className="mp-button mp-button-secondary mp-resend-button"
+                  disabled={resendPending || !!resendUntil}
+                  onClick={() => void resendConfirmation()}
+                >
+                  {resendPending
+                    ? "Requesting…"
+                    : resendUntil
+                      ? "Resend confirmation email in one minute"
+                      : "Resend confirmation email"}
+                </button>
+              )}
+            {!(mode === "signup" && notice) && (
               <button
-                type="button"
-                className="mp-button mp-button-secondary mp-resend-button"
-                disabled={resendPending || !!resendUntil}
-                onClick={() => void resendConfirmation()}
+                type="submit"
+                className="mp-button mp-button-primary mp-form-submit"
+                disabled={busy || resendPending}
               >
-                {resendPending
-                  ? "Requesting…"
-                  : resendUntil
-                    ? "Resend available in one minute"
-                    : "Resend confirmation email"}
+                {busy
+                  ? "Please wait…"
+                  : mode === "login"
+                    ? "Sign in"
+                    : mode === "signup"
+                      ? "Create workspace"
+                      : "Send reset link"}
+                <span aria-hidden="true">→</span>
               </button>
             )}
-            <button
-              type="submit"
-              className="mp-button mp-button-primary mp-form-submit"
-              disabled={busy}
-            >
-              {busy
-                ? "Please wait…"
-                : mode === "login"
-                  ? "Sign in"
-                  : mode === "signup"
-                    ? "Create workspace"
-                    : "Send reset link"}
-              <span aria-hidden="true">→</span>
-            </button>
           </form>
           <p className="mp-switch-auth">
             {mode === "reset"
@@ -942,6 +977,7 @@ function Login({ initialError }: { initialError: string }) {
               disabled={busy}
               onClick={() => {
                 setMode(mode === "login" ? "signup" : "login");
+                setUnconfirmed(false);
                 setError("");
                 setNotice("");
                 setShowPassword(false);

@@ -1,8 +1,6 @@
-# Canonical-domain check — 23 October 2026
+# Launch setup for www.auryninvest.com
 
-The live apex currently redirects to `www.auryninvest.com`. Both it and getauryn use the same deployment and Supabase project. Read `HOME_DAY_AND_DOMAIN_FOLLOWUP.md` for exact www callback entries and the remaining password-sign-in verification limit. Live settings have not been changed here. The older apex instructions below must be reconciled with the canonical domain selected in Vercel.
-
-# Launch setup — auryninvest.com
+Use [www.auryninvest.com](https://www.auryninvest.com/login) for sign-in, registration and password reset. AURYN handles a code returned to the site root by forwarding it to the callback before rendering the landing page. Start a fresh sign-in or request a fresh email in the same browser if an earlier link timed out.
 
 Code is integrated. Google/X consent flows, email delivery and domain settings are not activated by copying source alone. No provider credentials were requested in chat or stored in this package.
 
@@ -12,18 +10,20 @@ The supplied dashboard screenshot shows Google and X OAuth2 enabled. Public Auth
 
 ## Domain and Supabase
 
-1. In Vercel, connect `auryninvest.com` to the existing project, confirm HTTPS and select it as the canonical host. Redirect `www.auryninvest.com` to the apex. Keep the current Vercel address available until the domain works.
-2. In the existing **nivora** Supabase project, Authentication > URL Configuration, set Site URL to `https://auryninvest.com`.
-3. Add exact redirect URLs (avoid a production `/**` wildcard):
-   - `https://auryninvest.com/auth/callback`
-   - `https://auryninvest.com/auth/callback?next=/reset-password`
-   - `https://auryninvest.com/auth/confirm`
+1. Keep the Vercel production host at `www.auryninvest.com` and let `auryninvest.com` redirect to it, preserving the query string.
+2. In the existing **nivora** Supabase project, open [Authentication → URL Configuration](https://supabase.com/dashboard/project/culqkfmyqfpcuklonnog/auth/url-configuration). Use `https://www.auryninvest.com` as the Site URL.
+3. Add these exact redirect URLs. Keep other supported origins on their own exact callbacks.
+
+   - `https://www.auryninvest.com/auth/callback`
+   - `https://www.auryninvest.com/auth/callback?next=/reset-password`
+   - `https://www.auryninvest.com/auth/confirm`
    - `https://getauryn.vercel.app/auth/callback` and its `?next=/reset-password` variant only while that host is supported.
+
 4. Keep production public Supabase URL/key pointing to this same project; existing accounts and holdings are preserved. Provider secrets belong in Supabase provider configuration, not NEXT_PUBLIC variables or frontend code.
 
 ## Google
 
-Create/configure a Google Cloud OAuth **Web application** for AURYN. Configure the consent screen, support contact, authorized domain `auryninvest.com`, privacy and terms URLs; move from test mode when ready. Add `https://auryninvest.com` as an authorized JavaScript origin. The Google authorized redirect URI is the Supabase callback, **not** the application callback:
+Create/configure a Google Cloud OAuth **Web application** for AURYN. Configure the consent screen, support contact, authorized domain `auryninvest.com`, privacy and terms URLs; move from test mode when ready. Add `https://www.auryninvest.com` as an authorized JavaScript origin. The Google authorized redirect URI is the Supabase callback, **not** the application callback:
 
 `https://culqkfmyqfpcuklonnog.supabase.co/auth/v1/callback`
 
@@ -31,7 +31,7 @@ Enable Google in Supabase Authentication > Sign In / Providers and enter that ap
 
 ## X
 
-Create/configure an X developer application for AURYN with **OAuth 2.0**, Web App type, minimal sign-in access and email access as supported. Set the same Supabase callback URI shown above, website `https://auryninvest.com`, Terms `/terms` and Privacy `/privacy`.
+Create/configure an X developer application for AURYN with **OAuth 2.0**, Web App type, minimal sign-in access and email access as supported. Set the same Supabase callback URI shown above, website `https://www.auryninvest.com`, Terms `/terms` and Privacy `/privacy`.
 
 Enable **X / Twitter (OAuth 2.0)** in Supabase and add the OAuth 2 client ID/secret. This application uses provider `x`, not legacy OAuth1 `twitter`. Account permissions/cost depend on X's current developer offering; no paid plan was purchased or assumed. Request no posting or investment/trading permission.
 
@@ -49,6 +49,12 @@ To avoid requiring the same browser for emailed PKCE links, use these Supabase e
 Do not reuse these templates for invitations, email changes or arbitrary OTP types: those flows are not implemented by this confirm handler. The handler verifies the one-time hash, sets session cookies, removes the sensitive URL via redirect and chooses only `/overview` or `/reset-password`. PKCE `/auth/callback` remains available for OAuth and existing same-browser email redirects. Review link-scanner/email-provider behaviour; one-use links may be consumed if a scanner visits the actual verification URL.
 
 A link opened in Safari and an installed iPhone PWA can have separate browser sessions. Successful Safari consent does not prove the installed PWA is authenticated. Test the installed workflow explicitly; no physical-iPhone acceptance is claimed.
+
+## Checking registration and granting a trial
+
+Open **Settings → Admin controls → People → Registered users** as the workspace owner. Refresh after a sign-in attempt. **No first sign-in** lists confirmed accounts without a recorded sign-in. This can include people whose provider created the account before their browser completed the return trip. **Unconfirmed** lists accounts still awaiting email verification.
+
+For a confirmed user, select **Grant trial**, review the email and duration, and confirm the complimentary Pro grant. The default is seven days. Signing in works without a trial.
 
 ## Routing behaviour
 

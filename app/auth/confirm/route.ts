@@ -30,6 +30,8 @@ export async function GET(request: Request) {
         },
       });
       const result = await client.auth.verifyOtp(value);
+      if (result.error || !result.data.session)
+        return { error: result.error ?? "missing_session" };
       const isRecovery = value.type === "recovery";
       if (!result.error && isRecovery && result.data.session) {
         proof = recoveryProof(
