@@ -1,0 +1,110 @@
+.directory {
+  min-width: 0;
+  padding-block: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.directory .heading,
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.directory .heading p {
+  margin: 0;
+}
+.directory .filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-block: 16px;
+  padding: 4px;
+  background: var(--hover-tint);
+  border-radius: 14px;
+}
+.directory .filters button {
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.directory .filters strong {
+  display: block;
+  font-size: 22px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.directory .filters button[aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 5px #08163912;
+}
+.directory .filters button[aria-pressed="true"] strong,
+.directory .waiting {
+  color: var(--blue);
+}
+.directory .list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.directory .list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)) minmax(
+      112px,
+      0.8fr
+    );
+  gap: 10px 16px;
+  align-items: center;
+  padding: 14px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.directory .list li + li {
+  border-top: 1px solid var(--line);
+}
+.directory .list li > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.directory .list small,
+.directory .action,
+.pager {
+  color: var(--muted);
+  font-size: 12px;
+}
+.directory .action {
+  text-align: right;
+  justify-items: end;
+}
+.directory .who strong {
+  font-size: 14px;
+}
+.pager {
+  margin-top: 10px;
+}
+@media (max-width: 720px) {
+  .directory .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .directory .list li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .directory .who {
+    grid-column: 1/-1;
+  }
+  .directory .action {
+    grid-column: 1/-1;
+    justify-items: start;
+    text-align: left;
+  }
+}

@@ -28,6 +28,8 @@ export async function GET(request: Request) {
       },
     });
     const result = await client.auth.exchangeCodeForSession(code);
+    if (result.error || !result.data.session)
+      return { error: result.error ?? "missing_session" };
     const redirectType = (
       result.data as typeof result.data & { redirectType?: string | null }
     ).redirectType;

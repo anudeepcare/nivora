@@ -1,9 +1,22 @@
+import { authReturnPath } from "./lib/auth-callback";
 import { NextResponse, type NextRequest } from "next/server";
 import { isProductPage } from "./lib/page-routing";
 import { allowedPreview } from "./lib/presentation/preview";
 /** Emit an actual 404 before App Router streaming can commit a 200 response. */
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  if (request.method === "GET") {
+    const target = authReturnPath(path, request.nextUrl.searchParams);
+    if (target) {
+      return NextResponse.redirect(new URL(target, request.url), {
+        status: 303,
+        headers: {
+          "Cache-Control": "private, no-store",
+          "Referrer-Policy": "no-referrer",
+        },
+      });
+    }
+  }
   // Keep a verified recovery session in its password flow until completion.
   if(request.cookies.has("auryn-password-recovery") && !["/reset-password","/login","/"].includes(path) && isProductPage(path) && !path.startsWith("/auth/")) {
     return NextResponse.redirect(new URL("/reset-password",request.url));

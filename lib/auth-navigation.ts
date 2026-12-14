@@ -11,7 +11,9 @@ export function authDestination(
 export function authErrorMessage(code: string | null) {
   return code === "cancelled"
     ? "Sign-in was cancelled. You can try again or use email."
-    : code === "callback"
-      ? "This sign-in link could not be verified. Please start again on this device."
-      : "";
+    : code === "browser"
+      ? "This link opened in a different browser or your sign-in expired. For Google, continue with Google again here. If you confirmed your email, sign in with your password."
+      : code === "callback"
+        ? "This link expired or could not be verified. Try Google again or sign in with your email. For a password reset, request a new link."
+        : "";
 }
