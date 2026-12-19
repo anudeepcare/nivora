@@ -1,0 +1,13 @@
+{
+  "info": {
+    "version": 1,
+    "author": "xcode"
+  },
+  "images": [
+    {
+      "filename": "CompanySOFI.png",
+      "idiom": "universal",
+      "scale": "1x"
+    }
+  ]
+}

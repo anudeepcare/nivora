@@ -1,0 +1,53 @@
+name: AURYN Simulator
+on:
+  push:
+    branches: ['ios/simulator-06']
+    paths: ['ios-simulator/**', '.github/workflows/auryn-simulator.yml']
+permissions:
+  contents: read
+concurrency:
+  group: auryn-ios-simulator-06
+  cancel-in-progress: true
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
+    runs-on: macos-26
+    env:
+      AURYN_DEVICE: ${{ matrix.family }}
+      PYTHONUNBUFFERED: "1"
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: ios-simulator
+      - name: Select the latest installed Xcode 26
+        run: |
+          developer=$(python3 - <<'PY'
+          import pathlib, re
+          apps=list(pathlib.Path('/Applications').glob('Xcode_26*.app'))
+          print(max(apps,key=lambda p:tuple(map(int,re.findall('[0-9]+',p.name)))) if apps else '/Applications/Xcode.app')
+          PY
+          )
+          echo "DEVELOPER_DIR=$developer/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Run analytics checks
+        working-directory: ios-simulator
+        run: node CheckModels.cjs
+      - name: Build app and capture native layouts
+        working-directory: ios-simulator
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+          mkdir -p Captures
+          set -o pipefail
+          python3 Review/run.py 2>&1 | tee Captures/test-run.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AURYN-layouts-${{ matrix.family }}
+          path: ios-simulator/Captures
+          retention-days: 3
+          if-no-files-found: warn
