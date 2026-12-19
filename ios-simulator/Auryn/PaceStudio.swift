@@ -274,10 +274,7 @@ struct PaceStudio: View {
                 Text(detail).font(.caption).foregroundStyle(.white.opacity(0.84))
             }
         }.foregroundStyle(.white).padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(LinearGradient(colors: [Color(red: 0.09, green: 0.12, blue: 0.26),
-                                                 Color(red: 0.17, green: 0.14, blue: 0.41),
-                                                 Color(red: 0.07, green: 0.26, blue: 0.31)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 22))
+            .background { PrismField().clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)) }
     }
 }
 
@@ -489,7 +486,7 @@ struct PaceShelf: View {
                     }
                 }
             }.padding(.horizontal, 12).padding(.vertical, 4)
-                .background(Paint.violet.opacity(0.04), in: RoundedRectangle(cornerRadius: 16))
+                .background(Paint.paper, in: RoundedRectangle(cornerRadius: 16))
                 .onAppear {
                     guard !started, data.automaticReports else { return }
                     started = true

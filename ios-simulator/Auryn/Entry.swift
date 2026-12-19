@@ -33,10 +33,13 @@ struct Welcome: View {
                         Brand(large: true)
                         Spacer()
                         if !store.signedIn && base {
-                            Button("Home") { clear(); store.navigateEntry(.login); goHome() }.frame(minHeight: 44)
+                            Button { clear(); store.navigateEntry(.login); goHome() } label: {
+                                Image(systemName:"xmark").font(.subheadline.bold())
+                                    .frame(width:44,height:44).background(Paint.soft, in: Circle())
+                            }.accessibilityLabel("Return home")
                         }
                     }
-                    Text(heading).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
+                    Text(heading).font(.system(.title, design: .rounded, weight: .bold)).fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     if let message = error ?? store.issue {
                         Text(message).foregroundStyle(.red).font(.subheadline).fixedSize(horizontal: false, vertical: true)
@@ -74,8 +77,7 @@ struct Welcome: View {
                 .frame(maxWidth: .infinity, minHeight: size.size.height)
             }.scrollDismissesKeyboard(.interactively)
         }
-        .background(LinearGradient(colors: [Paint.violet.opacity(0.07), Paint.paper, Paint.green.opacity(0.045)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea())
+        .background { PrismField().ignoresSafeArea() }
         .task { await store.providers() }
         .onChange(of: mode) { _, _ in clear() }
         .fullScreenCover(item: $page) { NativeDestination(module: $0) }
@@ -126,9 +128,9 @@ struct Welcome: View {
 
     @ViewBuilder private var options: some View {
         HStack(spacing: 10) {
-            Divider().frame(height: 1).frame(maxWidth: .infinity).background(Paint.hairline)
-            Caption("or continue with")
-            Divider().frame(height: 1).frame(maxWidth: .infinity).background(Paint.hairline)
+            Rectangle().fill(Paint.hairline).frame(height:1)
+            Text("or continue with").foregroundStyle(.secondary).font(.footnote).fixedSize()
+            Rectangle().fill(Paint.hairline).frame(height:1)
         }.padding(.vertical, 2)
         HStack(spacing: 10) {
             provider("Google", useX: false).disabled(!store.showGoogle)

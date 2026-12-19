@@ -176,12 +176,15 @@ struct ScreenerPage: View {
                         ForEach(MarketTool.allCases.filter { $0.available(data.access.features) }, id: \.self) { Text($0.rawValue).tag($0) }
                     }
                 } label: {
-                    HStack(spacing: 9) {
-                        Glyph(name: tool == .fund ? "square.stack" : "slider.horizontal.3")
-                        Text(tool.rawValue).font(.headline)
-                        Spacer()
-                        Image(systemName: "chevron.down").font(.caption.bold()).foregroundStyle(Paint.violet)
-                    }.padding(10).background(Paint.green.opacity(0.07), in: RoundedRectangle(cornerRadius: 15))
+                    PrismPanel(inset: 15) {
+                        HStack(spacing: 12) {
+                            Image(systemName: tool == .fund ? "square.stack.3d.up.fill" : "slider.horizontal.3")
+                                .font(.title3.bold()).foregroundStyle(Paint.mint)
+                            Text(tool.rawValue).font(.headline)
+                            Spacer()
+                            Image(systemName: "chevron.down.circle.fill").font(.title2).foregroundStyle(Paint.onInk)
+                        }.frame(minHeight: 30)
+                    }
                 }.buttonStyle(.plain)
                 if tool.available(data.access.features) {
                     MarketView(tool: tool, access: data.access).id(tool)
@@ -266,7 +269,7 @@ struct MarketView: View {
                 Text(title).font(.footnote.weight(.medium)).foregroundStyle(.secondary)
                 Text(label).font(.headline.monospacedDigit()).foregroundStyle(color)
             }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).padding(12)
-                .background(color.opacity(0.065), in: RoundedRectangle(cornerRadius: 13))
+                .background(Paint.paper, in: RoundedRectangle(cornerRadius: 13))
                 .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(chosen ? color : Color.clear))
         }.buttonStyle(.plain).accessibilityIdentifier("preset." + title).accessibilityAddTraits(chosen ? .isSelected : [])
     }

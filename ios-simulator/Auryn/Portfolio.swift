@@ -563,6 +563,7 @@ struct WatchPage: View {
         }
         if asset != 0 { list = list.filter { $0.contains("/") == (asset == 2) } }
         let sort = order
+        let currentQuotes = store.quotes
         if sort != "saved" {
             list.sort { a, b in
                 if a.uppercased() == query.uppercased() && b.uppercased() != query.uppercased() { return true }
@@ -573,7 +574,7 @@ struct WatchPage: View {
                 }
                 if sort == "magnitude" || sort == "change" {
                     func move(_ symbol: String) -> Double {
-                        guard let change = store.quotes[symbol]?.change else { return -.infinity }
+                        guard let change = currentQuotes[symbol]?.change else { return -.infinity }
                         return sort == "change" ? change : abs(change)
                     }
                     if move(a) != move(b) { return move(a) > move(b) }
@@ -610,11 +611,13 @@ struct WatchPage: View {
             }
             if data.marketEnabled || data.demo {
                 let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-                layout {
-                    filterButton("Saved", data.workspace.watchlist.count, 0, Paint.violet)
-                    filterButton("Gainers", changes.filter { $0 > 0 }.count, 1, Paint.green)
-                    filterButton("Losers", changes.filter { $0 < 0 }.count, -1, Paint.loss)
-                }
+                PrismPanel(inset: 11) {
+                    layout {
+                        filterButton("Saved", data.workspace.watchlist.count, 0, Paint.lilac)
+                        filterButton("Gainers", changes.filter { $0 > 0 }.count, 1, Paint.mint)
+                        filterButton("Losers", changes.filter { $0 < 0 }.count, -1, Paint.rose)
+                    }
+                }.sensoryFeedback(.selection, trigger: direction)
             }
             SearchField(term: $query, prompt: "Filter saved companies")
             if asset != 0 { Button(asset == 2 ? "Crypto only" : "Securities only", systemImage: "xmark.circle.fill") { asset = 0 } }
@@ -646,9 +649,9 @@ struct WatchPage: View {
                                 Caption((order == "event" ? "Earnings · " : "Review · ") + stampText(day)).padding(.bottom, 7)
                             }
                             Divider()
-                        }
+                        }.padding(.horizontal, 12).background(Paint.paper)
                     }
-                }
+                }.clipShape(RoundedRectangle(cornerRadius: 17))
             }
             if !data.demo {
                 Caption("Quotes may be delayed. Tap a symbol for its date or to change its bookmark.")

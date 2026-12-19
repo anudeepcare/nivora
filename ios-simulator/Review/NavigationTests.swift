@@ -79,6 +79,18 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Market radar"].waitForExistence(timeout: 8))
         app.terminate()
 
+        app = launch("News",wide)
+        tap(app.descendants(matching:.any)["news.headline.APP"],in:app)
+        find(app.descendants(matching:.any)["news.reader"],in:app)
+        find(app.descendants(matching:.any)["news.summary"],in:app)
+        app.terminate()
+
+        app = launch("Home",wide)
+        tap(app.buttons["welcome.exposure"],in:app)
+        tap(app.buttons["exposure.example"],in:app)
+        find(app.descendants(matching:.any)["exposure.summary"],in:app)
+        app.terminate()
+
         app = launch("Account",wide)
         tap(app.buttons["module/owner"],in:app)
         XCTAssertTrue(app.buttons["Refresh members"].waitForExistence(timeout: 6))

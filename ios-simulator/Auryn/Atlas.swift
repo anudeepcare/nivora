@@ -62,31 +62,83 @@ extension Lens {
     }
 }
 
+struct ResearchSymbol: LabelStyle {
+    func makeBody(configuration: LabelStyleConfiguration) -> some View {
+        VStack(spacing: 4) {
+            configuration.icon.font(.body.weight(.medium)).accessibilityHidden(true)
+            configuration.title.lineLimit(2).minimumScaleFactor(0.8)
+        }
+    }
+}
+
 struct LensBar: View {
     let list: [Lens]
     @Binding var selection: Lens
-    private var ordered: [Lens] {
+    let showAll: () -> Void
+    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.horizontalSizeClass) private var width
+    @State private var page: Int? = 0
+
+    private var groups: [[Lens]] {
         let priority: [Lens] = [.pace,.atlas,.chart,.financials,.valuation,.technicals,.analysts,.ownership,.news,.indicators,.options,.notes,.ask]
-        return priority.filter { list.contains($0) }
+        let ordered = priority.filter { list.contains($0) }
+        let count = type.isAccessibilitySize ? 2 : type >= .xLarge ? 3 : width == .regular ? 7 : 4
+        return stride(from: 0, to: ordered.count, by: count).map { Array(ordered.dropFirst($0).prefix(count)) }
+    }
+    private func name(_ lens: Lens) -> String {
+        switch lens {
+        case .technicals: return "Trend"
+        case .ownership: return "Owners"
+        case .indicators: return "Signals"
+        default: return lens.rawValue
+        }
+    }
+    private func control(_ lens: Lens) -> some View {
+        let active = lens == selection
+        return Button { selection = lens } label: {
+            Label(name(lens), systemImage: lens.glyph).labelStyle(ResearchSymbol())
+                .font(.caption.weight(.semibold)).padding(.vertical, 6)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .foregroundStyle(active ? lens.accent : Color.secondary)
+                .background(active ? lens.accent.opacity(0.11) : Color.clear, in: RoundedRectangle(cornerRadius: 12))
+                .contentShape(Rectangle())
+        }.accessibilityIdentifier("lens." + lens.rawValue)
+            .accessibilityLabel(lens.rawValue).accessibilityAddTraits(active ? .isSelected : [])
     }
     var body: some View {
-        ScrollViewReader { reader in
+        let pages = groups
+        HStack(spacing: 5) {
             ScrollView(.horizontal) {
-                HStack(spacing:4) {
-                    ForEach(ordered,id:\.self) { lens in
-                        Button { selection = lens } label: {
-                            Text(lens.rawValue).font(.subheadline.weight(.semibold)).fixedSize()
-                                .padding(.horizontal,14).frame(minHeight:44)
-                                .foregroundStyle(selection == lens ? lens.accent : Color.primary)
-                                .background(selection == lens ? Paint.paper : Color.clear,in:RoundedRectangle(cornerRadius:12))
-                                .contentShape(Rectangle())
-                        }.id(lens).accessibilityIdentifier("lens." + lens.rawValue).accessibilityAddTraits(selection == lens ? .isSelected : [])
+                HStack(spacing: 0) {
+                    ForEach(pages.indices, id: \.self) { n in
+                        HStack(spacing: 2) {
+                            ForEach(pages[n], id: \.self) { item in control(item) }
+                        }.containerRelativeFrame(.horizontal).id(n)
                     }
                 }.scrollTargetLayout()
-            }.scrollTargetBehavior(.viewAligned).scrollIndicators(.hidden)
-                .onChange(of:selection,initial:true) { _,item in reader.scrollTo(item,anchor:.center) }
-        }.buttonStyle(.plain).padding(4).background(Paint.soft,in:RoundedRectangle(cornerRadius:16))
-            .sensoryFeedback(.selection, trigger:selection)
+            }.scrollTargetBehavior(.paging).scrollIndicators(.hidden)
+                .scrollPosition(id: $page)
+                .onChange(of: pages, initial: true) { _, items in
+                    page = items.firstIndex(where: { $0.contains(selection) }) ?? 0
+                }
+                .onChange(of: selection) { _, item in
+                    page = pages.firstIndex(where: { $0.contains(item) }) ?? 0
+                }
+            if pages.count > 1 {
+                Rectangle().fill(Paint.hairline).frame(width: 1, height: 32)
+                Button(action: showAll) {
+                    VStack(spacing: 6) {
+                        Image(systemName: "square.grid.2x2").font(.body.weight(.semibold))
+                        HStack(spacing: 2) {
+                            ForEach(pages.indices, id: \.self) { n in
+                                Capsule().frame(width: n == page ? 8 : 3, height: 3).opacity(n == page ? 1 : 0.28)
+                            }
+                        }
+                    }.foregroundStyle(Paint.violet).frame(width: 44, height: 48).contentShape(Rectangle())
+                }.accessibilityLabel("All research views")
+            }
+        }.buttonStyle(.plain).padding(5).background(Paint.paper, in: RoundedRectangle(cornerRadius: 17))
+            .sensoryFeedback(.selection, trigger: selection)
     }
 }
 
@@ -130,40 +182,63 @@ struct ResearchMenu: View {
 
 struct DecisionHero: View {
     let study: CompanyStudy
+    @Environment(\.dynamicTypeSize) private var type
+    private func action(_ label: String, _ amount: String, _ ink: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Kicker(title: label, color: ink)
+            Text(amount).font(.system(.title3, design: .rounded, weight: .bold))
+                .fixedSize(horizontal: false, vertical: true)
+        }.padding(10).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(ink.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+            .accessibilityElement(children: .combine)
+    }
+    private func zoneTrack(level: Double) -> some View {
+        HStack(spacing: 4) {
+            ForEach(0..<5, id: \.self) { n in
+                let selected = level == Double(n)
+                let ink = zoneInk(String(n))
+                VStack(spacing: 4) {
+                    ZStack {
+                        Capsule().fill(ink.opacity(selected ? 0.5 : 0.16)).frame(height: 4)
+                        PaceGem(color: ink, filled: selected)
+                            .frame(width: selected ? 20 : 12, height: selected ? 20 : 12)
+                    }.frame(height: 22)
+                    Text("P\(n)").font(.caption.weight(selected ? .bold : .medium))
+                        .foregroundStyle(selected ? ink : Color.secondary)
+                }.frame(maxWidth: .infinity)
+            }
+        }.accessibilityElement(children: .ignore).accessibilityLabel("Pace level P" + number(level))
+    }
     var body: some View {
         let decision = study.atlas["decision"]
+        let actions = study.model["reference"]["actionLabels"]
         let pace = decision["pace"]
         let view = study.atlas["edge"]["pacePresentation"]
         let forming = pace["provisional"].text == "Yes"
-        AuroraPanel(tint: Paint.violet) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(decision["actionLabel"].string ?? "Reading unavailable")
-                    .font(.system(.title2, design: .rounded, weight: .bold))
-                Spacer(minLength: 6)
-                Kicker(title: view["label"].string ?? "Pace", color: Paint.violet)
+        Surface {
+            let layout = type >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+            if let entry = actions["entry"].string, let holding = actions["holding"].string,
+               study.source["company"]["assetType"].string == "stock", entry != holding {
+                layout {
+                    action("New position", entry, Paint.violet)
+                    action("Already held", holding, Paint.green)
+                }
+            } else {
+                action("Atlas reading", decision["actionLabel"].string ?? "Unavailable", Paint.violet)
             }
+            Text(ResearchCopy.prose(decision["headline"].string ?? decision["explanation"]["detail"].text))
+                .font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
             if let level = view["rawLevel"].numeric, (0...4).contains(level) {
-                HStack(spacing: 4) {
-                    ForEach(0..<5, id: \.self) { n in
-                        let selected = level == Double(n)
-                        let ink: Color = selected ? Paint.violet : .secondary
-                        VStack(spacing: 5) {
-                            ZStack {
-                                Rectangle().fill(Paint.hairline).frame(height: 1)
-                                PaceGem(color: zoneInk(String(n)), filled: selected)
-                                    .frame(width:selected ? 20 : 12, height:selected ? 20 : 12)
-                                    .frame(minHeight: 23)
-                            }
-                            Text("P\(n)").font(.footnote.weight(selected ? .bold : .regular)).foregroundStyle(ink)
-                        }.frame(maxWidth: .infinity)
-                    }
-                }.accessibilityElement(children: .ignore).accessibilityLabel("Pace level " + view["code"].text)
-            }
-            Text(decision["headline"].string ?? decision["explanation"]["detail"].text)
-                .font(.subheadline).fixedSize(horizontal: false, vertical: true)
-            if let date = pace["date"].string {
                 Divider()
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), alignment: .topLeading)], spacing: 10) {
+                HStack {
+                    Label("Pace", systemImage: "diamond.inset.filled").font(.subheadline.bold()).foregroundStyle(Paint.violet)
+                    Spacer()
+                    Text(view["label"].string ?? view["code"].text).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                }
+                zoneTrack(level: level)
+            }
+            if let date = pace["date"].string {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: type > .large ? 165 : 122), alignment: .topLeading)], spacing: 8) {
                     Readout(name: forming ? "Forming · " + view["code"].text : "Settled · " + view["code"].text,
                             value: stampText(date), color: Paint.violet)
                     if forming, let historical = pace["historicalDate"].string, !pace["historicalLevel"].missing {
@@ -181,30 +256,41 @@ struct DecisionHero: View {
 
 struct ClosingRange: View {
     let study: CompanyStudy
+    var dark = true
+    private var accent: Color { dark ? Paint.mint : Paint.green }
+    private var ink: Color { dark ? Paint.onInk : .secondary }
     var body: some View {
         let c = study.model["closing"]
         if let low = c["low"].numeric, let high = c["high"].numeric, let last = c["last"].numeric {
-            VStack(alignment: .leading, spacing: 7) {
-                HStack { Caption(c["label"].text); Spacer(); Caption(c["to"].text) }
+            let fraction = high > low ? min(1, max(0, (last-low)/(high-low))) : 0.5
+            let close = figure(last, "money", study.currency)
+            let date = stampText(c["to"].string)
+            VStack(spacing: 5) {
+                HStack(spacing: 8) {
+                    Text(c["label"].text).foregroundStyle(ink)
+                    Spacer(minLength: 0)
+                    Text("Close " + close).fontWeight(.semibold).foregroundStyle(accent)
+                }
                 GeometryReader { proxy in
-                    let fraction = high > low ? min(1, max(0, (last-low)/(high-low))) : 0.5
-                    Capsule().fill(Paint.soft).frame(height: 6)
+                    Capsule().fill(ink.opacity(0.18)).frame(height: 4)
                         .overlay(alignment: .leading) {
-                            Capsule().fill(LinearGradient(colors: [Paint.green, Paint.violet], startPoint: .leading, endPoint: .trailing))
-                                .frame(width: proxy.size.width * CGFloat(fraction))
+                            let gradient = LinearGradient(colors: [dark ? Paint.lilac : Paint.violet, accent],
+                                                          startPoint: .leading, endPoint: .trailing)
+                            Capsule().fill(gradient).frame(width: proxy.size.width * CGFloat(fraction))
                         }.overlay(alignment: .leading) {
-                            Circle().fill(Paint.violet).frame(width: 11, height: 11)
-                                .offset(x: max(0,proxy.size.width-11)*CGFloat(fraction))
+                            Circle().fill(accent).frame(width: 10, height: 10)
+                                .overlay(Circle().stroke(dark ? .black.opacity(0.3) : Paint.paper, lineWidth: 1))
+                                .offset(x: max(0,proxy.size.width-10)*CGFloat(fraction))
                         }
-                }.frame(height: 7).accessibilityHidden(true)
-                HStack {
-                    Text(money(low, study.currency))
-                    Spacer()
-                    Text("Close " + money(last, study.currency)).foregroundStyle(Paint.violet)
-                    Spacer()
-                    Text(money(high, study.currency))
-                }.font(.caption.monospacedDigit())
-            }.padding(.vertical, 6)
+                }.frame(height: 4).padding(.vertical, 2).accessibilityHidden(true)
+                HStack(spacing: 3) {
+                    Text(figure(low, "money", study.currency))
+                    Spacer(minLength: 0)
+                    Text(date)
+                    Spacer(minLength: 0)
+                    Text(figure(high, "money", study.currency))
+                }.foregroundStyle(ink)
+            }.font(.caption2.monospacedDigit()).accessibilityElement(children: .combine)
         }
     }
 }
@@ -277,37 +363,49 @@ private struct AtlasSignals: View {
 
 struct DecisionBody: View {
     let study: CompanyStudy
+    var includeHero = false
     var openModel: (() -> Void)? = nil
     var visible: [Lens] = []
     var openView: ((Lens) -> Void)? = nil
     @EnvironmentObject private var store: Store
+    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.dynamicTypeSize) private var type
     @State private var side = "all"
     @State private var term = ""
     var body: some View {
         let atlas = study.atlas
         let factors = atlas["factors"].list.filter { side == "all" || $0["side"].text == side }
-        if store.preferences.visibleMetrics.contains("valuation") {
-            ScenarioOverview(study: study, openModel: openModel)
+        let wide = width == .regular && type <= .large
+        let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 12)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+        layout {
+            if includeHero { DecisionHero(study: study).frame(maxWidth: .infinity) }
+            if store.preferences.visibleMetrics.contains("valuation"), study.source["company"]["assetType"].string == "stock" {
+                ScenarioOverview(study: study, openModel: openModel).frame(maxWidth: .infinity)
+            }
         }
         AtlasSignals(study: study, visible: visible, openView: openView)
         ScoreBoard(study: study)
-        SectionTitle("What drives the reading")
-        Picker("Evidence", selection: $side) {
-            Text("Both").tag("all")
-            Text("Supports").tag("buy")
-            Text("Risks").tag("wait")
-        }.pickerStyle(.segmented)
-        if factors.isEmpty { Caption("No factors reported for this side.") }
-        ForEach(factors.indices, id: \.self) { i in
-            let item = factors[i]
-            let plus = item["side"].text == "buy"
-            HStack(alignment: .top, spacing: 11) {
-                Image(systemName: plus ? "plus.circle.fill" : "minus.circle.fill").foregroundStyle(plus ? Paint.green : Color.orange)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item["text"].text).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                    Caption(item["section"].text)
-                }.frame(maxWidth: .infinity, alignment: .leading)
-            }.padding(.vertical, 3)
+        Surface {
+            Text("What drives the reading").font(.headline)
+            Picker("Evidence", selection: $side) {
+                Text("Both").tag("all")
+                Text("Supports").tag("buy")
+                Text("Risks").tag("wait")
+            }.pickerStyle(.segmented)
+            if factors.isEmpty { Caption("No factors reported for this side.") }
+            ForEach(factors.indices, id: \.self) { i in
+                let item = factors[i]
+                let plus = item["side"].text == "buy"
+                if i > 0 { Divider() }
+                HStack(alignment: .top, spacing: 11) {
+                    Image(systemName: plus ? "plus.circle.fill" : "minus.circle.fill")
+                        .foregroundStyle(plus ? Paint.green : Paint.amber).accessibilityLabel(plus ? "Support" : "Risk")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(ResearchCopy.prose(item["text"].text)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                        Caption(item["section"].text)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
         let changes = atlas["decision"]["changeConditions"].list.compactMap(\.string)
         if !changes.isEmpty {

@@ -158,7 +158,8 @@ struct ToolLibrary: View {
                 Spacer(minLength:0)
             }.padding(.horizontal,10).padding(.vertical,7)
                 .frame(maxWidth:.infinity,minHeight:compact ? 48 : 68,alignment:.leading)
-                .background(compact ? Paint.soft : module.accent.opacity(0.085), in:RoundedRectangle(cornerRadius:14))
+                .background(Paint.paper, in:RoundedRectangle(cornerRadius:14))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Paint.hairline, lineWidth:0.5).allowsHitTesting(false))
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityIdentifier("tool" + module.id)
             .contextMenu {

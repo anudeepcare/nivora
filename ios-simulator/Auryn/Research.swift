@@ -22,24 +22,81 @@ struct ResearchPage: View {
             store.quotes[$0]?.company?.name?.localizedCaseInsensitiveContains(input) == true }
     }
 
+    @AppStorage("firstResearchView") private var preference = ""
+    @Environment(\.dynamicTypeSize) private var type
+    private var landingChoices: [Lens] {
+        [Lens.pace, .atlas, .chart, .technicals].filter { $0.allowed(data, "APP") }
+    }
+    private var finder: some View {
+        SearchField(term: $query, prompt: data.marketEnabled ? "Company, ticker or crypto pair" : "Find a saved symbol")
+            .focused($focused)
+            .onSubmit {
+                let term = input
+                guard !term.isEmpty else { return }
+                pendingSearch = term
+                if saved.contains(term.uppercased()) || resultTerm == term || !data.marketEnabled {
+                    openMatch(term)
+                }
+            }
+    }
+    private var cover: some View {
+        let total = data.symbols.count
+        let covered = data.symbols.filter { store.quotes[$0]?.price != nil }.count
+        let title = type > .xLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 5)) : AnyLayout(HStackLayout(spacing: 8))
+        return PrismPanel(inset: 15, gap: 13) {
+            title {
+                VStack(alignment: .leading, spacing: 3) {
+                    TitleBar(name: "Research")
+                    if total > 0 {
+                        Text("\(total) saved · \(covered) priced").monospacedDigit()
+                            .font(.caption.weight(.medium)).foregroundStyle(Paint.onInk)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                if data.demo || (data.marketEnabled && data.access.features.overview == true) {
+                    Shortcut(module: .comparison, title: "Compare").tint(.white)
+                        .padding(.horizontal, 12)
+                        .background(.white.opacity(0.13), in: Capsule())
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.18)).allowsHitTesting(false))
+                }
+            }
+            finder.foregroundStyle(Color.primary).tint(Paint.violet)
+        }
+    }
+    @ViewBuilder private var destinations: some View {
+        let options = landingChoices
+        if options.count > 1 {
+            let selected = Lens.landing(data, "APP", preference: preference.isEmpty ? nil : preference)
+            VStack(alignment: .leading, spacing: 6) {
+                Kicker(title: "Open companies in")
+                let count = type.isAccessibilitySize ? 1 : type >= .xxLarge ? 2 : options.count
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 5), count: count), spacing: 5) {
+                    ForEach(options, id: \.self) { item in
+                        let chosen = item == selected
+                        Button { preference = item.rawValue } label: {
+                            Label(item == .technicals ? "Trend" : item.rawValue, systemImage: item.glyph)
+                                .font(.caption.bold()).labelStyle(ResearchSymbol())
+                                .frame(maxWidth: .infinity, minHeight: 46)
+                                .foregroundStyle(chosen ? Color.white : item.accent)
+                                .background {
+                                    if chosen { RoundedRectangle(cornerRadius: 13).fill(Paint.action) }
+                                    else { RoundedRectangle(cornerRadius: 13).fill(Paint.paper) }
+                                }
+                        }.buttonStyle(.plain).accessibilityAddTraits(chosen ? .isSelected : [])
+                    }
+                }.sensoryFeedback(.selection, trigger: preference)
+                if !data.demo && data.access.limits.research >= 0 && selected != .chart {
+                    Caption("This view uses your monthly company allowance.")
+                }
+            }
+        }
+    }
     var body: some View {
         ContentPage {
-            HStack {
-                TitleBar(name: finding ? "Search" : "Research")
-                Spacer()
-                if !finding && (data.demo || (data.marketEnabled && data.access.features.overview == true)) { Shortcut(module: .comparison, title: "Compare") }
-            }
-            SearchField(term: $query, prompt: data.marketEnabled ? "Company, ticker or crypto pair" : "Find a saved symbol")
-                .focused($focused)
-                .onSubmit {
-                    let term = input
-                    guard !term.isEmpty else { return }
-                    pendingSearch = term
-                    if saved.contains(term.uppercased()) || resultTerm == term || !data.marketEnabled {
-                        openMatch(term)
-                    }
-                }
-            if input.isEmpty && !finding { LandingSelector(data: data) }
+            if finding {
+                TitleBar(name: "Search")
+                finder
+            } else { cover }
+            if input.isEmpty && !finding { destinations }
             if working { ProgressView("Finding companies") }
             if let message { Caption(message) }
             if !results.isEmpty {
@@ -52,11 +109,15 @@ struct ResearchPage: View {
                 }
             }
             if !saved.isEmpty {
-                SectionTitle("Your companies")
                 if input.isEmpty && !finding {
                     PaceShelf(data: data, symbols: saved, featured: true)
+                    HStack {
+                        Text("Saved companies").font(.headline).accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        Kicker(title: "1M trend", color: Paint.green)
+                    }
                     QuoteShelf(symbols: Array(saved.prefix(4)))
-                }
+                } else { SectionTitle("Your companies") }
                 ForEach(input.isEmpty && !finding ? Array(saved.dropFirst(4)) : saved, id: \.self) { symbol in
                     VStack(spacing: 0) {
                         CompanyLine(symbol: symbol, row: store.quotes[symbol])
@@ -231,8 +292,7 @@ struct ResearchDetail: View {
                 }.background(Paint.green.opacity(0.065), in: RoundedRectangle(cornerRadius: 12))
             }
             if data.marketEnabled || data.demo {
-                if data.demo { Caption("Illustrative data · No live prices") }
-                LensBar(list: choices, selection: $lens)
+                LensBar(list: choices, selection: $lens, showAll: { showingViews = true })
                 if !choices.contains(lens) {
                     Caption("This view isn’t available for this account or instrument.")
                 } else {
@@ -299,43 +359,76 @@ struct ResearchDetail: View {
     }
 
     @ViewBuilder private var quoteBlock: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 10) {
-                CompanyMark(symbol: symbol, size: 42)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(quote?.company?.name ?? report?.company.name ?? symbol).font(.headline)
-                    if let row = quote, row.price != nil {
-                        Text((row.quote?.stale == true ? "Older · " : "") + stampText(row.quote?.asOf) + " · USD")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
+        if lens == .pace {
+            Surface(inset: 12, gap: 6) { masthead(dark: false) }
+        } else {
+            PrismPanel(inset: 14, gap: 9) {
+                masthead(dark: true)
+                if let study, [.atlas, .chart, .technicals].contains(lens) {
+                    ClosingRange(study: study)
                 }
-                Spacer(minLength: 0)
-                if study != nil && !data.demo && hasStudy {
-                    Button { Task { await loadStudy(force: true) } } label: {
-                        Image(systemName: "arrow.clockwise").frame(width: 44, height: 44)
-                    }.disabled(loading).accessibilityLabel("Refresh report")
-                }
-            }
-            if let row = quote, row.price != nil {
-                HStack(spacing: 10) {
-                    Text(row.priceText).font(.system(.title, design: .rounded, weight: .bold)).monospacedDigit()
-                        .lineLimit(1).minimumScaleFactor(0.66)
-                    DeltaChip(value: row.change)
-                    Spacer(minLength: 0)
-                }
-                if let source = ResearchCopy.basis(row.quote?.source) {
-                    Text(source).font(.caption2).foregroundStyle(.secondary)
-                }
-            } else if loading { ProgressView("Reading quote") }
-            else if data.marketEnabled { Caption("No verified USD price available.") }
-            if let study, lens == .pace || lens == .atlas || lens == .chart || lens == .technicals {
-                ClosingRange(study:study)
             }
         }
     }
 
+    @ViewBuilder private func masthead(dark: Bool) -> some View {
+        let row = quote
+        let issuer = row?.company?.name ?? report?.company.name ?? symbol
+        let label: Color = dark ? Paint.onInk : .secondary
+        let date: String? = row?.price == nil ? nil : stampText(row?.quote?.asOf)
+        let provenance: String? = data.demo ? "Sample prices" : ResearchCopy.basis(row?.quote?.source)
+        let parts: [String?] = [row?.quote?.stale == true ? "Older" : nil, date, provenance]
+        let details = parts.compactMap { $0 }.joined(separator: " · ")
+        let layout = textSize >= .xLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
+            HStack(spacing: 9) {
+                CompanyMark(symbol: symbol, size: 36)
+                    .background(Paint.paper, in: RoundedRectangle(cornerRadius: 11))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(issuer).font(.headline).fixedSize(horizontal: false, vertical: true)
+                    if let exchange = row?.company?.exchange ?? report?.company.exchange, !exchange.isEmpty {
+                        Text(exchange).font(.caption.weight(.medium)).foregroundStyle(label)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if let row, row.price != nil {
+                quotePrice(row, dark: dark)
+            } else if loading { ProgressView().tint(label).accessibilityLabel("Reading quote") }
+        }
+        if !details.isEmpty || (data.marketEnabled && !loading) {
+            HStack(spacing: 4) {
+                Text(details.isEmpty ? "No verified USD price available" : details)
+                    .font(.caption).foregroundStyle(label).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if study != nil && hasStudy && !data.demo {
+                    Button { Task { await loadStudy(force: true) } } label: {
+                        Image(systemName: "arrow.clockwise").font(.subheadline.weight(.semibold))
+                            .foregroundStyle(label).frame(width: 44, height: 44).contentShape(Rectangle())
+                    }.disabled(loading).accessibilityLabel("Refresh report")
+                }
+            }
+        }
+    }
+
+    private func quotePrice(_ row: QuoteRow, dark: Bool) -> some View {
+        let delta = row.change ?? 0
+        let glow = delta == 0 ? Paint.onInk : (delta < 0 ? Paint.rose : Paint.mint)
+        let color = dark ? glow : Paint.direction(row.change)
+        let large = textSize >= .xLarge
+        return VStack(alignment: large ? .leading : .trailing, spacing: 3) {
+            Text(row.priceText).font(.system(.title2, design: .rounded, weight: .bold))
+                .lineLimit(1).minimumScaleFactor(0.69)
+            HStack(spacing: 3) {
+                if delta != 0 {
+                    Image(systemName: delta > 0 ? "arrow.up.right" : "arrow.down.right").font(.caption2.bold())
+                }
+                Text(row.change == nil ? "USD" : pct(row.change) + " · USD")
+            }.font(.caption.bold()).foregroundStyle(color)
+        }.monospacedDigit().layoutPriority(1).accessibilityElement(children: .combine)
+    }
+
     private var chartPanel: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        Surface(inset: 12, gap: 10) {
             HistoryPanel(symbol: symbol, longHistory: data.access.features.longHistory == true,
                          technicals: data.access.features.technicals == true, available: report?.history,
                          historySource: report?.historySource)
@@ -399,8 +492,7 @@ struct ResearchDetail: View {
     @ViewBuilder private func lenses(_ study: CompanyStudy) -> some View {
         switch lens {
         case .atlas:
-            DecisionHero(study: study)
-            DecisionBody(study: study, openModel: openModel, visible: choices, openView: { lens = $0 })
+            DecisionBody(study: study, includeHero: true, openModel: openModel, visible: choices, openView: { lens = $0 })
             if let report {
                 DisclosureGroup("Reported data and source records") {
                     AtlasReport(report: report, access: data.access)
@@ -408,6 +500,9 @@ struct ResearchDetail: View {
             }
         case .pace:
             PaceStudio(study: study, visible: choices, openView: { lens = $0 })
+            if study.model["closing"]["last"].numeric != nil {
+                Surface(inset: 12) { ClosingRange(study: study, dark: false) }
+            }
             PaceDesk(study: study)
             if !data.demo { PaceSignals(symbol:symbol) }
         case .financials: FinancialDesk(study: study, full: data.access.features.financials == true)
@@ -467,25 +562,54 @@ private struct HistoryPanel: View {
     @State private var error: String?
     @State private var attempt = 0
     @State private var loading = false
+    @Environment(\.dynamicTypeSize) private var type
+    private func period(_ item: String) -> some View {
+        let selected = range == item
+        return Button {
+            attempt = 0
+            pickedRange = item
+        } label: {
+            Text(item).font(.caption.bold()).monospacedDigit()
+                .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(selected ? Color.white : Color.secondary)
+                .background {
+                    if selected { RoundedRectangle(cornerRadius: 12).fill(Paint.action) }
+                }
+                .contentShape(Rectangle())
+        }.buttonStyle(.plain).id(item)
+            .accessibilityIdentifier("chart.range." + item)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+    private var periods: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 1) {
+                ForEach(ranges, id: \.self) { item in period(item) }
+            }
+            ScrollViewReader { bar in
+                ScrollView(.horizontal) {
+                    HStack(spacing: 1) {
+                        ForEach(ranges, id: \.self) { item in period(item).fixedSize() }
+                    }.scrollTargetLayout()
+                }.scrollTargetBehavior(.viewAligned).scrollIndicators(.hidden)
+                    .onChange(of: range, initial: true) { _, selected in bar.scrollTo(selected, anchor: .center) }
+            }
+        }.background(Paint.soft.opacity(0.72), in: RoundedRectangle(cornerRadius: 12))
+            .sensoryFeedback(.selection, trigger: range)
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center) {
-                Menu {
-                    Picker("Price period", selection: Binding(get: { range }, set: { value in attempt = 0; pickedRange = value })) {
-                        ForEach(ranges, id: \.self) { Text($0).tag($0) }
-                    }
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(range).font(.subheadline.bold())
-                        Image(systemName: "chevron.down").font(.caption2.bold())
-                    }.padding(.horizontal, 12).frame(minHeight: 44).background(Paint.violet.opacity(0.09), in: Capsule())
-                }.accessibilityLabel("Price period, " + range)
-                Spacer()
+            let layout = type >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 5)) : AnyLayout(HStackLayout(spacing: 6))
+            layout {
+                Label("Price history", systemImage: "chart.xyaxis.line").font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if let chart, let first = chart.candles.first, let last = chart.candles.last, first.close > 0 {
-                    Caption(chart.range + " return")
-                    Change(value: (last.close / first.close - 1) * 100).font(.headline)
+                    HStack(spacing: 6) {
+                        Text(chart.range).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        DeltaChip(value: (last.close / first.close - 1) * 100)
+                    }.accessibilityElement(children: .combine)
                 }
-            }.sensoryFeedback(.selection, trigger: range)
+            }
+            periods
             if let chart, !chart.candles.isEmpty {
                 InteractiveHistory(points: chart.candles, overlays: technicals).id(symbol + chart.range)
                 if let basis = ResearchCopy.basis(chart.source) { Caption(basis) }

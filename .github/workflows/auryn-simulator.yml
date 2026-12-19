@@ -14,8 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         family: [iPhone, iPad]
+        orientation: [portrait, landscape]
     runs-on: macos-26
     env:
+      AURYN_ORIENTATION: ${{ matrix.orientation }}
       AURYN_DEVICE: ${{ matrix.family }}
       PYTHONUNBUFFERED: "1"
     timeout-minutes: 75
@@ -36,14 +38,27 @@ jobs:
       - name: Run analytics checks
         working-directory: ios-simulator
         run: node CheckModels.cjs
-      - name: Build app and capture native layouts
+      - name: Build app and exercise native navigation
         working-directory: ios-simulator
         run: |
           xcodebuild -version
           xcrun simctl list runtimes
           mkdir -p Captures
           set -o pipefail
-          python3 Review/run.py --quick 2>&1 | tee Captures/test-run.txt
+          python3 Review/run.py --build-and-test 2>&1 | tee Captures/taps.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Build-${{ matrix.family }}-${{ matrix.orientation }}
+          path: ios-simulator/Captures/taps.txt
+          retention-days: 3
+      - name: Capture native layouts
+        if: ${{ !cancelled() }}
+        working-directory: ios-simulator
+        run: |
+          grep -q "Testing one-tap navigation" Captures/taps.txt || exit 1
+          set -o pipefail
+          python3 Review/run.py --captures-only 2>&1 | tee Captures/test-run.txt
       - name: Make compact visual index
         if: always()
         working-directory: ios-simulator
@@ -57,13 +72,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Index-${{ matrix.family }}
+          name: Index-${{ matrix.family }}-${{ matrix.orientation }}
           path: ios-simulator/Index
           retention-days: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: AURYN-layouts-${{ matrix.family }}
+          name: AURYN-layouts-${{ matrix.family }}-${{ matrix.orientation }}
           path: ios-simulator/Captures
           retention-days: 3
           if-no-files-found: warn

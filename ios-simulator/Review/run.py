@@ -161,18 +161,23 @@ def simulate(product, out):
         try:
             sim('boot', device)
             sim('bootstatus',device,timeout=220)
-            try:
-                command = ['xcodebuild','-quiet','-project','Auryn.xcodeproj','-scheme','Auryn',
-                    '-destination','platform=iOS Simulator,id='+device,'-parallel-testing-enabled','NO',
-                    '-derivedDataPath','Derived','-resultBundlePath',str(out/(family+'.xcresult')),
-                    'CODE_SIGNING_ALLOWED=NO','test']
-                if os.getenv('AURYN_ORIENTATION'):
-                    command.insert(-1,'-only-testing:NavigationTests/NavigationTests/testOneTap'+os.environ["AURYN_ORIENTATION"].title())
-                print("Testing one-tap navigation on",family,flush=True)
-                subprocess.run(command,cwd=product.parents[4],check=True,timeout=600)
-            except subprocess.SubprocessError as error:
-                failures.append(family+' UI tests '+str(error))
-                (out/'failures.txt').write_text("\n".join(failures))
+            if '--captures-only' not in sys.argv:
+                try:
+                    command = ['xcodebuild','-quiet','-project','Auryn.xcodeproj','-scheme','Auryn',
+                        '-destination','platform=iOS Simulator,id='+device,'-parallel-testing-enabled','NO',
+                        '-derivedDataPath','Derived','-resultBundlePath',str(out/(family+'.xcresult')),
+                        'CODE_SIGNING_ALLOWED=NO','test']
+                    if os.getenv('AURYN_ORIENTATION'):
+                        command.insert(-1,'-only-testing:NavigationTests/NavigationTests/testOneTap'+os.environ["AURYN_ORIENTATION"].title())
+                    print("Testing one-tap navigation on",family,flush=True)
+                    subprocess.run(command,cwd=product.parents[4],check=True,timeout=600)
+                except subprocess.SubprocessError as error:
+                    failures.append(family+' UI tests '+str(error))
+                    (out/'failures.txt').write_text("\n".join(failures))
+                if os.environ.get("CI"):
+                    print("Finished navigation checks",flush=True)
+            if '--build-and-test' in sys.argv:
+                continue
             sim('install',device,str(product))
             ready = Path(sim('get_app_container',device,bundle,'data')) / 'Documents/review-ready.txt'
             matrix = matrix_for_device()
@@ -216,6 +221,9 @@ def simulate(product, out):
                 try: sim(action,device)
                 except subprocess.SubprocessError: print('Check temporary device',device)
 
+    if '--build-and-test' in sys.argv:
+        if failures: raise RuntimeError("One-tap navigation checks failed")
+        return
     inspect = subprocess.run(['xcrun','swift',str(ROOT/'Review/Inspect.swift'),str(out)])
     if failures or inspect.returncode != 0:
         raise RuntimeError('Review capture failures and text checks under '+str(out))
@@ -226,7 +234,13 @@ def main():
     out = ROOT/'Captures'/datetime.now().strftime('%Y-%m-%d-%H%M%S')
     out.mkdir(parents=True)
     (out/'screens.csv').write_text('screen,width,height,device,runtime\n')
-    with tempfile.TemporaryDirectory(prefix="AurynReview-") as tmp:
+    if "--captures-only" in sys.argv:
+        simulate(Path(os.environ["RUNNER_TEMP"])/'AurynReview/Derived/Build/Products/Debug-iphonesimulator/Auryn.app',out)
+        return
+    from contextlib import nullcontext
+    stage = "--build-and-test" in sys.argv
+    temporary = nullcontext(Path(os.environ["RUNNER_TEMP"])/'AurynReview') if stage else tempfile.TemporaryDirectory(prefix="AurynReview-")
+    with temporary as tmp:
         folder=Path(tmp)
         for name in ['Auryn','Auryn.xcodeproj']:
             shutil.copytree(ROOT/name,folder/name,ignore=shutil.ignore_patterns('xcuserdata'))
@@ -240,6 +254,7 @@ def main():
         install(folder)
         subprocess.run(build,cwd=folder,check=True)
         simulate(folder/'Derived/Build/Products/Debug-iphonesimulator/Auryn.app',out)
+    if stage: return
     print('Open the PNG files to inspect content and layout:',out)
     if not os.environ.get("CI"): subprocess.run(['open',str(out)])
 

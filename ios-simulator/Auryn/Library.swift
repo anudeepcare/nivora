@@ -51,7 +51,6 @@ struct NativeDestination: View {
             } else { unavailable }
         case "/discover":
             if data.marketEnabled {
-                TitleBar(name: "Market radar")
                 let moving = data.symbols.filter { store.quotes[$0]?.change != nil }.sorted {
                     abs(store.quotes[$0]?.change ?? 0) > abs(store.quotes[$1]?.change ?? 0)
                 }
@@ -490,7 +489,7 @@ private struct PortfolioCheck: View {
                     Readout(name: "Largest · \(largest.id)", value: percent(largest.value / result.total), color: Paint.violet)
                     Readout(name: "Top three", value: percent(top / result.total), color: Paint.green)
                 }
-            }.accessibilityIdentifier("exposure.summary")
+            }.accessibilityElement(children: .contain).accessibilityIdentifier("exposure.summary")
             LazyVStack(alignment: .leading, spacing: 13) {
                 ForEach(result.positions) { row in
                     let ratio = row.value / result.total
