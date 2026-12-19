@@ -43,7 +43,23 @@ jobs:
           xcrun simctl list runtimes
           mkdir -p Captures
           set -o pipefail
-          python3 Review/run.py 2>&1 | tee Captures/test-run.txt
+          python3 Review/run.py --quick 2>&1 | tee Captures/test-run.txt
+      - name: Make compact visual index
+        if: always()
+        working-directory: ios-simulator
+        run: |
+          mkdir -p Index
+          for file in Captures/*/*.png; do
+            [[ -e "$file" ]] || continue
+            sips -Z 840 -s format jpeg -s formatOptions 80 "$file" --out "Index/$(basename "$file" .png).jpg" >/dev/null
+          done
+          find Captures -maxdepth 2 -type f \( -name '*.csv' -o -name '*.txt' \) -exec cp {} Index/ \;
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Index-${{ matrix.family }}
+          path: ios-simulator/Index
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:

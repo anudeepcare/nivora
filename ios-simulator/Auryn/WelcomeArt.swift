@@ -34,7 +34,7 @@ struct FrontDoor: View {
                     }
                     Spacer(minLength: 0)
                     HStack {
-                        Button("How it works") { page = Module("How it works", "/methodology") }
+                        Button("How it works") { page = Module("How it works", "/about") }
                         Spacer()
                         Button("Privacy") { page = Module("Privacy", "/privacy") }
                         Spacer()
@@ -77,9 +77,18 @@ struct FrontDoor: View {
                     .fixedSize(horizontal: false, vertical: true).frame(minHeight: 44, alignment: .topLeading)
             }
             Button("Create an account") { begin(true) }.buttonStyle(SolidAction())
-            Button { store.sample() } label: {
-                Label("Try the demo", systemImage: "play.circle.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+            let actions = type >= .xxLarge ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+            actions {
+                Button { store.sample() } label: {
+                    Label("Try the demo", systemImage: "play.circle.fill")
+                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }
+                Button { page = Module("Portfolio check", "/portfolio-check") } label: {
+                    Label("Portfolio check", systemImage: "chart.pie.fill")
+                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }.foregroundStyle(Paint.green).accessibilityIdentifier("welcome.exposure")
             }
+            .font(.subheadline.weight(.semibold))
         }.frame(maxWidth: 440).sensoryFeedback(.selection, trigger: feature)
     }
 }

@@ -122,7 +122,10 @@ struct PaceGem: View {
 }
 
 struct PaceStudio: View {
+    @EnvironmentObject private var store: Store
     let study: CompanyStudy
+    var visible: [Lens] = []
+    var openView: ((Lens) -> Void)? = nil
     @State private var picked = ""
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.horizontalSizeClass) private var width
@@ -136,9 +139,55 @@ struct PaceStudio: View {
          Color(red: 0.29, green: 0.90, blue: 0.80), Color(red: 0.36, green: 0.78, blue: 1),
          Color(red: 0.80, green: 0.64, blue: 1)]
     }
+    private var showRange: Bool {
+        study.source["company"]["assetType"].string == "stock" &&
+        store.preferences.visibleMetrics.contains("valuation") &&
+        (visible.contains(.valuation) || visible.contains(.atlas))
+    }
+    private var openModel: (() -> Void)? {
+        guard visible.contains(.valuation), let openView else { return nil }
+        return { openView(.valuation) }
+    }
+    @ViewBuilder private func signal(_ title: String, _ key: String, _ color: Color, _ destination: Lens) -> some View {
+        let tile = VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 2) {
+                Text(title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                if visible.contains(destination), openView != nil {
+                    Image(systemName: "arrow.up.right").font(.caption2.bold()).foregroundStyle(color)
+                }
+            }
+            Text(edge[key].text).font(.system(.subheadline, design: .rounded, weight: .bold))
+                .foregroundStyle(color).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        }.padding(10).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(color.opacity(0.075), in: RoundedRectangle(cornerRadius: 13)).accessibilityElement(children: .combine)
+        if visible.contains(destination), let openView {
+            Button { openView(destination) } label: { tile }
+                .buttonStyle(.plain).accessibilityHint("Open " + destination.rawValue)
+        } else { tile }
+    }
+    private var context: some View {
+        Surface {
+            if let reason = edge["reason"].string ?? study.atlas["decision"]["headline"].string {
+                Text(ResearchCopy.prose(reason)).font(.headline).fixedSize(horizontal: false, vertical: true)
+            }
+            if let change = edge["turningPoint"].string {
+                Kicker(title: "What could change", color: Paint.green)
+                Text(ResearchCopy.prose(change)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            }
+            if let risk = edge["risk"].string {
+                Label("Key risk",systemImage:"shield.lefthalf.filled").font(.subheadline.bold()).foregroundStyle(Paint.amber)
+                Text(ResearchCopy.prose(risk)).font(.subheadline).fixedSize(horizontal:false, vertical:true)
+            }
+            if let explanation = edge["pacePresentation"]["explanation"].string {
+                DisclosureGroup("What does P mean?") { Caption(ResearchCopy.prose(explanation)) }.font(.subheadline.weight(.medium))
+            }
+        }
+    }
     var body: some View {
         if readings.isEmpty {
             DecisionHero(study: study)
+            if showRange { ScenarioOverview(study: study, openModel: openModel) }
             if edge["pacePresentation"]["rawLevel"].missing {
                 HStack {
                     ForEach(0..<5,id: \.self) { i in
@@ -154,29 +203,27 @@ struct PaceStudio: View {
             let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 14)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
             layout {
                 dashboard.frame(maxWidth: .infinity)
-                VStack(alignment: .leading, spacing: 11) {
-                    Text(edge["reason"].string ?? study.atlas["decision"]["headline"].text)
-                        .font(.headline).fixedSize(horizontal: false, vertical: true)
-                    ResearchColumns(minimum: 100) {
-                        StudyTile(title: "Business", value: edge["businessLabel"].text, ink: Paint.green)
-                        StudyTile(title: "Valuation", value: edge["valueLabel"].text, ink: Paint.amber)
-                        StudyTile(title: "Timing", value: edge["timingLabel"].text, ink: Paint.violet)
-                    }
-                    if let change = edge["turningPoint"].string {
-                        Kicker(title: "What could change", color: Paint.green)
-                        Text(change).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let risk = edge["risk"].string {
-                        Label("Key risk",systemImage:"shield.lefthalf.filled").font(.subheadline.bold()).foregroundStyle(Paint.amber)
-                        Text(risk).font(.subheadline).fixedSize(horizontal:false, vertical:true)
-                    }
-                    if let explanation = edge["pacePresentation"]["explanation"].string {
-                        DisclosureGroup("What does P mean?") { Caption(explanation) }.font(.subheadline.weight(.medium))
-                    }
-                }.frame(maxWidth: .infinity)
+                if showRange {
+                    ScenarioOverview(study: study, openModel: openModel).frame(maxWidth: .infinity)
+                } else { context.frame(maxWidth: .infinity) }
             }
-            PaceBands(study: study, period: active["key"].text, date: active["date"].text)
-                .id(study.created)
+            let strip = type >= .xxLarge ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+            strip {
+                if store.preferences.visibleMetrics.contains("business") {
+                    signal("Business", "businessLabel", Paint.green, .financials)
+                }
+                if store.preferences.visibleMetrics.contains("valuation") {
+                    signal("Value", "valueLabel", Paint.amber, .valuation)
+                }
+                if store.preferences.visibleMetrics.contains("price"), !store.preferences.hiddenSignals.contains("technicals") {
+                    signal("Timing", "timingLabel", Paint.violet, .technicals)
+                }
+            }
+            layout {
+                PaceBands(study: study, period: active["key"].text, date: active["date"].text)
+                    .id(study.created).frame(maxWidth: .infinity)
+                if showRange { context.frame(maxWidth: .infinity) }
+            }
         }
     }
     private var dashboard: some View {
@@ -511,6 +558,46 @@ private struct PaceBands: View {
         let prefix = ["at-or-above":"≥ ", "at-or-below":"≤ "][item["relation"].text] ?? ""
         return prefix + price(item["price"])
     }
+    // The same zone may occur more than once. Find the nearest boundary
+    // on each side of the actual close, independent of P-number order.
+    private func nearest(above: Bool, reference: Double) -> Datum? {
+        let edge = above ? "low" : "high"
+        return model["ranges"].list.filter { item in
+            guard let amount = item[edge].numeric, let level = item["level"].numeric,
+                  (0...4).contains(level), let current, level != Double(current) else { return false }
+            return above ? amount >= reference : amount <= reference
+        }.min { abs(($0[edge].numeric ?? 0) - reference) < abs(($1[edge].numeric ?? 0) - reference) }
+    }
+    @ViewBuilder private func cutoff(above: Bool, reference: Double) -> some View {
+        let title = above ? "Next higher" : "Next lower"
+        let edge = above ? "low" : "high"
+        if let match = nearest(above: above, reference: reference),
+           let value = match[edge].numeric, let level = match["level"].numeric {
+            let index = Int(level)
+            let color = zoneInk(String(index))
+            Button { focus = index } label: {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                    Text(price(match[edge])).font(.system(.headline, design: .rounded, weight: .bold))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    HStack(spacing: 4) {
+                        PaceGem(color: color).frame(width: 12, height: 12)
+                        Text("P\(index)")
+                        Spacer(minLength: 2)
+                        Text(pct((value / reference - 1) * 100))
+                    }.font(.caption.bold()).foregroundStyle(color)
+                }.monospacedDigit().padding(10).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(color.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(focus == index ? color : .clear))
+            }.buttonStyle(.plain).accessibilityHint("Show ranges for P\(index)")
+        } else {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(title).font(.caption.weight(.medium))
+                Caption("No change in sampled prices")
+            }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Paint.soft, in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
     private func stage(_ i: Int, compact: Bool) -> some View {
         let step = rows[i]
         let color = zoneInk(String(i))
@@ -528,8 +615,9 @@ private struct PaceBands: View {
                     Text(stages[i]).font(.subheadline).foregroundStyle(Color.primary)
                     if type < .xxLarge { Spacer(minLength: 1) }
                 }
-                Text(right).font(.caption.weight(.semibold)).monospacedDigit()
-                    .fixedSize(horizontal:compact,vertical:true)
+                if !compact {
+                    Text(right).font(.caption.weight(.semibold)).monospacedDigit()
+                }
             }.padding(.horizontal,compact ? 2 : 9).padding(.vertical,7)
                 .frame(maxWidth:.infinity,minHeight:44).foregroundStyle(color)
                 .background(color.opacity(selected ? 0.13 : 0), in: RoundedRectangle(cornerRadius:10))
@@ -551,20 +639,22 @@ private struct PaceBands: View {
             } else if rows.isEmpty {
                 Caption("There isn’t enough settled history to map this reading.")
             } else {
-                Caption(stampText(date) + " · Reference " + price(model["reference"]) + " · " + model["policy"].text)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 2) {
-                        ForEach(rows.indices, id: \.self) { i in
-                            stage(i, compact:true)
-                        }
-                    }
-                    VStack(spacing: 2) {
-                        ForEach(rows.indices, id: \.self) { i in
-                            stage(i, compact:false)
-                        }
+                Caption(stampText(date) + " · Reference " + price(model["reference"]))
+                if let close = model["reference"].numeric, close > 0, current != nil {
+                    let pair = type >= .xxLarge ? AnyLayout(VStackLayout(spacing: 7)) : AnyLayout(HStackLayout(spacing: 7))
+                    pair {
+                        cutoff(above: false, reference: close)
+                        cutoff(above: true, reference: close)
                     }
                 }
-                if let selected = focus ?? current {
+                let compact = type < .xxLarge
+                let layout = compact ? AnyLayout(HStackLayout(spacing: 2)) : AnyLayout(VStackLayout(spacing: 2))
+                layout {
+                    ForEach(rows.indices, id: \.self) { i in
+                        stage(i, compact:compact)
+                    }
+                }
+                if let selected = focus ?? current, stages.indices.contains(selected) {
                     let matches = model["ranges"].list.filter { $0["level"].numeric == Double(selected) }
                     Kicker(title: "P\(selected) · " + stages[selected] + " · Sampled bands", color: zoneInk(String(selected)))
                     if matches.isEmpty { Caption("This zone did not appear in the sampled price range.") }
@@ -574,7 +664,8 @@ private struct PaceBands: View {
                     }
                 }
                 DisclosureGroup("How to read the bands") {
-                    Caption("The filled diamond marks the reference. Each inequality shows the nearest approximate edge. Changing only the latest close can produce several separate ranges. A new session can move the boundaries. These prices are hypothetical.")
+                    Caption("The filled diamond marks the reference. The two tiles show the nearest estimated zone changes if only the closing price moves. A zone may cover several separate ranges. The boundaries can shift next session.")
+                    if let policy = model["policy"].string { Caption(ResearchCopy.prose(policy)) }
                 }.font(.footnote.weight(.semibold))
             }
         }.sensoryFeedback(.selection, trigger: focus)

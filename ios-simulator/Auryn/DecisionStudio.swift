@@ -3,7 +3,9 @@ import Charts
 
 struct ScoreBoard: View {
     let study: CompanyStudy
-    @State private var style = "Balanced"
+    @EnvironmentObject private var store: Store
+    @State private var chosenStyle: String?
+    private var style: String { chosenStyle ?? store.preferences.style }
     @State private var override: Datum?
     @State private var selected: ScoreItem?
     @State private var failed = false
@@ -28,7 +30,7 @@ struct ScoreBoard: View {
                 HStack {
                     Kicker(title: "Decision Atlas", color: Paint.green)
                     Spacer()
-                    Picker("Scoring style", selection: $style) {
+                    Picker("Scoring style", selection: Binding(get: { style }, set: { chosenStyle = $0 })) {
                         ForEach(["Balanced","Value","Growth","Quality","Income"], id: \.self) { s in Text(s).tag(s) }
                     }.pickerStyle(.menu)
                 }
@@ -109,10 +111,111 @@ struct ScoreBoard: View {
     }
 }
 
+// The web model can deliberately suppress a forecast. Keep its reference
+// range distinct, and never compare two prices denominated in different units.
+private struct ScenarioRange {
+    let title: String
+    let method: String
+    let notes: String?
+    let date: String?
+    let currency: String
+    let reference: Double?
+    let cases: [Datum]
+
+    init(_ study: CompanyStudy) {
+        let report = study.model["reference"]
+        let outcome = report["outcome"]
+        let fallback = report["referenceRange"]
+        let model = report["cases"].list
+        let values = fallback["values"].list
+        let labels = fallback["labels"].list
+        let hasModel = model.count == 3 && model.allSatisfy { $0["value"].numeric != nil }
+        let hasRange = !hasModel && values.count == 3 && labels.count == 3 &&
+            values.allSatisfy { ($0.numeric ?? 0) > 0 }
+        if report.missing {
+            let atlas = study.atlas
+            title = "Scenario range"
+            method = atlas["scenarioBasis"].string ?? "Model estimates"
+            notes = atlas["scenarioAssumptions"].string
+            date = atlas["scenarioReferenceDate"].string
+            currency = study.currency
+            reference = atlas["scenarioReference"].numeric
+            cases = atlas["cases"].list
+            return
+        }
+        let snapshot = report["reference"]
+        let denomination = (hasRange ? fallback : outcome)["currency"].string
+        let comparable = denomination != nil && snapshot["currency"].string == denomination
+        let base = comparable ? snapshot["price"].numeric.flatMap { $0 > 0 ? $0 : nil } : nil
+        reference = base
+        currency = denomination ?? study.currency
+        date = hasRange ? fallback["asOf"].string : outcome["asOf"].string
+        if hasRange {
+            title = fallback["source"].string == "analyst" ? "Analyst targets" : "Historical range"
+            method = fallback["title"].string ?? "Reference only"
+            notes = fallback["note"].string
+        } else {
+            title = "Scenario range"
+            let horizon = report["horizon"].numeric.map { " · " + number($0) + "Y" } ?? ""
+            method = (outcome["method"].string ?? "Modeled values") + horizon
+            notes = outcome["caveat"].string
+        }
+        let defaults = ["Bear", "Base", "Bull"]
+        cases = (hasModel || hasRange) ? defaults.indices.map { i -> Datum in
+            let point = hasModel ? model[i] : values[i]
+            let target = hasModel ? point["value"] : point
+            let name = hasModel ? point["label"].string : labels[i].string
+            var row: [String:Any] = ["name":name ?? defaults[i], "target":target.raw]
+            if let base, let price = target.numeric { row["change"] = (price/base - 1)*100 }
+            if hasModel { row["annual"] = point["annual"].numeric }
+            return Datum(row)
+        } : []
+    }
+}
+
+struct ScenarioOverview: View {
+    let study: CompanyStudy
+    var openModel: (() -> Void)? = nil
+    var body: some View {
+        if study.source["company"]["assetType"].string == "stock" {
+            let range = ScenarioRange(study)
+            Surface(inset: 14, gap: 10) {
+                HStack {
+                    Text(range.title).font(.headline)
+                    Spacer(minLength: 4)
+                    if let openModel {
+                        Button("Value", systemImage: "arrow.right.circle", action: openModel)
+                            .font(.subheadline.bold()).frame(minHeight: 44)
+                            .accessibilityLabel("Open valuation")
+                    }
+                }
+                if range.cases.isEmpty {
+                    Caption(ResearchCopy.prose(range.notes ?? "There isn’t enough comparable data to estimate bear, base and bull values."))
+                } else {
+                    Kicker(title: ResearchCopy.prose(range.method), color: Paint.violet)
+                    CaseBand(cases: range.cases, reference: range.reference, currency: range.currency)
+                    if let notes = range.notes, !notes.isEmpty {
+                        DisclosureGroup("Basis and assumptions") {
+                            VStack(alignment: .leading, spacing: 6) {
+                                if let date = range.date { Caption("As of " + stampText(date)) }
+                                if let date = study.model["reference"]["reference"]["asOf"].string, range.reference != nil {
+                                    Caption("Reference price · " + stampText(date))
+                                }
+                                Caption(ResearchCopy.prose(notes))
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                        }.font(.footnote.weight(.semibold))
+                    }
+                }
+            }.accessibilityIdentifier("scenario.range")
+        }
+    }
+}
+
 struct CaseBand: View {
     let cases: [Datum]
     let reference: Double?
     let currency: String
+    @Environment(\.dynamicTypeSize) private var type
     @State private var selected: Int = 1
     private let palette = [Paint.amber,Paint.violet,Paint.green]
     var body: some View {
@@ -120,7 +223,7 @@ struct CaseBand: View {
             let targets = cases.compactMap { $0["target"].numeric }
             let marks = targets + [reference].compactMap { $0 }
             let low = marks.min() ?? 0, high = marks.max() ?? 0
-            Surface {
+            VStack(alignment: .leading, spacing: 8) {
                 if let reference { ValueLine("Reference price",money(reference,currency)) }
                 if high > low {
                     GeometryReader { proxy in
@@ -142,7 +245,8 @@ struct CaseBand: View {
                         }.frame(height: 26)
                     }.frame(height: 26).accessibilityHidden(true)
                 }
-                ResearchColumns(minimum: 88) {
+                let layout = type >= .xxLarge ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(alignment: .top, spacing: 6))
+                layout {
                     ForEach(cases.indices, id: \.self) { i in
                         let row = cases[i]
                         let ink = palette[i%3]
@@ -150,15 +254,18 @@ struct CaseBand: View {
                         Button { selected = i } label: {
                             VStack(alignment: .leading, spacing: 5) {
                                 Text(row["name"].text).font(.caption.weight(.semibold)).foregroundStyle(ink)
-                                Text(figure(row["target"].numeric,"money",currency)).font(.subheadline.bold()).minimumScaleFactor(0.78)
+                                Text(figure(row["target"].numeric,"money",currency)).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.68)
                                 if change != nil { Change(value: change).font(.caption.bold()) }
                             }.monospacedDigit().padding(8).frame(maxWidth: .infinity,maxHeight: .infinity,alignment: .leading)
                                 .background(ink.opacity(0.07), in: RoundedRectangle(cornerRadius: 11))
                                 .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(i == selected ? ink : .clear))
-                        }.buttonStyle(.plain).accessibilityAddTraits(i == selected ? .isSelected : [])
+                        }.buttonStyle(.plain).accessibilityIdentifier("scenario." + row["name"].text).accessibilityAddTraits(i == selected ? .isSelected : [])
                     }
                 }
-                if cases.indices.contains(selected), let reference, let value = cases[selected]["target"].numeric {
+                .sensoryFeedback(.selection, trigger: selected)
+                if cases.indices.contains(selected), let annual = cases[selected]["annual"].numeric {
+                    Caption(cases[selected]["name"].text + " · " + pct(annual) + " annualized")
+                } else if cases.indices.contains(selected), let reference, let value = cases[selected]["target"].numeric {
                     let diff = value-reference
                     Caption(cases[selected]["name"].text + " · " + money(abs(diff),currency) + (diff == 0 ? " from reference" : diff < 0 ? " below reference" : " above reference") + " per share")
                 }
@@ -237,7 +344,8 @@ struct MethodComparison: View {
                 Surface {
                     Text(method["label"].text).font(.subheadline.bold())
                     Caption(method["horizon"].text + " · " + stampText(method["asOf"].string))
-                    ResearchColumns(minimum: 88) {
+                    let layout = type >= .xxLarge ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(alignment: .top, spacing: 6))
+                layout {
                         ForEach(["bear","base","bull"], id: \.self) { key in
                             Readout(name: human(key), value: figure(method[key].numeric,"money",study.currency),
                                     color: key == "bear" ? Paint.amber : key == "base" ? Paint.violet : Paint.green)
@@ -404,7 +512,9 @@ struct EarningsRequirement: View {
         }
     }
     @ViewBuilder private func outcomes(_ result: Datum, eps: Double) -> some View {
-        Text("At " + number(multiple) + "× earnings, " + study.symbol + " would need " + cash(eps) + " in earnings per share to reach " + cash(result["requiredPrice"].numeric) + ".")
+        let target = cash(result["requiredPrice"].numeric)
+        let requirement = "At \(number(multiple))× earnings, \(study.symbol) would need \(cash(eps)) in earnings per share to reach \(target)."
+        Text(requirement)
             .font(.headline).fixedSize(horizontal:false,vertical:true)
         if let estimate = selected?["eps"].numeric, estimate > 0, let gap = result["gapPercent"].numeric {
             let peak = max(eps,estimate)

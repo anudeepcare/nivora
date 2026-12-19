@@ -257,6 +257,9 @@ struct PublicTopic: View {
                 }.disabled(pending)
             } else {
                 SearchField(term: $text,prompt: "Public topic, such as \(symbol) earnings").disabled(pending)
+                    .onSubmit {
+                        if (2...240).contains(query.utf16.count) && !pending { Task { await load() } }
+                    }
                 Picker("Look back",selection: $days) {
                     Text("7 days").tag(7)
                     Text("14 days").tag(14)
@@ -274,10 +277,14 @@ struct PublicTopic: View {
                 ForEach(rows.indices,id: \.self) { i in
                     let row = rows[i]
                     Divider()
-                    if let title = row["title"].string { Text(title).font(.subheadline.bold()).textSelection(.enabled) }
-                    let label = row["publisher"].string ?? row["source"].text
-                    Caption(label + " · " + stampText(row["published"].string ?? row["assembledAt"].string))
-                    EvidenceURL(row: row)
+                    if kind == "stories", let story = CoverageStory(row, preferred: symbol, search: true) {
+                        StoryRow(story: story)
+                    } else {
+                        if let title = row["title"].string { Text(ResearchCopy.prose(title)).font(.subheadline.bold()).textSelection(.enabled) }
+                        let label = row["publisher"].string ?? row["source"].text
+                        Caption(ResearchCopy.prose(label) + " · " + stampText(row["published"].string ?? row["assembledAt"].string))
+                        EvidenceURL(row: row)
+                    }
                 }
             }
         }.onChange(of: kind + publisher + String(days) + text) { _,_ in response = nil; error = nil }
@@ -355,7 +362,7 @@ struct NewsLab: View {
                 }
             }
         case "Stories":
-            ResourceView(path:"intelligence/"+symbolPath(symbol),query:["dataset":"tickerStories"])
+            CompanyStoryList(symbol: symbol).id(symbol)
         default:
             FeedPanel(symbols: [symbol])
         }

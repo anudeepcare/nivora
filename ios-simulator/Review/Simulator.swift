@@ -89,6 +89,7 @@ struct ReviewApp: App {
                         .navigationTitle("Company updates")
                 }
             }
+            else if page == "Preferences" { NavigationStack { WorkspacePreferencePage() } }
             else if page == "Tools" { ToolLibrary() }
             else { Text("Unknown test route") }
         }

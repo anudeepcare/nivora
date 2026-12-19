@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AccountPage: View {
     @AppStorage("auryn.stream") private var streaming = false
+    @State private var settings = false
     @AppStorage("auryn.appearance") private var appearance = "system"
     @EnvironmentObject private var store: Store
 
@@ -53,6 +54,19 @@ struct AccountPage: View {
                         }.font(.subheadline.weight(.medium)).tint(Color.primary).frame(minHeight:48)
                     }
                 }
+                Button { settings = true } label: {
+                    Surface(inset: 12) {
+                        HStack(spacing: 12) {
+                            Glyph(name: "slider.horizontal.3", color: Paint.green)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Research preferences").font(.subheadline.bold())
+                                Caption("Signals, chart defaults & portfolio limits")
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                        }.frame(minHeight: 44)
+                    }.contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityIdentifier("account.preferences")
                 Kicker(title: "This device").padding(.top, 6)
                 Surface {
                     Picker("Appearance", selection: $appearance) {
@@ -95,6 +109,9 @@ struct AccountPage: View {
             }
         }
         .navigationTitle("Account").navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $settings) {
+            NavigationStack { WorkspacePreferencePage() }
+        }
         .interactiveDismissDisabled(store.writing)
     }
 
@@ -257,5 +274,182 @@ struct OwnerDirectory: View {
             feedback = "Granted \(email) Pro until \(stampText(until))."
         } catch { feedback = "Couldn’t confirm the trial. Check membership before retrying." }
         await reload()
+    }
+}
+
+struct WorkspacePreferencePage: View {
+    @EnvironmentObject private var store: Store
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft = WorkspacePreferences()
+    @State private var original: WorkspacePreferences?
+    @State private var loading = true
+    @State private var saving = false
+    @State private var discard = false
+    @State private var issue: String?
+    @State private var conflict = false
+    private var changed: Bool { original.map { draft != $0 } ?? false }
+    private var preview: Bool { store.snapshot?.access.preview != nil }
+    private var demo: Bool { store.snapshot?.demo == true }
+
+    var body: some View {
+        Group {
+            if loading {
+                ProgressView("Loading preferences")
+            } else if original == nil {
+                ContentUnavailableView {
+                    Label("Settings unavailable", systemImage: "wifi.exclamationmark")
+                } description: {
+                    Text(issue ?? "Check your connection and try again.")
+                } actions: {
+                    Button("Retry") { Task { await load() } }.buttonStyle(.bordered)
+                }
+            } else {
+                Form {
+                    if preview { Caption("Return to Owner to change your settings.") }
+                    if demo { Caption("These changes stay in this demo session.") }
+                    defaultsSection
+                    panelsSection
+                    limitsSection
+                }.disabled(preview || saving).tint(Paint.violet)
+            }
+        }
+        .navigationTitle("Research preferences").navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(changed ? "Cancel" : "Done") {
+                    if changed { discard = true } else { dismiss() }
+                }.disabled(saving)
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                if saving { ProgressView() }
+                else if changed && !preview {
+                    Button("Save") { Task { await save() } }
+                        .disabled(store.busy || store.writing)
+                        .accessibilityIdentifier("preferences.save")
+                }
+            }
+        }
+        .confirmationDialog("Discard changes?", isPresented:$discard, titleVisibility:.visible) {
+            Button("Discard changes", role:.destructive) { dismiss() }
+            Button("Keep editing", role:.cancel) {}
+        }
+        .alert("Settings weren’t saved", isPresented: Binding(get: {
+            original != nil && issue != nil
+        }, set: { if !$0 { issue = nil } })) {
+            if conflict { Button("Reload latest") { Task { await load() } } }
+            Button("Close",role:.cancel) {}
+        } message: { Text(issue ?? "") }
+        .interactiveDismissDisabled(changed || saving)
+        .task { if original == nil { await load() } }
+    }
+
+    private var defaultsSection: some View {
+        Section {
+            Picker("Research style", selection: $draft.style) {
+                ForEach(WorkspacePreferences.styles, id:\.self) { Text($0).tag($0) }
+            }
+            Picker("Time horizon", selection: $draft.horizon) {
+                Text("Long term").tag("long")
+                Text("Swing").tag("swing")
+            }
+            Picker("Detail", selection: $draft.detail) {
+                Text("Simple").tag("essential")
+                Text("Detailed").tag("advanced")
+            }
+            Picker("Chart period", selection: $draft.chartRange) {
+                ForEach(WorkspacePreferences.ranges, id:\.self) { Text($0).tag($0) }
+            }
+            Picker("Watchlist order", selection: $draft.watchSort) {
+                Text("Symbol").tag("name")
+                Text("Price change").tag("change")
+                Text("Review date").tag("review")
+                Text("Upcoming earnings").tag("event")
+            }
+        } header: {
+            Label("Research defaults",systemImage:"chart.line.uptrend.xyaxis").foregroundStyle(Paint.violet)
+        } footer: {
+            if !demo { Text("Saved to your AURYN account for new research views.") }
+        }
+    }
+
+    @ViewBuilder private var panelsSection: some View {
+        Section {
+            flag("Business quality", "business", metric: true)
+            flag("Valuation", "valuation", metric: true)
+            flag("Technical conditions", "price", metric: true)
+            flag("Ownership", "ownership", metric: true)
+        } header: {
+            Label("Overview evidence", systemImage:"square.grid.2x2").foregroundStyle(Paint.green)
+        }
+        Section {
+            flag("Congressional transactions", "congressional")
+            flag("Insider transactions", "insiders")
+            flag("Institutional ownership", "institutions")
+            flag("Options exposure", "options")
+            flag("Technical indicators", "technicals")
+        } header: {
+            Label("Research panels", systemImage:"waveform.path.ecg").foregroundStyle(Paint.violet)
+        } footer: { Text("Panels appear where your plan and the available data support them.") }
+    }
+
+    private func flag(_ label: String, _ key: String, metric: Bool = false) -> some View {
+        let enabled = Binding<Bool>(get: {
+            metric ? draft.visibleMetrics.contains(key) : !draft.hiddenSignals.contains(key)
+        }, set: { isOn in
+            if metric {
+                draft.visibleMetrics = WorkspacePreferences.metrics.filter { $0 == key ? isOn : draft.visibleMetrics.contains($0) }
+            } else {
+                draft.hiddenSignals = WorkspacePreferences.signals.filter { $0 == key ? !isOn : draft.hiddenSignals.contains($0) }
+            }
+        })
+        return Toggle(label, isOn: enabled).tint(Paint.green).accessibilityIdentifier("preferences." + key)
+    }
+
+    private var limitsSection: some View {
+        Section {
+            limit("Single holding", $draft.concentrationLimit, [10,15,20,25,30,40,50])
+            limit("Loss per idea", $draft.maxLossPercent, [0.25,0.5,1,2,3,5,10])
+            limit("Cash reserve", $draft.cashReservePercent, [0,5,10,15,20,25,50])
+        } header: {
+            Label("Portfolio review", systemImage:"chart.pie").foregroundStyle(Paint.amber)
+        } footer: {
+            Text("Holding weight uses priced investments. Defined-loss options and cash reserves use portfolio value including cash. These limits flag items for review.")
+        }
+    }
+
+    private func limit(_ title: String, _ selection: Binding<Double?>, _ presets: [Double]) -> some View {
+        let values = Set(presets + [selection.wrappedValue].compactMap { $0 }).sorted()
+        return Picker(title, selection: selection) {
+            Text("Off").tag(Double?.none)
+            ForEach(values, id:\.self) { value in
+                Text(number(value, digits: 4) + "%").tag(Optional(value))
+            }
+        }
+    }
+
+    @MainActor private func load() async {
+        loading = true
+        issue = nil
+        original = nil
+        defer { loading = false }
+        do {
+            let result = try await store.reloadPreferences()
+            draft = result
+            original = result
+        } catch { issue = (error as? PreferenceIssue)?.errorDescription ?? failureText(error) }
+    }
+
+    @MainActor private func save() async {
+        guard let original, changed, !saving else { return }
+        saving = true
+        conflict = false
+        defer { saving = false }
+        do {
+            try await store.savePreferences(draft, original: original)
+            dismiss()
+        } catch let error as PreferenceIssue {
+            if case .conflict = error { conflict = true }
+            issue = error.errorDescription
+        } catch { issue = failureText(error) }
     }
 }

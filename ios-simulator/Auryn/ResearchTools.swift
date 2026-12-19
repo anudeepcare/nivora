@@ -55,14 +55,8 @@ struct ValuationDesk: View {
     @State private var horizon = "risk"
     var body: some View {
         let a = study.atlas
+        ScenarioOverview(study: study)
         EarningsRequirement(study: study).id(study.created)
-        Text(a["scenarioBasis"].string ?? "Valuation scenarios").font(.headline)
-        if !a["cases"].list.isEmpty {
-            CaseBand(cases: a["cases"].list, reference: a["scenarioReference"].numeric, currency: study.currency)
-            Caption("Reference " + figure(a["scenarioReference"].numeric, "money", study.currency) + " · " + stampText(a["scenarioReferenceDate"].string))
-            if let end = a["scenarioEnd"].string { Caption("Scenario horizon · " + end) }
-            Branch(title: "Assumptions", value: a["scenarioAssumptions"])
-        } else { Caption("No supported valuation range for the available evidence.") }
         CashModel(study: study)
         MethodComparison(study: study)
         SectionTitle("Historical price risk")
@@ -168,7 +162,13 @@ struct ResearchSources: View {
         let names = ["fundamentalsCurrent":"Current","fundamentalsQuarterly":"Quarterly","fundamentalsAnnual":"Annual",
                      "kpiTypes":"KPI definitions","kpis":"KPIs","aiReport":"Company brief","etfHoldings":"Fund holdings",
                      "etfAnalyst":"Fund ratings","options":"Contracts","optionsHistory":"History","optionsIntraday":"Intraday"]
-        return list + datasets.map { ReportItem(names[$0] ?? human($0),"intelligence/"+key,["dataset":$0]) }
+        let hidden = Set(store.preferences.hiddenSignals)
+        if hidden.contains("insiders") { list.removeAll { $0.query["kind"] == "clusters" || $0.query["mode"]?.hasPrefix("insider") == true } }
+        if hidden.contains("congressional") { list.removeAll { $0.path == "congress" } }
+        let category = ["holders":"institutions", "ownershipHistory":"institutions", "insiders":"insiders",
+                        "politicians":"congressional","options":"options","optionsHistory":"options","optionsIntraday":"options"]
+        let visible = datasets.filter { !hidden.contains(category[$0] ?? "") }
+        return list + visible.map { ReportItem(names[$0] ?? human($0),"intelligence/"+key,["dataset":$0]) }
     }
     var body: some View {
         let items = reports
@@ -287,7 +287,9 @@ struct OptionsDesk: View {
                 Branch(title: "Expiration comparison", value: study["expiries"])
             }
             MarketCapture(symbol:symbol,expiry:expiry).id(expiry)
-            ReportSwitch(heading:"Flow at expiry",items:[ReportItem("Flow","options/" + symbolPath(symbol) + "/flow",["expiry":expiry])]).id(expiry)
+            if !store.preferences.hiddenSignals.contains("options") {
+                ReportSwitch(heading:"Flow at expiry",items:[ReportItem("Flow","options/" + symbolPath(symbol) + "/flow",["expiry":expiry])]).id(expiry)
+            }
             let rows = contracts.filter { $0["expiry"].text == expiry && $0["type"].text == side }
                 .sorted { ($0["strike"].numeric ?? 0) < ($1["strike"].numeric ?? 0) }
             ForEach(0..<min(rows.count, maxRows), id: \.self) { i in

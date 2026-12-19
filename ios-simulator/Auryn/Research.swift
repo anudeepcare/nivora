@@ -199,6 +199,10 @@ struct ResearchDetail: View {
         return single
     }
     private var choices: [Lens] { Lens.allCases.filter { $0.allowed(data, symbol) } }
+    private var openModel: (() -> Void)? {
+        guard choices.contains(.valuation) else { return nil }
+        return { lens = .valuation }
+    }
     private var auto: Bool { data.automaticReports }
     private var hasStudy: Bool {
         if [.news, .notes, .ask, .options].contains(lens) { return false }
@@ -396,14 +400,14 @@ struct ResearchDetail: View {
         switch lens {
         case .atlas:
             DecisionHero(study: study)
-            DecisionBody(study: study)
+            DecisionBody(study: study, openModel: openModel, visible: choices, openView: { lens = $0 })
             if let report {
                 DisclosureGroup("Reported data and source records") {
                     AtlasReport(report: report, access: data.access)
                 }
             }
         case .pace:
-            PaceStudio(study: study)
+            PaceStudio(study: study, visible: choices, openView: { lens = $0 })
             PaceDesk(study: study)
             if !data.demo { PaceSignals(symbol:symbol) }
         case .financials: FinancialDesk(study: study, full: data.access.features.financials == true)
@@ -451,17 +455,23 @@ private struct HistoryPanel: View {
     let technicals: Bool
     let available: [PriceHistory.Point]?
     let historySource: String?
-    @State private var range = "1M"
+    @State private var pickedRange: String?
+    private var ranges: [String] {
+        ["1D", "1W", "1M", "3M", "6M", "YTD", "1Y"] + (longHistory ? ["5Y", "ALL"] : [])
+    }
+    private var range: String {
+        let selection = pickedRange ?? store.preferences.chartRange
+        return ranges.contains(selection) ? selection : "1M"
+    }
     @State private var chart: PriceHistory?
     @State private var error: String?
     @State private var attempt = 0
     @State private var loading = false
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            let ranges = ["1D", "1W", "1M", "3M", "6M", "YTD", "1Y"] + (longHistory ? ["5Y", "ALL"] : [])
             HStack(alignment: .center) {
                 Menu {
-                    Picker("Price period", selection: Binding(get: { range }, set: { value in attempt = 0; range = value })) {
+                    Picker("Price period", selection: Binding(get: { range }, set: { value in attempt = 0; pickedRange = value })) {
                         ForEach(ranges, id: \.self) { Text($0).tag($0) }
                     }
                 } label: {
@@ -483,7 +493,7 @@ private struct HistoryPanel: View {
                     if ["1Y", "5Y"].contains(chart.range) {
                         ChartMetrics(chart: chart)
                     } else {
-                        Button("1Y moving averages and momentum", systemImage: "chart.line.uptrend.xyaxis") { attempt = 0; range = "1Y" }.font(.footnote.weight(.semibold)).frame(minHeight: 44)
+                        Button("1Y moving averages and momentum", systemImage: "chart.line.uptrend.xyaxis") { attempt = 0; pickedRange = "1Y" }.font(.footnote.weight(.semibold)).frame(minHeight: 44)
                     }
                 }
                 DisclosureGroup("Dates and values") {

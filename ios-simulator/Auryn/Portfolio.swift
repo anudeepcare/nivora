@@ -12,6 +12,12 @@ enum PositionMode: String, CaseIterable {
     }
 }
 
+private extension Workspace.Position {
+    var confirmedCash: Bool {
+        assetType == "cash" && symbol == "USD" && currency == "USD" && quantity > 0 && cost >= 0
+    }
+}
+
 struct PortfolioSummary {
     let count: Int
     let priced: Int
@@ -30,11 +36,11 @@ struct PortfolioSummary {
         var parts: [String: Double] = [:]
         for position in positions {
             if position.assetType == "cash" {
-                if position.currency == "USD" { recordedCash += position.quantity } else { unknownCash = true }
+                if position.confirmedCash { recordedCash += position.quantity } else { unknownCash = true }
                 continue
             }
             securities += 1
-            guard let row = prices[position.symbol], let price = row.price, position.quantity > 0 else { continue }
+            guard let row = prices[position.symbol], let price = row.price, position.quantity > 0, position.cost >= 0 else { continue }
             let amount = price * position.quantity
             matched += 1
             total += amount
@@ -59,6 +65,33 @@ struct PortfolioSummary {
     }
 }
 
+private enum HoldingOrder: String {
+    case value, name, saved
+}
+
+// Synthetic rows are display-only. The editor always receives an original lot.
+private struct HoldingGroup: Identifiable {
+    let item: Workspace.Position
+    let count: Int
+    var id: String { item.id }
+
+    static func make(_ positions: [Workspace.Position], editing: Bool) -> [Self] {
+        let groups = Dictionary(grouping: positions) { $0.assetType + ":" + $0.symbol }
+        return positions.compactMap { first in
+            guard !editing, first.assetType != "cash",
+                  let lots = groups[first.assetType + ":" + first.symbol], lots.count > 1,
+                  lots.allSatisfy({ $0.quantity > 0 }) else { return Self(item: first, count: 1) }
+            guard first.id == lots.first?.id else { return nil }
+            let units = lots.reduce(0.0) { $0 + $1.quantity }
+            let known = first.currency != nil && lots.allSatisfy { $0.currency == first.currency && $0.cost > 0 }
+            let average = known ? lots.reduce(0.0) { $0 + $1.cost * $1.quantity } / units : 0
+            let combined = Workspace.Position(id: first.id, symbol: first.symbol, quantity: units,
+                cost: average, currency: known ? first.currency : nil, assetType: first.assetType)
+            return Self(item: combined, count: lots.count)
+        }
+    }
+}
+
 private enum PositionSheet: String, Identifiable {
     case newPosition, balances, ledger
     var id: String { rawValue }
@@ -73,12 +106,23 @@ struct Positions: View {
     @State private var filtering = false
     @State private var sheet: PositionSheet?
     @State private var edited: Workspace.Position?
-    @State private var alphabetical = false
+    @State private var ordering = HoldingOrder.value
+    @State private var editingLots = false
     @State private var tool: Module?
+    private var editable: Bool { !data.demo && data.access.preview == nil }
 
-    private var rows: [Workspace.Position] {
+    private func marketValue(_ position: Workspace.Position) -> Double {
+        if position.assetType == "cash" { return position.confirmedCash ? position.quantity : -1 }
+        return (store.quotes[position.symbol]?.price).map { $0 * position.quantity } ?? -1
+    }
+    private var rows: [HoldingGroup] {
         let matching = data.workspace.positions.filter { query.isEmpty || $0.symbol.localizedCaseInsensitiveContains(query) || store.quotes[$0.symbol]?.company?.name?.localizedCaseInsensitiveContains(query) == true }
-        return alphabetical ? matching.sorted { $0.symbol < $1.symbol } : matching
+        let groups = HoldingGroup.make(matching, editing: editingLots && editable)
+        if ordering == .name { return groups.sorted { $0.item.symbol < $1.item.symbol } }
+        if ordering == .value && (data.marketEnabled || data.demo) {
+            return groups.sorted { marketValue($0.item) > marketValue($1.item) }
+        }
+        return groups
     }
     private var modes: [PositionMode] {
         guard data.marketEnabled || data.demo else { return [.cost] }
@@ -105,7 +149,9 @@ struct Positions: View {
                     if data.marketEnabled || data.demo {
                         if data.access.features.portfolio && !data.workspace.positions.isEmpty {
                             HoldingsHero(data: data, summary: summary)
-                            PaceShelf(data: data, symbols: filtered.map { $0.symbol }).padding(.top, 10)
+                            if !editingLots {
+                                PaceShelf(data: data, symbols: filtered.filter { $0.item.assetType != "cash" }.map { $0.item.symbol }).padding(.top, 10)
+                            }
                         }
                         if let message = store.priceMessage {
                             RetryLine(message: message) { store.reloadPrices() }
@@ -118,13 +164,25 @@ struct Positions: View {
                     }
                     if display == .allocation && summary.value > 0 {
                         AllocationRing(summary: summary).padding(.vertical, 10)
+                        ExposureGrid(data: data, summary: summary)
                         HoldingScenario(summary: summary)
                     }
                     if filtered.isEmpty {
                         Text(query.isEmpty ? "No holdings yet." : "No matching holdings.").foregroundStyle(.secondary).padding(.vertical, 24)
                     } else {
+                        HStack {
+                            let detail = editingLots ? "individual records" : "holdings"
+                            Text("\(filtered.count) \(detail)").font(.subheadline.bold())
+                            Spacer()
+                            if editable {
+                                Button(editingLots ? "Done editing" : "Edit lots") { editingLots.toggle() }
+                                    .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+                            }
+                        }
+                        if editingLots && editable { Caption("Tap a purchase or cash record to edit it separately.") }
                         Section {
-                            ForEach(filtered) { item in
+                            ForEach(filtered) { group in
+                                let item = group.item
                                 let price = store.quotes[item.symbol]
                                 let cells = PositionCells(item: item, price: price, mode: display, total: summary.value)
                                 let label = Group {
@@ -135,19 +193,25 @@ struct Positions: View {
                                     }
                                 }
                                 Group {
-                                    if item.assetType == "cash" {
-                                        Button {
-                                            if !data.demo { edited = item }
-                                        } label: { label }
-                                        .buttonStyle(.plain).disabled(data.demo)
+                                    if item.assetType == "cash" || (editingLots && editable) {
+                                        Button { if editable && group.count == 1 { edited = item } } label: { label }
+                                            .buttonStyle(.plain).disabled(!editable)
                                     } else {
                                         TickerButton(symbol: item.symbol) { label }
                                     }
                                 }
                                 .contextMenu {
-                                    if !data.demo {
+                                    if editable && group.count == 1 {
                                         Button("Edit holding", systemImage: "pencil") { edited = item }
+                                    } else if editable {
+                                        Button("Edit individual lots", systemImage: "square.stack") { editingLots = true }
                                     }
+                                }
+                                if group.count > 1 || price?.quote?.stale == true {
+                                    HStack {
+                                        if group.count > 1 { Text("\(group.count) lots").foregroundStyle(.secondary) }
+                                        if price?.quote?.stale == true { Label("Older quote", systemImage: "clock").foregroundStyle(Paint.amber) }
+                                    }.font(.caption.weight(.medium)).padding(.bottom, 7)
                                 }
                                 Divider()
                             }
@@ -184,7 +248,7 @@ struct Positions: View {
 
     private var controls: some View {
         HStack(spacing: 0) {
-            TitleBar(name: "Portfolio", count: String(data.workspace.positions.count))
+            TitleBar(name: "Portfolio")
             Spacer()
             Button {
                 filtering = !filtering && query.isEmpty
@@ -198,9 +262,15 @@ struct Positions: View {
                     Image(systemName: "plus").frame(width: 44, height: 44)
                 }.accessibilityLabel("Add holding")
             }
-            Button { alphabetical.toggle() } label: {
-                Image(systemName:alphabetical ? "textformat.abc" : "arrow.up.arrow.down").frame(width:44,height:44)
-            }.accessibilityLabel(alphabetical ? "Restore saved order" : "Sort by symbol")
+            Menu {
+                Picker("Order", selection: $ordering) {
+                    if data.marketEnabled || data.demo { Text("Largest value").tag(HoldingOrder.value) }
+                    Text("Symbol").tag(HoldingOrder.name)
+                    Text("Saved order").tag(HoldingOrder.saved)
+                }
+            } label: {
+                Image(systemName: "arrow.up.arrow.down").frame(width:44,height:44)
+            }.accessibilityLabel("Sort holdings")
         }.padding(.vertical, 4)
     }
 
@@ -234,8 +304,12 @@ struct Positions: View {
             if display == .cost { Caption("Average costs use your recorded currency. A dash means the cost or currency is missing.") }
             if display != .cost { Caption("Indicative USD quotes may be delayed. Tap a symbol for its date. A dash means data is missing.") }
             if !data.demo {
+                if editable && data.access.features.portfolio {
+                    Button("Import holdings", systemImage: "tray.and.arrow.down") { tool = .imports }
+                        .frame(minHeight: 44).accessibilityIdentifier("portfolio.import")
+                }
                 Caption("Records loaded " + data.received.formatted(date: .abbreviated, time: .shortened))
-                Caption("Touch and hold a row to edit it.")
+                if editable { Caption("Edit lots shows each purchase. Average costs combine only known costs in the same currency.") }
             }
         }
     }
@@ -285,7 +359,7 @@ private struct HoldingsLine: View {
     private var cash: Bool { item?.assetType == "cash" }
     private var value: Double? {
         guard let item else { return nil }
-        if cash { return item.currency == "USD" ? item.quantity : nil }
+        if cash { return item.confirmedCash ? item.quantity : nil }
         return price?.price.map { $0 * item.quantity }
     }
     private var gain: Double? {
@@ -365,7 +439,7 @@ private struct PositionCells {
         symbol = cash ? "Cash" : item.symbol
         leftLabel = mode.columns.0
         rightLabel = mode.columns.1
-        let current = price?.price
+        let current = cash ? nil : price?.price
         let value = current.map { $0 * item.quantity }
         switch mode {
         case .cost:
@@ -377,7 +451,7 @@ private struct PositionCells {
         case .market:
             if !cash { units = number(item.quantity, digits: 10) }
             first = cash ? "—" : price?.priceText ?? "—"
-            second = cash && item.currency == "USD" ? money(item.quantity) : value.map { money($0) } ?? "—"
+            second = item.confirmedCash ? money(item.quantity) : value.map { money($0) } ?? "—"
         case .returns:
             if let current, item.currency == "USD", item.cost > 0, !cash {
                 let delta = current - item.cost
@@ -393,11 +467,78 @@ private struct PositionCells {
     }
 }
 
+private struct WatchSchedule: Decodable {
+    struct Event: Decodable {
+        let symbol, date, kind: String
+        let actual: Double?
+    }
+    let events: [Event]
+    let eventsReady: Bool?
+    let issues: [String]
+}
+
 struct WatchPage: View {
     @EnvironmentObject private var store: Store
     let data: Snapshot
     @Binding var query: String
-    @State private var sorting = 0
+    @State private var sortOverride = ""
+    @State private var dates: [String: String] = [:]
+    @State private var dateIssue: String?
+    @State private var loadingDates = false
+    @State private var asset = 0
+    @State private var dateRetry = 0
+    private var canUseEvents: Bool {
+        !data.demo && data.marketEnabled && data.access.features.home == true && data.access.features.news == true
+    }
+    private var order: String {
+        let key = sortOverride.isEmpty ? store.preferences.watchSort : sortOverride
+        if key == "event" && !canUseEvents { return "name" }
+        if key == "review" && data.demo { return "name" }
+        if ["magnitude","change"].contains(key) && !(data.marketEnabled || data.demo) { return "name" }
+        return ["change","magnitude","review","event","saved"].contains(key) ? key : "name"
+    }
+    private var dateKey: String {
+        order + String(dateRetry) + "|" + data.workspace.watchlist.map(\.symbol).joined(separator: ",")
+    }
+    @MainActor private func loadDates() async {
+        dates = [:]
+        dateIssue = nil
+        loadingDates = false
+        guard order == "event" || order == "review" else { return }
+        loadingDates = true
+        defer { if !Task.isCancelled { loadingDates = false } }
+        do {
+            var result: [String: String] = [:]
+            if order == "review" {
+                let reply: Datum = try await store.request("documents", ["kind":"note"])
+                for record in reply["documents"].list {
+                    if let date = record["body"]["reviewDate"].string, !date.isEmpty {
+                        result[record["key"].text] = date
+                    }
+                }
+            } else {
+                let stocks = data.workspace.watchlist.map(\.symbol).filter { !$0.contains("/") }
+                let day = DateFormatter()
+                day.locale = Locale(identifier: "en_US_POSIX")
+                day.timeZone = TimeZone(identifier: "America/New_York")
+                day.dateFormat = "yyyy-MM-dd"
+                let today = day.string(from: Date())
+                for start in stride(from: 0, to: stocks.count, by: 30) {
+                    let names = stocks.dropFirst(start).prefix(30).joined(separator: ",")
+                    let feed: WatchSchedule = try await store.request("home-feed", ["symbols": names, "kind":"events"])
+                    try Task.checkCancellation()
+                    if feed.eventsReady == false || !feed.issues.isEmpty { dateIssue = "Some earnings dates are unavailable." }
+                    for event in feed.events where event.kind.localizedCaseInsensitiveContains("earn") && event.date >= today {
+                        if event.date > today || event.actual == nil {
+                            result[event.symbol] = min(event.date, result[event.symbol] ?? "9999")
+                        }
+                    }
+                }
+            }
+            try Task.checkCancellation()
+            dates = result
+        } catch { if !Task.isCancelled { dateIssue = failureText(error) } }
+    }
     @State private var showTrends = false
     @State private var direction = 0
     @Environment(\.dynamicTypeSize) private var type
@@ -420,9 +561,25 @@ struct WatchPage: View {
         if direction != 0 {
             list = list.filter { ((store.quotes[$0]?.change ?? 0) * Double(direction)) > 0 }
         }
-        if sorting == 1 { list.sort() }
-        if sorting == 2 {
-            list.sort { (store.quotes[$0]?.change ?? -.infinity) > (store.quotes[$1]?.change ?? -.infinity) }
+        if asset != 0 { list = list.filter { $0.contains("/") == (asset == 2) } }
+        let sort = order
+        if sort != "saved" {
+            list.sort { a, b in
+                if a.uppercased() == query.uppercased() && b.uppercased() != query.uppercased() { return true }
+                if b.uppercased() == query.uppercased() { return false }
+                if sort == "event" || sort == "review" {
+                    let x = dates[a] ?? "9999", y = dates[b] ?? "9999"
+                    if x != y { return x < y }
+                }
+                if sort == "magnitude" || sort == "change" {
+                    func move(_ symbol: String) -> Double {
+                        guard let change = store.quotes[symbol]?.change else { return -.infinity }
+                        return sort == "change" ? change : abs(change)
+                    }
+                    if move(a) != move(b) { return move(a) > move(b) }
+                }
+                return a < b
+            }
         }
         return list
     }
@@ -432,11 +589,22 @@ struct WatchPage: View {
                 TitleBar(name: "Watchlist", count: String(data.workspace.watchlist.count))
                 Spacer()
                 Menu {
-                    Picker("Order", selection: $sorting) {
-                        Text("Saved order").tag(0)
-                        Text("Symbol").tag(1)
-                        if data.marketEnabled || data.demo { Text("Day change").tag(2) }
+                    Picker("Order", selection: Binding(get: { order }, set: { sortOverride = $0 })) {
+                        Text("Saved order").tag("saved")
+                        Text("Symbol").tag("name")
+                        if data.marketEnabled || data.demo {
+                            Text("Day change").tag("change")
+                            Text("Largest moves").tag("magnitude")
+                        }
+                        if !data.demo { Text("Review date").tag("review") }
+                        if canUseEvents { Text("Upcoming earnings").tag("event") }
                     }
+                    Picker("Asset", selection: $asset) {
+                        Text("All assets").tag(0)
+                        Text("Securities").tag(1)
+                        Text("Crypto").tag(2)
+                    }
+                    if !sortOverride.isEmpty { Button("Use account order") { sortOverride = "" } }
                 } label: { Image(systemName: "arrow.up.arrow.down").frame(width: 44, height: 44) }
                     .accessibilityLabel("Sort watchlist")
             }
@@ -449,6 +617,13 @@ struct WatchPage: View {
                 }
             }
             SearchField(term: $query, prompt: "Filter saved companies")
+            if asset != 0 { Button(asset == 2 ? "Crypto only" : "Securities only", systemImage: "xmark.circle.fill") { asset = 0 } }
+            if loadingDates { ProgressView("Checking dates") }
+            if let dateIssue { RetryLine(message: dateIssue) { dateRetry += 1 } }
+            if !loadingDates && (order == "review" || order == "event") {
+                let name = order == "review" ? "review" : "earnings"
+                Caption(dates.isEmpty ? "No \(name) dates found. Showing symbols in order." : "Earliest \(name) dates first")
+            }
             if let notice = store.priceMessage { RetryLine(message: notice) { store.reloadPrices() } }
             if symbols.isEmpty {
                 Caption(data.workspace.watchlist.isEmpty ? "Save companies with the bookmark in Research." : "No matches in this selection.")
@@ -460,13 +635,16 @@ struct WatchPage: View {
                     Text("Month trends").tag(true)
                 }.pickerStyle(.segmented)
             }
-            if showTrends {
+            if showTrends && (data.marketEnabled || data.demo) {
                 QuoteShelf(symbols: symbols)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: type > .xLarge ? 520 : 310), spacing: 22)], spacing: 0) {
                     ForEach(symbols, id: \.self) { symbol in
                         VStack(spacing: 0) {
                             CompanyLine(symbol: symbol, row: store.quotes[symbol]).padding(.vertical, 5)
+                            if let day = dates[symbol], order == "event" || order == "review" {
+                                Caption((order == "event" ? "Earnings · " : "Review · ") + stampText(day)).padding(.bottom, 7)
+                            }
                             Divider()
                         }
                     }
@@ -475,7 +653,74 @@ struct WatchPage: View {
             if !data.demo {
                 Caption("Quotes may be delayed. Tap a symbol for its date or to change its bookmark.")
             }
-        }.refreshable { await store.refresh() }
+        }.refreshable { await store.refresh(); dateRetry += 1 }
+            .task(id: dateKey) { await loadDates() }
+    }
+}
+
+private struct ExposureGrid: View {
+    @EnvironmentObject private var store: Store
+    let data: Snapshot
+    let summary: PortfolioSummary
+    private func share(_ value: Double) -> String {
+        number(value * 100 / summary.value, digits: 1) + "%"
+    }
+    private var sectors: [(String, Double)] {
+        let crypto = Set(data.workspace.positions.filter { $0.assetType == "crypto" }.map(\.symbol))
+        var values: [String: Double] = [:]
+        for (symbol, amount) in summary.weights {
+            let sector = store.quotes[symbol]?.company?.sector ?? ""
+            let group = crypto.contains(symbol) ? "Crypto" : (sector.isEmpty ? "Unclassified" : sector)
+            values[group, default: 0] += amount
+        }
+        return values.map { ($0.key, $0.value) }.sorted { $0.1 == $1.1 ? $0.0 < $1.0 : $0.1 > $1.1 }
+    }
+    var body: some View {
+        let top = summary.weights.prefix(3).reduce(0.0) { $0 + $1.1 }
+        let groups = sectors
+        Surface(gap: 12) {
+            Text("Exposure").font(.headline)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), alignment: .leading)], spacing: 12) {
+                if let first = summary.weights.first {
+                    Readout(name: "Largest · " + first.0, value: share(first.1), color: Paint.violet)
+                }
+                Readout(name: "Top \(min(3, summary.weights.count)) combined", value: share(top), color: Paint.green)
+            }
+            if let limit = store.preferences.concentrationLimit {
+                let flagged = summary.weights.filter { $0.1 * 100 / summary.value >= limit }.map { $0.0 }
+                if !flagged.isEmpty {
+                    Label("At or above " + number(limit) + "% · " + flagged.joined(separator: ", "), systemImage: "flag.fill")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Paint.amber)
+                }
+            }
+            Divider()
+            ForEach(groups.indices, id: \.self) { i in
+                VStack(spacing: 5) {
+                    ValueLine(groups[i].0, share(groups[i].1))
+                    ProgressView(value: min(1, groups[i].1 / summary.value)).tint(i == 0 ? Paint.violet : Paint.green)
+                        .accessibilityHidden(true)
+                }
+            }
+            Caption("Share of priced investments. Excludes cash, managed funds and borrowing.")
+            if store.preferences.cashReservePercent != nil || store.preferences.maxLossPercent != nil {
+                Divider()
+                Text("Your limits").font(.subheadline.bold())
+                if summary.priced == summary.count && !summary.older && !summary.partialCash && !store.updatingPrices {
+                    let assets = summary.value + summary.cash
+                    if let floor = store.preferences.cashReservePercent {
+                        let reserve = assets * floor / 100
+                        ValueLine("Reserve · " + number(floor) + "%", money(reserve))
+                        ValueLine(summary.cash < reserve ? "Reserve shortfall" : "Cash over reserve", money(abs(summary.cash - reserve)))
+                    }
+                    if let cap = store.preferences.maxLossPercent {
+                        ValueLine("Loss budget · " + number(cap) + "%", money(assets * cap / 100))
+                    }
+                    Caption("Limits use investments plus recorded USD cash, before any debt.")
+                } else {
+                    Caption("Limits need current prices and confirmed USD cash.")
+                }
+            }
+        }
     }
 }
 

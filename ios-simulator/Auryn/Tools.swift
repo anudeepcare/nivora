@@ -297,14 +297,17 @@ struct SourceButton<Content: View>: View {
     @ViewBuilder let label: () -> Content
     @State private var showing = false
     var body: some View {
-        Button { showing = true } label: { label() }.buttonStyle(.plain)
+        Button { showing = true } label: { label().contentShape(Rectangle()) }.buttonStyle(.plain)
+            .accessibilityHint("View and share source address")
             .sheet(isPresented: $showing) {
                 NavigationStack {
                     ContentPage {
                         Label("Original source", systemImage: "doc.text.magnifyingglass").font(.headline)
                         Text(destination.host ?? "Publisher").font(.title3.bold())
-                        Caption("Copy the publisher’s address for your records.")
-                        Text(destination.absoluteString).font(.footnote).textSelection(.enabled)
+                        Text(verbatim: destination.absoluteString).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
+                        ShareLink(item: destination) {
+                            Label("Share source", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 44)
+                        }.buttonStyle(.bordered)
                         Button("Copy address", systemImage: "doc.on.doc") {
                             UIPasteboard.general.string = destination.absoluteString
                             showing = false

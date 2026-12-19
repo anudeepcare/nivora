@@ -131,6 +131,9 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
 }
 
 @MainActor final class Store: ObservableObject {
+    @Published private(set) var preferences = WorkspacePreferences()
+    private var preferenceTask: Task<Void, Never>?
+    private var preferenceLoadID = UUID()
     @Published private(set) var snapshot: Snapshot?
     @Published private(set) var busy = false
     @Published private(set) var issue: String?
@@ -307,6 +310,7 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
         clearPrices()
         let next = Snapshot(access:rights,workspace:current.workspace,demo:false)
         snapshot = next
+        queuePreferences()
         if next.marketEnabled { queuePrices(next.symbols) }
     }
 
@@ -378,6 +382,7 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
             async let access: Access = send("access", token: token)
             async let workspace: Workspace = send("workspace", token: token)
             let (rights, saved) = try await (access, workspace)
+            let previousSession: UUID? = snapshot == nil ? nil : generation
             let next = Snapshot(access: rights, workspace: saved, demo: false)
             if let previous = snapshot, previous.workspace.email != saved.email {
                 reset()
@@ -390,6 +395,7 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
             }
             if forcePrices { histories.removeAll() }
             snapshot = next
+            if forcePrices || previousSession != generation { queuePreferences() }
             guard next.marketEnabled else { clearPrices(); return }
             let symbols = next.symbols
             let wanted = Set(symbols)
@@ -412,6 +418,10 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
     }
 
     private func reset() {
+        preferenceTask?.cancel()
+        preferenceTask = nil
+        preferenceLoadID = UUID()
+        preferences = WorkspacePreferences()
         generation = UUID()
         clearPrices()
         snapshot = nil
@@ -864,5 +874,130 @@ extension Store {
               receipt["saved"].raw as? Bool == true, let id = receipt["reference"].string,
               id == payload["id"] else { throw RequestFailure(code:503) }
         return id
+    }
+}
+
+// Matches the view document used by web/lib/workspace-preferences.ts.
+// Limits are percentage points. An absent limit is different from a zero reserve.
+struct WorkspacePreferences: Equatable {
+    static let styles = ["Balanced", "Value", "Growth", "Income", "Quality"]
+    static let ranges = ["1D", "1W", "1M", "3M", "6M", "1Y", "5Y"]
+    static let sorts = ["name", "change", "review", "event"]
+    static let signals = ["congressional", "insiders", "institutions", "options", "technicals"]
+    static let metrics = ["business", "valuation", "price", "ownership"]
+
+    var style, detail, horizon, chartRange, watchSort: String
+    var hiddenSignals, visibleMetrics: [String]
+    var concentrationLimit, cashReservePercent, maxLossPercent: Double?
+
+    init(_ source: Datum = .empty) {
+        func choice(_ key: String, _ choices: [String], _ fallback: String) -> String {
+            guard let value = source[key].string, choices.contains(value) else { return fallback }
+            return value
+        }
+        func selected(_ key: String, _ choices: [String], _ fallback: [String]) -> [String] {
+            guard source[key].raw is [Any] else { return fallback }
+            let values = Set(source[key].list.compactMap(\.string))
+            return choices.filter { values.contains($0) }
+        }
+        func limit(_ key: String) -> Double? {
+            guard let value = source[key].numeric, value <= 100,
+                  value > 0 || (key == "cashReservePercent" && value == 0) else { return nil }
+            return value
+        }
+        style = choice("style", Self.styles, "Balanced")
+        detail = choice("detail", ["essential", "advanced"], "essential")
+        horizon = choice("horizon", ["long", "swing"], "long")
+        chartRange = choice("chartRange", Self.ranges, "1Y")
+        watchSort = choice("watchSort", Self.sorts, "name")
+        hiddenSignals = selected("hiddenSignals", Self.signals, [])
+        visibleMetrics = selected("visibleMetrics", Self.metrics, Self.metrics)
+        concentrationLimit = limit("concentrationLimit")
+        cashReservePercent = limit("cashReservePercent")
+        maxLossPercent = limit("maxLossPercent")
+    }
+
+    fileprivate var document: [String:Any] {
+        func limit(_ value: Double?) -> Any {
+            if let value { return value }
+            return NSNull()
+        }
+        return ["style":style, "detail":detail, "horizon":horizon,
+                "chartRange":chartRange, "watchSort":watchSort,
+                "hiddenSignals":hiddenSignals, "visibleMetrics":visibleMetrics,
+                "concentrationLimit":limit(concentrationLimit),
+                "cashReservePercent":limit(cashReservePercent), "maxLossPercent":limit(maxLossPercent)]
+    }
+}
+
+enum PreferenceIssue: LocalizedError {
+    case incomplete, conflict
+    var errorDescription: String? {
+        switch self {
+        case .incomplete: return "Couldn’t verify your saved settings. Reload before editing."
+        case .conflict: return "Your settings changed on another device. Reload to see the latest choices."
+        }
+    }
+}
+
+extension Store {
+    private func fetchPreferences() async throws -> WorkspacePreferences {
+        let result: Datum = try await request("documents", ["kind":"view"])
+        guard result["documents"].raw is [Any] else { throw PreferenceIssue.incomplete }
+        let documents = result["documents"].list
+        guard let row = documents.first(where: { $0["key"].string == "workspace-preferences" }) else {
+            // A full page may omit an older settings document. Never overwrite it with defaults.
+            guard documents.count < 200 else { throw PreferenceIssue.incomplete }
+            return WorkspacePreferences()
+        }
+        let values = row["body"]["preferences"]
+        guard values.raw is [String:Any] else { throw PreferenceIssue.incomplete }
+        return WorkspacePreferences(values)
+    }
+
+    private func queuePreferences() {
+        preferenceTask?.cancel()
+        preferenceTask = Task { [weak self] in
+            guard let self, !Task.isCancelled else { return }
+            _ = try? await self.reloadPreferences()
+        }
+    }
+
+    @discardableResult
+    func reloadPreferences() async throws -> WorkspacePreferences {
+        guard let active = snapshot else { throw CancellationError() }
+        if active.demo { return preferences }
+        guard !writing else { throw RequestFailure(code:409) }
+        let session = generation
+        let loadID = UUID()
+        preferenceLoadID = loadID
+        let result = try await fetchPreferences()
+        try Task.checkCancellation()
+        guard session == generation, loadID == preferenceLoadID else { throw CancellationError() }
+        if preferences != result { preferences = result }
+        return result
+    }
+
+    func savePreferences(_ edit: WorkspacePreferences, original: WorkspacePreferences) async throws {
+        guard let active = snapshot else { throw CancellationError() }
+        guard active.access.preview == nil else { throw RequestFailure(code:423) }
+        if active.demo { preferences = edit; return }
+        guard signedIn, !busy, !writing else { throw RequestFailure(code:409) }
+        let session = generation
+        preferenceTask?.cancel()
+        preferenceLoadID = UUID()
+        writing = true
+        defer { writing = false }
+        let latest = try await fetchPreferences()
+        guard session == generation else { throw CancellationError() }
+        if latest != original {
+            preferences = latest
+            throw PreferenceIssue.conflict
+        }
+        let body: [String:Any] = ["name":"Workspace preferences", "preferences":edit.document]
+        let payload: [String:Any] = ["kind":"view", "key":"workspace-preferences", "body":body]
+        let result: SaveResult = try await request("documents", body: JSONSerialization.data(withJSONObject: payload))
+        guard session == generation, result.saved else { throw RequestFailure(code:500) }
+        preferences = edit
     }
 }

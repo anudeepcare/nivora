@@ -7,15 +7,15 @@ PAGES = "Home SignIn Signup Reset Today Research Screener Watchlist Portfolio Al
 PAGES += ["Guide"+str(i) for i in range(15)] + ["Market"+str(i) for i in range(9)]
 PAGES += [p+"-Deep" for p in "Pace Atlas Business Value Technicals Indicators".split()]
 PAGES += [p+"-End" for p in "Pace Atlas Business Technicals".split()]
-PAGES += "Permissions Inbox Validation".split()
+PAGES += "Preferences Permissions Inbox Validation".split()
 PAGES += "FeedReady FeedPartial FeedRestricted FeedMismatch ResearchViews".split()
 VARIANTS = ["Tools","Radar","ResearchViews","Today","Portfolio","Chart","SignIn","Members","Pace","Business","Options","Research","Account"]
 def matrix_for_device():
     matrix = [(page, orientation, "light") for orientation in ["portrait","landscape"] for page in PAGES]
     matrix += [(page, "portrait", variant) for variant in ["dark", "large"] for page in VARIANTS]
     if "--quick" in sys.argv:
-        matrix = [x for x in matrix if x[0] in ("Home","SignIn","Today","Portfolio","Chart","Members","Pace","Pace-Deep","Research")]
-    return matrix
+        matrix = [x for x in matrix if x[0] in ("Home","SignIn","Today","Portfolio","Chart","Members","Pace","Pace-Deep","Research","Screener","News","Account","Atlas","Value","Radar")]
+    return [item for item in matrix if not os.getenv("AURYN_ORIENTATION") or item[1]==os.getenv("AURYN_ORIENTATION")]
 
 def fixtures(folder):
     app = folder / 'Auryn'
@@ -45,6 +45,10 @@ def fixtures(folder):
             }
             let obj: [String:Any] = ["news": items, "events": [["symbol":"APP","date":"2026-10-22","kind":"earnings","detail":"Quarterly results"]], "followed":tickers.count, "newsFollowed":tickers.count, "issues":[], "retrievedAt":"2026-10-16T20:00:00Z"]
             return try JSONDecoder().decode(T.self, from: JSONSerialization.data(withJSONObject: obj))
+        case "intelligence/APP" where query["dataset"] == "tickerStories":
+            value = #"{"data":[{"id":"demo-story","tickers":["APP"],"brokeAt":1792184400,"cluster":{"title":"How recurring sales changed the margin mix","storySource":"ORIGINAL","clusterSize":2}}]}"#
+        case "stories/APP/demo-story":
+            value = #"{"data":{"id":"demo-story","title":"How recurring sales changed the margin mix","tickers":["APP"],"storySource":"ORIGINAL","summarizedContent":"Sample summary","narrativeBody":"Fictional report."}}"#
         case "owner/accounts":
             value = #"{"asOf":"2026-10-16T20:00:00Z","partial":false,"accounts":[{"owner":false,"created":"2026-10-16T14:00:00Z","email":"alex@example.invalid","confirmed":true,"methods":["Email"],"membership":{"source":"free"}},{"owner":false,"created":"2026-10-15T14:00:00Z","email":"sam@example.invalid","confirmed":true,"methods":["Google"],"membership":{"source":"complimentary","until":"2026-11-14T14:00:00Z"}}]}"#
         case "paper-plans": value = #"{"plans":[],"runs":[]}"#
@@ -162,6 +166,8 @@ def simulate(product, out):
                     '-destination','platform=iOS Simulator,id='+device,'-parallel-testing-enabled','NO',
                     '-derivedDataPath','Derived','-resultBundlePath',str(out/(family+'.xcresult')),
                     'CODE_SIGNING_ALLOWED=NO','test']
+                if os.getenv('AURYN_ORIENTATION'):
+                    command.insert(-1,'-only-testing:NavigationTests/NavigationTests/testOneTap'+os.environ["AURYN_ORIENTATION"].title())
                 print("Testing one-tap navigation on",family,flush=True)
                 subprocess.run(command,cwd=product.parents[4],check=True,timeout=600)
             except subprocess.SubprocessError as error:
@@ -225,7 +231,7 @@ def main():
         for name in ['Auryn','Auryn.xcodeproj']:
             shutil.copytree(ROOT/name,folder/name,ignore=shutil.ignore_patterns('xcuserdata'))
         build=['xcodebuild','-quiet','-project','Auryn.xcodeproj','-scheme','Auryn','-configuration','Debug',
-               '-destination','generic/platform=iOS Simulator','-derivedDataPath','Derived','CODE_SIGNING_ALLOWED=NO','build']
+               '-destination','generic/platform=iOS Simulator','-derivedDataPath','Derived','CODE_SIGNING_ALLOWED=NO','ONLY_ACTIVE_ARCH=YES','ARCHS='+os.uname().machine,'build']
         print("Building the application. The first build needs internet for Swift packages.",flush=True)
         subprocess.run(build,cwd=folder,check=True)
         print("App compiled. Building the review copy.",flush=True)

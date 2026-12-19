@@ -180,11 +180,11 @@ struct HoldingsHero: View {
     var body: some View {
         let managed = data.demo ? 600.0 : (balances?.balances?.managed_value ?? 0)
         let debt = data.demo ? 100.0 : (balances?.balances?.margin_debt ?? 0)
-        let complete = (balances != nil || data.demo) && !summary.partialCash && summary.count == summary.priced
+        let complete = (balances?.balances?.managed_value != nil || data.demo) && !summary.partialCash && summary.count == summary.priced
         let amount = complete ? summary.value + summary.cash + managed - debt : summary.value
         AuroraPanel {
             HStack {
-                Text(data.demo ? "Sample equity · USD" : (complete ? "Net equity · USD" : "Priced investments · USD")).font(.subheadline.weight(.medium))
+                Text(complete ? (data.demo ? "Sample equity · USD" : "Net equity · USD") : "Priced investments · USD").font(.subheadline.weight(.medium))
                 Spacer()
                 if store.updatingPrices { ProgressView().controlSize(.small) }
                 Button { masked.toggle() } label: {
@@ -224,7 +224,13 @@ struct HoldingsHero: View {
                 }.accessibilityElement(children: .combine).accessibilityHint("Before margin debt")
             }
             Caption("\(summary.priced) of \(summary.count) priced · \(summary.pricedWithCost) with cost" + (summary.older ? " · Older prices" : ""))
-            if !complete { Caption("Total excludes cash, managed balances, debt and unpriced holdings.") }
+            if !complete {
+                if !masked && !data.demo && balances != nil && balances?.balances?.managed_value == nil {
+                    Caption("Record managed funds and margin debt in Cash to include them in net equity. Enter zero if you have none.")
+                } else {
+                    Caption("Total excludes cash, managed balances, debt and unpriced holdings.")
+                }
+            }
         }
         .task(id: data.received) {
             if !data.demo { balances = try? await store.request("account-balances") }

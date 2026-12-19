@@ -79,8 +79,11 @@ struct FeedPanel: View {
                 } else {
                     if news.isEmpty && !loading && !incomplete && checked > 0 { Caption("No recent headlines returned.") }
                     ForEach(news.prefix(shown)) { article in
-                        if let url = URL(string: article.url), url.scheme == "https", url.host != nil {
-                            StoryRow(symbol: article.symbol, date: article.date, headline: article.title, url: url)
+                        if let url = URL(string: article.url), url.scheme == "https", url.host != nil,
+                           url.user == nil, url.password == nil {
+                            let first = news.first(where: { $0.symbol == article.symbol })?.id == article.id
+                            StoryRow(symbol: article.symbol, date: article.date, headline: article.title, url: url,
+                                     identifier: first ? "news.headline." + article.symbol : "news.headline")
                             Divider()
                         }
                     }
@@ -173,14 +176,22 @@ private struct NewsHeadline: View {
     let symbol, date, publisher, headline: String
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 7) {
-                CompanyMark(symbol: symbol, size: 24)
-                Text(symbol).font(.caption.bold()).foregroundStyle(Paint.violet)
-                if !ResearchCopy.containsService(publisher) { Text(publisher).lineLimit(1) }
-                Spacer(minLength: 0)
-                Text(stampText(date)).multilineTextAlignment(.trailing)
+            HStack(alignment: .center, spacing: 8) {
+                CompanyMark(symbol: symbol, size: 26)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 7) {
+                        Text(symbol).bold().foregroundStyle(Paint.violet).fixedSize()
+                        Text(publisher).fixedSize()
+                        Spacer(minLength: 0)
+                        if !date.isEmpty { Text(stampText(date)).fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(symbol + " · " + publisher).fontWeight(.medium)
+                        if !date.isEmpty { Text(stampText(date)) }
+                    }.fixedSize(horizontal: false, vertical: true)
+                }
             }.font(.caption).foregroundStyle(.secondary)
-            Text(headline).font(.system(.callout, weight: .semibold)).foregroundStyle(.primary)
+            Text(verbatim: headline).font(.system(.callout, weight: .semibold)).foregroundStyle(.primary)
                 .lineSpacing(1.5).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         }.padding(.vertical, 4).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
     }
@@ -232,48 +243,325 @@ struct SampleUpdates: View {
     }
 }
 
-struct StoryRow: View {
-    let symbol: String
-    let date: String
-    let headline: String
-    let url: URL
-    @State private var opened = false
-    private var publisher: String {
-        let name = url.host?.replacingOccurrences(of: "www.", with: "") ?? "Publisher"
-        switch name {
-        case "press.example.invalid": return "Sample press"
-        case "finance.yahoo.com": return "Yahoo Finance"
-        case "seekingalpha.com": return "Seeking Alpha"
-        case "barrons.com": return "Barron’s"
-        case "cnbc.com": return "CNBC"
-        case "marketwatch.com": return "MarketWatch"
-        case "reuters.com": return "Reuters"
-        default: return name
+// A headline URL identifies a publisher, not a full-text license. Only link a
+// coverage record to it when the company, title and publication window agree.
+struct CoverageStory: Identifiable {
+    let id, symbol, title, date, author: String
+
+    init?(_ row: Datum, preferred: String, search: Bool = false) {
+        let cluster = search ? row : row["cluster"]
+        let symbols = row["tickers"].list.compactMap(\.string).filter { validTicker($0) && !$0.contains("/") }
+        guard let id = row["id"].string, id.range(of: #"^[A-Za-z0-9_-]{1,128}$"#, options: .regularExpression) != nil,
+              let title = cluster["title"].string, !title.isEmpty,
+              let symbol = symbols.contains(preferred) ? preferred : (search ? symbols.first : nil) else { return nil }
+        self.id = id
+        self.symbol = symbol
+        self.title = ResearchCopy.prose(title)
+        let seconds = row["brokeAt"].numeric ?? 0
+        let stamp = seconds > 0 && seconds < 253402300800 ? Date(timeIntervalSince1970: seconds).ISO8601Format() : ""
+        self.date = row["published"].string ?? stamp
+        let source = cluster["storySource"].string ?? row["source"].string
+        switch source {
+        case "AI", "AI-written story": author = "AI-written story"
+        case "ORIGINAL", "Editorial story": author = "Editorial story"
+        default: author = "Company story"
         }
     }
-    var body: some View {
-        Button { opened = true } label: {
-            NewsHeadline(symbol: symbol, date: date, publisher: publisher, headline: headline)
-        }.buttonStyle(.plain).accessibilityHint("View source and sharing options")
-        .contextMenu {
-            ShareLink(item: url)
-            Button("Copy link", systemImage: "doc.on.doc") { UIPasteboard.general.url = url }
+
+    func matches(_ headline: String, on stamp: String) -> Bool {
+        guard let published = parseStamp(date), let reported = parseStamp(stamp),
+              abs(published.timeIntervalSince(reported)) <= 86400 else { return false }
+        func key(_ value: String) -> String {
+            value.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
         }
-        .sheet(isPresented: $opened) {
-            NavigationStack {
-                ContentPage {
-                    HStack { CompanyMark(symbol: symbol); Text(symbol).bold(); Spacer(); Caption(stampText(date)) }
-                    Text(headline).font(.title2.bold()).textSelection(.enabled)
-                    if !ResearchCopy.containsService(publisher) { Text(publisher).font(.subheadline.weight(.medium)).foregroundStyle(Paint.green) }
+        return key(title) == key(headline)
+    }
+
+    @MainActor static func load(_ symbol: String, store: Store, fresh: Bool) async throws -> ([CoverageStory], String?) {
+        let result = try await store.readReport("intelligence/" + symbolPath(symbol), ["dataset":"tickerStories"], refresh: fresh)
+        if let reason = ResearchCopy.unavailable(result) { return ([], reason) }
+        var ids = Set<String>()
+        let rows = result["data"].list.compactMap { CoverageStory($0, preferred: symbol) }.filter { ids.insert($0.id).inserted }
+        return (rows, ResearchCopy.preview(result) ? "Partial coverage" : nil)
+    }
+}
+
+struct CompanyStoryList: View {
+    @EnvironmentObject private var store: Store
+    let symbol: String
+    @State private var stories = [CoverageStory]()
+    @State private var note: String?
+    @State private var error: String?
+    @State private var loading = true
+    @State private var attempt = 0
+    var body: some View {
+        Surface {
+            Kicker(title: "Company stories", color: Paint.green)
+            if let note { Caption(note) }
+            if loading { ProgressView("Loading stories") }
+            else if let error { RetryLine(message: error) { attempt += 1 } }
+            else if stories.isEmpty && note == nil { Caption("No recent stories for " + symbol + ".") }
+            ForEach(stories) { story in
+                Divider()
+                StoryRow(story: story)
+            }
+        }.task(id: attempt) {
+            guard store.snapshot?.marketEnabled == true else { loading = false; note = "Connect an account for company stories."; return }
+            loading = true
+            error = nil
+            do {
+                let value = try await CoverageStory.load(symbol, store: store, fresh: attempt > 0)
+                try Task.checkCancellation()
+                stories = value.0
+                note = value.1
+            } catch { if !Task.isCancelled { self.error = failureText(error) } }
+            if !Task.isCancelled { loading = false }
+        }
+    }
+}
+
+struct StoryRow: View {
+    let symbol, date, headline, publisher, identifier: String
+    let url: URL?
+    let storyID: String?
+
+    init(story: CoverageStory) {
+        symbol = story.symbol
+        date = story.date
+        headline = story.title
+        publisher = story.author
+        identifier = "news.story." + story.id
+        storyID = story.id
+        url = nil
+    }
+
+    init(symbol: String, date: String, headline: String, url: URL, identifier: String) {
+        self.symbol = symbol
+        self.date = date
+        self.headline = ResearchCopy.prose(headline)
+        self.identifier = identifier
+        self.url = url
+        storyID = nil
+        let host = url.host?.replacingOccurrences(of: "www.", with: "") ?? "Publisher"
+        let names = ["press.example.invalid":"Sample press", "finance.yahoo.com":"Yahoo Finance",
+                     "seekingalpha.com":"Seeking Alpha", "barrons.com":"Barron’s", "cnbc.com":"CNBC",
+                     "marketwatch.com":"MarketWatch", "reuters.com":"Reuters"]
+        publisher = names[host] ?? (ResearchCopy.containsService(host) ? "Publisher" : host)
+    }
+
+    var body: some View {
+        NavigationLink {
+            AnyView(NativeNewsReader(article: self))
+        } label: {
+            HStack(spacing: 12) {
+                NewsHeadline(symbol: symbol, date: date, publisher: publisher, headline: headline)
+                Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+            }.frame(minHeight: 50).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityIdentifier(identifier)
+            .contextMenu {
+                if let url {
+                    ShareLink(item: url)
+                    Button("Copy link", systemImage: "doc.on.doc") { UIPasteboard.general.url = url }
+                } else { ShareLink(item: headline) }
+            }
+    }
+}
+
+private struct NativeNewsReader: View {
+    @EnvironmentObject private var store: Store
+    let article: StoryRow
+    @State private var report: Datum?
+    @State private var more: [CoverageStory] = []
+    @State private var loading = false
+    @State private var note: String?
+    @State private var error: String?
+    @State private var attempt = 0
+    @State private var done = false
+    private var symbol: String { article.symbol }
+    private var eligible: Bool {
+        validTicker(symbol) && !symbol.contains("/") && store.snapshot?.marketEnabled == true &&
+            store.snapshot?.access.features.news != false
+    }
+
+    var body: some View {
+        ContentPage {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 8) {
+                    CompanyMark(symbol: symbol, size: 30)
+                    Text(symbol).font(.subheadline.bold()).foregroundStyle(Paint.violet)
+                    Spacer()
+                    if !article.date.isEmpty { Caption(stampText(article.date)) }
+                }
+                Text(verbatim: article.headline).font(.system(.title2, design: .serif, weight: .bold))
+                    .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader).accessibilityIdentifier("news.reader")
+                HStack {
+                    Text(article.publisher).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
+                    Spacer()
+                    if let url = article.url {
+                        ShareLink(item: url) {
+                            Label("Share", systemImage: "square.and.arrow.up").font(.subheadline.bold()).frame(minHeight: 44)
+                        }
+                        Button { UIPasteboard.general.url = url } label: {
+                            Image(systemName: "doc.on.doc").frame(width: 44, height: 44)
+                        }.accessibilityLabel("Copy link")
+                    }
+                }
+            }
+            if loading { ProgressView("Checking coverage") }
+            if let report { StoryText(story: report) }
+            else if !loading && article.url != nil && (done || !eligible || store.snapshot?.automaticReports != true) {
+                Caption("Only the headline is available from this publisher.")
+                if eligible && !done && error == nil && store.snapshot?.automaticReports != true {
+                    Button("Find company stories", systemImage: "newspaper") { attempt += 1 }
+                    Caption("Uses your research allowance for " + symbol + ".")
+                }
+            }
+            if let note { Caption(note) }
+            if let error { RetryLine(message: error) { attempt += 1 } }
+            if validTicker(symbol), let data = store.snapshot {
+                NavigationLink {
+                    AnyView(ResearchDetail(data: data, symbol: symbol, lens: Lens.landing(data, symbol)))
+                } label: {
+                    Surface {
+                        HStack(spacing: 10) {
+                            CompanyMark(symbol: symbol)
+                            Text("Research " + symbol).font(.subheadline.bold()).multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                            if let quote = store.quotes[symbol], quote.price != nil {
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    Text(quote.priceText).font(.subheadline.bold()).monospacedDigit()
+                                    if quote.quote?.stale == true { Caption("Older quote") }
+                                    else { Change(value: quote.change).font(.caption) }
+                                }
+                            }
+                            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                        }.frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                }.buttonStyle(.plain)
+            }
+            if !more.isEmpty {
+                Surface {
+                    Kicker(title: "More on " + symbol, color: Paint.green)
+                    ForEach(more.prefix(3)) { story in
+                        Divider()
+                        StoryRow(story: story)
+                    }
+                }
+            }
+        }.navigationTitle("News").navigationBarTitleDisplayMode(.inline)
+            .toolbar(.visible, for: .navigationBar)
+            .task(id: attempt) { await load() }
+    }
+
+    @MainActor private func load() async {
+        guard !done else { return }
+        guard eligible else {
+            if article.storyID != nil { note = "Company stories are unavailable for this account." }
+            return
+        }
+        guard article.storyID != nil || store.snapshot?.automaticReports == true || attempt > 0 else { return }
+        loading = true
+        error = nil
+        note = nil
+        defer { if !Task.isCancelled { loading = false } }
+        do {
+            var selected = article.storyID
+            if selected == nil {
+                let (stories, _) = try await CoverageStory.load(symbol, store: store, fresh: attempt > 1)
+                try Task.checkCancellation()
+                let matches = stories.filter { $0.matches(article.headline, on: article.date) }
+                if matches.count == 1 { selected = matches.first?.id }
+                more = stories.filter { $0.id != selected }
+            }
+            guard let id = selected else { done = true; return }
+            let result = try await store.readReport("stories/" + symbolPath(symbol) + "/" + id, refresh: attempt > 0)
+            try Task.checkCancellation()
+            if let reason = ResearchCopy.unavailable(result) { note = reason; done = true; return }
+            let data = result["data"]
+            guard data["id"].string == id, data["tickers"].list.contains(where: { $0.string == symbol }) else {
+                error = "Couldn’t verify this story for " + symbol + "."
+                return
+            }
+            if ResearchCopy.preview(result) { note = "Partial coverage" }
+            report = data
+            done = true
+        } catch { if !Task.isCancelled { self.error = failureText(error) } }
+    }
+}
+
+private struct StoryText: View {
+    let story: Datum
+    private func clean(_ value: Datum) -> String {
+        let text = (value.string ?? "")
+            .replacingOccurrences(of: #"!\[[^\]]*\]\([^)]*\)"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"\[([^\]]+)\]\([^)]*\)"#, with: "$1", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return ResearchCopy.prose(text)
+    }
+    private func paragraph(_ text: String) -> some View {
+        Text(verbatim: text).font(.body).lineSpacing(4).textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+    }
+    var body: some View {
+        let summary = clean(story["summarizedContent"])
+        let narrative = clean(story["narrativeBody"])
+        let timeline = story["timeline"].list.filter { !clean($0["content"]).isEmpty }
+            .sorted { ($0["publishedAt"].numeric ?? 0) > ($1["publishedAt"].numeric ?? 0) }
+        let views = ["bullishView", "bearishView"].filter { !clean(story[$0]).isEmpty }
+        let sources = story["citationLinks"]
+        let citations = sources.keys.compactMap { key -> URL? in
+            guard key.range(of: #"^doc\d+$"#, options: .regularExpression) != nil,
+                  let raw = sources[key].string, let url = URL(string: raw), url.scheme == "https",
+                  let host = url.host, !ResearchCopy.containsService(host), url.user == nil, url.password == nil else { return nil }
+            return url
+        }
+        if story["archived"].raw as? Bool == true { Caption("Archived story") }
+        if !summary.isEmpty {
+            AuroraPanel(tint: Paint.green) {
+                Kicker(title: story["storySource"].string == "AI" ? "AI summary" : "Story summary", color: Paint.green)
+                paragraph(summary).accessibilityIdentifier("news.summary")
+            }
+        }
+        if !narrative.isEmpty && narrative != summary { paragraph(narrative) }
+        if summary.isEmpty && narrative.isEmpty && views.isEmpty && timeline.isEmpty {
+            Caption("The publisher supplied only a headline.")
+        }
+        if !views.isEmpty {
+            ResearchColumns(minimum: 280) {
+                ForEach(views, id: \.self) { key in
+                    Surface {
+                        Kicker(title: key == "bullishView" ? "Upside case" : "Downside case",
+                               color: key == "bullishView" ? Paint.green : Paint.amber)
+                        paragraph(clean(story[key]))
+                    }
+                }
+            }
+        }
+        if !timeline.isEmpty {
+            Surface {
+                Kicker(title: "Developments", color: Paint.violet)
+                ForEach(timeline.indices, id: \.self) { index in
+                    let event = timeline[index]
                     Divider()
-                    Text("The publisher provided a headline and link only.").font(.footnote).foregroundStyle(.secondary)
-                    ShareLink(item: url) {
-                        Label("Share story", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 44)
-                    }.buttonStyle(.borderedProminent)
-                    Button("Copy link", systemImage: "doc.on.doc") { UIPasteboard.general.url = url; opened = false }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }.toolbar { CloseButton() }
-            }.presentationDetents([.medium, .large])
+                    if let date = event["publishedAt"].numeric, date > 0, date < 253402300800000 {
+                        let kind = event["updateType"].string.map { human($0) + " · " } ?? ""
+                        Caption(kind + stampText(Date(timeIntervalSince1970: date / 1000).ISO8601Format()))
+                    }
+                    paragraph(clean(event["content"]))
+                }
+            }
+        }
+        if !citations.isEmpty {
+            DisclosureGroup("Sources") {
+                ForEach(citations.indices, id: \.self) { index in
+                    let url = citations[index]
+                    SourceButton(destination: url) {
+                        Label(url.host ?? "Original source", systemImage: "link")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                }
+            }
         }
     }
 }

@@ -209,20 +209,88 @@ struct ClosingRange: View {
     }
 }
 
+private struct AtlasSignals: View {
+    @EnvironmentObject private var store: Store
+    @Environment(\.dynamicTypeSize) private var type
+    let study: CompanyStudy
+    let visible: [Lens]
+    let openView: ((Lens) -> Void)?
+
+    private var items: [Datum] {
+        let prefs = store.preferences
+        let categories = ["Business": "business", "Value": "valuation", "Momentum": "price", "Risk": "price", "Ownership": "ownership"]
+        return study.model["reference"]["signals"].list.filter { signal in
+            let label = signal["label"].text
+            if label == "Momentum", prefs.hiddenSignals.contains("technicals") { return false }
+            if label == "Ownership", prefs.hiddenSignals.contains("institutions") { return false }
+            guard let key = categories[label] else { return true }
+            return prefs.visibleMetrics.contains(key)
+        }
+    }
+
+    private func tile(_ signal: Datum, destination: Lens, linked: Bool) -> some View {
+        let category = signal["label"].text
+        let names = ["Business":"Revenue growth", "Value":"Base case", "Momentum":"RSI · 14",
+                     "Catalysts":"Next earnings", "Ownership":"Owner trend", "Risk":"Risk"]
+        let label = signal["metricLabel"].string ?? names[category] ?? category
+        let currency = study.model["reference"]["brief"]["businessNumbers"]["currency"].string ?? study.currency
+        let amount = signal["valueLabel"].string ?? figure(signal["value"].numeric, signal["unit"].text, currency)
+        let ink = destination.accent
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 4) {
+                Image(systemName: destination.glyph).accessibilityHidden(true)
+                Text(category).fontWeight(.semibold)
+                Spacer(minLength: 0)
+                if linked { Image(systemName: "arrow.up.right").accessibilityHidden(true) }
+            }.font(.caption).foregroundStyle(ink)
+            Text(amount).font(.system(.title3, design: .rounded, weight: .bold))
+                .monospacedDigit().minimumScaleFactor(0.8)
+            Text(label).font(.caption).foregroundStyle(.secondary)
+            if store.preferences.detail == "advanced", let detail = signal["detail"].string {
+                Text(ResearchCopy.prose(detail)).font(.footnote)
+            }
+        }.multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            .padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(ink.opacity(0.065), in: RoundedRectangle(cornerRadius: 14))
+            .accessibilityElement(children: .combine)
+    }
+
+    var body: some View {
+        let rows = items
+        if !rows.isEmpty {
+            ResearchColumns(minimum: type > .large ? 180 : 140) {
+                ForEach(rows.indices, id: \.self) { i in
+                    let item = rows[i]
+                    let destination = Lens(route: item["target"].text)
+                    if visible.contains(destination), destination != .atlas, let openView {
+                        Button { openView(destination) } label: {
+                            tile(item, destination: destination, linked: true)
+                        }.buttonStyle(.plain).accessibilityHint("Open " + destination.rawValue)
+                    } else {
+                        tile(item, destination: destination, linked: false)
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct DecisionBody: View {
     let study: CompanyStudy
+    var openModel: (() -> Void)? = nil
+    var visible: [Lens] = []
+    var openView: ((Lens) -> Void)? = nil
+    @EnvironmentObject private var store: Store
     @State private var side = "all"
     @State private var term = ""
     var body: some View {
         let atlas = study.atlas
         let factors = atlas["factors"].list.filter { side == "all" || $0["side"].text == side }
-        ScoreBoard(study: study)
-        if !atlas["cases"].list.isEmpty {
-            SectionTitle("Scenario range")
-            CaseBand(cases: atlas["cases"].list, reference: atlas["scenarioReference"].numeric, currency: study.currency)
-        } else {
-            Caption("Bear, base and bull values need a comparable price and supported financial assumptions.")
+        if store.preferences.visibleMetrics.contains("valuation") {
+            ScenarioOverview(study: study, openModel: openModel)
         }
+        AtlasSignals(study: study, visible: visible, openView: openView)
+        ScoreBoard(study: study)
         SectionTitle("What drives the reading")
         Picker("Evidence", selection: $side) {
             Text("Both").tag("all")
@@ -257,13 +325,17 @@ struct DecisionBody: View {
         let items = atlas["metrics"].list.filter { term.isEmpty || $0["label"].text.localizedCaseInsensitiveContains(term) }
         if items.isEmpty { Caption("No measures match this search.") }
         else { AtlasMeasureGrid(items: items, currency: study.currency) }
-        Branch(title: "Decision and review conditions", value: atlas["decision"])
-        Branch(title: "Evidence by topic", value: atlas["evidence"])
-        Branch(title: "Reference Atlas", value: study.model["reference"])
-        Branch(title: "Research score and gaps", value: study.model["decision"])
-        Branch(title: "Business and timing signals", value: atlas["edge"])
-        Branch(title: "Supporting evidence", value: study.source["evidence"])
-        Branch(title: "Source coverage", value: study.source["issues"])
+        DisclosureGroup("Additional evidence") {
+            VStack(alignment: .leading, spacing: 10) {
+                Branch(title: "Decision and review conditions", value: atlas["decision"])
+                Branch(title: "Evidence by topic", value: atlas["evidence"])
+                Branch(title: "Reference Atlas", value: study.model["reference"])
+                Branch(title: "Research score and gaps", value: study.model["decision"])
+                Branch(title: "Business and timing signals", value: atlas["edge"])
+                Branch(title: "Supporting evidence", value: study.source["evidence"])
+                Branch(title: "Source coverage", value: study.source["issues"])
+            }
+        }.font(.subheadline.weight(.semibold))
     }
 }
 

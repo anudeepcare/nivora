@@ -78,6 +78,12 @@ struct HoldingsPerformance: View {
     @State private var output: Datum?
     @State private var refresh = 0
     @State private var showLedger = false
+    private var requestKey: String {
+        let keys = data.workspace.positions.filter { $0.assetType != "cash" }.map { item in
+            item.symbol + ":" + String(item.quantity) + ":" + String(store.quotes[item.symbol]?.price ?? 0)
+        }
+        return period + "|" + String(refresh) + "|" + keys.joined(separator: ",")
+    }
     private var periods: [String] {
         ["1M","3M","6M","1Y"] + (data.access.features.longHistory == true ? ["2Y"] : [])
     }
@@ -101,15 +107,23 @@ struct HoldingsPerformance: View {
             }
         }
         .sheet(isPresented: $showLedger) { LedgerPage(showHistory: true) }
-        .task(id: period + String(refresh)) { await load() }
+        .task(id: requestKey) {
+            busy = true
+            issue = nil
+            output = nil
+            // Coalesce quote batches arriving while this view is opening.
+            try? await Task.sleep(nanoseconds: 180_000_000)
+            if !Task.isCancelled { await load() }
+        }
     }
 
     @ViewBuilder private func results(_ result: Datum) -> some View {
         let omitted = result["excluded"].list.map(\.text)
         if !omitted.isEmpty { Text("Partial coverage · Excludes " + omitted.joined(separator: ", ")).font(.footnote.bold()) }
         if let main = result.decode(Curve.self), main.points.count > 1 {
-            let overlays = result["overlays"].list.compactMap { $0.decode(Curve.self) }.filter { $0.points.count == main.points.count }
-            BasketPlot(series: [main] + overlays).id(result["period"].text)
+            let overlays = result["overlays"].list.compactMap { $0.decode(Curve.self) }
+                .filter { $0.points.map(\.time) == main.points.map(\.time) }.prefix(2)
+            BasketPlot(series: [main] + Array(overlays)).id(result["period"].text)
             if overlays.count < 2 {
                 Caption(data.demo ? "Sample data has no benchmark closes." : "A benchmark appears only when it covers every holding date shown.")
             }
@@ -118,11 +132,15 @@ struct HoldingsPerformance: View {
             let rows = result["drivers"].list
             ForEach(rows.indices, id: \.self) { i in
                 let row = rows[i]
-                HStack {
-                    Text(row["symbol"].text).fontWeight(.medium)
-                    Spacer()
-                    Text(figure(row["change"].numeric, "money")).foregroundStyle(Paint.direction(row["change"].numeric))
-                }.font(.subheadline.monospacedDigit())
+                TickerButton(symbol: row["symbol"].text) {
+                    HStack {
+                        CompanyMark(symbol: row["symbol"].text, size: 30)
+                        Text(row["symbol"].text).fontWeight(.medium)
+                        Spacer()
+                        Text(figure(row["change"].numeric, "money")).foregroundStyle(Paint.direction(row["change"].numeric))
+                        Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.secondary)
+                    }.font(.subheadline.monospacedDigit()).frame(minHeight: 44).contentShape(Rectangle())
+                }
             }
             Branch(title: "Price sources", value: result["sources"])
             Branch(title: "Closing values", value: result["points"])
