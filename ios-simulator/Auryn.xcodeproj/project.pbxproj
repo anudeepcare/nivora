@@ -444,8 +444,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.auryninvest.companion";
 				CODE_SIGN_STYLE = "Automatic";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				CURRENT_PROJECT_VERSION = "6";
-				MARKETING_VERSION = "0.6.0";
+				CURRENT_PROJECT_VERSION = "7";
+				MARKETING_VERSION = "0.7.0";
 				GENERATE_INFOPLIST_FILE = "NO";
 				INFOPLIST_FILE = "Auryn/Info.plist";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -474,8 +474,8 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.auryninvest.companion";
 				CODE_SIGN_STYLE = "Automatic";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				CURRENT_PROJECT_VERSION = "6";
-				MARKETING_VERSION = "0.6.0";
+				CURRENT_PROJECT_VERSION = "7";
+				MARKETING_VERSION = "0.7.0";
 				GENERATE_INFOPLIST_FILE = "NO";
 				INFOPLIST_FILE = "Auryn/Info.plist";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

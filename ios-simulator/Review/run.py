@@ -230,7 +230,7 @@ def main():
         folder=Path(tmp)
         for name in ['Auryn','Auryn.xcodeproj']:
             shutil.copytree(ROOT/name,folder/name,ignore=shutil.ignore_patterns('xcuserdata'))
-        build=['xcodebuild','-quiet','-project','Auryn.xcodeproj','-scheme','Auryn','-configuration','Debug',
+        build=['xcodebuild','-quiet','-IDEBuildingContinueBuildingAfterErrors=YES','-project','Auryn.xcodeproj','-scheme','Auryn','-configuration','Debug',
                '-destination','generic/platform=iOS Simulator','-derivedDataPath','Derived','CODE_SIGNING_ALLOWED=NO','ONLY_ACTIVE_ARCH=YES','ARCHS='+os.uname().machine,'build']
         print("Building the application. The first build needs internet for Swift packages.",flush=True)
         subprocess.run(build,cwd=folder,check=True)

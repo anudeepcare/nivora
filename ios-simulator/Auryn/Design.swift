@@ -5,15 +5,33 @@ enum Paint {
     static let violet = Color(uiColor: UIColor { style in
         style.userInterfaceStyle == .dark
             ? UIColor(red: 0.73, green: 0.67, blue: 1, alpha: 1)
-            : UIColor(red: 0.36, green: 0.26, blue: 0.75, alpha: 1)
+            : UIColor(red: 0.31, green: 0.20, blue: 0.82, alpha: 1)
     })
     static let green = Color(uiColor: UIColor { style in
         style.userInterfaceStyle == .dark
             ? UIColor(red: 0.29, green: 0.84, blue: 0.74, alpha: 1)
             : UIColor(red: 0, green: 0.44, blue: 0.36, alpha: 1)
     })
-    static let paper = Color(uiColor: .systemBackground)
-    static let soft = Color(uiColor: .secondarySystemBackground)
+    static let paper = Color(uiColor: UIColor { mode in
+        mode.userInterfaceStyle == .dark ? UIColor(red: 0.077, green: 0.097, blue: 0.151, alpha: 1) : .white
+    })
+    static let canvas = Color(uiColor: UIColor { mode in
+        mode.userInterfaceStyle == .dark
+        ? UIColor(red: 0.031, green: 0.041, blue: 0.079, alpha: 1)
+        : UIColor(red: 0.948, green: 0.954, blue: 0.98, alpha: 1)
+    })
+    static let soft = Color(uiColor: UIColor { mode in
+        mode.userInterfaceStyle == .dark
+        ? UIColor(red: 0.118, green: 0.146, blue: 0.212, alpha: 1)
+        : UIColor(red: 0.925, green: 0.936, blue: 0.967, alpha: 1)
+    })
+    static let mint = Color(red: 0.33, green: 0.99, blue: 0.82)
+    static let rose = Color(red: 1, green: 0.65, blue: 0.70)
+    static let gold = Color(red: 1, green: 0.81, blue: 0.41)
+    static let lilac = Color(red: 0.79, green: 0.75, blue: 1)
+    static let onInk = Color(red: 0.84, green: 0.89, blue: 1)
+    static let action = LinearGradient(colors: [Color(red: 0.39, green: 0.22, blue: 0.91), Color(red: 0.25, green: 0.19, blue: 0.73)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let shade = Color(red: 0.06, green: 0.07, blue: 0.23).opacity(0.075)
     static let loss = Color(uiColor: UIColor { t in
         t.userInterfaceStyle == .dark
         ? UIColor(red: 1, green: 0.52, blue: 0.58, alpha: 1)
@@ -140,7 +158,8 @@ struct SolidAction: ButtonStyle {
             .foregroundStyle(.white).multilineTextAlignment(.center)
             .padding(.horizontal, 12).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .background(Color(red: 0.36, green: 0.26, blue: 0.75), in: RoundedRectangle(cornerRadius: 13))
+            .background(Paint.action, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .shadow(color: Paint.violet.opacity(0.18), radius: 8, y: 4)
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
@@ -171,6 +190,7 @@ struct ContentPage<Content: View>: View {
                 .frame(maxWidth: 900).padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 38)
                 .frame(maxWidth: .infinity)
         }.scrollDismissesKeyboard(.interactively)
+            .background(Paint.canvas)
             .toolbarBackground(Paint.paper, for: .navigationBar, .tabBar)
             .toolbarBackground(.visible, for: .navigationBar, .tabBar)
     }
@@ -203,7 +223,7 @@ struct TitleBar: View {
     var count: String? = nil
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(name).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+            Text(name).font(.system(.title, design: .rounded, weight: .bold)).accessibilityAddTraits(.isHeader)
             if let count { Caption(count) }
         }
     }
@@ -290,8 +310,9 @@ struct Surface<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: gap) { content() }
             .frame(maxWidth: .infinity, alignment: .leading).padding(inset)
-            .background(Paint.paper, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(Paint.hairline, lineWidth: 0.75))
+            .background { RoundedRectangle(cornerRadius: 19, style: .continuous).fill(Paint.paper)
+                    .shadow(color: Paint.shade, radius: 6, y: 3) }
+            .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(Paint.hairline, lineWidth: 0.55))
     }
 }
 
@@ -331,8 +352,13 @@ struct Glyph: View {
     let name: String
     var color: Color = Paint.violet
     var body: some View {
-        Image(systemName: name).font(.system(size: 16, weight: .semibold)).foregroundStyle(color)
-            .frame(width: 34, height: 34).background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 11))
+        Image(systemName: name).font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.white)
+            .frame(width: 34, height: 34)
+            .background {
+                ZStack { Rectangle().fill(color.gradient); Color.black.opacity(0.12) }
+                    .environment(\.colorScheme, .light)
+                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            }
             .accessibilityHidden(true)
     }
 }
@@ -356,5 +382,55 @@ extension View {
         #else
         self.background(.thinMaterial, in: Capsule()).overlay(Capsule().strokeBorder(Paint.hairline))
         #endif
+    }
+}
+
+
+// A signature surface for the primary reading on a screen. The facets echo
+// the three lozenges in the AURYN mark. Text and charts stay in a separate layer.
+struct PrismField: View {
+    @Environment(\.colorSchemeContrast) private var contrast
+    var body: some View {
+        ZStack {
+            LinearGradient(stops: [
+                .init(color: Color(red: 0.066, green: 0.079, blue: 0.21), location: 0),
+                .init(color: Color(red: 0.15, green: 0.12, blue: 0.42), location: 0.56),
+                .init(color: Color(red: 0.03, green: 0.30, blue: 0.36), location: 1)
+            ], startPoint: .topLeading, endPoint: .bottomTrailing)
+            if contrast == .standard {
+                Canvas { context, size in
+                    let w = size.width, h = size.height
+                    let side = min(w * 0.48, h * 1.36)
+                    let x = w - side * 0.18, y = h * 0.33
+                    for n in 0..<12 {
+                        let r = side * (0.26 + CGFloat(n) * 0.071)
+                        var line = Path()
+                        line.move(to: CGPoint(x: x - r, y: y))
+                        line.addLine(to: CGPoint(x: x, y: y - r * 0.68))
+                        line.addLine(to: CGPoint(x: x + r, y: y))
+                        line.addLine(to: CGPoint(x: x, y: y + r * 0.68))
+                        line.closeSubpath()
+                        if n == 3 || n == 8 {
+                            context.fill(line, with: .color(n == 3 ? Paint.mint.opacity(0.09) : Paint.lilac.opacity(0.055)))
+                        }
+                        context.stroke(line, with: .color(.white.opacity(n == 3 ? 0.2 : 0.067)), lineWidth: 0.75)
+                    }
+                }
+            }
+        }.allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
+struct PrismPanel<Content: View>: View {
+    var inset: CGFloat = 16
+    var gap: CGFloat = 10
+    @ViewBuilder let content: () -> Content
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 23, style: .continuous)
+        VStack(alignment: .leading, spacing: gap) { content() }
+            .frame(maxWidth: .infinity, alignment: .leading).padding(inset)
+            .foregroundStyle(Color.white)
+            .background { PrismField().clipShape(shape).shadow(color: Paint.shade, radius: 10, y: 5) }
+            .overlay(shape.strokeBorder(Color.white.opacity(0.15), lineWidth: 0.7).allowsHitTesting(false))
     }
 }

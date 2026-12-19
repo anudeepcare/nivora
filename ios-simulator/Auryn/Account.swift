@@ -3,6 +3,7 @@ import SwiftUI
 struct AccountPage: View {
     @AppStorage("auryn.stream") private var streaming = false
     @State private var settings = false
+    @Environment(\.dynamicTypeSize) private var textSize
     @AppStorage("auryn.appearance") private var appearance = "system"
     @EnvironmentObject private var store: Store
 
@@ -10,50 +11,9 @@ struct AccountPage: View {
         ContentPage {
             if let data = store.snapshot {
                 let access = data.access
-                let limits = access.limits
-                AuroraPanel(tint: Paint.violet) {
-                    HStack(spacing: 12) {
-                        Glyph(name: "person.fill")
-                        VStack(alignment: .leading, spacing: 3) {
-                            Kicker(title: data.demo ? "Sample" : access.owner ? "Owner" : access.plan, color: Paint.violet)
-                            Text(data.workspace.email ?? "AURYN account").font(.subheadline.bold()).textSelection(.enabled)
-                        }
-                        Spacer(minLength: 0)
-                        if !data.demo {
-                            Button { Task { await store.refresh(forcePrices: false) } } label: {
-                                Image(systemName: "arrow.clockwise").frame(width: 44, height: 44)
-                            }.disabled(store.busy || store.writing).accessibilityLabel("Refresh account")
-                        }
-                    }
-                    if !data.demo {
-                        Divider()
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 136), spacing: 12, alignment: .topLeading)]) {
-                            Readout(name: "Research used", value: usage(access.researchUsed, limits.research))
-                            Readout(name: "Watchlist", value: usage(data.workspace.watchlist.count, limits.watchlist))
-                        }
-                        if let until = access.grantUntil { ValueLine("Pro access until", stampText(until)) }
-                        if access.sampleOnly { Caption("Market data is limited to samples for this account.") }
-                    }
-                }
-                if let issue = store.issue { Caption(issue) }
-                if !data.demo && access.owner {
-                    Kicker(title: "Administration", color: Paint.amber).padding(.top, 6)
-                    Surface(inset: 12, gap: 2) {
-                        PlanPreview(current:access.preview ?? "owner")
-                        Divider()
-                        ModuleRow("New members & trial access", "/owner")
-                        Divider()
-                        ModuleRow("Grant history", "/audit")
-                        Divider()
-                        DisclosureGroup("Administration tools") {
-                            ModuleRow("Feature access and limits", "/permissions")
-                            Divider()
-                            ModuleRow("Support inbox", "/inbox")
-                            Divider()
-                            ModuleRow("Testing sessions", "/validation")
-                        }.font(.subheadline.weight(.medium)).tint(Color.primary).frame(minHeight:48)
-                    }
-                }
+                identity(data)
+                if let issue = store.issue { RetryLine(message: issue) { Task { await store.refresh(forcePrices: false) } } }
+                if !data.demo && access.owner { administration(access) }
                 Button { settings = true } label: {
                     Surface(inset: 12) {
                         HStack(spacing: 12) {
@@ -69,6 +29,7 @@ struct AccountPage: View {
                 }.buttonStyle(.plain).accessibilityIdentifier("account.preferences")
                 Kicker(title: "This device").padding(.top, 6)
                 Surface {
+                    Label("Appearance", systemImage: "circle.lefthalf.filled").font(.subheadline.bold())
                     Picker("Appearance", selection: $appearance) {
                         Text("System").tag("system")
                         Text("Light").tag("light")
@@ -78,8 +39,8 @@ struct AccountPage: View {
                     LockSettings()
                     if data.marketEnabled {
                         Divider()
-                        Toggle("Stream quotes", isOn:$streaming).tint(Paint.green)
-                        Caption("Updates the first 30 symbols in your holdings and watchlist while the app is active. Research uses its own dated snapshot.")
+                        Toggle(isOn: $streaming) { Label("Stream quotes", systemImage: "waveform.path.ecg") }.tint(Paint.green)
+                        Caption("Updates up to 30 holdings and watchlist symbols while AURYN is open. Research keeps its dated snapshot.")
                         if streaming { Label(store.streamStatus, systemImage:"waveform.path.ecg").font(.caption).foregroundStyle(.secondary) }
                     }
                 }
@@ -87,8 +48,7 @@ struct AccountPage: View {
                     Kicker(title: "Account tools").padding(.top, 6)
                     Surface(inset: 12, gap: 2) {
                         ModuleRow("Plans and access", "/plans")
-                    }
-                    Surface(inset:12, gap:2) {
+                        Divider()
                         DisclosureGroup("Help and information") {
                             ModuleRow("Help", "/help")
                             Divider()
@@ -115,9 +75,106 @@ struct AccountPage: View {
         .interactiveDismissDisabled(store.writing)
     }
 
-    private func usage(_ n: Int, _ maxCount: Int) -> String {
-        if n < 0 { return "Unavailable" }
-        return maxCount < 0 ? "\(n) · Unlimited" : "\(n) of \(maxCount)"
+    private func identity(_ data: Snapshot) -> some View {
+        let access = data.access
+        let plan = access.owner ? "Owner" : access.plan.capitalized
+        let badge = data.demo ? "Sample" : (access.preview.map { $0.capitalized + " preview" } ?? plan)
+        let address = data.workspace.email ?? ""
+        return PrismPanel(inset: 16, gap: 12) {
+            HStack(spacing: 10) {
+                if !textSize.isAccessibilitySize {
+                    Group {
+                        if let initial = address.first, initial.isLetter {
+                            Text(String(initial).uppercased()).font(.title3.bold())
+                        } else { Image(systemName: "person.fill") }
+                    }
+                    .foregroundStyle(Paint.mint).frame(width: 44, height: 44)
+                    .background(Paint.mint.opacity(0.14), in: Circle())
+                    .overlay(Circle().strokeBorder(Paint.mint.opacity(0.32))).accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Label(badge, systemImage: access.owner && access.preview == nil ? "shield.fill" : "person.crop.circle")
+                        .font(.caption.bold()).foregroundStyle(Paint.gold)
+                    Text(verbatim: address.isEmpty ? "AURYN account" : address)
+                        .font(.subheadline.bold()).foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                if !data.demo {
+                    Button { Task { await store.refresh(forcePrices: false) } } label: {
+                        Group {
+                            if store.busy { ProgressView().tint(.white) }
+                            else { Image(systemName: "arrow.clockwise").foregroundStyle(.white) }
+                        }.frame(width: 44, height: 44).background(Color.white.opacity(0.11), in: Circle())
+                    }.buttonStyle(.plain).disabled(store.busy || store.writing).accessibilityLabel("Refresh account")
+                }
+            }
+            if !data.demo {
+                Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .topLeading), count: textSize.isAccessibilitySize ? 1 : 2), spacing: 12) {
+                    allocation("Research used", access.researchUsed, access.limits.research, Paint.mint)
+                    allocation("Watchlist", data.workspace.watchlist.count, access.limits.watchlist, Paint.lilac)
+                }
+                if let until = access.grantUntil {
+                    Label("Pro until " + stampText(until), systemImage: "calendar")
+                        .font(.footnote.weight(.medium)).foregroundStyle(Paint.gold)
+                }
+                if access.sampleOnly { Text("Sample market data only").font(.footnote).foregroundStyle(Paint.onInk) }
+            } else {
+                Text("Explore with sample data. Changes reset when you leave.").font(.footnote).foregroundStyle(Paint.onInk)
+            }
+        }
+    }
+
+    private func allocation(_ name: String, _ used: Int, _ cap: Int, _ color: Color) -> some View {
+        let fraction = cap > 0 ? CGFloat(min(max(used, 0), cap)) / CGFloat(cap) : 0
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(name).font(.caption.weight(.medium)).foregroundStyle(Paint.onInk)
+            if used < 0 { Text("Unavailable").font(.subheadline).foregroundStyle(Paint.onInk) }
+            else {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(used.formatted()).font(.title2.bold()).foregroundStyle(.white)
+                    Text(cap < 0 ? "Unlimited" : "of " + cap.formatted()).font(.caption.weight(.medium)).foregroundStyle(Paint.onInk)
+                }.monospacedDigit()
+                if cap > 0 {
+                    GeometryReader { proxy in
+                        ZStack(alignment: .leading) {
+                            Color.white.opacity(0.19)
+                            color.frame(width: proxy.size.width * fraction)
+                        }.mask {
+                            HStack(spacing: 3) {
+                                ForEach(0..<10, id: \.self) { _ in RoundedRectangle(cornerRadius: 1.5) }
+                            }
+                        }
+                    }.frame(height: 5).accessibilityHidden(true)
+                } else if cap < 0 {
+                    Image(systemName: "infinity").font(.caption.bold()).foregroundStyle(color).accessibilityHidden(true)
+                }
+            }
+        }.accessibilityElement(children: .combine)
+    }
+
+    private func administration(_ access: Access) -> some View {
+        Surface(inset: 12, gap: 4) {
+            Kicker(title: "Administration", color: Paint.amber)
+            ModuleRow("New members & trial access", "/owner")
+            Divider()
+            ModuleRow("Grant history", "/audit")
+            Divider()
+            DisclosureGroup("Administration tools") {
+                ModuleRow("Feature access and limits", "/permissions")
+                Divider()
+                ModuleRow("Support inbox", "/inbox")
+                Divider()
+                ModuleRow("Testing sessions", "/validation")
+            }.font(.subheadline.weight(.medium)).tint(Color.primary).frame(minHeight: 44)
+            Divider()
+            if let preview = access.preview {
+                PlanPreview(current: preview)
+            } else {
+                DisclosureGroup("Preview member access") { PlanPreview(current: "owner") }
+                    .font(.subheadline.weight(.medium)).tint(Color.primary).frame(minHeight: 44)
+            }
+        }
     }
 }
 
@@ -129,6 +186,7 @@ struct OwnerDirectory: View {
     typealias Directory = SignupCounts.Directory
     @EnvironmentObject private var store: Store
     @State private var directory: Directory?
+    @State private var counts: SignupCounts?
     @State private var period: Period = .month
     @State private var trialEligible = false
     @Environment(\.horizontalSizeClass) private var width
@@ -143,28 +201,38 @@ struct OwnerDirectory: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("New members").font(.headline)
-                Spacer()
-                if loading { ProgressView().controlSize(.small) }
-                Button { refreshID += 1 } label: {
-                    Image(systemName: "arrow.clockwise").frame(width: 44, height: 44)
-                }.disabled(loading || store.writing).accessibilityLabel("Refresh members")
+            PrismPanel(inset: 16, gap: 10) {
+                HStack {
+                    Label("Member signups", systemImage: "person.2.fill").font(.headline).foregroundStyle(.white)
+                    Spacer(minLength: 4)
+                    if loading { ProgressView().controlSize(.small).tint(.white) }
+                    Button { refreshID += 1 } label: {
+                        Image(systemName: "arrow.clockwise").foregroundStyle(.white)
+                            .frame(width: 44, height: 44).background(Color.white.opacity(0.11), in: Circle())
+                    }.buttonStyle(.plain).disabled(loading || store.writing).accessibilityLabel("Refresh members")
+                }
+                if let directory, let counts {
+                    totals(counts, directory.accounts.filter { !$0.owner }.count)
+                    Text("Central time · Owner excluded").font(.caption.weight(.medium)).foregroundStyle(Paint.onInk)
+                }
             }
             if let feedback { Text(feedback).font(.subheadline) }
             if let problem { RetryLine(message: problem) { refreshID += 1 } }
             if let directory {
-                if let counts = SignupCounts(directory) {
-                    totals(counts, directory.accounts.filter { !$0.owner }.count)
-                    Caption("Central time · Excludes the owner · \(stampText(directory.asOf)) local refresh")
+                if let counts {
+                    Caption("Updated " + stampText(directory.asOf) + " local time")
+                    if store.snapshot?.access.preview != nil { Caption("Return to Owner in Account to grant trials.") }
                     if counts.partial { Caption("Partial directory. Counts include only the accounts returned.") }
                     SearchField(term: $query, prompt: "Search email in this period")
-                    Toggle("Eligible for a 30-day trial", isOn: $trialEligible).font(.subheadline)
+                    Toggle("Eligible for a 30-day trial", isOn: $trialEligible).font(.subheadline).tint(Paint.green)
                     members(directory)
                 } else { Caption("Signup dates are unavailable. Refresh to try again.") }
             }
-            ModuleRow("Grant history and activity", "/audit")
-            ModuleRow("Feature access and limits", "/permissions")
+            Surface(inset: 12, gap: 2) {
+                ModuleRow("Grant history and activity", "/audit")
+                Divider()
+                ModuleRow("Feature access and limits", "/permissions")
+            }
         }
         .task(id: refreshID) { await reload() }
         .onChange(of: trialEligible) { _, _ in limit = 10 }
@@ -188,14 +256,13 @@ struct OwnerDirectory: View {
                     period = key
                     limit = 10
                 } label: {
-                    HStack {
-                        Text(key.rawValue).font(.footnote.weight(.medium))
-                        Spacer(minLength: 3)
-                        Text(String(values[key] ?? 0)).font(.title3.bold().monospacedDigit())
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(key.rawValue).font(.caption.weight(.semibold)).foregroundStyle(period == key ? Paint.mint : Paint.onInk)
+                        Text((values[key] ?? 0).formatted()).font(.title2.bold().monospacedDigit()).foregroundStyle(.white)
                     }
-                    .padding(.horizontal, 11).frame(maxWidth: .infinity, minHeight: 54)
-                    .background(period == key ? Paint.violet.opacity(0.12) : Paint.soft, in: RoundedRectangle(cornerRadius: 11))
-                    .foregroundStyle(period == key ? Paint.violet : Color.primary)
+                    .padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+                    .background(period == key ? Paint.mint.opacity(0.16) : Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(period == key ? Paint.mint : Color.white.opacity(0.12)))
                 }.buttonStyle(.plain).accessibilityAddTraits(period == key ? .isSelected : [])
             }
         }
@@ -222,18 +289,37 @@ struct OwnerDirectory: View {
 
     @ViewBuilder private func members(_ source: Directory) -> some View {
         let list = filter(source)
-        if list.isEmpty { Caption("No matching signups for this period.") }
+        if list.isEmpty {
+            Surface {
+                Label("No matching signups", systemImage: "person.2").font(.subheadline.bold())
+                if !query.isEmpty || trialEligible || period != .all {
+                    Button("Show all members") { query = ""; trialEligible = false; period = .all; limit = 10 }
+                        .font(.subheadline.weight(.medium)).frame(minHeight: 44)
+                }
+            }
+        } else {
+            HStack {
+                Kicker(title: period.rawValue)
+                Spacer()
+                Text(list.count == 1 ? "1 member" : "\(list.count) members").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            }.padding(.top, 4)
+        }
         ForEach(list.prefix(limit).indices, id: \.self) { index in
             let member = list[index]
             Surface(gap: 6) {
                 Text(member.email.isEmpty ? "Email unavailable" : member.email).font(.subheadline.bold()).textSelection(.enabled)
-                Caption("Joined \(stampText(member.created)) · \(member.methods?.joined(separator: ", ") ?? "")")
-                Caption(member.last.map { "Last sign-in " + stampText($0) } ?? "No sign-in recorded")
+                if let methods = member.methods, !methods.isEmpty {
+                    Text(methods.map { $0.capitalized }.joined(separator: " · ")).font(.caption.weight(.medium)).foregroundStyle(Paint.violet)
+                }
+                Divider()
+                ValueLine("Joined", stampText(member.created))
+                ValueLine("Last sign-in", member.last.map { stampText($0) } ?? "Not recorded")
                 if let access = member.membership {
                     Text(access.source.capitalized + (access.until.map { " · Until " + stampText($0) } ?? ""))
-                        .font(.footnote.weight(.medium)).foregroundStyle(Paint.green)
+                        .font(.caption.weight(.semibold)).foregroundStyle(Paint.green)
+                        .padding(.horizontal, 9).padding(.vertical, 5).background(Paint.green.opacity(0.1), in: Capsule())
                     if !member.confirmed { Caption("Waiting for email confirmation") }
-                    else if access.source == "free" && !member.email.isEmpty {
+                    else if access.source == "free" && !member.email.isEmpty && store.snapshot?.access.preview == nil {
                         Button("Grant 30 days of Pro") { pending = member.email }
                             .font(.subheadline.weight(.semibold)).buttonStyle(.bordered).frame(minHeight: 44)
                             .disabled(store.busy || loading || store.writing)
@@ -252,16 +338,18 @@ struct OwnerDirectory: View {
         do {
             let result: Directory = try await store.request("owner/accounts")
             try Task.checkCancellation()
+            counts = SignupCounts(result)
             directory = result
         } catch {
             guard !Task.isCancelled else { return }
+            counts = nil
             directory = nil
             problem = failureText(error)
         }
     }
 
     private func grant(_ email: String) async {
-        guard !loading, !store.writing, store.snapshot?.access.owner == true,
+        guard !loading, !store.writing, store.snapshot?.access.owner == true, store.snapshot?.access.preview == nil,
               directory?.accounts.contains(where: {
                   $0.email == email && $0.confirmed && !$0.owner && $0.membership?.source == "free"
               }) == true else { return }

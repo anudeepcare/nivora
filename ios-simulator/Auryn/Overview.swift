@@ -75,27 +75,26 @@ struct MovementBoard: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Kicker(title: "Your companies", color: Paint.green)
+                    Kicker(title: "Your companies", color: Paint.mint)
                     Spacer()
-                    Text("\(symbols.count) of \(data.symbols.count) with changes").font(.caption).foregroundStyle(.secondary)
+                    Text("\(symbols.count) of \(data.symbols.count) with changes").font(.caption).foregroundStyle(Paint.onInk)
                 }
                 let layout = type > .xLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 6))
                 layout {
-                    counter(up, "Up", "arrow.up.right", Paint.green)
-                    counter(down, "Down", "arrow.down.right", Paint.loss)
-                    counter(flat, "Flat", "minus", .secondary)
+                    counter(up, "Up", "arrow.up.right", Paint.mint)
+                    counter(down, "Down", "arrow.down.right", Paint.rose)
+                    counter(flat, "Flat", "minus", Paint.onInk)
                 }
                 GeometryReader { box in
                     let unit = box.size.width / CGFloat(max(symbols.count, 1))
                     HStack(spacing: 0) {
-                        Rectangle().fill(Paint.green).frame(width: unit * CGFloat(up))
-                        Rectangle().fill(Paint.loss.opacity(0.86)).frame(width: unit * CGFloat(down))
-                        Rectangle().fill(Color.secondary.opacity(0.18))
+                        Rectangle().fill(Paint.mint).frame(width: unit * CGFloat(up))
+                        Rectangle().fill(Paint.rose).frame(width: unit * CGFloat(down))
+                        Rectangle().fill(Color.white.opacity(0.27))
                     }.clipShape(Capsule())
                 }.frame(height: 6).accessibilityHidden(true)
             }.padding(16)
-                .background(LinearGradient(colors: [Paint.green.opacity(0.12), Paint.paper, Paint.violet.opacity(0.1)],
-                                           startPoint: .topLeading, endPoint: .bottomTrailing))
+                .foregroundStyle(Color.white).background { PrismField() }
             Divider()
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -143,7 +142,7 @@ struct MovementBoard: View {
                 }
             }.padding(.horizontal, 14).padding(.top, 3).padding(.bottom, 5)
         }.background(Paint.paper).clipShape(RoundedRectangle(cornerRadius: 21))
-            .overlay(RoundedRectangle(cornerRadius: 21).strokeBorder(Paint.hairline))
+            .overlay(RoundedRectangle(cornerRadius: 21).strokeBorder(Paint.hairline, lineWidth: 0.55).allowsHitTesting(false))
     }
     private func counter(_ n: Int, _ label: String, _ icon: String, _ color: Color) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -182,14 +181,14 @@ struct HoldingsHero: View {
         let debt = data.demo ? 100.0 : (balances?.balances?.margin_debt ?? 0)
         let complete = (balances?.balances?.managed_value != nil || data.demo) && !summary.partialCash && summary.count == summary.priced
         let amount = complete ? summary.value + summary.cash + managed - debt : summary.value
-        AuroraPanel {
+        PrismPanel(inset: 17, gap: 8) {
             HStack {
                 Text(complete ? (data.demo ? "Sample equity · USD" : "Net equity · USD") : "Priced investments · USD").font(.subheadline.weight(.medium))
                 Spacer()
-                if store.updatingPrices { ProgressView().controlSize(.small) }
+                if store.updatingPrices { ProgressView().tint(.white).controlSize(.small) }
                 Button { masked.toggle() } label: {
                     Image(systemName: masked ? "eye.slash" : "eye").frame(width: 44, height: 44)
-                }.accessibilityLabel(masked ? "Show totals" : "Hide totals")
+                }.buttonStyle(.plain).accessibilityLabel(masked ? "Show totals" : "Hide totals")
             }
             Text(summary.priced > 0 || complete ? display(amount) : "—")
                 .font(.system(.largeTitle, design: .rounded, weight: .bold)).monospacedDigit()
@@ -197,43 +196,52 @@ struct HoldingsHero: View {
             if summary.basis > 0 && !masked {
                 HStack {
                     Text(money(summary.change)).fontWeight(.medium)
-                    Change(value: summary.change / summary.basis * 100)
-                    Text("unrealized").foregroundStyle(.secondary)
+                    Text(pct(summary.change / summary.basis * 100)).bold().foregroundStyle(summary.change < 0 ? Paint.rose : Paint.mint)
+                    Text("unrealized").foregroundStyle(Paint.onInk)
                 }.font(.subheadline).monospacedDigit()
             }
             if complete && !masked {
-                Divider()
+                Divider().overlay(Color.white.opacity(0.26))
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 126), alignment: .topLeading)], spacing: 10) {
-                    Readout(name: "Cash & managed", value: money(summary.cash + managed))
-                    Readout(name: "Margin debt", value: money(debt))
+                    balance(name: "Cash & managed", value: money(summary.cash + managed))
+                    balance(name: "Margin debt", value: money(debt))
                 }
             }
             if complete && !masked && summary.value > 0 && summary.cash + managed >= 0 {
                 let share = summary.value / (summary.value + summary.cash + managed)
                 VStack(spacing: 6) {
                     HStack {
-                        Text("Invested " + number(share * 100, digits: 1) + "%").foregroundStyle(Paint.violet)
+                        Text("Invested " + number(share * 100, digits: 1) + "%").foregroundStyle(Paint.lilac)
                         Spacer()
-                        Text("Cash & managed " + number((1 - share) * 100, digits: 1) + "%").foregroundStyle(Paint.green)
+                        Text("Cash & managed " + number((1 - share) * 100, digits: 1) + "%").foregroundStyle(Paint.mint)
                     }.font(.caption.weight(.medium)).monospacedDigit()
                     GeometryReader { box in
-                        Capsule().fill(Paint.green).overlay(alignment: .leading) {
-                            Rectangle().fill(Paint.violet).frame(width: box.size.width * CGFloat(share))
+                        Capsule().fill(Paint.mint).overlay(alignment: .leading) {
+                            Rectangle().fill(Paint.lilac).frame(width: box.size.width * CGFloat(share))
                         }.clipShape(Capsule())
                     }.frame(height: 6)
                 }.accessibilityElement(children: .combine).accessibilityHint("Before margin debt")
             }
-            Caption("\(summary.priced) of \(summary.count) priced · \(summary.pricedWithCost) with cost" + (summary.older ? " · Older prices" : ""))
+            note("\(summary.priced) of \(summary.count) priced · \(summary.pricedWithCost) with cost" + (summary.older ? " · Older prices" : ""))
             if !complete {
                 if !masked && !data.demo && balances != nil && balances?.balances?.managed_value == nil {
-                    Caption("Record managed funds and margin debt in Cash to include them in net equity. Enter zero if you have none.")
+                    note("Record managed funds and margin debt in Cash to include them in net equity. Enter zero if you have none.")
                 } else {
-                    Caption("Total excludes cash, managed balances, debt and unpriced holdings.")
+                    note("Total excludes cash, managed balances, debt and unpriced holdings.")
                 }
             }
         }
         .task(id: data.received) {
             if !data.demo { balances = try? await store.request("account-balances") }
         }
+    }
+    private func note(_ value: String) -> some View {
+        Text(value).font(.caption).foregroundStyle(Paint.onInk).fixedSize(horizontal: false, vertical: true)
+    }
+    private func balance(name: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            note(name)
+            Text(value).font(.system(.headline, design: .rounded)).monospacedDigit().minimumScaleFactor(0.75)
+        }.accessibilityElement(children: .combine)
     }
 }

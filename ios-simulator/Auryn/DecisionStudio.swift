@@ -334,12 +334,13 @@ struct CashModel: View {
 }
 
 struct MethodComparison: View {
+    @Environment(\.dynamicTypeSize) private var type
     let study: CompanyStudy
     var body: some View {
         let methods = study.model["lenses"]["lenses"].list
         if !methods.isEmpty {
             SectionTitle("Compare methods")
-            ForEach(methods.indices,id: \.self) { i in
+            ForEach(0..<methods.count,id: \.self) { i in
                 let method = methods[i]
                 Surface {
                     Text(method["label"].text).font(.subheadline.bold())
