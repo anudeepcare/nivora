@@ -28,10 +28,11 @@
   border: 1px solid var(--line);
 }
 .metrics strong {
-  font-size: clamp(20px, 2vw, 24px);
+  font-size: clamp(16px, 1.35vw, 19px);
   font-weight: 500;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
   margin-top: 4px;
   font-variant-numeric: tabular-nums;
 }
@@ -61,17 +62,17 @@
 }
 
 .metrics.metrics {
-  gap: 8px 12px;
+  gap: 4px 14px;
 }
 .metrics.metrics > div {
   border: 0;
   border-radius: 0;
   border-block-start: 1px solid var(--line);
-  padding: 9px 0;
+  padding: 7px 0;
   background: none;
 }
 .metrics.metrics strong {
-  font-weight: 660;
+  font-weight: 560;
 }
 .metrics.metrics small {
   margin-top: 2px;

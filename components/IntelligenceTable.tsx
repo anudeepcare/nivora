@@ -11,29 +11,33 @@ export default function IntelligenceTable({
   title: string;
   dateHeading?: string;
 }) {
-  const columns = [
-    ...new Set(rows.flatMap((row) => row.cells.map((cell) => cell.label))),
-  ];
-  const numericColumns = new Set(
-    columns.filter((label) => {
-      const values = rows
-        .flatMap((row) =>
-          row.cells
-            .filter((cell) => cell.label === label)
-            .map((cell) => cell.value),
-        )
-        .filter(
-          (value) => value && !["Not supplied", "—", "–"].includes(value),
-        );
-      return (
-        values.length > 0 &&
-        values.every((value) =>
-          /^\(?[+−-]?(?:[A-Z]{3}\s*)?[$€£¥]?\d[\d,.]*(?:%|\s[A-Z]{3})?\)?$/.test(
-            value,
-          ),
-        )
-      );
-    }),
+  if (!rows.length) return null;
+  const present = (value?: string | null) =>
+    !!value?.trim() && !["Not supplied", "—", "–"].includes(value.trim());
+  const number =
+    /^\(?[+−-]?(?:[A-Z]{3}\s*)?[$€£¥]?\d[\d,.]*(?:[KMBT])?(?:%|×|\s[A-Z]{3})?\)?$/;
+  const hasDates = rows.some((row) => present(row.date));
+  const hasSummaries = rows.some((row) => present(row.text));
+  // Ignore wholly absent measures. Keep the column when even one value is zero.
+  const numeric = new Map<string, boolean | undefined>();
+  const records = rows.map((row) => {
+    const values = new Map<string, string>();
+    for (const { label, value } of row.cells) {
+      if (!numeric.has(label)) numeric.set(label, undefined);
+      if (!present(value) || values.has(label)) continue;
+      values.set(label, value);
+      numeric.set(label, (numeric.get(label) ?? true) && number.test(value));
+    }
+    return { row, values };
+  });
+  const columns = Array.from(numeric.keys()).filter(
+    (label) => numeric.get(label) !== undefined,
+  );
+  const missing = (
+    <>
+      <span aria-hidden="true">—</span>
+      <span className={layout.assistive}>Not supplied</span>
+    </>
   );
   return (
     <>
@@ -43,35 +47,33 @@ export default function IntelligenceTable({
         </label>
       )}
       <div
-        className={s.tableRegion}
+        className={`${s.tableRegion} ${layout.viewport}`}
         tabIndex={0}
         role="region"
         aria-label={`${title} records`}
       >
         <table className={`${s.table} ${layout.table}`}>
-          <caption className="sr-only">
-            {title}. Missing values are shown as not supplied.
+          <caption className={layout.assistive}>
+            {title}. A dash indicates a missing value.
           </caption>
           <thead>
             <tr>
               <th scope="col">Record</th>
-              <th scope="col">{dateHeading}</th>
+              {hasDates && (
+                <th scope="col" className={layout.dateColumn}>
+                  {dateHeading}
+                </th>
+              )}
               {columns.map((label) => (
-                <th
-                  scope="col"
-                  key={label}
-                  data-numeric={numericColumns.has(label)}
-                >
+                <th scope="col" key={label} data-numeric={numeric.get(label)}>
                   {label}
                 </th>
               ))}
-              {rows.some((row) => row.text) && (
-                <th scope="col">Provider summary</th>
-              )}
+              {hasSummaries && <th scope="col">Provider summary</th>}
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, i) => (
+            {records.map(({ row, values }, i) => (
               <tr key={`${row.label}:${row.date}:${i}`}>
                 <th scope="row">
                   {row.href ? (
@@ -85,27 +87,30 @@ export default function IntelligenceTable({
                   ) : (
                     row.label
                   )}
+                  {hasDates && present(row.date) && (
+                    <span className={layout.rowDate}>
+                      {dateHeading !== "Date" && <span>{dateHeading} </span>}
+                      {row.date}
+                    </span>
+                  )}
                 </th>
-                <td className={layout.atomic}>{row.date ?? "Not supplied"}</td>
+                {hasDates && (
+                  <td className={layout.dateColumn}>
+                    {present(row.date) ? row.date : missing}
+                  </td>
+                )}
                 {columns.map((label) => {
-                  const value = row.cells.find(
-                    (cell) => cell.label === label,
-                  )?.value;
+                  const value = values.get(label);
                   return (
                     <td
                       key={label}
-                      data-numeric={numericColumns.has(label)}
+                      data-numeric={numeric.get(label)}
                       className={
-                        value &&
-                        /^\(?[+−-]?(?:[A-Z]{3}\s*)?[$€£¥]?\d[\d,.]*(?:%|\s[A-Z]{3})?\)?$/.test(
-                          value,
-                        )
-                          ? layout.atomic
-                          : undefined
+                        value && number.test(value) ? layout.atomic : undefined
                       }
                     >
                       {!value ? (
-                        "Not supplied"
+                        missing
                       ) : value.length > 150 || label === "Source citation" ? (
                         <details className={s.cellDetails}>
                           <summary>
@@ -121,15 +126,15 @@ export default function IntelligenceTable({
                     </td>
                   );
                 })}
-                {rows.some((row) => row.text) && (
+                {hasSummaries && (
                   <td>
-                    {row.text ? (
+                    {present(row.text) ? (
                       <details className={s.cellDetails}>
                         <summary>Read summary</summary>
                         <p>{row.text}</p>
                       </details>
                     ) : (
-                      "Not supplied"
+                      missing
                     )}
                   </td>
                 )}

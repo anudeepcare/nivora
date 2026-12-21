@@ -217,7 +217,11 @@ export default function IntegratedResearch({
         </div>
         <div className={s.overviewMetrics}>
           <CompanyMetrics research={r} />
-          <ResearchEvidenceGrid research={r} onTab={onTab} />
+          <ResearchEvidenceGrid
+            research={r}
+            onTab={onTab}
+            excludeCompanyMetrics
+          />
         </div>
       </div>
     </>
