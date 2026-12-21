@@ -1,3 +1,4 @@
+import { marketTime } from "./market-time.ts";
 export const optionObservationMetrics = {
   atmIv: { label: "ATM implied volatility", unit: "%", scale: 100 },
   pcVol: { label: "Put / call volume", unit: "×", scale: 1 },
@@ -50,8 +51,7 @@ export function optionObservations(
           timestamp,
           value,
           label: intraday
-            ? new Date(timestamp).toISOString().slice(0, 16).replace("T", " ") +
-              " UTC"
+            ? marketTime(new Date(timestamp).toISOString())
             : date!,
         },
       ];

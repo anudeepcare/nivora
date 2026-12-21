@@ -280,7 +280,7 @@ test("Exactly ±5% triggers once per ticker, direction, user and New York date, 
   assert.equal(own[1].title, "Holding move · IREN up 5.00%");
   assert.equal(own[1].symbol, "IREN");
   assert.match(own[0].detail, /previous close/);
-  assert.match(own[0].detail, /11:15 ET/);
+  assert.match(own[0].detail, /Mar 9, 2026.*10:15 AM CDT/);
   assert.deepEqual(db.lookups[0], ["APP", "IREN"]);
   db.rows.APP.quote.price = 10.6;
   assert.equal((await db.scan(moving)).created, 1);
@@ -535,5 +535,73 @@ test("A 72-stock portfolio reaches both pages when account scans skip five-minut
       assert.equal(new Set(db.lookups.flat()).size, names.length, description);
       assert.equal(created, names.length, description);
     }
+  }
+});
+
+test("Portfolio observations use the delivery zone's actual date and offset but deduplicate by trading date", async () => {
+  const db = fixture();
+  const at = "2026-12-21T20:55:00Z";
+  timestamp(db, at);
+  assert.equal(
+    (await db.scan({ ...moving, zone: "Asia/Tokyo" }, at)).created,
+    2,
+  );
+  assert.match(db.events[0].event_key, /:2026-12-21:/);
+  assert.match(db.events[0].detail, /Dec 22, 2026.*5:55 AM/);
+  assert.doesNotMatch(db.events[0].detail, /\bET\b/);
+  assert.equal(
+    (await db.scan({ ...moving, zone: "America/Chicago" }, at)).created,
+    0,
+  );
+});
+
+test("US holidays skip the market request. Short days send one closing brief and ignore post-close trades.", async () => {
+  for (const date of ["2026-12-25", "2027-11-25", "2028-07-04"]) {
+    const db = fixture();
+    const at = date + "T16:15:00Z";
+    timestamp(db, at);
+    assert.equal(
+      (await db.scan({ ...moving, portfolioBrief: true }, at)).created,
+      0,
+    );
+    assert.deepEqual(db.lookups, []);
+  }
+  for (const close of [
+    "2026-12-24T18:00:00Z",
+    "2027-11-26T18:00:00Z",
+    "2028-07-03T17:00:00Z",
+  ]) {
+    const db = fixture();
+    const when = (s) => new Date(Date.parse(close) + s * 1000).toISOString();
+    timestamp(db, when(-1));
+    assert.equal((await db.scan(insights, when(-1))).created, 0);
+    timestamp(db, close);
+    assert.equal((await db.scan(insights, close)).created, 1);
+    assert.equal((await db.scan(insights, when(300))).created, 0);
+    assert.equal(
+      db.events[0].event_key,
+      "portfolio-brief:" + close.slice(0, 10),
+    );
+    const late = fixture();
+    timestamp(late, when(1));
+    assert.equal(
+      (
+        await late.scan(
+          { ...moving, portfolioBrief: true, portfolioDrop: 1 },
+          when(300),
+        )
+      ).created,
+      0,
+    );
+    assert.equal(late.lookups.length, 1);
+    assert.equal(
+      (await late.scan({ ...moving, portfolioBrief: true }, when(46 * 60)))
+        .created,
+      0,
+    );
+    assert.equal(late.lookups.length, 1);
+    const delayed = fixture();
+    timestamp(delayed, close);
+    assert.equal((await delayed.scan(insights, when(45 * 60))).created, 1);
   }
 });

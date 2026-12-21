@@ -77,7 +77,17 @@ test("options quote basis preserves supplied timestamp and never creates midnigh
   );
   assert.equal(
     optionsObservationTime("2026-11-17T15:42:31-05:00"),
-    "2026-11-17 20:42:31 UTC",
+    new Date("2026-11-17T20:42:31Z").toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }) +
+      " · " +
+      new Date("2026-11-17T20:42:31Z").toLocaleTimeString(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+      }),
   );
   assert.equal(
     optionsObservationTime("2026-11-17"),

@@ -493,7 +493,6 @@ export function Portfolio() {
     >("holdings");
   const calendar = usePortfolioCalendar(workspace?.positions ?? []);
   const portfolioDay = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Chicago",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

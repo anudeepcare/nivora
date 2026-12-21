@@ -148,7 +148,16 @@ test("a quote reference retains its time while a settled close remains date-only
       },
     }),
   );
-  assert.match(html, /11:59 UTC/);
+  assert.ok(
+    html.includes(
+      format.quoteTime(
+        "2026-11-08T11:59:00Z",
+        false,
+        new Date(research.retrievedAt),
+      ),
+    ),
+  );
+  assert.doesNotMatch(html, /UTC/);
 });
 
 test("overview leads with decision, business evidence and risk without repeating the quote move", () => {

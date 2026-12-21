@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { alertQuotes, type createAlertRun } from "./monitor";
-import { dayMove } from "./alert-updates.ts";
+import { dayMove, alertTimestamp } from "./alert-updates.ts";
+import { usQuoteClock } from "./quote-clock.ts";
 import { portfolioDay } from "./portfolio-day.ts";
 import { normalizePositions } from "./workspace.ts";
 import { symbolInput } from "./format.ts";
@@ -22,7 +23,6 @@ type Event = {
   detail: string;
 };
 const dayMs = 86_400_000;
-const ny = "America/New_York";
 
 function formatter(zone: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -30,21 +30,18 @@ function formatter(zone: string) {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-    weekday: "short",
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
   });
 }
-const exchange = formatter(ny);
 
 function clock(at: Date, zone: string) {
-  const parts = (zone === ny ? exchange : formatter(zone)).formatToParts(at);
+  const parts = formatter(zone).formatToParts(at);
   const get = (field: string) => parts.find((p) => p.type === field)!.value;
   return {
     date: [get("year"), get("month"), get("day")].join("-"),
     minute: Number(get("hour")) * 60 + Number(get("minute")),
-    weekday: !["Sat", "Sun"].includes(get("weekday")),
   };
 }
 
@@ -213,10 +210,10 @@ function coverage(run: Run, symbols: string[], now: Date) {
   );
 }
 
-type Move = { symbol: string; change: number; observed: string };
+type Move = { symbol: string; change: number; observed: Date };
 const signedPct = (n: number) => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
 
-function holdingEvent(move: Move, date: string): Event {
+function holdingEvent(move: Move, date: string, zone: string): Event {
   const direction = move.change > 0 ? "up" : "down";
   return {
     rule_key: "internal:holding-move",
@@ -232,10 +229,8 @@ function holdingEvent(move: Move, date: string): Event {
       "%",
     detail:
       "Move since the previous close. Observed " +
-      date +
-      " at " +
-      move.observed +
-      " ET. Quotes may be delayed.",
+      alertTimestamp(move.observed, zone) +
+      ". Quotes may be delayed.",
   };
 }
 
@@ -283,19 +278,19 @@ async function portfolio(
   settings: Settings,
   run: Run,
 ) {
-  const market = clock(now, ny);
+  const market = usQuoteClock(now.getTime());
   // Include a post-close window for delayed observations. A schedule alone
   // never proves that a session occurred, so also check every quote below.
   if (
-    !market.weekday ||
-    market.minute < 570 ||
-    market.minute > 1005 ||
+    !market.scheduled ||
+    market.minutes < 570 ||
+    market.minutes > market.close + 45 ||
     !run.open()
   )
     return 0;
   const threshold = settings.portfolioDrop;
-  const dropKey = "portfolio:" + market.date;
-  const briefKey = "portfolio-brief:" + market.date;
+  const dropKey = "portfolio:" + market.day;
+  const briefKey = "portfolio-brief:" + market.day;
   const movesEnabled = settings.holdingMoves === true;
   const drop =
     Number.isFinite(threshold) &&
@@ -304,7 +299,7 @@ async function portfolio(
     (await pending(db, user, "internal:portfolio", dropKey));
   const brief =
     settings.portfolioBrief === true &&
-    market.minute >= 960 &&
+    market.minutes >= market.close &&
     (await pending(db, user, "internal:portfolio-brief", briefKey));
   if ((!drop && !brief && !movesEnabled) || !run.open()) return 0;
 
@@ -370,27 +365,28 @@ async function portfolio(
     if (changePct == null || !Number.isFinite(changePct) || changePct <= -100)
       continue;
     const observedAt = new Date(q.asOf);
-    const at = clock(observedAt, ny);
-    if (at.date !== market.date || at.minute < 570 || at.minute > 960) continue;
-    // Keep the existing drop rule's reported daily-change fallback. The
-    // holding and close reports require an explicit reference close.
-    quotes[symbol] = { quote: { ...q, changePct } };
+    const at = usQuoteClock(observedAt.getTime());
     if (
-      company.currency !== "USD" ||
-      (at.minute === 960 && observedAt.getTime() % 60000 !== 0) ||
-      q.previousClose == null ||
-      !Number.isFinite(q.previousClose) ||
-      q.previousClose <= 0 ||
+      at.day !== market.day ||
+      at.minutes < 570 ||
+      at.minutes > market.close ||
+      (at.minutes === market.close && observedAt.getTime() % 60000 !== 0) ||
       /pre[- ]?market|after[- ]?hours|post[- ]?market|continuous|extended/i.test(
         q.session,
       )
     )
       continue;
-    const observed =
-      String(Math.floor(at.minute / 60)).padStart(2, "0") +
-      ":" +
-      String(at.minute % 60).padStart(2, "0");
-    moves.push({ symbol, change: changePct, observed });
+    // Keep the existing drop rule's reported daily-change fallback. The
+    // holding and close reports require an explicit reference close.
+    quotes[symbol] = { quote: { ...q, changePct } };
+    if (
+      company.currency !== "USD" ||
+      q.previousClose == null ||
+      !Number.isFinite(q.previousClose) ||
+      q.previousClose <= 0
+    )
+      continue;
+    moves.push({ symbol, change: changePct, observed: observedAt });
   }
   const day =
     complete && (drop || brief) && selected.length === symbols.length
@@ -413,7 +409,7 @@ async function portfolio(
       title: "Stock holdings down " + Math.abs(pct).toFixed(2) + "%",
       detail:
         "Compared with the previous close for your current USD stock holdings on " +
-        market.date +
+        market.day +
         ". Quotes may be delayed. Excludes cash and borrowing.",
     });
   }
@@ -424,7 +420,7 @@ async function portfolio(
       symbol: "ACCOUNT",
       title: "Daily portfolio insights",
       detail: insights(
-        market.date,
+        market.day,
         moves,
         symbols.length,
         moves.length === symbols.length ? pct : null,
@@ -434,7 +430,7 @@ async function portfolio(
   if (movesEnabled) {
     for (const move of moves) {
       if (Math.abs(move.change) + 1e-10 >= 5)
-        events.push(holdingEvent(move, market.date));
+        events.push(holdingEvent(move, market.day, settings.zone));
     }
   }
   return save(db, user, events);

@@ -5,7 +5,7 @@ import type { Research } from "@/lib/types";
 import { latestFinancialEvidence } from "@/lib/analysis";
 import { consensusOutlook } from "@/lib/outlook";
 import { aurynDecision } from "@/lib/auryn-decision";
-import { amount, dateLabel, percent } from "@/lib/format";
+import { amount, dateLabel, percent, quoteTime } from "@/lib/format";
 import s from "./ResearchBrief.module.css";
 
 export function OverviewBrief({
@@ -119,22 +119,19 @@ export function DataFreshness({
     !!datasetDate && now - Date.parse(datasetDate) <= 120 * 86400000;
   const financialCurrent =
     !!financialDate && now - Date.parse(financialDate) <= 550 * 86400000;
-  const quoteTime =
-    d.reference?.basis === "quote" &&
-    d.reference.asOf.includes("T") &&
-    validDate(d.reference.asOf)
-      ? ` · ${new Date(d.reference.asOf).toISOString().slice(11, 16)} UTC`
-      : "";
+  const quote =
+    d.reference?.basis === "quote" && validDate(d.reference.asOf)
+      ? quoteTime(d.reference.asOf, false, new Date(now))
+      : undefined;
 
   const rows = [
     {
       label: "Price",
+      stamp: quote,
       date: validDate(d.reference?.asOf),
       current: !!d.reference,
       context:
-        d.reference?.basis === "settled-close"
-          ? "Completed close"
-          : `Quote${quoteTime}`,
+        d.reference?.basis === "settled-close" ? "Completed close" : "Quote",
     },
     {
       label: "Analyst dataset",
@@ -183,7 +180,7 @@ export function DataFreshness({
                 aria-hidden="true"
               />
               {row.date
-                ? `${dateLabel(row.date)}${row.context ? " · " + row.context : ""}`
+                ? `${row.stamp ?? dateLabel(row.date)}${row.context ? " · " + row.context : ""}`
                 : "Not supplied"}
             </dd>
           </div>
@@ -191,7 +188,7 @@ export function DataFreshness({
       </dl>
       <small>
         {d.reference
-          ? `Price reference ${amount(d.reference.price, d.reference.currency)} · ${dateLabel(d.reference.asOf)}. Dataset dates are not individual filing dates. A dated observation is not proof of current coverage.`
+          ? `Price reference ${amount(d.reference.price, d.reference.currency)} · ${quote ?? dateLabel(d.reference.asOf)}. Dataset dates are not individual filing dates. A dated observation is not proof of current coverage.`
           : "A comparable price reference is not yet available."}
       </small>
     </section>

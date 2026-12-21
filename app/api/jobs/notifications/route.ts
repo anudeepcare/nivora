@@ -53,7 +53,13 @@ export async function POST(request: Request) {
               portfolio && settings.email && settings.portfolioBrief,
           };
           try {
-            const result = await checkAlerts(db, id, undefined, run);
+            const result = await checkAlerts(
+              db,
+              id,
+              undefined,
+              run,
+              settings.zone,
+            );
             checked += result.checked;
             unavailable += result.errors.length;
           } catch {

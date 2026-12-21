@@ -1,3 +1,4 @@
+import { marketTime } from "./market-time.ts";
 import type { OptionContract } from "./options-analysis";
 export function listedExpiries(
   contracts: OptionContract[],
@@ -71,5 +72,5 @@ export function optionsObservationTime(value: string | null | undefined) {
     )
   )
     return "Observation time not supplied";
-  return new Date(value).toISOString().slice(0, 19).replace("T", " ") + " UTC";
+  return marketTime(value, true);
 }

@@ -317,3 +317,22 @@ test("Source budgets and deadlines do not start incomplete portfolios", async ()
   await alertQuotes(run, ["IREN"]);
   assert.equal(calls, 1);
 });
+
+test("Alert observations follow the delivery zone including a date rollover without changing event identity", () => {
+  const down = rule("day-down", 10);
+  const us = dayEvent(down, q, now, "America/Chicago");
+  const jp = dayEvent(down, q, now, "Asia/Tokyo");
+  assert.equal(us.event_key, jp.event_key);
+  assert.match(us.detail, /Oct 26, 2026.*2:30 PM CDT/);
+  assert.match(jp.detail, /Oct 27, 2026.*4:30 AM/);
+  const news = (zone) =>
+    headlineEvent(
+      rule("company-news"),
+      [{ publishedAt: q.asOf, title: "Test" }],
+      prev,
+      now,
+      zone,
+    );
+  assert.equal(news("Asia/Tokyo").event_key, news("America/Chicago").event_key);
+  assert.match(news("Asia/Tokyo").detail, /Oct 27, 2026.*4:30 AM/);
+});

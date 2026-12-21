@@ -22,6 +22,66 @@ function check(result: { error: unknown }) {
       503,
     );
 }
+type TestStatus = {
+  channel: "ios" | "web" | "email";
+  deviceId: string | null;
+  created: string;
+  status: "accepted" | "queued" | "failed";
+};
+
+// Only explicit channel tests have a null event_id. Never fetch message text,
+// device targets, or recipient data. "sent" means provider acceptance only.
+async function readTests(
+  db: ReturnType<typeof accessDb>,
+  id: string,
+): Promise<TestStatus[]> {
+  const now = Date.now();
+  try {
+    const result = await db
+      .from("auryn_notify_queue")
+      .select("channel,device_id,created,status")
+      .eq("user_id", id)
+      .is("event_id", null)
+      .gte("created", new Date(now - 86_400_000).toISOString())
+      .order("created", { ascending: false })
+      .limit(96) // Three tests per hour, plus headroom across hour boundaries.
+      .abortSignal(AbortSignal.timeout(1500));
+    if (result.error) return [];
+    const latest = new Map<string, TestStatus>();
+    for (const row of result.data ?? []) {
+      const { channel, created, status } = row;
+      if (channel !== "ios" && channel !== "web" && channel !== "email")
+        continue;
+      const deviceId = validId(row.device_id)
+        ? row.device_id.toLowerCase()
+        : null;
+      if (channel === "email" ? row.device_id !== null : !deviceId) continue;
+      const key = channel + ":" + deviceId;
+      if (latest.has(key)) continue;
+      const at = typeof created === "string" ? Date.parse(created) : NaN;
+      const age = now - at;
+      if (!Number.isFinite(age) || age > 86_400_000) continue;
+      latest.set(key, {
+        channel,
+        deviceId,
+        created: new Date(at).toISOString(),
+        // The worker declines tests older than 20 minutes, even if a pending
+        // record is still waiting for a scheduler pass.
+        status:
+          status === "sent"
+            ? "accepted"
+            : status === "waiting" && age <= 20 * 60_000
+              ? "queued"
+              : "failed",
+      });
+    }
+    return [...latest.values()];
+  } catch {
+    // A slow or unavailable history must not block consent changes.
+    return [];
+  }
+}
+
 async function respond(request: Request, write: boolean) {
   try {
     const { user } = await account(request, { market: false });
@@ -69,31 +129,45 @@ async function respond(request: Request, write: boolean) {
     const readSettings = async () => {
       const prefs = await db
         .from("auryn_notify_settings")
-        .select("settings,mailbox")
+        .select("settings,mailbox,last_scan")
         .eq("user_id", id)
         .maybeSingle();
       check(prefs);
-      const settings: Settings = parseSettings(prefs.data?.settings) ?? {
-        ...defaults,
-      };
+      const saved = parseSettings(prefs.data?.settings);
+      const settings: Settings = saved ?? { ...defaults };
       if (!mailbox || prefs.data?.mailbox !== mailbox) {
         settings.email = false;
         settings.portfolioBrief = false;
         delete settings.dailyEmailOnly;
       }
-      return settings;
+      const stamp = prefs.data?.last_scan;
+      return {
+        settings,
+        zoneSaved: saved !== null,
+        // The scanner marks pickup before contacting quote providers.
+        lastScan:
+          typeof stamp === "string" && Number.isFinite(Date.parse(stamp))
+            ? new Date(stamp).toISOString()
+            : null,
+      };
     };
-    const current = async () => {
-      const [settings, devices] = await Promise.all([
+    const current = async (withTests = true) => {
+      const [preferences, devices, recentTests] = await Promise.all([
         readSettings(),
         db
           .from("auryn_notify_devices")
           .select("id,platform")
           .eq("user_id", id)
           .order("changed", { ascending: false }),
+        withTests ? readTests(db, id) : [],
       ]);
       check(devices);
-      return { settings, devices: devices.data ?? [], capabilities };
+      return {
+        ...preferences,
+        devices: devices.data ?? [],
+        capabilities,
+        recentTests,
+      };
     };
     if (!write || action.op === "remove") return privateJson(await current());
     if (action.op === "settings") {
@@ -158,7 +232,7 @@ async function respond(request: Request, write: boolean) {
         (legacyMoves || legacyBrief);
       const prior =
         preservePushLimit || preserveRestriction || inheritPortfolio
-          ? await readSettings()
+          ? (await readSettings()).settings
           : null;
       if (prior && inheritPortfolio) {
         if (legacyMoves) settings.holdingMoves = prior.holdingMoves;
@@ -238,7 +312,7 @@ async function respond(request: Request, write: boolean) {
       const channel = action.channel;
       if (channel !== "email" && channel !== "ios" && channel !== "web")
         throw new HttpError("Choose a channel.");
-      const state = await current();
+      const state = await current(false);
       const allowed =
         channel === "email"
           ? capabilities.email && state.settings.email

@@ -4,6 +4,7 @@ import {
   isClosingTime,
 } from "./quote-clock.ts";
 import type { Quote } from "./types";
+import { localTime } from "./market-time.ts";
 
 export const amount = (
   n: number | null | undefined,
@@ -67,25 +68,16 @@ export const quoteTime = (
   if (!s || !Number.isFinite(Date.parse(s))) return "Timestamp unavailable";
   // Trading-day keys are calendar labels, never midnight instants.
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return dateLabel(s);
+  if (!/T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) return "Timestamp unavailable";
   const date = new Date(s);
+  const sameYear = date.getFullYear() === now.getFullYear();
   const today =
-    date.toLocaleDateString("en-US") === now.toLocaleDateString("en-US");
-  const time = date.toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  });
-  if (compact)
-    return today
-      ? time
-      : `${date.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) })} · ${time}`;
-  return date.toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  });
+    sameYear &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+  const time = localTime(date, "clock");
+  if (compact && today) return time;
+  return localTime(date, sameYear ? "date" : "dated") + " · " + time;
 };
 /** Per-share or per-unit prices: keeps enough decimals for sub-dollar instruments
  * so adjacent levels stay distinguishable, and compacts only very large values. */

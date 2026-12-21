@@ -21,6 +21,16 @@ export async function GET(request: Request) {
     return failure(e);
   }
 }
+function clientZone(value: unknown) {
+  if (typeof value !== "string" || !value || value.length > 80) return;
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: value,
+    }).resolvedOptions().timeZone;
+  } catch {
+    return;
+  }
+}
 export async function POST(request: Request) {
   try {
     const { user, db } = await account(request, { market: false });
@@ -30,8 +40,20 @@ export async function POST(request: Request) {
     if (body?.op === "check") {
       const trusted =
         online() && !(await requestAccess(request, user.id)).preview;
+      const store = trusted ? accessDb() : db;
+      let zone = clientZone(body.zone);
+      // Older clients do not include a device zone. Read only this account's
+      // preferences in production, without requiring alert delivery for checks.
+      if (trusted && !zone) {
+        const saved = await store
+          .from("auryn_notify_settings")
+          .select("settings")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        zone = clientZone(saved.data?.settings?.zone);
+      }
       return privateJson(
-        await checkAlerts(trusted ? accessDb() : db, user.id, request),
+        await checkAlerts(store, user.id, request, undefined, zone),
       );
     }
     if (body?.op === "read") {

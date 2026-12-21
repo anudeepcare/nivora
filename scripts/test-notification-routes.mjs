@@ -41,6 +41,9 @@ Object.assign(process.env, {
 let state = null,
   rules = null,
   failRead = false,
+  failHistory = false,
+  historyReads = 0,
+  historyRows = [],
   devices = [],
   queue = [],
   email = [],
@@ -76,6 +79,9 @@ globalThis.fetch = async (input, opts = {}) => {
       return new Response(null, { status: 201 });
     }
     assert.equal(u.searchParams.get("user_id"), "eq." + owner);
+    if (u.searchParams.get("select")?.includes("last_scan")) {
+      assert.equal(u.searchParams.get("select"), "settings,mailbox,last_scan");
+    }
     if (failRead)
       return Response.json({ message: "Unavailable" }, { status: 400 });
     return Response.json(state ? [state] : []);
@@ -104,6 +110,28 @@ globalThis.fetch = async (input, opts = {}) => {
         created: new Date().toISOString(),
       });
     if (!opts.method || opts.method === "GET") {
+      if (u.searchParams.get("event_id") === "is.null") {
+        historyReads++;
+        const q = u.searchParams;
+        assert.equal(q.get("user_id"), "eq." + owner);
+        assert.equal(q.get("select"), "channel,device_id,created,status");
+        assert.equal(q.get("order"), "created.desc");
+        assert.equal(q.get("limit"), "96");
+        const cutoff = Date.parse(q.get("created").slice(4));
+        assert.ok(Math.abs(Date.now() - 86_400_000 - cutoff) < 5000);
+        if (failHistory)
+          return Response.json({ message: "Offline" }, { status: 400 });
+        return Response.json(
+          historyRows
+            .filter(
+              (row) =>
+                row.user_id === owner &&
+                row.event_id === null &&
+                Date.parse(row.created) >= cutoff,
+            )
+            .sort((a, b) => Date.parse(b.created) - Date.parse(a.created)),
+        );
+      }
       const id = u.searchParams.get("id").slice(3);
       const row = claimed.get(id);
       assert.ok(row);
@@ -159,6 +187,17 @@ assert.equal(s.settings.email, false);
 assert.equal(s.settings.automatic, false);
 assert.equal(s.settings.holdingMoves, false);
 assert.equal(s.settings.portfolioBrief, false);
+assert.equal(s.zoneSaved, false);
+assert.equal(s.lastScan, null);
+assert.deepEqual(s.recentTests, []);
+state = {
+  settings: { ...s.settings, zone: "Not/AZone" },
+  last_scan: "invalid",
+};
+const invalidZone = await run(prefs);
+assert.equal(invalidZone.zoneSaved, false);
+assert.equal(invalidZone.lastScan, null);
+state = null;
 assert.equal(s.capabilities.portfolio, true);
 assert.equal(s.capabilities.email, true);
 assert.equal(s.capabilities.web, true);
@@ -289,6 +328,8 @@ actor.email = recipient;
 s = await save(enabled);
 assert.equal(queue.length, 0);
 assert.equal(email.length, 0);
+assert.equal(s.zoneSaved, true);
+state.last_scan = new Date().toISOString();
 const id = randomUUID();
 await run(
   prefs,
@@ -310,7 +351,74 @@ s = await run(prefs, {
 });
 assert.deepEqual(s.devices, [{ platform: "ios", id }]);
 assert(!JSON.stringify(s).includes("aa".repeat(32)));
+assert.equal(s.lastScan, state.last_scan);
+const anotherId = randomUUID();
+const webId = randomUUID();
+const stamp = (minutes) => new Date(Date.now() - minutes * 60000).toISOString();
+const recent = {
+  user_id: owner,
+  event_id: null,
+  device_id: id.toUpperCase(),
+  channel: "ios",
+  created: stamp(2),
+  status: "waiting",
+  title: "Hidden title",
+  detail: "Hidden details",
+};
+historyRows = [
+  { ...recent, created: stamp(0), user_id: randomUUID(), status: "sent" },
+  { ...recent, created: stamp(1), event_id: randomUUID(), status: "sent" },
+  { ...recent, created: stamp(10), device_id: id, status: "sent" },
+  recent,
+  {
+    ...recent,
+    channel: "email",
+    device_id: null,
+    created: stamp(3),
+    status: "sent",
+  },
+  {
+    ...recent,
+    channel: "web",
+    device_id: webId,
+    created: stamp(4),
+    status: "failed",
+  },
+  { ...recent, device_id: anotherId, created: stamp(21) },
+  { ...recent, device_id: randomUUID(), created: stamp(24 * 60 + 1) },
+];
+const diagnostics = await run(prefs);
+assert.deepEqual(diagnostics.recentTests, [
+  { channel: "ios", deviceId: id, status: "queued", created: recent.created },
+  {
+    channel: "email",
+    deviceId: null,
+    status: "accepted",
+    created: historyRows[4].created,
+  },
+  {
+    channel: "web",
+    deviceId: webId,
+    status: "failed",
+    created: historyRows[5].created,
+  },
+  {
+    channel: "ios",
+    deviceId: anotherId,
+    status: "failed",
+    created: historyRows[6].created,
+  },
+]);
+assert(!JSON.stringify(diagnostics).includes("Hidden"));
+failHistory = true;
+const offline = await save(enabled);
+assert.deepEqual(offline.settings, enabled);
+assert.deepEqual(offline.recentTests, []);
+failHistory = false;
+historyRows = [];
+const readCount = historyReads;
 await run(prefs, { op: "test", channel: "ios", id: randomUUID() }, "mock", 403);
+assert.equal(historyReads, readCount);
 s = await run(prefs, { op: "remove", id });
 assert.deepEqual(s.devices, []);
 assert.deepEqual(
@@ -333,5 +441,5 @@ assert.deepEqual(email[0].to, [actor.email]);
 assert.match(email[0].subject, /Test notification/);
 assert(!email[0].text.includes("elsewhere"));
 console.log(
-  "Built routes passed. Verified access, opt-in, device ownership, delivery, replay prevention, quota and recipient isolation. Synthetic data only.",
+  "Built routes passed. Verified access, opt-in, device ownership, delivery, test status, scan history, replay prevention, quota and recipient isolation. Synthetic data only.",
 );

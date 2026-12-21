@@ -67,8 +67,13 @@ async function run(accounts, accepted = true) {
     "provider-budget": { backgroundWork: (fn) => fn() },
     monitor: {
       createAlertRun: () => budget,
-      checkAlerts: async (_, id, __, shared) => {
+      checkAlerts: async (_, id, __, shared, zone) => {
         assert.equal(shared, budget);
+        assert.equal(
+          zone,
+          accounts.find((a) => a.id === id).options?.zone ??
+            settings.defaults.zone,
+        );
         events.push("check " + id);
         if (accounts.find((a) => a.id === id).broken)
           throw Error("Optional upstream failed");
@@ -108,7 +113,7 @@ async function run(accounts, accepted = true) {
 }
 test("each portfolio preference runs alone and a broken price rule does not cancel the closing brief", async () => {
   const { result, events, summaries } = await run([
-    { id: "move", options: { holdingMoves: true } },
+    { id: "move", options: { holdingMoves: true, zone: "Asia/Kolkata" } },
     {
       id: "mail",
       options: { email: true, portfolioBrief: true },

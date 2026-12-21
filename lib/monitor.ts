@@ -107,6 +107,7 @@ export async function checkAlerts(
   userId: string,
   request?: Request,
   run?: ReturnType<typeof createAlertRun>,
+  zone?: string,
 ) {
   const rules = await db
     .from("auryn_documents")
@@ -266,7 +267,7 @@ export async function checkAlerts(
             );
             continue;
           }
-          event = dayEvent(rule, q);
+          event = dayEvent(rule, q, Date.now(), zone);
         } else {
           event = evaluateAlert(
             rule,
@@ -305,7 +306,13 @@ export async function checkAlerts(
         const source = run
           ? await run.news(rule.symbol)
           : await eodNews(rule.symbol);
-        const event = headlineEvent(rule, source.items, record.created_at);
+        const event = headlineEvent(
+          rule,
+          source.items,
+          record.created_at,
+          Date.now(),
+          zone,
+        );
         if (event) await write(event, record.key);
         checked++;
         continue;

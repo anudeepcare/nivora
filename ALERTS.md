@@ -1,6 +1,8 @@
 # AURYN alert pilot
 
-**Web 20 and Native 20** use the same account, rules, inbox and server. The archives contain no delivery credentials. Installing them subscribes nobody.
+[Set up portfolio alerts and prepare for TestFlight](AURYN-Launch-21.md)
+
+**Web 21 and Native 21** use the same account, rules, inbox and server. The archives contain no delivery credentials. Installing them subscribes nobody.
 
 ## Portfolio updates
 
@@ -12,8 +14,8 @@ From **Portfolio → bell → Enable portfolio updates** on iOS or **Alerts → 
 
 ## Upgrade an existing pilot
 
-1. Check the migration history and back up the database. If the December 20 migrations are installed, apply `supabase/migrations/202612210001_alert_privacy.sql` if missing. Then apply `supabase/migrations/202612210002_daily_email_only.sql` from Web 20. Release 18 pilots with the privacy migration already in place need only the second file.
-2. Deploy Web 20 to the intended environment after the database upgrade. Reuse the existing schedule, verified sender and signing configuration. Check the test account before rolling out Native 20. An older server does not offer one-step enrollment.
+1. Check the migration history and back up the database. If the December 20 migrations are installed, apply `supabase/migrations/202612210001_alert_privacy.sql` if missing. Then apply `supabase/migrations/202612210002_daily_email_only.sql` from Web 21. Release 18 pilots with the privacy migration already in place need only the second file.
+2. Deploy Web 21 to the intended environment after the database upgrade. Reuse the existing schedule, verified sender and signing configuration. Check the test account before rolling out Native 21. An older server does not offer one-step enrollment.
 3. The new trigger restricts newly queued move pushes per device and removes pending individual emails for closing-only users. It preserves inbox history, test messages and existing custom rules. Messages already handed to a provider cannot be recalled.
 
 Review the web changes privately against the current deployment before release. Confirm routine alerts, cancellation and one verified address with the steps in [TEST-ALERTS.md](TEST-ALERTS.md). Keep private keys out of Xcode. Check push on a signed device.
@@ -43,8 +45,8 @@ Review the web changes privately against the current deployment before release. 
 
 - Web Push and email can be tested separately while you set up Apple signing.
 - In your paid Apple Developer team enable **Push Notifications** on the app identifier. Create or reuse an APNs signing key permitted for the intended environments. Store it only in the server settings above. Redeploy after changing Vercel settings.
-- Close Xcode, open Terminal in the extracted native folder and run `bash PUSH.command enable`. Open `Auryn.xcodeproj`, select your signing team and refresh provisioning profiles. Install a Debug build on your iPhone. Debug uses the APNs sandbox. Use a distribution-signed Release build for TestFlight or the App Store and production APNs.
-- Push signing starts off so ordinary simulator and personal-team builds can open. Run `bash PUSH.command disable` to undo the signing change. This local command does not change the live server.
+- Push signing is configured in the project. Open `Auryn.xcodeproj`, select your signing team and refresh provisioning profiles. Install a Debug build on your iPhone. Debug uses the APNs sandbox. Use a distribution-signed Release build for TestFlight or the App Store and production APNs.
+- The simulator skips APNs registration. For a personal team without push, close Xcode and run `bash PUSH.command disable`. Re-enable with `bash PUSH.command enable` before archiving with a paid team. This local command does not change the live server.
 
 ## 3. Test with your own account
 

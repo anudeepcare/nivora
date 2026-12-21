@@ -4,15 +4,26 @@ import { marketTime } from "../lib/market-time.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import postcss from "postcss";
 
-test("Earnings calls keep the correct Eastern session across day and daylight-saving changes", () => {
-  assert.match(
-    marketTime("2026-12-13T04:27:20.660Z"),
-    /Dec 12, 2026, 11:27 PM EST/,
-  );
-  assert.match(
-    marketTime("2026-06-12T16:30:00-04:00"),
-    /Jun 12, 2026, 4:30 PM EDT/,
-  );
+test("Earnings call instants follow the customer's calendar and local clock", () => {
+  for (const input of [
+    "2026-12-13T04:27:20.660Z",
+    "2026-06-12T16:30:00-04:00",
+  ]) {
+    const at = new Date(input);
+    assert.equal(
+      marketTime(input),
+      at.toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }) +
+        " · " +
+        at.toLocaleTimeString(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+        }),
+    );
+  }
 });
 test("Market timestamps without an explicit offset keep their reported value", () => {
   for (const value of ["2026-12-11", "2026-12-11T14:45:00", "After close"])

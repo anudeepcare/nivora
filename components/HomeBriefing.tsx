@@ -43,7 +43,6 @@ export default function HomeBriefing({
         : new Date(),
     asOf = now.toISOString();
   const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Chicago",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -167,13 +166,7 @@ export default function HomeBriefing({
         : brief.symbol
           ? companyHref(brief.symbol)
           : `${prefix}/research`;
-  const hour = Number(
-    new Intl.DateTimeFormat("en-US", {
-      hour: "numeric",
-      hourCycle: "h23",
-      timeZone: "America/Chicago",
-    }).format(now),
-  );
+  const hour = now.getHours();
   const greeting =
     hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const newsCompanies = new Set(allHeadlines.map((n) => n.symbol)).size;
@@ -245,15 +238,12 @@ export default function HomeBriefing({
           </p>
         </div>
         <span className="briefing-date">
-          {new Intl.DateTimeFormat("en-US", {
+          {new Intl.DateTimeFormat(undefined, {
             weekday: "long",
             month: "short",
             day: "numeric",
-            timeZone: "America/Chicago",
           }).format(now)}
-          <small>
-            Central time{observed ? ` · Quotes ${quoteTime(observed)}` : ""}
-          </small>
+          {observed && <small>Quotes {quoteTime(observed, true, now)}</small>}
         </span>
       </header>
       <section

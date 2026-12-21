@@ -1,4 +1,4 @@
-// Published US equity schedule for display and comparing sessions only.
+// Published US equity schedule for display and scheduled portfolio checks.
 // It cannot establish that an instrument traded or an exchange was open.
 // https://www.nyse.com/trade/hours-calendars
 const closed = new Set([

@@ -8,7 +8,7 @@ test("screener graphic only uses returned observations and preserves unknowns an
   assert.match(s, /r\.changePercent === null/);
   assert.match(s, /rows\.slice\(0, 8\)/);
   assert.match(s, /Observed day change comparisons/);
-  assert.match(s, /Price observation \(UTC\)/);
+  assert.match(s, /Price observation \(local\)/);
   assert.match(s, /changePercent === null \? null/);
   const css = fs.readFileSync("components/StockScreener.module.css", "utf8");
   assert.match(css, /\.comparisonBar/);

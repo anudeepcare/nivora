@@ -1,8 +1,10 @@
-# AURYN Web 20
+# AURYN Web 21
 
-[Release 20 handoff](START-HERE.md) · [Test delivery](TEST-ALERTS.md)
+[Set up portfolio alerts and prepare for TestFlight](AURYN-Launch-21.md)
 
-Private source, paired with Native 20. The project is at the ZIP root. Existing pilots should follow the upgrade steps in [the setup guide](ALERTS.md). The paired native project uses the same v8 growth-review behavior. Do not reapply the historical model patch or reinstall the notification migration on an existing pilot. Earlier release notes describe previous versions.
+[Release 21 handoff](START-HERE.md) · [Test delivery](TEST-ALERTS.md)
+
+Private source, paired with Native 21. The project is at the ZIP root. Existing pilots should follow the upgrade steps in [the setup guide](ALERTS.md). The paired native project uses the same v8 growth-review behavior. Do not reapply the historical model patch or reinstall the notification migration on an existing pilot. Earlier release notes describe previous versions.
 
 ## Run and verify
 Use Node 24.x (`.nvmrc` and CI agree), then `npm ci`, `npm test`, `npm run typecheck`, `npm run build`. `npm run test:api` exercises controlled API fixtures. Live-provider, production-account and physical-device checks remain separate.

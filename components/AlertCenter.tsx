@@ -10,8 +10,7 @@ import { api } from "@/lib/client";
 import { useProduct, useResource } from "./Session";
 import { PageHeading, Notice } from "./Ui";
 import { alertDestination } from "@/lib/research-inbox";
-import { marketDay } from "@/lib/home-feed";
-import { dateLabel } from "@/lib/format";
+import { quoteTime } from "@/lib/format";
 type Rule = {
   key: string;
   body: {
@@ -168,7 +167,15 @@ export default function AlertCenter() {
                   remaining: number;
                   created: number;
                   errors: string[];
-                }>("alerts", { op: "check" }, undefined, owner);
+                }>(
+                  "alerts",
+                  {
+                    op: "check",
+                    zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                  },
+                  undefined,
+                  owner,
+                );
                 setMessage(
                   `Checked ${r.checked} of ${r.total} enabled rules · ${r.created} new alerts${r.remaining ? " · More rules queued. Check again to continue." : ""}${r.errors.length ? ` · ${r.errors.join(" ")}` : ""}`,
                 );
@@ -422,7 +429,7 @@ export default function AlertCenter() {
                   )}
                   <p>{e.detail}</p>
                   <small>
-                    {dateLabel(marketDay(e.created_at))}
+                    {quoteTime(e.created_at)}
                     {e.read_at ? " · Read" : ""}
                   </small>
                 </div>

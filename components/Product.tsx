@@ -6,6 +6,7 @@ import ResearchOpening from "./ResearchOpening";
 import Shell from "./Shell";
 import { symbolInput } from "@/lib/format";
 import dynamic from "next/dynamic";
+import { useSyncExternalStore } from "react";
 import LaunchScreen, { PageSkeleton } from "./LaunchScreen";
 // Load secondary workspaces only when selected; keep account/session state above them.
 const opening = () => <PageSkeleton />;
@@ -83,6 +84,17 @@ function WorkspaceGate({
     );
   return children;
 }
+const noSubscribe = () => () => {};
+function LocalPreview({ children }: { children: React.ReactNode }) {
+  // Signed-in views already wait for the client session. The localhost demo
+  // has all its data during SSR, before the customer's clock is available.
+  const ready = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  return ready ? children : <PageSkeleton />;
+}
 export default function Product({
   route,
   demo,
@@ -105,9 +117,11 @@ export default function Product({
   // Real account sessions are retained by AppSession in the root layout.
   const frame = (content: React.ReactNode) =>
     demo ? (
-      <ProductSession demo={demo}>
-        <Shell page={page}>{content}</Shell>
-      </ProductSession>
+      <LocalPreview>
+        <ProductSession demo={demo}>
+          <Shell page={page}>{content}</Shell>
+        </ProductSession>
+      </LocalPreview>
     ) : (
       <>{content}</>
     );

@@ -244,6 +244,21 @@ test("production-only dispatcher, simulated web push, APNs and transactional ema
   assert.equal(push[1].host, "https://api.push.apple.com");
   assert.equal(push[1].json.aps.alert.body, message.body);
   assert.equal(push[1].headers.authorization, headers.authorization);
+  // The iOS foreground delegate accepts this fixed, nonfinancial receipt.
+  assert.equal(
+    await deliverAlert(ios, { ...message, preview: true, test: true }),
+    "sent",
+  );
+  assert.deepEqual(push[2].json, {
+    aps: {
+      alert: {
+        title: "Test notification",
+        body: "AURYN notifications are working.",
+      },
+      sound: "default",
+    },
+    auryn: "alerts",
+  });
   status = 410;
   reason = "Unregistered";
   assert.equal(await deliverAlert(ios, message), "invalid");

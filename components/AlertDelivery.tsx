@@ -27,7 +27,16 @@ type Preferences = PortfolioPreferences & {
   preview: boolean;
 };
 type Device = { id: string; platform: "ios" | "web" };
+type TestReceipt = {
+  channel: "email" | "ios" | "web";
+  deviceId: string | null;
+  status: "queued" | "accepted" | "failed";
+  created: string;
+};
 type Delivery = {
+  zoneSaved?: boolean;
+  lastScan?: string | null;
+  recentTests?: TestReceipt[];
   settings: Preferences;
   capabilities: {
     email: boolean;
@@ -40,6 +49,38 @@ type Delivery = {
   };
   devices: Device[];
 };
+
+// Never change a saved schedule when the owner travels or switches devices.
+function firstVisit(value: Delivery) {
+  if (value.zoneSaved !== false) return value;
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  return { ...value, settings: { ...value.settings, zone } };
+}
+
+function localTime(value?: string | null) {
+  if (!value || !Number.isFinite(Date.parse(value))) return "";
+  return new Date(value).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function LastTest({ receipt }: { receipt?: TestReceipt }) {
+  if (!receipt) return null;
+  const state =
+    receipt.status === "accepted"
+      ? receipt.channel === "ios"
+        ? "Accepted by Apple"
+        : "Accepted by provider"
+      : receipt.status === "queued"
+        ? "Queued"
+        : "Unsuccessful";
+  return (
+    <small role="status">
+      Last test · {localTime(receipt.created)} · {state}
+    </small>
+  );
+}
 
 function zoneNames(zone: string) {
   const system = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -123,7 +164,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
     void api<Delivery>("notifications", undefined, signal, owner)
       .then((value) => {
         if (!signal.aborted) {
-          setData(value);
+          setData(firstVisit(value));
           setFailed("");
         }
       })
@@ -138,6 +179,50 @@ export default function AlertDelivery({ owner }: { owner: string }) {
       window.removeEventListener("focus", refresh);
     };
   }, [owner, reload]);
+
+  const [checkTests, setCheckTests] = useState(0);
+  const queued = data?.recentTests?.some((t) => t.status === "queued");
+  // Only watch recent channel tests. Never replace an in-progress edit.
+  useEffect(() => {
+    if (!checkTests && !queued) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let timer: ReturnType<typeof setTimeout>;
+    let attempts = 0;
+    async function refreshTest() {
+      if (signal.aborted || ++attempts > 12) return;
+      if (document.visibilityState === "visible" && !sending.current) {
+        try {
+          const next = await api<Delivery>(
+            "notifications",
+            undefined,
+            signal,
+            owner,
+          );
+          if (signal.aborted) return;
+          if (!next.recentTests) return;
+          setData((previous) =>
+            previous
+              ? {
+                  ...previous,
+                  recentTests: next.recentTests,
+                  lastScan: next.lastScan,
+                }
+              : previous,
+          );
+          if (!next.recentTests.some((t) => t.status === "queued")) return;
+        } catch {
+          if (signal.aborted) return;
+        }
+      }
+      timer = setTimeout(refreshTest, 30000);
+    }
+    timer = setTimeout(refreshTest, checkTests && !queued ? 1000 : 30000);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [owner, checkTests, queued]);
 
   const settings = draft ?? data?.settings;
   const caps = data?.capabilities;
@@ -219,7 +304,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
         owner,
       );
       if (signal.aborted) return;
-      setData(saved);
+      setData(firstVisit(saved));
       if (!confirmedPreset(preset, saved.settings)) {
         setFailed(
           "Some changes weren’t confirmed. Review Delivery & schedule.",
@@ -249,7 +334,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
               owner,
             );
             if (signal.aborted) return;
-            setData(result);
+            setData(firstVisit(result));
             if (!confirmedPreset(preset, result.settings)) {
               setFailed(
                 "Your preferences changed. Review Delivery & schedule.",
@@ -330,8 +415,21 @@ export default function AlertDelivery({ owner }: { owner: string }) {
         );
         if (!result.queued)
           throw Error("Unable to queue a test. Try again later.");
+        if (signal.aborted) return;
+        if (data.zoneSaved !== undefined) {
+          setData(
+            (old) =>
+              old && {
+                ...old,
+                recentTests: old.recentTests?.filter(
+                  (t) => t.channel !== channel || t.deviceId !== (id ?? null),
+                ),
+              },
+          );
+          setCheckTests((value) => value + 1);
+        }
         setStatus(
-          "Test queued. Allow a few minutes for the next delivery check.",
+          "Test requested. The server checks for work every 5 minutes.",
         );
         return;
       }
@@ -349,7 +447,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
             : { op: action, id };
       const value = await api<Delivery>("notifications", body, signal, owner);
       if (signal.aborted) return;
-      setData(value);
+      setData(firstVisit(value));
       if (action === "settings") clearDraft();
       const current = installation();
       if (
@@ -488,8 +586,16 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                     Automatic checks
                     <small>
                       {caps.automatic
-                        ? "Monitor saved rules even when AURYN is closed."
+                        ? "The server checks for work every 5 minutes, even with AURYN closed. Timing depends on load and price availability."
                         : "Scheduled monitoring is unavailable."}
+                      {caps.automatic &&
+                        data.settings.automatic &&
+                        localTime(data.lastScan) && (
+                          <>
+                            <br />
+                            Last scan started · {localTime(data.lastScan)}
+                          </>
+                        )}
                     </small>
                   </span>
                   <input
@@ -545,7 +651,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                         detail={
                           settings.dailyEmailOnly
                             ? "Get stock names and moves after the US close on weekdays with fresh prices. Turning this off also turns off email."
-                            : "US stock insights from 4 PM New York time on weekdays with fresh prices. Includes tickers and percentage changes even with push previews off."
+                            : "US stock moves after the market closes, including early closes. Requires fresh prices. Includes tickers and percentages even with push previews off."
                         }
                         requirement={
                           automatic && email
@@ -647,8 +753,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                       </label>
                     </div>
                   )}
-                  {(settings.quiet ||
-                    (settings.digest && settings.automatic)) && (
+                  {(settings.quiet || settings.automatic) && (
                     <label>
                       Time zone
                       <select
@@ -716,6 +821,9 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                     )
                   )}
                 </div>
+                <LastTest
+                  receipt={data.recentTests?.find((t) => t.channel === "email")}
+                />
                 {feedbackAt === "settings" && feedback}
               </fieldset>
             </form>
@@ -760,6 +868,11 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                     <span>
                       {name}
                       {!caps[platform] && <small>Delivery unavailable</small>}
+                      <LastTest
+                        receipt={data.recentTests?.find(
+                          (t) => t.channel === platform && t.deviceId === id,
+                        )}
+                      />
                     </span>
                     <div className={styles.actions}>
                       {caps[platform] && !(id === local && issue) && (

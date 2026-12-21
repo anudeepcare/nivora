@@ -12,6 +12,9 @@ import * as presentation from "../lib/options-presentation.ts";
 import * as format from "../lib/format.ts";
 import * as quoteQuality from "../lib/options-liquidity.ts";
 const expiry = "2027-02-19";
+const quoteTimestamp = presentation.optionsObservationTime(
+  "2026-11-17T20:42:31Z",
+);
 const observed = new Date().toISOString();
 const contracts = ["call", "put"].flatMap((type) =>
   [95, 100, 105].map((strike) => ({
@@ -227,7 +230,7 @@ test("Options exposes quote basis and exact time separately from contract dates 
   const html = render({ symbol: "TEST", contracts, complete: true });
   assert.match(html, /Underlying quote/);
   assert.match(html, /Underlying · regular · Contracts dated/);
-  assert.match(html, /2026-11-17 20:42:31 UTC/);
+  assert.ok(html.includes(quoteTimestamp));
   assert.match(html, /Synthetic quote source/);
   assert.match(html, /stale/);
   assert.match(html, /Contract observation date/);
@@ -255,14 +258,15 @@ test("scope remains visible while operational evidence and source detail are con
   assert.match(main, /Stale underlying quote/);
   assert.doesNotMatch(
     main,
-    /Long provider caveat|Synthetic quote source|2026-11-17 20:42:31 UTC|Selected expiration/,
+    /Long provider caveat|Synthetic quote source|Selected expiration/,
   );
+  assert.ok(!main.includes(quoteTimestamp));
   const definitions = html.match(
     /<details class="dataHelp"[^>]*>([\s\S]*?)<\/details>/,
   )?.[1];
   assert.match(definitions, /Long provider caveat/);
   assert.match(definitions, /Synthetic quote source/);
-  assert.match(definitions, /2026-11-17 20:42:31 UTC/);
+  assert.ok(definitions.includes(quoteTimestamp));
   assert.match(
     definitions,
     /excluded from position sizing, payoff and gamma-exposure/,

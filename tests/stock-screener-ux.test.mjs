@@ -24,7 +24,8 @@ test("rendered edited filter keeps original applied results and factual signed c
   const React = await import("react"),
     ts = await import("typescript"),
     { renderToStaticMarkup } = await import("react-dom/server"),
-    fields = await import("../lib/stock-screener.ts");
+    fields = await import("../lib/stock-screener.ts"),
+    time = await import("../lib/market-time.ts");
   const result = {
     withheld: [],
     matched: 1,
@@ -73,22 +74,24 @@ test("rendered edited filter keeps original applied results and factual signed c
   const out = {};
   new Function("require", "exports", "React", js)(
     (name) =>
-      name === "./ScreenerRows"
-        ? screenerRows
-        : name === "react"
-          ? { useState: () => [states[i++], () => {}] }
-          : name === "next/link"
-            ? {
-                default: ({ children, ...props }) =>
-                  React.createElement("a", props, children),
-              }
-            : name === "next/dynamic"
-              ? { default: () => () => null }
-              : name.endsWith(".css")
-                ? { default: new Proxy({}, { get: (_, key) => key }) }
-                : name.includes("stock-screener")
-                  ? fields
-                  : {},
+      name === "@/lib/market-time"
+        ? time
+        : name === "./ScreenerRows"
+          ? screenerRows
+          : name === "react"
+            ? { useState: () => [states[i++], () => {}] }
+            : name === "next/link"
+              ? {
+                  default: ({ children, ...props }) =>
+                    React.createElement("a", props, children),
+                }
+              : name === "next/dynamic"
+                ? { default: () => () => null }
+                : name.endsWith(".css")
+                  ? { default: new Proxy({}, { get: (_, key) => key }) }
+                  : name.includes("stock-screener")
+                    ? fields
+                    : {},
     out,
     React,
   );

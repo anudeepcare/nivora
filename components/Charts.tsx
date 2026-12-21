@@ -10,7 +10,8 @@ import {
   type Time,
 } from "lightweight-charts";
 import type { Candle } from "@/lib/types";
-import { dateLabel } from "@/lib/format";
+import { dateLabel, quoteTime } from "@/lib/format";
+import { localTime } from "@/lib/market-time";
 import readings from "./PriceReadout.module.css";
 import { useProduct } from "./Session";
 type Reading = Pick<Candle, "time" | "open" | "high" | "low" | "close">;
@@ -73,7 +74,24 @@ export function PriceChart({
         : "rgba(34,103,216,0.1)";
     const api = createChart(element.current, {
       autoSize: true,
-      localization: { locale: "en-US" },
+      localization: {
+        locale: "en-US",
+        // Keep daily bars keyed to the exchange day. Intraday time and ticks
+        // are localized at render only, leaving the series strictly ordered.
+        timeFormatter: (time: Time) => {
+          if (typeof time === "number")
+            return quoteTime(new Date(time * 1000).toISOString());
+          const day =
+            typeof time === "string"
+              ? time
+              : [
+                  time.year,
+                  String(time.month).padStart(2, "0"),
+                  String(time.day).padStart(2, "0"),
+                ].join("-");
+          return dateLabel(day);
+        },
+      },
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
         textColor: ink,
@@ -106,6 +124,10 @@ export function PriceChart({
         fixRightEdge: true,
         ticksVisible: true,
         tickMarkMaxCharacterLength: 10,
+        tickMarkFormatter: (time: Time, kind: number) =>
+          typeof time === "number"
+            ? localTime(new Date(time * 1000), kind < 3 ? "date" : "clock")
+            : null,
       },
       handleScroll: {
         mouseWheel: false,
@@ -303,13 +325,7 @@ export function PriceChart({
             <time dateTime={point.time}>
               {point.time.length === 10
                 ? dateLabel(point.time)
-                : new Date(point.time).toLocaleString("en-US", {
-                    timeZone: "UTC",
-                    month: "short",
-                    day: "numeric",
-                    hour: "numeric",
-                    minute: "2-digit",
-                  }) + " UTC"}
+                : quoteTime(point.time)}
             </time>
           )}
           {selected?.source === bars && (

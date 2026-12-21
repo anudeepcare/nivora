@@ -11,6 +11,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 const ScreenerCatalog = dynamic(() => import("./ScreenerCatalog"));
 import { api } from "@/lib/client";
+import { marketTime } from "@/lib/market-time";
 import {
   screenerFields,
   screenInput,
@@ -88,15 +89,12 @@ function compactStock(row: ScreenRow, screen: ScreenInput): CompactRow {
     details: [
       ["Price · quote units", exactAmount(row.currentPrice)],
       [
-        "Price time (UTC)",
+        "Price time (local)",
         row.priceAsOf == null
           ? row.currentPrice == null
             ? null
             : "Time not supplied"
-          : new Date(row.priceAsOf)
-              .toISOString()
-              .replace("T", " ")
-              .replace(".000Z", ""),
+          : marketTime(new Date(row.priceAsOf).toISOString(), true),
       ],
       ["Day change", percent(row.changePercent)],
       ["Market cap · USD", exactAmount(row.marketCap, "$")],
@@ -560,7 +558,7 @@ export default function StockScreener({
                     <tr>
                       <th>Stock</th>
                       <th>Price · quote units</th>
-                      <th>Price observation (UTC)</th>
+                      <th>Price observation (local)</th>
                       <th>Day change</th>
                       <th>Market cap · USD</th>
                       <th>Rating analysts</th>
@@ -583,10 +581,10 @@ export default function StockScreener({
                         <td>
                           {r.priceAsOf === null
                             ? "Time not supplied"
-                            : new Date(r.priceAsOf)
-                                .toISOString()
-                                .replace("T", " ")
-                                .replace(".000Z", "")}
+                            : marketTime(
+                                new Date(r.priceAsOf).toISOString(),
+                                true,
+                              )}
                         </td>
                         <td data-direction={direction(r.changePercent)}>
                           {value(r.changePercent, "%")}
@@ -610,11 +608,11 @@ export default function StockScreener({
           <details className={ui.scope}>
             <summary>Source and price timing</summary>
             <p className="small muted">
-              {result.source} · Retrieved {result.retrievedAt}. Delayed prices
-              may use the previous close if the price time is missing. Retrieval
-              time differs from quote time. Rating analyst counts and
-              target-price coverage may differ. Non-price metric observation
-              dates are not supplied by this view.
+              {result.source} · Retrieved {marketTime(result.retrievedAt)}.
+              Delayed prices may use the previous close if the price time is
+              missing. Retrieval time differs from quote time. Rating analyst
+              counts and target-price coverage may differ. Non-price metric
+              observation dates are not supplied by this view.
             </p>
           </details>
         </div>
