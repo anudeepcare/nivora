@@ -1,8 +1,9 @@
+import { settledResearch } from "./price-reference.ts";
 import { classifyPaceV7, paceV7Signal } from "./pace-classifier-v7.ts";
 import { paceModelV7 } from "./pace-model-v7.ts";
 import { classifyPace, paceFeatures } from "./pace-classifier.ts";
 import { paceModel } from "./pace-model-v6.ts";
-import type { Candle } from "./types";
+import type { Candle, Research } from "./types";
 import {
   adaptiveSettledBars,
   cycleReading,
@@ -197,4 +198,14 @@ export function paceHistoryInsights(
     rows,
     zones,
   };
+}
+
+// Only a full report can establish whether a same-day candle has settled.
+export function reportPaceHistoryInsights(input: Research) {
+  const r = settledResearch(input);
+  return paceHistoryInsights(
+    r.history,
+    r.retrievedAt,
+    r.company.assetType === "crypto" ? "crypto" : "us-equity",
+  );
 }

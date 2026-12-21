@@ -16,6 +16,7 @@ async function scenario({
   email = true,
   available = true,
   stale = false,
+  cancelled = false,
   preview = false,
   quiet = false,
   denied = false,
@@ -23,6 +24,9 @@ async function scenario({
   outcome = "sent",
   expired = false,
   test = false,
+  rule = "custom",
+  portfolio = true,
+  prefsOverride = {},
 } = {}) {
   const calls = [],
     changes = [],
@@ -33,7 +37,7 @@ async function scenario({
     email_confirmed_at: "2026-01-01",
   };
   const prefs = {
-    settings: { ...Settings.defaults, preview, email, quiet },
+    settings: { ...Settings.defaults, preview, email, quiet, ...prefsOverride },
     mailbox: stale ? "previous" : verifiedMailbox(u),
   };
   const job = {
@@ -51,6 +55,8 @@ async function scenario({
   const queue = [job];
   const tables = {
     auryn_notify_settings: prefs,
+    auryn_notify_queue: cancelled ? null : job,
+    auryn_alert_events: { rule_key: rule },
     auryn_notify_devices: {
       platform: channel,
       fingerprint: "f1",
@@ -87,7 +93,14 @@ async function scenario({
           return chain;
         },
         maybeSingle: async () => ({
-          data: eq.user_id === u.id ? tables[table] : null,
+          data:
+            eq.user_id === u.id &&
+            (table !== "auryn_notify_queue" ||
+              (eq.id === job.id &&
+                eq.lease === job.lease &&
+                eq.status === "waiting"))
+              ? tables[table]
+              : null,
         }),
         then: (f) => {
           changes.push({ table, patch, eq });
@@ -104,7 +117,7 @@ async function scenario({
       getAccess: async () => ({
         admitted: true,
         sampleOnly: denied,
-        features: { advanced: true },
+        features: { advanced: true, portfolio },
       }),
     },
     "./alert-delivery": {
@@ -158,4 +171,59 @@ test("push is private by default and expiry only removes the rejected installati
   assert.equal(y.result.deferred, 1);
   assert.equal(y.calls[0].m.preview, true);
   assert.deepEqual(y.changes[0].eq, { id: "event1", lease: "lease-one" });
+});
+
+test("stock move delivery follows per-holding consent and the selected channels", async () => {
+  const rule = "internal:holding-move";
+  const prefsOverride = { automatic: true, holdingMoves: true };
+  for (const channel of ["ios", "web", "email"]) {
+    const enabled = await scenario({ rule, channel, prefsOverride });
+    assert.equal(enabled.result.sent, 1);
+    assert.equal(enabled.calls[0].m.preview, false);
+    for (const extra of [
+      { portfolio: false, prefsOverride },
+      {},
+      { prefsOverride: { automatic: true } },
+    ]) {
+      const skip = await scenario({ rule, channel, ...extra });
+      assert.equal(skip.result.skipped, 1);
+      assert.equal(skip.reservations.length + skip.calls.length, 0);
+    }
+  }
+});
+test("closing insights are email-only and recheck permission, address and quota", async () => {
+  const rule = "internal:portfolio-brief";
+  const prefsOverride = { automatic: true, portfolioBrief: true };
+  const ok = await scenario({ rule, prefsOverride });
+  assert.equal(ok.result.sent, 1);
+  assert.equal(ok.reservations.length, 1);
+  for (const extra of [
+    { channel: "ios" },
+    { channel: "web" },
+    { portfolio: false },
+    { stale: true },
+    { prefsOverride: { automatic: true } },
+    { prefsOverride: { automatic: false } },
+    { email: false },
+  ]) {
+    const skip = await scenario({ rule, prefsOverride, ...extra });
+    assert.equal(skip.result.skipped, 1);
+    assert.equal(skip.reservations.length + skip.calls.length, 0);
+  }
+  const delayed = await scenario({ rule, prefsOverride, quiet: true });
+  assert.equal(delayed.result.deferred, 1);
+  assert.equal(delayed.reservations.length, 0);
+  assert.equal(
+    (await scenario({ rule, prefsOverride, available: false })).result.capped,
+    1,
+  );
+});
+
+test("a lease revoked during dispatch cannot send or overwrite the replacement", async () => {
+  for (const channel of ["web", "ios", "email"]) {
+    const x = await scenario({ channel, cancelled: true });
+    assert.equal(x.calls.length, 0);
+    assert.equal(x.changes.length, 0);
+    assert.equal(x.result.skipped, 1);
+  }
 });

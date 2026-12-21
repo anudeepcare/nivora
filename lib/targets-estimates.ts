@@ -54,13 +54,15 @@ export function targetsEstimates(r: Research) {
             const end = Date.parse(x.date);
             const fiscal = /^FY(\d{4})$/i.exec(x.period);
             return (
-              /annual/i.test(x.frequency) &&
+              /^annual$/i.test(x.frequency) &&
               Number.isFinite(end) &&
+              new Date(end).toISOString().slice(0, 10) === x.date &&
               end >= now - 120 * DAY &&
               end <= now + 1461 * DAY &&
               !r.facts.some(
                 (fact) =>
-                  fact.scope === "annual" &&
+                  fact?.scope === "annual" &&
+                  fact.filed >= fact.end &&
                   fact.end === x.date &&
                   (fact.metric === "revenue" || fact.metric === "eps") &&
                   Date.parse(fact.filed) <= now,

@@ -17,6 +17,12 @@ const fixture = () => ({
     stale: false,
   },
 });
+// The quote is still the premarket observation. The daily history was fetched
+// separately at 17:05 New York time, after Monday's settlement cutoff.
+const settledFixture = () => ({
+  ...fixture(),
+  retrievedAt: "2026-10-26T21:05:00Z",
+});
 test("invalid prices cannot reappear in the movement summary", () => {
   const r = fixture();
   r.quote.price = -5;
@@ -131,7 +137,7 @@ test("news and earnings expire against the wall clock", () => {
   assert.equal(m.headlines.length, 0);
 });
 test("a settled fallback has its own price and prior available close change", () => {
-  const r = fixture();
+  const r = settledFixture();
   r.history = [
     {
       time: "2026-10-23",
@@ -167,7 +173,7 @@ test("future-dated quotes and invalid clocks cannot appear as a dated move", () 
   assert.equal(movementContext(fixture(), [], { now: NaN }).price, null);
 });
 test("settled volume uses its actual date and ages independently from retrieval", () => {
-  const r = fixture();
+  const r = settledFixture();
   r.history = Array.from({ length: 30 }, (_, i) => {
     const time = new Date(Date.UTC(2026, 8, 20 + i)).toISOString().slice(0, 10);
     return { time, open: 100, high: 100, low: 100, close: 100, volume: 100 };
@@ -195,7 +201,7 @@ test("settled volume uses its actual date and ages independently from retrieval"
 });
 
 test("selected settled-close freshness does not inherit a discarded stale quote", () => {
-  const r = fixture();
+  const r = settledFixture();
   r.history = ["2026-10-23", "2026-10-26"].map((time) => ({
     time,
     open: 100,
@@ -209,6 +215,65 @@ test("selected settled-close freshness does not inherit a discarded stale quote"
   assert.equal(m.priceBasis, "settled-close");
   assert.equal(m.stale, false);
   assert.equal(m.today, false);
+});
+
+test("a newer quote clock cannot settle cached US price or volume before the report cutoff", () => {
+  const r = fixture();
+  r.quote.stale = true;
+  r.history = [
+    ["2026-10-22", 100],
+    ["2026-10-23", 110],
+    ["2026-10-24", 999], // Saturday and Sunday must not count as stock sessions.
+    ["2026-10-25", 999],
+    ["2026-10-26", 165],
+  ].map(([time, close]) => ({
+    time,
+    open: close,
+    high: close,
+    low: close,
+    close,
+    volume: 100,
+  }));
+  const now = Date.parse("2026-10-26T22:00:00Z");
+  r.priceObservedAt = new Date(now).toISOString();
+  r.retrievedAt = "2026-10-26T20:59:59Z";
+  const before = movementContext(r, [], { now });
+  assert.equal(before.priceBasis, "settled-close");
+  assert.equal(before.price, 110);
+  assert.equal(before.change, 10);
+  assert.equal(before.changeFrom, "2026-10-22");
+  assert.equal(before.asOf, "2026-10-23");
+  assert.equal(before.volumeDate, "2026-10-23");
+
+  // Advancing the report itself to 17:00 EDT permits Monday but not the weekend.
+  r.retrievedAt = "2026-10-26T21:00:00Z";
+  const after = movementContext(r, [], { now });
+  assert.equal(after.price, 165);
+  assert.equal(after.change, 50);
+  assert.equal(after.changeFrom, "2026-10-23");
+  assert.equal(after.asOf, "2026-10-26");
+  assert.equal(after.volumeDate, "2026-10-26");
+});
+
+test("a winter US close needs both clocks to reach 17:00 New York time", () => {
+  const r = fixture();
+  r.history = ["2026-12-17", "2026-12-18"].map((time, i) => ({
+    time,
+    open: 100,
+    high: 110,
+    low: 100,
+    close: 100 + i * 10,
+    volume: 100,
+  }));
+  r.retrievedAt = "2026-12-18T22:00:00Z";
+  const cutoff = Date.parse(r.retrievedAt);
+  const early = movementContext(r, [], { now: cutoff - 1 });
+  assert.equal(early.asOf, "2026-12-17");
+  assert.equal(early.volumeDate, "2026-12-17");
+  const settled = movementContext(r, [], { now: cutoff });
+  assert.equal(settled.asOf, "2026-12-18");
+  assert.equal(settled.volumeDate, "2026-12-18");
+  assert.equal(settled.change, 10);
 });
 
 test("an upcoming event from an expired or future calendar dataset is withheld", () => {

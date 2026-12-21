@@ -1,3 +1,4 @@
+import { reportIssue } from "../lib/report-availability.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -72,6 +73,7 @@ function harness(hiddenSignals = [], customResult) {
       },
     ],
     intelligenceView,
+    reportIssue,
     IntelligenceTable: loadTable(),
     OwnershipEvidenceMap: () => null,
     InsiderAnalystEvidence: () => null,
@@ -86,19 +88,23 @@ function harness(hiddenSignals = [], customResult) {
       requests.push(key);
       return {
         loading: false,
-        data: customResult ?? {
-          status: "available",
-          isPreview: false,
-          retrievedAt: "2026-11-17T12:00:00Z",
-          data: key.includes("insiders")
-            ? [
-                {
-                  insiderName: "Director A",
-                  transactionCode: "F",
-                  sharesTransacted: 10,
-                },
-              ]
-            : { holders: [{ filerName: "Fund A", shares: 200 }] },
+        data: {
+          symbol: key.split("/")[1].split("?")[0],
+          dataset: key.split("dataset=")[1],
+          ...(customResult ?? {
+            status: "available",
+            isPreview: false,
+            retrievedAt: "2026-11-17T12:00:00Z",
+            data: key.includes("insiders")
+              ? [
+                  {
+                    insiderName: "Director A",
+                    transactionCode: "F",
+                    sharesTransacted: 10,
+                  },
+                ]
+              : { holders: [{ filerName: "Fund A", shares: 200 }] },
+          }),
         },
       };
     },
@@ -115,18 +121,25 @@ function harness(hiddenSignals = [], customResult) {
     click: (props, label) => {
       const tree = Component(props),
         nav = tree.props.children[1].props.children[0],
-        select = nav.type === "label" && nav.props.children.find((child)=>child.type === "select"),
-        option = select && select.props.children.find((child)=>child.props.children === label);
-      if (option) {select.props.onChange({target:{value:option.props.value}});return;}
+        select =
+          nav.type === "label" &&
+          nav.props.children.find((child) => child.type === "select"),
+        option =
+          select &&
+          select.props.children.find((child) => child.props.children === label);
+      if (option) {
+        select.props.onChange({ target: { value: option.props.value } });
+        return;
+      }
       const button = nav.props.children.find((child) =>
-          React.Children.toArray(child.props.children).some(
-            (part) =>
-              part === label ||
-              (React.isValidElement(part) &&
-                part.props["aria-hidden"] !== "true" &&
-                part.props.children === label),
-          ),
-        );
+        React.Children.toArray(child.props.children).some(
+          (part) =>
+            part === label ||
+            (React.isValidElement(part) &&
+              part.props["aria-hidden"] !== "true" &&
+              part.props.children === label),
+        ),
+      );
       assert.ok(button);
       button.props.onClick();
     },
@@ -145,10 +158,7 @@ test("intelligence picker rerenders selected dataset, preserves labels and lazil
   assert.doesNotMatch(next, /Fund A/);
   assert.equal(h.requests.length, 2);
   assert.match(h.requests[1], /dataset=insiders/);
-  assert.match(
-    next,
-    /<option value="insiders" selected="">Insiders<\/option>/,
-  );
+  assert.match(next, /<option value="insiders" selected="">Insiders<\/option>/);
 });
 test("demo does not make paid provider calls", () => {
   const h = harness();
@@ -296,4 +306,117 @@ test("expanded provenance exposes distinct labels and retains the exact retrieva
     /<dt>Retrieved<\/dt><dd><time dateTime="2026-11-17T12:00:00Z">2026-11-17 12:00:00 UTC<\/time><\/dd>/,
   );
   assert.match(html, /<dt>Coverage<\/dt><dd>0 provider records in scope/);
+});
+
+test("business picker scopes report data to the selected company and dataset", () => {
+  const props = { symbol: "APP", group: "indicators" };
+  const data = {
+    ticker: "APP",
+    kind: "STOCK",
+    name: "AppLovin",
+    sector: "Technology",
+  };
+  for (const changes of [
+    { symbol: "AAPL" },
+    { dataset: "estimates" },
+    { data: { ...data, ticker: "AAPL" } },
+    { data: { ...data, symbol: "SAP" } },
+    { symbol: undefined },
+  ]) {
+    const h = harness([], { status: "available", data, ...changes });
+    h.click(props, "Company profile");
+    const page = h.render(props);
+    assert.match(page, /verify this report for APP/);
+    assert.match(page, /Retry Company profile/);
+    assert.doesNotMatch(page, /Technology|AppLovin/);
+  }
+  const h = harness([], { status: "available", data });
+  h.click(props, "Company profile");
+  assert.match(h.render(props), /AppLovin/);
+  assert.deepEqual(h.requests, ["intelligence/APP?dataset=profile"]);
+});
+
+test("transient API statuses permit retries, while permanent coverage and entitlement states do not", () => {
+  for (const status of [
+    "unavailable",
+    "rate-limited",
+    "invalid-response",
+    "subject-mismatch",
+    "no-coverage",
+    "restricted",
+    "unauthorized",
+    "invalid-request",
+  ]) {
+    const h = harness([], { status, data: null, retryAfterSeconds: 12 });
+    const html = h.render({ symbol: "NBIS", group: "ownership" });
+    const canRetry = [
+      "unavailable",
+      "rate-limited",
+      "invalid-response",
+      "subject-mismatch",
+    ].includes(status);
+    assert.equal(html.includes("Retry "), canRetry, status);
+    if (status === "rate-limited") assert.match(html, /in 12 seconds/);
+    assert.doesNotMatch(html, /<table/);
+  }
+});
+
+test("financial reports compare periods by metric and retain zeroes, currencies and exact dates", () => {
+  const props = { symbol: "SAP", group: "indicators" };
+  const h = harness([], {
+    status: "available",
+    data: {
+      ticker: "SAP",
+      reportedCurrency: "EUR",
+      periods: [
+        {
+          periodEndDate: "2024-12-31",
+          fiscalYear: 2024,
+          fiscalPeriod: "FY",
+          revenue: 22,
+        },
+        {
+          periodEndDate: "2025-12-31",
+          fiscalYear: 2025,
+          fiscalPeriod: "FY",
+          revenue: 0,
+          totalAssets: 100,
+        },
+        {
+          periodEndDate: "2023-12-31",
+          fiscalYear: 2023,
+          fiscalPeriod: "FY",
+          periodMonths: 12,
+        },
+      ],
+    },
+  });
+  h.click(props, "Annual statements");
+  const html = h.render(props);
+  assert.match(html, /scope="col">Measure<\/th>/);
+  assert.match(html, /FY 2025.*2025-12-31.*FY 2024.*2024-12-31/);
+  assert.match(
+    html,
+    /scope="row">Revenue<\/th><td data-numeric="true">0 EUR<\/td><td data-numeric="true">22 EUR/,
+  );
+  assert.match(html, /Total assets.*100 EUR.*Not supplied/);
+  assert.doesNotMatch(html, /FY 2023|Net income|Period months/);
+});
+
+test("unavailable trailing statements do not expose stale values or provider reason codes", () => {
+  const props = { symbol: "IREN", group: "indicators" };
+  const h = harness([], {
+    status: "available",
+    data: {
+      ticker: "IREN",
+      available: false,
+      reason: "INTERNAL_NOT_READY",
+      fetchedAt: "2026-10-01",
+      revenueTTM: 123,
+    },
+  });
+  h.click(props, "Trailing profile");
+  const html = h.render(props);
+  assert.match(html, /No reported figures available for IREN/);
+  assert.doesNotMatch(html, /INTERNAL_NOT_READY|123|<table/);
 });

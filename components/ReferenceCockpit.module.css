@@ -657,3 +657,49 @@
   outline-offset: 2px;
   border-radius: 16px;
 }
+
+.railStart {
+  display: block;
+  height: 0;
+  flex: none;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  /* Put the sticky edge against the toolbar. Padding on the scroll pane
+     otherwise leaves a strip of moving report text above the pinned tabs. */
+  :global(
+    #auryn-app
+      .product[data-shell][data-edition]
+      main#content[data-workspace-scroll]
+  ):has(> .root[data-active-lens]) {
+    padding-top: 0;
+    scroll-padding-top: 54px;
+  }
+  :global(#auryn-app .product[data-shell][data-edition] main#content)
+    .root[data-active-lens]
+    > nav.lenses[data-research-nav="primary"] {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    background: var(--paper, var(--card));
+  }
+  :global(#auryn-app .product[data-shell][data-edition] main#content)
+    .root[data-active-lens]
+    > nav.supporting[data-research-nav="secondary"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-block: 8px 12px;
+  }
+  :global(#auryn-app .product[data-shell][data-edition] main#content)
+    .root[data-active-lens]
+    > nav.supporting[data-research-nav="secondary"]
+    > button {
+    flex: 1 1 auto;
+    min-width: 44px;
+    min-height: 44px;
+    white-space: normal;
+    padding-inline: 5px;
+  }
+}

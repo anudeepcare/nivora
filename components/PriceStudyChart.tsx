@@ -4,7 +4,7 @@ import { Layers, ArrowRight, Info } from "lucide-react";
 import { indicators } from "@/lib/analysis";
 import { consensusOutlook } from "@/lib/outlook";
 import s from "./ChartReferences.module.css";
-import { advancedStudies } from "@/lib/advanced-research";
+import { reportAdvancedStudies } from "@/lib/advanced-research";
 import type { Research, Candle } from "@/lib/types";
 import { amount, dateLabel } from "@/lib/format";
 import { PriceChart } from "./Charts";
@@ -49,11 +49,8 @@ export default function PriceStudyChart({
     ];
   }, [research]);
   const fib = useMemo(
-    () =>
-      overlay
-        ? advancedStudies(research.history, research.retrievedAt).fib
-        : null,
-    [overlay, research.history, research.retrievedAt],
+    () => (overlay ? reportAdvancedStudies(research).fib : null),
+    [overlay, research],
   );
   const levels = useMemo(
     () =>

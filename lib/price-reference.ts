@@ -91,7 +91,13 @@ export function settledPriceBars(r: Research, now: number) {
   // Issuer domicile (foreignListing in existing provider metadata) does not
   // change the clock for an ADR actually listed on a US exchange.
   const us = !crypto && usExchange.test(r.company.exchange);
-  const bars = validatedHistory(r.history, now, us);
+  // A newer quote cannot settle a partial candle captured with an older report.
+  const retrieved = Date.parse(r.retrievedAt);
+  if (Number.isFinite(retrieved)) now = Math.min(now, retrieved);
+  const history = r.history.every((bar) => typeof bar?.time === "string")
+    ? r.history
+    : r.history.filter((bar) => typeof bar?.time === "string");
+  const bars = validatedHistory(history, now, us);
   // Unknown stock exchange calendars do not borrow the US session clock. By
   // following UTC noon, the source calendar date has ended in every time zone.
   return crypto || us
@@ -101,6 +107,21 @@ export function settledPriceBars(r: Research, now: number) {
           now - Date.parse(b.time) >= 36 * 3600000 &&
           ![0, 6].includes(new Date(`${b.time}T12:00:00Z`).getUTCDay()),
       );
+}
+
+/** Bound all research to the original retrieval time, even on a later refresh. */
+export function settledResearch(r: Research): Research {
+  const history = settledPriceBars(r, Date.parse(r.retrievedAt));
+  const facts = r.facts.every((f) => f && f.filed >= f.end)
+    ? r.facts
+    : r.facts.filter((f) => f && f.filed >= f.end);
+  if (
+    facts === r.facts &&
+    history.length === r.history.length &&
+    history.every((bar, i) => bar === r.history[i])
+  )
+    return r;
+  return { ...r, facts, history };
 }
 
 export function selectPriceReference(

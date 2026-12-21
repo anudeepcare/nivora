@@ -38,6 +38,73 @@ test("Explicit opt-in and strict settings prevent accidental enrollments", () =>
     verifiedMailbox({ ...u, email: "changed@example.invalid" }),
   );
 });
+test("Legacy settings remain valid without enrolling in portfolio notifications", () => {
+  const legacy = {
+    automatic: true,
+    email: true,
+    digest: true,
+    portfolioDrop: 5,
+    quiet: true,
+    start: "23:00",
+    end: "06:30",
+    zone: "America/New_York",
+    preview: true,
+  };
+  const expected = { ...legacy, holdingMoves: false, portfolioBrief: false };
+  assert.deepEqual(parseSettings(legacy), expected);
+  assert.deepEqual(parseSettings({ ...legacy, holdingMoves: true }), {
+    ...expected,
+    holdingMoves: true,
+  });
+  assert.deepEqual(parseSettings({ ...legacy, portfolioBrief: true }), {
+    ...expected,
+    portfolioBrief: true,
+  });
+  assert.equal(defaults.holdingMoves, false);
+  assert.equal(defaults.portfolioBrief, false);
+  for (const field of Object.keys(legacy)) {
+    const missing = { ...expected };
+    delete missing[field];
+    assert.equal(parseSettings(missing), null, field);
+  }
+});
+test("Portfolio opt-ins require explicit booleans and the correct delivery settings", () => {
+  for (const value of [[], null, false, "true", Object.create(defaults)]) {
+    assert.equal(parseSettings(value), null);
+  }
+  for (const field of ["holdingMoves", "portfolioBrief"]) {
+    for (const value of [undefined, null, 1, 0, "false", "true", [], {}]) {
+      assert.equal(
+        parseSettings({
+          ...defaults,
+          automatic: true,
+          email: true,
+          [field]: value,
+        }),
+        null,
+      );
+    }
+  }
+  for (const automatic of [false, true]) {
+    for (const email of [false, true]) {
+      for (const holdingMoves of [false, true]) {
+        for (const portfolioBrief of [false, true]) {
+          const input = {
+            ...defaults,
+            automatic,
+            email,
+            holdingMoves,
+            portfolioBrief,
+          };
+          const allowed =
+            (!holdingMoves || automatic) &&
+            (!portfolioBrief || (automatic && email));
+          assert.deepEqual(parseSettings(input), allowed ? input : null);
+        }
+      }
+    }
+  }
+});
 test("Quiet windows honor local dates, midnight, DST and boundaries", () => {
   const s = { ...defaults, quiet: true };
   assert.equal(inQuietHours(s, new Date("2026-06-05T03:00Z")), true);
@@ -51,6 +118,175 @@ test("Quiet windows honor local dates, midnight, DST and boundaries", () => {
     ),
     true,
   );
+});
+test("Portfolio delivery upgrades preserve the inbox, bind consent to the recipient and isolate channels", async () => {
+  const db = new PGlite();
+  const a = "00000000-0000-4000-8000-000000000001";
+  const b = "00000000-0000-4000-8000-000000000002";
+  const move = "internal:holding-move";
+  const brief = "internal:portfolio-brief";
+  const enabled = {
+    ...defaults,
+    automatic: true,
+    email: true,
+    holdingMoves: true,
+    portfolioBrief: true,
+  };
+  const migrate = async (name) => {
+    const url = new URL(
+      "../supabase/migrations/" + name + ".sql",
+      import.meta.url,
+    );
+    await db.exec(await readFile(url, "utf8"));
+  };
+  const save = (settings, mailbox = "first", user = a) =>
+    db.query(
+      `insert into public.auryn_notify_settings(user_id,settings,mailbox)
+      values($1,$2,$3) on conflict(user_id) do update set settings=excluded.settings, mailbox=excluded.mailbox`,
+      [user, JSON.stringify(settings), mailbox],
+    );
+  const observe = (key, rule, user = a) =>
+    db.query(
+      `insert into public.auryn_alert_events(user_id,rule_key,event_key,symbol,title,detail,snapshot_id)
+      values($1,$2,$3,'APP','Synthetic','Test','fixture') on conflict do nothing`,
+      [user, rule, key],
+    );
+  const waiting = async (user = a) =>
+    (
+      await db.query(
+        `
+    select coalesce(e.event_key,'test') as kind,q.channel from public.auryn_notify_queue q
+    left join public.auryn_alert_events e on e.id=q.event_id
+    where q.user_id=$1 and q.status='waiting' order by kind,q.channel`,
+        [user],
+      )
+    ).rows.map(({ kind, channel }) => kind + "/" + channel);
+  try {
+    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+      create schema auth; create table auth.users(id uuid primary key);
+      insert into auth.users values ('${a}'), ('${b}');
+      create function auth.uid() returns uuid language sql stable as $$ select '${a}'::uuid $$;
+      grant usage on schema auth to authenticated;`);
+    await migrate("202610170000_workspace_base");
+    await migrate("202610170003_research_workspace");
+    await migrate("202612200001_alerts_delivery");
+    await db.exec("set role service_role");
+    await save(enabled);
+    await save(enabled, "second", b);
+    await db.query(
+      "select public.auryn_attach_device($1,$2,'ios','fixture','{}')",
+      [a, b],
+    );
+    await observe("closing", brief);
+    await observe("ordinary", "manual");
+    await observe("other", brief, b);
+    assert.deepEqual(await waiting(), [
+      "closing/email",
+      "closing/ios",
+      "ordinary/email",
+      "ordinary/ios",
+    ]);
+    await db.exec("reset role");
+    await migrate("202612210001_alert_privacy");
+    await migrate("202612210001_alert_privacy");
+    await db.exec("set role authenticated");
+    for (const key of ["rule_key", "detail", "title", "event_key"]) {
+      await assert.rejects(
+        db.query(
+          "update public.auryn_alert_events set " + key + "='different'",
+        ),
+        /permission denied/,
+      );
+    }
+    const read = await db.query(
+      "update public.auryn_alert_events set read_at=now() returning user_id",
+    );
+    assert.deepEqual(
+      read.rows.map((r) => r.user_id),
+      [a, a],
+    );
+    await observe("untrusted", move);
+    await db.exec("set role service_role");
+    await db.query(
+      "select symbol,shares,asset_type,currency from public.portfolio_positions where user_id=$1",
+      [a],
+    );
+    assert.deepEqual(await waiting(), [
+      "closing/email",
+      "ordinary/email",
+      "ordinary/ios",
+    ]);
+    await observe("daily", brief);
+    await observe("move", move);
+    await observe("move", move);
+    await db.query(
+      "insert into public.auryn_notify_queue(user_id,channel,title,detail) values($1,'email','Test','Test')",
+      [a],
+    );
+    const expected = [
+      "closing/email",
+      "daily/email",
+      "move/email",
+      "move/ios",
+      "ordinary/email",
+      "ordinary/ios",
+      "test/email",
+    ];
+    assert.deepEqual(await waiting(), expected);
+    await db.query("select * from public.auryn_scan_accounts()");
+    await save({ ...enabled, quiet: true });
+    assert.deepEqual(await waiting(), expected);
+    // Opting out and back in before dispatch cannot revive deferred work.
+    await save({ ...enabled, portfolioBrief: false });
+    await observe("no-brief", brief);
+    assert.deepEqual(await waiting(), expected.slice(2));
+    await save(enabled);
+    await save({ ...enabled, holdingMoves: false });
+    await observe("no-move", move);
+    assert.deepEqual(await waiting(), expected.slice(4));
+    await save(enabled);
+    await observe("fresh", brief);
+    await observe("holding", move);
+    await save({ ...enabled, automatic: false });
+    assert.deepEqual(await waiting(), expected.slice(4));
+    await save(enabled);
+    await observe("latest", brief);
+    await observe("stock", move);
+    await db.query(
+      "update public.auryn_notify_queue set status='sent' where user_id=$1 and event_id is null",
+      [a],
+    );
+    await db.query(
+      "insert into public.auryn_notify_queue(user_id,channel,title,detail) values($1,'email','Test','Test')",
+      [a],
+    );
+    await db.query("select * from public.auryn_claim_alerts(12)");
+    await save(enabled, "changed");
+    assert.deepEqual(await waiting(), ["ordinary/ios", "stock/ios"]);
+    assert.deepEqual(await waiting(b), ["other/email"]);
+    assert.equal(
+      (
+        await db.query(
+          "select count(*)::int n from public.auryn_notify_queue where status='sent'",
+        )
+      ).rows[0].n,
+      1,
+    );
+    await observe("rebound", brief);
+    assert.deepEqual(await waiting(), [
+      "ordinary/ios",
+      "rebound/email",
+      "stock/ios",
+    ]);
+    await db.query(
+      "delete from public.auryn_notify_settings where user_id=$1",
+      [a],
+    );
+    assert.deepEqual(await waiting(), ["ordinary/ios"]);
+    assert.deepEqual(await waiting(b), ["other/email"]);
+  } finally {
+    await db.close();
+  }
 });
 test("Postgres restricts recipients, enforces leases, deduplicates, caps mail and expires one-use tickets", async () => {
   const db = new PGlite();

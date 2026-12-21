@@ -1,26 +1,27 @@
 "use client";
+import PanelProgress from "./PanelProgress";
 import { navigateSelection } from "@/lib/selection-navigation";
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Research } from "@/lib/types";
-import { advancedStudies } from "@/lib/advanced-research";
+import { reportAdvancedStudies } from "@/lib/advanced-research";
 import { dateLabel } from "@/lib/format";
 import AdvancedDashboard from "./AdvancedDashboard";
 const PositionWorkbench = dynamic(
   () => import("./ProfessionalWorkbench").then((m) => m.PositionWorkbench),
-  { loading: () => <p role="status">Opening position workbench…</p> },
+  { loading: () => <PanelProgress label="Opening position workbench" /> },
 );
 const ExpectationWorkbench = dynamic(
   () => import("./ProfessionalWorkbench").then((m) => m.ExpectationWorkbench),
-  { loading: () => <p role="status">Opening valuation workbench…</p> },
+  { loading: () => <PanelProgress label="Opening valuation workbench" /> },
 );
 const ContextWorkbench = dynamic(
   () => import("./ProfessionalWorkbench").then((m) => m.ContextWorkbench),
-  { loading: () => <p role="status">Opening market workbench…</p> },
+  { loading: () => <PanelProgress label="Opening market workbench" /> },
 );
 const HistoryWorkbench = dynamic(
   () => import("./ProfessionalWorkbench").then((m) => m.HistoryWorkbench),
-  { loading: () => <p role="status">Opening historical workbench…</p> },
+  { loading: () => <PanelProgress label="Opening historical workbench" /> },
 );
 export default function AdvancedResearch({
   research: r,
@@ -31,10 +32,7 @@ export default function AdvancedResearch({
   initialSection?: string;
   overviewPresent?: boolean;
 }) {
-  const s = useMemo(
-    () => advancedStudies(r.history, r.retrievedAt),
-    [r.history, r.retrievedAt],
-  );
+  const s = useMemo(() => reportAdvancedStudies(r), [r]);
   const [active, setActive] = useState(initialSection),
     [visited, setVisited] = useState(["risk", initialSection]);
   const sections = [

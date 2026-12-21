@@ -135,6 +135,7 @@ export function financialPeriods(
     groups = new Map<string, Fact[]>(),
     byEndAndBasis = new Map<string, Fact[]>();
   for (const f of facts) {
+    if (!f || f.filed < f.end) continue;
     if (
       finite(f.value) &&
       validDate(f.end) &&

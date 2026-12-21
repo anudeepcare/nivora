@@ -6,11 +6,11 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { demoData } from "./fixtures/demo.ts";
 import * as format from "../lib/format.ts";
-import { technicalContext } from "../lib/technical-context.ts";
-import { advancedStudies } from "../lib/advanced-research.ts";
-import { professionalStudies } from "../lib/professional-studies.ts";
-import { expandedStudies } from "../lib/technical-expanded.ts";
-import { priceStudies } from "../lib/price-studies.ts";
+import { reportTechnicalContext } from "../lib/technical-context.ts";
+import { reportAdvancedStudies } from "../lib/advanced-research.ts";
+import { reportProfessionalStudies } from "../lib/professional-studies.ts";
+import { reportExpandedStudies } from "../lib/technical-expanded.ts";
+import { reportPriceStudies } from "../lib/price-studies.ts";
 import { perspective } from "../lib/analysis.ts";
 function component(file, name, bindings) {
   bindings = {
@@ -55,11 +55,11 @@ test("technical relative volume shows the calculated observation with its own fo
     React,
     useMemo: React.useMemo,
     useRef: React.useRef,
-    technicalContext,
-    advancedStudies,
-    professionalStudies,
-    expandedStudies,
-    priceStudies,
+    reportTechnicalContext,
+    reportAdvancedStudies,
+    reportProfessionalStudies,
+    reportExpandedStudies,
+    reportPriceStudies,
     perspective,
     ...format,
     TechnicalLevels: () => null,

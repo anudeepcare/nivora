@@ -1,4 +1,11 @@
 "use client";
+import {
+  ScreenAmount,
+  ScreenerRows,
+  compactAmount,
+  exactAmount,
+  issuerName,
+} from "./ScreenerRows";
 import { useState } from "react";
 import Link from "next/link";
 import { useResource } from "./Session";
@@ -16,10 +23,7 @@ export default function MarketInsiderActivity() {
     >
       <header>
         <h2>Insider activity</h2>
-        <p>
-          Company-level Form 4 aggregates. These are not individual transactions
-          or buy/sell recommendations.
-        </p>
+        <p>Form 4 totals by company, ranked by reported value.</p>
       </header>
       <div
         className="auryn-detail-tabs"
@@ -46,11 +50,14 @@ function Activity({ days }: { days: number }) {
     [search, setSearch] = useState(""),
     [page, setPage] = useState(0);
   const data = resource.data;
-  const rows = (data?.[direction] ?? []).filter((r) =>
-    `${r.ticker} ${r.companyName}`.toLowerCase().includes(search.toLowerCase()),
-  );
-  const number = (x: number) =>
-    x.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  const query = search.trim().toLowerCase();
+  const source = data?.[direction] ?? [];
+  const rows = query
+    ? source.filter((r) =>
+        `${r.ticker} ${r.companyName}`.toLowerCase().includes(query),
+      )
+    : source;
+  const visible = rows.slice(page * 25, (page + 1) * 25);
   if (resource.loading) return <p role="status">Loading insider activity…</p>;
   if (resource.error)
     return (
@@ -142,53 +149,89 @@ function Activity({ days }: { days: number }) {
         </p>
       ) : (
         <>
-          <div
-            className={s.scroll}
-            tabIndex={0}
-            role="region"
-            aria-label="Insider activity table"
+          <ScreenerRows
+            first="Company"
+            label="Insider activity"
+            rows={visible.map((r) => ({
+              ticker: r.ticker,
+              subtitle: issuerName(r.companyName),
+              path: `/research/${encodeURIComponent(r.ticker)}?tab=Ownership`,
+              primary: { label: "Shares", value: compactAmount(r.totalShares) },
+              secondary: {
+                label: "Value",
+                value: compactAmount(r.totalValue, "$"),
+              },
+              details: [
+                [
+                  "Filed name",
+                  issuerName(r.companyName) === r.companyName
+                    ? null
+                    : r.companyName,
+                ],
+                ["Shares", exactAmount(r.totalShares)],
+                ["Value · USD", exactAmount(r.totalValue, "$")],
+                ["Insiders", String(r.insiderCount)],
+                ["Trades", String(r.tradeCount)],
+                ["Latest transaction", dateLabel(r.latestDate)],
+                ["Latest insider", r.latestInsider],
+                ["Role", r.latestTitle],
+              ],
+            }))}
           >
-            <table>
-              <thead>
-                <tr>
-                  <th>Company</th>
-                  <th>Reported value (USD)</th>
-                  <th>Shares</th>
-                  <th>Insiders / trades</th>
-                  <th>Latest transaction</th>
-                  <th>Latest insider / role</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.slice(page * 25, (page + 1) * 25).map((r) => (
-                  <tr key={r.ticker}>
-                    <td data-field="Company">
-                      <Link
-                        href={`/research/${encodeURIComponent(r.ticker)}?tab=Ownership`}
-                      >
-                        {r.ticker}
-                      </Link>
-                      <small>{r.companyName}</small>
-                    </td>
-                    <td data-field="Value (USD)">{number(r.totalValue)}</td>
-                    <td data-field="Shares">{number(r.totalShares)}</td>
-                    <td data-field="Insiders / trades">
-                      {r.insiderCount} / {r.tradeCount}
-                    </td>
-                    <td data-field="Latest transaction">
-                      <time dateTime={r.latestDate}>
-                        {dateLabel(r.latestDate)}
-                      </time>
-                    </td>
-                    <td data-field="Insider / role">
-                      {r.latestInsider || "Not supplied"}
-                      <small>{r.latestTitle}</small>
-                    </td>
+            <div
+              className={s.scroll}
+              tabIndex={0}
+              role="region"
+              aria-label="Insider activity table"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Reported value (USD)</th>
+                    <th>Shares</th>
+                    <th>Insiders / trades</th>
+                    <th>Latest transaction</th>
+                    <th>Latest insider / role</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {visible.map((r) => (
+                    <tr key={r.ticker}>
+                      <td data-field="Company">
+                        <Link
+                          href={`/research/${encodeURIComponent(r.ticker)}?tab=Ownership`}
+                        >
+                          {r.ticker}
+                        </Link>
+                        <small title={r.companyName}>
+                          {issuerName(r.companyName)}
+                        </small>
+                      </td>
+                      <td data-field="Value (USD)">
+                        <ScreenAmount amount={r.totalValue} prefix="$" />
+                      </td>
+                      <td data-field="Shares">
+                        <ScreenAmount amount={r.totalShares} />
+                      </td>
+                      <td data-field="Insiders / trades">
+                        {r.insiderCount} / {r.tradeCount}
+                      </td>
+                      <td data-field="Latest transaction">
+                        <time dateTime={r.latestDate}>
+                          {dateLabel(r.latestDate)}
+                        </time>
+                      </td>
+                      <td data-field="Insider / role">
+                        {r.latestInsider || "Not supplied"}
+                        <small>{r.latestTitle}</small>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ScreenerRows>
           {rows.length > 25 && (
             <div className={s.controls}>
               <button

@@ -1,4 +1,5 @@
-import type { Candle } from "./types";
+import { settledResearch } from "./price-reference.ts";
+import type { Candle, Research } from "./types";
 export function fibOverlay(low: number, high: number, custom = false) {
   if (
     !Number.isFinite(low) ||
@@ -36,10 +37,14 @@ export function fibOverlay(low: number, high: number, custom = false) {
             : "retracement",
   }));
 }
-export function trendMarkers(bars: Candle[], asOf: string) {
+export function trendMarkers(bars: Candle[], asOf: string, settled = false) {
   const rows = bars
     .filter(
-      (b) => b.time.length === 10 && b.time < asOf.slice(0, 10) && b.close > 0,
+      (b) =>
+        b.time.length === 10 &&
+        (b.time < asOf.slice(0, 10) ||
+          (settled && b.time === asOf.slice(0, 10))) &&
+        b.close > 0,
     )
     .sort((a, b) => a.time.localeCompare(b.time));
   const result: {
@@ -93,4 +98,10 @@ export function correlation(
     yy += (y - my) ** 2;
   }
   return xx > 0 && yy > 0 ? xy / Math.sqrt(xx * yy) : null;
+}
+
+// Only a full report can establish whether a same-day candle has settled.
+export function reportTrendMarkers(input: Research) {
+  const r = settledResearch(input);
+  return trendMarkers(r.history, r.retrievedAt, true);
 }

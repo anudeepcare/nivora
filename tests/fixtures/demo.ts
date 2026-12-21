@@ -36,6 +36,21 @@ function sample(
   for (const b of history)
     for (const k of ["open", "high", "low", "close"] as const)
       b[k] *= correction;
+  // Keep the preview's daily return identical in Today, Research and Portfolio.
+  // These illustrative moves match the six bundled iOS examples.
+  const moves: Record<string, number> = {
+    MSFT: 1.2, AAPL: 0.62, NVDA: 1.05, APP: -1.8, IREN: -0.37, ASTS: 0,
+  };
+  const prior = history.at(-2)!;
+  const final = history.at(-1)!;
+  const changePct = moves[symbol] ?? (price / prior.close - 1) * 100;
+  prior.close = price / (1 + changePct / 100);
+  final.close = price;
+  final.open = prior.close;
+  for (const bar of [prior, final]) {
+    bar.high = Math.max(bar.open, bar.close) * 1.008;
+    bar.low = Math.min(bar.open, bar.close) * 0.992;
+  }
   const facts: Fact[] = [];
   for (let y = 2021; y <= 2026; y++) {
     const revenue = (130 + (y - 2021) * 30.34) * 1e9 * scale,
@@ -112,7 +127,7 @@ function sample(
     },
     quote: {
       price,
-      changePct: symbol === "APP" ? -1.8 : 1.2,
+      changePct,
       currency: "USD",
       asOf: "2026-10-16T20:00:00Z",
       session: "Illustrative close",

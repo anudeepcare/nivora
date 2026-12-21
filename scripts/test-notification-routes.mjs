@@ -24,6 +24,7 @@ Object.assign(process.env, {
   NEXT_PUBLIC_SUPABASE_URL: "https://alerts.example.invalid",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "example-only",
   VERCEL_ENV: "production",
+  AURYN_SHARED_RATE_LIMIT: "true",
   AURYN_ALERT_PILOT: "enabled",
   RESEND_API_KEY: "example-only",
   AURYN_ALERT_FROM: "pilot@example.invalid",
@@ -38,12 +39,15 @@ Object.assign(process.env, {
   }).privateKey.export({ type: "pkcs8", format: "pem" }),
 });
 let state = null,
+  rules = null,
+  failRead = false,
   devices = [],
   queue = [],
   email = [],
   budget = 0,
   completed = 0;
 const ticket = randomUUID();
+const claimed = new Map();
 let used = false;
 globalThis.fetch = async (input, opts = {}) => {
   const u = new URL(String(input)),
@@ -57,6 +61,12 @@ globalThis.fetch = async (input, opts = {}) => {
   assert.equal(u.hostname, "alerts.example.invalid");
   if (path === "/auth/v1/user" || path === "/auth/v1/admin/users/" + owner)
     return Response.json(actor);
+  if (rules && path.endsWith("/auryn_access_config"))
+    return Response.json({
+      body: { mode: "beta", rules },
+      enforced: true,
+      owner_id: process.env.AURYN_OWNER_USER_ID,
+    });
   const access = fixtureAccessResponse(input);
   if (access) return access;
   if (path.endsWith("/auryn_notify_settings")) {
@@ -66,6 +76,8 @@ globalThis.fetch = async (input, opts = {}) => {
       return new Response(null, { status: 201 });
     }
     assert.equal(u.searchParams.get("user_id"), "eq." + owner);
+    if (failRead)
+      return Response.json({ message: "Unavailable" }, { status: 400 });
     return Response.json(state ? [state] : []);
   }
   if (path.endsWith("/auryn_notify_devices")) {
@@ -91,6 +103,15 @@ globalThis.fetch = async (input, opts = {}) => {
         lease: randomUUID(),
         created: new Date().toISOString(),
       });
+    if (!opts.method || opts.method === "GET") {
+      const id = u.searchParams.get("id").slice(3);
+      const row = claimed.get(id);
+      assert.ok(row);
+      assert.equal(u.searchParams.get("user_id"), "eq." + owner);
+      assert.equal(u.searchParams.get("lease"), "eq." + row.lease);
+      assert.equal(u.searchParams.get("status"), "eq.waiting");
+      return Response.json([{ id }]);
+    }
     if (opts.method === "PATCH") {
       assert.equal(body.status, "sent");
       completed++;
@@ -102,8 +123,11 @@ globalThis.fetch = async (input, opts = {}) => {
     if (ok) used = true;
     return Response.json(ok);
   }
-  if (path.endsWith("/rpc/auryn_claim_alerts"))
-    return Response.json(queue.splice(0, 3));
+  if (path.endsWith("/rpc/auryn_claim_alerts")) {
+    const batch = queue.splice(0, 3);
+    for (const job of batch) claimed.set(job.id, job);
+    return Response.json(batch);
+  }
   if (path.endsWith("/rpc/auryn_scan_accounts")) return Response.json([]);
   if (path.endsWith("/rpc/auryn_reserve_mail")) {
     budget++;
@@ -133,21 +157,105 @@ await run(prefs, null, "", 401);
 let s = await run(prefs);
 assert.equal(s.settings.email, false);
 assert.equal(s.settings.automatic, false);
+assert.equal(s.settings.holdingMoves, false);
+assert.equal(s.settings.portfolioBrief, false);
+assert.equal(s.capabilities.portfolio, true);
 assert.equal(s.capabilities.email, true);
 assert.equal(s.capabilities.web, true);
 assert.equal(s.capabilities.ios, true);
 await run(prefs, { op: "test", channel: "email" }, "mock", 403);
-s = await run(prefs, {
-  op: "settings",
-  settings: {
-    ...s.settings,
-    email: true,
-    automatic: true,
-    quiet: true,
-    portfolioDrop: 5,
-  },
-});
+const save = (settings, status = 200) =>
+  run(prefs, { op: "settings", settings }, "mock", status);
+const enabled = {
+  ...s.settings,
+  email: true,
+  automatic: true,
+  quiet: true,
+  portfolioDrop: 5,
+  holdingMoves: true,
+  portfolioBrief: true,
+};
+const legacy = { ...enabled };
+delete legacy.holdingMoves;
+delete legacy.portfolioBrief;
+for (const invalid of [
+  null,
+  [],
+  { holdingMoves: true },
+  { ...enabled, holdingMoves: 1 },
+  { ...enabled, portfolioBrief: "true" },
+  { ...enabled, email: false },
+  { ...enabled, automatic: false },
+  { ...enabled, automatic: false, portfolioBrief: false },
+])
+  await save(invalid, 400);
+assert.equal(state, null);
+
+// Exercise both account gates independently on a non-owner.
+process.env.AURYN_OWNER_USER_ID = randomUUID();
+for (const disabled of ["advanced", "portfolio"]) {
+  rules = { advanced: "free", portfolio: "free", [disabled]: "off" };
+  const restricted = await run(prefs);
+  assert.equal(restricted.capabilities.automatic, disabled !== "advanced");
+  assert.equal(restricted.capabilities.portfolio, false);
+  await save(
+    { ...enabled, portfolioDrop: 0, email: false, portfolioBrief: false },
+    403,
+  );
+  await save({ ...enabled, portfolioDrop: 0, holdingMoves: false }, 403);
+}
+rules = null;
+process.env.AURYN_OWNER_USER_ID = owner;
+actor.email_confirmed_at = null;
+await save(enabled, 403);
+actor.email_confirmed_at = "2026-01-01";
+assert.equal(state, null);
+
+s = await save(legacy);
+assert.equal(s.settings.holdingMoves, false);
+assert.equal(s.settings.portfolioBrief, false);
+s = await save(enabled);
 assert.equal(s.settings.automatic, true);
+assert.deepEqual(s.settings, enabled);
+const saved = state;
+failRead = true;
+await save(legacy, 503);
+assert.equal(
+  state,
+  saved,
+  "A failed legacy read cannot overwrite existing consent",
+);
+failRead = false;
+s = await save({ ...legacy, quiet: false });
+assert.deepEqual(s.settings, { ...enabled, quiet: false });
+s = await save({ ...legacy, holdingMoves: false });
+assert.deepEqual(s.settings, { ...enabled, holdingMoves: false });
+s = await save({ ...legacy, email: false, holdingMoves: true });
+assert.equal(s.settings.holdingMoves, true);
+assert.equal(s.settings.portfolioBrief, false);
+assert.equal(state.mailbox, null);
+await save(enabled);
+s = await save({ ...legacy, automatic: false });
+assert.equal(s.settings.holdingMoves, false);
+assert.equal(s.settings.portfolioBrief, false);
+await save(enabled);
+const recipient = actor.email;
+actor.email = "new-address@example.invalid";
+s = await run(prefs);
+assert.equal(s.settings.email, false);
+assert.equal(s.settings.portfolioBrief, false);
+s = await save(legacy);
+assert.equal(s.settings.email, true);
+assert.equal(
+  s.settings.portfolioBrief,
+  false,
+  "Brief consent cannot transfer to another address",
+);
+assert.equal(s.settings.holdingMoves, true);
+actor.email = recipient;
+s = await save(enabled);
+assert.equal(queue.length, 0);
+assert.equal(email.length, 0);
 const id = randomUUID();
 await run(
   prefs,

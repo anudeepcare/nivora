@@ -81,6 +81,30 @@
 .grid label.switch {
   grid-template-columns: minmax(0, 1fr) 42px;
 }
+.grid .portfolio legend {
+  width: 100%;
+  margin: 10px 0 2px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.grid label.option {
+  gap: 4px 12px;
+  padding-block: 9px;
+  overflow-wrap: anywhere;
+}
+.option .description {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 3px;
+}
+.option .requirement {
+  color: var(--ink);
+  font-weight: 500;
+}
+.panel :is(summary, input, button, select):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
 .panel label.switch input[type="checkbox"] {
   appearance: none;
   min-width: 42px;
@@ -90,6 +114,7 @@
   padding: 2px;
   margin: 0;
   background: var(--muted);
+  background: color-mix(in srgb, var(--muted) 68%, #101528);
   border-radius: 99px;
   border: 0;
   cursor: pointer;
@@ -176,4 +201,27 @@
   .panel label.threshold input {
     width: 100%;
   }
+}
+
+.panel summary {
+  cursor: pointer;
+}
+.schedule {
+  border-block: 1px solid var(--line);
+  margin-top: 8px;
+}
+.schedule summary {
+  padding: 12px 0;
+  font-size: 0.94rem;
+  font-weight: 500;
+  min-height: 44px;
+  color: var(--ink);
+}
+.schedule[open] {
+  padding-bottom: 8px;
+}
+.panel :is([role="status"], [role="alert"]) {
+  margin: 10px 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }

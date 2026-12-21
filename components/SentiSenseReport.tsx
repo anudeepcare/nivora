@@ -5,6 +5,7 @@ import reportStyles from "./SentiSenseReport.module.css";
 import type { SentiSenseResult } from "@/lib/sentisense-api";
 import type { ResearchReport } from "@/lib/sentisense-report";
 import { useResource } from "./Session";
+import { reportIssue } from "@/lib/report-availability";
 import s from "./SentiSensePanels.module.css";
 export default function SentiSenseReport({ symbol }: { symbol: string }) {
   const resource = useResource<SentiSenseResult>(
@@ -13,9 +14,14 @@ export default function SentiSenseReport({ symbol }: { symbol: string }) {
     300000,
   );
   const [selected, setSelected] = useState(0);
+  const issue = reportIssue(resource.data, symbol, "aiReport");
+  const candidate = resource.data?.data as ResearchReport | null;
   const report =
-    resource.data?.status === "available"
-      ? (resource.data.data as ResearchReport | null)
+    !issue &&
+    resource.data?.status === "available" &&
+    candidate?.ticker &&
+    Array.isArray(candidate.sections)
+      ? candidate
       : null;
   const section = report?.sections[selected] ?? report?.sections[0];
   return (
@@ -29,12 +35,14 @@ export default function SentiSenseReport({ symbol }: { symbol: string }) {
       </div>
       {resource.loading ? (
         <p role="status">Loading research report…</p>
-      ) : resource.error ? (
+      ) : resource.error || issue ? (
         <div>
-          <p role="status">{resource.error}</p>
-          <button type="button" onClick={resource.refresh}>
-            Retry report
-          </button>
+          <p role="status">{resource.error || issue?.message}</p>
+          {(resource.error || issue?.retry) && (
+            <button type="button" onClick={resource.refresh}>
+              Retry report
+            </button>
+          )}
         </div>
       ) : !report || !section ? (
         <p role="status">

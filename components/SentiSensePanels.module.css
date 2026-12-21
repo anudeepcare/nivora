@@ -26,6 +26,12 @@
   letter-spacing: 0.14em;
   color: var(--muted, #8b9bb2);
 }
+.periodCount {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+}
 .provider {
   font-size: 14px;
   border-radius: 30px;
@@ -359,9 +365,6 @@
   }
 }
 
-.reportSelect {
-  max-width: 100%;
-}
 .reportText {
   max-height: min(50dvh, 28rem);
   overflow-y: auto;
@@ -516,4 +519,54 @@
   width: 16px;
   height: 16px;
   accent-color: var(--auryn-violet);
+}
+
+.reportSelect,
+.datasetSelect select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  text-overflow: ellipsis;
+}
+.reportSelect {
+  padding: 6px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  color: var(--ink);
+}
+@media (max-width: 38rem) {
+  .panel {
+    padding: 12px;
+  }
+  .intro p {
+    margin-block: 6px;
+    line-height: 1.5;
+  }
+  .group {
+    margin-top: 14px;
+  }
+  .groupHeading {
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .groupHeading h4 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .datasetToolbar,
+  .datasetSelect {
+    max-width: 100%;
+  }
+  .reportSelect {
+    display: block;
+    width: 100%;
+    margin-block: 6px 10px;
+  }
+  .provider.provider > summary,
+  .rowToggle {
+    min-height: 44px;
+  }
 }

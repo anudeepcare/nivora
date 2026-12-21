@@ -1,4 +1,11 @@
 "use client";
+import {
+  ScreenAmount,
+  ScreenerRows,
+  compactAmount,
+  exactAmount,
+  type CompactRow,
+} from "./ScreenerRows";
 import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -21,7 +28,67 @@ type Result = {
 const number = (n: number | null, suffix = "") =>
   n === null
     ? "Not supplied"
-    : n.toLocaleString(undefined, { maximumFractionDigits: 3 }) + suffix;
+    : n.toLocaleString(undefined, {
+        maximumFractionDigits: suffix === "%" ? 5 : 3,
+      }) + suffix;
+function compactFund(row: EtfRow, screen: EtfInput): CompactRow {
+  const metric = (field: EtfInput["field"]) => {
+    switch (field) {
+      case "EXPENSE_RATIO":
+        return {
+          label: "Annual fee",
+          value: row.expenseRatio == null ? "—" : number(row.expenseRatio, "%"),
+        };
+      case "MARKET_CAP":
+        return { label: "Assets", value: compactAmount(row.marketCap, "$") };
+      case "HOLDINGS_COUNT":
+        return { label: "Holdings", value: compactAmount(row.holdingsCount) };
+      case "WEIGHT_COVERED_PCT":
+        return {
+          label: "Coverage",
+          value:
+            row.weightCoveredPct == null
+              ? "—"
+              : number(row.weightCoveredPct, "%"),
+        };
+    }
+  };
+  const second = screen.second?.field;
+  const fallback =
+    screen.field === "MARKET_CAP" ? "EXPENSE_RATIO" : "MARKET_CAP";
+  return {
+    ticker: row.ticker,
+    subtitle: [
+      row.name,
+      row.partial === true
+        ? "Partial holdings"
+        : row.partial === null
+          ? "Completeness unknown"
+          : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    primary: metric(screen.field),
+    secondary: metric(second && second !== screen.field ? second : fallback),
+    details: [
+      ["Issuer", row.issuer],
+      ["Asset class", row.assetClass],
+      ["Assets · USD", exactAmount(row.marketCap, "$")],
+      ["Annual fee", number(row.expenseRatio, "%")],
+      ["Holdings", exactAmount(row.holdingsCount)],
+      ["Weight covered", number(row.weightCoveredPct, "%")],
+      [
+        "Snapshot built (UTC)",
+        row.lastUpdated
+          ? new Date(row.lastUpdated * 1000)
+              .toISOString()
+              .replace("T", " ")
+              .replace(".000Z", "")
+          : null,
+      ],
+    ],
+  };
+}
 export default function EtfScreener() {
   const [field, setField] = useState<EtfInput["field"]>("EXPENSE_RATIO"),
     [op, setOp] = useState<EtfInput["op"]>("LTE"),
@@ -57,7 +124,7 @@ export default function EtfScreener() {
         : null;
     if (!input) {
       setError(
-        "Enter valid conditions; a lower bound cannot exceed an upper bound, and duplicate conditions are not needed.",
+        "Check the values. For a range, set one minimum and one maximum. The minimum cannot exceed the maximum.",
       );
       return;
     }
@@ -73,6 +140,19 @@ export default function EtfScreener() {
       setBusy(false);
     }
   };
+  const edited =
+    result &&
+    (field !== result.screen.field ||
+      op !== result.screen.op ||
+      !threshold.trim() ||
+      Number(threshold) !== result.screen.value ||
+      secondEnabled !== Boolean(result.screen.second) ||
+      (secondEnabled &&
+        (secondField !== result.screen.second?.field ||
+          secondOp !== result.screen.second?.op ||
+          !secondThreshold.trim() ||
+          Number(secondThreshold) !== result.screen.second?.value)));
+  const rows = result?.results.slice(page * 25, (page + 1) * 25) ?? [];
   return (
     <section className={s.root} aria-label="ETF screener">
       <header>
@@ -87,6 +167,7 @@ export default function EtfScreener() {
           <label>
             Fund metric
             <select
+              disabled={busy}
               value={field}
               onChange={(e) => {
                 setField(e.target.value as EtfInput["field"]);
@@ -103,6 +184,7 @@ export default function EtfScreener() {
           <label>
             Comparison
             <select
+              disabled={busy}
               value={op}
               onChange={(e) => setOp(e.target.value as EtfInput["op"])}
             >
@@ -118,6 +200,7 @@ export default function EtfScreener() {
               min={etfFields[field].min}
               max={etfFields[field].max}
               step={field === "HOLDINGS_COUNT" ? "1" : "any"}
+              disabled={busy}
               value={threshold}
               onChange={(e) => setThreshold(e.target.value)}
             />
@@ -199,6 +282,11 @@ export default function EtfScreener() {
         For expense ratios, 0.09 means 0.09%. All conditions must match. Results
         sort by the first metric.
       </p>
+      {edited && (
+        <p role="status">
+          Filters changed. Run the screen again to update these results.
+        </p>
+      )}
       {error && <p role="status">{error}</p>}
       {result && (
         <>
@@ -218,10 +306,7 @@ export default function EtfScreener() {
             .
           </p>
           <p className={s.note}>
-            Received {result.retrievedAt}. ETF snapshot prices are delayed and
-            refreshed roughly every 20 minutes during the session. The row
-            snapshot time is not the price timestamp; exact quote age is not
-            supplied here.
+            ETF snapshot prices are delayed. Each date marks the snapshot time.
           </p>
           {result.results.length === 0 ? (
             <p>
@@ -230,27 +315,30 @@ export default function EtfScreener() {
             </p>
           ) : (
             <>
-              <div
-                className={s.scroll}
-                role="region"
-                aria-label="ETF screen results"
-                tabIndex={0}
+              <ScreenerRows
+                label="ETF screen results"
+                first="Fund"
+                rows={rows.map((r) => compactFund(r, result.screen))}
               >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Fund</th>
-                      <th>AUM (USD)</th>
-                      <th>Annual fee</th>
-                      <th>Holdings</th>
-                      <th>Weight covered</th>
-                      <th>Snapshot built</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.results
-                      .slice(page * 25, (page + 1) * 25)
-                      .map((r) => (
+                <div
+                  className={s.scroll}
+                  role="region"
+                  aria-label="ETF screen results"
+                  tabIndex={0}
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Fund</th>
+                        <th>AUM (USD)</th>
+                        <th>Annual fee</th>
+                        <th>Holdings</th>
+                        <th>Weight covered</th>
+                        <th>Snapshot built</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r) => (
                         <tr key={r.ticker}>
                           <td>
                             <Link
@@ -265,7 +353,9 @@ export default function EtfScreener() {
                               .filter(Boolean)
                               .join(" · ")}
                           </td>
-                          <td>{number(r.marketCap)}</td>
+                          <td>
+                            <ScreenAmount amount={r.marketCap} prefix="$" />
+                          </td>
                           <td>{number(r.expenseRatio, "%")}</td>
                           <td>
                             {number(r.holdingsCount)}
@@ -283,26 +373,29 @@ export default function EtfScreener() {
                           </td>
                         </tr>
                       ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className={s.controls}>
-                <button
-                  disabled={page === 0}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  Previous
-                </button>
-                <span>
-                  Page {page + 1} of {Math.ceil(result.results.length / 25)}
-                </span>
-                <button
-                  disabled={(page + 1) * 25 >= result.results.length}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                </button>
-              </div>
+                    </tbody>
+                  </table>
+                </div>
+              </ScreenerRows>
+              {result.results.length > 25 && (
+                <div className={s.controls}>
+                  <button
+                    disabled={page === 0}
+                    onClick={() => setPage((p) => p - 1)}
+                  >
+                    Previous
+                  </button>
+                  <span>
+                    Page {page + 1} of {Math.ceil(result.results.length / 25)}
+                  </span>
+                  <button
+                    disabled={(page + 1) * 25 >= result.results.length}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
             </>
           )}
         </>
@@ -310,13 +403,10 @@ export default function EtfScreener() {
       <details>
         <summary>Source and limitations</summary>
         <p className={s.note}>
-          Missing values are excluded. Results cover tracked funds only and do
-          not represent investment recommendations. SentiSense supplies the ETF
-          screener. These are documented factual numeric fields, not the full
-          dynamic filter catalog. The screen response has no documented preview
-          flag; limited returned rows are disclosed using the matched count.
-          Fund prices and expense ratios on this endpoint must not be confused
-          with differently scaled quote-endpoint values.
+          SentiSense covers tracked funds with data for each filter. Limited
+          results show the total match count. Snapshots refresh roughly every 20
+          minutes during the session. Exact quote times are unavailable.
+          {result && <span> Received {result.retrievedAt}.</span>}
         </p>
       </details>
     </section>

@@ -1,3 +1,4 @@
+import { reportIssue } from "../lib/report-availability.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -35,12 +36,14 @@ test("failed dataset retry calls the actual resource refresh and reports pending
   };
   const Dataset = new Function(
     "React",
+    "reportIssue",
     "useResource",
     "intelligenceView",
     "s",
     code + ";return Dataset;",
   )(
     React,
+    reportIssue,
     () => resource,
     () => ({ title: "Ownership", note: "Dated records", groups: [] }),
     new Proxy({}, { get: (_, k) => k }),

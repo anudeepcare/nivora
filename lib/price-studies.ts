@@ -1,14 +1,16 @@
+import { settledResearch } from "./price-reference.ts";
 import { evidenceMemo } from "./evidence-memo.ts";
-import type { Candle } from "./types";
+import type { Candle, Research } from "./types";
 /** Daily studies use completed dated observations only; no additional provider calls. */
-function computePriceStudies(bars: Candle[], asOf: string) {
+function computePriceStudies(bars: Candle[], asOf: string, settled: boolean) {
+  const day = asOf.slice(0, 10);
   const closes = [
     ...new Map(
       bars
         .filter(
           (b) =>
             /^\d{4}-\d{2}-\d{2}$/.test(b.time) &&
-            b.time < asOf.slice(0, 10) &&
+            (b.time < day || (settled && b.time === day)) &&
             Number.isFinite(b.close) &&
             b.close > 0,
         )
@@ -55,8 +57,14 @@ function computePriceStudies(bars: Candle[], asOf: string) {
 }
 
 const studiesMemo = evidenceMemo<ReturnType<typeof computePriceStudies>>();
-export function priceStudies(bars: Candle[], asOf: string) {
-  return studiesMemo(bars, `${bars.length}:${asOf}`, () =>
-    computePriceStudies(bars, asOf),
+export function priceStudies(bars: Candle[], asOf: string, settled = false) {
+  return studiesMemo(bars, `${bars.length}:${asOf}:${settled}`, () =>
+    computePriceStudies(bars, asOf, settled),
   );
+}
+
+// Only a full report can establish whether a same-day candle has settled.
+export function reportPriceStudies(input: Research) {
+  const r = settledResearch(input);
+  return priceStudies(r.history, r.retrievedAt, true);
 }

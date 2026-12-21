@@ -1,4 +1,5 @@
-import type { Candle } from "./types";
+import { settledResearch } from "./price-reference.ts";
+import type { Candle, Research } from "./types";
 const mean = (a: number[]) =>
   a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
 const sd = (a: number[]) => {
@@ -17,6 +18,7 @@ export function professionalStudies(
   input: Candle[],
   asOf: string,
   annualSessions: number,
+  settled = false,
 ) {
   const b = [
     ...new Map(
@@ -24,7 +26,8 @@ export function professionalStudies(
         .filter(
           (x) =>
             /^\d{4}-\d{2}-\d{2}$/.test(x.time) &&
-            x.time < asOf.slice(0, 10) &&
+            (x.time < asOf.slice(0, 10) ||
+              (settled && x.time === asOf.slice(0, 10))) &&
             [x.open, x.high, x.low, x.close].every(Number.isFinite) &&
             x.low > 0 &&
             x.high >= Math.max(x.open, x.close, x.low) &&
@@ -275,4 +278,15 @@ export function planStress(x: {
         : []),
     ],
   };
+}
+
+// Only a full report can establish whether a same-day candle has settled.
+export function reportProfessionalStudies(input: Research) {
+  const r = settledResearch(input);
+  return professionalStudies(
+    r.history,
+    r.retrievedAt,
+    r.company.assetType === "crypto" ? 365 : 252,
+    true,
+  );
 }

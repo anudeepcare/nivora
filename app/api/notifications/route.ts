@@ -28,6 +28,7 @@ async function respond(request: Request, write: boolean) {
       write &&
       (!action ||
         typeof action !== "object" ||
+        Array.isArray(action) ||
         JSON.stringify(action).length > 6000)
     )
       throw new HttpError("Invalid alert settings.");
@@ -53,35 +54,65 @@ async function respond(request: Request, write: boolean) {
     const ready = deliveryCapabilities();
     const capabilities = {
       automatic: canUse,
+      portfolio: canUse && rights.features.portfolio,
       email: canUse && !!mailbox && ready.email,
       ios: canUse && ready.ios,
       web: canUse && ready.web,
       vapid: canUse && ready.web ? ready.vapid : "",
     };
+    const readSettings = async () => {
+      const prefs = await db
+        .from("auryn_notify_settings")
+        .select("settings,mailbox")
+        .eq("user_id", id)
+        .maybeSingle();
+      check(prefs);
+      const settings = parseSettings(prefs.data?.settings) ?? { ...defaults };
+      if (!mailbox || prefs.data?.mailbox !== mailbox) {
+        settings.email = false;
+        settings.portfolioBrief = false;
+      }
+      return settings;
+    };
     const current = async () => {
-      const [prefs, devices] = await Promise.all([
-        db
-          .from("auryn_notify_settings")
-          .select("settings,mailbox")
-          .eq("user_id", id)
-          .maybeSingle(),
+      const [settings, devices] = await Promise.all([
+        readSettings(),
         db
           .from("auryn_notify_devices")
           .select("id,platform")
           .eq("user_id", id)
           .order("changed", { ascending: false }),
       ]);
-      check(prefs);
       check(devices);
-      const settings = parseSettings(prefs.data?.settings) ?? { ...defaults };
-      if (!mailbox || prefs.data?.mailbox !== mailbox) settings.email = false;
       return { settings, devices: devices.data ?? [], capabilities };
     };
     if (!write || action.op === "remove") return privateJson(await current());
     if (action.op === "settings") {
       const settings = parseSettings(action.settings);
-      if (!settings)
+      if (!settings) {
+        if (
+          action.settings?.portfolioBrief === true &&
+          action.settings.email !== true
+        )
+          throw new HttpError("Enable email for the portfolio brief.");
+        if (
+          (action.settings?.holdingMoves === true ||
+            action.settings?.portfolioBrief === true) &&
+          action.settings.automatic !== true
+        )
+          throw new HttpError(
+            "Enable automatic checks for portfolio notifications.",
+          );
         throw new HttpError("Check the percentage, time zone and quiet hours.");
+      }
+      if (
+        (settings.holdingMoves || settings.portfolioBrief) &&
+        !capabilities.portfolio
+      )
+        throw new HttpError(
+          "Portfolio notifications require automatic checks and portfolio access.",
+          403,
+        );
       // An expired plan must never prevent a user from opting out.
       if (!settings.email) {
         if (!canUse) settings.automatic = false;
@@ -99,6 +130,21 @@ async function respond(request: Request, write: boolean) {
         );
       if (settings.portfolioDrop && !rights.features.portfolio)
         throw new HttpError("Portfolio alerts require portfolio access.", 403);
+      // A save from an earlier app can omit either opt-in. Preserve a prior
+      // choice only while its prerequisites and verified recipient still match.
+      // Explicit false always wins, and disabling automatic checks clears both.
+      const legacyMoves = !Object.hasOwn(action.settings, "holdingMoves");
+      const legacyBrief =
+        !Object.hasOwn(action.settings, "portfolioBrief") && settings.email;
+      if (
+        settings.automatic &&
+        capabilities.portfolio &&
+        (legacyMoves || legacyBrief)
+      ) {
+        const prior = await readSettings();
+        if (legacyMoves) settings.holdingMoves = prior.holdingMoves;
+        if (legacyBrief) settings.portfolioBrief = prior.portfolioBrief;
+      }
       check(
         await db.from("auryn_notify_settings").upsert(
           {

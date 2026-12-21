@@ -1,6 +1,6 @@
 {
   "product": "AURYN",
   "version": "1.1.0-rc.1",
-  "layoutRelease": "auryn-mobile-20261213-r2",
-  "check": "Open a stock in Research, choose Atlas and select Peers."
+  "layoutRelease": "auryn-mobile-20261220-r17",
+  "check": "Open Research and expand Quote details. Switch sections and check that the header collapses."
 }

@@ -6,10 +6,12 @@ export default function IntelligenceTable({
   rows,
   title,
   dateHeading = "Date",
+  measuresAsRows = false,
 }: {
   rows: IntelligenceRow[];
   title: string;
   dateHeading?: string;
+  measuresAsRows?: boolean;
 }) {
   if (!rows.length) return null;
   const present = (value?: string | null) =>
@@ -39,6 +41,84 @@ export default function IntelligenceTable({
       <span className={layout.assistive}>Not supplied</span>
     </>
   );
+  const recordLabel = (row: IntelligenceRow) =>
+    row.href ? (
+      <a href={row.href} target="_blank" rel="noopener noreferrer">
+        {row.label} ↗
+      </a>
+    ) : (
+      row.label
+    );
+  const summaryCell = (row: IntelligenceRow) =>
+    present(row.text) ? (
+      <details className={s.cellDetails}>
+        <summary>Read summary</summary>
+        <p>{row.text}</p>
+      </details>
+    ) : (
+      missing
+    );
+  // A statement is read down a period and compared across periods. Profile and
+  // float reports are the same shape with just one value column.
+  if (measuresAsRows && columns.length) {
+    return (
+      <div
+        className={`${s.tableRegion} ${layout.viewport} ${layout.matrix}`}
+        tabIndex={0}
+        role="region"
+        aria-label={`${title} records`}
+      >
+        <table className={`${s.table} ${layout.table}`}>
+          <caption className={layout.assistive}>
+            {title}. A dash indicates a missing value.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Measure</th>
+              {records.map(({ row }, index) => (
+                <th scope="col" key={index}>
+                  {recordLabel(row)}
+                  {present(row.date) && (
+                    <span className={layout.periodDate}>
+                      <span className={layout.assistive}>{dateHeading} </span>
+                      {row.date}
+                    </span>
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {columns.map((label) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                {records.map(({ values }, index) => (
+                  <td key={index} data-numeric={numeric.get(label)}>
+                    {values.get(label) ?? missing}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            {hasSummaries && records.length === 1 && (
+              <tr>
+                <td colSpan={2} className={layout.overview}>
+                  {summaryCell(records[0].row)}
+                </td>
+              </tr>
+            )}
+            {hasSummaries && records.length > 1 && (
+              <tr>
+                <th scope="row">Overview</th>
+                {records.map(({ row }, index) => (
+                  <td key={index}>{summaryCell(row)}</td>
+                ))}
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
   return (
     <>
       {rows.length > 7 && (
@@ -76,17 +156,7 @@ export default function IntelligenceTable({
             {records.map(({ row, values }, i) => (
               <tr key={`${row.label}:${row.date}:${i}`}>
                 <th scope="row">
-                  {row.href ? (
-                    <a
-                      href={row.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {row.label} ↗
-                    </a>
-                  ) : (
-                    row.label
-                  )}
+                  {recordLabel(row)}
                   {hasDates && present(row.date) && (
                     <span className={layout.rowDate}>
                       {dateHeading !== "Date" && <span>{dateHeading} </span>}
@@ -126,18 +196,7 @@ export default function IntelligenceTable({
                     </td>
                   );
                 })}
-                {hasSummaries && (
-                  <td>
-                    {present(row.text) ? (
-                      <details className={s.cellDetails}>
-                        <summary>Read summary</summary>
-                        <p>{row.text}</p>
-                      </details>
-                    ) : (
-                      missing
-                    )}
-                  </td>
-                )}
+                {hasSummaries && <td>{summaryCell(row)}</td>}
               </tr>
             ))}
           </tbody>

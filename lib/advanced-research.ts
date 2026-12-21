@@ -1,15 +1,21 @@
-import type { Candle } from "./types";
+import { settledResearch } from "./price-reference.ts";
+import type { Candle, Research } from "./types";
 const mean = (a: number[]) =>
   a.length ? a.reduce((s, n) => s + n, 0) / a.length : null;
 /** Uses completed calendar-date OHLC observations, not intraday or today's forming bar. */
-export function advancedStudies(input: Candle[], asOf: string) {
+export function advancedStudies(
+  input: Candle[],
+  asOf: string,
+  settled = false,
+) {
   const bars = [
     ...new Map(
       input
         .filter(
           (b) =>
             /^\d{4}-\d{2}-\d{2}$/.test(b.time) &&
-            b.time < asOf.slice(0, 10) &&
+            (b.time < asOf.slice(0, 10) ||
+              (settled && b.time === asOf.slice(0, 10))) &&
             [b.open, b.high, b.low, b.close].every(Number.isFinite) &&
             b.low > 0 &&
             b.high >= Math.max(b.open, b.close, b.low) &&
@@ -150,4 +156,10 @@ export function tradePlan(
     rewardRisk: (targetFill - entryCost) / unitRisk,
     plannedProfit: quantity * (targetFill - entryCost),
   };
+}
+
+// Only a full report can establish whether a same-day candle has settled.
+export function reportAdvancedStudies(input: Research) {
+  const r = settledResearch(input);
+  return advancedStudies(r.history, r.retrievedAt, true);
 }

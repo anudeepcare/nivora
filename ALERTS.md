@@ -1,11 +1,17 @@
-# AURYN • Alert pilot
+# AURYN alert pilot
 
-**Use Web 16 first, then Native 16.** Web 16 is a full website and notification server based on commit `354e06a0407b2285bfd0ccd89d0c7ba19857d6b8`. Native 16 is the matching Xcode project. Both clients use the same account, rules, inbox and server checks. The ZIPs contain no delivery credentials. Installation alone subscribes nobody.
+**Web 18 and Native 18** use the same account, rules, inbox and server. The archives contain no delivery credentials. Installing them subscribes nobody.
 
-## 1. Prepare the existing AURYN website
+## Upgrade an existing pilot
 
-1. Extract the web ZIP into a clean directory with `package.json` at its root. If the site has moved since the base commit, merge your newer changes before deployment. Preserve the existing Supabase, access controls, licensed market feeds, and server settings. Keep the service role key on the server.
-2. Back up the existing Supabase database. In the project's SQL editor, run **only** `supabase/migrations/202612200001_alerts_delivery.sql` first. It assumes AURYN's existing schema, including the alert events table. It also provides the quota shared with support mail. Do not replay historical migrations on an existing project.
+Check the migration history and back up the database. If the two December 20 alert migrations are already installed, review and apply only `supabase/migrations/202612210001_alert_privacy.sql` from Web 18 before enabling the updated server. It restricts event edits to read receipts, keeps the closing brief off the push queue and discards pending deliveries when consent changes. Reuse the existing job, secrets and verified email sender. No second schedule is needed.
+
+Review the web changes privately against the current deployment before release. Confirm routine alerts, cancellation and one verified address with the steps in [TEST-ALERTS.md](TEST-ALERTS.md). Keep private keys out of Xcode. Check push on a signed device.
+
+## 1. First installation on an AURYN database
+
+1. Extract the web ZIP into a clean directory with `package.json` at its root. Reconcile any newer site changes before deployment. Preserve the existing Supabase, access controls, licensed market feeds, and server settings. Keep the service role key on the server.
+2. Back up the existing Supabase database. In the project's SQL editor, apply `supabase/migrations/202612200001_alerts_delivery.sql` followed by `supabase/migrations/202612210001_alert_privacy.sql` before enabling the schedule. It assumes AURYN's existing schema, including the alert events table. It also provides the quota shared with support mail. Do not replay historical migrations on an existing project.
 3. Use Node 24. Run `npm ci`, then `npm run build`. For an isolated check, run `npm run test:api` and `node scripts/test-notification-routes.mjs` after building. They use fixtures. Run `node --test --test-concurrency=4 tests/*.test.mjs` for the full suite.
 4. Set the following in Vercel's **Production** environment. Keep private values out of source, screenshots and the iOS project. Configure only the channels you intend to test.
 

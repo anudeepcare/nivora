@@ -22,6 +22,7 @@ import { useWorkspacePreferences } from "./WorkspacePreferences";
 import { useState } from "react";
 import type { SentiSenseDataset, SentiSenseResult } from "@/lib/sentisense-api";
 import { intelligenceView } from "@/lib/sentisense-view";
+import { reportIssue } from "@/lib/report-availability";
 import { useResource } from "./Session";
 import SentiSenseStories from "./SentiSenseStories";
 import SentiSenseReport from "./SentiSenseReport";
@@ -125,7 +126,6 @@ export default function SentiSensePanels({
       {!compact && (
         <header className={s.header}>
           <div>
-            <span className={s.eyebrow}>RESEARCH INTELLIGENCE</span>
             <h2>
               {
                 {
@@ -230,7 +230,7 @@ export default function SentiSensePanels({
       ) : dataset === "tickerStories" ? (
         <SentiSenseStories key={symbol} symbol={symbol} />
       ) : dataset === "consensus" ? (
-        <SentiSenseConsensus symbol={symbol} preview={false} />
+        <SentiSenseConsensus key={symbol} symbol={symbol} preview={false} />
       ) : (
         <Dataset
           key={`${symbol}:${dataset}`}
@@ -289,31 +289,52 @@ function Dataset({
       typeof result.data === "object" &&
       !Array.isArray(result.data) &&
       (result.data as { ticker?: unknown }).ticker === "GOOGL");
-  const available =
-    verifiedPrimary &&
-    (result?.status === "available" || result?.status === "preview");
-  const view = intelligenceView(dataset, result?.data);
+  const issue =
+    !verifiedPrimary && result?.data != null
+      ? {
+          message: "Estimates are unverified for the primary share class.",
+          retry: true,
+        }
+      : reportIssue(result, evidenceSymbol, dataset);
+  const available = !issue && !resource.loading && !resource.error;
+  const view = intelligenceView(dataset, available ? result?.data : undefined);
+  const statement =
+    dataset === "fundamentalsQuarterly" || dataset === "fundamentalsAnnual";
+  const measuresAsRows =
+    statement ||
+    dataset === "fundamentalsCurrent" ||
+    dataset === "float" ||
+    dataset === "profile";
+  const dateHeading = (title: string) => {
+    if (dataset === "estimates" && title === "Consensus by period")
+      return "Fiscal period ending";
+    if (dataset === "estimates" || dataset === "earnings") return "Report date";
+    if (statement) return "Period end";
+    if (dataset === "insiders") return "Filed";
+    return "Date";
+  };
   const count = view.groups.reduce((n, g) => n + g.rows.length, 0);
   const tables = view.groups.map(
-    (group) =>
+    (group, index) =>
       group.rows.length > 0 && (
-        <section className={s.group} key={group.title}>
-          <div className={s.groupHeading}>
-            <h4>{group.title}</h4>
-            <span>{group.rows.length} displayed</span>
-          </div>
+        <section className={s.group} key={`${group.title}:${index}`}>
+          {!measuresAsRows && (
+            <div className={s.groupHeading}>
+              <h4>{group.title}</h4>
+              <span>{group.rows.length} displayed</span>
+            </div>
+          )}
+          {statement && group.rows.length > 1 && (
+            <p className={s.periodCount}>
+              Compare {group.rows.length} periods{" "}
+              <span aria-hidden="true">↔</span>
+            </p>
+          )}
           <IntelligenceTable
             rows={group.rows}
             title={group.title}
-            dateHeading={
-              dataset === "estimates"
-                ? group.title === "Consensus by period"
-                  ? "Fiscal period ending"
-                  : "Report date"
-                : dataset === "earnings"
-                  ? "Report date"
-                  : "Date"
-            }
+            dateHeading={dateHeading(group.title)}
+            measuresAsRows={measuresAsRows}
           />
         </section>
       ),
@@ -331,15 +352,18 @@ function Dataset({
       )}
       {dataset !== "options" && (
         <div className={s.intro}>
-          <h3>{view.title}</h3>
-          <p>{view.note}</p>
-          {dataset === "estimates" && (
-            <p>
-              Source: SentiSense analyst estimates. Fiscal period endings are
-              not earnings announcement dates. Events uses a separate feed;
-              dates and EPS may differ by reporting basis or update time. Values
-              are not reconciled across feeds.
-            </p>
+          {!measuresAsRows && <h3>{view.title}</h3>}
+          {available && count > 0 && <p>{view.note}</p>}
+          {available && dataset === "estimates" && (
+            <details data-info-disclosure>
+              <summary>Estimate sources and dates</summary>
+              <p>
+                Source: SentiSense analyst estimates. Fiscal period endings are
+                not earnings announcement dates. Events uses a separate feed;
+                dates and EPS may differ by reporting basis or update time.
+                Values are not reconciled across feeds.
+              </p>
+            </details>
           )}
         </div>
       )}
@@ -359,14 +383,15 @@ function Dataset({
             Retry {view.title}
           </button>
         </div>
-      ) : !available ? (
-        <p className={s.state} role="status">
-          This dataset is{" "}
-          {!verifiedPrimary
-            ? "unverified for the primary share class"
-            : (result?.status.replaceAll("-", " ") ?? "unavailable")}{" "}
-          for {evidenceSymbol}. No substitute records are shown.
-        </p>
+      ) : issue ? (
+        <div className={s.state}>
+          <p role="status">{issue.message}</p>
+          {issue.retry && (
+            <button type="button" className="button" onClick={resource.refresh}>
+              Retry {view.title}
+            </button>
+          )}
+        </div>
       ) : (
         <>
           {result?.isPreview && (
@@ -391,9 +416,10 @@ function Dataset({
           )}
           {dataset === "kpis" && <CompanyKpiChart data={result?.data} />}
           {!count ? (
-            <p className={s.state}>
-              No displayable records were returned for this section. This does
-              not imply zero activity.
+            <p className={s.state} role="status">
+              {dataset === "fundamentalsCurrent" || statement
+                ? `No reported figures available for ${evidenceSymbol}.`
+                : `No records returned for ${evidenceSymbol}.`}
             </p>
           ) : dataset === "kpis" ? (
             <details>

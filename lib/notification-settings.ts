@@ -3,6 +3,8 @@ export const defaults = {
   email: false,
   digest: false,
   portfolioDrop: 0,
+  holdingMoves: false,
+  portfolioBrief: false,
   quiet: false,
   start: "22:00",
   end: "07:00",
@@ -15,10 +17,15 @@ export const validId = (id: unknown): id is string =>
   /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
 export function parseSettings(raw: unknown): Settings | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const v = raw as Settings;
+  const proto = Object.getPrototypeOf(raw);
+  if (proto !== Object.prototype && proto !== null) return null;
+  // Older clients and stored preferences lack these two opt-ins. All original
+  // fields are still mandatory. Never coerce strings or null into consent.
+  const v = { holdingMoves: false, portfolioBrief: false, ...raw } as Settings;
   if (
     Object.keys(defaults).some(
       (k) =>
+        !Object.hasOwn(v, k) ||
         typeof v[k as keyof Settings] !== typeof defaults[k as keyof Settings],
     )
   )
@@ -28,6 +35,8 @@ export function parseSettings(raw: unknown): Settings | null {
     email,
     digest,
     portfolioDrop,
+    holdingMoves,
+    portfolioBrief,
     quiet,
     start,
     end,
@@ -36,6 +45,8 @@ export function parseSettings(raw: unknown): Settings | null {
   } = v;
   const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
   if (
+    ((holdingMoves || portfolioBrief) && !automatic) ||
+    (portfolioBrief && !email) ||
     !time.test(start) ||
     !time.test(end) ||
     (quiet && start === end) ||
@@ -55,6 +66,8 @@ export function parseSettings(raw: unknown): Settings | null {
     email,
     digest,
     portfolioDrop,
+    holdingMoves,
+    portfolioBrief,
     quiet,
     start,
     end,

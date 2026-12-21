@@ -2,7 +2,7 @@ import type { Research } from "./types";
 import { consensusOutlook } from "./outlook.ts";
 import { priceRiskScenarios } from "./price-risk-scenarios.ts";
 import { revenueSensitivity } from "./revenue-sensitivity.ts";
-import { selectPriceReference } from "./price-reference.ts";
+import { selectPriceReference, settledResearch } from "./price-reference.ts";
 import {
   rangeCalibration,
   riskAdjustedRange,
@@ -117,6 +117,7 @@ export function scenarioLenses(
   r: Research,
   options: { model?: ScenarioLensModel | null; now?: number } = {},
 ): ScenarioLensView {
+  r = settledResearch(r);
   const unavailable = (reason: string): ScenarioLensView => ({
     available: false,
     reason,

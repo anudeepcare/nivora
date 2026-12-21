@@ -119,3 +119,39 @@
     overflow-wrap: normal;
   }
 }
+
+.viewport.matrix {
+  max-height: none;
+}
+.matrix .table.table.table :is(td, th):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.matrix .table.table.table tr > th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-width: min(38cqi, 9rem);
+  max-width: min(40cqi, 14rem);
+  box-shadow: 1px 0 var(--line);
+}
+.matrix .table.table.table thead th:first-child {
+  z-index: 2;
+}
+.matrix .table.table.table tbody th {
+  font-weight: 500;
+}
+.matrix .table.table.table td details p {
+  text-align: left;
+}
+.matrix .table.table.table td.overview details {
+  max-width: 100%;
+}
+.periodDate {
+  display: block;
+  margin-block-start: 3px;
+  font-size: 0.78rem;
+  font-weight: 450;
+  white-space: nowrap;
+  color: var(--muted);
+}

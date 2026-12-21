@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { Research, Candle } from "@/lib/types";
-import { tradePlan, advancedStudies } from "@/lib/advanced-research";
+import { tradePlan, reportAdvancedStudies } from "@/lib/advanced-research";
 import { planStress } from "@/lib/professional-studies";
 import { benchmarkContext, type PeerCandidate } from "@/lib/market-context";
 import { conditionStudy } from "@/lib/condition-study";
@@ -22,10 +22,7 @@ export function PositionWorkbench({ research: r }: { research: Research }) {
     [stop, setStop] = useState(""),
     [target, setTarget] = useState(""),
     [slippage, setSlippage] = useState("0.1");
-  const s = useMemo(
-    () => advancedStudies(r.history, r.retrievedAt),
-    [r.history, r.retrievedAt],
-  );
+  const s = useMemo(() => reportAdvancedStudies(r), [r]);
   const p = tradePlan(+capital, +risk, +entry, +stop, +target, +slippage);
   const stress = p.valid
     ? planStress({

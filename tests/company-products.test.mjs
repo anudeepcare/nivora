@@ -266,3 +266,53 @@ test("null product handles are disclosed as omitted and product count is bounded
   assert.equal(bounded.truncated, true);
   assert.equal(bounded.products[0].trackedApp, null);
 });
+
+test("APP company discovery never renders Apple search hits or a different product handle", async () => {
+  const { companyProducts } = await import("../lib/company-products.ts");
+  const { productQuery } = await import("../lib/product-entities.ts");
+  const apple = [
+    {
+      type: "PRODUCT",
+      relatedStock: "AAPL",
+      displayName: "Siri",
+      urlSlug: "Apple-Siri",
+    },
+  ];
+  assert.equal(companyProducts(apple, "APP"), null);
+  const appleList = companyProducts(apple, "AAPL");
+  const render = (query, result) => {
+    let index = 0;
+    const Component = load(
+      "components/ProductLookup.tsx",
+      {
+        React,
+        productQuery,
+        ProductAppHistory: () => null,
+        s: {},
+        useState: (initial) => [index++ === 1 ? query : initial, () => {}],
+        useResource: () => ({ data: result, loading: false, refresh() {} }),
+      },
+      "ProductLookup",
+    );
+    return renderToStaticMarkup(
+      React.createElement(Component, { companySymbol: "APP" }),
+    );
+  };
+  const company = { mode: "company", value: "APP" };
+  for (const body of [
+    appleList,
+    { ...company, data: appleList },
+    { mode: "search", value: "APP", data: appleList.products },
+  ]) {
+    const html = render(company, body);
+    assert.doesNotMatch(html, /Siri|Find products/);
+    assert.match(html, /Retry lookup/);
+  }
+  const detail = { mode: "detail", value: "Expected" };
+  const html = render(detail, { ...detail, data: appleList.products[0] });
+  assert.doesNotMatch(html, /Siri/);
+  assert.match(html, /Back to linked products/);
+  const empty = render(company, companyProducts([], "APP"));
+  assert.match(empty, /No matching products/);
+  assert.doesNotMatch(empty, /Find products|Retry lookup/);
+});

@@ -429,14 +429,52 @@ function validPayload(dataset: SentiSenseDataset, data: unknown): boolean {
     (key) => Object.hasOwn(data, key),
   );
 }
-function matchesSubject(data: unknown, ticker: string): boolean {
-  const check = (row: unknown) =>
-    !object(row) ||
-    typeof row.ticker !== "string" ||
-    row.ticker.toUpperCase() === ticker;
+// Only descend through collections whose subject is the requested security.
+// Holdings inside an ETF, graph nodes and option contracts have their own symbols.
+const issuerCollections: Partial<Record<SentiSenseDataset, string[]>> = {
+  fundamentalsQuarterly: ["periods"],
+  fundamentalsAnnual: ["periods"],
+  estimates: ["estimates", "surprises"],
+  consensusHistory: ["history"],
+  analystCoverage: ["coverage"],
+  earningsReactions: ["reactions"],
+  ownershipHistory: ["quarters"],
+  holders: ["holders"],
+  shortInterest: ["dataPoints"],
+  shortVolume: ["dataPoints"],
+  kpis: ["kpis"],
+};
+function matchesSubjectEnvelope(row: unknown, ticker: string): boolean {
+  const matches = (id: unknown) =>
+    id == null ||
+    (typeof id === "string" &&
+      (id.toUpperCase() === ticker || sentiSenseTicker(id) === ticker));
+  return !object(row) || (matches(row.ticker) && matches(row.symbol));
+}
+function matchesSubject(
+  data: unknown,
+  ticker: string,
+  dataset: SentiSenseDataset,
+): boolean {
+  const check = (row: unknown) => matchesSubjectEnvelope(row, ticker);
   if (!check(data)) return false;
   const rows = arrayRows(data);
-  return !rows || rows.every(check);
+  if (rows && !rows.every(check)) return false;
+  if (!object(data)) return true;
+  return (issuerCollections[dataset] ?? []).every((field) => {
+    const values = data[field];
+    return (
+      Array.isArray(values) &&
+      values.every(
+        (entry) =>
+          check(entry) &&
+          (dataset !== "kpis" ||
+            !object(entry) ||
+            !Array.isArray(entry.values) ||
+            entry.values.every(check)),
+      )
+    );
+  });
 }
 export function createSentiSenseClient({
   key,
@@ -576,12 +614,15 @@ export function createSentiSenseClient({
         )
           return empty("subject-mismatch");
         if (
-          (!universeDatasets.has(dataset) && !matchesSubject(data, ticker!)) ||
+          (!universeDatasets.has(dataset) &&
+            (!matchesSubject(data, ticker!, dataset) ||
+              (body !== data && !matchesSubjectEnvelope(body, ticker!)))) ||
           (dataset === "documents" &&
             object(data) &&
             typeof data.searchTicker === "string" &&
             sentiSenseTicker(data.searchTicker) !== ticker) ||
-          (typeof body.ticker === "string" &&
+          (universeDatasets.has(dataset) &&
+            typeof body.ticker === "string" &&
             body.ticker.toUpperCase() !== ticker)
         )
           return empty("subject-mismatch");

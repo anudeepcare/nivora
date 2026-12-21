@@ -1,6 +1,7 @@
 "use client";
 import ProductLookup from "./ProductLookup";
 import { sameProviderSymbol } from "@/lib/provider-symbol";
+import { reportIssue } from "@/lib/report-availability";
 import { useState } from "react";
 import { useResource } from "./Session";
 import type { SentiSenseResult } from "@/lib/sentisense-api";
@@ -21,7 +22,9 @@ export default function CompanyRelationships({
     undefined,
     300000,
   );
+  const issue = reportIssue(resource.data, symbol, "relationships");
   const graph =
+    !issue &&
     resource.data?.status === "available" &&
     sameProviderSymbol(resource.data.symbol, symbol)
       ? (resource.data.data as Relationships | null)
@@ -38,12 +41,14 @@ export default function CompanyRelationships({
         <>
           {resource.loading ? (
             <p role="status">Loading relationships…</p>
-          ) : resource.error ? (
+          ) : resource.error || issue ? (
             <p role="status">
-              Relationships could not load.{" "}
-              <button type="button" onClick={resource.refresh}>
-                Retry
-              </button>
+              {resource.error || issue?.message}{" "}
+              {(resource.error || issue?.retry) && (
+                <button type="button" onClick={resource.refresh}>
+                  Retry
+                </button>
+              )}
             </p>
           ) : !graph ? (
             <p role="status">
@@ -51,38 +56,40 @@ export default function CompanyRelationships({
             </p>
           ) : (
             <>
-              <div
-                className={s.tableRegion}
-                tabIndex={0}
-                role="region"
-                aria-label="Company relationship records"
-              >
-                <table className={s.table}>
-                  <caption className="sr-only">
-                    Provider-curated relationships; direction is preserved, not
-                    a financial forecast.
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">From</th>
-                      <th scope="col">Relationship</th>
-                      <th scope="col">To</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {graph.edges.map((e, i) => (
-                      <tr key={`${e.source}-${e.type}-${e.target}-${i}`}>
-                        <td>{names.get(e.source)}</td>
-                        <td>
-                          {e.type.replaceAll("_", " ").toLowerCase()}
-                          {e.direction === "BIDIRECTIONAL" ? " ↔" : " →"}
-                        </td>
-                        <td>{names.get(e.target)}</td>
+              {graph.edges.length > 0 && (
+                <div
+                  className={s.tableRegion}
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Company relationship records"
+                >
+                  <table className={s.table}>
+                    <caption className="sr-only">
+                      Provider-curated relationships; direction is preserved,
+                      not a financial forecast.
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">From</th>
+                        <th scope="col">Relationship</th>
+                        <th scope="col">To</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {graph.edges.map((e, i) => (
+                        <tr key={`${e.source}-${e.type}-${e.target}-${i}`}>
+                          <td>{names.get(e.source)}</td>
+                          <td>
+                            {e.type.replaceAll("_", " ").toLowerCase()}
+                            {e.direction === "BIDIRECTIONAL" ? " ↔" : " →"}
+                          </td>
+                          <td>{names.get(e.target)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
               {!graph.edges.length && (
                 <p>No relationships returned for this company.</p>
               )}

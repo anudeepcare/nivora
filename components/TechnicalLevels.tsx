@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import type { Research } from "@/lib/types";
-import { fibOverlay, trendMarkers } from "@/lib/technical-depth";
+import { fibOverlay, reportTrendMarkers } from "@/lib/technical-depth";
 import { weeklyStudies } from "@/lib/research-depth";
 import { amount, dateLabel } from "@/lib/format";
 import { Help } from "./Ui";
@@ -45,10 +45,7 @@ export default function TechnicalLevels({
       [levels, custom],
     ),
     weekly = weeklyStudies(r.history, r.retrievedAt),
-    markers = useMemo(
-      () => trendMarkers(r.history, r.retrievedAt).slice(-4),
-      [r],
-    );
+    markers = useMemo(() => reportTrendMarkers(r).slice(-4), [r]);
   return (
     <section className="panel technical-levels">
       <header className="section-heading">

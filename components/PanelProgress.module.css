@@ -1,0 +1,54 @@
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 84px;
+  gap: 12px;
+  padding: 16px;
+  font-size: 0.875rem;
+  color: var(--muted);
+  animation: show 160ms ease 140ms backwards;
+}
+.mark {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.mark > i {
+  position: absolute;
+  inset: 6px auto auto 1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(150deg, #ada0ff, #5637dc);
+  transform: rotate(45deg);
+  animation: pulse 1.35s ease-in-out infinite;
+}
+.mark > i:nth-child(2) {
+  inset: 1px auto auto 10px;
+  animation-delay: 140ms;
+  background: linear-gradient(150deg, #79efe0, #00897c);
+}
+.mark > i:nth-child(3) {
+  inset: 11px auto auto 10px;
+  animation-delay: 280ms;
+  background: linear-gradient(150deg, #ffe294, #db7807);
+}
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.48;
+    transform: rotate(45deg) scale(0.84);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .mark > i {
+    animation: none;
+  }
+}

@@ -39,7 +39,7 @@ async function processOne(db: SupabaseClient, job: Work) {
   const retry = () => done("failed", 300 * Math.pow(2, job.attempts - 1));
   try {
     const id = job.user_id;
-    const [prefs, account, access] = await Promise.all([
+    const [prefs, account, access, event] = await Promise.all([
       db
         .from("auryn_notify_settings")
         .select("settings,mailbox")
@@ -47,6 +47,14 @@ async function processOne(db: SupabaseClient, job: Work) {
         .maybeSingle(),
       db.auth.admin.getUserById(id),
       getAccess(id),
+      job.event_id
+        ? db
+            .from("auryn_alert_events")
+            .select("rule_key")
+            .eq("user_id", id)
+            .eq("id", job.event_id)
+            .maybeSingle()
+        : null,
     ]);
     const saved = requireResult(prefs).data;
     const user = requireResult(account).data.user;
@@ -62,6 +70,33 @@ async function processOne(db: SupabaseClient, job: Work) {
     const s = saved ? parseSettings(saved.settings) : defaults;
     if (!s) return done("skipped");
     const test = !job.event_id;
+    // Use server-owned rule metadata, never a user-supplied title. This also
+    // covers preferences changed after the event was queued or deferred.
+    if (!test) {
+      if (!event) return done("skipped");
+      const rule = requireResult(event).data?.rule_key;
+      if (!rule) return done("skipped");
+      if (
+        rule === "internal:portfolio-brief" &&
+        (job.channel !== "email" ||
+          !access.features.portfolio ||
+          !s.automatic ||
+          !s.portfolioBrief)
+      )
+        return done("skipped");
+      if (
+        rule === "internal:holding-move" &&
+        (!access.features.portfolio || !s.automatic || !s.holdingMoves)
+      )
+        return done("skipped");
+      if (
+        rule === "internal:portfolio" &&
+        (!access.features.portfolio || !s.automatic || !s.portfolioDrop)
+      )
+        return done("skipped");
+      if (rule === "internal:morning" && (!s.automatic || !s.digest))
+        return done("skipped");
+    }
     if (!test && inQuietHours(s, new Date()))
       return done("expired", 300, false);
     if (test && Date.now() - Date.parse(job.created) > 20 * 60000)
@@ -97,6 +132,19 @@ async function processOne(db: SupabaseClient, job: Work) {
       target = device.target as AlertTarget;
       original = device.fingerprint;
     }
+    // A queued item may have been cancelled while the account, channel
+    // or quota was being checked. Never send a revoked or superseded lease.
+    const active = requireResult(
+      await db
+        .from("auryn_notify_queue")
+        .select("id")
+        .eq("id", job.id)
+        .eq("user_id", id)
+        .eq("lease", job.lease)
+        .eq("status", "waiting")
+        .maybeSingle(),
+    ).data;
+    if (active?.id !== job.id) return "skipped";
     const result = await deliverAlert(target, {
       id: job.id,
       title: job.title,

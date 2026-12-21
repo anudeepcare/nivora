@@ -23,24 +23,32 @@ const list = (v: unknown) =>
 const text = (v: unknown) => (typeof v === "string" && v.trim() ? v : null);
 const finite = (v: unknown): v is number =>
   typeof v === "number" && Number.isFinite(v);
-const number = (v: unknown) =>
-  finite(v) ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : null;
-const usd = (v: unknown) =>
-  finite(v)
-    ? new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 2,
-      }).format(v)
-    : null;
+// Reuse formatters when a report contains many periods and measures.
+const decimalFormat = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+});
+const usdFormat = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 2,
+});
+const number = (v: unknown) => (finite(v) ? decimalFormat.format(v) : null);
+const usd = (v: unknown) => (finite(v) ? usdFormat.format(v) : null);
 const pct = (v: unknown) => (finite(v) ? `${number(v)}%` : null);
 const fraction = (v: unknown) => (finite(v) ? pct(v * 100) : null);
-const date = (v: unknown) =>
-  typeof v === "string" &&
-  /^\d{4}-\d{2}-\d{2}/.test(v) &&
-  Number.isFinite(Date.parse(v))
-    ? v.slice(0, 10)
+const date = (v: unknown) => {
+  if (
+    typeof v !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}/.test(v) ||
+    !Number.isFinite(Date.parse(v))
+  )
+    return null;
+  const day = v.slice(0, 10);
+  return Number.isFinite(Date.parse(day)) &&
+    new Date(day).toISOString().slice(0, 10) === day
+    ? day
     : null;
+};
 const href = (v: unknown) => {
   try {
     const u = new URL(String(v));
@@ -64,6 +72,19 @@ const row = (
   href: href(link),
   ...(text(body) ? { text: text(body)! } : {}),
 });
+const statementMeasures = [
+  ["Revenue", "revenue"],
+  ["Operating income", "operatingIncome"],
+  ["Net income", "netIncome"],
+  ["Basic EPS", "epsBasic"],
+  ["Diluted EPS", "epsDiluted"],
+  ["Operating cash flow", "operatingCashFlow"],
+  ["Capital expenditure", "capitalExpenditure"],
+  ["Free cash flow", "freeCashFlow"],
+  ["Total assets", "totalAssets"],
+  ["Total liabilities", "totalLiabilities"],
+  ["Total equity", "totalEquity"],
+] as const;
 const sorted = (rs: IntelligenceRow[]) =>
   rs.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
 export function intelligenceView(
@@ -75,8 +96,16 @@ export function intelligenceView(
   let title = "Research evidence",
     note =
       "Only fields returned by the provider are shown. Missing values are not estimated.";
-  const add = (title: string, rs: IntelligenceRow[]) =>
-    groups.push({ title, rows: rs.slice(0, 50) });
+  const add = (title: string, rs: IntelligenceRow[]) => {
+    const populated = rs.filter(
+      (r) =>
+        r.date ||
+        r.text ||
+        r.href ||
+        r.cells.some((c) => c.value !== "Not supplied"),
+    );
+    if (populated.length) groups.push({ title, rows: populated.slice(0, 50) });
+  };
   if (dataset === "estimates") {
     title = "Forward estimates";
     note =
@@ -465,35 +494,37 @@ export function intelligenceView(
     for (const series of rows(d.kpis))
       add(
         text(series.name) ?? text(series.id) ?? "Operating metric",
-        rows(series.values).map((x) =>
-          row(
-            text(x.period) ?? "Reported period",
-            x.date,
-            [
-              ...cell("Value", number(x.value)),
-              ...cell("Unit", text(series.unit)),
-              ...cell("Source citation", text(series.sourceRef)),
-              ...cell(
-                "Basis",
-                x.isEstimate === true
-                  ? "Estimate / preliminary"
-                  : "Provider-reported",
-              ),
-              ...cell(
-                "Series status",
-                series.discontinued === true ? "Discontinued" : null,
-              ),
-              ...cell("Discontinuation note", text(series.discontinuedNote)),
-            ],
-            series.sourceRef,
+        rows(series.values)
+          .filter((x) => finite(x.value))
+          .map((x) =>
+            row(
+              text(x.period) ?? "Reported period",
+              x.date,
+              [
+                ...cell("Value", number(x.value)),
+                ...cell("Unit", text(series.unit)),
+                ...cell("Source citation", text(series.sourceRef)),
+                ...cell(
+                  "Basis",
+                  x.isEstimate === true
+                    ? "Estimate / preliminary"
+                    : "Provider-reported",
+                ),
+                ...cell(
+                  "Series status",
+                  series.discontinued === true ? "Discontinued" : null,
+                ),
+                ...cell("Discontinuation note", text(series.discontinuedNote)),
+              ],
+              series.sourceRef,
+            ),
           ),
-        ),
       );
   }
   if (dataset === "profile") {
     title = "Company profile";
     note =
-      "Provider profile, not a live quote. Listing country is the trading market, not company headquarters.";
+      "The country identifies the listing market. Profile values can lag the latest quote.";
     add("Business profile", [
       row(
         text(d.name) ?? text(d.ticker) ?? "Company",
@@ -517,19 +548,19 @@ export function intelligenceView(
   } else if (dataset === "fundamentalsCurrent") {
     title = "Trailing financial profile";
     note =
-      "Separate provider evidence, not inputs silently substituted into AURYN's model. Trailing figures retain their reported currency and period count.";
+      "Trailing figures use the reported currency and filed periods below.";
     const money = (v: unknown) =>
       finite(v)
         ? `${number(v)}${text(d.reportedCurrency) ? ` ${text(d.reportedCurrency)}` : ""}`
         : null;
+    if (d.available === false)
+      return {
+        title,
+        note: "The provider has no trailing figures for this company.",
+        groups,
+      };
     add("Current trailing profile", [
-      row(text(d.ticker) ?? "Company", d.fetchedAt, [
-        ...cell(
-          "Coverage",
-          d.available === false
-            ? (text(d.reason) ?? "Unavailable")
-            : "Provider returned profile",
-        ),
+      row(text(d.ticker) ?? "Company", null, [
         ...cell("Included filed periods", number(d.quartersIncluded)),
         ...cell("EPS TTM", money(d.epsTTM)),
         ...cell("Revenue TTM", money(d.revenueTTM)),
@@ -546,35 +577,35 @@ export function intelligenceView(
         ? "Reported quarterly statements"
         : "Reported annual statements";
     note =
-      "Reported amounts are not converted between currencies. Period length and filing date remain visible; no missing lines are synthesized.";
+      "Figures use each filing’s reported currency. A dash marks a missing value.";
     add(
       "Filed periods",
       sorted(
-        rows(d.periods).map((x) => {
-          const money = (v: unknown) =>
-            finite(v)
-              ? `${number(v)}${text(x.reportedCurrency) ? ` ${text(x.reportedCurrency)}` : ""}`
-              : null;
-          return row(
-            `${text(x.fiscalPeriod) ?? "Period"} ${text(x.fiscalYear) ?? ""}`.trim(),
-            x.periodEndDate,
-            [
-              ...cell("Filed", date(x.filingDate)),
-              ...cell("Period months", number(x.periodMonths)),
-              ...cell("Revenue", money(x.revenue)),
-              ...cell("Operating income", money(x.operatingIncome)),
-              ...cell("Net income", money(x.netIncome)),
-              ...cell("Basic EPS", money(x.epsBasic)),
-              ...cell("Diluted EPS", money(x.epsDiluted)),
-              ...cell("Operating cash flow", money(x.operatingCashFlow)),
-              ...cell("Capital expenditure", money(x.capitalExpenditure)),
-              ...cell("Free cash flow", money(x.freeCashFlow)),
-              ...cell("Total assets", money(x.totalAssets)),
-              ...cell("Total liabilities", money(x.totalLiabilities)),
-              ...cell("Total equity", money(x.totalEquity)),
-            ],
-          );
-        }),
+        rows(d.periods)
+          .filter((x) => statementMeasures.some(([, key]) => finite(x[key])))
+          .map((x) => {
+            const year = Number.isInteger(x.fiscalYear)
+              ? String(x.fiscalYear)
+              : text(x.fiscalYear);
+            const currency =
+              text(x.reportedCurrency) ?? text(d.reportedCurrency);
+            const money = (v: unknown) =>
+              finite(v)
+                ? `${number(v)}${currency ? ` ${currency}` : ""}`
+                : null;
+            return row(
+              [text(x.fiscalPeriod), year].filter(Boolean).join(" ") ||
+                "Period",
+              x.periodEndDate,
+              [
+                ...cell("Filed", date(x.filingDate)),
+                ...cell("Period months", number(x.periodMonths)),
+                ...statementMeasures.flatMap(([label, key]) =>
+                  cell(label, money(x[key])),
+                ),
+              ],
+            );
+          }),
       ),
     );
   } else if (dataset === "shortInterest") {

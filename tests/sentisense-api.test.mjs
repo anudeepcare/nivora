@@ -791,3 +791,53 @@ test("primary-class estimate display does not weaken adapter subject checks", as
     assert.equal((await read(requested, "estimates")).status, expected);
   }
 });
+
+test("guard issuer identity on nested source records before projecting fields or caching", async () => {
+  for (const [dataset, data] of [
+    ["fundamentalsQuarterly", { periods: [{ ticker: "AAPL", revenue: 42 }] }],
+    ["fundamentalsAnnual", { periods: [{ symbol: "AAPL", revenue: 0 }] }],
+    ["estimates", { estimates: [], surprises: [{ ticker: "SAP" }] }],
+    ["kpis", { kpis: [{ name: "iPhones", values: [{ symbol: "AAPL" }] }] }],
+    ["insiders", { results: [{ symbol: "ZETA" }] }],
+    ["holders", { holders: [{ ticker: "SAP" }] }],
+    ["profile", { kind: "STOCK", symbol: "AAPL" }],
+  ]) {
+    let calls = 0;
+    const read = createSentiSenseClient({
+      key: "fixture",
+      fetcher: async () => {
+        calls++;
+        return Response.json({ data: { ticker: "APP", ...data } });
+      },
+    });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const r = await read("APP", dataset);
+      assert.equal(r.status, "subject-mismatch", dataset);
+      assert.equal(r.data, null);
+    }
+    assert.equal(
+      calls,
+      2,
+      "an identity error cannot be reused as good evidence",
+    );
+  }
+});
+
+test("valid issuer rows keep legitimate zeroes and class-share aliases", async () => {
+  const read = createSentiSenseClient({
+    key: "fixture",
+    fetcher: async () =>
+      Response.json({
+        data: {
+          ticker: "BRK.B",
+          periods: [
+            { ticker: "BRK-B", revenue: 0 },
+            { ticker: "BRK.B", revenue: 10 },
+          ],
+        },
+      }),
+  });
+  const result = await read("BRK-B", "fundamentalsAnnual");
+  assert.equal(result.status, "available");
+  assert.equal(result.data.periods[0].revenue, 0);
+});

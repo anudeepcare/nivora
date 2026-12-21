@@ -1,3 +1,4 @@
+import { screenerRows } from "./helpers/screener-rows.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -72,20 +73,22 @@ test("rendered edited filter keeps original applied results and factual signed c
   const out = {};
   new Function("require", "exports", "React", js)(
     (name) =>
-      name === "react"
-        ? { useState: () => [states[i++], () => {}] }
-        : name === "next/link"
-          ? {
-              default: ({ children, ...props }) =>
-                React.createElement("a", props, children),
-            }
-          : name === "next/dynamic"
-            ? { default: () => () => null }
-            : name.endsWith(".css")
-              ? { default: new Proxy({}, { get: (_, key) => key }) }
-              : name.includes("stock-screener")
-                ? fields
-                : {},
+      name === "./ScreenerRows"
+        ? screenerRows
+        : name === "react"
+          ? { useState: () => [states[i++], () => {}] }
+          : name === "next/link"
+            ? {
+                default: ({ children, ...props }) =>
+                  React.createElement("a", props, children),
+              }
+            : name === "next/dynamic"
+              ? { default: () => () => null }
+              : name.endsWith(".css")
+                ? { default: new Proxy({}, { get: (_, key) => key }) }
+                : name.includes("stock-screener")
+                  ? fields
+                  : {},
     out,
     React,
   );

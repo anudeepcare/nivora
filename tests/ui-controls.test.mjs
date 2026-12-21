@@ -1086,12 +1086,12 @@ test("change tracking stays invisible until there are actual observed changes", 
 });
 
 test("technical desk separates four evidence groups and formats missing data safely", async () => {
-  const { advancedStudies } = await import("../lib/advanced-research.ts"),
-    { professionalStudies } = await import("../lib/professional-studies.ts"),
-    { expandedStudies } = await import("../lib/technical-expanded.ts"),
-    { priceStudies } = await import("../lib/price-studies.ts"),
+  const { reportAdvancedStudies } = await import("../lib/advanced-research.ts"),
+    { reportProfessionalStudies } = await import("../lib/professional-studies.ts"),
+    { reportExpandedStudies } = await import("../lib/technical-expanded.ts"),
+    { reportPriceStudies } = await import("../lib/price-studies.ts"),
     { perspective } = await import("../lib/analysis.ts");
-  const { technicalContext } = await import("../lib/technical-context.ts");
+  const { reportTechnicalContext } = await import("../lib/technical-context.ts");
   const TechnicalDashboard = loadComponent(
     "components/TechnicalDashboard.tsx",
     "TechnicalDashboard",
@@ -1099,11 +1099,11 @@ test("technical desk separates four evidence groups and formats missing data saf
       React,
       useMemo: React.useMemo,
       useRef: React.useRef,
-      technicalContext,
-      advancedStudies,
-      professionalStudies,
-      expandedStudies,
-      priceStudies,
+      reportTechnicalContext,
+      reportAdvancedStudies,
+      reportProfessionalStudies,
+      reportExpandedStudies,
+      reportPriceStudies,
       perspective,
       ...format,
       TechnicalLevels: () => null,
@@ -1527,7 +1527,7 @@ test("analyst fallback presents actual consensus without invented low/high targe
 });
 
 test("Advanced opens with a readable risk brief and keeps planning tools off the initial screen", async () => {
-  const { advancedStudies, tradePlan } = await import(
+  const { reportAdvancedStudies, tradePlan } = await import(
       "../lib/advanced-research.ts"
     ),
     { planStress } = await import("../lib/professional-studies.ts");
@@ -1538,7 +1538,7 @@ test("Advanced opens with a readable risk brief and keeps planning tools off the
       React,
       useMemo: React.useMemo,
       useState: React.useState,
-      advancedStudies,
+      reportAdvancedStudies,
       tradePlan,
       planStress,
       ...format,

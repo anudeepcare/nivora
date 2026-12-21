@@ -1,4 +1,4 @@
-import { researchLenses, lensForSection } from "../lib/reference-navigation.ts";
+import { researchLenses, lensForSection, supportsResearchSection } from "../lib/reference-navigation.ts";
 import { readCompatCss } from "./read-compat-css.mjs";
 import { experience } from "./helpers/integrated-ui.mjs";
 import { customerText } from "../lib/customer-language.ts";
@@ -106,7 +106,7 @@ function researchMarkup(issues = [], options = {}) {
     company: {
       symbol: "SAP",
       name: "SAP SE",
-      assetType: "stock",
+      assetType: options.assetType ?? "stock",
       exchange: "NYSE",
       currency: "USD",
       foreignListing: true,
@@ -183,6 +183,8 @@ function researchMarkup(issues = [], options = {}) {
     useSearchParams: () =>
       new URLSearchParams(options.tab ? { tab: options.tab } : {}),
     useMemo: (f) => f(),
+    useCallback: (f) => f,
+    supportsResearchSection,
     useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
     subscribePeriod: empty,
     selectedEnds: new Map(),
@@ -405,4 +407,22 @@ test('actual source explanation requires the info button activation',()=>{
  first.props.children[0].props.onClick();
  const shown=renderToStaticMarkup(render());
  assert.match(shown,/<dialog[\s\S]*EODHD history[\s\S]*<\/dialog>/);
+});
+
+test("Research starts compact and preserves price context and watch access", () => {
+  const html = researchMarkup();
+  assert.match(html, /data-quote-expanded="false"/);
+  assert.match(html, /aria-label="Quote details" aria-expanded="false"/);
+  assert.match(html, /aria-label="Save to watchlist"/);
+  assert.match(html, /aria-label="Research company"/);
+  assert.match(html, /Backup feed/);
+});
+
+test("changing from a stock-only tab to crypto shows an available Atlas pane", () => {
+  for (const tab of ["Financials", "Valuation"]) {
+    const html = researchMarkup([], { assetType: "crypto", tab });
+    assert.match(html, /data-section="Snapshot" aria-current="page"/);
+    assert.match(html, /data-reference-atlas="true"/);
+    assert.doesNotMatch(html, /data-section="Valuation"/);
+  }
 });

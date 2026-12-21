@@ -25,3 +25,15 @@ export function lensForSection(section: string) {
     (lens.sections as readonly string[]).includes(section),
   );
 }
+
+const cryptoSections = new Set([
+  "Snapshot",
+  "Technicals",
+  "Thesis",
+  "News",
+  "Advanced",
+  "Pace",
+]);
+export function supportsResearchSection(section: string, assetType?: string) {
+  return assetType !== "crypto" || cryptoSections.has(section);
+}

@@ -107,7 +107,13 @@ test("indicator cards render six real charts, dated tables and no invented empty
   const render = (history) =>
     renderToStaticMarkup(
       React.createElement(mod.exports.default, {
-        research: { history, retrievedAt: "2025-05-01" },
+        research: {
+          history,
+          facts: [],
+          company: { symbol: "MSFT", assetType: "stock", exchange: "NASDAQ", currency: "USD" },
+          quote: { currency: "USD" },
+          retrievedAt: "2025-05-01",
+        },
       }),
     );
   const html = render(bars);

@@ -7,8 +7,7 @@ import { readResource, type ResourceCache } from "@/lib/resource-cache";
 import { cachedQuotes } from "@/lib/shared-quotes";
 import { useProduct } from "./Session";
 import { SecurityLogo } from "./Ui";
-import experience from "./IntegratedExperience.module.css";
-import pace from "./ResearchHeaderPace.module.css";
+import PanelProgress from "./PanelProgress";
 
 export function linkedSymbol(path: string) {
   const match = /^\/(?:preview\/)?research\/([^/]+)\/?$/.exec(path);
@@ -35,30 +34,28 @@ export default function ResearchOpening({ symbol }: { symbol?: string }) {
   const q = demo
     ? demo.research[ticker]
     : cachedQuotes(cache, [ticker])[ticker];
+  const title = q?.company?.name ?? ticker;
   return (
-    <section aria-busy="true" className="research-loading">
-      <header
-        className={`${experience.stockHeader} ${pace.header} ${pace.loading}`}
-      >
-        <div className={`${experience.stockIdentity} ${pace.identity}`}>
-          {ticker && <SecurityLogo symbol={ticker} size={52} />}
+    <section className="research-loading">
+      {title && (
+        <header>
+          {ticker && <SecurityLogo symbol={ticker} size={36} />}
           <div>
-            <h1>{q?.company?.name ?? (ticker || "Research")}</h1>
-            <small role="status">{ticker} · Loading research</small>
+            <h1>{title}</h1>
+            {title !== ticker && ticker && <small>{ticker}</small>}
           </div>
-        </div>
-        <div className={`au-price ${pace.price}`}>
-          {q?.quote ? amount(q.quote.price, q.quote.currency) : "—"}
-          {q?.quote?.asOf && (
-            <small>Last quote · {dateLabel(q.quote.asOf)}</small>
+          {q?.quote?.price != null && (
+            <div data-loading-quote="">
+              <strong>{amount(q.quote.price, q.quote.currency)}</strong>
+              <small>Last quote</small>
+            </div>
           )}
-        </div>
-      </header>
-      <div aria-hidden="true" data-research-placeholder="">
-        <div />
-        <div />
-        <div />
-      </div>
+          {q?.quote?.price != null && q.quote.asOf && (
+            <small data-loading-date="">{dateLabel(q.quote.asOf)}</small>
+          )}
+        </header>
+      )}
+      <PanelProgress label="Loading research" />
     </section>
   );
 }

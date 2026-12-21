@@ -1,11 +1,16 @@
 "use client";
+import PanelProgress from "./PanelProgress";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import ResearchOpening, { openResearch } from "./ResearchOpening";
 import headerPaceStyles from "./ResearchHeaderPace.module.css";
 import workspacePaceStyles from "./WorkspacePace.module.css";
 import { currentPace } from "@/lib/current-pace";
 import { navigateSelection } from "@/lib/selection-navigation";
-import { researchLenses, lensForSection } from "@/lib/reference-navigation";
+import {
+  researchLenses,
+  lensForSection,
+  supportsResearchSection,
+} from "@/lib/reference-navigation";
 import cockpit from "./ReferenceCockpit.module.css";
 import ReferenceAtlas from "./ReferenceAtlas";
 import ResearchWorkspace from "./ResearchWorkspace";
@@ -37,47 +42,47 @@ import {
 import { retainResearchQuote } from "@/lib/research-quote";
 // Only the active lens downloads its evidence UI; no speculative provider requests.
 const SentiSensePanels = dynamic(() => import("./SentiSensePanels"), {
-  loading: () => <p role="status">Opening evidence…</p>,
+  loading: () => <PanelProgress label="Opening evidence" />,
 });
 const EventsLens = dynamic(
   () => import("./DirectResearchLenses").then((module) => module.EventsLens),
   {
-    loading: () => <p role="status">Opening events…</p>,
+    loading: () => <PanelProgress label="Opening events" />,
   },
 );
 const IndicatorsLens = dynamic(
   () =>
     import("./DirectResearchLenses").then((module) => module.IndicatorsLens),
   {
-    loading: () => <p role="status">Opening indicators…</p>,
+    loading: () => <PanelProgress label="Opening indicators" />,
   },
 );
 const ValueStudio = dynamic(() => import("./ValueStudio"), {
-  loading: () => <p role="status">Opening valuation…</p>,
+  loading: () => <PanelProgress label="Opening valuation" />,
 });
 const OptionsDesk = dynamic(() => import("./OptionsDesk"), {
-  loading: () => <p role="status">Opening options…</p>,
+  loading: () => <PanelProgress label="Opening options" />,
 });
 
 const FinancingContext = dynamic(() => import("./FinancingContext"), {
-  loading: () => <p role="status">Loading…</p>,
+  loading: () => <PanelProgress label="Loading financing" />,
 });
 const BusinessHistory = dynamic(() => import("./BusinessHistory"), {
-  loading: () => <p role="status">Loading…</p>,
+  loading: () => <PanelProgress label="Loading business history" />,
 });
 import { headerMarketContext } from "@/lib/business-history";
 const BusinessMap = dynamic(() => import("./BusinessMap"), {
-  loading: () => <p role="status">Loading…</p>,
+  loading: () => <PanelProgress label="Loading company details" />,
 });
 const PeerPerformance = dynamic(() => import("./PeerPerformance"));
 const TimingContext = dynamic(() => import("./TimingContext"));
 const DecisionWorkspace = dynamic(() => import("./DecisionWorkspace"));
 const DecisionWatch = dynamic(() => import("./DecisionWatch"));
 const ResearchNotes = dynamic(() => import("./ResearchNotes"), {
-  loading: () => <p role="status">Opening saved research…</p>,
+  loading: () => <PanelProgress label="Opening saved research" />,
 });
 const CompanyBrief = dynamic(() => import("./CompanyBrief"), {
-  loading: () => <p role="status">Opening export tools…</p>,
+  loading: () => <PanelProgress label="Opening export tools" />,
 });
 import {
   selectedEnds,
@@ -89,6 +94,7 @@ import {
   useState,
   useRef,
   useLayoutEffect,
+  useCallback,
   useEffect,
   useSyncExternalStore,
 } from "react";
@@ -122,7 +128,7 @@ import { useProduct, useResource } from "./Session";
 import { SecurityLogo, Help, Notice, Empty, DataStamp } from "./Ui";
 import PriceStudyChart from "./PriceStudyChart";
 const Financials = dynamic(() => import("./FinancialPicture"), {
-  loading: () => <p role="status">Loading…</p>,
+  loading: () => <PanelProgress label="Loading financials" />,
 });
 const TechnicalPicture = dynamic(() =>
   import("./ResearchDetails").then((module) => module.TechnicalPicture),
@@ -131,7 +137,7 @@ const OwnershipPicture = dynamic(() => import("./OwnershipPicture"));
 const Analyst = dynamic(() => import("./Analyst"));
 import { groupHistory } from "@/lib/chart-period";
 const DcaResearch = dynamic(() => import("./DcaResearch"), {
-  loading: () => <p role="status">Loading…</p>,
+  loading: () => <PanelProgress label="Loading Pace" />,
 });
 import experience from "./IntegratedExperience.module.css";
 import tabVisuals from "./ResearchTabVisuals.module.css";
@@ -144,10 +150,10 @@ import { paceCode } from "@/lib/pace-presentation";
 
 import DecisionBrief from "./DecisionBrief";
 const TargetsEstimates = dynamic(() => import("./TargetsEstimates"), {
-  loading: () => <p role="status">Loading…</p>,
+  loading: () => <PanelProgress label="Loading estimates" />,
 });
 const AnalystRatings = dynamic(() => import("./AnalystRatings"), {
-  loading: () => <p role="status">Loading…</p>,
+  loading: () => <PanelProgress label="Loading ratings" />,
 });
 
 import OverviewContext from "./OverviewContext";
@@ -343,7 +349,8 @@ export default function Research({ symbol }: { symbol: string }) {
         : baseResearch,
     [baseResearch, currentQuote, demo],
   );
-  const [tab, setTab] = useState<(typeof tabs)[number]>(
+  const [expandedCompany, setExpandedCompany] = useState<string | null>(null);
+  const [selectedTab, setTab] = useState<(typeof tabs)[number]>(
       () =>
         tabs.find(
           (t) =>
@@ -370,6 +377,12 @@ export default function Research({ symbol }: { symbol: string }) {
         workspacePreferences.preferences.chartRange as (typeof ranges)[number],
       );
   }, [workspacePreferences.ready, workspacePreferences.preferences.chartRange]);
+  // A ticker change can carry a stock-only lens into a crypto report.
+  // Resolve the pane and its controls together as soon as the asset is known.
+  const visible = tabs.filter((section) =>
+    supportsResearchSection(section, r?.company.assetType),
+  );
+  const tab = visible.includes(selectedTab) ? selectedTab : "Snapshot";
   const fiscalEnd = useSyncExternalStore(
     subscribePeriod,
     () => selectedEnds.get(symbol) ?? "",
@@ -382,6 +395,7 @@ export default function Research({ symbol }: { symbol: string }) {
   useEffect(() => {
     const next = tabs.find((value) => value === requestedTab);
     if (!next) return;
+    setExpandedCompany(null);
     setTab(next);
     if (next === "Snapshot" || next === "Technicals")
       setRetainedCharts((old) => (old.includes(next) ? old : [...old, next]));
@@ -417,39 +431,39 @@ export default function Research({ symbol }: { symbol: string }) {
     };
   }
   const researchNavigation = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const revealSelection = () => {
-      const navigation = researchNavigation.current;
-      const selected = navigation?.querySelector<HTMLElement>(
+  const revealSelection = useCallback(() => {
+    const navigation = researchNavigation.current;
+    if (!navigation) return;
+    const secondary = navigation.nextElementSibling;
+    const reveal = (navigation: HTMLElement) => {
+      if (navigation.scrollWidth <= navigation.clientWidth) return;
+      const selected = navigation.querySelector<HTMLElement>(
         '[aria-current="page"]',
       );
-      if (!navigation || !selected) return;
+      if (!selected?.getClientRects().length) return;
       const frame = navigation.getBoundingClientRect();
       const item = selected.getBoundingClientRect();
       if (item.left < frame.left || item.right > frame.right)
         navigation.scrollLeft +=
           item.left - frame.left - (frame.width - item.width) / 2;
     };
-    let mounted = true;
-    const revealWhenReady = () => {
-      if (mounted) revealSelection();
-    };
-    revealSelection();
-    // Fonts and deferred route content can settle after the initial layout pass.
-    const observer = new ResizeObserver(revealWhenReady);
-    if (researchNavigation.current) {
-      observer.observe(researchNavigation.current);
-      for (const child of researchNavigation.current.children)
-        observer.observe(child);
-    }
-    void document.fonts.ready.then(revealWhenReady);
-    window.addEventListener("resize", revealWhenReady);
-    return () => {
-      mounted = false;
-      observer.disconnect();
-      window.removeEventListener("resize", revealWhenReady);
-    };
-  }, [tab, r?.company.symbol]);
+    reveal(navigation);
+    if (
+      secondary instanceof HTMLElement &&
+      secondary.dataset.researchNav === "secondary"
+    )
+      reveal(secondary);
+  }, []);
+  useLayoutEffect(revealSelection, [revealSelection, tab, r?.company.symbol]);
+  // Changing sections does not change the lifetime of the primary rail.
+  useEffect(() => {
+    const navigation = researchNavigation.current;
+    if (!navigation) return;
+    const observer = new ResizeObserver(revealSelection);
+    observer.observe(navigation);
+    for (const child of navigation.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [revealSelection, r?.company.symbol]);
   // Keep chart instances and their zoom intact. Only the latest selection can
   // reposition the desk, even on rapid taps.
   const scrollFrame = useRef<number | undefined>(undefined);
@@ -465,12 +479,15 @@ export default function Research({ symbol }: { symbol: string }) {
     next: (typeof tabs)[number],
     anchor?: "peer-comparison",
   ) => {
+    if (next !== tab) setExpandedCompany(null);
     if (next === "Technicals" || next === "Snapshot")
       setRetainedCharts((old) => (old.includes(next) ? old : [...old, next]));
     setTab(next);
     cache.set(`view:research:${symbol}:tab`, { at: Date.now(), value: next });
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
+    if (next !== "Thesis" && url.searchParams.get("view") === "notes")
+      url.searchParams.delete("view");
     window.history.replaceState(null, "", url);
     if (scrollFrame.current !== undefined)
       cancelAnimationFrame(scrollFrame.current);
@@ -488,12 +505,24 @@ export default function Research({ symbol }: { symbol: string }) {
       const navigation = researchNavigation.current;
       const content = document.getElementById("content");
       if (!navigation || !content) return;
-      const top = navigation.getBoundingClientRect().top;
+      // A pinned rail's rendered top stays constant as the pane scrolls.
+      // Its flow marker still points to the start of the selected section.
+      const top = (
+        navigation.previousElementSibling ?? navigation
+      ).getBoundingClientRect().top;
       const bounds = content.getBoundingClientRect();
       if (content.dataset.workspaceScroll === "true") {
-        if (top < bounds.top || top > bounds.bottom - 100)
+        const current = content.scrollTop;
+        const target = researchTabTarget(
+          undefined,
+          current,
+          current + top,
+          bounds.top,
+        );
+        if (target !== current || top > bounds.bottom - 100)
           content.scrollTo({
-            top: content.scrollTop + top - bounds.top,
+            top:
+              top > bounds.bottom - 100 ? current + top - bounds.top : target,
             behavior: "instant",
           });
       } else if (top < 72 || top > window.innerHeight - 100) {
@@ -566,19 +595,7 @@ export default function Research({ symbol }: { symbol: string }) {
     );
   }
   const crypto = r.company.assetType === "crypto",
-    saved = workspace?.watchlist.some((x) => x.symbol === symbol),
-    visible = crypto
-      ? tabs.filter((x) =>
-          [
-            "Snapshot",
-            "Technicals",
-            "Thesis",
-            "News",
-            "Advanced",
-            "Pace",
-          ].includes(x),
-        )
-      : tabs;
+    saved = workspace?.watchlist.some((x) => x.symbol === symbol);
   const activeLens = lensForSection(tab)!;
   const availableLenses = researchLenses.filter((lens) =>
     lens.sections.some((section) => visible.includes(section)),
@@ -812,7 +829,11 @@ export default function Research({ symbol }: { symbol: string }) {
               onClick={() => switchTab(section)}
             >
               <ResearchTabIcon section={section} />
-              {tabPresentation[section].label}
+              {section === "Snapshot"
+                ? "Overview"
+                : section === "Analysts"
+                  ? "Analysts"
+                  : tabPresentation[section].label}
             </button>
           );
           if (
@@ -844,6 +865,7 @@ export default function Research({ symbol }: { symbol: string }) {
       <header
         data-company-mast=""
         className={`${experience.stockHeader} ${headerPaceStyles.header}`}
+        data-quote-expanded={expandedCompany === symbol}
       >
         <div
           className={`${experience.stockIdentity} ${headerPaceStyles.identity}`}
@@ -1003,11 +1025,26 @@ export default function Research({ symbol }: { symbol: string }) {
         >
           <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
         </button>
+        <button
+          type="button"
+          className={headerPaceStyles.expandQuote}
+          aria-label="Quote details"
+          aria-expanded={expandedCompany === symbol}
+          onClick={() =>
+            setExpandedCompany((current) =>
+              current === symbol ? null : symbol,
+            )
+          }
+        >
+          <span>{expandedCompany === symbol ? "Less" : "Details"}</span>
+          <ChevronRight size={16} aria-hidden="true" />
+        </button>
       </header>
       <QuoteContext research={r} />
 
       {notice && <Notice error>{notice}</Notice>}
       {resource.error && <Notice error>{resource.error}</Notice>}
+      <span aria-hidden="true" className={cockpit.railStart} />
       <nav
         className={cockpit.lenses}
         aria-label="Research sections"
@@ -1092,7 +1129,7 @@ export default function Research({ symbol }: { symbol: string }) {
       </nav>
       {evidenceToolbar}
       <div id="research-overview" hidden={tab !== "Snapshot"}>
-        {retainedCharts.includes("Snapshot") && (
+        {(tab === "Snapshot" || retainedCharts.includes("Snapshot")) && (
           <FeatureGate
             feature="overview"
             fallback={<FreeSnapshot research={r} />}

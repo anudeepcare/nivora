@@ -10,6 +10,7 @@ import {
 } from "./research-summary.ts";
 import { ratio } from "./financial-formulas.ts";
 import { priceStudies } from "./price-studies.ts";
+import { settledResearch } from "./price-reference.ts";
 export const DECISION_VERSION = "evidence-lenses-v1";
 export const styles = {
   Balanced: [1, 1, 1, 1, 1, 1, 1, 1],
@@ -680,15 +681,15 @@ function computeResearchDecision(
 }
 
 function computeDecisionHistory(r: Research) {
-  const studies = priceStudies(r.history, r.retrievedAt),
-    technical = indicators(r.history, r.retrievedAt);
+  const studies = priceStudies(r.history, r.retrievedAt, true),
+    technical = indicators(r.history, r.retrievedAt, true);
   const bars = [
     ...new Map(
       r.history
         .filter(
           (x) =>
             /^\d{4}-\d{2}-\d{2}$/.test(x.time) &&
-            x.time < r.retrievedAt.slice(0, 10) &&
+            x.time <= r.retrievedAt.slice(0, 10) &&
             x.close > 0 &&
             [x.close, x.high, x.low, x.volume].every(Number.isFinite),
         )
@@ -743,5 +744,7 @@ export function researchDecision(
   r: Research,
   style: ResearchStyle = "Balanced",
 ) {
-  return decisionMemo(r, style, () => computeResearchDecision(r, style));
+  return decisionMemo(r, style, () =>
+    computeResearchDecision(settledResearch(r), style),
+  );
 }

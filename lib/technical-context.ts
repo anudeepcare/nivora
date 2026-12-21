@@ -1,4 +1,5 @@
-import type { Candle } from "./types";
+import { settledResearch } from "./price-reference.ts";
+import type { Candle, Research } from "./types";
 import { adaptiveSettledBars } from "./accumulation-policy-v3.ts";
 import { weekKey, weekEndSession } from "./accumulation-weekly.ts";
 import { evidenceMemo } from "./evidence-memo.ts";
@@ -6,9 +7,11 @@ function compute(
   input: Candle[],
   asOf: string,
   market: "us-equity" | "crypto",
+  settled: boolean,
 ) {
   const rows = adaptiveSettledBars(input, asOf, market).filter(
-      (b) => b.time < asOf.slice(0, 10),
+      (b) =>
+        b.time < asOf.slice(0, 10) || (settled && b.time === asOf.slice(0, 10)),
     ),
     last = rows.at(-1),
     typical = (b: Candle) => (b.high + b.low + b.close) / 3;
@@ -103,6 +106,20 @@ export function technicalContext(
   input: Candle[],
   asOf: string,
   market: "us-equity" | "crypto" = "us-equity",
+  settled = false,
 ) {
-  return memo(input, `${asOf}:${market}`, () => compute(input, asOf, market));
+  return memo(input, `${asOf}:${market}:${settled}`, () =>
+    compute(input, asOf, market, settled),
+  );
+}
+
+// Only a full report can establish whether a same-day candle has settled.
+export function reportTechnicalContext(input: Research) {
+  const r = settledResearch(input);
+  return technicalContext(
+    r.history,
+    r.retrievedAt,
+    r.company.assetType === "crypto" ? "crypto" : "us-equity",
+    true,
+  );
 }

@@ -345,8 +345,8 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
               <em>you own.</em>
             </h1>
             <p>
-              See how a company makes money, what its price assumes, and what
-              changed since you last checked.
+              Explore growth, cash flow and risk with Atlas. See how the stock
+              price fits your monthly plan with Pace.
             </p>
             <div data-start-actions="">
               <Link href="/login?mode=signup">

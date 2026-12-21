@@ -1,3 +1,7 @@
+# Web 17
+
+See [the current release notes](START-HERE.md). Earlier notes follow for reference.
+
 # AURYN workspace review | December 13, 2026
 
 The 1.1.0-rc.1 candidate ships as complete source at the archive root. No deployment is included. Use the existing environment and the same root-level ZIP workflow. The historical installer for nested packages does not apply to this layout.

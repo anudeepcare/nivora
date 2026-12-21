@@ -1,6 +1,6 @@
 "use client";
 import { BellRing, ChevronDown, Mail, Smartphone } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import { api } from "@/lib/client";
 import {
   localDevice,
@@ -16,6 +16,8 @@ type Preferences = {
   email: boolean;
   digest: boolean;
   portfolioDrop: number;
+  holdingMoves?: boolean;
+  portfolioBrief?: boolean;
   quiet: boolean;
   start: string;
   end: string;
@@ -28,6 +30,7 @@ type Delivery = {
   capabilities: {
     email: boolean;
     automatic: boolean;
+    portfolio?: boolean;
     web: boolean;
     ios: boolean;
     vapid: string;
@@ -46,6 +49,41 @@ function zoneNames(zone: string) {
   return [...new Set([zone, system, "UTC", ...zones])];
 }
 
+function PortfolioOption({
+  title,
+  detail,
+  requirement,
+  checked,
+  onChange,
+}: {
+  title: string;
+  detail: string;
+  requirement: string;
+  checked: boolean;
+  onChange: (enabled: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <label className={styles.switch + " " + styles.option}>
+      <span id={id}>{title}</span>
+      <input
+        type="checkbox"
+        aria-labelledby={id}
+        aria-describedby={id + "-help"}
+        disabled={!!requirement && !checked}
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className={styles.description} id={id + "-help"}>
+        <small>{detail}</small>
+        {requirement && (
+          <small className={styles.requirement}>{requirement}</small>
+        )}
+      </span>
+    </label>
+  );
+}
+
 export default function AlertDelivery({ owner }: { owner: string }) {
   const [data, setData] = useState<Delivery>();
   const [draft, setDraft] = useState<Preferences>();
@@ -57,6 +95,10 @@ export default function AlertDelivery({ owner }: { owner: string }) {
   const [local, setLocal] = useState<string | null>(null);
   const [issue, setIssue] = useState("");
   const [busy, setBusy] = useState("");
+  const sending = useRef(false);
+  const [feedbackAt, setFeedbackAt] = useState<"settings" | "devices">(
+    "settings",
+  );
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState("");
   const [reload, setReload] = useState(0);
@@ -95,6 +137,15 @@ export default function AlertDelivery({ owner }: { owner: string }) {
 
   const settings = draft ?? data?.settings;
   const caps = data?.capabilities;
+  // Each choice is opt-in and must be supported by this account and API.
+  const showMoves =
+    caps?.portfolio === true &&
+    typeof data?.settings.holdingMoves === "boolean";
+  const showBrief =
+    caps?.portfolio === true &&
+    typeof data?.settings.portfolioBrief === "boolean";
+  const automatic = caps?.automatic && settings?.automatic;
+  const email = caps?.email && settings?.email;
   const devices = data?.devices ?? [];
   const connected = devices.some((d) => d.platform === "web" && d.id === local);
   const label = !data
@@ -111,7 +162,21 @@ export default function AlertDelivery({ owner }: { owner: string }) {
   function patch(fields: Partial<Preferences>) {
     setStatus("");
     setFailed("");
-    if (settings) setDraft({ ...settings, ...fields });
+    if (!settings) return;
+    const next = { ...settings, ...fields };
+    // Opting back into a channel must never resume a portfolio email silently.
+    if (!next.automatic) {
+      // A hidden validation error must never block an opt-out. Cancel any
+      // unsaved threshold edit and retain the last accepted value.
+      next.portfolioDrop = data?.settings.portfolioDrop ?? 0;
+      setDropText(undefined);
+    }
+    if (caps?.portfolio === false) next.portfolioDrop = 0;
+    const canMonitor = next.automatic && caps?.portfolio !== false;
+    if (!canMonitor && next.holdingMoves) next.holdingMoves = false;
+    if ((!canMonitor || !next.email) && next.portfolioBrief)
+      next.portfolioBrief = false;
+    setDraft(next);
   }
 
   async function update(
@@ -120,7 +185,26 @@ export default function AlertDelivery({ owner }: { owner: string }) {
     id?: string,
   ) {
     const signal = lifetime.current?.signal;
-    if (!signal || signal.aborted || busy || !data) return;
+    if (!signal || signal.aborted || sending.current || !data) return;
+    if (
+      action === "test" &&
+      (draft ||
+        !window.confirm(
+          channel === "email"
+            ? "Send a test to your verified account email? You can request three tests per hour across all channels."
+            : "Send a test notification to this device? You can request three tests per hour across all channels.",
+        ))
+    )
+      return;
+    if (
+      action === "remove" &&
+      !window.confirm("Stop sending alerts to this device?")
+    )
+      return;
+    sending.current = true;
+    setFeedbackAt(
+      action === "settings" || channel === "email" ? "settings" : "devices",
+    );
     setBusy(action);
     setStatus("");
     setFailed("");
@@ -134,7 +218,9 @@ export default function AlertDelivery({ owner }: { owner: string }) {
         );
         if (!result.queued)
           throw Error("Unable to queue a test. Try again later.");
-        setStatus("Test queued. Delivery depends on the next dispatch.");
+        setStatus(
+          "Test queued. Allow a few minutes for the next delivery check.",
+        );
         return;
       }
       if (
@@ -179,6 +265,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
             : "Could not complete your request. Check the settings and try again.",
       );
     } finally {
+      sending.current = false;
       if (!signal.aborted) {
         setBusy("");
         setIssue(pushIssue());
@@ -186,13 +273,22 @@ export default function AlertDelivery({ owner }: { owner: string }) {
     }
   }
 
+  const feedback = failed ? (
+    <p role="alert">{failed}</p>
+  ) : status ? (
+    <p role="status">{status}</p>
+  ) : null;
   return (
     <details className={styles.panel}>
       <summary>
         <BellRing size={19} aria-hidden />
         <span>
           <strong>Delivery &amp; schedule</strong>
-          <small>{label}</small>
+          <small>
+            {data && !devices.length && !data.settings.email
+              ? "Set up or test email and push"
+              : label}
+          </small>
         </span>
         <ChevronDown size={18} aria-hidden />
       </summary>
@@ -216,7 +312,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void update("settings");
+              if (draft) void update("settings");
             }}
           >
             <fieldset disabled={!!busy}>
@@ -242,8 +338,12 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                   Email alerts
                   <small>
                     {caps.email
-                      ? "Send alerts to my verified account email."
-                      : "Email delivery is unavailable."}
+                      ? settings.email
+                        ? data.settings.email
+                          ? "Uses your verified account email."
+                          : "Save preferences to reveal Test email."
+                        : "Enable and save to send a test email."
+                      : "Email unavailable. Check that your account email is verified."}
                   </small>
                 </span>
                 <input
@@ -253,119 +353,157 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                   onChange={(e) => patch({ email: e.target.checked })}
                 />
               </label>
-              {settings.automatic && (
-                <>
-                  <label className={styles.switch}>
-                    <span>
-                      8 AM briefing
-                      <small>
-                        Summarize the last 24 hours of alert activity.
-                      </small>
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={settings.digest}
-                      onChange={(e) => patch({ digest: e.target.checked })}
+              {(showMoves || showBrief) && (
+                <fieldset className={styles.portfolio}>
+                  <legend>Portfolio alerts</legend>
+                  {showMoves && (
+                    <PortfolioOption
+                      title="Holding moves of ±5%"
+                      detail="Each USD stock vs. its previous close. One alert per direction per US trading day, in your inbox and enabled channels."
+                      requirement={
+                        automatic ? "" : "Requires automatic checks."
+                      }
+                      checked={settings.holdingMoves === true}
+                      onChange={(holdingMoves) => patch({ holdingMoves })}
                     />
-                  </label>
-                  <label className={styles.threshold}>
-                    <span>
-                      Portfolio drop · %
-                      <small>
-                        Requires fresh prices for a full USD equity portfolio.
-                        Mixed or incomplete portfolios are skipped. Leave blank
-                        to disable.
-                      </small>
-                    </span>
-                    <input
-                      type="number"
-                      min=".01"
-                      max="100"
-                      step=".01"
-                      placeholder="Off"
-                      value={dropText ?? (settings.portfolioDrop || "")}
-                      onChange={(e) => {
-                        setDropText(e.target.value);
-                        patch({ portfolioDrop: Number(e.target.value) });
-                      }}
-                    />
-                  </label>
-                </>
-              )}
-              <label className={styles.switch}>
-                <span>Quiet hours</span>
-                <input
-                  type="checkbox"
-                  checked={settings.quiet}
-                  onChange={(e) => patch({ quiet: e.target.checked })}
-                />
-              </label>
-              {settings.quiet && (
-                <div className={styles.hours}>
-                  <label>
-                    From
-                    <input
-                      required
-                      type="time"
-                      value={settings.start}
-                      onChange={(e) => patch({ start: e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    Until
-                    <input
-                      required
-                      type="time"
-                      value={settings.end}
-                      onChange={(e) => patch({ end: e.target.value })}
-                    />
-                  </label>
-                </div>
-              )}
-              {(settings.quiet || (settings.digest && settings.automatic)) && (
-                <label>
-                  Time zone
-                  <select
-                    value={settings.zone}
-                    onChange={(e) => patch({ zone: e.target.value })}
-                  >
-                    {zoneNames(settings.zone).map((zone) => (
-                      <option key={zone} value={zone}>
-                        {(zone === settings.zone && zone.length > 18
-                          ? zone.slice(zone.lastIndexOf("/") + 1)
-                          : zone
-                        ).replaceAll("_", " ")}
-                      </option>
-                    ))}
-                  </select>
-                  {settings.zone.length > 18 && (
-                    <small style={{ overflowWrap: "anywhere" }}>
-                      {settings.zone.replaceAll("_", " ")}
-                    </small>
                   )}
-                </label>
+                  {showBrief && (
+                    <PortfolioOption
+                      title="Daily portfolio email"
+                      detail="US stock insights from 4 PM New York time on weekdays with fresh prices. Includes tickers and percentage changes even with push previews off."
+                      requirement={
+                        automatic && email
+                          ? ""
+                          : automatic
+                            ? "Requires email alerts."
+                            : email
+                              ? "Requires automatic checks."
+                              : "Requires automatic checks and email."
+                      }
+                      checked={settings.portfolioBrief === true}
+                      onChange={(portfolioBrief) => patch({ portfolioBrief })}
+                    />
+                  )}
+                </fieldset>
               )}
-              <label className={styles.switch}>
-                <span>
-                  Show push previews
-                  <small>
-                    Allow alert details on the lock screen of connected devices.
-                  </small>
-                </span>
-                <input
-                  type="checkbox"
-                  checked={settings.preview}
-                  onChange={(e) => patch({ preview: e.target.checked })}
-                />
-              </label>
+              <details className={styles.schedule}>
+                <summary>Schedule and privacy</summary>
+                {settings.automatic && (
+                  <>
+                    <label className={styles.switch}>
+                      <span>
+                        8 AM briefing
+                        <small>
+                          Summarize the last 24 hours of alert activity.
+                        </small>
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={settings.digest}
+                        onChange={(e) => patch({ digest: e.target.checked })}
+                      />
+                    </label>
+                    {caps.portfolio !== false && (
+                      <label className={styles.threshold}>
+                        <span>
+                          Portfolio drop · %
+                          <small>
+                            Requires fresh prices for a full USD equity
+                            portfolio. Mixed or incomplete portfolios are
+                            skipped. Leave blank to disable.
+                          </small>
+                        </span>
+                        <input
+                          type="number"
+                          min=".01"
+                          max="100"
+                          step=".01"
+                          placeholder="Off"
+                          value={dropText ?? (settings.portfolioDrop || "")}
+                          onChange={(e) => {
+                            setDropText(e.target.value);
+                            patch({ portfolioDrop: Number(e.target.value) });
+                          }}
+                        />
+                      </label>
+                    )}
+                  </>
+                )}
+                <label className={styles.switch}>
+                  <span>Quiet hours</span>
+                  <input
+                    type="checkbox"
+                    checked={settings.quiet}
+                    onChange={(e) => patch({ quiet: e.target.checked })}
+                  />
+                </label>
+                {settings.quiet && (
+                  <div className={styles.hours}>
+                    <label>
+                      From
+                      <input
+                        required
+                        type="time"
+                        value={settings.start}
+                        onChange={(e) => patch({ start: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      Until
+                      <input
+                        required
+                        type="time"
+                        value={settings.end}
+                        onChange={(e) => patch({ end: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                )}
+                {(settings.quiet ||
+                  (settings.digest && settings.automatic)) && (
+                  <label>
+                    Time zone
+                    <select
+                      value={settings.zone}
+                      onChange={(e) => patch({ zone: e.target.value })}
+                    >
+                      {zoneNames(settings.zone).map((zone) => (
+                        <option key={zone} value={zone}>
+                          {(zone === settings.zone && zone.length > 18
+                            ? zone.slice(zone.lastIndexOf("/") + 1)
+                            : zone
+                          ).replaceAll("_", " ")}
+                        </option>
+                      ))}
+                    </select>
+                    {settings.zone.length > 18 && (
+                      <small style={{ overflowWrap: "anywhere" }}>
+                        {settings.zone.replaceAll("_", " ")}
+                      </small>
+                    )}
+                  </label>
+                )}
+                <label className={styles.switch}>
+                  <span>
+                    Show push previews
+                    <small>
+                      Allow alert details on the lock screen of connected
+                      devices.
+                    </small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={settings.preview}
+                    onChange={(e) => patch({ preview: e.target.checked })}
+                  />
+                </label>
+              </details>
               <div className={styles.actions}>
-                <button
-                  type="submit"
-                  className="button primary"
-                  disabled={!draft}
-                >
-                  {busy === "settings" ? "Saving…" : "Save preferences"}
-                </button>
+                {draft && (
+                  <button type="submit" className="button primary">
+                    {busy === "settings" ? "Saving…" : "Save preferences"}
+                  </button>
+                )}
                 {draft ? (
                   <button type="button" className="button" onClick={clearDraft}>
                     Cancel
@@ -378,15 +516,20 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                       className="button"
                       onClick={() => update("test", "email")}
                     >
-                      <Mail size={15} aria-hidden /> Test email
+                      <Mail size={15} aria-hidden />{" "}
+                      {busy === "test" && feedbackAt === "settings"
+                        ? "Queuing…"
+                        : "Test email"}
                     </button>
                   )
                 )}
               </div>
+              {feedbackAt === "settings" && feedback}
             </fieldset>
           </form>
           <fieldset disabled={!!busy || !!draft}>
             <legend>Push notifications</legend>
+            {feedbackAt === "devices" && feedback}
             {draft && <p>Save or cancel changes before connecting a device.</p>}
             {!caps.web || !caps.vapid ? (
               <p>Browser push is unavailable.</p>
@@ -450,8 +593,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
           </fieldset>
         </div>
       )}
-      {failed && <p role="alert">{failed}</p>}
-      {status && <p role="status">{status}</p>}
+      {!data && feedback}
     </details>
   );
 }

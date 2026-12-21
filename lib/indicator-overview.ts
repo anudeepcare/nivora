@@ -1,4 +1,5 @@
-import type { Candle } from "./types";
+import { settledResearch } from "./price-reference.ts";
+import type { Candle, Research } from "./types";
 import { advancedStudies } from "./advanced-research.ts";
 
 const indicators = [
@@ -41,14 +42,19 @@ const indicators = [
 ] as const;
 
 /** Historical snapshots of the same studies used in the advanced tools. No forecast points. */
-export function indicatorOverview(input: Candle[], asOf: string) {
+export function indicatorOverview(
+  input: Candle[],
+  asOf: string,
+  settled = false,
+) {
   const bars = [
     ...new Map(
       input
         .filter(
           (b) =>
             /^\d{4}-\d{2}-\d{2}$/.test(b.time) &&
-            b.time < asOf.slice(0, 10) &&
+            (b.time < asOf.slice(0, 10) ||
+              (settled && b.time === asOf.slice(0, 10))) &&
             [b.open, b.high, b.low, b.close].every(Number.isFinite) &&
             b.low > 0 &&
             b.high >= Math.max(b.open, b.close, b.low) &&
@@ -60,7 +66,7 @@ export function indicatorOverview(input: Candle[], asOf: string) {
   const offset = Math.max(0, bars.length - 60);
   const snapshots = bars.slice(offset).map((bar, index) => ({
     date: bar.time,
-    studies: advancedStudies(bars.slice(0, offset + index + 1), asOf),
+    studies: advancedStudies(bars.slice(0, offset + index + 1), asOf, settled),
   }));
   return indicators.map((indicator) => ({
     ...indicator,
@@ -69,4 +75,10 @@ export function indicatorOverview(input: Candle[], asOf: string) {
       value: snapshot.studies[indicator.key],
     })),
   }));
+}
+
+// Only a full report can establish whether a same-day candle has settled.
+export function reportIndicatorOverview(input: Research) {
+  const r = settledResearch(input);
+  return indicatorOverview(r.history, r.retrievedAt, true);
 }

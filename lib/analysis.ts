@@ -4,6 +4,7 @@ import { modelCoverage, ttmPeriods } from "./research-depth.ts";
 import type { Candle, Research, FinancialPeriod } from "./types";
 import { financialPeriods, cashFlowValue } from "./engine.ts";
 import { selectFinancialPeriod } from "./financial-period-selection.ts";
+import { settledResearch } from "./price-reference.ts";
 export const annualRows = (r: Research) =>
   financialPeriods(r.facts, "annual", r.retrievedAt);
 function computeFinancialEvidence(r: Research) {
@@ -31,13 +32,13 @@ function computeFinancialEvidence(r: Research) {
     : undefined;
   return { rows, latest, prior, periodBasis: useTtm ? "TTM" : "Annual" };
 }
-function computeIndicators(bars: Candle[], asOf: string) {
+function computeIndicators(bars: Candle[], asOf: string, settled: boolean) {
   const day = asOf.slice(0, 10),
     rows = bars
       .filter(
         (b) =>
           b.time.length === 10 &&
-          b.time < day &&
+          (b.time < day || (settled && b.time === day)) &&
           Number.isFinite(b.close) &&
           b.close > 0,
       )
@@ -201,11 +202,12 @@ export function valuationInputs(r: Research) {
   };
 }
 export function perspective(r: Research) {
+  r = settledResearch(r);
   const evidence = latestFinancialEvidence(r),
     rows = evidence.rows,
     last = evidence.latest,
     previous = evidence.prior,
-    tech = indicators(r.history, r.retrievedAt),
+    tech = indicators(r.history, r.retrievedAt, true),
     dca = researchAccumulation(
       r.history,
       r.retrievedAt,
@@ -292,8 +294,8 @@ export function latestFinancialEvidence(r: Research) {
   );
 }
 const indicatorMemo = evidenceMemo<ReturnType<typeof computeIndicators>>();
-export function indicators(bars: Candle[], asOf: string) {
-  return indicatorMemo(bars, `${bars.length}:${asOf}`, () =>
-    computeIndicators(bars, asOf),
+export function indicators(bars: Candle[], asOf: string, settled = false) {
+  return indicatorMemo(bars, `${bars.length}:${asOf}:${settled}`, () =>
+    computeIndicators(bars, asOf, settled),
   );
 }

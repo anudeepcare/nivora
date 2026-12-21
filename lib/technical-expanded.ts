@@ -1,9 +1,11 @@
-import type { Candle } from "./types";
+import { settledResearch } from "./price-reference.ts";
+import type { Candle, Research } from "./types";
 import { priceStudies } from "./price-studies.ts";
 export function expandedStudies(
   bars: Candle[],
   asOf: string,
   benchmark: Candle[] = [],
+  settled = false,
 ) {
   const rows = [
     ...new Map(
@@ -11,7 +13,8 @@ export function expandedStudies(
         .filter(
           (b) =>
             b.time.length === 10 &&
-            b.time < asOf.slice(0, 10) &&
+            (b.time < asOf.slice(0, 10) ||
+              (settled && b.time === asOf.slice(0, 10))) &&
             [b.open, b.high, b.low, b.close].every(
               (x) => Number.isFinite(x) && x > 0,
             ),
@@ -20,7 +23,7 @@ export function expandedStudies(
     ).values(),
   ].sort((a, b) => a.time.localeCompare(b.time));
   const last = rows.at(-1),
-    studies = priceStudies(rows, asOf),
+    studies = priceStudies(rows, asOf, settled),
     n = 14;
   let tr = 0,
     plus = 0,
@@ -114,4 +117,10 @@ export function expandedStudies(
     drawdown: peak > 0 && last ? (last.close / peak - 1) * 100 : null,
     relativeReturn,
   };
+}
+
+// Only a full report can establish whether a same-day candle has settled.
+export function reportExpandedStudies(input: Research) {
+  const r = settledResearch(input);
+  return expandedStudies(r.history, r.retrievedAt, [], true);
 }

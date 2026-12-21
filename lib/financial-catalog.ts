@@ -325,7 +325,7 @@ export function researchPeriods(r: Research, scope: FinancialScope) {
           scope === "quarterly"
             ? [
                 ...quarterFacts(r.facts, r.retrievedAt),
-                ...r.facts.filter((f) => f.scope === "instant"),
+                ...r.facts.filter((f) => f?.scope === "instant"),
               ]
             : r.facts,
           scope,

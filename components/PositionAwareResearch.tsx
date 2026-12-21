@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import type { Research } from "@/lib/types";
 import { positionContext } from "@/lib/position-context";
-import { advancedStudies } from "@/lib/advanced-research";
+import { reportAdvancedStudies } from "@/lib/advanced-research";
 import { amount, percent, dateLabel } from "@/lib/format";
 import { useProduct } from "./Session";
 import { useWorkspaceQuotes } from "./useWorkspaceQuotes";
@@ -38,10 +38,7 @@ function PositionEvidence({
       ),
     );
   q[r.company.symbol] = r.quote;
-  const gap = useMemo(
-      () => advancedStudies(r.history, r.retrievedAt).largestGap,
-      [r.history, r.retrievedAt],
-    ),
+  const gap = useMemo(() => reportAdvancedStudies(r).largestGap, [r]),
     c = positionContext(workspace?.positions ?? [], q, r.company.symbol, gap);
   if (compact)
     return (

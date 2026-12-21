@@ -1,3 +1,4 @@
+import { reportIssue } from "../lib/report-availability.ts";
 import test from "node:test";
 import { reportContent } from "../lib/report-content.ts";
 import assert from "node:assert/strict";
@@ -82,6 +83,8 @@ test("reader shows one selected section safely, keeps timestamp and retries", as
   let selected = 0,
     response = {
       data: {
+        symbol: "AAPL",
+        dataset: "aiReport",
         status: "available",
         data: intelligenceData("aiReport", {
           ...base,
@@ -98,6 +101,7 @@ test("reader shows one selected section safely, keeps timestamp and retries", as
     requested;
   const bindings = {
     React,
+    reportIssue,
     reportContent,
     reportStyles: new Proxy({}, { get: (_, k) => k }),
     useState: () => [selected, (n) => (selected = n)],

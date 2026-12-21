@@ -163,6 +163,18 @@ export default function Shell({
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, []);
+  function closeOnBackdrop(event: React.MouseEvent<HTMLDialogElement>) {
+    const dialog = event.currentTarget;
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
+      dialog.close();
+  }
   const nav = (r: (typeof primary)[number]) => {
     const Icon = r.icon;
     return (
@@ -299,6 +311,7 @@ export default function Shell({
       </nav>
       <dialog
         ref={tools}
+        onClick={closeOnBackdrop}
         data-auryn-dialog="workspace"
         className={`search-dialog approved-tools-dialog ${experience.toolsDialog}`}
         aria-label="Account & workspace"
@@ -356,7 +369,7 @@ export default function Shell({
             {
               path: "settings",
               label: "Settings",
-              detail: "Account and preferences",
+              detail: "Account, alerts and preferences",
               icon: Settings,
             },
             {
@@ -435,6 +448,7 @@ export default function Shell({
         data-auryn-dialog="search"
         className={`search-dialog ${experience.searchDialog}`}
         ref={search}
+        onClick={closeOnBackdrop}
         aria-label="Search companies and crypto"
       >
         <header className="dialog-head">

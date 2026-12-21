@@ -17,9 +17,11 @@ export default function ResearchWorkspace({
   onSelection?: (index: number) => void;
   views: { title: string; shortTitle?: string; content: ReactNode }[];
 }) {
-  const [selected, updateSelected] = useState(
-    initialSelection < views.length ? initialSelection : 0,
-  );
+  const [choice, updateSelected] = useState(initialSelection);
+  // Optional report groups can disappear as the available data changes.
+  // Keep the selector and the rendered pane in sync on that same render.
+  const selected =
+    choice === -1 && initialSelection === -1 ? -1 : views[choice] ? choice : 0;
   function setSelected(index: number) {
     updateSelected(index);
     onSelection?.(index);

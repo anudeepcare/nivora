@@ -11,7 +11,7 @@ import { researchBrief } from "./research-brief.ts";
 
 import { financingContext, metricEvidence } from "./research-integrity.ts";
 import { comparableGrowth, reportedCashPerShare } from "./research-summary.ts";
-import { selectPriceReference } from "./price-reference.ts";
+import { selectPriceReference, settledResearch } from "./price-reference.ts";
 import { amount, percent } from "./format.ts";
 
 export type DecisionAction =
@@ -27,6 +27,7 @@ export type DecisionAction =
 export type DecisionInput = {
   ownsPosition: boolean;
   growthEligible?: boolean;
+  growthCandidate?: boolean;
   confirmedPace?: number | null;
   priceUsable: boolean;
   financialsUsable: boolean;
@@ -148,6 +149,7 @@ export function assessDecision(x: DecisionInput): {
     | "zone"
     | "entry"
     | "business"
+    | "growthReview"
     | "record"
     | "trend"
     | "steady";
@@ -162,6 +164,9 @@ export function assessDecision(x: DecisionInput): {
     };
   if (!x.priceUsable) return { action: "Review", code: "price" };
   const supported = x.business === "strong" || x.growthEligible === true;
+  // Funding and solvency still take priority. Review never authorizes purchases.
+  if (!supported && x.growthCandidate && x.record?.business === "fail")
+    return { action: "Review", code: "growthReview" };
   // Evidence rules (verification/market-study-20261110): stocks losing money and
   // burning cash were higher a year later about 38% of the time whatever the price
   // zone; sound businesses did best in an uptrend and worst after a deep fall.
@@ -285,13 +290,17 @@ export function aurynDecision(
 ) {
   const now = options.now ?? Date.now(),
     ownsPosition = options.ownsPosition ?? false;
+  r = settledResearch(r);
   const reference = selectPriceReference(r, now);
   // Financial knowledge remains cut to its retrieval date. Price checks use wall-clock time.
   const { latest: p, prior: q } = latestFinancialEvidence(r),
     brief = researchBrief(r),
     funding = financingContext(r);
   const pace = currentPace(brief.accumulation, now);
-  const growth = p ? comparableGrowth(p, q) : null;
+  const comparable = p ? comparableGrowth(p, q) : null;
+  // Avoid missing the 20% threshold due to binary rounding of 120 / 100.
+  const growth =
+    comparable != null && Math.abs(comparable - 20) < 1e-10 ? 20 : comparable;
   const family = brief.coverage.family;
   const specialist = [
     "financial",
@@ -679,7 +688,10 @@ export function aurynDecision(
     : null;
   const tech = perspective(r).tech;
   const extended = tech.rsi != null && tech.rsi >= 75;
+  const growthCandidate =
+    !specialist && !strong && growth != null && growth >= 20;
   const decisionInputs = {
+    growthCandidate,
     ownsPosition,
     growthEligible: growthAssessment.eligible,
     confirmedPace: pace.eligibleLevel,
@@ -723,6 +735,9 @@ export function aurynDecision(
     headline = "Business supported and the price trend is positive.";
   else if (assessment.code === "steady")
     headline = "Business supported; wait for a deep fall to steady.";
+  else if (assessment.code === "growthReview")
+    headline =
+      "Revenue is growing rapidly. Check margins and funding before adding.";
   else if (assessment.code === "record")
     headline =
       "Losing money and burning cash; the record for stocks like this is poor.";
@@ -903,6 +918,12 @@ export function aurynDecision(
       detail:
         "The business screen passes, but a qualifying accumulation zone is not established. Watch for a new entry; hold an existing position if the business case remains intact. P1 does not prescribe a purchase amount.",
     },
+    growthReview: {
+      label: "Growth and funding review",
+      detail: operatingBurn
+        ? "Revenue grew at least 20% over the comparable year, but operations used cash. Check available funding and dilution."
+        : "Revenue grew at least 20% over the comparable year, but operating margin and free cash flow were negative. Review capital spending and funding.",
+    },
     record: {
       label: "Poor record for this state",
       detail: odds
@@ -952,37 +973,43 @@ export function aurynDecision(
           why: `The latest close is ${odds.offHigh.toFixed(1)}% below the highest close in ${Math.min(252, r.history.filter((bar) => Number.isFinite(bar.close) && bar.close > 0).length)} sessions. At ${drawdownThreshold}% or more, the model pauses new entries even in a deep price zone.`,
           next: `A drawdown under ${drawdownThreshold}% clears this check. Business and price conditions still apply.`,
         }
-      : assessment.code === "record"
+      : assessment.code === "growthReview"
         ? {
-            title: "Operating loss · Negative free cash flow",
-            why: "The company is losing money from operations and spending more on investment than operations generate. A lower price alone cannot resolve that.",
-            next: "Check the next report for positive operating margin or free cash flow. Either would clear this specific test.",
+            title: explanation.label,
+            why: explanation.detail,
+            next: "Check cash runway, changes in share count and margin progress in the next report. Contributions stay paused until the business qualifies.",
           }
-        : assessment.code === "funding" || assessment.code === "insolvency"
+        : assessment.code === "record"
           ? {
-              title: explanation.label,
-              why: explanation.detail,
-              next: "Track operating cash flow, cash reserves and debt in the next report.",
+              title: "Operating loss · Negative free cash flow",
+              why: "The company is losing money from operations and spending more on investment than operations generate. A lower price alone cannot resolve that.",
+              next: "Check the next report for positive operating margin or free cash flow. Either would clear this specific test.",
             }
-          : assessment.code === "deterioration"
+          : assessment.code === "funding" || assessment.code === "insolvency"
             ? {
-                title: "Revenue and cash flow under pressure",
+                title: explanation.label,
                 why: explanation.detail,
-                next: "Look for a smaller revenue decline, an operating profit or positive free cash flow.",
+                next: "Track operating cash flow, cash reserves and debt in the next report.",
               }
-            : assessment.code === "accumulation"
+            : assessment.code === "deterioration"
               ? {
-                  title: "Business and price checks pass",
-                  why: "The business qualifies and the eligible price zone supports gradual accumulation.",
-                  next: "Recheck the business after earnings and the price zone at month-end.",
+                  title: "Revenue and cash flow under pressure",
+                  why: explanation.detail,
+                  next: "Look for a smaller revenue decline, an operating profit or positive free cash flow.",
                 }
-              : assessment.code === "trend"
+              : assessment.code === "accumulation"
                 ? {
-                    title: "Business passes · Positive trend",
-                    why: "The business qualifies and the latest close is above the 200-session average.",
-                    next: "Review the trend and valuation when prices or earnings change.",
+                    title: "Business and price checks pass",
+                    why: "The business qualifies and the eligible price zone supports gradual accumulation.",
+                    next: "Recheck the business after earnings and the price zone at month-end.",
                   }
-                : null;
+                : assessment.code === "trend"
+                  ? {
+                      title: "Business passes · Positive trend",
+                      why: "The business qualifies and the latest close is above the 200-session average.",
+                      next: "Review the trend and valuation when prices or earnings change.",
+                    }
+                  : null;
   const tone =
     action === "Buy" || action === "Add"
       ? "positive"
@@ -992,14 +1019,14 @@ export function aurynDecision(
           ? "neutral"
           : "caution";
   return {
-    version: "auryn-decision-v7-current-context",
+    version: "auryn-decision-v8-growth-review",
     pace,
     explanation,
     context,
     actions,
     contextLabel: ownsPosition ? "For your holding" : "For new purchases",
     growthAssessment,
-    growthCandidate: !specialist && !strong && growth != null && growth >= 20,
+    growthCandidate,
     action,
     actionLabel,
     actionLabels,

@@ -1,7 +1,7 @@
 import type { Research, Metric } from "./types";
 import { latestFinancialEvidence, perspective } from "./analysis.ts";
 import { modelCoverage } from "./research-depth.ts";
-import { advancedStudies } from "./advanced-research.ts";
+import { reportAdvancedStudies } from "./advanced-research.ts";
 import { metricEvidence } from "./research-integrity.ts";
 
 export type OverviewMetric = {
@@ -393,7 +393,7 @@ export function overviewEvidence(
   }
   if (includeTechnical) {
     const tech = perspective(r).tech,
-      a = advancedStudies(r.history, r.retrievedAt);
+      a = reportAdvancedStudies(r);
     add(
       technical,
       "rsi",

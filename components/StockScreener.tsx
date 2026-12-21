@@ -1,4 +1,11 @@
 "use client";
+import {
+  ScreenAmount,
+  ScreenerRows,
+  compactAmount,
+  exactAmount,
+  type CompactRow,
+} from "./ScreenerRows";
 import { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -25,8 +32,10 @@ type Result = {
 const value = (n: number | null, suffix = "") =>
   n === null
     ? "Not supplied"
-    : n.toLocaleString("en-US", { maximumFractionDigits: 2 }) + suffix;
-const direction = (n: number | null) =>
+    : n.toLocaleString("en-US", {
+        maximumFractionDigits: Math.abs(n) < 0.01 ? 6 : 2,
+      }) + suffix;
+const direction = (n: number | null): "flat" | "up" | "down" =>
   n == null || !Number.isFinite(n) || n === 0 ? "flat" : n > 0 ? "up" : "down";
 const units = (field: ScreenField) =>
   field === "MARKET_CAP"
@@ -36,6 +45,69 @@ const units = (field: ScreenField) =>
       : field === "ANALYST_COUNT"
         ? "whole analysts"
         : "%";
+function compactStock(row: ScreenRow, screen: ScreenInput): CompactRow {
+  const percent = (n: number | null) => (n == null ? "—" : value(n, "%"));
+  const metric = (field: ScreenField) => {
+    switch (field) {
+      case "PRICE":
+        return { label: "Price", value: compactAmount(row.currentPrice) };
+      case "MARKET_CAP":
+        return {
+          label: "Market cap",
+          value: compactAmount(row.marketCap, "$"),
+        };
+      case "ANALYST_COUNT":
+        return { label: "Analysts", value: compactAmount(row.analystCount) };
+      case "ANALYST_TARGET_UPSIDE_PCT":
+        return {
+          label: "Est. upside",
+          value: percent(row.analystTargetUpsidePct),
+        };
+      case "RETURN_1Y":
+        return {
+          label: "1Y return",
+          value: percent(row.return1Y),
+          direction: direction(row.return1Y),
+        };
+      case "VOLATILITY_30D":
+        return { label: "30D vol.", value: percent(row.volatility30D) };
+    }
+  };
+  const second = screen.second?.field;
+  return {
+    ticker: row.ticker,
+    primary: metric(screen.field),
+    secondary:
+      second && second !== screen.field
+        ? metric(second)
+        : {
+            label: "Day",
+            value: percent(row.changePercent),
+            direction: direction(row.changePercent),
+          },
+    details: [
+      ["Price · quote units", exactAmount(row.currentPrice)],
+      [
+        "Price time (UTC)",
+        row.priceAsOf == null
+          ? row.currentPrice == null
+            ? null
+            : "Time not supplied"
+          : new Date(row.priceAsOf)
+              .toISOString()
+              .replace("T", " ")
+              .replace(".000Z", ""),
+      ],
+      ["Day change", percent(row.changePercent)],
+      ["Market cap · USD", exactAmount(row.marketCap, "$")],
+      ["Rating analysts", exactAmount(row.analystCount)],
+      ["Est. target upside", percent(row.analystTargetUpsidePct)],
+      ["1Y return", percent(row.return1Y)],
+      ["30D volatility", percent(row.volatility30D)],
+    ],
+  };
+}
+
 export default function StockScreener({
   preview = false,
 }: {
@@ -115,7 +187,7 @@ export default function StockScreener({
         : null;
     if (!input) {
       setError(
-        "Enter valid conditions; a lower bound cannot exceed an upper bound, and duplicate conditions are not needed.",
+        "Check the values. For a range, set one minimum and one maximum. The minimum cannot exceed the maximum.",
       );
       return;
     }
@@ -334,8 +406,7 @@ export default function StockScreener({
       <ScreenerCatalog universe="STOCK" />
       {edited && (
         <p className={ui.changed} role="status">
-          Filters changed. Run screen to apply them; the results below still use
-          the last applied conditions.
+          Filters changed. Run the screen again to update these results.
         </p>
       )}
       {error && <p role="alert">{error}</p>}
@@ -362,174 +433,190 @@ export default function StockScreener({
                 {result.screen.second.value}
               </>
             )}
-            . Sorted by that measurement{" "}
+            . Sorted by the first measurement{" "}
             {result.screen.op === "GTE" ? "descending" : "ascending"}.
           </p>
-          <p>
-            Prices are delayed, not executable quotes. “Time not supplied” may
-            mean previous-close fallback; retrieval time is not quote time.
-            Analyst upside is an estimate, not a forecast from Auryn.
+          <p className="small muted">
+            Delayed prices · Analyst upside is an estimate.
           </p>
           {breadth && result.results.length > 0 && (
-            <section
-              className={ui.visualSummary}
-              aria-label="Returned-set day changes"
-            >
-              <div>
-                <h3>Returned-set day changes</h3>
-                <div
-                  className={ui.breadthBar}
-                  role="img"
-                  aria-label={`${breadth.positive} positive, ${breadth.negative} negative, ${breadth.unchanged} unchanged, ${breadth.missing} not supplied among returned stocks`}
-                >
-                  {(
-                    ["positive", "negative", "unchanged", "missing"] as const
-                  ).map((kind) => (
-                    <span
-                      key={kind}
-                      data-kind={kind}
-                      style={{
-                        width: `${(breadth[kind] / result.results.length) * 100}%`,
-                      }}
-                    />
-                  ))}
-                </div>
-                <dl className={ui.breadthLegend}>
-                  {(
-                    ["positive", "negative", "unchanged", "missing"] as const
-                  ).map((kind) => (
-                    <div key={kind} data-kind={kind}>
-                      <dt>{kind === "missing" ? "Not supplied" : kind}</dt>
-                      <dd>{breadth[kind]}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p>
-                  Only the {result.results.length} returned stocks, not
-                  market-wide breadth. Delayed observations may have different
-                  timestamps; see the table.
-                </p>
-              </div>
-              <div>
-                <h3>Observed day change comparisons</h3>
-                <p>
-                  First {comparison.length} rows on this page, in the applied
-                  sort order. Not a performance ranking.
-                </p>
-                {comparison.map((r) => (
+            <details className={ui.scope}>
+              <summary>Day changes across these results</summary>
+              <section
+                className={ui.visualSummary}
+                aria-label="Returned-set day changes"
+              >
+                <div>
+                  <h3>Returned-set day changes</h3>
                   <div
-                    className={ui.comparisonRow}
-                    key={r.ticker}
-                    data-direction={direction(r.changePercent)}
+                    className={ui.breadthBar}
+                    role="img"
+                    aria-label={`${breadth.positive} positive, ${breadth.negative} negative, ${breadth.unchanged} unchanged, ${breadth.missing} not supplied among returned stocks`}
                   >
-                    <span>{r.ticker}</span>
-                    <div className={ui.comparisonTrack} aria-hidden="true">
-                      <i className={ui.zeroGuide} />
-                      {r.changePercent === null ? null : (
-                        <span
-                          className={ui.comparisonBar}
-                          style={{
-                            left:
-                              r.changePercent < 0
-                                ? `${50 - (maxChange ? (Math.abs(r.changePercent) / maxChange) * 50 : 0)}%`
-                                : "50%",
-                            width: `${maxChange ? (Math.abs(r.changePercent) / maxChange) * 50 : 0}%`,
-                          }}
-                        />
-                      )}
-                    </div>
-                    <strong>{value(r.changePercent, "%")}</strong>
+                    {(
+                      ["positive", "negative", "unchanged", "missing"] as const
+                    ).map((kind) => (
+                      <span
+                        key={kind}
+                        data-kind={kind}
+                        style={{
+                          width: `${(breadth[kind] / result.results.length) * 100}%`,
+                        }}
+                      />
+                    ))}
                   </div>
-                ))}
-                <div className={ui.comparisonAxis}>
-                  <span>−{value(maxChange)}%</span>
-                  <span>0</span>
-                  <span>+{value(maxChange)}%</span>
+                  <dl className={ui.breadthLegend}>
+                    {(
+                      ["positive", "negative", "unchanged", "missing"] as const
+                    ).map((kind) => (
+                      <div key={kind} data-kind={kind}>
+                        <dt>{kind === "missing" ? "Not supplied" : kind}</dt>
+                        <dd>{breadth[kind]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p>
+                    Only the {result.results.length} returned stocks, not
+                    market-wide breadth. Delayed observations may have different
+                    timestamps; see the table.
+                  </p>
                 </div>
-              </div>
-            </section>
+                <div>
+                  <h3>Observed day change comparisons</h3>
+                  <p>
+                    First {comparison.length} rows on this page, in the applied
+                    sort order. Not a performance ranking.
+                  </p>
+                  {comparison.map((r) => (
+                    <div
+                      className={ui.comparisonRow}
+                      key={r.ticker}
+                      data-direction={direction(r.changePercent)}
+                    >
+                      <span>{r.ticker}</span>
+                      <div className={ui.comparisonTrack} aria-hidden="true">
+                        <i className={ui.zeroGuide} />
+                        {r.changePercent === null ? null : (
+                          <span
+                            className={ui.comparisonBar}
+                            style={{
+                              left:
+                                r.changePercent < 0
+                                  ? `${50 - (maxChange ? (Math.abs(r.changePercent) / maxChange) * 50 : 0)}%`
+                                  : "50%",
+                              width: `${maxChange ? (Math.abs(r.changePercent) / maxChange) * 50 : 0}%`,
+                            }}
+                          />
+                        )}
+                      </div>
+                      <strong>{value(r.changePercent, "%")}</strong>
+                    </div>
+                  ))}
+                  <div className={ui.comparisonAxis}>
+                    <span>−{value(maxChange)}%</span>
+                    <span>0</span>
+                    <span>+{value(maxChange)}%</span>
+                  </div>
+                </div>
+              </section>
+            </details>
           )}
-          <nav className={s.pagination} aria-label="Screen result pages">
-            <button disabled={page === 0} onClick={() => setPage(page - 1)}>
-              Previous
-            </button>
-            <span>
-              Page {page + 1} of {pages}
-            </span>
-            <button
-              disabled={page + 1 >= pages}
-              onClick={() => setPage(page + 1)}
-            >
-              Next
-            </button>
-          </nav>
+          {pages > 1 && (
+            <nav className={s.pagination} aria-label="Screen result pages">
+              <button disabled={page === 0} onClick={() => setPage(page - 1)}>
+                Previous
+              </button>
+              <span>
+                Page {page + 1} of {pages}
+              </span>
+              <button
+                disabled={page + 1 >= pages}
+                onClick={() => setPage(page + 1)}
+              >
+                Next
+              </button>
+            </nav>
+          )}
           {result.results.length === 0 ? (
             <p>No stocks matched this filter.</p>
           ) : (
-            <div
-              className={s.tableScroll}
-              tabIndex={0}
-              role="region"
-              aria-label="Stock screener results"
+            <ScreenerRows
+              label="Stock screener results"
+              first="Stock"
+              rows={rows.map((r) => compactStock(r, result.screen))}
             >
-              <table className={`${s.table} ${ui.table}`}>
-                <caption>
-                  Returned stock observations · {result.results.length} of{" "}
-                  {result.matched} matches
-                </caption>
-                <thead>
-                  <tr>
-                    <th>Stock</th>
-                    <th>Price · quote units</th>
-                    <th>Price observation (UTC)</th>
-                    <th>Day change</th>
-                    <th>Market cap · USD</th>
-                    <th>Rating analysts</th>
-                    <th>Target upside</th>
-                    <th>1Y return</th>
-                    <th>30D volatility</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.ticker}>
-                      <th>
-                        <Link
-                          href={`/research/${encodeURIComponent(r.ticker)}`}
-                        >
-                          {r.ticker} ↗
-                        </Link>
-                      </th>
-                      <td>{value(r.currentPrice)}</td>
-                      <td>
-                        {r.priceAsOf === null
-                          ? "Time not supplied"
-                          : new Date(r.priceAsOf)
-                              .toISOString()
-                              .replace("T", " ")
-                              .replace(".000Z", "")}
-                      </td>
-                      <td data-direction={direction(r.changePercent)}>
-                        {value(r.changePercent, "%")}
-                      </td>
-                      <td>{value(r.marketCap)}</td>
-                      <td>{value(r.analystCount)}</td>
-                      <td>{value(r.analystTargetUpsidePct, "%")}</td>
-                      <td data-direction={direction(r.return1Y)}>
-                        {value(r.return1Y, "%")}
-                      </td>
-                      <td>{value(r.volatility30D, "%")}</td>
+              <div
+                className={s.tableScroll}
+                tabIndex={0}
+                role="region"
+                aria-label="Stock screener results"
+              >
+                <table className={`${s.table} ${ui.table}`}>
+                  <caption>
+                    Returned stock observations · {result.results.length} of{" "}
+                    {result.matched} matches
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th>Stock</th>
+                      <th>Price · quote units</th>
+                      <th>Price observation (UTC)</th>
+                      <th>Day change</th>
+                      <th>Market cap · USD</th>
+                      <th>Rating analysts</th>
+                      <th>Target upside</th>
+                      <th>1Y return</th>
+                      <th>30D volatility</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={r.ticker}>
+                        <th>
+                          <Link
+                            href={`/research/${encodeURIComponent(r.ticker)}`}
+                          >
+                            {r.ticker} ↗
+                          </Link>
+                        </th>
+                        <td>{value(r.currentPrice)}</td>
+                        <td>
+                          {r.priceAsOf === null
+                            ? "Time not supplied"
+                            : new Date(r.priceAsOf)
+                                .toISOString()
+                                .replace("T", " ")
+                                .replace(".000Z", "")}
+                        </td>
+                        <td data-direction={direction(r.changePercent)}>
+                          {value(r.changePercent, "%")}
+                        </td>
+                        <td>
+                          <ScreenAmount amount={r.marketCap} prefix="$" />
+                        </td>
+                        <td>{value(r.analystCount)}</td>
+                        <td>{value(r.analystTargetUpsidePct, "%")}</td>
+                        <td data-direction={direction(r.return1Y)}>
+                          {value(r.return1Y, "%")}
+                        </td>
+                        <td>{value(r.volatility30D, "%")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </ScreenerRows>
           )}
-          <p className="small muted">
-            Source: {result.source}. Retrieved {result.retrievedAt}. Rating
-            analyst counts and target-price coverage may differ. Non-price
-            metric observation dates are not supplied by this view.
-          </p>
+          <details className={ui.scope}>
+            <summary>Source and price timing</summary>
+            <p className="small muted">
+              {result.source} · Retrieved {result.retrievedAt}. Delayed prices
+              may use the previous close if the price time is missing. Retrieval
+              time differs from quote time. Rating analyst counts and
+              target-price coverage may differ. Non-price metric observation
+              dates are not supplied by this view.
+            </p>
+          </details>
         </div>
       )}
     </section>

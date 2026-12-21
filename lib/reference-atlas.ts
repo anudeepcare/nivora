@@ -9,6 +9,7 @@ import type { Research } from "./types";
 import { adaptiveSettledBars } from "./accumulation-policy-v3.ts";
 import { earningsCalendar } from "./earnings-calendar.ts";
 import { researchBrief } from "./research-brief.ts";
+import { settledResearch } from "./price-reference.ts";
 export type AtlasTarget =
   | "Snapshot"
   | "Financials"
@@ -41,6 +42,7 @@ export function referenceAtlas(
 }
 
 export function atlasEvidence(research: Research, fiscalEnd?: string) {
+  research = settledResearch(research);
   const brief = researchBrief(research);
   const catalyst = earningsCalendar(research, Date.parse(research.retrievedAt));
   const holders = (research.evidence?.holders ?? []).filter(

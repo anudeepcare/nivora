@@ -12,7 +12,10 @@ export function quarterFacts(facts: Fact[], asOf: string): Fact[] {
   const rows = facts
     .filter(
       (f) =>
-        f.start && f.end <= day && f.filed <= day && Number.isFinite(f.value),
+        f?.start &&
+        f.filed >= f.end &&
+        f.filed <= day &&
+        Number.isFinite(f.value),
     )
     .sort((a, b) => compareFinancialFacts(b, a));
   for (const f of rows)
@@ -80,7 +83,7 @@ export function ttmPeriods(facts: Fact[], asOf: string): FinancialPeriod[] {
   const rows = financialPeriods(
       [
         ...quarterFacts(facts, asOf),
-        ...facts.filter((f) => f.scope === "instant"),
+        ...facts.filter((f) => f?.scope === "instant"),
       ],
       "quarterly",
       asOf,
@@ -151,7 +154,10 @@ export function ttmPeriods(facts: Fact[], asOf: string): FinancialPeriod[] {
           operatingCashFlow: sum("operatingCashFlow"),
           capex: sum("capex"),
           fcf: sum("fcf"),
-          margin: revenue && op != null ? (op / revenue) * 100 : null,
+          margin:
+            revenue != null && revenue > 0 && op != null
+              ? (op / revenue) * 100
+              : null,
           ...extended,
           weightedShares: weights,
           eps: null,

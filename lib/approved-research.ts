@@ -1,3 +1,4 @@
+import { settledResearch } from "./price-reference.ts";
 import type { Research } from "./types";
 import { researchEdge } from "./edge-research.ts";
 import { overviewEvidence } from "./overview-evidence.ts";
@@ -40,6 +41,7 @@ export function approvedResearch(
   ownsPosition = false,
   now = Date.parse(r.priceObservedAt ?? r.retrievedAt),
 ) {
+  r = settledResearch(r);
   const edge = researchEdge(r, ownsPosition, now),
     decision = edge.decision,
     evidence = overviewEvidence(r),

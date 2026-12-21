@@ -574,18 +574,18 @@ html[data-theme="dark"] #auryn-app .product[data-shell][data-edition],
 html[data-theme="dark"]
   #auryn-app
   :is(main.ap-public, main.mp-auth, .plans-page) {
-  --ink: #edf2ff;
+  --ink: #e8eef9;
   --text: var(--ink);
-  --muted: #afc1d9;
-  --line: #30405b;
+  --muted: #b3c2da;
+  --line: #33425b;
   --border: var(--line);
-  --chrome-surface: #080d18;
-  --app-background: #090f20;
-  --bg: #090f20;
-  --paper: #111b30;
-  --card: #121e33;
-  --surface: #192940;
-  --surface-2: #1c2a46;
+  --chrome-surface: #080f1c;
+  --app-background: #080f1c;
+  --bg: #080f1c;
+  --paper: #101a2c;
+  --card: #121d30;
+  --surface: #1c2940;
+  --surface-2: #202e48;
   --control-ink: var(--ink);
   --control-muted: var(--muted);
   --control-line: #40526e;
@@ -596,11 +596,11 @@ html[data-theme="dark"]
   --plaid-canvas: var(--bg);
   --plaid-surface: var(--card);
   --plaid-line: var(--line);
-  --auryn-violet: #b7a6ff;
-  --auryn-teal: #54e5cc;
-  --auryn-ochre: #ffcd83;
-  --green: #56e2b8;
-  --red: #ff8b9f;
+  --auryn-violet: #beaeff;
+  --auryn-teal: #5ae5c2;
+  --auryn-ochre: #ffcc86;
+  --green: #5ae5c2;
+  --red: #ff96ab;
   --green-soft: #12373c;
   --red-soft: #412436;
   --blue-soft: #272953;
@@ -616,8 +616,8 @@ html[data-theme="dark"]
   #auryn-app
   main:is(.ap-public.public-reading-layout, .mp-auth[data-auth-mode]) {
   background:
-    radial-gradient(ellipse 76% 460px at 95% 0, #3e31a02b, transparent),
-    radial-gradient(ellipse 90% 540px at 0% 100px, #0ca3971e, transparent),
+    radial-gradient(ellipse 76% 460px at 95% 0, #5a43b42a, transparent),
+    radial-gradient(ellipse 90% 540px at 0% 100px, #0ca39718, transparent),
     var(--bg);
   color: var(--ink);
 }

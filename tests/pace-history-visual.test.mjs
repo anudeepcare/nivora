@@ -41,29 +41,31 @@ function render(durationRange = null, empty = false) {
       worstDownside: null,
       count: 0,
     }));
+  const research = {
+    history: [],
+    retrievedAt: "2026-11-18T22:00:00Z",
+    company: { assetType: "stock", currency: "USD", exchange: "NASDAQ" },
+    quote: { currency: "USD" },
+    facts: [],
+  };
   const Component = new Function(
     "React",
     "useMemo",
     "useState",
-    "paceHistoryInsights",
+    "reportPaceHistoryInsights",
     "styles",
     js + ";return PaceHistoryInsights;",
   )(
     React,
     (fn) => fn(),
     () => [2, () => {}],
-    () => data,
+    (input) => {
+      assert.strictEqual(input, research, "Pace must evaluate the complete dated report");
+      return data;
+    },
     new Proxy({}, { get: (_, k) => k }),
   );
-  return renderToStaticMarkup(
-    React.createElement(Component, {
-      research: {
-        history: [],
-        retrievedAt: "2026-11-18",
-        company: { assetType: "stock" },
-      },
-    }),
-  );
+  return renderToStaticMarkup(React.createElement(Component, { research }));
 }
 test("Pace visual renders signed measured outcomes with explicit small samples, no bar for missing horizon", () => {
   const html = render();

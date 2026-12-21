@@ -11,11 +11,11 @@ export default function ScreenerCatalog({
   const [kind, setKind] = useState<CatalogKind | null>(null);
   return (
     <details>
-      <summary>Explore available fields and screen ideas</summary>
+      <summary>Fields and screen ideas</summary>
       <p className={s.note}>
-        Discover the provider catalog and curated presets, not your saved
-        screens. These plans are inspected here, not executed. Current AURYN
-        screen controls support a smaller validated subset.
+        These are provider examples, not your saved screens. They are shown for
+        reference and not executed. Some fields are unavailable in the filter
+        menu.
       </p>
       <div
         className="auryn-detail-tabs"
@@ -86,6 +86,7 @@ function CatalogContent({
         <label>
           Find {kind === "fields" ? "a field" : "a screen"}
           <input
+            type="search"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -166,23 +167,27 @@ function CatalogContent({
         >
           Check catalog again
         </button>
-        <button
-          type="button"
-          disabled={page === 0}
-          onClick={() => setPage((p) => p - 1)}
-        >
-          Previous
-        </button>
-        <span>
-          Page {page + 1} of {Math.max(1, Math.ceil(total / 20))}
-        </span>
-        <button
-          type="button"
-          disabled={(page + 1) * 20 >= total}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          Next
-        </button>
+        {total > 20 && (
+          <>
+            <button
+              type="button"
+              disabled={page === 0}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              Previous
+            </button>
+            <span>
+              Page {page + 1} of {Math.max(1, Math.ceil(total / 20))}
+            </span>
+            <button
+              type="button"
+              disabled={(page + 1) * 20 >= total}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </button>
+          </>
+        )}
       </div>
       <details>
         <summary>Source and freshness</summary>

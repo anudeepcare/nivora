@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import type { Research } from "@/lib/types";
-import { professionalStudies } from "@/lib/professional-studies";
+import { reportProfessionalStudies } from "@/lib/professional-studies";
 import { researchDecision } from "@/lib/decision-research";
 import { amount, percent, dateLabel } from "@/lib/format";
 export default function ProfessionalContext({
@@ -11,15 +11,7 @@ export default function ProfessionalContext({
   research: Research;
   compact?: boolean;
 }) {
-  const s = useMemo(
-      () =>
-        professionalStudies(
-          r.history,
-          r.retrievedAt,
-          r.company.assetType === "crypto" ? 365 : 252,
-        ),
-      [r],
-    ),
+  const s = useMemo(() => reportProfessionalStudies(r), [r]),
     d = useMemo(() => researchDecision(r), [r]);
   const metric = (id: string) =>
       d.lenses.flatMap((l) => l.metrics).find((m) => m.id === id)?.value ??

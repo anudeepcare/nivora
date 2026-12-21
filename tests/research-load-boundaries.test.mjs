@@ -34,7 +34,11 @@ test("inactive heavy research evidence modules are dynamic import boundaries, no
       name + " remains reachable",
     );
   }
-  assert.match(source, /loading: \(\) => <p role="status">Opening evidence/);
+  assert.match(source, /loading: \(\) => <PanelProgress label="Opening evidence"/);
+  const progress = fs.readFileSync("components/PanelProgress.tsx", "utf8");
+  assert.match(progress, /role="status"/);
+  assert.match(progress, /<span>\{label\}<\/span>/);
+  assert.match(fs.readFileSync("components/PanelProgress.module.css","utf8"), /prefers-reduced-motion: reduce/);
   assert.match(source, /label="Options research"/);
   assert.match(source, /title: "Positioning & history"/);
   assert.match(source, /title: "Chain, gamma & practice"/);

@@ -1,3 +1,4 @@
+import { screenerRows } from "./helpers/screener-rows.mjs";
 import { providerFixtureFunction } from "./helpers/sentisense-transport.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -316,6 +317,7 @@ test("ETF submit flows through actual route, server DTO and React render with sa
     "etfFields",
     "etfScreenInput",
     "s",
+    ...Object.keys(screenerRows),
     js + ";return EtfScreener",
   )(
     () => () => null,
@@ -326,6 +328,7 @@ test("ETF submit flows through actual route, server DTO and React render with sa
     etfFields,
     etfScreenInput,
     new Proxy({}, { get: (_, k) => k }),
+    ...Object.values(screenerRows),
   );
   const tree = () => {
     cursor = 0;

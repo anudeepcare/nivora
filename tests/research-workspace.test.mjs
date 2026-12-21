@@ -52,6 +52,10 @@ test("research workspace mounts only chosen evidence and buttons switch actual c
   assert.equal(preserved[0].props.hidden, true);
   assert.equal(preserved[1].props.hidden, false);
   assert.equal(preserved[0].props.children, "dated-calendar");
+  const reduced = mod.exports.default({ label: "Events", views: views.slice(0, 1) });
+  assert.equal(region(reduced).props.children, "dated-calendar");
+  assert.equal(group(reduced).props.children[0].props["aria-pressed"], true);
+  assert.equal(reduced.props.children.find(node => node.type === "label").props.children[1].props.value, 0);
 });
 test("Ownership retains unique evidence and controls without duplicated investment-case rendering", () => {
   const s = fs.readFileSync("components/Research.tsx", "utf8");

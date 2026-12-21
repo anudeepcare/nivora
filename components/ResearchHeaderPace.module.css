@@ -459,3 +459,67 @@
     font-size: 22px;
   }
 }
+
+.expandQuote {
+  display: none;
+}
+
+/* Keep price, freshness, company switching and watch access visible in one
+   compact mast. The secondary market context stays available on demand. */
+@media (max-width: 700px) {
+  .header[data-company-mast][data-quote-expanded] {
+    grid-template-columns: minmax(0, 1fr) auto 44px;
+    grid-template-areas: "identity metrics watch" "stamp pace expand";
+  }
+  .header[data-company-mast][data-quote-expanded="false"] {
+    grid-template-areas: "identity metrics watch" "stamp stamp expand";
+  }
+  .header[data-quote-expanded="false"] .paceMobile,
+  .header[data-quote-expanded="false"] + :global(details[data-quote-context]) {
+    display: none;
+  }
+  .header[data-quote-expanded="true"] .identity.identity h1 {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+  .header[data-quote-expanded] .expandQuote {
+    display: flex;
+    grid-area: expand;
+    justify-self: end;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 550;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    color: var(--journal-accent, var(--muted));
+    cursor: pointer;
+  }
+  .header[data-quote-expanded] .expandQuote > span {
+    display: none;
+  }
+  .header[data-quote-expanded="false"] .expandQuote {
+    width: max-content;
+    grid-column: 2 / -1;
+    justify-content: flex-end;
+  }
+  .header[data-quote-expanded="false"] .expandQuote > span {
+    display: inline;
+  }
+  .header[data-quote-expanded="false"] .quote.quote > :global(.data-stamp) {
+    padding-inline-end: 32px;
+  }
+  .expandQuote svg {
+    transform: rotate(90deg);
+  }
+  .expandQuote[aria-expanded="true"] svg {
+    transform: rotate(-90deg);
+  }
+}

@@ -41,9 +41,19 @@ test('features are scale invariant and insufficient observations cannot fabricat
 });
 test('Research perspective used by downstream assessments reads the enabled engine',()=>{
  const fixture=fixtures[0];
- const r={company:{symbol:fixture.symbol,assetType:'stock'},quote:{price:293.69,currency:'USD',asOf:'2026-11-06'},history:fixture.bars,facts:[],retrievedAt:at};
+ const r={company:{symbol:fixture.symbol,assetType:'stock',exchange:'NASDAQ',currency:'USD'},quote:{price:293.69,currency:'USD',asOf:'2026-11-06'},history:fixture.bars,facts:[],retrievedAt:at};
  assert.equal(perspective(r).dca.forming.multiplier,researchAccumulation(fixture.bars,at).forming.multiplier);
  assert.equal(perspective(r).dca.version,'monthly-v6');
+ assert.equal(perspective(r).dca.forming.multiplier,golden.find(row=>row.symbol===fixture.symbol).expected);
+});
+test('a mismatched or unknown listing currency cannot produce a downstream Pace reading',()=>{
+ const fixture=fixtures[0];
+ for (const currency of [undefined,'EUR']) {
+  const r={company:{symbol:fixture.symbol,assetType:'stock',exchange:'NASDAQ',currency},quote:{price:293.69,currency:'USD',asOf:'2026-11-06'},history:fixture.bars,facts:[],retrievedAt:at};
+  const {forming,confirmed}=perspective(r).dca;
+  assert.equal(forming,null);
+  assert.equal(confirmed,null);
+ }
 });
 test('public observations retain v5 and v6 separately without weakening write permissions',async()=>{
  const db=new PGlite();try{

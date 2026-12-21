@@ -1,13 +1,9 @@
 import type { Research } from "./types";
-import { professionalStudies } from "./professional-studies.ts";
-import { advancedStudies } from "./advanced-research.ts";
+import { reportProfessionalStudies } from "./professional-studies.ts";
+import { reportAdvancedStudies } from "./advanced-research.ts";
 export function riskBrief(r: Research) {
-  const s = professionalStudies(
-      r.history,
-      r.retrievedAt,
-      r.company.assetType === "crypto" ? 365 : 252,
-    ),
-    a = advancedStudies(r.history, r.retrievedAt);
+  const s = reportProfessionalStudies(r),
+    a = reportAdvancedStudies(r);
   return {
     asOf: a.asOf,
     observations: a.count,

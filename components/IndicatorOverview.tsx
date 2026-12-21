@@ -2,7 +2,7 @@
 import { useMemo, useState, useId } from "react";
 import type { Research } from "@/lib/types";
 import { businessIndicatorOverview } from "@/lib/business-indicator-overview";
-import { indicatorOverview } from "@/lib/indicator-overview";
+import { reportIndicatorOverview } from "@/lib/indicator-overview";
 import { dateLabel } from "@/lib/format";
 import wall from "./DirectResearchLenses.module.css";
 import styles from "./ResearchLens.module.css";
@@ -16,10 +16,7 @@ export default function IndicatorOverview({
   const [density, setDensity] = useState("Trends");
   const [family, setFamily] = useState("all");
   const prefix = useId();
-  const rows = useMemo(
-    () => indicatorOverview(research.history, research.retrievedAt),
-    [research.history, research.retrievedAt],
-  );
+  const rows = useMemo(() => reportIndicatorOverview(research), [research]);
   const business = useMemo(
     () => businessIndicatorOverview(research),
     [research],

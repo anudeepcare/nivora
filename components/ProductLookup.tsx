@@ -38,6 +38,7 @@ export default function ProductLookup({
     request?.mode === "company" &&
     received &&
     "symbol" in received &&
+    Array.isArray(received.products) &&
     received.symbol === request.value &&
     received.symbol === companySymbol
       ? {
@@ -46,10 +47,18 @@ export default function ProductLookup({
           data: received,
           retrievedAt: received.retrievedAt,
         }
-      : received &&
+      : request &&
+          request.mode !== "company" &&
+          received &&
           "mode" in received &&
-          received.mode === request?.mode &&
-          received.value === request?.value
+          received.value === request.value &&
+          ((request.mode === "search" &&
+            !companySymbol &&
+            received.mode === "search" &&
+            Array.isArray(received.data)) ||
+            (request.mode === "detail" &&
+              received.mode === "detail" &&
+              received.data?.handle === request.value))
         ? received
         : null;
   const product = reply?.mode === "detail" ? reply.data : null;
@@ -64,56 +73,54 @@ export default function ProductLookup({
           ? `${companySymbol} · linked products & apps`
           : "Product lookup · makers & conversation"}
       </summary>
-      {companySymbol && (
+      {companySymbol ? (
         <>
-          <button
-            type="button"
-            disabled={resource.loading}
-            onClick={() =>
-              setRequest({ mode: "company", value: companySymbol })
-            }
-          >
-            Load linked products
-          </button>
+          {request?.mode !== "company" && (
+            <button
+              type="button"
+              onClick={() =>
+                setRequest({ mode: "company", value: companySymbol })
+              }
+            >
+              {request ? "Back to linked products" : "Load linked products"}
+            </button>
+          )}
+          <p>These links indicate an association, not ownership.</p>
+        </>
+      ) : (
+        <>
           <p>
-            Provider-curated associations, not ownership or a complete product
-            catalog. App tracking does not establish usage or revenue.
+            Search across companies by public product name. Keep personal and
+            account details out of searches.
           </p>
+          <form
+            className={s.form}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = productQuery(input);
+              if (q) setRequest({ mode: "search", value: q });
+            }}
+          >
+            <label>
+              Product name
+              <input
+                type="search"
+                value={input}
+                maxLength={80}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="e.g. ChatGPT or GeForce"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={!productQuery(input) || resource.loading}
+            >
+              Find products
+            </button>
+          </form>
         </>
       )}
-      <p>
-        Research a known product by name. Products are not tickers; a maker or
-        associated company is a separate entity. Enter public product names
-        only, not personal or account information.
-      </p>
-      <form
-        className={s.form}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const q = productQuery(input);
-          if (q) setRequest({ mode: "search", value: q });
-        }}
-      >
-        <label>
-          Product name
-          <input
-            type="search"
-            value={input}
-            maxLength={80}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="e.g. ChatGPT or GeForce"
-          />
-        </label>
-        <button
-          type="submit"
-          disabled={!productQuery(input) || resource.loading}
-        >
-          Find products
-        </button>
-      </form>
-      {!request ? (
-        <p>No search runs until you submit a name.</p>
-      ) : resource.loading ? (
+      {!request ? null : resource.loading ? (
         <p role="status">Loading product evidence…</p>
       ) : resource.error ? (
         <div role="status">
@@ -122,31 +129,38 @@ export default function ProductLookup({
             Retry lookup
           </button>
         </div>
-      ) : reply?.mode === "company" ? (
-        <>
+      ) : !reply ? (
+        <div role="status">
           <p>
-            {reply.data.products.length} matching products among{" "}
-            {reply.data.returnedEntities} returned related entities. Source
-            observation date is not supplied.
+            We couldn’t verify this result for {companySymbol ?? request.value}.
           </p>
-          <ul className={s.matches}>
-            {reply.data.products.map((item) => (
-              <li key={item.handle}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setRequest({ mode: "detail", value: item.handle })
-                  }
-                >
-                  {item.name}
-                </button>
-                <span>
-                  {item.trackedApp ? "Tracked iOS app" : "Product"} ·{" "}
-                  {item.handle}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <button type="button" onClick={() => resource.refresh()}>
+            Retry lookup
+          </button>
+        </div>
+      ) : reply.mode === "company" ? (
+        <>
+          {reply.data.products.length > 0 && (
+            <ul className={s.matches}>
+              {reply.data.products.map((item) => (
+                <li key={item.handle}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRequest({ mode: "detail", value: item.handle })
+                    }
+                  >
+                    {item.name}
+                  </button>
+                  <span>
+                    {item.trackedApp
+                      ? "Tracked iOS app"
+                      : (item.category?.replaceAll("_", " ") ?? "Product")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
           {!reply.data.products.length && (
             <p>
               No matching products were returned in this limited relationship
@@ -167,6 +181,11 @@ export default function ProductLookup({
           </button>
           <details data-info-disclosure>
             <summary>Source &amp; coverage</summary>
+            <p>
+              {reply.data.products.length} products shown from{" "}
+              {reply.data.returnedEntities} related entities. Tracking an app
+              does not establish usage or revenue.
+            </p>
             <p>
               SentiSense entity relationships for {reply.data.symbol}. Retrieved{" "}
               {new Date(reply.retrievedAt).toLocaleString()}. Session reuse is

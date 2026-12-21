@@ -42,21 +42,31 @@ export async function POST(request: Request) {
           continue;
         scanned++;
         await backgroundWork(async () => {
-          const result = await checkAlerts(db, id, undefined, run);
-          checked += result.checked;
-          unavailable += result.errors.length;
-          if (run.open() && (settings.digest || settings.portfolioDrop)) {
-            const summary = await checkBrief(
-              db,
-              id,
-              {
-                ...settings,
-                portfolioDrop: access.features.portfolio
-                  ? settings.portfolioDrop
-                  : 0,
-              },
-              run,
-            );
+          // Share a bounded quote cache across manual rules and holdings.
+          // A broken custom rule must not cancel an unrelated daily brief.
+          const portfolio = access.features.portfolio === true;
+          const options = {
+            ...settings,
+            portfolioDrop: portfolio ? settings.portfolioDrop : 0,
+            holdingMoves: portfolio && settings.holdingMoves,
+            portfolioBrief:
+              portfolio && settings.email && settings.portfolioBrief,
+          };
+          try {
+            const result = await checkAlerts(db, id, undefined, run);
+            checked += result.checked;
+            unavailable += result.errors.length;
+          } catch {
+            unavailable++;
+          }
+          if (
+            run.open() &&
+            (options.digest ||
+              options.portfolioDrop ||
+              options.holdingMoves ||
+              options.portfolioBrief)
+          ) {
+            const summary = await checkBrief(db, id, options, run);
             unavailable += summary.failed;
           }
         });

@@ -90,6 +90,7 @@ export default function Search({
   }, [showResults, selected, listId]);
   useEffect(() => {
     const close = (e: PointerEvent) => {
+      if (dialog && !dialog.open) return;
       const target = e.target as Node;
       if (
         !box.current?.contains(target) &&
@@ -101,6 +102,7 @@ export default function Search({
     const reset = () => {
       setOpen(false);
       setQuery("");
+      setSelectedKey(null);
     };
     dialog?.addEventListener("close", reset);
     document.addEventListener("pointerdown", close);

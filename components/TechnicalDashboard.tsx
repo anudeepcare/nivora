@@ -6,11 +6,11 @@ import { useMemo, useRef } from "react";
 import { X } from "lucide-react";
 import type { Research } from "@/lib/types";
 import { perspective } from "@/lib/analysis";
-import { technicalContext } from "@/lib/technical-context";
-import { priceStudies } from "@/lib/price-studies";
-import { expandedStudies } from "@/lib/technical-expanded";
-import { advancedStudies } from "@/lib/advanced-research";
-import { professionalStudies } from "@/lib/professional-studies";
+import { reportTechnicalContext } from "@/lib/technical-context";
+import { reportPriceStudies } from "@/lib/price-studies";
+import { reportExpandedStudies } from "@/lib/technical-expanded";
+import { reportAdvancedStudies } from "@/lib/advanced-research";
+import { reportProfessionalStudies } from "@/lib/professional-studies";
 import { amount, percent, dateLabel } from "@/lib/format";
 import TechnicalLevels from "./TechnicalLevels";
 import TechnicalLevelMap from "./TechnicalLevelMap";
@@ -22,38 +22,13 @@ export default function TechnicalDashboard({
   chart?: React.ReactNode;
 }) {
   const p = useMemo(() => perspective(r), [r]),
-    s = useMemo(
-      () => priceStudies(r.history, r.retrievedAt),
-      [r.history, r.retrievedAt],
-    ),
-    x = useMemo(
-      () => expandedStudies(r.history, r.retrievedAt),
-      [r.history, r.retrievedAt],
-    ),
-    a = useMemo(
-      () => advancedStudies(r.history, r.retrievedAt),
-      [r.history, r.retrievedAt],
-    ),
-    pro = useMemo(
-      () =>
-        professionalStudies(
-          r.history,
-          r.retrievedAt,
-          r.company.assetType === "crypto" ? 365 : 252,
-        ),
-      [r.history, r.retrievedAt, r.company.assetType],
-    ),
+    s = useMemo(() => reportPriceStudies(r), [r]),
+    x = useMemo(() => reportExpandedStudies(r), [r]),
+    a = useMemo(() => reportAdvancedStudies(r), [r]),
+    pro = useMemo(() => reportProfessionalStudies(r), [r]),
     dialog = useRef<HTMLDialogElement>(null),
     currency = r.quote.currency;
-  const extra = useMemo(
-    () =>
-      technicalContext(
-        r.history,
-        r.retrievedAt,
-        r.company.assetType === "crypto" ? "crypto" : "us-equity",
-      ),
-    [r.history, r.retrievedAt, r.company.assetType],
-  );
+  const extra = useMemo(() => reportTechnicalContext(r), [r]);
   const n = (v: number | null | undefined, suffix = "") =>
       v == null ? "Not established" : v.toFixed(2) + suffix,
     m = (v: number | null | undefined) =>

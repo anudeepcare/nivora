@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import type { Research } from "@/lib/types";
-import { paceHistoryInsights } from "@/lib/pace-history-insights";
+import { reportPaceHistoryInsights } from "@/lib/pace-history-insights";
 import styles from "./PaceHistoryInsights.module.css";
 const zoneLabel = (zone: number) => (zone === 0 ? "P0 · Pause" : `P${zone}`);
 const durationLabel = (range: readonly number[] | null) => {
@@ -21,15 +21,7 @@ export default function PaceHistoryInsights({
 }: {
   research: Research;
 }) {
-  const data = useMemo(
-    () =>
-      paceHistoryInsights(
-        research.history,
-        research.retrievedAt,
-        research.company.assetType === "crypto" ? "crypto" : "us-equity",
-      ),
-    [research.history, research.retrievedAt, research.company.assetType],
-  );
+  const data = useMemo(() => reportPaceHistoryInsights(research), [research]);
   const latest = data.rows.at(-1);
   const [choice, setSelected] = useState<number | null>(null);
   const selected =
