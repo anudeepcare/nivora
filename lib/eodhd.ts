@@ -364,6 +364,7 @@ export async function eodCompanyData(
 export type EodNews = {
   items: {
     date: string;
+    publishedAt?: string;
     title: string;
     url: string;
     sentiment: number | null;
@@ -391,6 +392,12 @@ export async function eodNews(symbol: string): Promise<EodNews> {
       return [
         {
           date: String(x.date).slice(0, 10),
+          // Keep the original display date. Alerts require an unambiguous instant.
+          publishedAt: /[T ]\d\d:\d\d.*(?:Z|[+-]\d\d:?\d\d)$/i.test(
+            String(x.date),
+          )
+            ? new Date(Date.parse(x.date)).toISOString()
+            : undefined,
           title: String(x.title ?? "").slice(0, 400),
           url: u.href,
           sentiment:

@@ -30,3 +30,20 @@ self.addEventListener("fetch", (event) => {
     ),
   );
 });
+
+// The server applies the subscriber's preview setting. Never follow payload URLs.
+self.addEventListener("push", event => {
+  let item;
+  try { item = event.data?.json(); } catch { /* show a private fallback */ }
+  const plain = (s, n) => typeof s === "string" ? s.trim().slice(0,n) : "";
+  event.waitUntil(self.registration.showNotification(plain(item?.title,90) || "AURYN", {
+    body: plain(item?.body,200) || "Open your alerts for an update.",
+    icon: "/icon-192-v2.png",
+    tag: plain(item?.tag,120) || undefined,
+  }));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const url = new URL("/alerts", self.location.origin).href;
+  event.waitUntil(self.clients.openWindow(url));
+});

@@ -25,7 +25,8 @@
     "next": "15.5.28",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "stripe": "23.0.1"
+    "stripe": "23.0.1",
+    "web-push": "3.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.3.14",

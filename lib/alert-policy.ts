@@ -90,6 +90,7 @@ export function evaluateAlert(
           detail: `Completed month ${input.month}. Confirmed price zone. Review business evidence and risks before buying; this zone alone does not authorize a purchase.`,
         }
       : null;
+  if (rule.type !== "price-above" && rule.type !== "price-below") return null;
   if (input.stale || input.price == null || rule.threshold == null) return null;
   const hit =
     rule.type === "price-above"

@@ -1,3 +1,5 @@
+import { online } from "@/lib/notification-account";
+import { accessDb, requestAccess } from "@/lib/access-server";
 import { account, failure, HttpError, privateJson, limit } from "@/lib/server";
 import { checkAlerts } from "@/lib/monitor";
 export async function GET(request: Request) {
@@ -25,8 +27,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     if (body?.op === "read") await limit(`alert-read:${user.id}`, 30, 60000);
     else await limit(`alerts:${user.id}`, 2, 60000);
-    if (body?.op === "check")
-      return privateJson(await checkAlerts(db, user.id, request));
+    if (body?.op === "check") {
+      const trusted =
+        online() && !(await requestAccess(request, user.id)).preview;
+      return privateJson(
+        await checkAlerts(trusted ? accessDb() : db, user.id, request),
+      );
+    }
     if (body?.op === "read") {
       const r = await db
         .from("auryn_alert_events")

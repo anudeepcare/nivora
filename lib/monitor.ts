@@ -2,18 +2,111 @@ import { checkExposureAlert } from "./exposure-monitor";
 import type { MarketCapture } from "./market-workspace-server";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { AlertRule } from "./documents";
-import { research } from "./providers";
+import { cleanDocument, type AlertRule } from "./documents";
+import { getAccess, requestAccess } from "./access-server";
+import { allowMarketUser } from "./shared-market";
+import { quoteHealth } from "./quote-health";
+import { researchDecision } from "./decision-research";
+import {
+  compareReading,
+  dayMove,
+  dayEvent,
+  headlineEvent,
+  type UpdateEvent,
+} from "./alert-updates";
+import { research, quote } from "./providers";
 import { canonical } from "./canonical";
-import { eodEnabled, eodRequest } from "./eodhd";
+import { eodEnabled, eodRequest, eodNews } from "./eodhd";
 import { eodTicker } from "./eodhd-normalize";
 import { calendarHighlights, marketDay } from "./home-feed";
 import { latestFinancialEvidence } from "./analysis";
 import { evaluateAlert } from "./alert-policy";
+/** A single job owns these caches. Only provider data is shared, never user state.
+ * Existing distributed provider limits still apply to every underlying request.
+ */
+export function createAlertRun(
+  maxSources = 12,
+  deadlineMs = Date.now() + 40000,
+) {
+  let remaining =
+    Number.isSafeInteger(maxSources) && maxSources >= 0 ? maxSources : 0;
+  const open = () => Number.isFinite(deadlineMs) && Date.now() < deadlineMs;
+  function shared<T>(load: (symbol: string) => Promise<T>) {
+    const entries = new Map<string, Promise<T>>();
+    const read = (symbol: string) => {
+      if (!open()) throw Error("Alert job time limit reached.");
+      const ready = entries.get(symbol);
+      if (ready) return ready;
+      if (!remaining) throw Error("Alert source budget reached.");
+      remaining--;
+      // Cache failures for this cycle too. Avoid hammering a failing source.
+      const reading = load(symbol);
+      entries.set(symbol, reading);
+      return reading;
+    };
+    return Object.assign(read, {
+      cached: (symbol: string) => entries.has(symbol),
+    });
+  }
+  return {
+    open,
+    remaining: () => remaining,
+    quote: shared(quote),
+    report: shared(research),
+    news: shared(eodNews),
+    calendar: shared(async (symbol) => {
+      const from = marketDay();
+      return eodRequest(
+        "calendar/earnings",
+        {
+          symbols: eodTicker(symbol),
+          from,
+          to: new Date(Date.parse(from) + 30 * 86400000)
+            .toISOString()
+            .slice(0, 10),
+        },
+        300000,
+      );
+    }),
+  };
+}
+
+export async function alertQuotes(
+  run: ReturnType<typeof createAlertRun>,
+  symbols: string[],
+) {
+  const rows: Record<string, Awaited<ReturnType<typeof quote>>> = Object.create(
+    null,
+  );
+  const queue = [...new Set(symbols)];
+  // Portfolio alerts require every holding. Don't spend a partial budget when
+  // the caller cannot possibly receive complete coverage during this run.
+  if (
+    queue.filter((symbol) => !run.quote.cached(symbol)).length > run.remaining()
+  )
+    return rows;
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(queue.length, 3) }, async () => {
+      while (next < queue.length && run.open()) {
+        const symbol = queue[next++];
+        try {
+          const row = await run.quote(symbol);
+          if (row.company.symbol === symbol) rows[symbol] = row;
+        } catch {
+          // An absent key represents unavailable coverage, never a zero price.
+        }
+      }
+    }),
+  );
+  return rows;
+}
+
 export async function checkAlerts(
   db: SupabaseClient,
   userId: string,
   request?: Request,
+  run?: ReturnType<typeof createAlertRun>,
 ) {
   const rules = await db
     .from("auryn_documents")
@@ -28,9 +121,12 @@ export async function checkAlerts(
   const enabled = (rules.data ?? [])
     .filter((v) => v.body?.enabled)
     .sort((a, b) => a.key.localeCompare(b.key));
-  const cursorKey = "internal:alert-monitor-cursor";
+  const cursorKey = run
+    ? "internal:scheduled-alert-cursor"
+    : "internal:alert-monitor-cursor";
+  const rotate = enabled.length > 12 || (!!run && enabled.length > 1);
   let batch = enabled.slice(0, 12);
-  if (enabled.length > 12) {
+  if (rotate) {
     const cursor = await db
       .from("auryn_documents")
       .select("body")
@@ -54,10 +150,65 @@ export async function checkAlerts(
   const errors: string[] = [];
   const exposureSources = new Map<string, Promise<MarketCapture>>();
   const sources = new Map<string, Awaited<ReturnType<typeof research>>>();
+  let newsAllowed: Promise<boolean> | undefined;
+  const write = async (event: UpdateEvent, ruleKey: string) => {
+    const saved = await db
+      .from("auryn_alert_events")
+      .upsert(
+        { ...event, user_id: userId, rule_key: ruleKey },
+        { onConflict: "user_id,rule_key,event_key", ignoreDuplicates: true },
+      )
+      .select("id");
+    if (saved.error) throw Error("Could not persist the alert.");
+    created += saved.data?.length ?? 0;
+  };
+  let attempted = 0;
   for (const record of batch) {
+    if (run && !run.open()) {
+      errors.push("Alert time budget reached. Remaining checks are pending.");
+      break;
+    }
+    let rule = record.body as AlertRule;
+    // Users can also save rows directly through their own database policy.
+    // Revalidate rules before a client check or multi-account service read.
+    if (run || request) {
+      try {
+        rule = cleanDocument("alert", record.body) as AlertRule;
+        if (!rule.enabled) throw Error("Invalid rule.");
+      } catch {
+        errors.push(
+          "A saved rule needs a valid symbol, condition and threshold.",
+        );
+        attempted++;
+        continue;
+      }
+    }
+    const quoteRule =
+      rule.type === "day-down" ||
+      rule.type === "day-up" ||
+      rule.type === "price-below" ||
+      rule.type === "price-above";
+    const newsRule =
+      rule.type === "company-news" ||
+      rule.type === "insider-news" ||
+      rule.type === "analyst-news";
+    // A suspended run must resume with the first unattempted rule.
+    if (
+      run &&
+      !run.remaining() &&
+      !(quoteRule ? run.quote : newsRule ? run.news : run.report).cached(
+        rule.symbol,
+      )
+    ) {
+      errors.push(
+        "The source budget is exhausted. Remaining checks are pending.",
+      );
+      break;
+    }
+    attempted++;
     // Checkpoint only the rule about to be attempted. A terminated request
     // resumes its unattempted tail on the next invocation.
-    if (enabled.length > 12) {
+    if (rotate) {
       const saved = await db.from("auryn_documents").upsert(
         {
           user_id: userId,
@@ -75,9 +226,12 @@ export async function checkAlerts(
       );
       if (saved.error) throw Error("Alert continuation could not be saved.");
     }
-    const rule = record.body as AlertRule;
     try {
       if (rule.type.startsWith("exposure-")) {
+        if (run) {
+          errors.push(rule.symbol + " exposure requires an interactive check.");
+          continue;
+        }
         const result = await checkExposureAlert(
           db,
           userId,
@@ -90,9 +244,75 @@ export async function checkAlerts(
         if (result.error) errors.push(result.error);
         continue;
       }
+      if (quoteRule) {
+        const row = await (run ? run.quote(rule.symbol) : quote(rule.symbol));
+        const q = quoteHealth(row.quote);
+        if (
+          !q ||
+          q.stale ||
+          q.price == null ||
+          row.company.symbol !== rule.symbol ||
+          q.currency !== "USD"
+        ) {
+          errors.push(rule.symbol + " needs a fresh, matching USD quote.");
+          continue;
+        }
+        let event: UpdateEvent | null;
+        if (rule.type === "day-down" || rule.type === "day-up") {
+          if (dayMove(rule.symbol, q) === null) {
+            errors.push(
+              rule.symbol +
+                " needs a current session change or previous close.",
+            );
+            continue;
+          }
+          event = dayEvent(rule, q);
+        } else {
+          event = evaluateAlert(
+            rule,
+            {
+              snapshotId: createHash("sha256")
+                .update(JSON.stringify([rule.symbol, q]))
+                .digest("hex"),
+              price: q.price,
+              stale: q.stale,
+              monthly: null,
+              month: null,
+              filings: [],
+            },
+            record.created_at,
+          );
+        }
+        if (event) await write(event, record.key);
+        checked++;
+        continue;
+      }
+      if (newsRule) {
+        newsAllowed ??= (async () => {
+          const access = request
+            ? await requestAccess(request, userId)
+            : await getAccess(userId);
+          return (
+            !access.sampleOnly &&
+            access.features.news &&
+            (await allowMarketUser(userId))
+          );
+        })();
+        if (!(await newsAllowed)) {
+          errors.push(rule.symbol + " requires available news access.");
+          continue;
+        }
+        const source = run
+          ? await run.news(rule.symbol)
+          : await eodNews(rule.symbol);
+        const event = headlineEvent(rule, source.items, record.created_at);
+        if (event) await write(event, record.key);
+        checked++;
+        continue;
+      }
       let r = sources.get(rule.symbol);
       if (!r) {
-        r = await research(rule.symbol);
+        r = await (run ? run.report(rule.symbol) : research(rule.symbol));
         sources.set(rule.symbol, r);
       }
       let earnings =
@@ -104,11 +324,13 @@ export async function checkAlerts(
             .toISOString()
             .slice(0, 10);
         try {
-          const raw = await eodRequest(
-            "calendar/earnings",
-            { symbols: eodTicker(rule.symbol), from, to },
-            300000,
-          );
+          const raw = run
+            ? await run.calendar(rule.symbol)
+            : await eodRequest(
+                "calendar/earnings",
+                { symbols: eodTicker(rule.symbol), from, to },
+                300000,
+              );
           earnings = calendarHighlights(raw, null, [rule.symbol], from, to).map(
             (e) => ({
               date: e.date,
@@ -125,6 +347,86 @@ export async function checkAlerts(
         }
       }
       const c = canonical(r);
+      if (rule.type === "pace-change" || rule.type === "atlas-change") {
+        const pace = rule.type === "pace-change";
+        const score = pace ? null : researchDecision(r, "Balanced");
+        const value = pace ? c.monthly?.multiplier : score?.overall;
+        const at = pace ? c.monthly?.month : r.retrievedAt;
+        if (
+          value == null ||
+          !at ||
+          (!pace && (r.quote.stale || !score?.period))
+        ) {
+          errors.push(
+            rule.symbol +
+              " needs a complete " +
+              (pace ? "monthly Pace reading." : "Balanced score."),
+          );
+          continue;
+        }
+        // Exclude changed evidence coverage and model revisions from movement alerts.
+        const basis = pace
+          ? (c.monthly?.policyVersion ?? c.policy)
+          : JSON.stringify([
+              score?.version,
+              score?.currency,
+              score?.lenses.map((l) => [
+                l.id,
+                l.metrics.filter((m) => m.score != null).map((m) => m.id),
+              ]),
+            ]);
+        const stateKey =
+          "internal:watch:" +
+          createHash("sha256")
+            .update(
+              JSON.stringify([
+                record.key,
+                record.created_at,
+                rule.type,
+                rule.threshold,
+                rule.symbol,
+              ]),
+            )
+            .digest("hex")
+            .slice(0, 48);
+        const state = await db
+          .from("auryn_documents")
+          .select("body")
+          .eq("user_id", userId)
+          .eq("kind", "view")
+          .eq("key", stateKey)
+          .maybeSingle();
+        if (state.error) throw Error("Alert baseline unavailable.");
+        const old = state.data?.body?.anchor;
+        const { event, baseline } = compareReading(
+          rule,
+          { value, at, basis },
+          old ?? null,
+          c.id,
+        );
+        // A failed event write must leave the old anchor for a later retry.
+        if (event) await write(event, record.key);
+        if (baseline) {
+          const saved = await db.from("auryn_documents").upsert(
+            {
+              user_id: userId,
+              kind: "view",
+              key: stateKey,
+              body: {
+                name: rule.type,
+                symbols: [rule.symbol],
+                anchor: baseline,
+              },
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "user_id,kind,key" },
+          );
+          if (saved.error) throw Error("Could not save the change baseline.");
+        }
+        checked++;
+        continue;
+      }
+
       checked++;
       let financial:
         | {
@@ -227,18 +529,13 @@ export async function checkAlerts(
         await saveBaseline();
         continue;
       }
-      const saved = await db
-        .from("auryn_alert_events")
-        .upsert(
-          { ...event, user_id: userId, rule_key: record.key },
-          { onConflict: "user_id,rule_key,event_key", ignoreDuplicates: true },
-        )
-        .select("id");
-      if (saved.error) throw Error("Could not persist the alert.");
-      created += saved.data?.length ?? 0;
+      await write(event, record.key);
       await saveBaseline();
     } catch {
-      errors.push(`${rule.symbol}: the source or alert store was unavailable.`);
+      errors.push(
+        rule.symbol +
+          " could not be checked. The source or alert store was unavailable.",
+      );
     }
   }
   return {
@@ -246,8 +543,8 @@ export async function checkAlerts(
     created,
     errors,
     total: enabled.length,
-    batchSize: batch.length,
-    remaining: Math.max(0, enabled.length - batch.length),
+    batchSize: attempted,
+    remaining: Math.max(0, enabled.length - attempted),
     checkedAt: new Date().toISOString(),
   };
 }

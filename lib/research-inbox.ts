@@ -25,7 +25,7 @@ export function alertDestination(
   const tab =
     kind === "monthly"
       ? "Pace"
-      : kind === "earnings" || kind === "filing"
+      : kind === "earnings" || kind === "filing" || kind === "news"
         ? "News"
         : kind === "financial"
           ? "Financials"
