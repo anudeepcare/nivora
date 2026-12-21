@@ -12,12 +12,21 @@ function setup(statuses, mode = "normal") {
     getSession: () =>
       mode === "session-stall"
         ? new Promise(() => {})
-        : Promise.resolve({ data: { session: { access_token: "old" } } }),
+        : Promise.resolve({
+            data: { session: { access_token: "old", user: { id: "alice" } } },
+          }),
     refreshSession: async () => {
       refreshes++;
       if (mode === "refresh-stall") return new Promise(() => {});
       await new Promise((r) => setTimeout(r, 5));
-      return { data: { session: { access_token: "new" } } };
+      return {
+        data: {
+          session: {
+            access_token: "new",
+            user: { id: mode === "account-switch" ? "bob" : "alice" },
+          },
+        },
+      };
     },
   };
   const code = ts.transpileModule(fs.readFileSync("lib/client.ts", "utf8"), {
@@ -97,4 +106,22 @@ test("a stalled successful JSON body exits with a retryable error", async () => 
     x.api("workspace"),
     (e) => e.status === 502 && /could not be read/.test(e.message),
   );
+});
+
+test("device mutations never retry under a different account", async () => {
+  const x = setup(() => 401, "account-switch");
+  await assert.rejects(
+    x.api("notifications", { op: "remove" }, undefined, "alice"),
+    (e) => e.status === 401,
+  );
+  assert.deepEqual(x.counts(), { requests: 1, refreshes: 1 });
+});
+
+test("stale alert views cannot mutate another user's preferences", async () => {
+  const x = setup(() => 200);
+  await assert.rejects(
+    x.api("notifications", { op: "settings" }, undefined, "bob"),
+    (e) => e.status === 401,
+  );
+  assert.deepEqual(x.counts(), { requests: 0, refreshes: 0 });
 });

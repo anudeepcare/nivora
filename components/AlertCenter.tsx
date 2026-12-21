@@ -1,4 +1,5 @@
 "use client";
+import AlertDelivery from "./AlertDelivery";
 import { initialAlertType } from "@/lib/alert-setup";
 import { newRequestId } from "@/lib/client-id";
 import { useMemo, useState } from "react";
@@ -17,7 +18,7 @@ type Rule = {
     symbol: string;
     type: string;
     name: string;
-    threshold: number;
+    threshold: number | null;
     enabled: boolean;
   };
 };
@@ -31,8 +32,62 @@ type Event = {
   created_at: string;
   read_at: string | null;
 };
+const topics: Record<string, string> = {
+  "day-down": "Daily price drop",
+  "day-up": "Daily price gain",
+  "price-below": "Price below my level",
+  "price-above": "Price above my level",
+  "company-news": "Company news",
+  "analyst-news": "Analyst headlines",
+  "insider-news": "Insider headlines",
+  "pace-change": "Confirmed Pace change",
+  "monthly-zone": "Confirmed monthly Pace zone",
+  "atlas-change": "Atlas score change",
+  "earnings-soon": "Earnings approaching",
+  "new-filing": "New company filing",
+  "exposure-approach": "Approaching a measured exposure strike",
+  "exposure-cross": "Crossing a measured exposure strike",
+  "interest-below": "Interest coverage falls below",
+  "sbc-above": "Stock pay / revenue rises above",
+  "current-below": "Current ratio falls below",
+  "margin-below": "Operating margin falls below",
+};
+function noLevel(kind: string) {
+  return (
+    kind.endsWith("-news") || kind === "pace-change" || kind === "new-filing"
+  );
+}
+function initialValue(kind: string) {
+  if (kind.startsWith("day-") || kind === "sbc-above") return "10";
+  if (kind === "current-below" || kind === "atlas-change") return "1";
+  if (kind === "margin-below") return "0";
+  if (kind.startsWith("exposure-")) return "100";
+  return "2";
+}
+function ruleLabel({ type, threshold }: Rule["body"]) {
+  const title = topics[type] ?? type.replaceAll("-", " ");
+  if (noLevel(type) || threshold === null) return title;
+  const value =
+    type === "monthly-zone"
+      ? "P" + threshold
+      : type === "earnings-soon"
+        ? threshold + (threshold === 1 ? " day" : " days")
+        : type === "atlas-change"
+          ? threshold + (threshold === 1 ? " point" : " points")
+          : type.startsWith("day-") ||
+              ["sbc-above", "margin-below"].includes(type)
+            ? threshold + "%"
+            : type === "interest-below" || type === "current-below"
+              ? threshold + "×"
+              : type.startsWith("price-") ||
+                  type === "exposure-approach" ||
+                  type === "exposure-cross"
+                ? "$" + threshold
+                : threshold;
+  return title + " · " + value;
+}
 export default function AlertCenter() {
-  const { demo, workspace } = useProduct(),
+  const { demo, workspace, owner } = useProduct(),
     prefix = demo && demo.routePrefix !== "" ? "/preview" : "",
     previewRules = useMemo(
       () => (demo ? { documents: [] as Rule[] } : undefined),
@@ -51,7 +106,7 @@ export default function AlertCenter() {
   const requestedSymbol = params.get("symbol") ?? "";
   const [symbol, setSymbol] = useState(requestedSymbol),
     [type, setType] = useState(() => initialAlertType(params.get("type"))),
-    [threshold, setThreshold] = useState("2"),
+    [threshold, setThreshold] = useState(() => initialValue(type)),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -76,25 +131,31 @@ export default function AlertCenter() {
   }
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    await action(() =>
-      api("documents", {
-        kind: "alert",
-        key: newRequestId(),
-        body: {
-          symbol: symbol.trim().toUpperCase(),
-          type,
-          threshold: type === "new-filing" ? null : Number(threshold),
-          enabled: true,
-          name: "",
+    await action(async () => {
+      await api(
+        "documents",
+        {
+          kind: "alert",
+          key: newRequestId(),
+          body: {
+            symbol: symbol.trim().toUpperCase(),
+            type,
+            threshold: noLevel(type) ? 0 : Number(threshold),
+            enabled: true,
+            name: "",
+          },
         },
-      }),
-    );
+        undefined,
+        owner,
+      );
+      setMessage("Alert created for " + symbol.trim().toUpperCase() + ".");
+    });
   }
   return (
     <section data-plaid-page="alerts" className="alerts-studio">
       <PageHeading
         title="Alerts"
-        subtitle="Get in-app updates on prices, confirmed Pace readings and filings."
+        subtitle="Track price moves, company news and changes in Pace and Atlas."
         action={
           <button
             className="button"
@@ -107,7 +168,7 @@ export default function AlertCenter() {
                   remaining: number;
                   created: number;
                   errors: string[];
-                }>("alerts", { op: "check" });
+                }>("alerts", { op: "check" }, undefined, owner);
                 setMessage(
                   `Checked ${r.checked} of ${r.total} enabled rules · ${r.created} new alerts${r.remaining ? " · More rules queued. Check again to continue." : ""}${r.errors.length ? ` · ${r.errors.join(" ")}` : ""}`,
                 );
@@ -122,6 +183,7 @@ export default function AlertCenter() {
       {(message || rules.error || events.error) && (
         <Notice>{message || rules.error || events.error}</Notice>
       )}
+      {!demo && <AlertDelivery key={owner} owner={owner} />}
       <form onSubmit={add} className="alert-builder">
         <label>
           Company
@@ -144,49 +206,31 @@ export default function AlertCenter() {
             value={type}
             onChange={(e) => {
               setType(e.target.value);
-              setThreshold(
-                e.target.value === "sbc-above"
-                  ? "10"
-                  : e.target.value === "current-below"
-                    ? "1"
-                    : e.target.value === "margin-below"
-                      ? "0"
-                      : e.target.value.startsWith("exposure-")
-                        ? "100"
-                        : "2",
-              );
+              setThreshold(initialValue(e.target.value));
             }}
           >
-            <option value="exposure-approach">
-              Approaching a measured exposure strike
-            </option>
-            <option value="exposure-cross">
-              Crossing a measured exposure strike
-            </option>
-            <option value="interest-below">
-              Interest coverage falls below
-            </option>
-            <option value="sbc-above">Stock pay / revenue rises above</option>
-            <option value="current-below">Current ratio falls below</option>
-            <option value="margin-below">Operating margin falls below</option>
-            <option value="earnings-soon">Earnings approaching</option>
-            <option value="new-filing">New company filing</option>
-            <option value="monthly-zone">Confirmed monthly Pace zone</option>
-            <option value="price-below">Price below my level</option>
-            <option value="price-above">Price above my level</option>
+            {Object.entries(topics).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </label>
-        {type !== "new-filing" && (
+        {!noLevel(type) && (
           <label>
-            {type === "monthly-zone"
-              ? "Exact Pace zone (0 = pause)"
-              : type === "earnings-soon"
-                ? "Days before earnings"
-                : type === "sbc-above" || type === "margin-below"
-                  ? "Threshold · %"
-                  : type === "interest-below" || type === "current-below"
-                    ? "Threshold · ×"
-                    : "Price · USD"}
+            {type.startsWith("day-")
+              ? "Move · %"
+              : type === "atlas-change"
+                ? "Change · points"
+                : type === "monthly-zone"
+                  ? "Exact Pace zone (0 = pause)"
+                  : type === "earnings-soon"
+                    ? "Days before earnings"
+                    : type === "sbc-above" || type === "margin-below"
+                      ? "Threshold · %"
+                      : type === "interest-below" || type === "current-below"
+                        ? "Threshold · ×"
+                        : "Price · USD"}
             <input
               type="number"
               step={
@@ -195,20 +239,28 @@ export default function AlertCenter() {
                   : ".01"
               }
               min={
-                type === "margin-below"
-                  ? "-1000"
-                  : type === "monthly-zone"
-                    ? "0"
-                    : type === "earnings-soon"
-                      ? "1"
-                      : ".01"
+                type === "atlas-change"
+                  ? ".1"
+                  : type === "margin-below"
+                    ? "-1000"
+                    : type === "monthly-zone"
+                      ? "0"
+                      : type === "earnings-soon"
+                        ? "1"
+                        : ".01"
               }
               max={
-                type === "monthly-zone"
-                  ? "4"
-                  : type === "earnings-soon"
-                    ? "30"
-                    : undefined
+                type === "day-down"
+                  ? "100"
+                  : type === "day-up"
+                    ? "1000"
+                    : type === "atlas-change"
+                      ? "10"
+                      : type === "monthly-zone"
+                        ? "4"
+                        : type === "earnings-soon"
+                          ? "30"
+                          : undefined
               }
               required
               value={threshold}
@@ -219,7 +271,7 @@ export default function AlertCenter() {
         {type.startsWith("exposure-") && (
           <p className="small muted">
             Checks a fixed measured strike against fresh saved observations. The
-            first check establishes a baseline; later checks can record an
+            first check establishes a baseline. Later checks can record an
             approach within 0.5% or a crossing. Use a map cell for an
             expiration-specific rule.
           </p>
@@ -229,6 +281,29 @@ export default function AlertCenter() {
           Create alert
         </button>
       </form>
+      {(type.startsWith("day-") ||
+        type.endsWith("-news") ||
+        type === "pace-change" ||
+        type === "atlas-change") && (
+        <p className="footnote" role="status">
+          {type.startsWith("day-")
+            ? "Once per market day when a fresh observed price is " +
+              (threshold || "…") +
+              "% or more " +
+              (type === "day-down" ? "below" : "above") +
+              " the previous close. A brief move between checks can be missed."
+            : type === "pace-change"
+              ? "The first completed month sets a baseline. Future completed months trigger only when the zone changes."
+              : type === "atlas-change"
+                ? "The first balanced score sets a baseline. A change of at least " +
+                  (threshold || "…") +
+                  " points in either direction resets the baseline and triggers an alert."
+                : "Each check uses the newest matching headline since you created this rule. News can be delayed." +
+                  (type === "company-news"
+                    ? ""
+                    : " These are headline filters. They do not verify trades or rating changes.")}
+        </p>
+      )}
       {(type === "monthly-zone" ||
         type === "price-below" ||
         type === "price-above") && (
@@ -242,9 +317,8 @@ export default function AlertCenter() {
           <p className="footnote">
             {type === "monthly-zone"
               ? "Forming readings, intramonth band touches and weekly readings do not trigger this rule."
-              : "This checks the observed quote; it does not monitor intraday highs or lows or guarantee detection of a temporary touch."}{" "}
-            Events appear in this alert history after a successful manual or
-            configured scheduled check. No email or push delivery.
+              : "A temporary move between checks can be missed."}{" "}
+            Matching events appear in your alert history.
           </p>
         </div>
       )}
@@ -257,8 +331,9 @@ export default function AlertCenter() {
         </p>
         <p>
           Checks use available source timestamps. Use Check now for a manual
-          check. Scheduled checks require a configured monitoring workflow. No
-          email or push messages are sent.
+          check. Choose automatic monitoring, email or push under Delivery &amp;
+          schedule when available. Email delivery is subject to daily and
+          monthly limits.
         </p>
       </details>
       <div className="two-col support">
@@ -269,10 +344,7 @@ export default function AlertCenter() {
               <div className="compact-record" key={r.key}>
                 <div>
                   <b>{r.body.symbol}</b>
-                  <p>
-                    {r.body.type.replaceAll("-", " ")}
-                    {r.body.threshold != null ? ` · ${r.body.threshold}` : ""}
-                  </p>
+                  <p>{ruleLabel(r.body)}</p>
                 </div>
                 <button
                   className="icon-button"
@@ -280,11 +352,16 @@ export default function AlertCenter() {
                   disabled={busy}
                   onClick={() =>
                     action(() =>
-                      api("documents", {
-                        op: "delete",
-                        kind: "alert",
-                        key: r.key,
-                      }),
+                      api(
+                        "documents",
+                        {
+                          op: "delete",
+                          kind: "alert",
+                          key: r.key,
+                        },
+                        undefined,
+                        owner,
+                      ),
                     )
                   }
                 >
@@ -330,14 +407,19 @@ export default function AlertCenter() {
             (unreadOnly ? unread : allEvents).map((e) => (
               <article className="compact-record" key={e.id}>
                 <div>
-                  <Link
-                    href={
-                      prefix +
-                      alertDestination(e.symbol, e.event_key, e.rule_key)
-                    }
-                  >
+                  {e.symbol?.toUpperCase() === "ACCOUNT" ||
+                  /^(digest|portfolio):/.test(e.event_key ?? "") ? (
                     <b>{e.title}</b>
-                  </Link>
+                  ) : (
+                    <Link
+                      href={
+                        prefix +
+                        alertDestination(e.symbol, e.event_key, e.rule_key)
+                      }
+                    >
+                      <b>{e.title}</b>
+                    </Link>
+                  )}
                   <p>{e.detail}</p>
                   <small>
                     {dateLabel(marketDay(e.created_at))}
@@ -351,7 +433,13 @@ export default function AlertCenter() {
                     aria-label={`Mark alert read for ${e.symbol}`}
                     onClick={() =>
                       action(
-                        () => api("alerts", { op: "read", id: e.id }),
+                        () =>
+                          api(
+                            "alerts",
+                            { op: "read", id: e.id },
+                            undefined,
+                            owner,
+                          ),
                         false,
                       )
                     }

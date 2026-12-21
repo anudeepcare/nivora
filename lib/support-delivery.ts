@@ -28,6 +28,10 @@ export async function deliverSupport(id: string) {
   if (error || !r) throw Error("Saved request unavailable.");
   const send = async (kind: "owner" | "receipt") => {
     const owner = kind === "owner";
+    if (process.env.VERCEL_ENV === "production") {
+      const meter = await db.rpc("auryn_reserve_mail");
+      if (meter.error || meter.data !== true) return false;
+    }
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {

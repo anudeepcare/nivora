@@ -1,0 +1,179 @@
+.panel {
+  min-width: 0;
+  margin-block: 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding-inline: clamp(15px, 3vw, 25px);
+  border-radius: 20px;
+}
+.panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding-block: 12px;
+  list-style: none;
+}
+.panel > summary::-webkit-details-marker {
+  display: none;
+}
+.panel > summary svg {
+  flex-shrink: 0;
+  color: var(--blue);
+}
+.panel > summary span {
+  flex: 1;
+}
+.panel[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.panel small,
+.panel p {
+  display: block;
+  font: inherit;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+  font-weight: 400;
+}
+.panel p[role="alert"] {
+  color: var(--ink);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 325px), 1fr));
+  gap: clamp(20px, 4vw, 40px);
+  padding-block: 18px 22px;
+  border-top: 1px solid var(--line);
+}
+.grid form,
+.grid fieldset,
+.grid label,
+.hours > * {
+  min-width: 0;
+}
+.grid fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.grid legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.grid label {
+  display: grid;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  padding-block: 7px;
+  color: var(--ink);
+}
+.grid label.switch,
+.grid label.threshold {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 48px;
+  gap: 12px;
+}
+.grid label.switch {
+  grid-template-columns: minmax(0, 1fr) 42px;
+}
+.panel label.switch input[type="checkbox"] {
+  appearance: none;
+  min-width: 42px;
+  width: 42px;
+  height: 25px;
+  min-height: 25px;
+  padding: 2px;
+  margin: 0;
+  background: var(--muted);
+  border-radius: 99px;
+  border: 0;
+  cursor: pointer;
+}
+.panel label.switch input:checked {
+  background: var(--accent-solid);
+}
+.panel label.switch input::before {
+  content: "";
+  display: block;
+  width: 21px;
+  height: 21px;
+  background: white;
+  border-radius: 50%;
+}
+.panel label.switch input:checked::before {
+  transform: translateX(17px);
+}
+.panel input:disabled {
+  opacity: 0.5;
+}
+.panel label.switch:has(input:enabled) {
+  cursor: pointer;
+}
+.panel label.threshold input {
+  width: 88px;
+  min-width: 0;
+}
+.panel .hours input,
+.panel select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.panel .hours input,
+.panel label.threshold input,
+.panel select {
+  font-size: 1rem;
+  min-height: 44px;
+}
+.hours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 116px), 1fr));
+  gap: 10px;
+}
+.actions,
+.device {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.actions button,
+.connect button {
+  min-height: 44px;
+}
+.grid form .actions {
+  margin-top: 12px;
+}
+.device {
+  justify-content: space-between;
+  padding-block: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.connect {
+  margin-bottom: 16px;
+}
+.connect p {
+  margin-top: 6px;
+}
+@media (forced-colors: active) {
+  .panel label.switch input[type="checkbox"] {
+    appearance: auto;
+  }
+  .panel label.switch input::before {
+    display: none;
+  }
+}
+
+@media (max-width: 385px) {
+  .grid label.threshold {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel label.threshold input {
+    width: 100%;
+  }
+}
