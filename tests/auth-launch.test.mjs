@@ -200,6 +200,7 @@ test("real session boundary ignores an initial session response arriving after s
       },
     }),
     clearAccountCache: () => {},
+    installation: () => null,
     authDestination,
     LaunchScreen: "LaunchScreen",
     LaunchSequence: "LaunchSequence",

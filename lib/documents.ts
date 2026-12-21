@@ -9,6 +9,13 @@ export type AlertRule = {
   type:
     | "price-above"
     | "price-below"
+    | "day-down"
+    | "day-up"
+    | "company-news"
+    | "insider-news"
+    | "analyst-news"
+    | "pace-change"
+    | "atlas-change"
     | "monthly-zone"
     | "new-filing"
     | "earnings-soon"
@@ -141,6 +148,13 @@ export function cleanDocument(
       ![
         "price-above",
         "price-below",
+        "day-down",
+        "day-up",
+        "company-news",
+        "insider-news",
+        "analyst-news",
+        "pace-change",
+        "atlas-change",
         "monthly-zone",
         "new-filing",
         "earnings-soon",
@@ -159,6 +173,18 @@ export function cleanDocument(
       typeof v.threshold === "number" && Number.isFinite(v.threshold)
         ? v.threshold
         : null;
+    if (
+      (type === "day-up" || type === "day-down") &&
+      (threshold === null ||
+        threshold < 0.01 ||
+        threshold > (type === "day-down" ? 100 : 1000))
+    )
+      throw Error("Enter a valid daily percentage.");
+    if (
+      type === "atlas-change" &&
+      (threshold === null || threshold < 0.1 || threshold > 10)
+    )
+      throw Error("Choose a score change from 0.1 to 10 points.");
     if (type.startsWith("price") && (threshold == null || threshold <= 0))
       throw Error("Enter a positive price threshold.");
     if (
@@ -227,7 +253,14 @@ export function cleanDocument(
       symbol,
       type,
       ...exposure,
-      threshold,
+      threshold: [
+        "company-news",
+        "insider-news",
+        "analyst-news",
+        "pace-change",
+      ].includes(type)
+        ? 0
+        : threshold,
       enabled: v.enabled === true,
     };
   }

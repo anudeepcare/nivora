@@ -1,4 +1,6 @@
-# AURYN — clean deployment bundle
+# AURYN Web 16
+
+**[Read the alert setup guide before deploying](ALERTS.md)**. Apply the delivery migration first, then configure the server and enable the scheduler after deployment. The paired iOS project is Native 16.
 
 Extract this ZIP and deploy the extracted directory directly. `package.json` is at the ZIP root; do not select an inner folder. All Pace and scenario code is included together.
 

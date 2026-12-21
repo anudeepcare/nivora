@@ -49,6 +49,11 @@ new Function("require", "module", "exports", code)(
   mod,
   mod.exports,
 );
+// Anchor "future" relative to this historical chain, regardless of the CI date.
+// Only this test process uses the fixture clock. Live expiry checks are unchanged.
+test.beforeEach((t) => {
+  t.mock.method(Date, "now", () => Date.parse("2026-11-05T16:00:00Z"));
+});
 const c = {
   id: "test",
   type: "call",

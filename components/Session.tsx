@@ -2,6 +2,7 @@
 import "./SessionAccess.css";
 import AuthLegalLinks from "./AuthLegalLinks";
 import { settleWithDeadline } from "@/lib/request-deadline";
+import { installation, unlinkBrowser } from "@/lib/alert-browser";
 import { invalidateResource } from "@/lib/resource-cache";
 import { usePathname, useRouter } from "next/navigation";
 import { authDestination, authErrorMessage } from "@/lib/auth-navigation";
@@ -135,6 +136,24 @@ export function ProductSession({
       window.removeEventListener("pageshow", restored);
     };
   }, [demo]);
+  // A session can also change in another tab or expire without a sign-out click.
+  const activeOwner = session?.user.id;
+  useEffect(() => {
+    if (demo || loading || error) return;
+    const binding = installation();
+    if (!binding || binding.owner === activeOwner) return;
+    let active = true;
+    void authClient()
+      .auth.getSession()
+      .then(({ data, error }) => {
+        if (active && !error && data.session?.user.id === activeOwner)
+          return unlinkBrowser(binding);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [demo, loading, error, activeOwner]);
   const destination =
     !demo && !loading ? authDestination(pathname, !!session, recovering) : null;
   useEffect(() => {

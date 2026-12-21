@@ -8,6 +8,7 @@ import {
   serializeCookieHeader,
 } from "@supabase/ssr";
 import { completeSignOut } from "./auth-actions";
+import { installation, unlinkBrowser } from "./alert-browser";
 import { clearAccountCache } from "./account-cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 let client: SupabaseClient | null = null;
@@ -77,12 +78,17 @@ export async function api<T>(
   path: string,
   body?: unknown,
   signal?: AbortSignal,
+  expectedOwner?: string,
 ): Promise<T> {
   const { data, error } = await settleWithDeadline(
     authClient().auth.getSession(),
     10000,
   );
-  if (error || !data.session)
+  if (
+    error ||
+    !data.session ||
+    (expectedOwner && data.session.user.id !== expectedOwner)
+  )
     throw new ApiError("Your session ended. Sign in again.", 401);
   const send = (token: string) =>
     fetchWithDeadline(
@@ -123,7 +129,12 @@ export async function api<T>(
     } finally {
       if (refreshInFlight === pending) refreshInFlight = null;
     }
-    if (!refreshed.error && refreshed.data.session && !signal?.aborted)
+    if (
+      !refreshed.error &&
+      refreshed.data.session &&
+      refreshed.data.session.user.id === data.session.user.id &&
+      !signal?.aborted
+    )
       response = await send(refreshed.data.session.access_token);
   }
   const value = await settleWithDeadline(response.json(), 20000).catch(() => {
@@ -144,6 +155,33 @@ export async function api<T>(
 
 /** A full location replacement also drops mounted private state and Next client route cache. */
 export async function signOutAndRedirect() {
+  const binding = installation();
+  if (binding) {
+    const stop = new AbortController();
+    try {
+      const { data } = await settleWithDeadline(
+        authClient().auth.getSession(),
+        1000,
+      );
+      if (data.session?.user.id === binding.owner)
+        await settleWithDeadline(
+          Promise.allSettled([
+            unlinkBrowser(binding),
+            api(
+              "notifications",
+              { op: "remove", id: binding.id },
+              stop.signal,
+              binding.owner,
+            ),
+          ]),
+          3000,
+        );
+    } catch {
+      /* A network outage must not prevent sign-out. */
+    } finally {
+      stop.abort();
+    }
+  }
   await completeSignOut(
     () => authClient().auth.signOut(),
     clearAccountCache,
