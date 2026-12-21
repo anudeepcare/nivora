@@ -60,7 +60,7 @@ export default function IntelligenceTable({
             <tr>
               <th scope="col">Record</th>
               {hasDates && (
-                <th scope="col" className={layout.dateColumn}>
+                <th className={layout.dateColumn} scope="col">
                   {dateHeading}
                 </th>
               )}
@@ -95,7 +95,7 @@ export default function IntelligenceTable({
                   )}
                 </th>
                 {hasDates && (
-                  <td className={layout.dateColumn}>
+                  <td data-date-column="" className={layout.atomic}>
                     {present(row.date) ? row.date : missing}
                   </td>
                 )}

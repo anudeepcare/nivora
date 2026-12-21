@@ -99,14 +99,14 @@
   }
 }
 
-.table.table.table .dateColumn {
+.table.table.table :is(.dateColumn, [data-date-column]) {
   white-space: nowrap;
 }
 .table .rowDate {
   display: none;
 }
 @container (max-width: 32rem) {
-  .table.table.table .dateColumn {
+  .table.table.table :is(.dateColumn, [data-date-column]) {
     display: none;
   }
   .table.table .rowDate {
