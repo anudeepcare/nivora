@@ -212,7 +212,10 @@ test("restored lower grid renders real metric rows and category navigation witho
       },
     },
   ).outputText;
-  const { overviewEvidence } = await import("../lib/overview-evidence.ts");
+  const { overviewEvidence, companyMetricSelection } = await import(
+    "../lib/overview-evidence.ts"
+  );
+  const { headerMarketContext } = await import("../lib/business-history.ts");
   const format = await import("../lib/format.ts");
   const r = JSON.parse(
     fs.readFileSync("tests/fixtures/iren-observed-20261019.json", "utf8"),
@@ -226,6 +229,8 @@ test("restored lower grid renders real metric rows and category navigation witho
       },
     }),
     overviewEvidence,
+    companyMetricSelection,
+    headerMarketContext,
     ...format,
     s: {},
     Help: ({ trigger }) => React.createElement("span", null, trigger),
@@ -247,6 +252,29 @@ test("restored lower grid renders real metric rows and category navigation witho
   for (const row of e.valuation.slice(0, 3))
     assert.ok(html.includes(row.label), row.label);
   assert.match(html, /Open Valuation/);
+  const combined = renderToStaticMarkup(
+    React.createElement(Grid, {
+      research: r,
+      onTab: () => {},
+      excludeCompanyMetrics: true,
+    }),
+  );
+  const visible = companyMetricSelection(
+    e,
+    headerMarketContext(r).marketCap == null ? 8 : 7,
+  );
+  const shown = new Set(visible.map((row) => row.key));
+  for (const row of visible)
+    assert.ok(!combined.includes(">" + row.label + "<"), row.label);
+  const remaining = e.valuation.filter((row) => !shown.has(row.key));
+  for (const row of remaining.slice(0, 3))
+    assert.ok(combined.includes(row.label), row.label);
+  assert.ok(
+    visible.some((row) => html.includes(">" + row.label + "<")),
+    "the sample covers overlapping metrics",
+  );
+  assert.match(combined, /Open Ownership/);
+  assert.doesNotMatch(combined, /Price history Date unavailable/);
   assert.doesNotMatch(html, /<details|<summary/);
 });
 

@@ -4,19 +4,32 @@ import { useMemo, type CSSProperties } from "react";
 import { Building2, Scale, Activity, Users, ArrowUpRight } from "lucide-react";
 import type { Research } from "@/lib/types";
 import type { EvidenceSection } from "@/lib/approved-research";
-import { overviewEvidence } from "@/lib/overview-evidence";
+import { headerMarketContext } from "@/lib/business-history";
+import {
+  overviewEvidence,
+  companyMetricSelection,
+} from "@/lib/overview-evidence";
 import { amount, percent, dateLabel } from "@/lib/format";
 import { Help } from "./Ui";
 import s from "./ResearchEvidenceGrid.module.css";
 export default function ResearchEvidenceGrid({
   research,
   onTab,
+  excludeCompanyMetrics = false,
 }: {
+  excludeCompanyMetrics?: boolean;
   research: Research;
   onTab: (tab: EvidenceSection) => void;
 }) {
   const { preferences } = useWorkspacePreferences();
   const evidence = useMemo(() => overviewEvidence(research), [research]);
+  const shown = useMemo(() => {
+    if (!excludeCompanyMetrics) return new Set<string>();
+    const count = headerMarketContext(research).marketCap == null ? 8 : 7;
+    return new Set(
+      companyMetricSelection(evidence, count).map((row) => row.key),
+    );
+  }, [evidence, research, excludeCompanyMetrics]);
   const groups = [
     {
       name: "Business quality",
@@ -58,12 +71,25 @@ export default function ResearchEvidenceGrid({
     .filter(({ key }) =>
       preferences.visibleMetrics.includes(key === "technical" ? "price" : key),
     )
+    .map((group) => ({
+      ...group,
+      rows: group.rows.filter((row) => !shown.has(row.key)),
+    }))
     .filter(({ rows }) => rows.length > 0)
     .filter(
       ({ tab }) =>
         !evidence.crypto || (tab !== "Financials" && tab !== "Valuation"),
     );
   if (!groups.length) return null;
+  const dates = [
+    ["Financials", evidence.period],
+    ["Price history", research.history.at(-1)?.time],
+    ["Evidence", research.evidence?.updatedAt || research.retrievedAt],
+  ].flatMap(([label, date]) =>
+    date && Number.isFinite(Date.parse(date))
+      ? [label + " " + dateLabel(date)]
+      : [],
+  );
   return (
     <section
       className={s.grid}
@@ -112,11 +138,9 @@ export default function ResearchEvidenceGrid({
           )}
         </article>
       ))}
-      <footer className={s.snapshot}>
-        Financials {dateLabel(evidence.period)} · Price history{" "}
-        {dateLabel(research.history.at(-1)?.time)} · Evidence{" "}
-        {dateLabel(research.evidence?.updatedAt || research.retrievedAt)}
-      </footer>
+      {dates.length > 0 && (
+        <footer className={s.snapshot}>{dates.join(" · ")}</footer>
+      )}
     </section>
   );
 }
