@@ -11,7 +11,12 @@ export const defaults = {
   zone: "America/Chicago",
   preview: false,
 };
-export type Settings = typeof defaults;
+// Older clients omit this restriction. Never infer all-alert mail when
+// updating a closing-only subscription from an older app.
+export type Settings = typeof defaults & {
+  dailyEmailOnly?: boolean;
+  dailyMovePush?: boolean;
+};
 export const validId = (id: unknown): id is string =>
   typeof id === "string" &&
   /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
@@ -23,10 +28,15 @@ export function parseSettings(raw: unknown): Settings | null {
   // fields are still mandatory. Never coerce strings or null into consent.
   const v = { holdingMoves: false, portfolioBrief: false, ...raw } as Settings;
   if (
+    (Object.hasOwn(v, "dailyMovePush") &&
+      typeof v.dailyMovePush !== "boolean") ||
+    (Object.hasOwn(v, "dailyEmailOnly") &&
+      typeof v.dailyEmailOnly !== "boolean") ||
     Object.keys(defaults).some(
       (k) =>
         !Object.hasOwn(v, k) ||
-        typeof v[k as keyof Settings] !== typeof defaults[k as keyof Settings],
+        typeof v[k as keyof Settings] !==
+          typeof defaults[k as keyof typeof defaults],
     )
   )
     return null;
@@ -47,6 +57,7 @@ export function parseSettings(raw: unknown): Settings | null {
   if (
     ((holdingMoves || portfolioBrief) && !automatic) ||
     (portfolioBrief && !email) ||
+    (v.dailyEmailOnly === true && !portfolioBrief) ||
     !time.test(start) ||
     !time.test(end) ||
     (quiet && start === end) ||
@@ -73,6 +84,8 @@ export function parseSettings(raw: unknown): Settings | null {
     end,
     zone,
     preview,
+    ...(v.dailyMovePush && holdingMoves ? { dailyMovePush: true } : {}),
+    ...(v.dailyEmailOnly ? { dailyEmailOnly: true } : {}),
   };
 }
 export function inQuietHours(s: Settings, at: Date) {

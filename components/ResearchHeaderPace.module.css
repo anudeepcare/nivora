@@ -514,7 +514,13 @@
     display: inline;
   }
   .header[data-quote-expanded="false"] .quote.quote > :global(.data-stamp) {
-    padding-inline-end: 32px;
+    /* Details spans the last two columns. Reserve its full measured area
+       even when a thin space or long venue name wraps onto a second line. */
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+    padding-inline-end: 6.25rem;
+    max-width: none;
   }
   .expandQuote svg {
     transform: rotate(90deg);

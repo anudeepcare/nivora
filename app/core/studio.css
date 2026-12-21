@@ -1588,3 +1588,85 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
   font: 500 0.92rem/1.5 var(--font-ui);
   color: var(--muted);
 }
+
+/* Keep the two research questions together at every reading width. */
+#auryn-app main.ap-public.public-reading-layout #ap-main {
+  & [data-research-methods] {
+    display: grid;
+    gap: 13px;
+    max-width: 50ch;
+    margin: 22px 0 28px;
+    padding: 0;
+    text-align: start;
+    font: 450 clamp(1rem, 1.36vw, 1.115rem) / 1.47 var(--font-ui);
+    letter-spacing: -0.01em;
+    color: var(--muted);
+  }
+  & [data-research-methods] > div {
+    display: grid;
+    grid-template-columns: 3.35em minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+  }
+  & [data-research-methods] dt {
+    font-weight: 650;
+    color: var(--journal-accent);
+  }
+  & [data-research-methods] > div:last-child dt {
+    color: var(--forest);
+  }
+  & [data-research-methods] dd {
+    margin: 0;
+    text-wrap: pretty;
+  }
+  @media (max-width: 767px) {
+    & > div:first-of-type > span {
+      font-size: 0.695rem;
+      letter-spacing: 0.08em;
+    }
+    & [data-research-methods] {
+      margin: 20px auto 24px;
+      gap: 12px;
+      font-size: 0.96rem;
+      max-width: 39ch;
+    }
+    & [data-atlas-art] {
+      width: min(72%, 285px);
+    }
+  }
+  @media (max-width: 374px) {
+    & [data-start-actions] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & [data-start-actions] a {
+      width: 100%;
+      font-size: 0.92rem;
+    }
+  }
+}
+#auryn-app
+  main.mp-auth[data-plaid-page="access"][data-auth-mode]
+  .mp-auth-panel {
+  & .mp-social-options > button:only-child {
+    grid-column: 1/-1;
+  }
+  & [data-provider-help] {
+    width: 100%;
+    text-align: center;
+    color: var(--muted);
+    font: 480 0.86rem/1.5 var(--font-ui);
+  }
+  & [data-provider-help] summary {
+    cursor: pointer;
+    padding-block: 11px;
+    min-height: 44px;
+  }
+  & [data-provider-help] p {
+    margin: 0 0 10px;
+    text-wrap: pretty;
+  }
+  & [data-provider-help] .mp-social-options {
+    margin-bottom: 12px;
+  }
+}

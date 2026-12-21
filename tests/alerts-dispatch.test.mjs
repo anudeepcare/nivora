@@ -227,3 +227,46 @@ test("a lease revoked during dispatch cannot send or overwrite the replacement",
     assert.equal(x.result.skipped, 1);
   }
 });
+
+test("portfolio preset sends 5% moves by push, only the closing brief by mail", async () => {
+  const prefsOverride = {
+    automatic: true,
+    portfolioBrief: true,
+    holdingMoves: true,
+    dailyEmailOnly: true,
+  };
+  for (const rule of [
+    "internal:holding-move",
+    "internal:morning",
+    "manual:price",
+    "internal:portfolio",
+  ]) {
+    const skip = await scenario({ rule, channel: "email", prefsOverride });
+    assert.equal(skip.result.skipped, 1);
+    assert.equal(skip.reservations.length + skip.calls.length, 0);
+  }
+  for (const channel of ["ios", "web"]) {
+    const ok = await scenario({
+      rule: "internal:holding-move",
+      channel,
+      prefsOverride,
+    });
+    assert.equal(ok.result.sent, 1);
+  }
+  const letter = await scenario({
+    rule: "internal:portfolio-brief",
+    channel: "email",
+    prefsOverride,
+  });
+  assert.equal(letter.result.sent, 1);
+  assert.equal(letter.reservations.length, 1);
+  const full = { ...Settings.defaults, ...prefsOverride, email: true };
+  assert.deepEqual(Settings.parseSettings(full), full);
+  for (const override of [
+    { automatic: false },
+    { email: false },
+    { portfolioBrief: false },
+    { dailyEmailOnly: "false" },
+  ])
+    assert.equal(Settings.parseSettings({ ...full, ...override }), null);
+});

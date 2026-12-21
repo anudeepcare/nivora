@@ -1,33 +1,32 @@
-# AURYN Web 18
+# AURYN Web 19
 
 **Private source for local review · December 21, 2026**
 
-This archive pairs with Native 18. It is based on Web 17. It does not change the live deployment or enroll any account. Keep secrets in your private environment. Review the differences against your deployed revision before publishing.
+Paired with Native 19. This archive builds on Web 18. The public opening explains Atlas and Pace. Sign-in, Today, portfolio, watchlist and screener have updated mobile layouts. Research navigation keeps the active section in view, collapses the mobile quote at entry and guards against out-of-order responses. Session dates stay on their reported trading day.
 
-## What changed
+## Portfolio updates
 
-- Shared dark surfaces, secondary text, accents and gain/loss colors follow the iOS palette. The delivery screen groups the two new opt-ins and explains when they become available.
-- A holding move uses the previous close, separately for each eligible USD stock. A 5% move in either direction can trigger once per direction per stock and New York date. Lots are combined. An optional closing email identifies leaders, laggards and how many stocks rose or fell.
-- The scheduler shares quotes and rotates larger portfolios. Partial results show their coverage and omit the weighted change. Existing options include the morning briefing, a combined portfolio decline threshold and quiet hours.
-- Alert processing checks access, channel permission, the verified mailbox and the queue lease. The privacy migration cancels queued mail when an address changes and removes pending portfolio alerts when consent is withdrawn. A message already handed to a provider cannot be recalled.
-- Research calculations are unchanged from Web 17. No additional data service is required. Coverage, the timing window and the shared delivery budget can limit observations.
+From **Portfolio → bell → Enable portfolio updates** on iOS or **Alerts → Enable portfolio alerts** on the web, give consent once. Allow notifications on each device that should receive push. Eligible USD stocks automatically enter and leave monitoring as your saved holdings change. Changes to the separate transaction ledger do not change your saved holdings.
 
-## Before activation
+- The first observed move of at least 5% up or down from the prior close can send one push per connected device each US trading day. The inbox records each eligible stock once in each direction. Additional lots count toward the same stock. Separate saved rules and tests are independent.
+- New email subscribers get one AURYN closing email on covered trading days when the sender and account address are verified. It includes movers, counts and coverage. Incomplete prices suppress the weighted return. No qualifying quotes means no closing report. Existing subscribers retain their individual email settings. Choose **Closing email only** on the web or **Only the closing email** on iOS to limit emails to the closing summary.
+- The preset enables automatic checks for existing rules. Users can change preferences or disconnect a device at any time. If push is unavailable, the inbox still works. Installation alone never subscribes anyone.
 
-Use [the installation guide](ALERTS.md) and [test instructions](TEST-ALERTS.md). For a pilot already running both December 20 migrations, apply only `supabase/migrations/202612210001_alert_privacy.sql` after backing up and reviewing your database. Keep the existing schedule. Verify the website first and then check the same account in Native 18.
+## Server setup
 
-## Local verification · December 21, 2026
+A release 18 pilot with the privacy migration already applied needs only the new Web 19 migration `supabase/migrations/202612210002_daily_email_only.sql` before deploying Web 19. Back up the database first. Reuse the existing scheduled job. For other starting points see [the setup guide](ALERTS.md). Use [the delivery checklist](TEST-ALERTS.md) to check an eligible test account. Keep APNs and email credentials on the server. This handoff does not deploy code, change a database or send alerts.
+
+## Local verification
 
 | Check | Result |
 | --- | --- |
-| Node 24 test run | 2,907 passed, zero failed and zero skipped. The focused alert suites passed all 32 tests. |
-| Production build | Next.js compiled and type-checked the site. The build warned that its ESLint plugin was absent. Targeted ESLint with zero warnings allowed and formatting checks passed. |
-| API and delivery | The built notification routes and API suites passed with simulated users, upstream data and delivery. Production isolation checks covered 103 traces. |
-| Upgrade | Applied the new privacy migration twice in an isolated PGlite database with existing rows. Verified read receipts, subscription changes, pending delivery cancellation, deduplication and account boundaries. |
-| Alerts | Tested exact ±5% boundaries, a smaller move that rounds to 5%, repeated lots, direction changes, partial coverage, expired quotes, consent and withdrawn leases. All 72 symbols in a larger test portfolio were covered within three scans across the tested intervals. |
-| Browser | Chromium checked 150 states across 24 local demonstration routes at 320, 390, 768 and 1,180 CSS pixels. Each width covered eight primary research sections. No page-level overflow or uncaught page error was detected in the completed run. An earlier attempt stopped after a browser crash. The separate delivery fixture passed keyboard and layout checks in both themes at four widths. |
+| Node 24 | 2,919 passed with zero failures and zero skipped. |
+| Production build | Next.js compiled and type-checked the site. The build warned that the Next.js ESLint plugin was absent. Separate ESLint checks passed with zero warnings allowed on all 22 changed TypeScript files. |
+| APIs | Built notification routes and API suites passed with simulated users, data and delivery. Production isolation checks covered 103 traces. |
+| Queue | The new migration was applied twice in isolated PGlite. Tests cover two iOS devices, one web device, day rollover, duplicate prevention, independent inbox events, opt-out, email suppression and null-event tests. |
+| Browser | Local Chromium checked 150 states across 24 demo routes at 320, 390, 768 and 1,180 CSS pixels. Each width included eight research sections. No page-level overflow or uncaught page error was detected in the completed run. Delivery fixtures separately covered consent, denial, opt-out, keyboard controls and both themes. |
 
-Local fixtures cannot verify real sign-in, live feeds, actual receipt of push and email, Safari or the native Apple build. Some nested panels were sampled. The results do not cover every dropdown combination or account state. API credentials and the installed scheduler remain outside this archive.
+These checks do not establish live sign-in, provider accuracy, performance on an iPhone, Safari rendering, push receipt or mailbox delivery. The browser checks sampled nested interactions. They cannot establish that every combination of menus and account states has been exercised.
 
 ## Reproduce the checks
 
@@ -41,7 +40,7 @@ Both archives use the v8 growth-review rule introduced on the web in release 17.
 
 The website now uses the same report cutoff, exchange session, currency and completed observations as the native calculator for the affected technical studies. The paired source comparison covered 42 fixed reports with and without a position. All 84 decisions, contribution multiples and explanations matched, as did 6,826 reported statement numbers. Missing inputs can yield a matching unavailable result. This checks two implementations against identical inputs. It does not verify market providers, all securities or the currently deployed site.
 
-The apps still have separate presentation code. Run the paired comparison whenever a model changes, before shipping the corresponding app and website together. From the extracted native directory with Node 24, run `node Review/VerifySharedModels.mjs /path/to/extracted-web`. Web 18 already includes the changes in the older parity patch.
+The apps still have separate presentation code. Run the paired comparison whenever a model changes, before shipping the corresponding app and website together. From the extracted native directory with Node 24, run `node Review/VerifySharedModels.mjs /path/to/extracted-web`. Web 19 already includes the changes in the older parity patch.
 
 ## Email and push
 

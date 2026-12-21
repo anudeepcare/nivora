@@ -21,7 +21,7 @@ import {
   providerSymbol,
   providerIdentity,
 } from "@/lib/provider-symbol";
-import PaceGuidance from "./PaceGuidance";
+import type { pacePeriods } from "@/lib/pace-presentation";
 import PaceHelp from "./PaceHelp";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -30,13 +30,36 @@ import { useProduct, useResource } from "./Session";
 import { readResource } from "@/lib/resource-cache";
 import { api } from "@/lib/client";
 import { perspective } from "@/lib/analysis";
-import { amount, percent } from "@/lib/format";
+import { amount, dateLabel, percent } from "@/lib/format";
 import type { Research } from "@/lib/types";
 import { Empty, SecurityLogo, Notice, Help } from "./Ui";
+function ScreenPace({
+  readings,
+}: {
+  readings: ReturnType<typeof pacePeriods>;
+}) {
+  const current = readings.find((r) => r.key === "forming" && r.level != null);
+  const last = readings.find((r) => r.key === "confirmed" && r.level != null);
+  const reading = current ?? last;
+  if (!reading) return <span>Insufficient price history</span>;
+  return (
+    <div className={discoverStyles.zone}>
+      <b>
+        {reading.code} · {reading.name}
+      </b>
+      <small className="block">
+        {current ? "Forming" : "Last completed"}
+        {reading.date && ` · ${dateLabel(reading.date)}`}
+      </small>
+    </div>
+  );
+}
 export default function Discover({ embedded = false }: { embedded?: boolean }) {
   const { workspace, demo, cache } = useProduct(),
     prefix = demo && demo.routePrefix !== "" ? "/preview" : "",
     [draft, setDraft] = useState(""),
+    [mapOpen, setMapOpen] = useState(false),
+    [radarOpen, setRadarOpen] = useState(false),
     [rows, setRows] = useState<Research[]>([]),
     [filter, setFilter] = useState("all"),
     [criteria, setCriteria] = useState<OpportunityFilters>(
@@ -67,6 +90,15 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
     ]),
   ].slice(0, 12);
   const typed = draft.split(/[ ,]+/).filter(Boolean);
+  function changeDraft(next: string) {
+    setDraft(next);
+    setMessage("");
+    if (requested.length) {
+      setRows([]);
+      setCoverage({ requested: 0, returned: 0 });
+      setRequested([]);
+    }
+  }
   async function scan(e?: React.FormEvent) {
     e?.preventDefault();
     setBusy(true);
@@ -126,37 +158,39 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
       setBusy(false);
     }
   }
+  const analyses = useMemo(
+    () =>
+      rows.map((r) => ({
+        r,
+        opportunity: opportunityRow(
+          r,
+          demo ? Date.parse(r.retrievedAt) : Date.now(),
+        ),
+        p: perspective(r),
+        edge: researchEdge(
+          r,
+          !!workspace?.positions.some(
+            (p) =>
+              sameProviderSymbol(p.symbol, r.company.symbol) && p.quantity > 0,
+          ),
+          demo ? Date.parse(r.retrievedAt) : Date.now(),
+        ),
+      })),
+    [rows, workspace?.positions, demo],
+  );
   const values = useMemo(
     () =>
-      rows
-        .map((r) => ({
-          r,
-          opportunity: opportunityRow(
-            r,
-            demo ? Date.parse(r.retrievedAt) : Date.now(),
-          ),
-          p: perspective(r),
-          edge: researchEdge(
-            r,
-            !!workspace?.positions.some(
-              (p) =>
-                sameProviderSymbol(p.symbol, r.company.symbol) &&
-                p.quantity > 0,
-            ),
-            demo ? Date.parse(r.retrievedAt) : Date.now(),
-          ),
-        }))
-        .filter(
-          ({ p, opportunity }) =>
-            matchesOpportunity(opportunity, criteria) &&
-            (filter === "all" ||
-              (filter === "cash" && p.last?.fcf != null && p.last.fcf > 0) ||
-              (filter === "trend" && p.tech.trend === "Constructive") ||
-              (filter === "zone" &&
-                p.dca.confirmed &&
-                p.dca.confirmed.multiplier >= 2)),
-        ),
-    [rows, filter, criteria, workspace?.positions, demo],
+      analyses.filter(
+        ({ p, opportunity }) =>
+          matchesOpportunity(opportunity, criteria) &&
+          (filter === "all" ||
+            (filter === "cash" && p.last?.fcf != null && p.last.fcf > 0) ||
+            (filter === "trend" && p.tech.trend === "Constructive") ||
+            (filter === "zone" &&
+              p.dca.confirmed &&
+              p.dca.confirmed.multiplier >= 2)),
+      ),
+    [analyses, filter, criteria],
   );
   async function save() {
     try {
@@ -232,7 +266,8 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
           <form className="compare-search" onSubmit={scan}>
             <input
               value={draft}
-              onChange={(e) => setDraft(e.target.value.toUpperCase())}
+              disabled={busy}
+              onChange={(e) => changeDraft(e.target.value.toUpperCase())}
               aria-label="Screen symbols"
               placeholder={
                 universe.length
@@ -263,7 +298,7 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                     aria-pressed={picked}
                     disabled={busy || (!picked && typed.length >= 12)}
                     onClick={() =>
-                      setDraft(
+                      changeDraft(
                         (picked
                           ? typed.filter(
                               (ticker) => !sameProviderSymbol(ticker, symbol),
@@ -296,7 +331,11 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                     }}
                   >
                     <option value="all">All sectors</option>
-                    {[...new Set(rows.map((r) => opportunityRow(r).sector))]
+                    {[
+                      ...new Set(
+                        analyses.map(({ opportunity }) => opportunity.sector),
+                      ),
+                    ]
                       .sort()
                       .map((sector) => (
                         <option key={sector}>{sector}</option>
@@ -346,7 +385,7 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                 </button>
                 <button
                   className="button"
-                  disabled={!rows.length}
+                  disabled={busy || !rows.length}
                   onClick={save}
                 >
                   <Save size={16} />
@@ -356,72 +395,53 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
             </div>
           </details>
           {!!coverage.requested && (
-            <p className="context-note">
-              Evidence returned for {coverage.returned} of {coverage.requested}{" "}
-              requested instruments · {values.length} match the selected filter.
-              Missing values do not count as matches.
-            </p>
+            <div className={discoverStyles.summary}>
+              <span role="status">
+                {coverage.returned} of {coverage.requested} verified
+                {values.length !== coverage.returned &&
+                  ` · ${values.length} matching filters`}
+              </span>
+              <PaceHelp />
+            </div>
           )}
           {message && <Notice>{message}</Notice>}
-          {(values.length > 0 || !requested.length) && (
-            <DiscoveryPlot
-              prefix={prefix}
-              rows={values.map(({ r, p, opportunity }) => ({
-                symbol: r.company.symbol,
-                growth: p.growth,
-                cash: p.last?.fcf ?? null,
-                revenue: p.last?.revenue ?? null,
-                pace: opportunity.pace,
-              }))}
-            />
-          )}
-          {!!requested.length && (
-            <details className={discoverStyles.optionalContext}>
-              <summary>Sector map &amp; relative opportunities</summary>
-              <OpportunityMap
-                research={rows}
-                requested={requested}
-                prefix={prefix}
-                demo={!!demo}
-                onSector={(sector) => {
-                  setFilter("all");
-                  setCriteria({ ...criteria, sector });
-                }}
-              />
-            </details>
-          )}
-          {rows.length > 0 && (
-            <details className="panel">
-              <summary>Breadth & rotation · loaded companies</summary>
-              <MarketRadar research={rows} />
-            </details>
-          )}
           {values.length ? (
             <div
-              className="table-scroll"
+              className={`table-scroll ${discoverStyles.results}`}
               role="region"
               aria-label="Discovery results, scroll for more rows and columns"
               tabIndex={0}
             >
-              <table>
-                <thead>
-                  <tr>
-                    <th>Company</th>
-                    <th>AURYN View</th>
-                    <th>Cash after capex</th>
-                    <th>Revenue growth</th>
-                    <th>Trend</th>
-                    <th>
-                      AURYN Pace <PaceHelp />
+              <table role="table" aria-label="Company comparisons">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader">
+                      Company
+                    </th>
+                    <th scope="col" role="columnheader">
+                      AURYN View
+                    </th>
+                    <th scope="col" role="columnheader">
+                      Cash after capex
+                    </th>
+                    <th scope="col" role="columnheader">
+                      Revenue growth
+                    </th>
+                    <th scope="col" role="columnheader">
+                      Trend
+                    </th>
+                    <th scope="col" role="columnheader">
+                      AURYN Pace
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {values.map(({ r, p, edge }) => (
-                    <tr key={r.company.symbol}>
-                      <td>
+                    <tr role="row" key={r.company.symbol}>
+                      <td role="cell">
                         <Link
                           className="investment-identity"
+                          prefetch={false}
                           href={`${prefix}/research/${encodeURIComponent(r.company.symbol.replace("/", "-"))}`}
                         >
                           <SecurityLogo symbol={r.company.symbol} />
@@ -431,7 +451,7 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                           </span>
                         </Link>
                       </td>
-                      <td>
+                      <td role="cell">
                         <strong
                           className={
                             edge.tone === "risk"
@@ -448,26 +468,27 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
                           {edge.decision.contextLabel}
                         </small>
                         <EvidenceDetails
+                          summary="See evidence"
                           reason={edge.reason}
                           entry={edge.decision.actionLabels.entry}
                           holding={edge.decision.actionLabels.holding}
                         />
                       </td>
-                      <td>
+                      <td role="cell" data-label="Cash after capex">
                         {amount(p.last?.fcf, p.last?.currency, true)}
                         <small className="block">
                           {p.periodBasis} ·{" "}
                           {p.last?.end ?? "Period unavailable"}
                         </small>
                       </td>
-                      <td>{percent(p.growth)}</td>
-                      <td>{p.tech.trend}</td>
-                      <td>
-                        <PaceGuidance
-                          view={edge.pacePresentation}
-                          readings={edge.pacePeriods}
-                          compact
-                        />
+                      <td role="cell" data-label="Revenue growth">
+                        {percent(p.growth)}
+                      </td>
+                      <td role="cell" data-label="Trend">
+                        {p.tech.trend}
+                      </td>
+                      <td role="cell" data-label="Pace">
+                        <ScreenPace readings={edge.pacePeriods} />
                       </td>
                     </tr>
                   ))}
@@ -499,6 +520,47 @@ export default function Discover({ embedded = false }: { embedded?: boolean }) {
               A filter match is a research lead, not a recommendation.
             </Empty>
           ) : null}
+          {(values.length > 0 || !requested.length) && (
+            <DiscoveryPlot
+              prefix={prefix}
+              rows={values.map(({ r, p, opportunity }) => ({
+                symbol: r.company.symbol,
+                growth: p.growth,
+                cash: p.last?.fcf ?? null,
+                revenue: p.last?.revenue ?? null,
+                pace: opportunity.pace,
+              }))}
+            />
+          )}
+          {!!requested.length && (
+            <details
+              className={discoverStyles.optionalContext}
+              onToggle={(e) => setMapOpen(e.currentTarget.open)}
+            >
+              <summary>Sector map &amp; relative opportunities</summary>
+              {mapOpen && (
+                <OpportunityMap
+                  research={rows}
+                  requested={requested}
+                  prefix={prefix}
+                  demo={!!demo}
+                  onSector={(sector) => {
+                    setFilter("all");
+                    setCriteria({ ...criteria, sector });
+                  }}
+                />
+              )}
+            </details>
+          )}
+          {rows.length > 0 && (
+            <details
+              className={discoverStyles.optionalContext}
+              onToggle={(e) => setRadarOpen(e.currentTarget.open)}
+            >
+              <summary>Breadth & rotation · loaded companies</summary>
+              {radarOpen && <MarketRadar research={rows} />}
+            </details>
+          )}
         </div>
         {!embedded && (
           <aside

@@ -6,7 +6,12 @@ import {
   validAppleToken,
   validWebSubscription,
 } from "@/lib/alert-delivery";
-import { defaults, parseSettings, validId } from "@/lib/notification-settings";
+import {
+  defaults,
+  parseSettings,
+  validId,
+  type Settings,
+} from "@/lib/notification-settings";
 import { online, verifiedMailbox } from "@/lib/notification-account";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -55,6 +60,7 @@ async function respond(request: Request, write: boolean) {
     const capabilities = {
       automatic: canUse,
       portfolio: canUse && rights.features.portfolio,
+      portfolioPreset: canUse && rights.features.portfolio === true,
       email: canUse && !!mailbox && ready.email,
       ios: canUse && ready.ios,
       web: canUse && ready.web,
@@ -67,10 +73,13 @@ async function respond(request: Request, write: boolean) {
         .eq("user_id", id)
         .maybeSingle();
       check(prefs);
-      const settings = parseSettings(prefs.data?.settings) ?? { ...defaults };
+      const settings: Settings = parseSettings(prefs.data?.settings) ?? {
+        ...defaults,
+      };
       if (!mailbox || prefs.data?.mailbox !== mailbox) {
         settings.email = false;
         settings.portfolioBrief = false;
+        delete settings.dailyEmailOnly;
       }
       return settings;
     };
@@ -136,14 +145,30 @@ async function respond(request: Request, write: boolean) {
       const legacyMoves = !Object.hasOwn(action.settings, "holdingMoves");
       const legacyBrief =
         !Object.hasOwn(action.settings, "portfolioBrief") && settings.email;
-      if (
+      const preserveRestriction =
+        settings.email && !Object.hasOwn(action.settings, "dailyEmailOnly");
+      const preservePushLimit =
         settings.automatic &&
         capabilities.portfolio &&
-        (legacyMoves || legacyBrief)
-      ) {
-        const prior = await readSettings();
+        !Object.hasOwn(action.settings, "dailyMovePush") &&
+        (legacyMoves || settings.holdingMoves);
+      const inheritPortfolio =
+        settings.automatic &&
+        capabilities.portfolio &&
+        (legacyMoves || legacyBrief);
+      const prior =
+        preservePushLimit || preserveRestriction || inheritPortfolio
+          ? await readSettings()
+          : null;
+      if (prior && inheritPortfolio) {
         if (legacyMoves) settings.holdingMoves = prior.holdingMoves;
         if (legacyBrief) settings.portfolioBrief = prior.portfolioBrief;
+      }
+      if (preservePushLimit && prior?.dailyMovePush && settings.holdingMoves)
+        settings.dailyMovePush = true;
+      if (preserveRestriction && prior?.dailyEmailOnly) {
+        if (settings.portfolioBrief) settings.dailyEmailOnly = true;
+        else settings.email = false;
       }
       check(
         await db.from("auryn_notify_settings").upsert(

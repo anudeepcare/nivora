@@ -321,3 +321,106 @@
     gap: 10px;
   }
 }
+
+@media (max-width: 760px) {
+  .root .phoneFacts[data-long="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .root .phoneFacts[data-long="true"] > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  .root .phoneFacts[data-long="true"] dd {
+    margin-inline-start: auto;
+    text-align: end;
+  }
+  .root .phoneFacts:not([data-long="true"]) > div:last-child {
+    text-align: end;
+  }
+  .root .phoneHoldings > li {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 245px;
+  }
+}
+@media (max-width: 760px) {
+  :global(#auryn-app)
+    :global(main#content)
+    .root[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric] {
+    padding: 8px 12px !important;
+    row-gap: 2px !important;
+  }
+  :global(#auryn-app)
+    :global(main#content)
+    .root[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-note-optional="true"]
+    > small {
+    display: none;
+  }
+  :global(#auryn-app)
+    :global(main#content)
+    .root[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]
+    > small {
+    font-size: 0.79rem;
+    line-height: 1.4;
+  }
+}
+@media (min-width: 355px) and (max-width: 760px) {
+  :global(#auryn-app)
+    :global(main#content)
+    .root[data-portfolio-focus]
+    [aria-label="Portfolio summary"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  :global(#auryn-app)
+    :global(main#content)
+    .root[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]:nth-child(-n + 2) {
+    grid-column: 1/-1 !important;
+  }
+  :global(#auryn-app)
+    :global(main#content)
+    .root[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]:nth-child(n + 3) {
+    grid-column: auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-content: start;
+    border-block-start: 1px solid var(--line) !important;
+  }
+  :global(#auryn-app)
+    :global(main#content)
+    .root[data-portfolio-focus]
+    [aria-label="Portfolio summary"]
+    > [data-summary-metric]:nth-child(n + 3)
+    > * {
+    grid-column: 1 !important;
+    justify-self: start !important;
+    text-align: start;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+:global(#auryn-app)
+  :global(main#content)
+  .root
+  :global(.approved-data-note)
+  > :global(.text-link) {
+  min-height: 44px;
+  color: var(--journal-accent) !important;
+  font-size: 0.83rem;
+  font-weight: 560;
+}

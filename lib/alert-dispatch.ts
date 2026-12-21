@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deliverAlert, type AlertTarget } from "./alert-delivery";
-import { inQuietHours, defaults, parseSettings } from "./notification-settings";
+import {
+  inQuietHours,
+  defaults,
+  parseSettings,
+  type Settings,
+} from "./notification-settings";
 import { verifiedMailbox } from "./notification-account";
 import { getAccess } from "./access-server";
 type Work = {
@@ -67,7 +72,7 @@ async function processOne(db: SupabaseClient, job: Work) {
       (user.banned_until && Date.parse(user.banned_until) > Date.now())
     )
       return done("skipped");
-    const s = saved ? parseSettings(saved.settings) : defaults;
+    const s: Settings | null = saved ? parseSettings(saved.settings) : defaults;
     if (!s) return done("skipped");
     const test = !job.event_id;
     // Use server-owned rule metadata, never a user-supplied title. This also
@@ -76,6 +81,15 @@ async function processOne(db: SupabaseClient, job: Work) {
       if (!event) return done("skipped");
       const rule = requireResult(event).data?.rule_key;
       if (!rule) return done("skipped");
+      // A preset subscriber gets holding moves in-app and by push. The
+      // closing letter is the only scheduled email. Never spend a mail slot
+      // on a filtered event, even when it was queued before a preference edit.
+      if (
+        s.dailyEmailOnly &&
+        job.channel === "email" &&
+        rule !== "internal:portfolio-brief"
+      )
+        return done("skipped");
       if (
         rule === "internal:portfolio-brief" &&
         (job.channel !== "email" ||

@@ -1,19 +1,21 @@
-# Test AURYN alerts in release 18
+# Test AURYN alerts in release 19
 
 **Test email** and **Test push** queue a channel test. **Check now** evaluates saved rules. Only scheduled checks generate the portfolio alerts below. A queued request does not confirm delivery.
 
 ## Turn on portfolio alerts
 
-Follow [the server setup](ALERTS.md), including the new privacy migration in Web 18. Existing pilots reuse the same schedule. Install Native 18 after upgrading the server. Both clients share one account.
+Follow [the server setup](ALERTS.md), including the queue migration in Web 19. Existing pilots reuse the same schedule. Install Native 19 after upgrading the server. Both clients share one account.
 
 Verify that Vercel Production has `AURYN_ALERT_PILOT=enabled` and the Supabase job `auryn-notifications-pilot` runs every five minutes. Email also needs `RESEND_API_KEY` and a verified sender in `AURYN_ALERT_FROM` or `AURYN_SUPPORT_FROM`. Keep credentials on the server. Redeploy after changing production variables.
 
-Use a verified account with advanced and portfolio access, outside demo and plan preview. Save your USD stock holdings in Portfolio. Both options start off. Choose either or both, then save once.
+Use a verified account with advanced and portfolio access, outside demo and plan preview. Save your USD stock holdings in Portfolio. On a fresh account, tap **Portfolio → bell → Enable portfolio updates** on iOS or **Alerts → Enable portfolio alerts** on web. Allow push when prompted. Reopen settings. Verify automatic checks, stock moves, and, when email is available, the closing email and its daily-only restriction. No ticker entry or extra Save is required.
+
+The preset limits move push to the first qualifying event per device per US trading date. Other moves remain in the inbox. Unrelated rules and explicit tests are separate. A user already receiving individual emails keeps that preference and can select closing email only. To configure individual options instead, use this table.
 
 | Step | Web | Native iOS |
 | --- | --- | --- |
 | Open settings | Alerts → Delivery & schedule | Tools → Alerts → Alert delivery |
-| Enable monitoring | Automatic checks | Check rules automatically |
+| Enable monitoring | Automatic checks | Automatic checks |
 | Choose individual alerts | Holding moves of ±5% | Stock moves of ±5% |
 | Choose the closing summary | Email alerts, then Daily portfolio email | Email my account, then Closing email |
 | Apply | Save preferences | Save |
@@ -22,7 +24,7 @@ Turning off automatic checks clears both choices. Turning off email clears the c
 
 ## What to expect
 
-- **Stock moves.** An eligible holding triggers when the observed price rises or falls at least 5% from its previous close. Multiple lots count as one symbol. Expect at most one event per direction per symbol per New York trading day, in the AURYN inbox and enabled channels. Separate manually created rules can also fire.
+- **Stock moves.** An eligible holding triggers when the observed price rises or falls at least 5% from its previous close. Multiple lots count as one symbol. Expect at most one event per direction per symbol per New York trading day, in the AURYN inbox. The preset limits move pushes and emails as described above. Separate manually created rules can also fire.
 - **Closing email.** On weekdays the job checks from 4 PM through 4:45 PM New York time for one daily summary. It ranks percentage changes, counts rising and falling stocks and shows a weighted move using current quantities only with full coverage. Partial coverage is labeled. No qualifying quotes means no summary. The email includes symbols and moves even with push previews off. The summary also appears in your AURYN inbox. Push delivery is excluded.
 - **Coverage.** The job checks weekdays from 9:30 AM through 4:45 PM New York time. It requires same-day regular-session USD stock quotes from 9:30 AM through 4 PM, an explicit previous close and prices no more than 45 minutes old that pass freshness checks. Delayed quotes can qualify. Cash, borrowing and other assets are excluded. Invalid lots exclude that symbol. More than 500 saved position rows or an incomplete position read skips the portfolio scan.
 - **Timing.** Five-minute runs share a budget across accounts and symbols. Checks can miss temporary moves. Quiet hours can delay scheduled delivery. The pilot shares a limit of 100 email attempts per UTC day and 3,000 per UTC month across alerts, tests and support.
@@ -54,7 +56,7 @@ Create a **Daily price drop** alert on a stock you follow. Enter **10** for a dr
 ## If nothing arrives
 
 - If **Delivery & schedule** is missing, check that you have signed into a verified account with access to Alerts. On native builds, open **Alert delivery**.
-- If the portfolio choices are missing, verify portfolio access and that the deployed server returns both release 18 settings.
+- If the portfolio choices are missing, verify portfolio access and that the deployed server returns the portfolioPreset capability.
 - If **Test email** is missing, enable email and save. An unavailable email option can also mean that the server sender or pilot is disabled.
 - If queued tests do not arrive, check the last scheduled dispatch, email quota and provider logs. Tests bypass quiet hours and expire after 20 minutes. Verify the web app or device is still connected to the same account. Email, web push and native iOS delivery are separate channels.
 - The web push test checks the connected browser. A native iOS test requires Apple's push credentials, the correct signing environment and a real device.

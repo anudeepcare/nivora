@@ -55,6 +55,11 @@ test("Atlas separates the two model stances from the independent price zone", as
   const card = html.match(/<aside[^>]+aria-label="Pace and decision conditions"[\s\S]+?<\/aside>/)?.[0];
   assert.ok(card);
   assert.match(card, /Model stance/);
+  const initial = card.split("<details")[0];
+  assert.ok(initial.includes("<dd>" + model.actionLabels.entry + "</dd>"));
+  assert.ok(initial.includes("<dd>" + model.actionLabels.holding + "</dd>"));
+  assert.equal((card.match(/data-model-actions/g) ?? []).length, 1);
+  assert.doesNotMatch(initial, /class="atlas-dial"/);
   assert.match(card, /Existing holding<\/dt><dd>/);
   assert.match(card, /New purchase<\/dt><dd>/);
   assert.match(card, /not an order or personal/);

@@ -136,7 +136,11 @@ export default function ResearchInbox({
     const loading =
       (!alerts.data && alerts.loading) || (!notes.data && notes.loading);
     return (
-      <section className={styles.quiet} aria-label="Today’s highlights">
+      <section
+        className={styles.quiet}
+        data-clear={!incomplete && !loading && followed.length > 0}
+        aria-label="Today’s highlights"
+      >
         <div>
           <h2>
             <Bell size={16} aria-hidden="true" />
@@ -149,7 +153,7 @@ export default function ResearchInbox({
                 ? "Checking for updates…"
                 : !followed.length
                   ? "Follow a company to see updates here."
-                  : "No new items for the companies you follow."}
+                  : "No new alerts or reviews."}
           </span>
         </div>
         <Link

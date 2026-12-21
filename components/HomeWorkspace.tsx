@@ -629,6 +629,7 @@ function HomeOverview() {
                     return (
                       <Link
                         key={symbol}
+                        prefetch={false}
                         data-move={
                           change < 0 ? "down" : change > 0 ? "up" : "flat"
                         }
@@ -1673,7 +1674,11 @@ function HomeCompany({
   prefix: string;
 }) {
   return (
-    <Link className="home-company" href={researchLink(symbol, prefix)}>
+    <Link
+      className="home-company"
+      prefetch={false}
+      href={researchLink(symbol, prefix)}
+    >
       <SecurityLogo symbol={symbol} />
       <span>
         <strong>{row?.company?.name || symbol}</strong>

@@ -237,3 +237,137 @@
   outline: 2px solid var(--plaid-focus, var(--blue));
   outline-offset: 3px;
 }
+
+/* Use the width of the desk, including when embedded beside the catalog. */
+.desk {
+  container: comparison / inline-size;
+}
+.desk .results td[data-label] {
+  font-variant-numeric: tabular-nums;
+}
+.desk .results td:nth-child(2) strong + small {
+  margin-top: 3px;
+}
+@container comparison (max-width: 770px) {
+  :global(#auryn-app) .desk .results {
+    max-height: none !important;
+    overflow: visible !important;
+    scrollbar-gutter: auto;
+  }
+  :global(#auryn-app) .desk .results :is(table, tbody) {
+    display: block;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  :global(#auryn-app) .desk .results thead {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :global(#auryn-app) .desk .results tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+    border-block-start: 1px solid var(--line);
+    padding-block: 16px;
+  }
+  :global(#auryn-app) .desk .results tbody tr td {
+    min-width: 0 !important;
+    width: auto !important;
+    position: static !important;
+    padding: 0 !important;
+    white-space: normal !important;
+    border: 0 !important;
+    overflow-wrap: anywhere;
+    text-align: start !important;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  :global(#auryn-app)
+    .desk
+    .results
+    tbody
+    td:is(:nth-child(-n + 2), :last-child) {
+    grid-column: 1/-1;
+  }
+  :global(#auryn-app) .desk .results tbody td:nth-child(5) {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  :global(#auryn-app) .desk .results tbody td[data-label]::before {
+    display: block;
+    content: attr(data-label);
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 0.773rem;
+    margin-bottom: 3px;
+  }
+  .desk .results :global(.investment-identity),
+  .desk .results :is(summary, button) {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .desk .results :global(.investment-identity) {
+    min-width: 0;
+  }
+}
+
+.desk .summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.desk .summary button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.desk .zone {
+  line-height: 1.5;
+}
+.desk .zone small {
+  color: var(--muted);
+}
+@container comparison (max-width:770px) {
+  :global(#auryn-app) .desk .results tbody tr {
+    gap: 6px 12px;
+    background: transparent !important;
+  }
+  :global(#auryn-app) .desk .results tbody tr td {
+    background: transparent !important;
+  }
+  :global(#auryn-app) .desk .results tbody tr td:nth-child(2) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    align-items: baseline;
+  }
+  .desk .results tbody td:nth-child(2) details {
+    flex: 1 0 100%;
+  }
+  :global(#auryn-app)
+    .desk
+    .results
+    tbody
+    tr
+    td:is(:last-child, :nth-child(5)) {
+    grid-column: auto;
+    display: block;
+  }
+  .desk .results tbody td[data-label] b {
+    font-weight: 550;
+  }
+  .desk .results tbody td[data-label] small {
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+}

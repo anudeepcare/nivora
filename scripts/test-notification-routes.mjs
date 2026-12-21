@@ -211,6 +211,39 @@ await save(enabled, 403);
 actor.email_confirmed_at = "2026-01-01";
 assert.equal(state, null);
 
+assert.equal(s.capabilities.portfolioPreset, true);
+assert.equal(
+  (await save({ ...enabled, dailyEmailOnly: true })).settings.dailyEmailOnly,
+  true,
+);
+assert.equal(
+  (await save(enabled)).settings.dailyEmailOnly,
+  true,
+  "legacy updates preserve the email limit",
+);
+assert.equal(
+  (await save({ ...enabled, portfolioBrief: false })).settings.email,
+  false,
+);
+assert.equal(
+  (await save({ ...enabled, dailyEmailOnly: true })).settings.dailyEmailOnly,
+  true,
+);
+assert.deepEqual(
+  (await save({ ...enabled, dailyEmailOnly: false })).settings,
+  enabled,
+);
+assert.equal(
+  (await save({ ...enabled, dailyMovePush: true })).settings.dailyMovePush,
+  true,
+);
+assert.equal((await save(enabled)).settings.dailyMovePush, true);
+assert.equal((await save(legacy)).settings.dailyMovePush, true);
+assert.equal(
+  (await save({ ...enabled, dailyMovePush: false })).settings.dailyMovePush,
+  undefined,
+);
+await save({ ...s.settings });
 s = await save(legacy);
 assert.equal(s.settings.holdingMoves, false);
 assert.equal(s.settings.portfolioBrief, false);

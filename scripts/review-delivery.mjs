@@ -2,6 +2,9 @@
 import fs from "node:fs";
 import ts from "typescript";
 const load = path => fs.readFileSync(path,"utf8");
+const preset=ts.transpileModule(load("lib/portfolio-preset.ts"),{
+  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
+}).outputText;
 const css=load("components/AlertDelivery.module.css");
 const component=ts.transpileModule(load("components/AlertDelivery.tsx"),{
   compilerOptions:{jsx:ts.JsxEmit.React,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
@@ -15,11 +18,14 @@ const html=`<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewpo
 <div id="test"></div><script>
 const lib={},use=name=>lib[name];${deps.join("\n")}
 const React=lib.react;
+lib["@/lib/portfolio-preset"]={};
+((exports,require)=>{${preset}})(lib["@/lib/portfolio-preset"],use);
 lib["lucide-react"]=new Proxy({},{get:()=>()=>null});
 lib["./AlertDelivery.module.css"]={default:new Proxy({},{get:(_,n)=>n})};
 const settings={automatic:false,email:false,digest:false,portfolioDrop:0,holdingMoves:false,portfolioBrief:false,quiet:false,start:'22:00',end:'07:00',zone:'America/Chicago',preview:false};
 const mock={settings,capabilities:{automatic:true,portfolio:true,email:true,ios:true,web:true,vapid:"test"},devices:[]};
 const variant=location.hash.slice(1);
+if (variant==='preset'||variant==='denied') mock.capabilities.portfolioPreset=true;
 if (variant==='legacy') {
   delete mock.capabilities.portfolio;
   delete settings.holdingMoves;
@@ -33,7 +39,7 @@ if (variant==='partial') delete settings.portfolioBrief;
 if (variant==='email-down') mock.capabilities.email=false;
 if (variant==='automatic-down') mock.capabilities.automatic=false;
 const requests=[]; window.inspectTests=()=>requests;
-lib["@/lib/alert-browser"]={installation:()=>null,localDevice:async()=>null,pushIssue:()=>'',subscribeBrowser:async()=>({op:'register'})};
+lib["@/lib/alert-browser"]={installation:()=>null,localDevice:async()=>null,pushIssue:()=>'',subscribeBrowser:async()=>{if(variant==='denied')throw Error('denied');return {op:'register',id:'browser',platform:'web'}}};
 lib["@/lib/client"]={api:async (path,body)=>{
  if (path!=='notifications') throw Error('Unexpected endpoint');
  if(body) requests.push(body);

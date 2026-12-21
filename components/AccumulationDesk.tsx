@@ -7,7 +7,7 @@ import PaceMonthHistory from "./PaceMonthHistory";
 import PaceReadings from "./PaceReadings";
 import styles from "./ResearchLens.module.css";
 import PaceHistoryInsights from "./PaceHistoryInsights";
-import { pacePeriods } from "@/lib/pace-presentation";
+import { paceCode, pacePeriods, PACE_LEVELS } from "@/lib/pace-presentation";
 import { useMemo, useState } from "react";
 import type { Research, Candle } from "@/lib/types";
 import {
@@ -20,7 +20,6 @@ import { amount, percent, dateLabel } from "@/lib/format";
 import { aurynDecision } from "@/lib/auryn-decision";
 import { PricePace, BehindReading } from "./PricePace";
 import PaceHelp from "./PaceHelp";
-import { paceCode } from "@/lib/pace-presentation";
 import { PriceChart } from "./Charts";
 import {
   paceChartColours as colours,
@@ -69,10 +68,7 @@ export default function AccumulationDesk({
   const area = chartMode ? chartMode === "area" : activeLevel == null;
   const trimTier = signal && "trimTier" in signal ? signal.trimTier : null;
   const monthly = useMemo(() => {
-    if (weekly)
-      return weeklyAccumulation(r.history, r.retrievedAt, market).bars.slice(
-        -104,
-      );
+    if (weekly && "bars" in chosen) return chosen.bars.slice(-104);
     const m = new Map<string, Candle>();
     for (const b of adaptiveSettledBars(r.history, r.retrievedAt, market)) {
       const key = b.time.slice(0, 7),
@@ -92,34 +88,35 @@ export default function AccumulationDesk({
       );
     }
     return [...m.values()].slice(-60);
-  }, [r.history, r.retrievedAt, market, weekly]);
-  const candleColors = useMemo(
-    () =>
-      Object.fromEntries(
-        monthly.map((b) => {
-          const s =
-            chosen.history.find((s) =>
-              weekly ? s.date === b.time : s.month === b.time.slice(0, 7),
-            ) ??
-            ((
-              weekly
-                ? chosen.forming?.date === b.time
-                : chosen.forming?.month === b.time.slice(0, 7)
-            )
-              ? chosen.forming
-              : null);
-          return [
-            b.time,
-            s && "trimTier" in s && s.trimTier === "strong"
-              ? paceExtensionColour
-              : s
-                ? colours[s.multiplier]
-                : paceUnavailableColour,
-          ];
-        }),
-      ),
-    [monthly, chosen, weekly],
-  );
+  }, [r.history, r.retrievedAt, market, weekly, chosen]);
+  const candleColors = useMemo(() => {
+    const observed = new Map<string, (typeof chosen.history)[number]>();
+    for (const point of chosen.history) {
+      const key = weekly ? point.date : point.month;
+      if (key && !observed.has(key)) observed.set(key, point);
+    }
+    return Object.fromEntries(
+      monthly.map((b) => {
+        const s =
+          observed.get(weekly ? b.time : b.time.slice(0, 7)) ??
+          ((
+            weekly
+              ? chosen.forming?.date === b.time
+              : chosen.forming?.month === b.time.slice(0, 7)
+          )
+            ? chosen.forming
+            : null);
+        return [
+          b.time,
+          s && "trimTier" in s && s.trimTier === "strong"
+            ? paceExtensionColour
+            : s
+              ? colours[s.multiplier]
+              : paceUnavailableColour,
+        ];
+      }),
+    );
+  }, [monthly, chosen, weekly]);
   const levels = useMemo(
     () => paceChartLevels(chosen.forming, confirmed),
     [chosen.forming, confirmed],
@@ -150,6 +147,28 @@ export default function AccumulationDesk({
               <img src="/pace-diamond.svg" width="24" height="24" alt="" />{" "}
               AURYN Pace
             </h2>
+            {weekly && (
+              <small data-monthly-guidance="">Monthly model actions</small>
+            )}
+            <dl data-model-actions="" aria-label="Company model stance">
+              {stance.entry === stance.holding ? (
+                <div data-same="">
+                  <dt>New purchase &amp; existing holding</dt>
+                  <dd>{describe(stance.entry)}</dd>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <dt>New purchase</dt>
+                    <dd>{describe(stance.entry)}</dd>
+                  </div>
+                  <div>
+                    <dt>Existing holding</dt>
+                    <dd>{describe(stance.holding)}</dd>
+                  </div>
+                </>
+              )}
+            </dl>
             {activeLevel == null && (
               <p className={detail.noHistory}>
                 {chosen.reason ||
@@ -182,16 +201,19 @@ export default function AccumulationDesk({
                 aria-live="polite"
               >
                 <PaceDial level={activeLevel} />
-                <div className="zone-dates">
+                <div data-zone-dates="">
                   {nowLevel != null && (
                     <span>
-                      Current <b>{paceCode(nowLevel)}</b> ·{" "}
-                      {dateLabel(chosen.forming?.date)} · Provisional
+                      <b>Provisional</b>
+                      {dateLabel(chosen.forming?.date)}
                     </span>
                   )}
                   {closedLevel != null && (
                     <span>
-                      Last completed <b>{paceCode(closedLevel)}</b> ·{" "}
+                      <b>
+                        Last completed
+                        {nowLevel != null ? " · " + paceCode(closedLevel) : ""}
+                      </b>
                       {dateLabel(confirmed?.date)}
                     </span>
                   )}
@@ -207,61 +229,22 @@ export default function AccumulationDesk({
             forming={chosen.forming}
           />
         </header>
-        {nowLevel != null && closedLevel != null && (
-          <section className="pace-change">
-            <h3>
-              {nowLevel === closedLevel
-                ? `${paceCode(nowLevel)} unchanged`
-                : `${paceCode(closedLevel)} → ${paceCode(nowLevel)}`}
-            </h3>
-            <p>
-              Compared with last {weekly ? "week" : "month"}’s close.{" "}
-              {chosen.forming ? "The current reading is provisional." : ""}
-            </p>
-          </section>
-        )}
         <BehindReading r={r} />
       </div>
       <div className={detail.interpretation} data-pace-context="">
         <>
-          {weekly && <small>Company stance uses the monthly model</small>}
           {activeLevel != null && decision.context && (
             <div className={detail.reason}>
               <strong>{decision.context.title}</strong>
             </div>
           )}
-          <details className={detail.model} data-fold="">
-            <summary>
-              {activeLevel == null
-                ? "Separate company assessment"
-                : "Monthly model actions"}
-            </summary>
-            <dl className="stance-line" aria-label="Company model stance">
-              {stance.entry === stance.holding ? (
-                <div>
-                  <dt>New purchase &amp; existing holding</dt>
-                  <dd>{describe(stance.entry)}</dd>
-                </div>
-              ) : (
-                <>
-                  <div>
-                    <dt>New purchase</dt>
-                    <dd>{describe(stance.entry)}</dd>
-                  </div>
-                  <div>
-                    <dt>Existing holding</dt>
-                    <dd>{describe(stance.holding)}</dd>
-                  </div>
-                </>
-              )}
-            </dl>
-            {decision.context && (
-              <>
-                <p>{decision.context.why}</p>
-                <p>{decision.context.next}</p>
-              </>
-            )}
-          </details>
+          {decision.context && (
+            <details className={detail.model} data-fold="">
+              <summary>Why these actions?</summary>
+              <p>{decision.context.why}</p>
+              <p>{decision.context.next}</p>
+            </details>
+          )}
         </>
         <div className={styles.paceMeta}>
           <small>Settled prices</small>
@@ -386,17 +369,7 @@ export default function AccumulationDesk({
                         />
                         {paceCode(n)}
                       </strong>
-                      <small>
-                        {
-                          [
-                            "Pause",
-                            "Watch",
-                            "Start small",
-                            "Build",
-                            "Deep zone",
-                          ][n]
-                        }
-                      </small>
+                      <small>{PACE_LEVELS[n]}</small>
                     </span>
                   ))}
                 </div>
@@ -677,23 +650,16 @@ export default function AccumulationDesk({
 }
 
 // Five equal sectors encode categories, not a continuous investment score.
-const dialZones = [
-  "Pause",
-  "Watch",
-  "Start small",
-  "Build gradually",
-  "Deep zone",
-];
 const dialInk = ["#da922a", "#8192ad", "#269d88", "#427ad6", "#7355cf"];
 export function PaceDial({ level }: { level: number }) {
   return (
     <svg
       className="zone-dial"
       role="img"
-      aria-label={paceCode(level) + " · " + dialZones[level]}
-      viewBox="-6 -20 352 194"
+      aria-label={paceCode(level) + " · " + PACE_LEVELS[level]}
+      viewBox="-12 -24 364 202"
     >
-      {dialZones.map((label, i) => (
+      {PACE_LEVELS.map((label, i) => (
         <g key={label} data-active={i === level}>
           <path
             d={Array.from({ length: 21 }, (_, tick) => {
@@ -727,14 +693,14 @@ export function PaceDial({ level }: { level: number }) {
           transform="rotate(45 32 161)"
         />
       </g>
-      {dialZones.map((label, i) => (
+      {PACE_LEVELS.map((label, i) => (
         <text
           key={label}
           x={(170 - 169 * Math.cos(((i + 0.5) * Math.PI) / 5)).toFixed(2)}
           y={(166 - 170 * Math.sin(((i + 0.5) * Math.PI) / 5)).toFixed(2)}
           fill="var(--ink)"
           textAnchor="middle"
-          fontSize="13"
+          fontSize="19"
           fontWeight="650"
         >{`P${i}`}</text>
       ))}
@@ -753,10 +719,10 @@ export function PaceDial({ level }: { level: number }) {
         y="158"
         textAnchor="middle"
         fontWeight="620"
-        fontSize="19"
+        fontSize="23"
         fill="var(--ink)"
       >
-        {dialZones[level]}
+        {PACE_LEVELS[level]}
       </text>
     </svg>
   );

@@ -122,4 +122,18 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
     email.check()
     assert automatic.is_disabled() and moves.is_disabled() and brief.is_disabled()
     print('Portfolio opt-ins, prerequisites, opt-out, legacy responses, access, keyboard and light/dark layout passed')
+    for key in ('preset','denied'):
+        variant(key)
+        assert not page.evaluate('inspectTests()')
+        button('Enable portfolio alerts').click()
+        page.wait_for_function("inspectTests().some(x=>x.op==='settings')")
+        batch=page.evaluate('inspectTests()')
+        saves=[x['settings'] for x in batch if x['op']=='settings']
+        assert len(saves)==1
+        prefs=saves[0]
+        assert prefs['dailyEmailOnly'] and prefs['dailyMovePush'] and prefs['holdingMoves'] and prefs['portfolioBrief']
+        assert prefs['automatic'] and prefs['email'] and not prefs['preview']
+        assert len([x for x in page.evaluate('inspectTests()') if x['op']=='register'])==int(key=='preset')
+        check()
+    print('One-tap portfolio consent and declined push fallback passed')
     b.close()

@@ -58,6 +58,8 @@ export const quoteTime = (
   now = new Date(),
 ) => {
   if (!s || !Number.isFinite(Date.parse(s))) return "Timestamp unavailable";
+  // Trading-day keys are calendar labels, never midnight instants.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return dateLabel(s);
   const date = new Date(s);
   const today =
     date.toLocaleDateString("en-US") === now.toLocaleDateString("en-US");
@@ -132,4 +134,66 @@ export function comparisonScale(
         ? percent((n / ref - 1) * 100, true)
         : null,
   };
+}
+
+const usClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  weekday: "short",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+function exchangeClock(at: Date) {
+  const p = Object.fromEntries(
+    usClock.formatToParts(at).map(({ type, value }) => [type, value]),
+  );
+  return {
+    day: Date.UTC(+p.year, +p.month - 1, +p.day),
+    minutes: +p.hour * 60 + +p.minute,
+    second: +p.second,
+    weekday: p.weekday,
+  };
+}
+// A delayed 4 pm observation from Friday can be the last session before
+// Monday's open. This label never overrides the provider's stale flag.
+export function previousSessionLabel(
+  symbol: string,
+  stamp: string | null | undefined,
+  now = new Date(),
+) {
+  if (
+    !symbol ||
+    symbol.includes("/") ||
+    !stamp ||
+    stamp.length <= 10 ||
+    !Number.isFinite(Date.parse(stamp)) ||
+    !Number.isFinite(now.getTime()) ||
+    Date.parse(stamp) > now.getTime()
+  )
+    return null;
+  const observed = new Date(stamp);
+  const at = exchangeClock(observed);
+  if (
+    at.minutes !== 960 ||
+    at.second !== 0 ||
+    observed.getUTCMilliseconds() ||
+    ["Sun", "Sat"].includes(at.weekday)
+  )
+    return null;
+  const current = exchangeClock(now);
+  const age = (current.day - at.day) / 86400000;
+  const previous =
+    current.weekday === "Mon" ? 3 : current.weekday === "Sun" ? 2 : 1;
+  if (
+    age === 0 ||
+    (age === previous &&
+      (current.minutes < 570 || ["Sat", "Sun"].includes(current.weekday)))
+  ) {
+    return "At close · " + dateLabel(stamp);
+  }
+  return null;
 }

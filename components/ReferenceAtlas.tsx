@@ -46,7 +46,8 @@ export default function ReferenceAtlas({
     () => atlasEvidence(research, fiscalEnd),
     [research, fiscalEnd],
   );
-  const m = datedAtlas(evidence, asOf ?? Date.parse(research.retrievedAt));
+  const observed = asOf ?? Date.parse(research.retrievedAt);
+  const m = useMemo(() => datedAtlas(evidence, observed), [evidence, observed]);
   const crypto = research.company.assetType === "crypto";
   const combined = m.actionLabels.entry === m.actionLabels.holding;
   const actionText = (label: string) =>
@@ -81,7 +82,7 @@ export default function ReferenceAtlas({
           label,
           tone: undefined,
           value: "—",
-          caption: "Not available",
+          caption: null,
         }));
   const trends = useMemo(() => atlasTrends(research), [research]);
   const [selected, setSelected] = useState(0);
@@ -157,71 +158,29 @@ export default function ReferenceAtlas({
       <div className={s.stage} data-stock-overview={crypto ? undefined : ""}>
         <aside className={s.action} aria-label="Pace and decision conditions">
           <header className={s.signature} data-pace-summary="">
+            <dl data-model-actions="" aria-label="Model stance">
+              {combined ? (
+                <div data-same="">
+                  <dt>New purchase &amp; existing holding</dt>
+                  <dd>{actionText(m.actionLabels.entry)}</dd>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <dt>New purchase</dt>
+                    <dd>{actionText(m.actionLabels.entry)}</dd>
+                  </div>
+                  <div>
+                    <dt>Existing holding</dt>
+                    <dd>{actionText(m.actionLabels.holding)}</dd>
+                  </div>
+                </>
+              )}
+            </dl>
             <span className={s.actionReading}>
-              <img src="/pace-diamond.svg" width="21" height="21" alt="" />{" "}
-              Current Pace
+              <img src="/pace-diamond.svg" width="19" height="19" alt="" />
+              {m.pace === null ? "Pace unavailable" : "Pace · P" + m.pace}
             </span>
-            <strong>
-              {m.pace === null
-                ? "Pace unavailable"
-                : "P" +
-                  m.pace +
-                  " · " +
-                  [
-                    "Pause",
-                    "Watch",
-                    "Start small",
-                    "Build gradually",
-                    "Deep zone",
-                  ][m.pace]}
-            </strong>
-            {m.pace !== null && (
-              <svg
-                className="atlas-dial"
-                viewBox="0 0 156 92"
-                aria-hidden="true"
-              >
-                {["#ca852c", "#667e9b", "#168678", "#347aca", "#7253c7"].map(
-                  (ink, i) => (
-                    <g key={ink} transform={`rotate(${i * 36} 78 78)`}>
-                      {Array.from({ length: 12 }, (_, tick) => (
-                        <path
-                          key={tick}
-                          d="M6 78H24"
-                          stroke={ink}
-                          opacity={m.pace === i ? 1 : 0.35}
-                          strokeWidth="2.4"
-                          transform={`rotate(${tick * 3 + 1.5} 78 78)`}
-                        />
-                      ))}
-                      {m.pace === i && (
-                        <rect
-                          x="8"
-                          y="71"
-                          width="14"
-                          height="14"
-                          rx="3"
-                          transform="rotate(18 78 78) rotate(45 15 78)"
-                          fill={ink}
-                          stroke="var(--card)"
-                          strokeWidth="2"
-                        />
-                      )}
-                    </g>
-                  ),
-                )}
-                <text
-                  x="78"
-                  y="76"
-                  textAnchor="middle"
-                  fontSize="32"
-                  fontWeight="650"
-                  fill="var(--journal-accent)"
-                >
-                  P{m.pace}
-                </text>
-              </svg>
-            )}
             <small
               title={
                 m.paceState === "forming"
@@ -321,7 +280,7 @@ export default function ReferenceAtlas({
           <details className={s.stanceDetails}>
             <summary>
               {m.pace == null
-                ? "Separate company assessment"
+                ? "How the company was assessed"
                 : "Why this reading?"}
             </summary>
             {m.pace == null && (
@@ -330,25 +289,6 @@ export default function ReferenceAtlas({
                 current price zone is available.
               </p>
             )}
-            <dl className={s.holding} aria-label="Model stance">
-              {combined ? (
-                <div className={s.combined}>
-                  <dt>New purchase &amp; existing holding</dt>
-                  <dd>{actionText(m.actionLabels.entry)}</dd>
-                </div>
-              ) : (
-                <>
-                  <div>
-                    <dt>New purchase</dt>
-                    <dd>{actionText(m.actionLabels.entry)}</dd>
-                  </div>
-                  <div>
-                    <dt>Existing holding</dt>
-                    <dd>{actionText(m.actionLabels.holding)}</dd>
-                  </div>
-                </>
-              )}
-            </dl>
             {m.pace != null && <p>{m.paceReason}</p>}
             {m.context && !crypto && (
               <div className={s.notes}>
@@ -424,6 +364,7 @@ export default function ReferenceAtlas({
                   {dateLabel(reference.asOf)}
                 </div>
               )}
+              {!prices.length && <p>Not available</p>}
               <div className={s.caseGrid} data-trio="">
                 {rangeCards.map((card, index) => (
                   <button

@@ -6,7 +6,7 @@ import { useWorkspacePace } from "./WorkspacePace";
 import type { AccountBalances as Balances } from "@/lib/account-balances";
 import { workspaceOverview } from "@/lib/approved-workspace";
 import { workspaceGuidance } from "@/lib/edge-research";
-import { amount, percent } from "@/lib/format";
+import { amount, percent, previousSessionLabel } from "@/lib/format";
 import type { HomeFeed } from "@/lib/home-feed";
 import type { Research } from "@/lib/types";
 import { Activity, ArrowUpRight, Bookmark, Wallet } from "lucide-react";
@@ -188,17 +188,23 @@ export function useWorkspaceData(
       ),
     [quotes.data],
   );
+  // Rows, filters and the mobile layout share a reading for this render.
+  const readings = new Map<string, ReturnType<typeof workspaceGuidance>>();
   const pace = (symbol: string) => {
     if (paceScan.rows[symbol]?.signal) return paceScan.rows[symbol].signal!;
     const r = research(symbol);
     if (!r) return paceScan.rows[symbol]?.signal ?? null;
-    return workspaceGuidance(
+    const prior = readings.get(symbol);
+    if (prior) return prior;
+    const reading = workspaceGuidance(
       r,
       !!product.workspace?.positions.some(
         (p) => sameProviderSymbol(p.symbol, r.company.symbol) && p.quantity > 0,
       ),
       product.demo ? Date.parse(r.retrievedAt) : Date.now(),
     );
+    readings.set(symbol, reading);
+    return reading;
   };
   return {
     ...product,
@@ -251,8 +257,7 @@ export function WealthStrip({
           }
           optionalNote={
             !partial &&
-            exactBalance &&
-            balances.data?.balances?.managed_value != null
+            (!exactBalance || balances.data?.balances?.managed_value != null)
           }
           value={ready ? amount(model.net) : "—"}
           note={
@@ -273,7 +278,7 @@ export function WealthStrip({
           }
           note={
             model.returnPct != null
-              ? `${percent(model.returnPct, true)} vs. recorded cost · ${model.returnCovered}/${model.investmentCount} holdings with cost`
+              ? `${percent(model.returnPct, true)} vs. recorded cost · ${model.returnCovered}/${model.investmentCount} lots with cost`
               : "Needs available price and recorded USD cost"
           }
         />
@@ -343,13 +348,30 @@ export function Coverage({
 }) {
   const { model, quotes } = state;
   if (!model.unpriced.length && !model.older && !quotes.error) return null;
+  const stale = Object.entries(quotes.data).filter(
+    ([, row]) => row.quote?.stale,
+  );
+  const first = stale[0];
+  const label =
+    first &&
+    stale.length === model.older &&
+    stale.every(
+      ([symbol, row]) =>
+        !symbol.includes("/") &&
+        row.quote?.currency === "USD" &&
+        row.quote?.asOf === first[1].quote?.asOf,
+    )
+      ? previousSessionLabel(first[0], first[1].quote?.asOf)
+      : null;
   return (
     <p className="approved-data-note" role="status">
       {model.unpriced.length
         ? `Not included in USD totals: ${model.unpriced.join(", ")}. `
         : ""}
       {model.older
-        ? `${model.older} older quote${model.older === 1 ? "" : "s"} included. `
+        ? label
+          ? `${label} · ${model.older} prior price${model.older === 1 ? "" : "s"}. `
+          : `${model.older} older quote${model.older === 1 ? "" : "s"} included. `
         : ""}
       {quotes.error || ""}{" "}
       <button

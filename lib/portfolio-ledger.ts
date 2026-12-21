@@ -110,6 +110,12 @@ export function portfolioChartData(
   };
 }
 
+export function ledgerHoldingKey(p: Position) {
+  return p.assetType === "cash"
+    ? JSON.stringify(["cash", p.id])
+    : JSON.stringify([p.assetType, p.symbol]);
+}
+
 /** Display projection only: stored lots remain individually editable by ID. */
 export function groupedLedgerRows(
   positions: Position[],
@@ -119,10 +125,7 @@ export function groupedLedgerRows(
 ) {
   const groups = new Map<string, Position[]>();
   positions.forEach((p) => {
-    const key =
-      p.assetType === "cash"
-        ? JSON.stringify(["cash", p.id])
-        : JSON.stringify([p.assetType, p.symbol]);
+    const key = ledgerHoldingKey(p);
     const bucket = groups.get(key);
     if (bucket) bucket.push(p);
     else groups.set(key, [p]);

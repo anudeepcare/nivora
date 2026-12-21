@@ -259,3 +259,29 @@
 .impact strong b {
   white-space: nowrap;
 }
+.quiet[data-clear="true"] {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 8px !important;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+.quiet[data-clear="true"] > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.quiet[data-clear="true"] h2 {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+}
+.quiet[data-clear="true"] span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}

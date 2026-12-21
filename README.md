@@ -1,8 +1,8 @@
-# AURYN Web 18
+# AURYN Web 19
 
-[Release 18 handoff](START-HERE.md) · [Test delivery](TEST-ALERTS.md)
+[Release 19 handoff](START-HERE.md) · [Test delivery](TEST-ALERTS.md)
 
-Private source, paired with Native 18. The project is at the ZIP root. Existing alert pilots need just the new privacy migration described in [the setup guide](ALERTS.md). The paired native project uses the same v8 growth-review behavior. Do not reapply the historical model patch or reinstall the notification migration on an existing pilot. Earlier release notes describe previous versions.
+Private source, paired with Native 19. The project is at the ZIP root. Existing pilots should follow the upgrade steps in [the setup guide](ALERTS.md). The paired native project uses the same v8 growth-review behavior. Do not reapply the historical model patch or reinstall the notification migration on an existing pilot. Earlier release notes describe previous versions.
 
 ## Run and verify
 Use Node 24.x (`.nvmrc` and CI agree), then `npm ci`, `npm test`, `npm run typecheck`, `npm run build`. `npm run test:api` exercises controlled API fixtures. Live-provider, production-account and physical-device checks remain separate.

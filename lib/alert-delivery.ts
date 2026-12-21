@@ -179,6 +179,115 @@ function outcome(status: number): DeliveryResult {
   return status >= 500 || status === 429 || status === 408 ? "retry" : "failed";
 }
 
+function escapeEmail(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+// The queue stores final plain text, shared with the signed-in inbox. Enhance
+// only the exact insights format. Unknown versions keep all their original
+// content, including any new coverage limits, in the plain layout below.
+const insightsCopy = new RegExp(
+  [
+    /^(?<stamp>\d{4}-\d\d-\d\d near close · USD stocks vs\. previous close\.) /,
+    /(?:Weighted stock move (?<move>[+-]?\d+\.\d\d%) on current quantities\.|(?<partial>Partial coverage of your holdings\. \d+ of \d+ eligible USD stocks observed\. Overall move unavailable\.)) /,
+    /(?<up>\d+) up, (?<down>\d+) down, (?<flat>\d+) flat\. /,
+    /(?:Top gainer (?<gainer>[A-Z0-9.-]{1,20}) (?<gain>\+\d+\.\d\d%)\. )?/,
+    /(?:Top loser (?<loser>[A-Z0-9.-]{1,20}) (?<loss>-\d+\.\d\d%)\. )?/,
+    /(?<note>Quotes may be delayed\. Excludes cash, borrowing and other assets\.)$/,
+  ]
+    .map((part) => part.source)
+    .join(""),
+);
+
+function dailyInsights(body: string) {
+  const data = insightsCopy.exec(body)?.groups;
+  if (!data) return null;
+  const ink = (amount: string) =>
+    amount.startsWith("-")
+      ? 'class="loss" style="color:#ad2548;'
+      : amount.startsWith("+")
+        ? 'class="gain" style="color:#006f60;'
+        : 'class="ink" style="color:#182139;';
+  const movement = data.move
+    ? `<p style="margin:0 0 4px">Weighted stock move</p>
+       <p ${ink(data.move)}margin:0;font-weight:600;font-size:36px;line-height:44px;letter-spacing:-1px">${escapeEmail(data.move)}</p>
+       <p class="muted" style="margin:0;color:#505a73;font-size:15px">on current quantities.</p>`
+    : `<p style="margin:0">${escapeEmail(data.partial)}</p>`;
+  const count = (label: string, value: string) =>
+    `<td width="33%" align="center" style="padding:12px 0;font-size:14px;line-height:22px">
+       <strong style="font-size:21px">${escapeEmail(value)}</strong><br>${escapeEmail(label)}
+     </td>`;
+  const mover = (label: string, symbol?: string, value?: string) =>
+    !symbol || !value
+      ? ""
+      : `<tr><th scope="row" align="left" style="padding:7px 8px 7px 0;font-weight:400">
+        <span class="muted" style="color:#505a73;font-size:14px">${escapeEmail(label)}</span>
+        <strong style="display:inline-block">${escapeEmail(symbol)}</strong></th>
+       <td align="right" ${ink(value)}padding:7px 0;font-weight:600">${escapeEmail(value)}</td></tr>`;
+  const rows =
+    mover("Top gainer", data.gainer, data.gain) +
+    mover("Top loser", data.loser, data.loss);
+  return `<p class="muted" style="margin:0 0 20px;color:#505a73;font-size:14px;line-height:21px">${escapeEmail(data.stamp)}</p>
+    ${movement}
+    <table role="presentation" class="counts" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0 12px;background:#f0f3fc;border-radius:12px">
+      <tr>${count("Up", data.up)}${count("Down", data.down)}${count("Flat", data.flat)}</tr>
+    </table>
+    ${rows ? `<table aria-label="Largest stock moves" width="100%" cellspacing="0" cellpadding="0" style="font-size:16px;line-height:23px">${rows}</table>` : ""}
+    <p class="muted" style="color:#505a73;margin:14px 0 0;font-size:14px;line-height:21px">${escapeEmail(data.note)}</p>`;
+}
+
+// All visual elements are part of the message. No external fonts, imagery,
+// user-specific URL parameters or client-side tracking are needed.
+function alertHTML(title: string, body: string) {
+  const details =
+    title === "Daily portfolio insights" ? dailyInsights(body) : null;
+  const settings = escapeEmail(settingsURL);
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AURYN · ${escapeEmail(title)}</title>
+  <style>
+    @media (prefers-color-scheme:dark) {
+      .canvas { background:#080f1c!important }
+      .sheet { background:#121d31!important }
+      .counts { background:#202e48!important }
+      .ink, .sheet { color:#f6f8ff!important }
+      .muted { color:#bbc7df!important }
+      .gain { color:#67e3c5!important }
+      .loss { color:#ff97ac!important }
+      .settings { color:#cbbaff!important }
+    }
+  </style>
+</head>
+<body class="canvas" style="margin:0;background:#f1f3fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
+  <div aria-hidden="true" style="display:none;max-height:0;overflow:hidden">Your AURYN update is ready. Sign in to review activity and manage delivery.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr><td align="center" style="padding:20px 10px">
+      <table role="presentation" class="sheet" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;table-layout:fixed;background:#ffffff;color:#182139;border-radius:18px;font-variant-numeric:tabular-nums">
+        <tr><td align="left" bgcolor="#182044" style="background:linear-gradient(116deg,#152041,#302b65 65%,#135459);border-radius:18px 18px 0 0;padding:23px 20px 25px;color:#ffffff;overflow-wrap:anywhere;word-break:break-word">
+          <div style="font-size:14px;font-weight:600;line-height:20px;letter-spacing:3px"><span aria-hidden="true" style="color:#76ead3;font-size:18px">&#9670;</span> AURYN</div>
+          <h1 style="font-size:25px;line-height:32px;letter-spacing:-.4px;margin:16px 0 0;font-weight:600">${escapeEmail(title)}</h1>
+        </td></tr>
+        <tr><td align="left" style="padding:20px;font-size:16px;line-height:24px;overflow-wrap:anywhere;word-break:break-word">
+          ${details ?? `<p style="margin:0">${escapeEmail(body).replace(/\r\n?|\n/g, "<br>")}</p>`}
+          <a href="${settings}" style="display:inline-block;margin:24px 0 0;padding:12px 24px;border-radius:12px;background:#5341c6;color:white;text-decoration:none;font-size:16px;line-height:22px;font-weight:600">View alerts</a>
+        </td></tr>
+      </table>
+      <p class="muted" style="font-size:14px;line-height:21px;margin:18px 12px;color:#505a73">Manage your alerts or turn off email updates in
+        <a class="settings" href="${settings}" style="color:#5039b6;text-decoration:underline">Alert settings</a>.</p>
+    </td></tr>
+  </table>
+</body></html>`;
+}
+
 async function mail(
   target: Extract<AlertTarget, { channel: "email" }>,
   title: string,
@@ -199,6 +308,7 @@ async function mail(
       from: config.from,
       to: [target.email],
       subject: "AURYN · " + title,
+      html: alertHTML(title, body),
       text: [
         title,
         body,

@@ -13,7 +13,7 @@ import workspaceVisuals from "./WorkspaceVisuals.module.css";
 import { researchLink } from "@/lib/approved-workspace";
 import { amount, percent, quoteTime } from "@/lib/format";
 import { earningsEventState, marketDay } from "@/lib/home-feed";
-import { groupedLedgerRows } from "@/lib/portfolio-ledger";
+import { groupedLedgerRows, ledgerHoldingKey } from "@/lib/portfolio-ledger";
 import type { Position } from "@/lib/types";
 import {
   ArrowUpRight,
@@ -126,14 +126,16 @@ export function Portfolio() {
       )
       .map((p) => p.symbol),
   ).size;
+  const searchTerm = query.trim().toLowerCase();
   const visible = positions.filter(
     (p) =>
       `${p.symbol} ${quotes.data[p.symbol]?.company?.name || ""} ${p.assetType === "cash" ? "cash" : ""}`
         .toLowerCase()
-        .includes(query.trim().toLowerCase()) &&
+        .includes(searchTerm) &&
       (paceFilter === "all" ||
         String(state.pace(p.symbol)?.view.rawLevel) === paceFilter),
   );
+  const holdingCount = new Set(visible.map(ledgerHoldingKey)).size;
   const companies = Object.fromEntries(
     Object.entries(quotes.data).map(([symbol, row]) => [symbol, row.company]),
   );
@@ -411,7 +413,7 @@ export function Portfolio() {
             onClick={() => setToolsOpen((v) => !v)}
           >
             <span>
-              {visible.length} {visible.length === 1 ? "holding" : "holdings"}
+              {holdingCount} {holdingCount === 1 ? "holding" : "holdings"}
             </span>
             <span>
               {toolsOpen
@@ -1011,6 +1013,10 @@ function HoldingsTable({
                 <>
                   <dl
                     className={composition.phoneFacts}
+                    data-long={
+                      String(quantity ?? "").length > 10 ||
+                      String(cost).length > 11
+                    }
                     aria-label="Position metrics"
                   >
                     <div>

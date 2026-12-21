@@ -247,9 +247,12 @@ export default function Shell({
         <div className={experience.actions}>
           <button
             aria-label="Switch color theme"
+            title={
+              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            }
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           >
-            {theme === "dark" ? <Moon size={19} /> : <Sun size={19} />}
+            {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
           </button>
           <button
             aria-label="More tools and account"

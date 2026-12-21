@@ -913,3 +913,57 @@
     gap: 6px;
   }
 }
+.queue ul > li {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 128px;
+}
+@media (max-width: 760px) {
+  .queue ul > li {
+    contain-intrinsic-block-size: auto 235px;
+  }
+  .queue ul > li [data-watch-zone] {
+    min-block-size: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+@media (max-width: 760px) {
+  :global(#auryn-app) :global(main#content) .watchlist .movers > button {
+    flex: 1 1 auto !important;
+    padding-inline: 5px !important;
+    font-size: 0.8rem;
+    min-width: 44px;
+  }
+  :global(#auryn-app)
+    :global(main#content)
+    .watchlist
+    .movers
+    > button
+    [data-move-label] {
+    display: none;
+  }
+  :global(#auryn-app)
+    :global(main#content)
+    .watchlist
+    [data-watch-tools][data-mixed="false"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px !important;
+    gap: 6px !important;
+  }
+  :global(#auryn-app)
+    :global(main#content)
+    .watchlist
+    [data-watch-tools][data-mixed="false"]
+    > :global(#watch-query) {
+    grid-area: 1/1 !important;
+    min-width: 0;
+  }
+  :global(#auryn-app)
+    :global(main#content)
+    .watchlist
+    [data-watch-tools][data-mixed="false"]
+    > :global(#watch-order) {
+    grid-area: 1/2 !important;
+    min-width: 0;
+  }
+}

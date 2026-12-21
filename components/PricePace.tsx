@@ -38,38 +38,56 @@ export function PricePace({
       ),
     [r, history, weekly, crypto, months],
   );
-  if (points.length < 2)
+  // A cursor move only selects an observation. Reuse the entire chart's
+  // path, zone runs and axis formatter until the observations change.
+  const plot = useMemo(() => {
+    if (points.length < 2) return null;
+    const last = points.length - 1;
+    const values = points.map((p) => p.close);
+    const min = Math.min(...values),
+      max = Math.max(...values);
+    const pad = (max - min || max) * 0.09;
+    const low = min - pad,
+      high = max + pad;
+    const x = (i: number) => (1000 * i) / last;
+    const y = (v: number) => (200 * (high - v)) / (high - low);
+    const path = points
+      .map((p, i) => (i ? "L" : "M") + x(i) + "," + y(p.close))
+      .join(" ");
+    const runs: { start: number; level: number | null; count: number }[] = [];
+    points.forEach(({ level }, i) => {
+      const prev = runs.at(-1);
+      if (prev && prev.level === level) prev.count++;
+      else runs.push({ level, start: i, count: 1 });
+    });
+    const change = 100 * (values[last] / values[0] - 1);
+    const axis = new Intl.NumberFormat("en-US", {
+      maximumFractionDigits: max < 1 ? 6 : 2,
+      notation: max >= 100000 ? "compact" : "standard",
+    });
+
+    return { last, min, max, x, y, path, runs, change, axis };
+  }, [points]);
+  if (!plot)
     return (
       <div className={s.empty}>
         More settled prices are needed for this chart.
       </div>
     );
-  const last = points.length - 1;
-  const index = Math.min(last, cursor ?? last);
+  const { last, min, max, x, y, path, runs, change, axis } = plot;
+  const index = Math.max(0, Math.min(last, cursor ?? last));
   const selected = points[index];
-  const values = points.map((p) => p.close);
-  const min = Math.min(...values),
-    max = Math.max(...values);
-  const pad = (max - min || max) * 0.09;
-  const low = min - pad,
-    high = max + pad;
-  const x = (i: number) => (1000 * i) / last;
-  const y = (v: number) => (200 * (high - v)) / (high - low);
-  const path = points
-    .map((p, i) => (i ? "L" : "M") + x(i) + "," + y(p.close))
-    .join(" ");
-  const runs: { start: number; level: number | null; count: number }[] = [];
-  points.forEach(({ level }, i) => {
-    const prev = runs.at(-1);
-    if (prev && prev.level === level) prev.count++;
-    else runs.push({ level, start: i, count: 1 });
-  });
-  const change = 100 * (values[last] / values[0] - 1);
   const money = (v: number) => amount(v, r.quote.currency);
-  const axis = new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: max < 1 ? 6 : 2,
-    notation: max >= 100000 ? "compact" : "standard",
-  });
+  const inspect = ({
+    currentTarget,
+    clientX,
+  }: React.PointerEvent<HTMLDivElement>) => {
+    const rect = currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
+    const position = Math.round((last * (clientX - rect.left)) / rect.width);
+    const next = Math.max(0, Math.min(last, position));
+    if (next !== cursor) setCursor(next);
+  };
   const developing = formingAtClose(forming, selected.time, points[last].time);
   const status =
     dateLabel(selected.time) +
@@ -114,24 +132,8 @@ export function PricePace({
         aria-valuemax={last}
         aria-valuenow={index}
         aria-valuetext={status}
-        onPointerMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          setCursor(
-            Math.max(
-              0,
-              Math.round((last * (e.clientX - rect.left)) / rect.width),
-            ),
-          );
-        }}
-        onPointerDown={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          setCursor(
-            Math.max(
-              0,
-              Math.round((last * (e.clientX - rect.left)) / rect.width),
-            ),
-          );
-        }}
+        onPointerMove={inspect}
+        onPointerDown={inspect}
         onPointerLeave={(e) => {
           if (e.pointerType === "mouse") setCursor(null);
         }}

@@ -78,24 +78,37 @@ export function browserScrollEnvironment(): ScrollEnvironment {
         behavior: "instant",
       }),
     observe: (notify) => {
-      const observer = new ResizeObserver(notify);
+      // The first restore stays synchronous. Async content can produce many
+      // notifications before one paint, so measure only the final layout.
+      let frame: number | undefined;
+      let disposed = false;
+      const schedule = () => {
+        if (disposed || frame !== undefined) return;
+        frame = window.requestAnimationFrame(() => {
+          frame = undefined;
+          if (!disposed) notify();
+        });
+      };
+      const observer = new window.ResizeObserver(schedule);
       observer.observe(document.body);
       if (content)
         Array.from(content.children).forEach((child) =>
           observer.observe(child),
         );
-      const mutations = new MutationObserver(notify);
-      mutations.observe(document.getElementById("content") ?? document.body, {
+      const mutations = new window.MutationObserver(schedule);
+      mutations.observe(content ?? document.body, {
         childList: true,
         subtree: true,
         attributes: true,
         attributeFilter: ["aria-busy", "data-scroll-pending"],
       });
-      window.addEventListener("resize", notify);
+      window.addEventListener("resize", schedule);
       return () => {
+        disposed = true;
+        if (frame !== undefined) window.cancelAnimationFrame(frame);
         observer.disconnect();
         mutations.disconnect();
-        window.removeEventListener("resize", notify);
+        window.removeEventListener("resize", schedule);
       };
     },
     onIntent: (notify) => {

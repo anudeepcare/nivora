@@ -284,6 +284,140 @@ test("Portfolio delivery upgrades preserve the inbox, bind consent to the recipi
     );
     assert.deepEqual(await waiting(), ["ordinary/ios"]);
     assert.deepEqual(await waiting(b), ["other/email"]);
+
+    // Upgrade an account with queued work, including a claimed email. Its
+    // existing inbox records and pushes must survive the narrower consent.
+    const dailyOnly = { ...enabled, dailyEmailOnly: true };
+    const testMail = () =>
+      db.query(
+        "insert into public.auryn_notify_queue(user_id,channel,title,detail) values($1,'email','Test','Test')",
+        [a],
+      );
+    await save(dailyOnly);
+    await observe("pre", move);
+    await observe("report", brief);
+    await observe("untouched", "manual", b);
+    await testMail();
+    await db.query("select * from public.auryn_claim_alerts(12)");
+    assert.ok((await waiting()).includes("pre/email"));
+    await db.exec("reset role");
+    await migrate("202612210002_daily_email_only");
+    await migrate("202612210002_daily_email_only");
+    await db.exec("set role service_role");
+    assert.deepEqual(await waiting(), [
+      "ordinary/ios",
+      "pre/ios",
+      "report/email",
+      "test/email",
+    ]);
+    await observe("move2", move);
+    await observe("morning", "internal:morning");
+    await observe("rule", "manual");
+    await observe("report2", brief);
+    await testMail();
+    const restricted = [
+      "morning/ios",
+      "move2/ios",
+      "ordinary/ios",
+      "pre/ios",
+      "report/email",
+      "report2/email",
+      "rule/ios",
+      "test/email",
+      "test/email",
+    ];
+    assert.deepEqual(await waiting(), restricted);
+    // Omission and explicit false both support legacy full-mail subscribers.
+    await save(enabled);
+    await observe("saved", "manual");
+    await save({ ...enabled, dailyEmailOnly: false });
+    await observe("stock2", move);
+    const expanded = [...restricted, "saved/ios", "stock2/ios"].sort();
+    assert.deepEqual(
+      await waiting(),
+      [...expanded, "saved/email", "stock2/email"].sort(),
+    );
+    await db.query("select * from public.auryn_claim_alerts(12)");
+    await save(dailyOnly);
+    assert.deepEqual(await waiting(), expanded);
+    await save(enabled);
+    assert.deepEqual(await waiting(), expanded);
+    assert.deepEqual(await waiting(b), ["other/email", "untouched/email"]);
+    await save(dailyOnly, "new-address");
+    assert.deepEqual(
+      await waiting(),
+      expanded.filter((k) => k.endsWith("/ios")),
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select count(*)::int n from public.auryn_notify_queue where status='sent'",
+        )
+      ).rows[0].n,
+      1,
+    );
+    // Two phones and a browser receive the first trigger independently.
+    // The inbox always has every trigger, regardless of push frequency.
+    for (const [device, platform] of [
+      ["3", "ios"],
+      ["4", "web"],
+    ]) {
+      await db.query("select public.auryn_attach_device($1,$2,$3,$4,'{}')", [
+        a,
+        b.slice(0, -1) + device,
+        platform,
+        "fixture-" + device,
+      ]);
+    }
+    await save({ ...dailyOnly, dailyMovePush: true }, "new-address");
+    const first = "holding-move:2026-12-21:APP:up";
+    const reversal = "holding-move:2026-12-21:APP:down";
+    const other = "holding-move:2026-12-21:IREN:up";
+    const tomorrow = "holding-move:2026-12-22:IREN:up";
+    for (const key of [first, reversal, other, tomorrow])
+      await observe(key, move);
+    const pushed = (key) => [key + "/ios", key + "/ios", key + "/web"];
+    assert.deepEqual(
+      (await waiting()).filter((k) => k.startsWith("holding-move:")),
+      [...pushed(first), ...pushed(tomorrow)],
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select count(*)::int n from public.auryn_alert_events where user_id=$1 and event_key like 'holding-move:%'",
+          [a],
+        )
+      ).rows[0].n,
+      4,
+    );
+    await observe("separate-rule", "manual");
+    assert.deepEqual(
+      (await waiting()).filter((k) => k.startsWith("separate-rule/")),
+      pushed("separate-rule"),
+    );
+    // A push-only cap never changes full-email consent. Missing/false flags
+    // retain the regular one-per-move delivery for each device.
+    const later = "holding-move:2026-12-22:APP:down";
+    await save({ ...enabled, dailyMovePush: true }, "new-address");
+    await observe(later, move);
+    assert.deepEqual(
+      (await waiting()).filter((k) => k.startsWith(later + "/")),
+      [later + "/email"],
+    );
+    for (const [key, prefs] of [
+      ["holding-move:2026-12-22:NVDA:up", enabled],
+      [
+        "holding-move:2026-12-22:MSFT:down",
+        { ...enabled, dailyMovePush: false },
+      ],
+    ]) {
+      await save(prefs, "new-address");
+      await observe(key, move);
+      assert.deepEqual(
+        (await waiting()).filter((k) => k.startsWith(key + "/")),
+        [key + "/email", ...pushed(key)],
+      );
+    }
   } finally {
     await db.close();
   }

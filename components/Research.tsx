@@ -233,7 +233,7 @@ export default function Research({ symbol }: { symbol: string }) {
   const reviewingNote =
     requestedTab === "Thesis" && params.get("view") === "notes";
   const noteTarget = useRef<HTMLDetailsElement>(null);
-  const { demo, workspace, mutate, reduceMotion, cache } = useProduct();
+  const { demo, workspace, mutate, cache } = useProduct();
   const [, sharedRevision] = useState(0);
   useEffect(
     () =>
@@ -498,7 +498,8 @@ export default function Research({ symbol }: { symbol: string }) {
         target?.focus({ preventScroll: true });
         target?.scrollIntoView({
           block: "start",
-          behavior: reduceMotion ? "instant" : "smooth",
+          // Finish this jump before a subsequent tap can replace the pane.
+          behavior: "instant",
         });
         return;
       }

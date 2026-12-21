@@ -16,8 +16,8 @@ const groups = [
   {
     name: "Research",
     links: [
-      ["Atlas", "Price and valuation", "/overview", Layers3],
-      ["Pace", "Accumulation conditions", "/#pace-public", TrendingUp],
+      ["Atlas", "Business results and valuation", "/overview", Layers3],
+      ["Pace", "Monthly price zones", "/#pace-public", TrendingUp],
       [
         "Scenarios",
         "Bear, base and bull",
@@ -156,13 +156,13 @@ function MethodPreview({ kind }: { kind: string }) {
               </span>
             ))}
           </div>
-          <p>Growth + margins + valuation</p>
+          <p>Growth, margins and valuation</p>
         </>
       ) : kind === "Pace" ? (
         <>
           <PaceMethodDial />
           <p>Pause → watch → accumulate</p>
-          <small>Conditions, not a stock recommendation</small>
+          <small>Price zones depend on business checks</small>
         </>
       ) : kind === "Portfolio" ? (
         <>
@@ -172,7 +172,7 @@ function MethodPreview({ kind }: { kind: string }) {
               <span key={v}>{v}</span>
             ))}
           </div>
-          <p>Compare only when dated history is available.</p>
+          <p>Compare returns over the same dates.</p>
         </>
       ) : kind === "Radar" ? (
         <>
@@ -338,16 +338,30 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
         >
           <Contours />
           <div>
-            <span className={s.eyebrow}>AURYN INVESTMENT RESEARCH</span>
+            <span className={s.eyebrow}>
+              STOCK RESEARCH &amp; PORTFOLIO TRACKING
+            </span>
             <h1 id="ap-hero-heading">
               Know what
               <br />
               <em>you own.</em>
             </h1>
-            <p>
-              Explore growth, cash flow and risk with Atlas. See how the stock
-              price fits your monthly plan with Pace.
-            </p>
+            <dl data-research-methods="">
+              <div>
+                <dt>Atlas</dt>
+                <dd>
+                  Check whether earnings and cash flow support the stock’s
+                  price.
+                </dd>
+              </div>
+              <div>
+                <dt>Pace</dt>
+                <dd>
+                  Find this month’s price zone and see which risks could put
+                  contributions on hold.
+                </dd>
+              </div>
+            </dl>
             <div data-start-actions="">
               <Link href="/login?mode=signup">
                 Create an account <ArrowRight size={17} aria-hidden="true" />

@@ -1,17 +1,27 @@
 # AURYN alert pilot
 
-**Web 18 and Native 18** use the same account, rules, inbox and server. The archives contain no delivery credentials. Installing them subscribes nobody.
+**Web 19 and Native 19** use the same account, rules, inbox and server. The archives contain no delivery credentials. Installing them subscribes nobody.
+
+## Portfolio updates
+
+From **Portfolio → bell → Enable portfolio updates** on iOS or **Alerts → Enable portfolio alerts** on the web, give consent once. Allow notifications on each device that should receive push. Eligible USD stocks automatically enter and leave monitoring as your saved holdings change. Changes to the separate transaction ledger do not change your saved holdings.
+
+- The first observed move of at least 5% up or down from the prior close can send one push per connected device each US trading day. The inbox records each eligible stock once in each direction. Additional lots count toward the same stock. Separate saved rules and tests are independent.
+- New email subscribers get one AURYN closing email on covered trading days when the sender and account address are verified. It includes movers, counts and coverage. Incomplete prices suppress the weighted return. No qualifying quotes means no closing report. Existing subscribers retain their individual email settings. Choose **Closing email only** on the web or **Only the closing email** on iOS to limit emails to the closing summary.
+- The preset enables automatic checks for existing rules. Users can change preferences or disconnect a device at any time. If push is unavailable, the inbox still works. Installation alone never subscribes anyone.
 
 ## Upgrade an existing pilot
 
-Check the migration history and back up the database. If the two December 20 alert migrations are already installed, review and apply only `supabase/migrations/202612210001_alert_privacy.sql` from Web 18 before enabling the updated server. It restricts event edits to read receipts, keeps the closing brief off the push queue and discards pending deliveries when consent changes. Reuse the existing job, secrets and verified email sender. No second schedule is needed.
+1. Check the migration history and back up the database. If the December 20 migrations are installed, apply `supabase/migrations/202612210001_alert_privacy.sql` if missing. Then apply `supabase/migrations/202612210002_daily_email_only.sql` from Web 19. Release 18 pilots with the privacy migration already in place need only the second file.
+2. Deploy Web 19 to the intended environment after the database upgrade. Reuse the existing schedule, verified sender and signing configuration. Check the test account before rolling out Native 19. An older server does not offer one-step enrollment.
+3. The new trigger restricts newly queued move pushes per device and removes pending individual emails for closing-only users. It preserves inbox history, test messages and existing custom rules. Messages already handed to a provider cannot be recalled.
 
 Review the web changes privately against the current deployment before release. Confirm routine alerts, cancellation and one verified address with the steps in [TEST-ALERTS.md](TEST-ALERTS.md). Keep private keys out of Xcode. Check push on a signed device.
 
 ## 1. First installation on an AURYN database
 
 1. Extract the web ZIP into a clean directory with `package.json` at its root. Reconcile any newer site changes before deployment. Preserve the existing Supabase, access controls, licensed market feeds, and server settings. Keep the service role key on the server.
-2. Back up the existing Supabase database. In the project's SQL editor, apply `supabase/migrations/202612200001_alerts_delivery.sql` followed by `supabase/migrations/202612210001_alert_privacy.sql` before enabling the schedule. It assumes AURYN's existing schema, including the alert events table. It also provides the quota shared with support mail. Do not replay historical migrations on an existing project.
+2. Back up the existing Supabase database. In the project's SQL editor, apply `supabase/migrations/202612200001_alerts_delivery.sql` then `supabase/migrations/202612210001_alert_privacy.sql`, then `supabase/migrations/202612210002_daily_email_only.sql` before enabling the schedule. It assumes AURYN's existing schema, including the alert events table. It also provides the quota shared with support mail. Do not replay historical migrations on an existing project.
 3. Use Node 24. Run `npm ci`, then `npm run build`. For an isolated check, run `npm run test:api` and `node scripts/test-notification-routes.mjs` after building. They use fixtures. Run `node --test --test-concurrency=4 tests/*.test.mjs` for the full suite.
 4. Set the following in Vercel's **Production** environment. Keep private values out of source, screenshots and the iOS project. Configure only the channels you intend to test.
 
@@ -38,7 +48,7 @@ Review the web changes privately against the current deployment before release. 
 
 ## 3. Test with your own account
 
-1. Use one entitled account with a verified email. Open **Alerts → Delivery & schedule** on the website or **Tools → Alerts → Alert delivery** on iOS. Turn on automatic checks, select the channels you want and save. Each person opts in individually.
+1. Use one entitled account with a verified email. Open **Alerts → Delivery & schedule** on the website or **Tools → Alerts → Alert delivery** on iOS. Use the portfolio preset above or save individual settings. Each person opts in once.
 2. Choose **Enable on this device** and accept the permission prompt. On an iPhone using the web app, add the HTTPS site to the Home Screen and open it from there first. If permission was denied, change it in system settings.
 3. Confirm a test email and a test notification to your own registered device. They queue for dispatch. Allow at least one five-minute cycle. Background the native app, tap the notification and check the inbox after unlocking. A successful queue response only confirms receipt by the server. Verify delivery in the actual mailbox and on the device.
 4. For a 10% decline choose **Daily drop**, enter a stock symbol and enter **10**. The basis is the previous close. This checks observed moves and can miss a temporary crossing. Use a fixed price rule for a dollar threshold. News uses recent headlines. Analyst and insider news are headline filters. Pace uses completed periods and Atlas uses score changes. Their first observations establish baselines.

@@ -46,7 +46,7 @@ import {
   paceUnavailableColour,
   paceExtensionColour,
 } from "../lib/pace-chart-levels.ts";
-import { paceCode, pacePeriods } from "../lib/pace-presentation.ts";
+import { paceCode, pacePeriods, PACE_LEVELS } from "../lib/pace-presentation.ts";
 import * as format from "../lib/format.ts";
 import { homeComposition } from "../lib/home-presentation.ts";
 import { homeDay } from "../lib/home-day.ts";
@@ -101,6 +101,7 @@ function loadComponent(file, name, bindings) {
     PrivacyChoices: () => null,
     paceCode,
     pacePeriods,
+    PACE_LEVELS,
     colours,
     paceChartLevels,
     paceUnavailableColour,
@@ -193,7 +194,7 @@ function loadComponent(file, name, bindings) {
       (node) =>
         ts.isVariableStatement(node) &&
         node.declarationList.declarations.some((d) =>
-          ["lensColors", "dialInk", "dialZones"].includes(d.name.getText(ast)),
+          ["lensColors", "dialInk"].includes(d.name.getText(ast)),
         ),
     )
     .map((node) => node.getText(ast))
@@ -1658,6 +1659,8 @@ test("weekly accumulation has its own history, date labels and no misleading mon
     React.createElement(View, { research: demoData.research.MSFT }),
   );
   assert.match(html, /Weekly conditions/);
+  assert.match(html, /Monthly model actions[\s\S]+data-model-actions/);
+  assert.equal((html.match(/data-model-actions/g) ?? []).length, 1);
   assert.match(html, /Accumulation time horizon/);
   assert.match(html, /Previous week closing zone/);
   assert.match(html, /52 completed weeks/);
@@ -3225,6 +3228,7 @@ test("Pace dial marks one categorical zone and names each reading", () => {
   for (let level = 0; level <= 4; level++) {
     const html = renderToStaticMarkup(React.createElement(Dial, { level }));
     assert.ok(html.includes('aria-label="P' + level + " · "));
+    assert.ok(html.includes(PACE_LEVELS[level]));
     assert.equal((html.match(/data-active="true"/g) ?? []).length, 1);
     assert.ok(html.includes("rotate(" + (level * 36 + 18) + " 170 161)"));
     assert.doesNotMatch(html, /NaN|undefined/);

@@ -644,7 +644,7 @@ function Login({ initialError }: { initialError: string }) {
           setPassword("");
           setShowPassword(false);
           setNotice(
-            "If you already signed up, continue with Google or sign in with your password. Use Forgot password to set a new one.",
+            "If you already signed up, sign in with your usual method or use Forgot password.",
           );
           return;
         }
@@ -654,7 +654,7 @@ function Login({ initialError }: { initialError: string }) {
         router.replace("/overview");
       else if (mode === "signup") {
         setNotice(
-          `Check the inbox and spam folder for ${email.trim()}. Open the latest confirmation link in this browser. If you already have an account, sign in with Google or your password.`,
+          `Check the inbox and spam folder for ${email.trim()}. Open the latest confirmation link in this browser. If you already have an account, sign in with your usual method.`,
         );
         setResendUntil(Date.now() + 60000);
       } else if (mode === "reset") {
@@ -670,6 +670,63 @@ function Login({ initialError }: { initialError: string }) {
       setBusy(false);
     }
   }
+  const emailOnly =
+    socialProviders.google === false && socialProviders.x === false;
+  const providerChoices = (
+    <div
+      className="mp-social-options"
+      aria-label="Continue with a social account"
+    >
+      {(emailOnly || socialProviders.google !== false) && (
+        <button
+          type="button"
+          className="mp-social-button"
+          aria-label="Continue with Google"
+          aria-describedby={emailOnly ? "provider-help" : undefined}
+          disabled={busy || socialProviders.google === false}
+          onClick={() => social("google")}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#4285F4"
+              d="M21.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.4a4.6 4.6 0 0 1-2 3v2.6h3.3c1.9-1.8 2.9-4.4 2.9-7.5Z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 22c2.7 0 5-1 6.7-2.4l-3.3-2.6c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.2H3v2.7A10 10 0 0 0 12 22Z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M6.4 13.8a6 6 0 0 1 0-3.6V7.5H3a10 10 0 0 0 0 9l3.4-2.7Z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-9 5.5l3.4 2.7C7.2 7.8 9.4 6 12 6Z"
+            />
+          </svg>
+          <span>Use Google</span>
+        </button>
+      )}
+      {(emailOnly || socialProviders.x !== false) && (
+        <button
+          type="button"
+          className="mp-social-button"
+          aria-label="Continue with X"
+          disabled={busy || socialProviders.x === false}
+          aria-describedby={emailOnly ? "provider-help" : undefined}
+          onClick={() => social("x")}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-7.4L5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.4 6.8L18.9 2Zm-1.1 18h1.7L7.5 3.9H5.7L17.8 20Z"
+            />
+          </svg>
+          <span>Use X</span>
+        </button>
+      )}
+    </div>
+  );
   return (
     <main
       className={`mp-auth ${experience.auth}`}
@@ -725,84 +782,9 @@ function Login({ initialError }: { initialError: string }) {
               <p>We’ll email a link to reset your password.</p>
             )}
           </div>
-          {mode !== "reset" && (
+          {mode !== "reset" && !emailOnly && (
             <>
-              <div
-                className="mp-social-options"
-                aria-label="Continue with a social account"
-              >
-                <button
-                  type="button"
-                  className="mp-social-button"
-                  aria-label="Continue with Google"
-                  disabled={busy || socialProviders.google === false}
-                  onClick={() => social("google")}
-                >
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      fill="#4285F4"
-                      d="M21.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.4a4.6 4.6 0 0 1-2 3v2.6h3.3c1.9-1.8 2.9-4.4 2.9-7.5Z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 22c2.7 0 5-1 6.7-2.4l-3.3-2.6c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.2H3v2.7A10 10 0 0 0 12 22Z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M6.4 13.8a6 6 0 0 1 0-3.6V7.5H3a10 10 0 0 0 0 9l3.4-2.7Z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-9 5.5l3.4 2.7C7.2 7.8 9.4 6 12 6Z"
-                    />
-                  </svg>
-                  <span>Use Google</span>
-                </button>
-                <button
-                  type="button"
-                  className="mp-social-button"
-                  aria-label="Continue with X"
-                  disabled={busy || socialProviders.x === false}
-                  aria-describedby={
-                    socialProviders.x === false
-                      ? "auth-x-unavailable"
-                      : undefined
-                  }
-                  onClick={() => social("x")}
-                >
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      fill="currentColor"
-                      d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-7.4L5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.4 6.8L18.9 2Zm-1.1 18h1.7L7.5 3.9H5.7L17.8 20Z"
-                    />
-                  </svg>
-                  <span>Use X</span>
-                </button>
-              </div>
-              {socialProviders.google === false && (
-                <p className="mp-provider-note" role="status">
-                  Google sign-in is not enabled yet. Continue with email below.
-                </p>
-              )}
-              {socialProviders.x === false && (
-                <p
-                  className="mp-provider-note"
-                  id="auth-x-unavailable"
-                  role="status"
-                >
-                  X sign-in is unavailable. Continue with email.
-                </p>
-              )}
+              {providerChoices}
               <div className="mp-form-divider">
                 <span>or use email</span>
               </div>
@@ -1005,6 +987,16 @@ function Login({ initialError }: { initialError: string }) {
               {mode === "login" ? "Create an account" : "Back to sign in"}
             </button>
           </p>
+          {mode !== "reset" && emailOnly && (
+            <details data-provider-help="">
+              <summary>Can I use Google or X?</summary>
+              <p id="provider-help">
+                Google sign-in is not enabled yet. X is also unavailable. Use
+                your email and password.
+              </p>
+              {providerChoices}
+            </details>
+          )}
           <div className="mp-auth-disclaimer">
             <AuthLegalLinks />
           </div>

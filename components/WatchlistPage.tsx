@@ -37,9 +37,8 @@ export function Watchlist() {
       body: { reviewDate?: string; condition?: string; thesis?: string };
     }[];
   }>("documents?kind=note", watchDemo ? { documents: [] } : undefined);
-  const reviewDates = new Map(
-    noteDates.data?.documents.map((x) => [x.key, x.body.reviewDate ?? ""]) ??
-      [],
+  const notesBySymbol = new Map(
+    noteDates.data?.documents.map((x) => [x.key, x.body]) ?? [],
   );
   const state = useWorkspaceData("watchlist"),
     { workspace, prefix, quotes, mutate, pace } = state;
@@ -112,11 +111,14 @@ export function Watchlist() {
               nextDates.get(b) || "9999",
             ) || a.localeCompare(b)
           : sortOrder === "review"
-            ? (reviewDates.get(a) || "9999").localeCompare(
-                reviewDates.get(b) || "9999",
+            ? (notesBySymbol.get(a)?.reviewDate || "9999").localeCompare(
+                notesBySymbol.get(b)?.reviewDate || "9999",
               ) || a.localeCompare(b)
             : a.localeCompare(b);
     });
+  const showTypes =
+    type !== "All" ||
+    (all.some((s) => s.includes("/")) && all.some((s) => !s.includes("/")));
   const moves = all.reduce(
     (out, symbol) => {
       out[direction(symbol)]++;
@@ -232,7 +234,7 @@ export function Watchlist() {
                         {
                           up: "up",
                           down: "down",
-                          flat: "unchanged",
+                          flat: "flat",
                           missing: "unavailable",
                         }[key]
                       }
@@ -246,22 +248,28 @@ export function Watchlist() {
           </div>
         )}
         {all.length > 0 && (
-          <div className="approved-table-toolbar" data-watch-tools="">
-            <div
-              className="auryn-detail-tabs auryn-tab-inline"
-              aria-label="Watchlist asset type"
-            >
-              {["All", "Stocks", "Crypto"].map((t) => (
-                <button
-                  type="button"
-                  key={t}
-                  aria-pressed={type === t}
-                  onClick={() => setType(t)}
-                >
-                  {t === "All" ? "All assets" : t}
-                </button>
-              ))}
-            </div>
+          <div
+            className="approved-table-toolbar"
+            data-watch-tools=""
+            data-mixed={showTypes}
+          >
+            {showTypes && (
+              <div
+                className="auryn-detail-tabs auryn-tab-inline"
+                aria-label="Watchlist asset type"
+              >
+                {["All", "Stocks", "Crypto"].map((t) => (
+                  <button
+                    type="button"
+                    key={t}
+                    aria-pressed={type === t}
+                    onClick={() => setType(t)}
+                  >
+                    {t === "All" ? "All assets" : t}
+                  </button>
+                ))}
+              </div>
+            )}
             <select
               id="watch-order"
               className={decisionStyles.sortOrder}
@@ -318,20 +326,19 @@ export function Watchlist() {
               {symbols.map((symbol) => {
                 const row = quotes.data[symbol],
                   signal = pace(symbol);
-                const condition = noteDates.data?.documents.find(
-                  (n) => n.key === symbol,
-                )?.body.condition;
+                const condition = notesBySymbol.get(symbol)?.condition;
                 const evidence =
                   condition ||
                   signal?.changeCondition ||
                   signal?.reason ||
                   "Evidence unavailable. Open research to check coverage.";
-                const review = reviewDates.get(symbol);
+                const review = notesBySymbol.get(symbol)?.reviewDate;
                 const longCondition = evidence.length > 140;
                 return (
                   <li key={symbol}>
                     <Link
                       data-watch-company=""
+                      prefetch={false}
                       className={decisionStyles.company}
                       href={researchLink(symbol, prefix)}
                     >
@@ -345,10 +352,14 @@ export function Watchlist() {
                       data-watch-context=""
                       className={decisionStyles.posture}
                     >
-                      {signal?.contextLabel || "Checking evidence"}
+                      {signal?.contextLabel ||
+                        (state.paceScan.loading
+                          ? "Checking evidence"
+                          : "Reading unavailable")}
                     </strong>
                     <Link
                       data-watch-zone=""
+                      prefetch={false}
                       className={decisionStyles.pace}
                       aria-label={`Open ${symbol} Pace`}
                       href={researchLink(symbol, prefix) + "?tab=Pace"}

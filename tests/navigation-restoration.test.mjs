@@ -167,3 +167,119 @@ test('bounded workspace scroll restoration targets the inner pane rather than th
  assert.equal(env.readTop(),145);assert.equal(env.maxScroll(),800);env.scrollTo(300);assert.equal(calls[0].top,300);
  const stop=env.onScroll(()=>{});assert.ok(listeners.has('scroll'));stop();assert.equal(listeners.has('scroll'),false);
 });
+
+function browserViewport() {
+  const listeners = new Map();
+  const frames = new Map();
+  const observers = [];
+  const moves = [];
+  let height = 700;
+  let reads = 0;
+  let nextFrame = 0;
+  let timer;
+  class Observer {
+    constructor(callback) {
+      this.signal = callback;
+      this.disconnected = false;
+      observers.push(this);
+    }
+    observe() {}
+    disconnect() {
+      this.disconnected = true;
+    }
+  }
+  const window = {
+    innerHeight: 600,
+    ResizeObserver: Observer,
+    MutationObserver: Observer,
+    addEventListener: (name, fn) => listeners.set(name, fn),
+    removeEventListener: (name, fn) => {
+      if (listeners.get(name) === fn) listeners.delete(name);
+    },
+    requestAnimationFrame: (fn) => {
+      const id = nextFrame++;
+      frames.set(id, fn);
+      return id;
+    },
+    cancelAnimationFrame: (id) => frames.delete(id),
+    scrollTo: ({ top }) => moves.push(top),
+    setTimeout: (fn) => {
+      timer = fn;
+      return 1;
+    },
+    clearTimeout: () => {
+      timer = undefined;
+    },
+  };
+  const document = {
+    body: {},
+    getElementById: () => null,
+    querySelector: () => null,
+    documentElement: {
+      get scrollHeight() {
+        reads++;
+        return height;
+      },
+    },
+  };
+  const { browserScrollEnvironment, restoreWhenReady } = navigation(window, document);
+  return {
+    moves,
+    frames,
+    listeners,
+    observers,
+    reads: () => reads,
+    restore: (top) => restoreWhenReady(top, browserScrollEnvironment()),
+    grow: () => {
+      height = 1800;
+      for (const observer of observers) observer.signal();
+      listeners.get("resize")?.();
+    },
+    flush: () => {
+      const pending = [...frames.values()];
+      frames.clear();
+      pending.forEach((fn) => fn());
+    },
+    assertDisposed: () => {
+      assert.equal(frames.size, 0);
+      assert.equal(listeners.size, 0);
+      assert.equal(timer, undefined);
+      assert.ok(observers.every((observer) => observer.disconnected));
+    },
+  };
+}
+
+test("browser restores available positions immediately and batches late layout reads per frame", () => {
+  const v = browserViewport();
+  v.restore(90);
+  assert.deepEqual(v.moves, [90]);
+  assert.equal(v.observers.length, 0);
+  v.restore(720);
+  assert.equal(v.reads(), 2);
+  assert.equal(v.observers.length, 2);
+  v.grow();
+  v.grow();
+  assert.equal(v.frames.size, 1);
+  assert.equal(v.reads(), 2);
+  v.flush();
+  assert.equal(v.reads(), 3);
+  assert.deepEqual(v.moves, [90, 720]);
+  v.assertDisposed();
+});
+
+test("gestures and route disposal cancel a queued browser restore and ignore late observers", () => {
+  for (const reason of ["wheel", "touchstart", "pointerdown", "dispose"]) {
+    const v = browserViewport();
+    const dispose = v.restore(720);
+    v.grow();
+    assert.equal(v.frames.size, 1);
+    if (reason === "dispose") dispose();
+    else v.listeners.get(reason)();
+    v.assertDisposed();
+    v.grow();
+    v.assertDisposed();
+    v.flush();
+    assert.equal(v.reads(), 1);
+    assert.deepEqual(v.moves, []);
+  }
+});
