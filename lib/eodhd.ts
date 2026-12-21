@@ -1,6 +1,7 @@
 import { readBoundedMarketJson } from "./market-response";
 import {
   sharedEodRead,
+  sharedMarketEnabled,
   MarketGuardError,
   pauseSharedEod,
 } from "./shared-market";
@@ -14,11 +15,14 @@ import {
   normalizeEodFundamentals,
   type EodEvidence,
 } from "./eodhd-normalize";
+import { normalizeSessionQuote } from "./eodhd-session";
 import { cryptoSearchSymbol } from "./search-selection";
 import type { Company, Filing } from "./types";
 import type { ChartRange } from "./providers";
 import type { GrowData, GrowDataset } from "./grow-data";
 class EodAccessError extends HttpError {}
+class EodSessionAccessError extends EodAccessError {}
+class EodSessionUnavailableError extends HttpError {}
 class EodBackoffError extends HttpError {
   seconds: number;
   constructor(message: string, seconds: number) {
@@ -47,9 +51,12 @@ export async function eodRequest(
     const response = await fetch(
       `https://eodhd.com/api/${path}?${new URLSearchParams({ ...params, api_token: token, fmt: "json" })}`,
       {
-        // Earnings already use the bounded memory/shared caches. Avoid retaining
-        // a pre-release response in a third cache with an older six-hour TTL.
-        ...(path === "calendar/earnings"
+        // Earnings and guarded quotes already have a bounded cache. A third
+        // stale-while-revalidate layer can republish yesterday's quote in the
+        // shared cache at the first request after a quiet session.
+        ...(path === "calendar/earnings" ||
+        ((path.startsWith("real-time/") || path === "us-quote-delayed") &&
+          sharedMarketEnabled())
           ? { cache: "no-store" as const }
           : { next: { revalidate: Math.max(1, Math.ceil(ttl / 1000)) } }),
         signal: AbortSignal.timeout(15000),
@@ -82,6 +89,16 @@ export async function eodRequest(
         seconds,
       );
     }
+    if (response.status === 403 && path === "us-quote-delayed")
+      throw new EodSessionAccessError(
+        "Extended quote access is unavailable.",
+        503,
+      );
+    if (response.status >= 500 && path === "us-quote-delayed")
+      throw new EodSessionUnavailableError(
+        "Extended quote service is unavailable.",
+        503,
+      );
     if (response.status === 401 || response.status === 403)
       throw new EodAccessError(
         "The data source did not authorize this dataset. Check subscription access.",
@@ -205,13 +222,60 @@ export async function eodProfile(symbol: string): Promise<Company> {
     new Date().toISOString(),
   ).company;
 }
-export async function eodQuote(symbol: string) {
+let sessionPausedUntil = 0;
+const sessionMiss = new Map<string, number>();
+async function sessionQuote(symbol: string) {
+  const ticker = eodTicker(symbol);
+  if (Date.now() < Math.max(sessionPausedUntil, sessionMiss.get(ticker) ?? 0))
+    return null;
+  try {
+    const data = await eodRequest(
+      "us-quote-delayed",
+      {
+        s: ticker,
+        fields:
+          "symbol,currency,lastTradeTime,lastTradePrice,previousCloseDate,previousClosePrice,changePercent,ethTime,ethPrice",
+      },
+      60000,
+    );
+    const observation = normalizeSessionQuote(symbol, data);
+    if (observation) {
+      sessionMiss.delete(ticker);
+      return observation;
+    }
+  } catch (error) {
+    // Never retry through a quota pause, guard failure or invalid token.
+    if (
+      error instanceof EodSessionAccessError ||
+      error instanceof EodSessionUnavailableError
+    ) {
+      sessionPausedUntil =
+        Date.now() +
+        (error instanceof EodSessionAccessError ? 3600000 : 300000);
+      return null;
+    }
+    if (!(error instanceof HttpError && error.status === 404)) throw error;
+  }
+  // Empty or incomplete coverage affects only this instrument.
+  if (sessionMiss.size >= 100)
+    sessionMiss.delete(sessionMiss.keys().next().value!);
+  sessionMiss.set(ticker, Date.now() + 15 * 60000);
+  return null;
+}
+export async function eodQuote(symbol: string, sessions = false) {
   const [q, profile] = await Promise.all([
-    eodRequest(`real-time/${eodTicker(symbol)}`, {}, 60000),
+    (async () => {
+      if (sessions && !symbol.includes("/")) {
+        const observation = await sessionQuote(symbol);
+        if (observation) return observation;
+      }
+      const raw = await eodRequest(`real-time/${eodTicker(symbol)}`, {}, 60000);
+      return normalizeEodQuote(symbol, raw);
+    })(),
     eodProfile(symbol).catch(() => null),
   ]);
   return {
-    quote: normalizeEodQuote(symbol, q),
+    quote: q,
     company: profile ?? {
       symbol,
       name: symbol,

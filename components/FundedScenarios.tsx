@@ -6,7 +6,7 @@ import {
   impliedFundedMultiple,
   type FundedInputs,
 } from "@/lib/funded-scenarios";
-import { amount, dateLabel, percent } from "@/lib/format";
+import { amount, dateLabel, percent, referenceCaption } from "@/lib/format";
 import { latestFinancialEvidence } from "@/lib/analysis";
 import {
   scenarioStartingValues,
@@ -266,9 +266,14 @@ export default function FundedScenarios({
           funded path fixed and solves for the multiple supporting the reference
           quote of {amount(r.quote.price, currency)} as of{" "}
           {dateLabel(r.quote.asOf)}
-          {r.quote.stale ? " (older quote)" : ""}; it does not change the
-          scenario value. Scenario names carry no probabilities. Inputs are
-          temporary and are cleared when this view closes.
+          {r.quote.stale
+            ? " (" +
+              referenceCaption(r.company.symbol, r.quote).toLowerCase() +
+              ")"
+            : ""}
+          ; it does not change the scenario value. Scenario names carry no
+          probabilities. Inputs are temporary and are cleared when this view
+          closes.
         </p>
       </details>
     </section>

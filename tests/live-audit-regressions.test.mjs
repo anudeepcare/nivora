@@ -231,7 +231,9 @@ test("workspace quote refresh publishes progressive batches and settles loading"
     useEffect: (f) => effects.push(f),
     api: async (path) => {
       requests.push(path);
-      const selected = decodeURIComponent(path.split("=")[1]).split(",");
+      const params = new URLSearchParams(path.split("?")[1]);
+      assert.equal(params.get("sessions"), "1");
+      const selected = params.get("symbols").split(",");
       return Object.fromEntries(
         selected.map((symbol) => [
           symbol,

@@ -1,10 +1,10 @@
-# Test AURYN alerts in release 19
+# Test AURYN alerts in release 20
 
 **Test email** and **Test push** queue a channel test. **Check now** evaluates saved rules. Only scheduled checks generate the portfolio alerts below. A queued request does not confirm delivery.
 
 ## Turn on portfolio alerts
 
-Follow [the server setup](ALERTS.md), including the queue migration in Web 19. Existing pilots reuse the same schedule. Install Native 19 after upgrading the server. Both clients share one account.
+Follow [the server setup](ALERTS.md), including the queue migration introduced with Web 19. Existing pilots reuse the same schedule. Install Native 20 after upgrading the server. Both clients share one account.
 
 Verify that Vercel Production has `AURYN_ALERT_PILOT=enabled` and the Supabase job `auryn-notifications-pilot` runs every five minutes. Email also needs `RESEND_API_KEY` and a verified sender in `AURYN_ALERT_FROM` or `AURYN_SUPPORT_FROM`. Keep credentials on the server. Redeploy after changing production variables.
 

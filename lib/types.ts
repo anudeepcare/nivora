@@ -101,6 +101,8 @@ export type FinancialPeriod = {
   sourceUrls?: string[];
 };
 export type Quote = {
+  /** Regular close retained while displaying later trades in the same session. */
+  sessionClose?: number | null;
   previousClose?: number | null;
   price: number | null;
   changePct: number | null;

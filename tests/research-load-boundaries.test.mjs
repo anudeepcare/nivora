@@ -48,7 +48,7 @@ test("supplemental quote REST and stream wait for initial research evidence", ()
   const source = fs.readFileSync("components/Research.tsx", "utf8");
   assert.match(
     source,
-    /baseResearch\s*\? `quotes\?symbols=\$\{encodeURIComponent\(symbol\)\}`\s*:\s*null/,
+    /baseResearch\s*\? `quotes\?symbols=\$\{encodeURIComponent\(symbol\)\}&sessions=1`\s*:\s*null/,
   );
   assert.match(
     source,

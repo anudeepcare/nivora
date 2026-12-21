@@ -1,3 +1,4 @@
+import { preferredSessionTrade } from "./quote-clock.ts";
 import type { Company, Quote } from "./types";
 export type QuoteRows = Record<
   string,
@@ -35,8 +36,10 @@ export function mergePortfolioQuotes(
     if (
       oldGood &&
       (!nextGood ||
+        preferredSessionTrade(old!.quote!, next!.quote!) ||
         (Number.isFinite(oldTime) &&
-          (!Number.isFinite(nextTime) || nextTime < oldTime)))
+          (!Number.isFinite(nextTime) || nextTime < oldTime) &&
+          !preferredSessionTrade(next!.quote!, old!.quote!)))
     )
       result[symbol] = {
         ...old,
@@ -56,6 +59,7 @@ export function mergePortfolioQuotes(
         ...next,
         quote: {
           ...next!.quote!,
+          sessionClose: next!.quote!.sessionClose ?? old!.quote!.sessionClose,
           previousClose:
             next!.quote!.previousClose ?? old!.quote!.previousClose,
           changePct: next!.quote!.changePct ?? old!.quote!.changePct,

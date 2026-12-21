@@ -1,6 +1,6 @@
 "use client";
 
-import { mergePriceTick } from "@/lib/live-price";
+import { disconnectedSession, mergePriceTick } from "@/lib/live-price";
 import { quoteHealth } from "@/lib/quote-health";
 import { readResource } from "@/lib/resource-cache";
 import {
@@ -191,7 +191,8 @@ export function useWorkspaceQuotes(
         try {
           const path =
             "quotes?symbols=" +
-            encodeURIComponent([...missing].sort().join(","));
+            encodeURIComponent([...missing].sort().join(",")) +
+            "&sessions=1";
           const result = await readResource(
             cache,
             path,
@@ -314,12 +315,12 @@ export function useWorkspaceQuotes(
                     ...live.ticks[symbol],
                     session: live.connected
                       ? live.ticks[symbol].session
-                      : "Last streamed trade · reconnecting",
+                      : disconnectedSession(live.ticks[symbol].session),
                   })
                 : !live.connected && /^Live/.test(row.quote?.session || "")
                   ? {
                       ...row.quote!,
-                      session: "Last streamed trade · reconnecting",
+                      session: disconnectedSession(row.quote!.session),
                     }
                   : row.quote,
             ),

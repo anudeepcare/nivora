@@ -2,7 +2,7 @@
 import { useMemo, type ReactNode } from "react";
 import type { Research } from "@/lib/types";
 import { researchBrief } from "@/lib/research-brief";
-import { dateLabel, amount, percent } from "@/lib/format";
+import { dateLabel, amount, percent, referenceCaption } from "@/lib/format";
 import PositionAwareResearch from "./PositionAwareResearch";
 import CaseRange from "./CaseRange";
 import AnalystTargets from "./AnalystTargets";
@@ -179,7 +179,7 @@ export default function DecisionOverview({
                   cases={cases}
                   price={r.quote.price}
                   currency={b.scenario.currency}
-                  referenceLabel={r.quote.stale ? "Older quote" : "Current"}
+                  referenceLabel={referenceCaption(r.company.symbol, r.quote)}
                 />
                 <small>
                   {b.scenario.calculatedMultiple

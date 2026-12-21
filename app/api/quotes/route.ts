@@ -8,9 +8,11 @@ export async function GET(request: Request) {
     await limit(`quotes:${user.id}`, 20);
     const result: Record<string, unknown> = Object.create(null);
     const symbols: string[] = [];
+    const params = new URL(request.url).searchParams;
+    const sessions = params.get("sessions") === "1";
     const requested = [
       ...new Set(
-        (new URL(request.url).searchParams.get("symbols") || "")
+        (params.get("symbols") || "")
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean),
@@ -32,7 +34,7 @@ export async function GET(request: Request) {
         while (index < symbols.length) {
           const symbol = symbols[index++];
           try {
-            result[symbol] = await quote(symbol);
+            result[symbol] = await quote(symbol, { sessions });
           } catch (e) {
             result[symbol] = {
               error:

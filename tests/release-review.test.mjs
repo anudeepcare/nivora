@@ -119,6 +119,7 @@ function researchMarkup(issues = [], options = {}) {
       session: "Delayed quote",
       changePct: 1,
       stale: false,
+      ...options.quote,
     },
     issues,
     history: [],
@@ -425,4 +426,24 @@ test("changing from a stock-only tab to crypto shows an available Atlas pane", (
     assert.match(html, /data-reference-atlas="true"/);
     assert.doesNotMatch(html, /data-section="Valuation"/);
   }
+});
+
+test("compact Research distinguishes the extended quote from its regular close without a live claim", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-21T22:00:00Z") });
+  const quote = {
+    session: "After-hours · delayed",
+    asOf: "2026-12-21T21:45:00Z",
+    price: 99, previousClose: 90, sessionClose: 100, changePct: 10,
+  };
+  const html = researchMarkup([], { quote });
+  assert.match(html, /After-hours · delayed/);
+  assert.match(html, /Regular close \$100\.00/);
+  assert.match(html, /-1\.0%/);
+  assert.doesNotMatch(html, /No after-hours price|Older quote|Live · after-hours/);
+  const missing = researchMarkup([], {
+    quote: { ...quote, session: "Regular close", price: 100, asOf: "2026-12-21T21:00:00Z", stale: true },
+  });
+  assert.match(missing, /At close/);
+  assert.match(missing, /No after-hours price/);
+  assert.doesNotMatch(missing, /Older quote/);
 });

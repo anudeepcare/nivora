@@ -5,7 +5,13 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { Research } from "@/lib/types";
 import type { EodNews } from "@/lib/eodhd";
 import { movementContext } from "@/lib/movement-context";
-import { amount, dateLabel, percent, quoteTime } from "@/lib/format";
+import {
+  amount,
+  dateLabel,
+  percent,
+  quoteTime,
+  referenceCaption,
+} from "@/lib/format";
 import { useProduct, useResource } from "./Session";
 
 const shortDate = (value: string | null) =>
@@ -88,7 +94,12 @@ export default function MovementContext({
         : m.today
           ? "Today’s move"
           : m.priceBasis === "older-quote"
-            ? "Older quote"
+            ? referenceCaption(
+                r.company.symbol,
+                { ...r.quote, stale: true },
+                "Older quote",
+                new Date(displayClock),
+              )
             : "Price move";
   return (
     <section
@@ -156,13 +167,19 @@ export default function MovementContext({
             {m.priceBasis === "settled-close"
               ? "Latest completed close"
               : "Price as of"}{" "}
-            · {customerText(m.session)} ·{" "}
+            ·{" "}
+            {m.priceBasis === "older-quote"
+              ? priceLabel
+              : customerText(m.session)}{" "}
+            ·{" "}
             {m.priceBasis === "settled-close"
               ? dateLabel(m.asOf)
               : quoteTime(m.asOf)}
             .
             {m.priceBasis === "older-quote"
-              ? " This quote has expired; a recent settled replacement was not available."
+              ? priceLabel === "At close"
+                ? " This is the last regular close."
+                : " A newer verified price is unavailable."
               : ""}
             {m.priceBasis === "unavailable"
               ? " A valid dated price is unavailable."

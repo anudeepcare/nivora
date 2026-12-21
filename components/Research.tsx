@@ -33,7 +33,7 @@ import Link from "next/link";
 import { rememberCompany } from "@/lib/quick-search";
 import useLivePrices from "./useLivePrices";
 import { quoteHealth } from "@/lib/quote-health";
-import { mergePriceTick } from "@/lib/live-price";
+import { disconnectedSession, mergePriceTick } from "@/lib/live-price";
 import {
   cachedQuotes,
   publishQuotes,
@@ -123,7 +123,16 @@ import type {
 import { perspective } from "@/lib/analysis";
 import { restoreWhenReady, browserScrollEnvironment } from "@/lib/navigation";
 import { KeyFinancialMetrics, CaseHighlights } from "./ResearchOverview";
-import { amount, percent, dateLabel, quoteTime } from "@/lib/format";
+import {
+  amount,
+  percent,
+  dateLabel,
+  quoteStatus,
+  sessionNote,
+  sessionMove,
+  extendedSession,
+  extendedWindow,
+} from "@/lib/format";
 import { useProduct, useResource } from "./Session";
 import { SecurityLogo, Help, Notice, Empty, DataStamp } from "./Ui";
 import PriceStudyChart from "./PriceStudyChart";
@@ -253,12 +262,16 @@ export default function Research({ symbol }: { symbol: string }) {
     const received = Date.parse(baseResearch?.retrievedAt ?? "");
     const supplied = quoteHealth(baseResearch?.quote);
     const age = Date.now() - received;
+    if (baseResearch?.company.assetType === "stock" && extendedWindow())
+      return false;
     return !!supplied?.price && !supplied.stale && age >= 0 && age < 60000;
   }, [baseResearch]);
   const latestQuote = useResource<
     Record<string, { company: Company; quote: Quote }>
   >(
-    baseResearch ? `quotes?symbols=${encodeURIComponent(symbol)}` : null,
+    baseResearch
+      ? `quotes?symbols=${encodeURIComponent(symbol)}&sessions=1`
+      : null,
     demo
       ? ({
           [symbol]: {
@@ -306,9 +319,11 @@ export default function Research({ symbol }: { symbol: string }) {
         ...live.ticks[symbol],
         session: live.connected
           ? live.ticks[symbol].session
-          : "Last streamed trade · reconnecting",
+          : disconnectedSession(live.ticks[symbol].session),
       })
-    : restQuote;
+    : !live.connected && restQuote && /^Live/.test(restQuote.session)
+      ? { ...restQuote, session: disconnectedSession(restQuote.session) }
+      : restQuote;
   const nextQuote = quoteHealth(
     retainResearchQuote(observedRest, streamedQuote),
   );
@@ -336,9 +351,7 @@ export default function Research({ symbol }: { symbol: string }) {
     () =>
       baseResearch &&
       currentQuote &&
-      (baseResearch.quote.price == null ||
-        Date.parse(currentQuote.asOf || "") >=
-          Date.parse(baseResearch.quote.asOf || ""))
+      retainResearchQuote(baseResearch.quote, currentQuote) === currentQuote
         ? {
             ...baseResearch,
             quote: currentQuote,
@@ -729,6 +742,20 @@ export default function Research({ symbol }: { symbol: string }) {
   const headerMovement = movementContext(r, [], {
     now: demo ? Date.parse(r.retrievedAt) : Date.now(),
   });
+  const phase =
+    headerReference?.basis !== "settled-close"
+      ? extendedSession(r.quote)
+      : null;
+  const headerChange =
+    (phase && headerReference) ||
+    (headerReference?.basis !== "settled-close" && headerMovement.change === 0)
+      ? sessionMove(symbol, r.quote)
+      : phase
+        ? null
+        : headerMovement.change;
+  const sessionDetail = demo
+    ? null
+    : sessionNote(symbol, r.quote, headerReference?.basis);
   const headerContext = headerMarketContext(r);
   const headerPaceNow = demo ? Date.parse(r.retrievedAt) : Date.now();
   const headerPaceState = currentPace(
@@ -970,20 +997,24 @@ export default function Research({ symbol }: { symbol: string }) {
               </strong>
               <span
                 className={
-                  headerMovement.change == null || headerMovement.change === 0
+                  headerChange == null || headerChange === 0
                     ? ""
-                    : headerMovement.change < 0
+                    : headerChange < 0
                       ? "au-negative"
                       : "au-positive"
                 }
               >
                 <span className="sr-only">Session change </span>
-                {percent(headerMovement.change, true)}
+                {percent(headerChange, true)}
                 <Help label="How this price change is calculated">
                   <p>
                     {headerMovement.priceBasis === "settled-close"
                       ? `This change compares completed daily closes${headerMovement.changeFrom ? ` against ${dateLabel(headerMovement.changeFrom)}` : ""}. It does not describe a live trading-session move.`
-                      : "This change follows the quote source’s session comparison. The quote’s session and timestamp appear below the price; extended-hours and regular-session comparisons can differ."}
+                      : phase === "After-hours"
+                        ? "After-hours change is measured from the same day’s regular close. The daily move in your lists uses the previous trading day’s close."
+                        : phase === "Premarket"
+                          ? "Premarket change is measured from the previous trading day’s regular close."
+                          : "This change follows the quote source’s session comparison. The quote’s session and timestamp appear below the price; extended-hours and regular-session comparisons can differ."}
                   </p>
                   <p>
                     Displayed price source:{" "}
@@ -1009,7 +1040,7 @@ export default function Research({ symbol }: { symbol: string }) {
                 headerReference?.basis === "settled-close"
                   ? "Latest close"
                   : r.quote.stale
-                    ? "Older quote"
+                    ? quoteStatus(symbol, r.quote)
                     : r.quote.session === "Last available quote"
                       ? "Quote"
                       : r.quote.session
@@ -1042,6 +1073,9 @@ export default function Research({ symbol }: { symbol: string }) {
         </button>
       </header>
       <QuoteContext research={r} />
+      {sessionDetail && (
+        <p className={headerPaceStyles.sessionNote}>{sessionDetail}</p>
+      )}
 
       {notice && <Notice error>{notice}</Notice>}
       {resource.error && <Notice error>{resource.error}</Notice>}

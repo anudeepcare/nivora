@@ -8,7 +8,14 @@ import { useWorkspacePreferences } from "./WorkspacePreferences";
 import workspaceVisuals from "./WorkspaceVisuals.module.css";
 
 import { researchLink } from "@/lib/approved-workspace";
-import { amount, dateLabel, percent, quoteTime } from "@/lib/format";
+import {
+  amount,
+  dateLabel,
+  percent,
+  quoteTime,
+  quoteLabel,
+  visibleMove,
+} from "@/lib/format";
 import { earningsEventState, marketDay } from "@/lib/home-feed";
 import {
   ArrowUpRight,
@@ -72,14 +79,14 @@ export function Watchlist() {
   const sortOrder = sortOverride || accountPrefs.preferences.watchSort;
   const [move, setMove] = useState("all");
   function direction(symbol: string) {
-    const change = quotes.data[symbol]?.quote?.changePct;
+    const change = visibleMove(symbol, quotes.data[symbol]?.quote);
     if (typeof change !== "number" || !Number.isFinite(change))
       return "missing";
     return change > 0 ? "up" : change < 0 ? "down" : "flat";
   }
   // Sort signed changes by magnitude and place unavailable quotes last.
   function moveSize(symbol: string) {
-    const value = quotes.data[symbol]?.quote?.changePct;
+    const value = visibleMove(symbol, quotes.data[symbol]?.quote);
     return typeof value === "number" && Number.isFinite(value)
       ? Math.abs(value)
       : -1;
@@ -103,8 +110,8 @@ export function Watchlist() {
       if (sortOrder === "magnitude")
         return moveSize(b) - moveSize(a) || a.localeCompare(b);
       return sortOrder === "change"
-        ? (quotes.data[b]?.quote?.changePct ?? -Infinity) -
-            (quotes.data[a]?.quote?.changePct ?? -Infinity) ||
+        ? (visibleMove(b, quotes.data[b]?.quote) ?? -Infinity) -
+            (visibleMove(a, quotes.data[a]?.quote) ?? -Infinity) ||
             a.localeCompare(b)
         : sortOrder === "event"
           ? (nextDates.get(a) || "9999").localeCompare(
@@ -325,6 +332,7 @@ export function Watchlist() {
             >
               {symbols.map((symbol) => {
                 const row = quotes.data[symbol],
+                  change = visibleMove(symbol, row?.quote),
                   signal = pace(symbol);
                 const condition = notesBySymbol.get(symbol)?.condition;
                 const evidence =
@@ -432,18 +440,25 @@ export function Watchlist() {
                       </strong>
                       <span
                         className={
-                          row?.quote?.changePct == null
+                          change == null || change === 0
                             ? "muted"
-                            : row.quote.changePct < 0
+                            : change < 0
                               ? "negative"
                               : "green"
                         }
                       >
-                        {percent(row?.quote?.changePct, true)}
+                        {percent(change, true)}
                       </span>
-                      <small title={customerText(row?.quote?.source)}>
+                      <small
+                        title={[
+                          customerText(row?.quote?.source),
+                          row?.quote?.asOf ? quoteTime(row.quote.asOf) : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      >
                         {row?.quote?.asOf
-                          ? `${row.quote.stale ? "Older · " : ""}${quoteTime(row.quote.asOf, true)}`
+                          ? quoteLabel(symbol, row.quote)
                           : quotes.loading
                             ? "Checking price…"
                             : "Price unavailable"}

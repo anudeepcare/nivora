@@ -3,7 +3,7 @@ import { useMemo, type ReactNode } from "react";
 import type { Research } from "@/lib/types";
 import { researchEdge } from "@/lib/edge-research";
 import { overviewEvidence } from "@/lib/overview-evidence";
-import { amount, percent, dateLabel } from "@/lib/format";
+import { amount, percent, dateLabel, referenceCaption } from "@/lib/format";
 import { Help } from "./Ui";
 import CaseRange from "./CaseRange";
 import AnalystTargets from "./AnalystTargets";
@@ -276,9 +276,7 @@ export default function EdgeOverview({
                 }
                 referenceLabel={
                   cases.length
-                    ? r.quote.stale
-                      ? "Older quote"
-                      : "Current"
+                    ? referenceCaption(r.company.symbol, r.quote)
                     : b.priceRisk.available
                       ? `${b.priceRisk.referenceBasis === "settled-close" ? "Settled close" : "Reference"} · ${dateLabel(b.priceRisk.referenceDate)}`
                       : "Reference"

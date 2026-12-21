@@ -14,6 +14,7 @@ import {
 } from "./eodhd";
 import { normalizeGrow } from "./grow-data";
 import { normalizeEodSearch } from "./eodhd-normalize";
+import { extendedWindow } from "./eodhd-session";
 import {
   fundamentalCoverage,
   preferReportedFacts,
@@ -102,11 +103,19 @@ const configuredSources = () => ({
 });
 export async function quote(
   symbol: string,
+  options?: { sessions?: boolean },
 ): Promise<{ company: Company; quote: Quote }> {
   symbol = researchSymbol(symbol);
   const sources = preferredMarketSources("quote", configuredSources());
+  // Only client display requests opt in. Never republish extended prices
+  // through the cache shared by alerts, research, and valuation callers.
+  const window =
+    options?.sessions && !symbol.includes("/")
+      ? extendedWindow(Date.now())
+      : null;
   return cached(
-    `selected-quote:${sources.join(",")}:${symbol}`,
+    `selected-quote:${sources.join(",")}:${symbol}` +
+      (window ? ":" + window : ""),
     60000,
     async () => {
       const result = await readFreshQuote(
@@ -114,7 +123,7 @@ export async function quote(
         async (source) => {
           const value = await (source === "twelve"
             ? twelveQuote(symbol)
-            : eodQuote(symbol));
+            : eodQuote(symbol, !!window));
           if (value.quote.price == null)
             throw new HttpError("The quote source returned no price.", 503);
           if (

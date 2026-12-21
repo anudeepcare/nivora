@@ -23,6 +23,7 @@ export function eodCallCost(path: string, params: Record<string, string> = {}) {
       : [
             "eod",
             "real-time",
+            "us-quote-delayed", // Live v2, one unit per requested ticker.
             "search",
             "exchanges-list",
             "exchange-symbol-list",

@@ -348,6 +348,11 @@ export function Coverage({
 }) {
   const { model, quotes } = state;
   if (!model.unpriced.length && !model.older && !quotes.error) return null;
+  // Sample prices are fixed. Never invite a refresh that cannot fetch data.
+  if (state.demo && !model.unpriced.length && !quotes.error)
+    return (
+      <p className="approved-data-note">Sample prices · no live updates</p>
+    );
   const stale = Object.entries(quotes.data).filter(
     ([, row]) => row.quote?.stale,
   );

@@ -1,8 +1,20 @@
-# AURYN Web 19
+# AURYN Web 20
 
 **Private source for local review · December 21, 2026**
 
-Paired with Native 19. This archive builds on Web 18. The public opening explains Atlas and Pace. Sign-in, Today, portfolio, watchlist and screener have updated mobile layouts. Research navigation keeps the active section in view, collapses the mobile quote at entry and guards against out-of-order responses. Session dates stay on their reported trading day.
+## Web 20
+
+Signed-in displays request `/api/quotes?symbols=APP&sessions=1`. Only the premarket and after-hours windows for eligible equities use the delayed extended endpoint. Quotes for dated reports and automated rules use the original request and separate cache keys. A provider can charge quote units for a secondary lookup when extended data is missing. Access denials, missing coverage and server errors have backoff handling. No new provider key is included.
+
+The mobile and desktop quote views distinguish session changes from daily changes. Today and Portfolio use the same violet, blue and teal highlights as the paired iOS app.
+
+## Price sessions
+
+The stock header identifies premarket and after-hours trades when a dated observation is available. Premarket compares with the previous regular close. After-hours compares with that day's regular close. Daily movers and portfolio day changes continue to compare with the previous regular close. A percentage is withheld when its comparison price cannot be established.
+
+During an extended session without a trade, the stock header shows the available observation and a message such as **No premarket price**. A verified Friday close remains a close before Monday's open. A day without a time remains dated. Older intraday prices still carry a warning. The display calendar uses Eastern time and scheduled [NYSE closures and short days](https://www.nyse.com/trade/hours-calendars) for 2026–2028. Review both calendars before 2029 and for unscheduled closures.
+
+The paired server supports the existing stream and requests [EODHD delayed extended quotes](https://eodhd.com/financial-apis/live-v2-for-us-stocks-extended-quotes-2025) during the relevant windows for US stocks. Coverage depends on account access and on trades being reported. Budget limits and provider outages can restrict updates. The quote display does not change alert eligibility or replace the dated close used by valuation models.
 
 ## Portfolio updates
 
@@ -14,17 +26,17 @@ From **Portfolio → bell → Enable portfolio updates** on iOS or **Alerts → 
 
 ## Server setup
 
-A release 18 pilot with the privacy migration already applied needs only the new Web 19 migration `supabase/migrations/202612210002_daily_email_only.sql` before deploying Web 19. Back up the database first. Reuse the existing scheduled job. For other starting points see [the setup guide](ALERTS.md). Use [the delivery checklist](TEST-ALERTS.md) to check an eligible test account. Keep APNs and email credentials on the server. This handoff does not deploy code, change a database or send alerts.
+A pilot already running Web 19 with its migrations applied needs no new database migration. A release 18 pilot with the privacy migration already applied still needs `supabase/migrations/202612210002_daily_email_only.sql` before deploying Web 20. Back up the database first. Reuse the existing scheduled job. For other starting points see [the setup guide](ALERTS.md). Use [the delivery checklist](TEST-ALERTS.md) to check an eligible test account. Keep APNs and email credentials on the server. This handoff does not deploy code, change a database or send alerts.
 
 ## Local verification
 
 | Check | Result |
 | --- | --- |
-| Node 24 | 2,919 passed with zero failures and zero skipped. |
-| Production build | Next.js compiled and type-checked the site. The build warned that the Next.js ESLint plugin was absent. Separate ESLint checks passed with zero warnings allowed on all 22 changed TypeScript files. |
+| Node 24 | 2,934 passed with zero failures and zero skipped. |
+| Production build | Next.js compiled and type-checked the site. The build warned that the Next.js ESLint plugin was absent. Separate ESLint checks passed with zero warnings allowed on the changed TypeScript, TSX and test files. |
 | APIs | Built notification routes and API suites passed with simulated users, data and delivery. Production isolation checks covered 103 traces. |
-| Queue | The new migration was applied twice in isolated PGlite. Tests cover two iOS devices, one web device, day rollover, duplicate prevention, independent inbox events, opt-out, email suppression and null-event tests. |
-| Browser | Local Chromium checked 150 states across 24 demo routes at 320, 390, 768 and 1,180 CSS pixels. Each width included eight research sections. No page-level overflow or uncaught page error was detected in the completed run. Delivery fixtures separately covered consent, denial, opt-out, keyboard controls and both themes. |
+| Queue | Web 19 verification included applying the queue migration twice in isolated PGlite. This release leaves that migration unchanged. Tests cover two iOS devices, one web device, day rollover, duplicate prevention, independent inbox events, opt-out, email suppression and null-event tests. |
+| Browser | Local Chromium checked 150 states across 24 demo routes at 320, 390, 768 and 1,180 CSS pixels. Each width included eight research sections. No page-level overflow or uncaught page error was detected in the completed run. Earlier delivery fixtures separately covered consent, denial, opt-out, keyboard controls and both themes. |
 
 These checks do not establish live sign-in, provider accuracy, performance on an iPhone, Safari rendering, push receipt or mailbox delivery. The browser checks sampled nested interactions. They cannot establish that every combination of menus and account states has been exercised.
 
@@ -40,7 +52,7 @@ Both archives use the v8 growth-review rule introduced on the web in release 17.
 
 The website now uses the same report cutoff, exchange session, currency and completed observations as the native calculator for the affected technical studies. The paired source comparison covered 42 fixed reports with and without a position. All 84 decisions, contribution multiples and explanations matched, as did 6,826 reported statement numbers. Missing inputs can yield a matching unavailable result. This checks two implementations against identical inputs. It does not verify market providers, all securities or the currently deployed site.
 
-The apps still have separate presentation code. Run the paired comparison whenever a model changes, before shipping the corresponding app and website together. From the extracted native directory with Node 24, run `node Review/VerifySharedModels.mjs /path/to/extracted-web`. Web 19 already includes the changes in the older parity patch.
+The apps still have separate presentation code. Run the paired comparison whenever a model changes, before shipping the corresponding app and website together. From the extracted native directory with Node 24, run `node Review/VerifySharedModels.mjs /path/to/extracted-web`. Web 20 already includes the changes in the older parity patch.
 
 ## Email and push
 

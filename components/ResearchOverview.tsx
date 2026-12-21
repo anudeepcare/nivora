@@ -7,7 +7,7 @@ import type { Research } from "@/lib/types";
 import { perspective, latestFinancialEvidence } from "@/lib/analysis";
 import { financialCase } from "@/lib/research-summary";
 import { researchOutlook, consensusOutlook } from "@/lib/outlook";
-import { amount, percent, dateLabel } from "@/lib/format";
+import { amount, percent, dateLabel, referenceCaption } from "@/lib/format";
 import { Help, DataStamp } from "./Ui";
 
 export function ResearchOutlook({
@@ -107,7 +107,7 @@ export function ResearchOutlook({
             cases={outlook.cases}
             price={r.quote.price}
             currency={outlook.currency}
-            referenceLabel={r.quote.stale ? "Older quote" : "Current"}
+            referenceLabel={referenceCaption(r.company.symbol, r.quote)}
           />
           {outlook.basis === "revenue" && (
             <p className="context-note">

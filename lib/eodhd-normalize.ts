@@ -1,5 +1,6 @@
 import type { Candle, Company, Fact, Metric, Quote } from "./types";
 import { numeric, normalizeBars } from "./market.ts";
+import { isClosingTime, usQuoteClock } from "./quote-clock.ts";
 import {
   providerSymbol,
   providerIdentity,
@@ -67,6 +68,17 @@ export function normalizeEodSearch(raw: unknown): Company[] {
     ...new Map(rows.map((x) => [providerIdentity(x.symbol), x])).values(),
   ];
 }
+// Live v1 is a snapshot. Its timestamp alone cannot establish an extended
+// trade. Those require a separately timed Live v2 or streaming observation.
+function delayedWindow(ms: number, now: number) {
+  if (ms > 0 && ms <= now) {
+    const at = usQuoteClock(ms);
+    if (isClosingTime(ms)) return "Regular close";
+    if (at.scheduled && at.minutes >= 570 && at.minutes < at.close)
+      return "Delayed quote";
+  }
+  return "Last available quote";
+}
 export function normalizeEodQuote(
   symbol: string,
   raw: any,
@@ -84,22 +96,18 @@ export function normalizeEodQuote(
   const stamp = numeric(raw.timestamp),
     ms = stamp == null ? NaN : stamp * 1000;
   const asOf =
-    Number.isFinite(ms) && Math.abs(ms) < 8.64e15
+    Number.isFinite(ms) && ms > 0 && ms < 8.64e15
       ? new Date(ms).toISOString()
       : null;
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(now);
-  const part = (key: string) => parts.find((x) => x.type === key)?.value ?? "";
-  const minute = Number(part("hour")) * 60 + Number(part("minute"));
-  const open =
-    !["Sat", "Sun"].includes(part("weekday")) && minute >= 570 && minute <= 990;
+  // Keep the strict weekday safety window even on scheduled holidays.
+  // The display label for a previous close is independent of this limit.
+  const current = usQuoteClock(now),
+    weekday = new Date(current.day).getUTCDay();
   const extendedWindow =
-    !["Sat", "Sun"].includes(part("weekday")) && minute >= 240 && minute < 1200;
+    weekday >= 1 &&
+    weekday <= 5 &&
+    current.minutes >= 240 &&
+    current.minutes < 1200;
   const crypto = symbol.includes("/"),
     price = numeric(raw.close);
   return {
@@ -118,18 +126,14 @@ export function normalizeEodQuote(
     source: "EODHD · delayed / indicative",
     session: crypto
       ? "Continuous market · indicative"
-      : open
-        ? "Delayed quote"
-        : "Last available quote",
+      : delayedWindow(asOf && price != null && price > 0 ? ms : NaN, now),
     stale:
+      price == null ||
+      price <= 0 ||
       !asOf ||
       ms > now + 60000 ||
       now - ms >
-        (crypto
-          ? 20 * 60000
-          : open || extendedWindow
-            ? 45 * 60000
-            : 4 * 86400000),
+        (crypto ? 20 * 60000 : extendedWindow ? 45 * 60000 : 4 * 86400000),
   };
 }
 export function normalizeEodBars(

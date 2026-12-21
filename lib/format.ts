@@ -1,3 +1,10 @@
+import {
+  usQuoteClock,
+  previousUsSession,
+  isClosingTime,
+} from "./quote-clock.ts";
+import type { Quote } from "./types";
+
 export const amount = (
   n: number | null | undefined,
   currency = "USD",
@@ -136,64 +143,225 @@ export function comparisonScale(
   };
 }
 
-const usClock = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  weekday: "short",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23",
-});
-function exchangeClock(at: Date) {
-  const p = Object.fromEntries(
-    usClock.formatToParts(at).map(({ type, value }) => [type, value]),
-  );
-  return {
-    day: Date.UTC(+p.year, +p.month - 1, +p.day),
-    minutes: +p.hour * 60 + +p.minute,
-    second: +p.second,
-    weekday: p.weekday,
-  };
-}
-// A delayed 4 pm observation from Friday can be the last session before
-// Monday's open. This label never overrides the provider's stale flag.
+// Only a dated trade at the scheduled close earns this label. This does
+// not clear stale flags, affect alerts or change a valuation reference.
 export function previousSessionLabel(
   symbol: string,
   stamp: string | null | undefined,
   now = new Date(),
 ) {
+  const ms = Date.parse(stamp || "");
   if (
     !symbol ||
     symbol.includes("/") ||
-    !stamp ||
-    stamp.length <= 10 ||
-    !Number.isFinite(Date.parse(stamp)) ||
+    !isClosingTime(ms) ||
     !Number.isFinite(now.getTime()) ||
-    Date.parse(stamp) > now.getTime()
+    ms > now.getTime()
   )
     return null;
-  const observed = new Date(stamp);
-  const at = exchangeClock(observed);
+  const observed = usQuoteClock(ms);
+  const current = usQuoteClock(now.getTime());
   if (
-    at.minutes !== 960 ||
-    at.second !== 0 ||
-    observed.getUTCMilliseconds() ||
-    ["Sun", "Sat"].includes(at.weekday)
+    observed.day === current.day ||
+    ((!current.scheduled || current.minutes < 570) &&
+      previousUsSession(current.day) === observed.day)
   )
-    return null;
-  const current = exchangeClock(now);
-  const age = (current.day - at.day) / 86400000;
-  const previous =
-    current.weekday === "Mon" ? 3 : current.weekday === "Sun" ? 2 : 1;
-  if (
-    age === 0 ||
-    (age === previous &&
-      (current.minutes < 570 || ["Sat", "Sun"].includes(current.weekday)))
-  ) {
-    return "At close · " + dateLabel(stamp);
-  }
+    return "At close · " + dateLabel(observed.day);
   return null;
+}
+
+// Only a provider or stream session can identify an extended trade. A
+// snapshot timestamp by itself says nothing about when the stock traded.
+export function extendedSession(q: Quote | undefined) {
+  if (!q || q.currency !== "USD") return null;
+  if (/pre[- ]?market/i.test(q.session)) return "Premarket";
+  if (/after[- ]?hours|post[- ]?market/i.test(q.session)) return "After-hours";
+  return null;
+}
+
+export function quoteTradingDay(symbol: string, q: Quote) {
+  const ms = Date.parse(q.asOf ?? "");
+  if (!q.asOf || !Number.isFinite(ms)) return null;
+  if (
+    q.asOf.length === 10 ||
+    (!symbol.includes("/") && ms % 86400000 === 0 && !extendedSession(q))
+  )
+    return new Date(ms).toISOString().slice(0, 10);
+  return usQuoteClock(ms).day;
+}
+
+export function quoteStatus(symbol: string, q: Quote, now = new Date()) {
+  if (q.stale) {
+    const phase = !symbol.includes("/") && extendedSession(q);
+    if (phase) {
+      const today =
+        Number.isFinite(now.getTime()) && usQuoteClock(now.getTime()).day;
+      return (
+        (quoteTradingDay(symbol, q) === today ? "Earlier " : "Older quote · ") +
+        phase.toLowerCase()
+      );
+    }
+    if (q.currency === "USD" && previousSessionLabel(symbol, q.asOf, now))
+      return "At close";
+    const stamp = Date.parse(q.asOf ?? "");
+    if (
+      q.currency === "USD" &&
+      !!symbol &&
+      !symbol.includes("/") &&
+      Number.isFinite(stamp) &&
+      stamp <= now.getTime()
+    ) {
+      const clock = usQuoteClock(now.getTime());
+      const observation = usQuoteClock(stamp);
+      const prior = previousUsSession(clock.day);
+      if (stamp % 86400000 === 0) {
+        const marker = quoteTradingDay(symbol, q);
+        if (
+          (marker === clock.day && clock.scheduled) ||
+          (marker === prior && (!clock.scheduled || clock.minutes < 570))
+        )
+          return "As of";
+      } else if (
+        isClosingTime(stamp) &&
+        observation.day === prior &&
+        clock.scheduled &&
+        clock.minutes < clock.close
+      ) {
+        return "Prior close";
+      } else if (
+        observation.scheduled &&
+        observation.minutes >= observation.close - 15 &&
+        observation.minutes < observation.close &&
+        ((observation.day === clock.day && clock.minutes >= clock.close) ||
+          (observation.day === prior &&
+            (!clock.scheduled || clock.minutes < 570)))
+      ) {
+        return "Last price";
+      }
+    }
+    return "Older quote";
+  }
+  return q.session === "Last available quote" ? "Quote" : q.session;
+}
+
+export function quoteLabel(symbol: string, q: Quote, now = new Date()) {
+  const status = quoteStatus(symbol, q, now);
+  const at = Date.parse(q.asOf ?? "");
+  if (status === "At close" || status === "Prior close")
+    return status + " · " + dateLabel(q.asOf);
+  if (status === "As of") return "As of " + dateLabel(q.asOf);
+  const calendar =
+    !symbol.includes("/") && !extendedSession(q) && at % 86400000 === 0;
+  const stamp = calendar ? dateLabel(q.asOf) : quoteTime(q.asOf, true, now);
+  return status &&
+    (q.stale ||
+      extendedSession(q) ||
+      /reconnecting|delayed|regular close/i.test(status))
+    ? status + " · " + stamp
+    : stamp;
+}
+
+export function extendedWindow(now = new Date()) {
+  if (!Number.isFinite(now.getTime())) return null;
+  const clock = usQuoteClock(now.getTime());
+  if (!clock.known || !clock.scheduled) return null;
+  return clock.minutes >= 240 && clock.minutes < 570
+    ? "Premarket"
+    : clock.minutes >= clock.close && clock.minutes < clock.end
+      ? "After-hours"
+      : null;
+}
+
+// Include the regular-session basis or explain its absence once in the
+// stock header. This never treats an extended-market window as a trade.
+export function sessionNote(
+  symbol: string,
+  q: Quote,
+  basis: "settled-close" | "quote" | undefined,
+  now = new Date(),
+) {
+  if (
+    !symbol ||
+    symbol.includes("/") ||
+    q.currency !== "USD" ||
+    !Number.isFinite(now.getTime())
+  )
+    return null;
+  const window = extendedWindow(now);
+  if (!window) return null;
+  const clock = usQuoteClock(now.getTime());
+  const at = Date.parse(q.asOf ?? "");
+  const phase = extendedSession(q);
+  const matching =
+    phase === window &&
+    q.price != null &&
+    q.price > 0 &&
+    Number.isFinite(q.price) &&
+    at <= now.getTime() &&
+    usQuoteClock(at).day === clock.day;
+  if (!matching)
+    return window === "Premarket"
+      ? "No premarket price"
+      : "No after-hours price";
+  if (basis === "settled-close")
+    return (
+      quoteLabel(symbol, q, now) + " · " + priceAmount(q.price, q.currency)
+    );
+  const pre = phase === "Premarket";
+  const close = pre ? q.previousClose : q.sessionClose;
+  if (close == null || !Number.isFinite(close) || close <= 0) return null;
+  return (
+    (pre ? "Previous close " : "Regular close ") +
+    priceAmount(close, q.currency)
+  );
+}
+
+// Never count a provider's unverified zero as an unchanged stock. Use a
+// supplied previous close if available and retain legitimate flat moves.
+export function visibleMove(symbol: string, q: Quote | undefined) {
+  if (!q || q.price == null || !Number.isFinite(q.price) || q.price <= 0)
+    return null;
+  const explicit =
+    q.changePct != null && Number.isFinite(q.changePct) ? q.changePct : null;
+  if (symbol.includes("/") || (explicit !== null && explicit !== 0))
+    return explicit;
+  if (
+    q.previousClose != null &&
+    Number.isFinite(q.previousClose) &&
+    q.previousClose > 0
+  ) {
+    const calculated = (q.price / q.previousClose - 1) * 100;
+    return Number.isFinite(calculated) ? calculated : null;
+  }
+  return q.stale || extendedSession(q) ? null : explicit;
+}
+
+// The stock header can compare a specific session. Aggregates and daily
+// movers always use the day move, never this after-hours-only comparison.
+export function sessionMove(symbol: string, q: Quote) {
+  if (extendedSession(q) !== "After-hours") return visibleMove(symbol, q);
+  if (
+    q.sessionClose == null ||
+    !Number.isFinite(q.sessionClose) ||
+    q.sessionClose <= 0 ||
+    q.price == null ||
+    !Number.isFinite(q.price) ||
+    q.price <= 0
+  )
+    return null;
+  const change = (q.price / q.sessionClose - 1) * 100;
+  return Number.isFinite(change) ? change : null;
+}
+
+// A compact caption for price comparisons. Keep the dated reference and
+// any independent eligibility or risk warnings in the owning calculation.
+export function referenceCaption(
+  symbol: string,
+  q: Quote,
+  fallback = "Current",
+  now = new Date(),
+) {
+  if (q.stale) return quoteStatus(symbol, q, now);
+  if (q.session === "Regular close") return "At close";
+  return extendedSession(q) ?? fallback;
 }

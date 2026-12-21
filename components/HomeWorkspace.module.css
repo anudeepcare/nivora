@@ -2036,3 +2036,12 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
+
+.tradePhase {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--muted);
+}

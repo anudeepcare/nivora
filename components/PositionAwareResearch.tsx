@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Research } from "@/lib/types";
 import { positionContext } from "@/lib/position-context";
 import { reportAdvancedStudies } from "@/lib/advanced-research";
-import { amount, percent, dateLabel } from "@/lib/format";
+import { amount, percent, dateLabel, referenceCaption } from "@/lib/format";
 import { useProduct } from "./Session";
 import { useWorkspaceQuotes } from "./useWorkspaceQuotes";
 export default function PositionAwareResearch({
@@ -51,7 +51,9 @@ function PositionEvidence({
           {c.weight == null
             ? "Exposure incomplete"
             : `${percent(c.weight)} of priced listed assets`}
-          {r.quote.stale ? " · older price" : ""}
+          {r.quote.stale
+            ? " · " + referenceCaption(r.company.symbol, r.quote).toLowerCase()
+            : ""}
         </span>
         <Link
           href={`${demo && demo.routePrefix !== "" ? "/preview" : ""}/portfolio`}

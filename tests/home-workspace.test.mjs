@@ -541,7 +541,7 @@ test("daily briefing reuses followed benchmarks, labels the reported session and
     RefreshCw: empty,
   });
   const html = renderToStaticMarkup(React.createElement(Home));
-  assert.deepEqual(requests, ["quotes?symbols=QQQ%2CSPY", null]);
+  assert.deepEqual(requests, ["quotes?symbols=QQQ%2CSPY&sessions=1", null]);
   assert.match(html, /SPY<\/a>[\s\S]*data-direction="up">\+1.6%/);
   assert.match(
     html,

@@ -8,6 +8,15 @@
   --mint: color-mix(in srgb, #22a58d 8%, var(--card));
   --sea: color-mix(in srgb, #009582 58%, var(--ink));
   --blend: linear-gradient(112deg, var(--mint), var(--card) 68%);
+  /* Use the native header tint only on lead summaries. All table and
+     disclosure surfaces retain their existing semantic backgrounds. */
+  &:is([data-atlas="moves"], [data-atlas="wealth"], [data-atlas="pace"], [data-atlas="signals"]) {
+    --blend: linear-gradient(to bottom, transparent 22%, var(--card) 115%),
+      linear-gradient(to right, #ece7ff, #e1edff, #cef4f0);
+    @media (prefers-contrast: more), (forced-colors: active) {
+      --blend: var(--card);
+    }
+  }
   min-width: 0;
   max-width: 100%;
   background: var(--card);

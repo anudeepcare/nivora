@@ -23,7 +23,17 @@ import ResearchInbox from "./ResearchInbox";
 import { useHomeFeed } from "./useHomeFeed";
 
 import { researchLink } from "@/lib/approved-workspace";
-import { amount, dateLabel, percent, quoteTime } from "@/lib/format";
+import {
+  amount,
+  dateLabel,
+  percent,
+  quoteTime,
+  quoteStatus,
+  quoteLabel,
+  quoteTradingDay,
+  visibleMove,
+  extendedSession,
+} from "@/lib/format";
 import { watchMarketDay } from "@/lib/today-market-clock";
 import { todayNarrative } from "@/lib/today-narrative";
 import type { EodNews } from "@/lib/eodhd";
@@ -151,7 +161,7 @@ function HomeOverview() {
   ];
   const benchmarks = ["SPY", "QQQ"] as const;
   const marketQuotes = useResource<QuoteRows>(
-    demo ? null : "quotes?symbols=QQQ%2CSPY",
+    demo ? null : "quotes?symbols=QQQ%2CSPY&sessions=1",
     undefined,
     120_000,
   );
@@ -331,8 +341,8 @@ function HomeOverview() {
   const sorted = [...symbols].sort((a, b) => {
     if (order === "Symbol") return a.localeCompare(b);
     if (order === "Saved order") return 0;
-    const av = quotes.data[a]?.quote?.changePct,
-      bv = quotes.data[b]?.quote?.changePct;
+    const av = visibleMove(a, quotes.data[a]?.quote),
+      bv = visibleMove(b, quotes.data[b]?.quote);
     return av == null
       ? bv == null
         ? 0
@@ -347,14 +357,16 @@ function HomeOverview() {
     currentView === "Markets" || currentView === "News"
       ? symbols.flatMap((symbol) => {
           const q = quotes.data[symbol]?.quote;
+          const change = visibleMove(symbol, q);
+          const sessionDate = q && quoteTradingDay(symbol, q);
           if (
             !q?.asOf ||
             typeof q.price !== "number" ||
             !(Date.parse(q.asOf) <= today.getTime()) ||
             !Number.isFinite(q.price) ||
             q.price <= 0 ||
-            typeof q.changePct !== "number" ||
-            !Number.isFinite(q.changePct)
+            change == null ||
+            !sessionDate
           )
             return [];
           return [
@@ -362,8 +374,9 @@ function HomeOverview() {
               symbol,
               price: q.price,
               currency: q.currency,
-              sessionDate: marketDay(new Date(q.asOf)),
-              change: q.changePct,
+              sessionDate,
+              change,
+              phase: extendedSession(q),
             },
           ];
         })
@@ -617,7 +630,7 @@ function HomeOverview() {
               <div data-reading-list="" className={edition.leaders}>
                 {sessionMoves
                   .slice(0, 3)
-                  .map(({ symbol, change, price, currency }) => {
+                  .map(({ symbol, change, price, currency, phase }) => {
                     const history = state.research(symbol)?.history ?? [];
                     const trend = pricePath(
                       history.filter(
@@ -639,7 +652,14 @@ function HomeOverview() {
                           <SecurityLogo symbol={symbol} size={24} />
                           {symbol}
                         </span>
-                        <b>{amount(price, currency)}</b>
+                        <b>
+                          {amount(price, currency)}
+                          {phase && (
+                            <small className={homeStyles.tradePhase}>
+                              {phase}
+                            </small>
+                          )}
+                        </b>
                         <strong
                           className={
                             change < 0 ? "negative" : change > 0 ? "green" : ""
@@ -931,12 +951,7 @@ function HomeOverview() {
               const quote = quoteHealth(candidate, now);
               const price = quote?.price;
               const available = quote != null && typeof price === "number";
-              const move =
-                available &&
-                typeof quote.changePct === "number" &&
-                Number.isFinite(quote.changePct)
-                  ? quote.changePct
-                  : null;
+              const move = available ? visibleMove(symbol, quote) : null;
               return (
                 <div key={symbol}>
                   <dt>
@@ -971,7 +986,7 @@ function HomeOverview() {
                               data-freshness="older"
                               title={quote.session || undefined}
                             >
-                              Older quote
+                              {quoteStatus(symbol, quote, today)}
                             </span>
                           )}
                           {!quote.stale && quote.session && (
@@ -1673,6 +1688,7 @@ function HomeCompany({
   row?: QuoteRows[string];
   prefix: string;
 }) {
+  const change = visibleMove(symbol, row?.quote);
   return (
     <Link
       className="home-company"
@@ -1689,18 +1705,18 @@ function HomeCompany({
         <strong>{amount(row?.quote?.price, row?.quote?.currency)}</strong>
         <small
           className={
-            row?.quote?.changePct == null
+            change == null || change === 0
               ? "muted"
-              : row.quote.changePct < 0
+              : change < 0
                 ? "negative"
                 : "green"
           }
         >
-          {percent(row?.quote?.changePct, true)}
+          {percent(change, true)}
         </small>
         {row?.quote?.asOf && (
           <time className="home-quote-asof" dateTime={row.quote.asOf}>
-            {quoteTime(row.quote.asOf, true)}
+            {quoteLabel(symbol, row.quote)}
           </time>
         )}
       </span>

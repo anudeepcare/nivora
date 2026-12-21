@@ -11,7 +11,7 @@ import { PaceBadge } from "./WorkspacePace";
 import workspaceVisuals from "./WorkspaceVisuals.module.css";
 
 import { researchLink } from "@/lib/approved-workspace";
-import { amount, percent, quoteTime } from "@/lib/format";
+import { amount, percent, quoteTime, quoteLabel } from "@/lib/format";
 import { earningsEventState, marketDay } from "@/lib/home-feed";
 import { groupedLedgerRows, ledgerHoldingKey } from "@/lib/portfolio-ledger";
 import type { Position } from "@/lib/types";
@@ -863,7 +863,7 @@ function HoldingsTable({
                         }
                       >
                         {quote?.asOf
-                          ? `${quote.stale ? "Older · " : ""}${quoteTime(quote.asOf, true)}`
+                          ? quoteLabel(p.symbol, quote)
                           : "Price unavailable"}
                       </small>
                     )}
@@ -1052,10 +1052,7 @@ function HoldingsTable({
                           ? "Unavailable"
                           : amount(quote.price, quote.currency)}
                         {quote?.asOf && (
-                          <small>
-                            {quote.stale ? "Older · " : ""}
-                            {quoteTime(quote.asOf, true)}
-                          </small>
+                          <small>{quoteLabel(p.symbol, quote)}</small>
                         )}
                       </dd>
                     </div>

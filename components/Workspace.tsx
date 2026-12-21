@@ -12,7 +12,14 @@ import PortfolioRiskSummary, {
 import SectorBenchmarks from "./SectorBenchmarks";
 
 import { portfolioTotals } from "@/lib/engine";
-import { amount, percent, quoteTime } from "@/lib/format";
+import {
+  amount,
+  percent,
+  quoteTime,
+  quoteLabel,
+  quoteStatus,
+  visibleMove,
+} from "@/lib/format";
 import { quoteCoverage, type RefreshMode } from "@/lib/portfolio-quotes";
 import type { Position, Quote } from "@/lib/types";
 import {
@@ -66,6 +73,7 @@ export function ResearchHome() {
         <div className="company-grid">
           {symbols.map((symbol) => {
             const q = quotes.data?.[symbol];
+            const change = visibleMove(symbol, q?.quote);
             return (
               <Link
                 className="company-card"
@@ -84,19 +92,19 @@ export function ResearchHome() {
                   <strong>{amount(q?.quote?.price, q?.quote?.currency)}</strong>
                   <span
                     className={
-                      q?.quote?.changePct == null
+                      change == null || change === 0
                         ? "muted"
-                        : q.quote.changePct < 0
+                        : change < 0
                           ? "red"
                           : "green"
                     }
                   >
-                    {percent(q?.quote?.changePct, true)}
+                    {percent(change, true)}
                   </span>
                 </footer>
                 <small className="quote-stamp">
                   {q?.quote
-                    ? `${q.quote.stale ? "Older quote · " : ""}${quoteTime(q.quote.asOf)}`
+                    ? quoteLabel(symbol, q.quote)
                     : q?.error || "Loading price…"}
                 </small>
               </Link>
@@ -168,6 +176,8 @@ function InvestmentRows({
           {symbols.map((symbol) => {
             const row = quotes[symbol],
               quote = row?.quote;
+            const change = visibleMove(symbol, quote);
+            const status = quote && quoteStatus(symbol, quote);
             const href = `${prefix}/research/${encodeURIComponent(symbol.replace("/", "-"))}`;
             return (
               <tr key={symbol}>
@@ -190,9 +200,9 @@ function InvestmentRows({
                   <small>{quote?.currency || ""}</small>
                 </td>
                 <td
-                  className={`watch-change ${quote?.changePct == null ? "muted" : quote.changePct < 0 ? "negative" : "positive"}`}
+                  className={`watch-change ${change == null || change === 0 ? "muted" : change < 0 ? "negative" : "positive"}`}
                 >
-                  {percent(quote?.changePct, true)}
+                  {percent(change, true)}
                 </td>
                 <td className="watch-date">
                   {quote ? (
@@ -201,9 +211,9 @@ function InvestmentRows({
                         {quoteTime(quote.asOf, true)}
                       </time>
                       <small>
-                        {quote.stale
+                        {status === "Older quote"
                           ? "Older usable observation"
-                          : quote.session || "Latest available observation"}
+                          : status || "Latest available observation"}
                       </small>
                     </>
                   ) : (

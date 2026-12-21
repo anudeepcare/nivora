@@ -6,7 +6,7 @@ import type { Research } from "@/lib/types";
 import { decisionEvidence, impliedExpectations } from "@/lib/decision-tools";
 import { listingReconciliation } from "@/lib/listing-reconciliation";
 import { targetsEstimates } from "@/lib/targets-estimates";
-import { amount, percent, dateLabel } from "@/lib/format";
+import { amount, percent, dateLabel, referenceCaption } from "@/lib/format";
 import { Help } from "./Ui";
 import s from "./DecisionInsights.module.css";
 export default function DecisionInsights({
@@ -413,7 +413,14 @@ function Insights({
                   horizon has no matched analyst forecast.
                 </p>
                 <p>
-                  {r.quote.stale ? "Older dated reference" : "Reference"}{" "}
+                  {reference?.basis === "settled-close"
+                    ? "Settled close"
+                    : referenceCaption(
+                        r.company.symbol,
+                        r.quote,
+                        "Reference",
+                        new Date(now),
+                      )}{" "}
                   {amount(referencePrice, r.quote.currency)} ·{" "}
                   {dateLabel(reference?.asOf ?? r.quote.asOf)}. A multiple is
                   not a forecast probability.

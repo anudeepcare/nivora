@@ -1,6 +1,6 @@
 # AURYN alert pilot
 
-**Web 19 and Native 19** use the same account, rules, inbox and server. The archives contain no delivery credentials. Installing them subscribes nobody.
+**Web 20 and Native 20** use the same account, rules, inbox and server. The archives contain no delivery credentials. Installing them subscribes nobody.
 
 ## Portfolio updates
 
@@ -12,8 +12,8 @@ From **Portfolio → bell → Enable portfolio updates** on iOS or **Alerts → 
 
 ## Upgrade an existing pilot
 
-1. Check the migration history and back up the database. If the December 20 migrations are installed, apply `supabase/migrations/202612210001_alert_privacy.sql` if missing. Then apply `supabase/migrations/202612210002_daily_email_only.sql` from Web 19. Release 18 pilots with the privacy migration already in place need only the second file.
-2. Deploy Web 19 to the intended environment after the database upgrade. Reuse the existing schedule, verified sender and signing configuration. Check the test account before rolling out Native 19. An older server does not offer one-step enrollment.
+1. Check the migration history and back up the database. If the December 20 migrations are installed, apply `supabase/migrations/202612210001_alert_privacy.sql` if missing. Then apply `supabase/migrations/202612210002_daily_email_only.sql` from Web 20. Release 18 pilots with the privacy migration already in place need only the second file.
+2. Deploy Web 20 to the intended environment after the database upgrade. Reuse the existing schedule, verified sender and signing configuration. Check the test account before rolling out Native 20. An older server does not offer one-step enrollment.
 3. The new trigger restricts newly queued move pushes per device and removes pending individual emails for closing-only users. It preserves inbox history, test messages and existing custom rules. Messages already handed to a provider cannot be recalled.
 
 Review the web changes privately against the current deployment before release. Confirm routine alerts, cancellation and one verified address with the steps in [TEST-ALERTS.md](TEST-ALERTS.md). Keep private keys out of Xcode. Check push on a signed device.

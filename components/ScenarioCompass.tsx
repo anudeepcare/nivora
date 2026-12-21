@@ -6,7 +6,7 @@ import type { Research } from "@/lib/types";
 import PriceRiskCases from "./PriceRiskCases";
 import { researchOutlook } from "@/lib/outlook";
 import { researchBrief } from "@/lib/research-brief";
-import { amount, percent, dateLabel } from "@/lib/format";
+import { amount, percent, dateLabel, referenceCaption } from "@/lib/format";
 export default function ScenarioCompass({
   research: r,
 }: {
@@ -47,7 +47,9 @@ export default function ScenarioCompass({
           </h3>
         </div>
         <div className="compass-quote">
-          <span>{r.quote.stale ? "Older quote" : "Reference price"}</span>
+          <span>
+            {referenceCaption(r.company.symbol, r.quote, "Reference price")}
+          </span>
           <strong>{amount(current, r.quote.currency)}</strong>
           <small>{dateLabel(r.quote.asOf)}</small>
         </div>

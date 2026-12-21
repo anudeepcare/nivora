@@ -1,3 +1,4 @@
+import { preferredSessionTrade } from "./quote-clock.ts";
 import type { Quote } from "./types";
 /** Preserve the last usable observation when a refresh has no usable newer price. */
 export function retainResearchQuote(
@@ -9,6 +10,8 @@ export function retainResearchQuote(
   if (!usable(prior)) return incoming;
   if (incoming && incoming.currency !== prior!.currency) return incoming;
   if (!usable(incoming)) return prior;
+  if (preferredSessionTrade(prior!, incoming!)) return prior;
+  if (preferredSessionTrade(incoming!, prior!)) return incoming;
   const oldTime = Date.parse(prior!.asOf || ""),
     newTime = Date.parse(incoming!.asOf || "");
   return Number.isFinite(oldTime) &&

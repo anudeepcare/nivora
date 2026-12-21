@@ -16,7 +16,7 @@ import {
 } from "@/lib/accumulation-policy-v7";
 import { weeklyAccumulation } from "@/lib/accumulation-weekly";
 import { evaluateAccumulation } from "@/lib/accumulation-evaluation";
-import { amount, percent, dateLabel } from "@/lib/format";
+import { amount, percent, dateLabel, referenceCaption } from "@/lib/format";
 import { aurynDecision } from "@/lib/auryn-decision";
 import { PricePace, BehindReading } from "./PricePace";
 import PaceHelp from "./PaceHelp";
@@ -290,7 +290,13 @@ export default function AccumulationDesk({
                             /^\d{4}-\d{2}-\d{2}$/.test(r.quote.asOf)
                           ? `${dateLabel(r.quote.asOf)} · time not supplied`
                           : "Observation time not supplied"}
-                      {r.quote.stale ? " · stale" : ""}
+                      {r.quote.stale
+                        ? " · " +
+                          referenceCaption(
+                            r.company.symbol,
+                            r.quote,
+                          ).toLowerCase()
+                        : ""}
                     </small>
                   </dd>
                 </div>

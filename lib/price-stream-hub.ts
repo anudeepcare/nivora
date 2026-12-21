@@ -14,6 +14,7 @@ export class PriceStreamHub {
   private clients = new Map<string, Client>();
   private sockets = new Map<"us" | "crypto", WebSocket>();
   private subscribed = new Map<"us" | "crypto", Set<string>>();
+  private recent = new Map<string, PriceTick>();
   private retry = new Map<string, ReturnType<typeof setTimeout>>();
   private failures = new Map<string, number>();
   private token: string;
@@ -25,6 +26,9 @@ export class PriceStreamHub {
     this.token = token;
     this.createSocket = createSocket;
   }
+  usesToken(token: string) {
+    return this.token === token;
+  }
   add(id: string, symbols: string[], send: Listener) {
     if (this.clients.has(id)) this.remove(id);
     const union = new Set(
@@ -33,9 +37,19 @@ export class PriceStreamHub {
     symbols.forEach((s) => union.add(s));
     if (union.size > 50 || this.clients.size >= 10)
       throw Error("Streaming capacity reached; polling continues.");
-    this.clients.set(id, { symbols: new Set(symbols), send });
+    const requested = new Set(symbols);
+    this.clients.set(id, { symbols: requested, send });
     send({ type: "status", status: "connecting" });
     this.sync();
+    // The SSE route renews every 55 seconds. Pre/post trades can be sparse.
+    // Reuse only verified trades within the stream's existing time limit,
+    // scoped to this subscription and preserving the original exchange time.
+    const now = Date.now();
+    for (const [symbol, tick] of this.recent) {
+      const age = now - Date.parse(tick.asOf);
+      if (age > 120000 || age < -10000) this.recent.delete(symbol);
+      else if (requested.has(symbol)) send({ type: "price", tick });
+    }
     return () => this.remove(id);
   }
   private remove(id: string) {
@@ -113,12 +127,24 @@ export class PriceStreamHub {
       try {
         const raw = JSON.parse(String(event.data));
         if (Number(raw.status_code ?? raw.status) >= 400) {
+          for (const symbol of this.recent.keys())
+            if (symbol.includes("/") === (market === "crypto"))
+              this.recent.delete(symbol);
           this.status(market, "unavailable");
           socket.close();
           return;
         }
-        const tick = normalizePriceTick(raw, market, this.desired(market));
+        const allowed = this.subscribed.get(market);
+        if (!allowed?.size) return;
+        const tick = normalizePriceTick(raw, market, allowed);
         if (!tick) return;
+        // Never let a late frame replace a newer tick waiting for the next flush.
+        const prior = this.recent.get(tick.symbol);
+        if (prior && prior.asOf > tick.asOf) return;
+        this.recent.delete(tick.symbol);
+        if (this.recent.size >= 50)
+          this.recent.delete(this.recent.keys().next().value!);
+        this.recent.set(tick.symbol, tick);
         this.failures.set(market, 0);
         for (const c of this.clients.values())
           if (c.symbols.has(tick.symbol)) c.send({ type: "price", tick });
@@ -161,5 +187,7 @@ const holder = globalThis as typeof globalThis & {
   aurynPriceHub?: PriceStreamHub;
 };
 export function priceStreamHub(token: string) {
-  return (holder.aurynPriceHub ??= new PriceStreamHub(token));
+  if (!holder.aurynPriceHub?.usesToken(token))
+    holder.aurynPriceHub = new PriceStreamHub(token);
+  return holder.aurynPriceHub;
 }

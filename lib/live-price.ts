@@ -1,3 +1,9 @@
+import {
+  usQuoteClock,
+  previousUsSession,
+  isClosingTime,
+  preferredSessionTrade,
+} from "./quote-clock.ts";
 import type { Quote } from "./types";
 export type PriceTick = {
   symbol: string;
@@ -42,14 +48,15 @@ export function normalizePriceTick(
     if (!["open", "extended-hours"].includes(String(r.ms))) return null;
     if (r.ms === "open") session = "Live · regular session";
     else {
-      const hour = Number(
-        new Intl.DateTimeFormat("en-US", {
-          timeZone: "America/New_York",
-          hour: "2-digit",
-          hourCycle: "h23",
-        }).format(stamp),
-      );
-      session = hour < 12 ? "Live · premarket" : "Live · after-hours";
+      const at = usQuoteClock(stamp);
+      if (
+        !at.scheduled ||
+        at.minutes < 240 ||
+        at.minutes >= at.end ||
+        (at.minutes >= 570 && at.minutes < at.close)
+      )
+        return null;
+      session = at.minutes < 570 ? "Live · premarket" : "Live · after-hours";
     }
   }
   const change =
@@ -62,37 +69,78 @@ export function normalizePriceTick(
     changePct: change != null && Number.isFinite(change) ? change : null,
   };
 }
+export function disconnectedSession(session: string) {
+  const phase = session.match(/premarket|after-hours/i)?.[0];
+  return phase
+    ? `Last ${phase} trade · reconnecting`
+    : "Last streamed trade · reconnecting";
+}
+
+function validPrice(n: number | null | undefined): n is number {
+  return typeof n === "number" && Number.isFinite(n) && n > 0;
+}
+
 export function mergePriceTick(
   base: Quote | undefined,
   tick: PriceTick,
   now = Date.now(),
 ): Quote | undefined {
+  const stamp = Date.parse(tick.asOf);
+  const prior = Date.parse(base?.asOf ?? "");
   if (
     !base ||
     base.currency !== "USD" ||
-    Date.parse(tick.asOf) < Date.parse(base.asOf || "") ||
-    now - Date.parse(tick.asOf) > 120000
+    !validPrice(tick.price) ||
+    !Number.isFinite(stamp) ||
+    !Number.isFinite(now) ||
+    stamp > now + 10000 ||
+    (stamp < prior &&
+      !preferredSessionTrade(
+        { ...tick, source: "stream", currency: "USD" },
+        base,
+      )) ||
+    now - stamp > 120000
   )
     return base;
-  const day = (s: string) =>
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/New_York",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(new Date(s));
-  const previous = base.previousClose;
-  const sameDay = base.asOf && day(base.asOf) === day(tick.asOf);
+  const crypto = tick.symbol.includes("/");
+  let previous = crypto ? base.previousClose : null;
+  let sessionClose: number | null = null;
+  if (!crypto && Number.isFinite(prior)) {
+    const day = usQuoteClock(stamp);
+    const old = usQuoteClock(prior);
+    const extended = /pre.?market|after.?hours|post.?market/i.test(
+      base.session,
+    );
+    const priorPrice =
+      isClosingTime(prior) && !extended ? base.price : base.sessionClose;
+    // Day moves always compare to the preceding regular close. A venue
+    // trade after 4 pm must never replace that day's closing reference.
+    if (old.day === day.day && (prior % 86400000 !== 0 || extended)) {
+      if (validPrice(base.previousClose)) previous = base.previousClose;
+      if (validPrice(priorPrice)) sessionClose = priorPrice;
+    } else if (
+      day.known &&
+      old.known &&
+      day.scheduled &&
+      old.scheduled &&
+      previousUsSession(day.day) === old.day &&
+      validPrice(priorPrice)
+    ) {
+      previous = priorPrice;
+    }
+  }
   return {
     ...base,
+    previousClose: previous,
+    ...(crypto ? {} : { sessionClose }),
     price: tick.price,
     asOf: tick.asOf,
     stale: false,
     session: tick.session,
     source: "EODHD · streaming venue trades",
-    changePct: tick.symbol.includes("/")
+    changePct: crypto
       ? tick.changePct
-      : sameDay && previous != null && previous > 0
+      : validPrice(previous)
         ? (tick.price / previous - 1) * 100
         : null,
   };

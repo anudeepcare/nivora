@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import * as jsx from "react/jsx-runtime";
 import ts from "typescript";
 import { groupedLedgerRows } from "../lib/portfolio-ledger.ts";
-import { amount, percent, quoteTime } from "../lib/format.ts";
+import { amount, percent, quoteTime, quoteLabel } from "../lib/format.ts";
 
 const page = fs.readFileSync("components/PortfolioPage.tsx", "utf8");
 const form = fs.readFileSync("components/ApprovedWorkspaceForms.tsx", "utf8");
@@ -48,6 +48,7 @@ test("ten purchases render one holding and show all shares and the weighted aver
     amount,
     percent,
     quoteTime,
+    quoteLabel,
     useRef: React.useRef,
     useState: React.useState,
     researchLink: (symbol) => "/research/" + symbol,

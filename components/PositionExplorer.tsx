@@ -11,7 +11,7 @@ import {
   positionFundingReview,
 } from "@/lib/position-explorer";
 import { researchEdge } from "@/lib/edge-research";
-import { amount, percent, dateLabel } from "@/lib/format";
+import { amount, percent, dateLabel, referenceCaption } from "@/lib/format";
 import { useWorkspacePreferences } from "./WorkspacePreferences";
 import type { Research } from "@/lib/types";
 
@@ -213,9 +213,12 @@ export default function PositionExplorer({
               : ""}
             Managed balances and margin are excluded. Reference{" "}
             {dateLabel(r.quote.asOf)}
-            {r.quote.stale ? " · older quote" : ""}. Reallocation within this
-            fixed base; no new cash assumed. ETF look-through overlap and
-            benchmark attribution are not included.
+            {r.quote.stale
+              ? " · " +
+                referenceCaption(r.company.symbol, r.quote).toLowerCase()
+              : ""}
+            . Reallocation within this fixed base; no new cash assumed. ETF
+            look-through overlap and benchmark attribution are not included.
           </p>
           <button className="text-button" onClick={() => setSelected(null)}>
             Reset to current exposure

@@ -2,7 +2,7 @@
 import styles from "./AnalystTargets.module.css";
 import type { Research } from "@/lib/types";
 import { consensusOutlook } from "@/lib/outlook";
-import { amount, percent, dateLabel } from "@/lib/format";
+import { amount, percent, dateLabel, referenceCaption } from "@/lib/format";
 export default function AnalystTargets({
   research: r,
   showUnavailable = false,
@@ -110,7 +110,12 @@ export default function AnalystTargets({
                     ? "Versus older settled close"
                     : "Versus settled close"
                   : c.referenceStatus === "older"
-                    ? "Versus older quote"
+                    ? referenceCaption(r.company.symbol, {
+                        ...r.quote,
+                        stale: true,
+                      }) === "At close"
+                      ? "Versus regular close"
+                      : "Versus older quote"
                     : "Versus current quote"}
             </span>
             <strong
