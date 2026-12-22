@@ -6,6 +6,9 @@ import subprocess, tempfile
 def program():
     source = r"""
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 struct ProposedViewSize {
     let width: CGFloat?
     let height: CGFloat?
