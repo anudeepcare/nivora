@@ -42,21 +42,37 @@ export function dayMove(
   const close = q.previousClose;
   if (close != null && Number.isFinite(close) && close > 0) {
     const move = ((q.price - close) * 100) / close;
-    return Number.isFinite(move) ? move : null;
+    return Number.isFinite(move) && move > -50 && move < 100 ? move : null;
   }
   // A rolling crypto 24-hour change does not establish a daily reference.
   return !symbol.includes("/") &&
     q.changePct != null &&
     Number.isFinite(q.changePct) &&
-    q.changePct > -100
+    close == null && q.changePct > -50 && q.changePct < 100
     ? q.changePct
     : null;
+}
+
+// Notifications are generated on the server. Render each instant in the
+// account's delivery zone and include the abbreviation for delayed messages.
+// Legacy jobs without an account zone must never inherit the server clock.
+export function alertTimestamp(instant: Date, zone = "UTC") {
+  return instant.toLocaleString("en-US", {
+    timeZone: zone,
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
 }
 
 export function dayEvent(
   rule: AlertRule,
   q: Quote,
   now = Date.now(),
+  zone?: string,
 ): UpdateEvent | null {
   const { symbol, type, threshold } = rule;
   if (
@@ -81,10 +97,8 @@ export function dayEvent(
       symbol + (down ? " down " : " up ") + Math.abs(move).toFixed(2) + "%",
     detail:
       "Daily move on " +
-      day +
-      " at " +
-      new Date(q.asOf!).toISOString().slice(11, 16) +
-      " UTC. Observed " +
+      alertTimestamp(new Date(q.asOf!), zone) +
+      ". Observed " +
       q.price +
       " " +
       q.currency +
@@ -102,6 +116,7 @@ export function headlineEvent(
   items: Headline[],
   since: string,
   now = Date.now(),
+  zone?: string,
 ): UpdateEvent | null {
   const { symbol, type } = rule;
   const created = Date.parse(since);
@@ -152,7 +167,7 @@ export function headlineEvent(
         : type === "insider-news"
           ? "Insider headline"
           : "Company news"),
-    detail: title.slice(0, 320) + " · " + day + " UTC",
+    detail: title.slice(0, 320) + " · " + alertTimestamp(new Date(ts), zone),
   };
 }
 

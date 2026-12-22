@@ -1,3 +1,4 @@
+import { deliveryCapabilities } from "@/lib/alert-delivery";
 import { accessDb, getAccess } from "@/lib/access-server";
 import { privateJson, HttpError, failure } from "@/lib/server";
 import { backgroundWork } from "@/lib/provider-budget";
@@ -19,6 +20,8 @@ export async function POST(request: Request) {
     const accepted = await db.rpc("auryn_consume_tick", { p_ticket: ticket });
     if (accepted.error || accepted.data !== true)
       throw new HttpError("Invalid or expired schedule.", 401);
+    const ready = deliveryCapabilities();
+    console.info("Notification service readiness", { ios: ready.ios, email: ready.email });
     const start = Date.now();
     // Flush existing work first so a slow upstream cannot starve test messages.
     const pending = await dispatch(db, start + 9500);
@@ -42,21 +45,38 @@ export async function POST(request: Request) {
           continue;
         scanned++;
         await backgroundWork(async () => {
-          const result = await checkAlerts(db, id, undefined, run);
-          checked += result.checked;
-          unavailable += result.errors.length;
-          if (run.open() && (settings.digest || settings.portfolioDrop)) {
-            const summary = await checkBrief(
+          // Share a bounded quote cache across manual rules and holdings.
+          // A broken custom rule must not cancel an unrelated daily brief.
+          const portfolio = access.features.portfolio === true;
+          const options = {
+            ...settings,
+            portfolioDrop: portfolio ? settings.portfolioDrop : 0,
+            holdingMoves: portfolio && settings.holdingMoves,
+            portfolioBrief:
+              portfolio && settings.email && settings.portfolioBrief,
+          };
+          delete options.smart;
+          try {
+            const result = await checkAlerts(
               db,
               id,
-              {
-                ...settings,
-                portfolioDrop: access.features.portfolio
-                  ? settings.portfolioDrop
-                  : 0,
-              },
+              undefined,
               run,
+              settings.zone,
             );
+            checked += result.checked;
+            unavailable += result.errors.length;
+          } catch {
+            unavailable++;
+          }
+          if (
+            run.open() &&
+            (options.digest ||
+              options.portfolioDrop ||
+              options.holdingMoves ||
+              options.portfolioBrief)
+          ) {
+            const summary = await checkBrief(db, id, options, run);
             unavailable += summary.failed;
           }
         });
