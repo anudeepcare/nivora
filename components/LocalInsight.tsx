@@ -250,18 +250,8 @@ export default function LocalInsight({
 
   return (
     <>
-      <div className={styles.tools}>
-        <ReportButton
-          label="Brief PDF"
-          make={() => companyBook(r, features, false)}
-        />
-        <ReportButton
-          label="Research PDF"
-          make={() => equityBook(r, features)}
-        />
-      </div>
       <details
-        ref={panel}
+        id="ask-auryn" ref={panel}
         className={styles.workspace}
         onToggle={(e) => {
           if (!e.currentTarget.open) clear();
@@ -406,7 +396,18 @@ export default function LocalInsight({
               </div>
             ))}
         </div>
-        </div></div>
+        </div>
+      <div className={styles.tools}>
+        <ReportButton
+          label="Brief PDF"
+          make={() => companyBook(r, features, false)}
+        />
+        <ReportButton
+          label="Research PDF"
+          make={() => equityBook(r, features)}
+        />
+      </div>
+        </div>
       </details>
     </>
   );

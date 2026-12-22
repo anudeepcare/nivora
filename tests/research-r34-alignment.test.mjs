@@ -129,7 +129,8 @@ test("all eight shipped research controls SSR with a unique active section and m
     assert.ok(html.includes('value="' + activeLens.label + '" selected=""'));
     assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
     assert.equal((html.match(/<button data-section=/g) || []).length, 8);
-    assert.equal((html.match(/<button /g) || []).length, 10);
+    assert.equal((html.match(/<button /g) || []).length, 11);
+    assert.match(html, /aria-controls="ask-auryn">Ask<\/button><\/nav>/);
     assert.match(html, /aria-label="Previous section/);
     assert.match(html, /aria-label="Next section/);
     for (const lens of researchLenses) {

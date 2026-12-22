@@ -703,3 +703,27 @@
     padding-inline: 5px;
   }
 }
+:global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] > button[aria-current="page"] {
+ background:#5138b8!important;color:white!important;border-color:transparent!important;border-radius:12px!important;box-shadow:none!important;
+}
+.root .lenses[data-research-nav] > button[aria-current] svg {color:inherit!important}
+.root .lenses[data-research-nav] > button[aria-current]::after,
+.root .lenses[data-research-nav] > button[aria-current]::before {content:none!important}
+@media(max-width:767px){
+ .root .lenses[data-research-nav] .phoneSections {grid-template-columns:44px minmax(0,1fr) 44px}
+}
+@media(max-width:767px){
+ :global(#auryn-app main#content) .root .lenses[data-research-nav] > button[aria-controls="ask-auryn"] {display:inline-flex!important;align-items:center;justify-content:center;min-height:44px}
+ .root .lenses[data-research-nav] .phoneSections {flex:1;min-width:0}
+}
+@media(max-width:350px){
+ .root .lenses[data-research-nav] .phoneSections {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"]{
+ display:grid!important;grid-template-columns:1fr 1fr minmax(0,1.45fr) 48px!important;gap:3px!important;align-items:center;
+ }
+ .root .lenses[data-research-nav] > button[aria-controls="ask-auryn"]{grid-column:4;grid-row:1;padding-inline:2px!important}
+ .root .lenses[data-research-nav] .phoneSections label[data-other=true]{background:#5138b8!important;color:white!important;border:0!important;border-radius:12px}
+ .root .lenses[data-research-nav] .phoneSections label span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}

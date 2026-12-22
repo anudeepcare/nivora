@@ -17,6 +17,11 @@ type Answer = {
   limitations: string[];
   generatedAt: string;
 };
+function readableLabel(label:string) {
+  const [metric,...parts]=label.split(" · ");
+  const name=metric.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./,v=>v.toUpperCase());
+  return [name,...parts.filter(v=>!/^\d{4}-\d{2}-\d{2}$/.test(v)&&v!=="instant")].join(" · ");
+}
 export default function AskAurynQuestion({
   symbol,
   initialQuestion = "",
@@ -118,7 +123,7 @@ export default function AskAurynQuestion({
               })
             }
           />
-          <span>Search SentiSense news</span>
+          <span>Include news</span>
         </label>
         {search.enabled && (
           <div className={styles.publicSearch}>
@@ -151,12 +156,12 @@ export default function AskAurynQuestion({
               <option value={14}>Past 14 days</option>
             </select>
             <small>
-              Sent to SentiSense when you submit: {symbol}
+              News search uses {symbol}
               {search.topic.trim()
                 ? ` ${search.topic.trim()}`
                 : " + company news"}
               ; {search.days} days, up to 20 story summaries. Your question and
-              portfolio are not sent to SentiSense. Do not enter private details
+              portfolio stay out of this search. Do not enter private details
               in this topic. Automated privacy checks are limited. This replaces
               the ordinary news feed for this question.
             </small>
@@ -202,13 +207,23 @@ export default function AskAurynQuestion({
           )}
           {answer.claims.map((claim, index) => (
             <div key={index}>
-              <strong>
+              {(index===0 || claim.kind!==answer.claims[index-1].kind) && <strong>
                 {claim.kind === "interpretation"
                   ? "AI interpretation"
                   : "Short answer"}
-              </strong>
+              </strong>}
               <p>{claim.text}</p>
-              <small>
+              <div className={styles.highlights}>
+                {claim.evidenceIds.map(id=>answer.sources.find(s=>s.id===id))
+                  .filter((s):s is Evidence=>!!s && typeof s.value==="number" && !s.passage &&
+                    !answer.claims.slice(0,index).some(c=>c.evidenceIds.includes(s.id)))
+                  .slice(0,2).map(s=><a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer">
+                    <span>{readableLabel(s.label)}</span>
+                    <b>{s.value?.toLocaleString("en-US",{notation:Math.abs(s.value??0)>=1e6?"compact":"standard",maximumSignificantDigits:5})} {s.unit}</b>
+                    <small>{s.period}</small>
+                  </a>)}
+              </div>
+              <details className={styles.citations}><summary>Sources ({claim.evidenceIds.length})</summary>
                 {claim.evidenceIds.map((id) => {
                   const source = answer.sources.find((s) => s.id === id);
                   return source ? (
@@ -218,20 +233,20 @@ export default function AskAurynQuestion({
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {source.label} · {source.period}{" "}
+                      {readableLabel(source.label)} · {source.period}{" "}
                     </a>
                   ) : null;
                 })}
-              </small>
+              </details>
             </div>
           ))}
           {!!answer.facts.length && (
-            <dl className={styles.facts}>
+            <details open={answer.recordsOnly}><summary>Reported figures and evidence ({answer.facts.length})</summary><dl className={styles.facts}>
               {answer.facts.map((f) => (
                 <div key={f.id}>
                   <dt>
                     <a href={f.url} target="_blank" rel="noopener noreferrer">
-                      {f.label}
+                      {readableLabel(f.label)}
                     </a>
                   </dt>
                   <dd>
@@ -250,7 +265,7 @@ export default function AskAurynQuestion({
                   </small>
                 </div>
               ))}
-            </dl>
+            </dl></details>
           )}
           <details>
             <summary>Evidence limits</summary>

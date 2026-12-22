@@ -179,7 +179,7 @@ test("Ask renders explicit unchecked public search opt-in, no prefilled topic", 
   const html = renderToStaticMarkup(
     React.createElement(View, { symbol: "TEST" }),
   );
-  assert.match(html, /Search SentiSense/);
+  assert.match(html, /Include news/);
   assert.match(html, /type="checkbox"/);
   assert.doesNotMatch(html, /checked=""/);
   assert.doesNotMatch(html, /name="public-topic"/);

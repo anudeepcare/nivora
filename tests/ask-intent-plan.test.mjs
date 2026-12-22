@@ -425,9 +425,12 @@ test("actual Ask route enforces selected topics before acquisition and carries d
     req("Did the chief executive resign? Analyst upgrades"),
     context,
   );
-  assert.equal(rejected.status, 503);
+  assert.equal(rejected.status, 200);
+  const fallback = await rejected.json();
+  assert.equal(fallback.recordsOnly,true);
+  assert.deepEqual(fallback.claims,[]);
   assert.doesNotMatch(
-    JSON.stringify(await rejected.json()),
+    JSON.stringify(fallback),
     /chief executive has resigned/,
   );
   assert.doesNotMatch(JSON.stringify(modelInputs), /SHOULD_NOT_LEAVE/);

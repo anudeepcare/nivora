@@ -129,3 +129,13 @@
 .ask .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
 .ask .facts>div{border-radius:12px;padding:12px;background:color-mix(in srgb,#028377 6%,var(--card))}
 @media(max-width:600px){.ask .actions small{flex:auto}}
+.ask .citations a{display:block;padding:6px 0;font-size:.9rem}
+.ask .citations summary{font-size:.88rem;color:var(--muted)}
+.ask.ask dl.facts{display:flex!important;flex-direction:column;gap:8px;width:100%;margin:0}
+.ask.ask dl.facts>div{width:100%;min-width:0;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.ask.ask dl.facts :is(dt,dd,small){float:none;display:block;width:auto;max-width:none;min-width:0;margin:0;word-break:normal;overflow-wrap:break-word}
+.ask.ask dl.facts dd{font-size:1rem}
+.highlights:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:10px;margin:12px 0}
+.highlights>a{display:grid;gap:4px;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere;font-size:.88rem}
+.highlights b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.highlights a:hover{border-color:currentColor}

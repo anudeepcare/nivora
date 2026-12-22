@@ -1119,9 +1119,7 @@ export default function Research({ symbol }: { symbol: string }) {
             }
           >
             <span aria-hidden="true">
-              {activeLens.label === "Atlas" || activeLens.label === "Pace"
-                ? "Sections"
-                : activeLens.label}{" "}
+              {["Atlas","Pace"].includes(activeLens.label) ? "More" : activeLens.label}{" "}
               <ChevronRight size={14} />
             </span>
             <select
@@ -1172,6 +1170,10 @@ export default function Research({ symbol }: { symbol: string }) {
               {lens.label}
             </button>
           ))}
+        <button type="button" aria-controls="ask-auryn" onClick={()=>{
+          const desk=document.querySelector<HTMLDetailsElement>("#ask-auryn");
+          if(desk){desk.open=true;desk.querySelector("summary")?.focus({preventScroll:true});desk.scrollIntoView({block:"start"});}
+        }}>Ask</button>
       </nav>
       {backTab?.ticker === symbol &&
         visible.includes(backTab.section) &&
@@ -1187,11 +1189,6 @@ export default function Research({ symbol }: { symbol: string }) {
           </button>
         )}
       {evidenceToolbar}
-      <LocalInsight
-        key={r.company.symbol}
-        research={r}
-        features={access.features}
-      />
       <div id="research-overview" hidden={tab !== "Snapshot"}>
         {(tab === "Snapshot" || retainedCharts.includes("Snapshot")) && (
           <FeatureGate
@@ -1522,6 +1519,11 @@ export default function Research({ symbol }: { symbol: string }) {
           </Suspense>
         </div>
       </section>
+      <LocalInsight
+        key={r.company.symbol}
+        research={r}
+        features={access.features}
+      />
     </article>
   );
 }

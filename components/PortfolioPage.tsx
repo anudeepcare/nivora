@@ -27,7 +27,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { DeviceBrief } from "./LocalInsight";
+
 import { useEffect, useRef, useState } from "react";
 import { FeatureGate } from "./Access";
 import AccountBalances from "./AccountBalances";
@@ -284,22 +284,7 @@ export function Portfolio() {
             Resulting holdings{" "}
             <strong>{amount(model.invested * (1 + shock / 100), "USD")}</strong>
           </p>
-          <DeviceBrief
-            key={JSON.stringify([
-              shock,
-              model.invested,
-              model.allocations.map((x) => x.weight),
-            ])}
-            text={
-              "Hypothetical uniform change " +
-              shock +
-              "%. Largest priced weights: " +
-              model.allocations
-                .slice(0, 5)
-                .map((x) => x.symbol + " " + x.weight + "%")
-                .join(", ")
-            }
-          />
+          <p>Largest weights · {model.allocations.slice(0,5).map(x=>x.symbol+" "+x.weight.toFixed(1)+"%").join(" · ")}</p>
         </details>
       )}
       {quotes.ready && model.allocations.length > 0 && (
