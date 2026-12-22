@@ -77,8 +77,17 @@ final class NavigationTests: XCTestCase {
         // screen) to avoid skipping a target or dragging the modal header.
         for attempt in 0..<10 {
             let exists = item.waitForExistence(timeout: attempt == 0 ? 3 : 0.6)
-            if exists && (!hittable || item.isHittable) { return }
-            let reverse = exists && item.frame.midY < app.frame.midY
+            if exists {
+                if !hittable { return }
+                // A scroll view may report a hittable element outside its
+                // window. Do not rely on XCTest's implicit scroll on tap.
+                let bounds = app.windows.firstMatch.frame
+                let rect = item.frame
+                let visible = bounds.intersection(rect)
+                let enough = !visible.isEmpty && visible.height >= min(30, rect.height * 0.8)
+                if enough && item.isHittable { return }
+            }
+            let reverse = exists && item.frame.midY < app.windows.firstMatch.frame.midY
             let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.53, dy: reverse ? 0.39 : 0.73))
             let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.53, dy: reverse ? 0.73 : 0.39))
             from.press(forDuration: 0.06, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.10)
@@ -91,10 +100,11 @@ final class NavigationTests: XCTestCase {
                                 file: StaticString = #filePath, line: UInt = #line) {
         reveal(item, in: app, hittable: true, file: file, line: line)
         print("Tap", item.identifier, item.frame)
-        if item.frame.width > 0 && item.frame.height > 0 && !app.frame.contains(item.frame) {
-            let visible = item.frame.intersection(app.frame)
+        let window = app.windows.firstMatch
+        if item.frame.width > 0 && item.frame.height > 0 && !window.frame.contains(item.frame) {
+            let visible = item.frame.intersection(window.frame)
             if !visible.isEmpty {
-                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: visible.midX - app.frame.minX, dy: visible.midY - app.frame.minY)).tap()
+                window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: visible.midX - window.frame.minX, dy: visible.midY - window.frame.minY)).tap()
                 return
             }
         }
@@ -112,6 +122,25 @@ final class NavigationTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for:[update],timeout:8),.completed,name)
     }
 
+    // SwiftUI exposes a switch as the entire labelled row. Tap once at
+    // the trailing control, including on wide sheets and compact phones.
+    @MainActor private func toggle(_ item: XCUIElement, in app: XCUIApplication, to expected: String) {
+        reveal(item, in: app, hittable: true)
+        XCTAssertTrue(item.isEnabled)
+        XCTAssertEqual(item.value as? String, expected == "1" ? "0" : "1")
+        let inset = min(28, item.frame.width / 2)
+        print("Switch before tap", item.identifier, item.frame, item.value ?? "missing")
+        let end = item.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+        end.withOffset(CGVector(dx: -inset, dy: 0)).tap()
+        let updated = NSPredicate { object, _ in
+            guard let element = object as? XCUIElement else { return false }
+            return element.exists && (element.value as? String) == expected
+        }
+        let change = XCTNSPredicateExpectation(predicate: updated, object: item)
+        let result = XCTWaiter.wait(for: [change], timeout: 10)
+        XCTAssertEqual(result, .completed, "Expected switch \(item.identifier) = \(expected), observed \(String(describing: item.value))")
+    }
+
     // Exercise the device sheet from both forms. Only the reversible local
     // preference is touched. Never trigger biometrics or submit credentials.
     @MainActor private func checkDeviceSheet(_ app: XCUIApplication) {
@@ -125,10 +154,8 @@ final class NavigationTests: XCTestCase {
         reveal(remember, in: app, hittable: true)
         let original = remember.value as? String
         XCTAssertTrue(original == "0" || original == "1")
-        remember.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
-        checkView(original == "1" ? "0" : "1", remember)
-        remember.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
-        checkView(original == "1" ? "1" : "0", remember)
+        toggle(remember, in: app, to: original == "1" ? "0" : "1")
+        toggle(remember, in: app, to: original == "1" ? "1" : "0")
         tap(done, in: app)
         let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: done)
         XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 6), .completed)
@@ -515,14 +542,12 @@ final class NavigationTests: XCTestCase {
         find(automatic, in: alerts)
         XCTAssertEqual(automatic.value as? String, "0")
         XCTAssertFalse(alerts.buttons["alerts.connect"].exists)
-        tap(automatic, in: alerts)
-        checkView("1", automatic)
+        toggle(automatic, in: alerts, to: "1")
         XCTAssertFalse(preset.exists)
         find(alerts.buttons["alerts.saveDelivery"].firstMatch, in: alerts)
         find(email, in: alerts)
         XCTAssertEqual(email.value as? String, "0")
-        tap(email, in: alerts)
-        checkView("1", email)
+        toggle(email, in: alerts, to: "1")
         XCTAssertFalse(alerts.buttons["alerts.testEmail"].exists)
         alerts.terminate()
 
