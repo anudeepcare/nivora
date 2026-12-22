@@ -26,10 +26,15 @@ export function dayMove(
   now = Date.now(),
 ): number | null {
   const observed = Date.parse(q.asOf ?? "");
+  // EODHD indicative crypto has a 20-minute window, enforced below.
+  // Preserve explicit stale flags and all session, time and price checks.
+  const delayedCrypto = symbol.endsWith("/USD") &&
+    q.session === "Continuous market · indicative" &&
+    q.source?.startsWith("EODHD · delayed / indicative");
   if (
     q.stale !== false ||
     !Number.isFinite(now) ||
-    quoteHealth(q, now)?.stale ||
+    (!delayedCrypto && quoteHealth(q, now)?.stale) ||
     !Number.isFinite(observed) ||
     observed > now ||
     now - observed > (symbol.includes("/") ? 20 : 45) * 60000 ||
