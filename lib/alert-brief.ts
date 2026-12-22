@@ -1,15 +1,29 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { alertQuotes, type createAlertRun } from "./monitor";
-import { dayMove } from "./alert-updates.ts";
+import { dayMove, alertTimestamp } from "./alert-updates.ts";
+import { usQuoteClock } from "./quote-clock.ts";
 import { portfolioDay } from "./portfolio-day.ts";
 import { normalizePositions } from "./workspace.ts";
 import { symbolInput } from "./format.ts";
 import type { QuoteRows } from "./portfolio-quotes";
 
 type Run = ReturnType<typeof createAlertRun>;
-type Settings = { digest: boolean; portfolioDrop: number; zone: string };
+type Settings = {
+  smart?: import("./smart-policy").Smart;
+  digest: boolean;
+  portfolioDrop: number;
+  zone: string;
+  holdingMoves?: boolean;
+  portfolioBrief?: boolean;
+};
+type Event = {
+  rule_key: string;
+  event_key: string;
+  symbol: string;
+  title: string;
+  detail: string;
+};
 const dayMs = 86_400_000;
-const ny = "America/New_York";
 
 function formatter(zone: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -17,21 +31,18 @@ function formatter(zone: string) {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-    weekday: "short",
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
   });
 }
-const exchange = formatter(ny);
 
 function clock(at: Date, zone: string) {
-  const parts = (zone === ny ? exchange : formatter(zone)).formatToParts(at);
+  const parts = formatter(zone).formatToParts(at);
   const get = (field: string) => parts.find((p) => p.type === field)!.value;
   return {
     date: [get("year"), get("month"), get("day")].join("-"),
     minute: Number(get("hour")) * 60 + Number(get("minute")),
-    weekday: !["Sat", "Sun"].includes(get("weekday")),
   };
 }
 
@@ -40,27 +51,21 @@ function clock(at: Date, zone: string) {
 async function save(
   db: SupabaseClient,
   user: string,
-  rule: string,
-  key: string,
-  title: string,
-  detail: string,
+  events: Event[],
   cutoff?: Date,
 ) {
+  if (!events.length) return 0;
   const result = await db
     .from("auryn_alert_events")
     .upsert(
-      {
+      events.map((event) => ({
+        ...event,
         user_id: user,
-        rule_key: rule,
-        event_key: key,
-        symbol: "ACCOUNT",
-        snapshot_id: key,
+        snapshot_id: event.event_key,
         // Retain the briefing query boundary, so concurrent events that arrive
         // during its insert remain eligible for the following morning.
         ...(cutoff ? { created_at: cutoff.toISOString() } : {}),
-        title,
-        detail,
-      },
+      })),
       { onConflict: "user_id,rule_key,event_key", ignoreDuplicates: true },
     )
     .select("id");
@@ -77,6 +82,7 @@ const categories = new Map([
   ["financial", "financials"],
   ["exposure", "options"],
   ["price", "price"],
+  ["holding-move", "holding move"],
 ]);
 
 // Avoid copying free-form inbox text, positions, external links or dollar
@@ -144,22 +150,28 @@ async function morning(
         period +
         "." +
         (highlights.length ? " Latest · " + highlights.join(" · ") : "");
-  return save(db, user, rule, key, "Your morning briefing", detail, now);
+  return save(
+    db,
+    user,
+    [
+      {
+        rule_key: rule,
+        event_key: key,
+        symbol: "ACCOUNT",
+        title: "Your morning briefing",
+        detail,
+      },
+    ],
+    now,
+  );
 }
 
-async function portfolio(
+async function pending(
   db: SupabaseClient,
   user: string,
-  now: Date,
-  threshold: number,
-  run: Run,
+  rule: string,
+  key: string,
 ) {
-  const market = clock(now, ny);
-  // Include a post-close window for delayed observations. A schedule alone
-  // never proves that a session occurred, so also check every quote below.
-  if (!market.weekday || market.minute < 570 || market.minute > 1005) return 0;
-  const rule = "internal:portfolio",
-    key = "portfolio:" + market.date;
   const seen = await db
     .from("auryn_alert_events")
     .select("id")
@@ -168,40 +180,185 @@ async function portfolio(
     .eq("event_key", key)
     .limit(1);
   if (seen.error) throw Error("Portfolio alert history unavailable.");
-  if (seen.data?.length) return 0;
+  return !seen.data?.length;
+}
+
+// The scheduled run shares its provider budget across accounts and rules.
+// Already-cached symbols are free. Rotate the remainder in five-minute slots
+// rather than repeatedly checking only the first page of a large portfolio.
+function coverage(run: Run, symbols: string[], now: Date) {
+  const cached = symbols.filter((symbol) => run.quote.cached(symbol));
+  const budget = run.remaining();
+  if (symbols.length <= cached.length + budget) return symbols;
+  if (!budget) return cached;
+  const queue = symbols.filter((symbol) => !run.quote.cached(symbol)).sort();
+  // Rotate once per tick, again per full pass, then per group of passes.
+  // This visits each page once in an aligned pass. If an account is polled
+  // every second tick of a two-page queue, the longer windows still rotate it.
+  const pages = Math.ceil(queue.length / budget); // at least two
+  let page = 0;
+  for (
+    let tick = Math.floor(now.getTime() / 300000);
+    tick > 0;
+    tick = Math.floor(tick / pages)
+  ) {
+    page = (page + tick) % pages;
+  }
+  const start = page * budget;
+  return [...cached, ...queue.slice(start), ...queue.slice(0, start)].slice(
+    0,
+    cached.length + budget,
+  );
+}
+
+type Move = { symbol: string; change: number; observed: Date };
+const signedPct = (n: number) => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+
+function holdingEvent(move: Move, date: string, zone: string): Event {
+  const direction = move.change > 0 ? "up" : "down";
+  return {
+    rule_key: "internal:holding-move",
+    event_key: ["holding-move", date, move.symbol, direction].join(":"),
+    symbol: move.symbol,
+    title:
+      "Holding move · " +
+      move.symbol +
+      " " +
+      direction +
+      " " +
+      Math.abs(move.change).toFixed(2) +
+      "%",
+    detail:
+      "Move since the previous close. Observed " +
+      alertTimestamp(move.observed, zone) +
+      ". Quotes may be delayed.",
+  };
+}
+
+function insights(
+  date: string,
+  moves: Move[],
+  eligible: number,
+  weighted: number | null,
+) {
+  // Rank changes, not dollar contributions. A large position should not win
+  // the "top gainer" label solely due to its size.
+  const order = [...moves].sort(
+    (a, b) => b.change - a.change || a.symbol.localeCompare(b.symbol),
+  );
+  const up = order.filter((move) => move.change > 0).length;
+  const down = order.filter((move) => move.change < 0).length;
+  const best = order[0],
+    worst = order[order.length - 1];
+  return [
+    date + " near close · USD stocks vs. previous close.",
+    weighted === null
+      ? "Partial coverage of your holdings. " +
+        moves.length +
+        " of " +
+        eligible +
+        " eligible USD stocks observed. Overall move unavailable."
+      : "Weighted stock move " +
+        signedPct(weighted) +
+        " on current quantities.",
+    up + " up, " + down + " down, " + (moves.length - up - down) + " flat.",
+    up ? "Top gainer " + best.symbol + " " + signedPct(best.change) + "." : "",
+    down
+      ? "Top loser " + worst.symbol + " " + signedPct(worst.change) + "."
+      : "",
+    "Quotes may be delayed. Excludes cash, borrowing and other assets.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+async function portfolio(
+  db: SupabaseClient,
+  user: string,
+  now: Date,
+  settings: Settings,
+  run: Run,
+) {
+  const market = usQuoteClock(now.getTime());
+  // Include a post-close window for delayed observations. A schedule alone
+  // never proves that a session occurred, so also check every quote below.
+  if (
+    !market.scheduled ||
+    market.minutes < 570 ||
+    market.minutes > market.close + 45 ||
+    !run.open()
+  )
+    return 0;
+  const smart =
+    settings.smart && settings.smart.mode !== "Off" ? settings.smart : null;
+  const threshold = settings.portfolioDrop;
+  const dropKey = "portfolio:" + market.day;
+  const escalation =
+    smart &&
+    threshold > 0 &&
+    threshold < 5 &&
+    (await pending(db, user, "internal:portfolio", "portfolio5:" + market.day));
+  const firstDropPending =
+    threshold > 0 && (await pending(db, user, "internal:portfolio", dropKey));
+  const briefKey = "portfolio-brief:" + market.day;
+  const movesEnabled = settings.holdingMoves === true;
+  const drop =
+    Number.isFinite(threshold) &&
+    threshold >= 0.01 &&
+    threshold <= 100 &&
+    (smart && threshold < 5 ? escalation : firstDropPending);
+  const brief =
+    settings.portfolioBrief === true &&
+    market.minutes >= market.close &&
+    (await pending(db, user, "internal:portfolio-brief", briefKey));
+  if ((!drop && !brief && !movesEnabled) || !run.open()) return 0;
+
   const lots = await db
     .from("portfolio_positions")
     .select("symbol,shares,asset_type,currency", { count: "exact" })
     .eq("user_id", user)
     .limit(500);
   if (lots.error) throw Error("Portfolio inputs unavailable.");
-  if (!lots.data?.length || lots.count !== lots.data.length) return 0;
-  const invested = lots.data.filter((row) => row.asset_type !== "CASH");
-  if (
-    !invested.length ||
-    invested.some(
-      (row) => row.asset_type !== "EQUITY" || row.currency !== "USD",
-    )
-  )
+  if (!lots.data?.length || lots.count !== lots.data.length || !run.open())
     return 0;
+  const invested = lots.data.filter((row) => row.asset_type !== "CASH");
   const positions = normalizePositions(invested);
-  for (const p of positions) {
+  // Inconsistent lots never qualify the affected ticker or contribute to
+  // an account percentage. Other valid holdings can still alert on their own.
+  const invalid = new Set<string>();
+  positions.forEach((p, i) => {
+    const lot = invested[i];
     if (
+      lot.asset_type !== "EQUITY" ||
+      p.currency !== "USD" ||
+      typeof lot.symbol !== "string" ||
       !Number.isFinite(p.quantity) ||
       p.quantity <= 0 ||
       p.symbol.includes("/")
-    )
-      return 0;
-    try {
-      if (symbolInput(p.symbol) !== p.symbol) return 0;
-    } catch {
-      return 0;
+    ) {
+      invalid.add(p.symbol);
+      return;
     }
-  }
-  const symbols = [...new Set(positions.map((p) => p.symbol))];
-  const rows = await alertQuotes(run, symbols);
+    try {
+      if (symbolInput(p.symbol) !== p.symbol) invalid.add(p.symbol);
+    } catch {
+      invalid.add(p.symbol);
+    }
+  });
+  const symbols = [...new Set(positions.map((p) => p.symbol))].filter(
+    (symbol) => !invalid.has(symbol),
+  );
+  const complete = invalid.size === 0;
+  if (!symbols.length || (!complete && !movesEnabled && !brief)) return 0;
+  const selected =
+    movesEnabled || brief ? coverage(run, symbols, now) : symbols;
+  if (!selected.length) return 0;
+
+  const rows = await alertQuotes(run, selected);
+  if (!run.open()) return 0;
   const quotes: QuoteRows = {};
-  for (const symbol of symbols) {
+  const moves: Move[] = [];
+  for (const symbol of selected) {
     const row = rows[symbol],
       company = row?.company,
       q = row?.quote;
@@ -211,46 +368,138 @@ async function portfolio(
       company.assetType !== "stock" ||
       !q ||
       q.currency !== "USD" ||
-      q.stale ||
-      !q.asOf ||
-      !q.price ||
-      q.price <= 0
+      !q.asOf
     )
-      return 0;
-    const stamp = Date.parse(q.asOf);
-    if (
-      !Number.isFinite(stamp) ||
-      stamp > now.getTime() ||
-      now.getTime() - stamp > 45 * 60_000
-    )
-      return 0;
-    const at = clock(new Date(stamp), ny);
-    if (at.date !== market.date || at.minute < 570 || at.minute > 960) return 0;
+      continue;
     const changePct = dayMove(symbol, q, now.getTime());
     if (changePct == null || !Number.isFinite(changePct) || changePct <= -100)
-      return 0;
+      continue;
+    const observedAt = new Date(q.asOf);
+    const at = usQuoteClock(observedAt.getTime());
+    if (
+      at.day !== market.day ||
+      at.minutes < 570 ||
+      at.minutes > market.close ||
+      (at.minutes === market.close && observedAt.getTime() % 60000 !== 0) ||
+      /pre[- ]?market|after[- ]?hours|post[- ]?market|continuous|extended/i.test(
+        q.session,
+      )
+    )
+      continue;
+    // Keep the existing drop rule's reported daily-change fallback. The
+    // holding and close reports require an explicit reference close.
     quotes[symbol] = { quote: { ...q, changePct } };
+    if (
+      company.currency !== "USD" ||
+      q.previousClose == null ||
+      !Number.isFinite(q.previousClose) ||
+      q.previousClose <= 0
+    )
+      continue;
+    moves.push({ symbol, change: changePct, observed: observedAt });
   }
-  const day = portfolioDay(positions, quotes, now.getTime());
-  const pct = day.movePct;
+  const day =
+    complete && (drop || brief) && selected.length === symbols.length
+      ? portfolioDay(positions, quotes, now.getTime())
+      : null;
+  const pct =
+    day &&
+    day.covered === symbols.length &&
+    !day.mixedQuoteDates &&
+    day.movePct != null &&
+    Number.isFinite(day.movePct)
+      ? day.movePct
+      : null;
+  const events: Event[] = [];
   if (
-    day.covered !== symbols.length ||
-    day.mixedQuoteDates ||
-    pct == null ||
-    !Number.isFinite(pct) ||
-    pct > -threshold + 1e-10
-  )
-    return 0;
-  return save(
-    db,
-    user,
-    rule,
-    key,
-    "Stock holdings down " + Math.abs(pct).toFixed(2) + "%",
-    "Compared with the previous close for your current USD stock holdings on " +
-      market.date +
-      ". Quotes may be delayed. Excludes cash and borrowing.",
-  );
+    drop &&
+    pct != null &&
+    pct <= -threshold + 1e-10 &&
+    (firstDropPending || (escalation && pct <= -5))
+  ) {
+    events.push({
+      rule_key: "internal:portfolio",
+      event_key: escalation && pct <= -5 ? "portfolio5:" + market.day : dropKey,
+      symbol: "ACCOUNT",
+      title: "Stock holdings down " + Math.abs(pct).toFixed(2) + "%",
+      detail:
+        "Compared with the previous close for your current USD stock holdings on " +
+        market.day +
+        ". Quotes may be delayed. Excludes cash and borrowing.",
+    });
+  }
+  if (brief && moves.length) {
+    const extra: string[] = [];
+    if (smart) {
+      if (smart.amounts && pct != null && day?.move != null)
+        extra.push(
+          "Estimated change · " +
+            day.move.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
+            }),
+        );
+      for (const bench of ["SPY", "QQQ"]) {
+        if (!run.open() || !run.remaining()) break;
+        try {
+          const b = await run.quote(bench);
+          const change = dayMove(bench, b.quote, now.getTime());
+          if (
+            b.company.symbol === bench &&
+            b.quote.currency === "USD" &&
+            change !== null &&
+            b.quote.asOf &&
+            usQuoteClock(Date.parse(b.quote.asOf)).minutes <= market.close
+          )
+            extra.push(
+              bench +
+                " ETF · " +
+                signedPct(change) +
+                (pct !== null
+                  ? " · Relative " + signedPct(pct - change).replace("%", " pp")
+                  : ""),
+            );
+        } catch {
+          /* Optional market context. */
+        }
+      }
+      if (day && smart.amounts)
+        for (const driver of [...day.gainers, ...day.decliners]
+          .sort((a, b) => Math.abs(b.move) - Math.abs(a.move))
+          .slice(0, 3)) {
+          extra.push(
+            driver.symbol +
+              " · " +
+              signedPct(driver.changePct) +
+              " · " +
+              driver.move.toLocaleString("en-US", {
+                style: "currency",
+                currency: "USD",
+              }),
+          );
+        }
+    }
+    events.push({
+      rule_key: "internal:portfolio-brief",
+      event_key: briefKey,
+      symbol: "ACCOUNT",
+      title: "Daily portfolio insights",
+      detail:
+        insights(
+          market.day,
+          moves,
+          symbols.length,
+          moves.length === symbols.length ? pct : null,
+        ) + (extra.length ? "\n" + extra.join("\n") : ""),
+    });
+  }
+  if (movesEnabled) {
+    for (const move of moves) {
+      if (Math.abs(move.change) + 1e-10 >= 5)
+        events.push(holdingEvent(move, market.day, settings.zone));
+    }
+  }
+  return save(db, user, events);
 }
 
 export async function checkBrief(
@@ -260,7 +509,6 @@ export async function checkBrief(
   run: Run,
   now = new Date(),
 ) {
-  const drop = settings.portfolioDrop;
   let created = 0,
     failed = 0;
   // Keep the briefing available even if the market source is unavailable.
@@ -271,9 +519,13 @@ export async function checkBrief(
       failed++;
     }
   }
-  if (Number.isFinite(drop) && drop >= 0.01 && drop <= 100) {
+  if (
+    settings.holdingMoves === true ||
+    settings.portfolioBrief === true ||
+    settings.portfolioDrop > 0
+  ) {
     try {
-      created += await portfolio(db, userId, now, drop, run);
+      created += await portfolio(db, userId, now, settings, run);
     } catch {
       failed++;
     }

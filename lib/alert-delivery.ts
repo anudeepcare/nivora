@@ -1,5 +1,6 @@
 // Node server only. Only the authenticated dispatcher may call these adapters.
 // An accepted request does not mean the user saw a notification.
+
 import http2 from "node:http2";
 import {
   createHash,
@@ -14,7 +15,7 @@ export type WebSubscription = {
 };
 export type AlertTarget =
   | { channel: "email"; email: string; verified: boolean }
-  | { channel: "ios"; token: string; environment: "sandbox" | "production" }
+  | { channel: "ios"; app?: "staging"; token: string; environment: "sandbox" | "production" }
   | { channel: "web"; subscription: WebSubscription };
 export type AlertMessage = {
   id: string;
@@ -22,6 +23,7 @@ export type AlertMessage = {
   body: string;
   preview?: boolean;
   test?: boolean;
+  diagnostics?: { automatic: boolean; close: boolean; phones: number | null };
 };
 export type DeliveryResult =
   | "sent"
@@ -32,9 +34,11 @@ export type DeliveryResult =
 
 const lifespan = 300;
 const timeout = 4500;
-const settingsURL = "https://www.auryninvest.com/alerts";
+const site = () => "https://www.auryninvest.com";
 const isProduction = () =>
-  typeof window === "undefined" && process.env.VERCEL_ENV === "production";
+  typeof window === "undefined" &&
+  process.env.VERCEL_ENV === "production" &&
+  (!process.env.AURYN_ENVIRONMENT || process.env.AURYN_ENVIRONMENT === "production");
 const mailbox = (value: string) =>
   value.length <= 254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value);
 
@@ -134,17 +138,19 @@ function webConfig() {
 }
 
 function appleConfig() {
-  const team = process.env.AURYN_APNS_TEAM_ID;
-  const kid = process.env.AURYN_APNS_KEY_ID;
-  const topic = process.env.AURYN_APNS_TOPIC || "com.auryninvest.companion";
-  const pem = process.env.AURYN_APNS_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const team = process.env.AURYN_APNS_TEAM_ID?.trim();
+  const kid = process.env.AURYN_APNS_KEY_ID?.trim();
+  const topic = process.env.AURYN_APNS_TOPIC?.trim() || "com.auryninvest.companion";
+  const raw = process.env.AURYN_APNS_PRIVATE_KEY?.trim().replace(/^["']|["']$/g, "").trim();
+  const pem = raw?.includes("-----BEGIN") ? raw.replace(/\\r\\n|\\n/g, "\n")
+    : raw && raw.length < 8192 ? Buffer.from(raw,"base64").toString("utf8") : undefined;
   if (
     !team ||
     !kid ||
     !pem ||
     !/^[A-Z0-9]{10}$/.test(team) ||
     !/^[A-Z0-9]{10}$/.test(kid) ||
-    !/^[A-Za-z0-9.-]{1,255}$/.test(topic)
+    topic !== "com.auryninvest.companion"
   )
     return null;
   try {
@@ -179,6 +185,133 @@ function outcome(status: number): DeliveryResult {
   return status >= 500 || status === 429 || status === 408 ? "retry" : "failed";
 }
 
+function escapeEmail(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+// The queue stores final plain text, shared with the signed-in inbox. Enhance
+// only the exact insights format. Unknown versions keep all their original
+// content, including any new coverage limits, in the plain layout below.
+const insightsCopy = new RegExp(
+  [
+    /^(?<stamp>\d{4}-\d\d-\d\d near close · USD stocks vs\. previous close\.) /,
+    /(?:Weighted stock move (?<move>[+-]?\d+\.\d\d%) on current quantities\.|(?<partial>Partial coverage of your holdings\. \d+ of \d+ eligible USD stocks observed\. Overall move unavailable\.)) /,
+    /(?<up>\d+) up, (?<down>\d+) down, (?<flat>\d+) flat\. /,
+    /(?:Top gainer (?<gainer>[A-Z0-9.-]{1,20}) (?<gain>\+\d+\.\d\d%)\. )?/,
+    /(?:Top loser (?<loser>[A-Z0-9.-]{1,20}) (?<loss>-\d+\.\d\d%)\. )?/,
+    /(?<note>Quotes may be delayed\. Excludes cash, borrowing and other assets\.)$/,
+  ]
+    .map((part) => part.source)
+    .join(""),
+);
+
+function dailyInsights(body: string) {
+  const data = insightsCopy.exec(body)?.groups;
+  if (!data) return null;
+  const ink = (amount: string) =>
+    amount.startsWith("-")
+      ? 'class="loss" style="color:#ad2548;'
+      : amount.startsWith("+")
+        ? 'class="gain" style="color:#006f60;'
+        : 'class="ink" style="color:#182139;';
+  const movement = data.move
+    ? `<p style="margin:0 0 4px">Weighted stock move</p>
+       <p ${ink(data.move)}margin:0;font-weight:600;font-size:36px;line-height:44px;letter-spacing:-1px">${escapeEmail(data.move)}</p>
+       <p class="muted" style="margin:0;color:#505a73;font-size:15px">on current quantities.</p>`
+    : `<p style="margin:0">${escapeEmail(data.partial)}</p>`;
+  const count = (label: string, value: string) =>
+    `<td width="33%" align="center" style="padding:12px 0;font-size:14px;line-height:22px">
+       <strong style="font-size:21px">${escapeEmail(value)}</strong><br>${escapeEmail(label)}
+     </td>`;
+  const mover = (label: string, symbol?: string, value?: string) =>
+    !symbol || !value
+      ? ""
+      : `<tr><th scope="row" align="left" style="padding:7px 8px 7px 0;font-weight:400">
+        <span class="muted" style="color:#505a73;font-size:14px">${escapeEmail(label)}</span>
+        <strong style="display:inline-block">${escapeEmail(symbol)}</strong></th>
+       <td align="right" ${ink(value)}padding:7px 0;font-weight:600">${escapeEmail(value)}</td></tr>`;
+  const rows =
+    mover("Top gainer", data.gainer, data.gain) +
+    mover("Top loser", data.loser, data.loss);
+  return `<p class="muted" style="margin:0 0 20px;color:#505a73;font-size:14px;line-height:21px">${escapeEmail(data.stamp)}</p>
+    ${movement}
+    <table role="presentation" class="counts" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0 12px;background:#f0f3fc;border-radius:12px">
+      <tr>${count("Up", data.up)}${count("Down", data.down)}${count("Flat", data.flat)}</tr>
+    </table>
+    ${rows ? `<table aria-label="Largest stock moves" width="100%" cellspacing="0" cellpadding="0" style="font-size:16px;line-height:23px">${rows}</table>` : ""}
+    <p class="muted" style="color:#505a73;margin:14px 0 0;font-size:14px;line-height:21px">${escapeEmail(data.note)}</p>`;
+}
+
+// All visual elements are part of the message. No external fonts, imagery,
+// user-specific URL parameters or client-side tracking are needed.
+function alertHTML(title: string, body: string) {
+  const [overview, ...lines] = body.split("\n");
+  const main =
+    title === "Daily portfolio insights" ? dailyInsights(overview) : null;
+  const receipt = title === "Your email delivery check";
+  const details = receipt
+    ? lines.reduce((html, line) => html + '<p style="margin:0;padding:12px 0;border-top:1px solid #a6b5ca55;font-size:15px;line-height:22px">' + escapeEmail(line) + '</p>',
+        '<p style="margin:0 0 18px">' + escapeEmail(overview) + '</p>')
+    : main
+    ? main +
+      lines
+        .map((line) =>
+          line === "Past 24 hours"
+            ? '<h2 style="font-size:18px;margin:24px 0 10px">Past 24 hours</h2>'
+            : '<p style="font-size:15px;line-height:22px;padding:10px 0;margin:0;border-bottom:1px solid #a6b5ca55">' +
+              escapeEmail(line) +
+              "</p>",
+        )
+        .join("")
+    : null;
+  const settings = escapeEmail((site() + "/alerts"));
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AURYN · ${escapeEmail(title)}</title>
+  <style>
+    @media (prefers-color-scheme:dark) {
+      .canvas { background:#080f1c!important }
+      .sheet { background:#121d31!important }
+      .counts { background:#202e48!important }
+      .ink, .sheet { color:#f6f8ff!important }
+      .muted { color:#bbc7df!important }
+      .gain { color:#67e3c5!important }
+      .loss { color:#ff97ac!important }
+      .settings { color:#cbbaff!important }
+    }
+  </style>
+</head>
+<body class="canvas" style="margin:0;background:#f1f3fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
+  <div aria-hidden="true" style="display:none;max-height:0;overflow:hidden">Your AURYN update is ready. Sign in to review activity and manage delivery.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr><td align="center" style="padding:20px 10px">
+      <table role="presentation" class="sheet" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;table-layout:fixed;background:#ffffff;color:#182139;border-radius:18px;font-variant-numeric:tabular-nums">
+        <tr><td align="left" bgcolor="#182044" style="background:linear-gradient(116deg,#152041,#302b65 65%,#135459);border-radius:18px 18px 0 0;padding:23px 20px 25px;color:#ffffff;overflow-wrap:anywhere;word-break:break-word">
+          <div style="font-size:14px;font-weight:600;line-height:20px;letter-spacing:3px"><span aria-hidden="true" style="color:#76ead3;font-size:18px">&#9670;</span> AURYN</div>
+          <h1 style="font-size:25px;line-height:32px;letter-spacing:-.4px;margin:16px 0 0;font-weight:600">${escapeEmail(title)}</h1>
+        </td></tr>
+        <tr><td align="left" style="padding:20px;font-size:16px;line-height:24px;overflow-wrap:anywhere;word-break:break-word">
+          ${details ?? `<p style="margin:0">${escapeEmail(body).replace(/\r\n?|\n/g, "<br>")}</p>`}
+          <a href="${settings}" style="display:inline-block;margin:24px 0 0;padding:12px 24px;border-radius:12px;background:#5341c6;color:white;text-decoration:none;font-size:16px;line-height:22px;font-weight:600">${receipt ? "Manage alert delivery" : "View alerts"}</a>
+          ${lines.length && main ? '<a href="' + site() + '/portfolio" style="margin-left:16px;color:#5483bb">Open portfolio →</a>' : ""}
+        </td></tr>
+      </table>
+      <p class="muted" style="font-size:14px;line-height:21px;margin:18px 12px;color:#505a73">Manage your alerts or turn off email updates in
+        <a class="settings" href="${settings}" style="color:#5039b6;text-decoration:underline">Alert settings</a>.</p>
+    </td></tr>
+  </table>
+</body></html>`;
+}
+
 async function mail(
   target: Extract<AlertTarget, { channel: "email" }>,
   title: string,
@@ -199,10 +332,11 @@ async function mail(
       from: config.from,
       to: [target.email],
       subject: "AURYN · " + title,
+      html: alertHTML(title, body),
       text: [
         title,
         body,
-        "Manage your alerts or turn off email updates at " + settingsURL,
+        "Manage your alerts or turn off email updates at " + (site() + "/alerts"),
       ].join("\n\n"),
     }),
     redirect: "manual",
@@ -307,6 +441,7 @@ function apple(
   if (!config) return Promise.resolve("disabled");
   if (
     !validAppleToken(target.token) ||
+    (target.app !== undefined && target.app !== "staging") ||
     !["sandbox", "production"].includes(target.environment)
   )
     return Promise.resolve("invalid");
@@ -321,7 +456,7 @@ function apple(
       ":method": "POST",
       ":path": "/3/device/" + target.token,
       authorization: "bearer " + jwt,
-      "apns-topic": config.topic,
+      "apns-topic": target.app === "staging" ? config.topic + ".staging" : config.topic,
       "apns-push-type": "alert",
       "apns-priority": "10",
       "apns-expiration": String(now + lifespan),
@@ -390,6 +525,18 @@ export async function deliverAlert(
     ? "AURYN notifications are working."
     : message.body.trim();
   try {
+    if (target.channel === "email" && message.test) {
+      const d = message.diagnostics;
+      const lines = ["This test reached your inbox. It checks email delivery only."];
+      if (d) {
+        lines.push(d.automatic ? "Automatic checks are on." : "Automatic checks are off. Enable them to monitor saved rules.");
+        lines.push(d.close ? "Closing email is on for eligible market days." : "Closing email is off. Enable the closing briefing for a daily portfolio summary.");
+        if (d.phones === 0) lines.push("No Apple device is connected. In the app, open Alerts → Alert delivery → Enable on this device.");
+        else if (d.phones != null && d.phones > 0) lines.push("Apple device registered. Use Test push on this device to verify delivery.");
+        else lines.push("Device status unavailable. Check Alert delivery in the app.");
+      } else lines.push("Check automatic alerts and iPhone push separately in Alert delivery.");
+      return await mail(target,"Your email delivery check",lines.join("\n"),id);
+    }
     if (target.channel === "email")
       return await mail(target, title, body.slice(0, 5000), id);
     const visible = message.preview === true || message.test === true;
