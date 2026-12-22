@@ -586,7 +586,7 @@ async function cryptoPortfolio(
       event.detail =
         "Compared with the feed’s previous close. Observed " +
         alertTimestamp(new Date(q.asOf), settings.zone) +
-        ".";
+        ". Quotes may be delayed.";
       events.push(event);
     }
   }
@@ -604,7 +604,7 @@ async function cryptoPortfolio(
       symbol: "ACCOUNT",
       title: "Crypto holdings down " + Math.abs(pct).toFixed(2) + "%",
       detail:
-        "Current USD crypto holdings compared with the feed’s previous closes. Excludes stocks and cash.",
+        "Current USD crypto holdings compared with the feed’s previous closes. Excludes stocks and cash. Quotes may be delayed.",
     });
   console.info("Crypto alert scan", { absent, missingReference, rejected,
     eligible: symbols.length,
