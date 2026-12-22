@@ -26,6 +26,34 @@ func inspect(_ url: URL) -> (String, String) {
         if compact.contains("exampleresearch") != expected { return ("fail","Unexpected report visibility") }
         if file.contains("FeedPartial") && !compact.contains("preview") { return ("fail","Missing preview label") }
     }
+    if file.hasSuffix("-Politicians.png") && compact.contains("observation") {
+        return ("fail","Missing transaction title")
+    }
+    if file.hasSuffix("-InsiderFilings.png") && (compact.contains("measurevalue") || compact.contains("morefields")) {
+        return ("fail", "Insider summary fell back to generic fields")
+    }
+    if file.hasSuffix("-Segments.png") {
+        if words.contains("2,827,248,0 ") || words.contains("2,653,469,0 ") {
+            return ("fail","Segment amount split across lines")
+        }
+        if compact.contains("reportcontext") { return ("review","Check for redundant report context") }
+    }
+    if file.hasSuffix("-EmptyCompany.png") && compact.contains("retrievedat") && compact.contains("symbol") {
+        return ("fail","Empty report exposed raw metadata")
+    }
+    // Missing terms are review flags only. Vision can miss a label, and the
+    // smaller landscape viewport may show only part of a report.
+    if file.contains("-portrait-light-") {
+        let landmarks = ["InsiderFilings":"jordanlee","Politicians":"examplemember","Segments":"unitedstates",
+                         "EmptyCompany":"noadditional","IndicatorRisk":"historicaldailyloss",
+                         "IndicatorTrend":"trenddirection","IndicatorFlow":"moneyflow"]
+        for (page, marker) in landmarks where file.hasSuffix("-" + page + ".png") {
+            if !compact.contains(marker) { return ("review","Confirm the expected report content is visible") }
+        }
+        if file.hasSuffix("-PaceVisits.png") && !words.contains("2024") {
+            return ("review","Verify that dated samples are expanded")
+        }
+    }
     if words.count < 12 { return ("fail", "Almost no text detected") }
     for pattern in ["unknown test route", "check your connection and retry", "something went wrong", "failed to load", "try signing in again"] {
         if words.contains(pattern) { return ("fail", pattern) }
@@ -44,7 +72,7 @@ var log = "capture,status,reason\n"
 var errors = 0, manual = 0
 for url in images {
     let (status, reason) = autoreleasepool { inspect(url) }
-    if status == "fail" { errors += 1 }
+    if status == "fail" { errors += 1; print("OCR failed",url.lastPathComponent,reason) }
     if status == "review" { manual += 1 }
     log += "\(url.lastPathComponent),\(status),\(reason)\n"
 }

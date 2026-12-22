@@ -17,7 +17,7 @@ private struct Amount: View {
         VStack(alignment: .leading, spacing: 4) {
             Caption(name)
             TextField("0", text: $field).keyboardType(.decimalPad).monospacedDigit()
-                .frame(minHeight: 38).accessibilityLabel(name)
+                .frame(minHeight: 44).accessibilityLabel(name)
         }
     }
 }
@@ -27,6 +27,7 @@ struct PositionEditor: View {
     @Environment(\.dismiss) private var dismiss
     let item: Workspace.Position?
     var initialSymbol = ""
+    @State private var initialized = false
     @State private var symbol = ""
     @State private var quantity = ""
     @State private var cost = ""
@@ -67,7 +68,7 @@ struct PositionEditor: View {
                     Text("Updates your saved holdings only. Enter 0 if your cost is unknown. No broker order is placed.")
                 }
                 Section {
-                    if let warning { Text(warning).font(.footnote).foregroundStyle(.red) }
+                    if let warning { Text(warning).font(.footnote).foregroundStyle(Paint.loss) }
                     if check {
                         Button("Reload portfolio") { Task { await store.refresh(); dismiss() } }
                     } else {
@@ -76,7 +77,7 @@ struct PositionEditor: View {
                         }
                     }
                 }
-                if let item, !check && store.snapshot?.access.preview == nil {
+                if let item, !check && store.snapshot?.access.preview == nil && store.snapshot?.demo == false {
                     Section {
                         Button("Remove record", role: .destructive) { removing = true }
                             .confirmationDialog("Remove \(number(item.quantity, digits: 10)) \(item.symbol) from saved holdings?", isPresented: $removing, titleVisibility: .visible) {
@@ -96,6 +97,8 @@ struct PositionEditor: View {
                 Text(cash ? "\(quantity) USD" : "\(ticker) · \(quantity) units at \(cost) \(code) each")
             }
             .onAppear {
+                guard !initialized else { return }
+                initialized = true
                 guard let item else { symbol = initialSymbol; return }
                 symbol = item.symbol
                 quantity = String(item.quantity)
@@ -121,7 +124,7 @@ struct PositionEditor: View {
     }
 
     private func save() async {
-        guard valid, !pending, let units = decimal(quantity), let basis = (cash ? Optional(1.0) : decimal(cost)) else { return }
+        guard store.snapshot?.demo == false, store.snapshot?.access.preview == nil, valid, !pending, let units = decimal(quantity), let basis = (cash ? Optional(1.0) : decimal(cost)) else { return }
         pending = true
         defer { pending = false }
         var payload: [String: Any] = ["op": "position", "symbol": ticker, "quantity": units,
@@ -151,6 +154,7 @@ struct BalancePage: View {
     @EnvironmentObject private var store: Store
     let summary: PortfolioSummary
     let showValue: Bool
+    var onSaved: () -> Void = {}
     @State private var record: BalanceResponse?
     @State private var managed = ""
     @State private var debt = ""
@@ -184,10 +188,10 @@ struct BalancePage: View {
                             Button("Review balances") { confirm = true }
                                 .disabled(decimal(debt) == nil || (!managed.isEmpty && decimal(managed) == nil))
                         }
-                    } else {
-                        Button("Edit managed funds and debt") { edit = true }.disabled(store.snapshot?.access.preview != nil)
+                    } else if store.snapshot?.access.preview == nil {
+                        Button("Edit managed funds and debt") { edit = true }
                     }
-                } else if error == nil { ProgressView("Reading balances") }
+                } else if error == nil { WaitingLine("Reading balances") }
             }.task { await load() }.disabled(pending)
                 .navigationTitle("Cash & balances").navigationBarTitleDisplayMode(.inline)
                 .toolbar { CloseButton() }
@@ -209,7 +213,7 @@ struct BalancePage: View {
         } catch { self.error = failureText(error) }
     }
     private func save() async {
-        guard !pending, let value = decimal(debt) else { return }
+        guard store.snapshot?.demo == false, store.snapshot?.access.preview == nil, !pending, let value = decimal(debt) else { return }
         pending = true
         defer { pending = false }
         var body: [String: Any] = ["margin_debt": value, "managed_value": NSNull()]
@@ -219,6 +223,7 @@ struct BalancePage: View {
         }
         do {
             try await store.save("account-balances", values: body)
+            onSaved()
             await load()
             await store.refresh(forcePrices: false)
         } catch { self.error = "Check saved balances before retrying." }
@@ -233,57 +238,130 @@ private struct Ledger: Decodable {
         var description: String {
             switch type {
             case "split": return number(quantity, digits: 10) + "×"
-            case "buy", "sell": return number(quantity, digits: 10) + " × " + money(price, detail: true)
-            default: return money(amount)
+            case "buy", "sell": return number(quantity, digits: 10) + " × " + money(price, currency, detail: true)
+            default: return money(amount, currency)
             }
         }
     }
     let rows: [Row]
     let revision: Int
+    let accounts: [String]
+    let latestFirst: [Row]
+    let byAccount: [String: [Row]]
+    let usdTotals: [String: Totals]
+
+    struct Totals {
+        var count = 0
+        var net = 0.0
+        var fees = 0.0
+
+        mutating func add(_ row: Row) {
+            count += 1
+            if row.type == "deposit" { net += row.amount }
+            if row.type == "withdrawal" { net -= row.amount }
+            fees += row.fee
+            if row.type == "fee" { fees += row.amount }
+        }
+    }
+
+    init(rows: [Row], revision: Int) {
+        self.rows = rows
+        self.revision = revision
+        // The server and editor need the original transaction order. Build a
+        // separate view index once for every returned revision.
+        accounts = Set(rows.map(\.account)).filter { !$0.isEmpty }.sorted()
+        let ordered = rows.reversed().sorted { $0.date > $1.date }
+        latestFirst = ordered
+        byAccount = Dictionary(grouping: ordered, by: \.account)
+        // Keep the original arithmetic order and USD-only scope. A named
+        // account is counted once in its own totals and once in All accounts.
+        var summaries: [String: Totals] = [:]
+        for row in rows where row.currency == "USD" {
+            summaries["", default: Totals()].add(row)
+            if !row.account.isEmpty { summaries[row.account, default: Totals()].add(row) }
+        }
+        usdTotals = summaries
+    }
+
+    private enum CodingKeys: String, CodingKey { case rows, revision }
+    init(from decoder: Decoder) throws {
+        let data = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(rows: try data.decode([Row].self, forKey: .rows),
+                  revision: try data.decode(Int.self, forKey: .revision))
+    }
 }
 
 struct LedgerPage: View {
     @EnvironmentObject private var store: Store
+    @Environment(\.dismiss) private var dismiss
     var showHistory = false
+    var startRecording = false
     @State private var ledger: Ledger?
     @State private var error: String?
     @State private var adding = false
+    @State private var completed = false
     @State private var showPerformance = false
     @State private var account = ""
     @ViewBuilder private func journal(_ ledger: Ledger) -> some View {
-        let accounts = Set(ledger.rows.map(\.account)).sorted()
-        let rows = ledger.rows.filter { account.isEmpty || $0.account == account }
-        let usd = rows.filter { $0.currency == "USD" }
-        let net = usd.reduce(0.0) { $0 + ($1.type == "deposit" ? $1.amount : ($1.type == "withdrawal" ? -$1.amount : 0)) }
-        let fees = usd.reduce(0.0) { $0 + $1.fee + ($1.type == "fee" ? $1.amount : 0) }
-        Surface {
-            Picker("Activity", selection: $account) {
-                Text("All accounts").tag("")
-                ForEach(accounts, id: \.self) { Text($0).tag($0) }
-            }.pickerStyle(.menu)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), alignment: .leading)], spacing: 8) {
-                Readout(name: "Net deposits", value: money(net), color: Paint.green)
-                Readout(name: "Fees", value: money(fees), color: Paint.amber)
+        let accounts = ledger.accounts
+        let rows = account.isEmpty ? ledger.latestFirst : (ledger.byAccount[account] ?? [])
+        let usd = ledger.usdTotals[account] ?? Ledger.Totals()
+        Surface(inset: 13, gap: 5) {
+            if !accounts.isEmpty {
+                Picker("Activity", selection: $account) {
+                    Text("All accounts").tag("")
+                    ForEach(accounts, id: \.self) { Text($0).tag($0) }
+                }.pickerStyle(.menu).frame(minHeight: 44)
             }
-            if usd.count != rows.count { Caption("Totals include only USD transactions.") }
+            if usd.count == 0 {
+                Caption("No USD transactions to total in this account selection.")
+            } else {
+                ValueLine("Net deposits", money(usd.net))
+                ValueLine("Fees", money(usd.fees))
+                if usd.count != rows.count { Caption("Totals include only USD transactions.") }
+            }
         }
-        ForEach(Array(rows.reversed()).sorted { $0.date > $1.date }) { entry in
-            VStack(alignment: .leading, spacing: 4) {
-                ValueLine(entry.type.capitalized + " " + entry.symbol, entry.description)
-                Caption(entry.account + " · " + stampText(entry.date) + (entry.fee > 0 ? " · Fee " + money(entry.fee) : ""))
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(rows) { entry in
+                ledgerLine(entry)
             }
-            Divider()
         }
     }
+
+    private func ledgerLine(_ entry: Ledger.Row) -> some View {
+        let title = entry.symbol.isEmpty ? entry.type.capitalized : entry.type.capitalized + " " + entry.symbol
+        let fee = entry.fee > 0 ? "Fee " + money(entry.fee, entry.currency) : ""
+        let detail = [entry.account, stampText(entry.date), fee].filter { !$0.isEmpty }.joined(separator: " · ")
+        return VStack(alignment: .leading, spacing: 2) {
+            ValueLine(title, entry.description)
+            Text(verbatim: detail).font(.caption).foregroundStyle(Paint.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Divider().padding(.top, 8)
+        }
+        .padding(.top, 7).accessibilityElement(children: .combine)
+    }
+    private var writable: Bool { store.snapshot?.access.preview == nil && store.snapshot?.demo == false }
+
     var body: some View {
+        ZStack {
+            if startRecording, writable, !completed, let ledger {
+                RecordTransaction(ledger: ledger, cancel: { dismiss() }) {
+                    completed = true
+                    Task { await load() }
+                }
+            } else {
+                transactions
+            }
+        }.task { showPerformance = showHistory; await load() }
+    }
+
+    private var transactions: some View {
         NavigationStack {
             ContentPage {
                 Caption("USD activity is recorded separately from your saved holdings.")
                 if let error { RetryLine(message: error) { Task { await load() } } }
                 if let ledger {
-                    if store.snapshot?.access.preview == nil {
-                        Button("Record transaction") { adding = true }.buttonStyle(SolidAction())
-                    }
+                    if writable { Button("Record transaction") { adding = true }.buttonStyle(SolidAction()) }
                     if store.snapshot?.marketEnabled == true, store.snapshot?.access.features.portfolio == true {
                         DisclosureGroup("Performance · SPY and QQQ", isExpanded: $showPerformance) {
                             Caption("The comparison covers all accounts.")
@@ -292,12 +370,16 @@ struct LedgerPage: View {
                     }
                     if ledger.rows.isEmpty { Caption("No transactions recorded.") }
                     else { journal(ledger) }
-                } else if error == nil { ProgressView("Reading transactions") }
+                } else if error == nil { WaitingLine("Reading transactions") }
             }
             .navigationTitle("Transactions").navigationBarTitleDisplayMode(.inline).toolbar { CloseButton() }
-            .task { showPerformance = showHistory; await load() }
             .sheet(isPresented: $adding) {
-                if let ledger { RecordTransaction(ledger: ledger) { adding = false; Task { await load() } } }
+                if let ledger {
+                    RecordTransaction(ledger: ledger, cancel: { adding = false }) {
+                        adding = false
+                        Task { await load() }
+                    }
+                }
             }
         }
     }
@@ -306,16 +388,50 @@ struct LedgerPage: View {
         ledger = nil
         do {
             let latest: Ledger = try await store.request("transactions")
+            try Task.checkCancellation()
             if !latest.rows.contains(where: { $0.account == account }) { account = "" }
             ledger = latest
         }
-        catch { self.error = failureText(error) }
+        catch { if !Task.isCancelled { self.error = failureText(error) } }
+    }
+}
+
+// This view loads the ledger only when the user opens Actual account.
+// The existing completeness confirmation still gates the history job.
+struct LedgerHistory: View {
+    @EnvironmentObject private var store: Store
+    @State private var ledger: Ledger?
+    @State private var error: String?
+    @State private var showLedger = false
+    @State private var revision = 0
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let error {
+                RetryLine(message: error) { revision += 1 }
+            } else if let ledger {
+                AccountPerformance(ledger: ledger).id(ledger.revision)
+                Button("Review transactions", systemImage: "list.bullet.rectangle") { showLedger = true }
+                    .font(.subheadline.weight(.medium)).frame(minHeight: 44)
+            } else { WaitingLine("Reading transactions") }
+        }
+        .task(id: revision) {
+            ledger = nil
+            error = nil
+            do {
+                let response: Ledger = try await store.request("transactions")
+                try Task.checkCancellation()
+                ledger = response
+            } catch { if !Task.isCancelled { self.error = failureText(error) } }
+        }
+        .sheet(isPresented: $showLedger, onDismiss: { revision += 1 }) { LedgerPage() }
     }
 }
 
 private struct RecordTransaction: View {
     @EnvironmentObject private var store: Store
+    @Environment(\.dynamicTypeSize) private var type
     let ledger: Ledger
+    var cancel: (() -> Void)? = nil
     let finish: () -> Void
     @State private var account = ""
     @State private var date = Date()
@@ -349,39 +465,78 @@ private struct RecordTransaction: View {
                           type: kind, symbol: ticker, quantity: q, price: p, amount: cash, fee: charges, currency: "USD")
     }
 
+    private func input(_ title: String, _ prompt: String, _ field: Binding<String>,
+                       numeric: Bool = false, ticker: Bool = false) -> some View {
+        let stacked = type > .xLarge
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                             : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            Text(title).font(.subheadline).foregroundStyle(Paint.muted)
+                .fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
+            TextField(title, text: field, prompt: Text(prompt))
+                .font(.subheadline.monospacedDigit()).foregroundStyle(Paint.ink)
+                .keyboardType(numeric ? .decimalPad : .default)
+                .textInputAutocapitalization(ticker ? .characters : .never)
+                .autocorrectionDisabled().multilineTextAlignment(stacked ? .leading : .trailing)
+                .frame(minWidth: 90, maxWidth: .infinity, minHeight: 44)
+                .accessibilityLabel(title)
+        }
+    }
+
+    private var details: some View {
+        Section {
+            Picker("Activity", selection: $kind) {
+                ForEach(choices, id: \.self) { Text($0 == "buy" ? "Purchase" : $0.capitalized).tag($0) }
+            }.onChange(of: kind) { _, _ in units = ""; amount = ""; price = ""; fee = "" }
+            input("Account", "Broker name", $account)
+            DatePicker("Date", selection: $date, in: ...Date(), displayedComponents: .date)
+                .datePickerStyle(.compact)
+            if needsSymbol { input("Ticker", "Symbol", $symbol, ticker: true) }
+        }.listRowBackground(Paint.paper)
+    }
+
+    private var amounts: some View {
+        Section {
+            if trade {
+                input("Quantity", "0", $units, numeric: true)
+                input("Price per unit · USD", "0.00", $price, numeric: true)
+            } else if kind == "split" {
+                input("New / old share ratio", "0", $units, numeric: true)
+            } else {
+                input("Amount · USD", "0.00", $amount, numeric: true)
+            }
+            if kind != "split" { input("Additional fee · USD", "Optional", $fee, numeric: true) }
+        }.listRowBackground(Paint.paper)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
-                Section("Activity") {
-                    Picker("Type", selection: $kind) {
-                        ForEach(choices, id: \.self) { Text($0.capitalized).tag($0) }
-                    }.onChange(of: kind) { _, _ in units = ""; amount = ""; price = ""; fee = "" }
-                    TextField("Account name", text: $account)
-                    DatePicker("Date", selection: $date, in: ...Date(), displayedComponents: .date)
-                        .datePickerStyle(.compact)
-                    if needsSymbol { TextField("Ticker", text: $symbol).textInputAutocapitalization(.characters).autocorrectionDisabled() }
-                }
-                Section("USD ledger") {
-                    if trade || kind == "split" { Amount(kind == "split" ? "New / old share ratio" : "Quantity", $units) }
-                    if trade { Amount("Price per unit", $price) }
-                    if !trade && kind != "split" { Amount("Amount", $amount) }
-                    if kind != "split" { Amount("Additional fee", $fee) }
-                    Caption("Adds a separate record. Holdings stay unchanged. No trade is placed.")
-                }
+                details
+                amounts
                 Section {
-                    if let warning { Text(warning).foregroundStyle(.red) }
+                    if let warning { Text(warning).font(.footnote).foregroundStyle(Paint.loss) }
                     if blocked { Button("Reload ledger", action: finish) }
                     else {
                         Button("Review entry") {
-                            if entry != nil { confirming = true }
+                            if entry != nil { warning = nil; confirming = true }
                             else { warning = "Check the account, ticker, amounts and quantity." }
-                        }
+                        }.buttonStyle(SolidAction())
+                        Caption("Ledger only. No trade is placed and saved holdings stay unchanged. Record same-day entries in order.")
                     }
                 }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0))
             }
+            .font(.subheadline)
+            .listSectionSpacing(12)
+            .contentMargins(.top, 12, for: .scrollContent)
+            .scrollContentBackground(.hidden)
+            .background { AurynBackdrop() }
             .disabled(pending).scrollDismissesKeyboard(.interactively)
             .navigationTitle("Record transaction").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: finish).disabled(pending) } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: cancel ?? finish).disabled(pending) } }
             .confirmationDialog("Record this \(kind)?", isPresented: $confirming, titleVisibility: .visible) {
                 Button("Save entry") { Task { await save() } }
                 Button("Cancel", role: .cancel) {}
@@ -392,7 +547,7 @@ private struct RecordTransaction: View {
     }
 
     private func save() async {
-        guard let entry, !pending, !blocked else { return }
+        guard store.snapshot?.demo == false, store.snapshot?.access.preview == nil, let entry, !pending, !blocked else { return }
         pending = true
         defer { pending = false }
         do {
@@ -406,7 +561,7 @@ private struct RecordTransaction: View {
     }
 }
 
-private struct AccountHistory: Decodable {
+private struct AccountHistory: Decodable, Sendable {
     struct Point: Decodable, Identifiable {
         let date: String
         let equity, cash, securities, netContributions, gain: Double
@@ -444,7 +599,7 @@ private struct AccountPerformance: View {
                 if confirmed {
                     if let warning { Caption(warning) }
                     if let report { results(report) }
-                    if loading { ProgressView(progress).font(.caption) }
+                    if loading { WaitingLine(progress) }
                     if warning != nil {
                         Button("Retry calculation") { job = Task { await calculate() } }.frame(minHeight:44).disabled(loading)
                     }
@@ -463,15 +618,8 @@ private struct AccountPerformance: View {
     @ViewBuilder private func results(_ history: AccountHistory) -> some View {
         if history.status == "available", let first = history.points.first, let last = history.points.last {
             SectionTitle("Account equity · USD")
-            Caption(first.date + " – " + last.date)
-            if history.points.count > 1 {
-                Chart(history.points.indices, id: \.self) { i in
-                    LineMark(x: .value("Observation", i), y: .value("Account equity", history.points[i].equity))
-                        .foregroundStyle(Paint.violet)
-                }
-                .chartYScale(domain: .automatic(includesZero: false))
-                .chartXAxis(.hidden).frame(height: 135)
-            }
+            Caption(stampText(first.date) + " – " + stampText(last.date))
+            if history.points.count > 1 { LedgerChart(points: history.points) }
             ValueLine("Closing equity", money(last.equity))
             ValueLine("Net contributions", money(last.netContributions))
             ValueLine("Gain / loss", money(last.gain))
@@ -518,18 +666,95 @@ private struct AccountPerformance: View {
                 response = try await store.post("account-history/jobs", input)
             }
             try Task.checkCancellation()
-            guard let result = response["result"].decode(AccountHistory.self) else {
+            let payload = response["result"]
+            let decoded = await Task.detached(priority: .userInitiated) {
+                payload.decode(AccountHistory.self)
+            }.value
+            guard !Task.isCancelled, confirmed else { return }
+            guard let result = decoded else {
                 warning = "History isn’t complete. Check coverage and calculate again to resume."
                 return
             }
             guard result.revision == ledger.revision else { throw RequestFailure(code: 409) }
             report = result
         } catch {
+            guard !Task.isCancelled, confirmed else { return }
             switch (error as? RequestFailure)?.code {
             case 409: warning = "The ledger has changed. Close this sheet and reopen Performance to check it."
             case 422: warning = "History is unavailable. Check deposits, dates and symbol coverage in the saved ledger."
             default: warning = failureText(error)
             }
+        }
+    }
+}
+
+
+private struct LedgerChart: View {
+    let points: [AccountHistory.Point]
+    private let plot: [Int]
+    private let low: Double
+    @State private var selection: Int?
+
+    init(points: [AccountHistory.Point]) {
+        self.points = points
+        // Plot at most 384 marks per series. Always preserve both endpoints
+        // and each interval's extreme values. Selection reads the full ledger.
+        let strideSize = max(1, (points.count + 190) / 191)
+        var indices: [Int] = []
+        if !points.isEmpty { indices.append(0) }
+        if points.count <= 384 {
+            indices = Array(points.indices)
+        } else {
+            for start in stride(from: 1, to: points.count - 1, by: strideSize) {
+                let stop = min(points.count - 1, start + strideSize)
+                var minimum = start
+                var maximum = start
+                for i in start..<stop {
+                    if points[i].equity < points[minimum].equity { minimum = i }
+                    if points[i].equity >= points[maximum].equity { maximum = i }
+                }
+                indices.append(min(minimum, maximum))
+                if minimum != maximum { indices.append(max(minimum, maximum)) }
+            }
+            indices.append(points.count - 1)
+        }
+        plot = indices
+        low = indices.lazy.map { points[$0].equity }.min() ?? 0
+    }
+
+    var body: some View {
+        let index = min(max(0, selection ?? points.count - 1), points.count - 1)
+        let selected = points[index]
+        ValueLine(stampText(selected.date), money(selected.equity))
+        Chart {
+            ForEach(plot, id: \.self) { i in
+                let amount = points[i].equity
+                AreaMark(x: .value("Session", i), yStart: .value("Minimum", low), yEnd: .value("Equity", amount))
+                    .foregroundStyle(LinearGradient(colors: [Paint.violet.opacity(0.16), .clear], startPoint: .top, endPoint: .bottom))
+                LineMark(x: .value("Session", i), y: .value("Equity", amount))
+                    .foregroundStyle(Paint.violet)
+                    .lineStyle(StrokeStyle(lineWidth: 2.3, lineCap: .round, lineJoin: .round))
+            }
+            if selection != nil {
+                RuleMark(x: .value("Selected", index)).foregroundStyle(Paint.muted.opacity(0.82))
+            }
+            PointMark(x: .value("Session", index), y: .value("Equity", selected.equity))
+                .foregroundStyle(Paint.violet).symbolSize(CGFloat(48))
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                    .foregroundStyle(Paint.hairline)
+                AxisValueLabel().font(.caption2.monospacedDigit()).foregroundStyle(Paint.muted)
+            }
+        }
+        .chartYScale(domain: .automatic(includesZero: false))
+        .chartXScale(domain: 0...max(1, points.count - 1))
+        .chartXAxis(.hidden).chartXSelection(value: $selection).frame(height: 180)
+        .accessibilityLabel("Account equity in USD")
+        .accessibilityValue(stampText(selected.date) + ", " + money(selected.equity))
+        if plot.count < points.count {
+            Caption("The line shows interval highs and lows. Select a date to read its exact equity.")
         }
     }
 }

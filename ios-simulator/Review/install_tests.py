@@ -1,7 +1,7 @@
 """Add a simulator-only UI test target to the isolated fixture copy."""
 from pathlib import Path
 import shutil, xml.etree.ElementTree as ET
-def install(folder):
+def install(folder, *, scroll=False):
     review = Path(__file__).resolve().parent
     project = folder/'Auryn.xcodeproj'
     pbx = project/'project.pbxproj'
@@ -18,6 +18,8 @@ def install(folder):
         TARGETED_DEVICE_FAMILY = "1,2";
         SUPPORTED_PLATFORMS = iphonesimulator;
     '''
+    if scroll:
+        config += 'SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) AURYN_SCROLL_METRICS";\n'
     objects = '''
     BBAA00000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationTests.swift; sourceTree = "<group>";};
     BBAA00000000000000000002 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = NavigationTests.xctest; sourceTree = BUILT_PRODUCTS_DIR;};
@@ -36,8 +38,10 @@ def install(folder):
         if text.count(key)!=1: raise RuntimeError('Project changed at '+key)
         text=text.replace(key,key+extra)
     pbx.write_text(text)
-    scheme=project/'xcshareddata/xcschemes/Auryn.xcscheme'
+    scheme=project/'xcshareddata/xcschemes/AURYN Production.xcscheme'
     tree=ET.parse(scheme)
+    if scroll:
+        tree.find('TestAction').set('buildConfiguration', 'Release')
     def link(node):
         ET.SubElement(node,'BuildableReference',BuildableIdentifier='primary',BlueprintIdentifier='BBAA0000000000000000000C',
                       BuildableName='NavigationTests.xctest',BlueprintName='NavigationTests',ReferencedContainer='container:Auryn.xcodeproj')

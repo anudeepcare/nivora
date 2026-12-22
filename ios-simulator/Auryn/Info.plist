@@ -2,10 +2,22 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>AurynEnvironment</key>
+	<string>$(AURYN_ENVIRONMENT)</string>
+	<key>AurynAPIHost</key>
+	<string>$(AURYN_API_HOST)</string>
+	<key>AurynProjectRef</key>
+	<string>$(AURYN_PROJECT_REF)</string>
+	<key>AurynPublishableKey</key>
+	<string>$(AURYN_PUBLISHABLE_KEY)</string>
+	<key>AurynPushEnvironment</key>
+	<string>$(AURYN_PUSH_ENVIRONMENT)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>AURYN</string>
+	<string>$(AURYN_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,7 +37,7 @@
 			<string>Auryn login</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.auryninvest.companion</string>
+				<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			</array>
 		</dict>
 	</array>

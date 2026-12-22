@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AccountPage: View {
-    @AppStorage("auryn.stream") private var streaming = false
+    @AppStorage("auryn.stream") private var streaming = true
     @State private var settings = false
     @Environment(\.dynamicTypeSize) private var textSize
     @AppStorage("auryn.appearance") private var appearance = "system"
@@ -19,47 +19,63 @@ struct AccountPage: View {
                         HStack(spacing: 12) {
                             Glyph(name: "slider.horizontal.3", color: Paint.green)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text("Research preferences").font(.subheadline.bold())
+                                Text("Research preferences").font(.subheadline.weight(.medium))
                                 Caption("Signals, chart defaults & portfolio limits")
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.caption.weight(.medium)).foregroundStyle(Paint.muted)
                         }.frame(minHeight: 44)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("account.preferences")
                 Kicker(title: "This device").padding(.top, 6)
                 Surface {
-                    Label("Appearance", systemImage: "circle.lefthalf.filled").font(.subheadline.bold())
+                    Label("Appearance", systemImage: "circle.lefthalf.filled").font(.subheadline.weight(.medium)).accessibilityHidden(true)
                     Picker("Appearance", selection: $appearance) {
                         Text("System").tag("system")
                         Text("Light").tag("light")
                         Text("Dark").tag("dark")
-                    }.pickerStyle(.segmented)
-                    Divider()
-                    LockSettings()
+                    }.aurynChoice(minimum: 208)
+                    if !data.demo {
+                        Divider()
+                        LockSettings()
+                        Label(store.rememberMe ? "Session saved on this device" : "Sign in again after the app closes",
+                              systemImage: store.rememberMe ? "bookmark.fill" : "clock")
+                            .font(.footnote).foregroundStyle(Paint.muted)
+                    }
                     if data.marketEnabled {
                         Divider()
-                        Toggle(isOn: $streaming) { Label("Stream quotes", systemImage: "waveform.path.ecg") }.tint(Paint.green)
-                        Caption("Updates up to 30 holdings and watchlist symbols while AURYN is open. Research keeps its dated snapshot.")
-                        if streaming { Label(store.streamStatus, systemImage:"waveform.path.ecg").font(.caption).foregroundStyle(.secondary) }
+                        QuoteSettings(streaming: $streaming, symbols: data.symbols)
                     }
                 }
                 if !data.demo {
-                    Kicker(title: "Account tools").padding(.top, 6)
+                    Kicker(title: "Account and support").padding(.top, 6)
                     Surface(inset: 12, gap: 2) {
                         ModuleRow("Plans and access", "/plans")
+                        Divider()
+                        ModuleRow("What’s new", "/changelog")
                         Divider()
                         DisclosureGroup("Help and information") {
                             ModuleRow("Help", "/help")
                             Divider()
                             ModuleRow("Contact", "/contact")
                             Divider()
-                            ModuleRow("What’s new", "/changelog")
-                            Divider()
                             ModuleRow("Privacy", "/privacy")
                             Divider()
                             ModuleRow("Terms", "/terms")
                         }.font(.subheadline.weight(.medium)).tint(Color.primary).frame(minHeight:48)
+                        if access.preview == nil {
+                            Divider()
+                            NavigationLink {
+                                AccountDeletionPage()
+                            } label: {
+                                HStack {
+                                    Label("Delete account", systemImage: "person.crop.circle.badge.minus")
+                                        .foregroundStyle(Paint.loss)
+                                    Spacer()
+                                    Image(systemName: "chevron.right").foregroundStyle(Paint.muted)
+                                }.font(.subheadline.weight(.medium)).frame(minHeight: 44).contentShape(Rectangle())
+                            }.buttonStyle(.plain).accessibilityIdentifier("account.deletion")
+                        }
                     }
                 }
                 Button(role: .destructive) { Task { await store.leave() } } label: {
@@ -82,45 +98,45 @@ struct AccountPage: View {
         let address = data.workspace.email ?? ""
         return PrismPanel(inset: 16, gap: 12) {
             HStack(spacing: 10) {
-                if !textSize.isAccessibilitySize {
+                if textSize <= .xLarge {
                     Group {
                         if let initial = address.first, initial.isLetter {
-                            Text(String(initial).uppercased()).font(.title3.bold())
+                            Text(String(initial).uppercased()).font(.title3.weight(.medium))
                         } else { Image(systemName: "person.fill") }
                     }
-                    .foregroundStyle(Paint.mint).frame(width: 44, height: 44)
-                    .background(Paint.mint.opacity(0.14), in: Circle())
-                    .overlay(Circle().strokeBorder(Paint.mint.opacity(0.32))).accessibilityHidden(true)
+                    .foregroundStyle(Paint.green).frame(width: 44, height: 44)
+                    .background(Paint.green.opacity(0.14), in: Circle())
+                    .overlay(Circle().strokeBorder(Paint.green.opacity(0.32))).accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Label(badge, systemImage: access.owner && access.preview == nil ? "shield.fill" : "person.crop.circle")
-                        .font(.caption.bold()).foregroundStyle(Paint.gold)
+                        .font(.caption.weight(.medium)).foregroundStyle(Paint.amber)
                     Text(verbatim: address.isEmpty ? "AURYN account" : address)
-                        .font(.subheadline.bold()).foregroundStyle(.white)
+                        .font(.subheadline.weight(.medium)).foregroundStyle(Paint.ink)
                         .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 if !data.demo {
                     Button { Task { await store.refresh(forcePrices: false) } } label: {
                         Group {
-                            if store.busy { ProgressView().tint(.white) }
-                            else { Image(systemName: "arrow.clockwise").foregroundStyle(.white) }
-                        }.frame(width: 44, height: 44).background(Color.white.opacity(0.11), in: Circle())
+                            if store.busy { ActivityMark( immediate: true) }
+                            else { Image(systemName: "arrow.clockwise").foregroundStyle(Paint.ink) }
+                        }.frame(width: 44, height: 44).background(Paint.muted.opacity(0.11), in: Circle())
                     }.buttonStyle(.plain).disabled(store.busy || store.writing).accessibilityLabel("Refresh account")
                 }
             }
             if !data.demo {
-                Rectangle().fill(Color.white.opacity(0.18)).frame(height: 1)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .topLeading), count: textSize.isAccessibilitySize ? 1 : 2), spacing: 12) {
-                    allocation("Research used", access.researchUsed, access.limits.research, Paint.mint)
-                    allocation("Watchlist", data.workspace.watchlist.count, access.limits.watchlist, Paint.lilac)
+                Rectangle().fill(Paint.muted.opacity(0.18)).frame(height: 1)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .topLeading), count: textSize > .xLarge ? 1 : 2), spacing: 12) {
+                    allocation("Research used", access.researchUsed, access.limits.research, Paint.green)
+                    allocation("Watchlist", data.workspace.watchlist.count, access.limits.watchlist, Paint.violet)
                 }
                 if let until = access.grantUntil {
                     Label("Pro until " + stampText(until), systemImage: "calendar")
-                        .font(.footnote.weight(.medium)).foregroundStyle(Paint.gold)
+                        .font(.footnote.weight(.medium)).foregroundStyle(Paint.amber)
                 }
-                if access.sampleOnly { Text("Sample market data only").font(.footnote).foregroundStyle(Paint.onInk) }
+                if access.sampleOnly { Text("Sample market data only").font(.footnote).foregroundStyle(Paint.muted) }
             } else {
-                Text("Explore with sample data. Changes reset when you leave.").font(.footnote).foregroundStyle(Paint.onInk)
+                Text("Explore with sample data. Changes reset when you leave.").font(.footnote).foregroundStyle(Paint.muted)
             }
         }
     }
@@ -128,26 +144,18 @@ struct AccountPage: View {
     private func allocation(_ name: String, _ used: Int, _ cap: Int, _ color: Color) -> some View {
         let fraction = cap > 0 ? CGFloat(min(max(used, 0), cap)) / CGFloat(cap) : 0
         return VStack(alignment: .leading, spacing: 6) {
-            Text(name).font(.caption.weight(.medium)).foregroundStyle(Paint.onInk)
-            if used < 0 { Text("Unavailable").font(.subheadline).foregroundStyle(Paint.onInk) }
+            Text(name).font(.caption.weight(.medium)).foregroundStyle(Paint.muted)
+            if used < 0 { Text("Unavailable").font(.subheadline).foregroundStyle(Paint.muted) }
             else {
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text(used.formatted()).font(.title2.bold()).foregroundStyle(.white)
-                    Text(cap < 0 ? "Unlimited" : "of " + cap.formatted()).font(.caption.weight(.medium)).foregroundStyle(Paint.onInk)
+                let count = Text(used.formatted()).font(.title3.weight(.medium)).foregroundStyle(Paint.ink)
+                let limit = Text(cap < 0 ? "Unlimited" : "of " + cap.formatted())
+                    .font(.caption.weight(.medium)).foregroundStyle(Paint.muted)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) { count; limit }.fixedSize()
+                    VStack(alignment: .leading, spacing: 2) { count; limit }
                 }.monospacedDigit()
                 if cap > 0 {
-                    GeometryReader { proxy in
-                        ZStack(alignment: .leading) {
-                            Color.white.opacity(0.19)
-                            color.frame(width: proxy.size.width * fraction)
-                        }.mask {
-                            HStack(spacing: 3) {
-                                ForEach(0..<10, id: \.self) { _ in RoundedRectangle(cornerRadius: 1.5) }
-                            }
-                        }
-                    }.frame(height: 5).accessibilityHidden(true)
-                } else if cap < 0 {
-                    Image(systemName: "infinity").font(.caption.bold()).foregroundStyle(color).accessibilityHidden(true)
+                    ProgressView(value: Double(fraction)).tint(color).accessibilityHidden(true)
                 }
             }
         }.accessibilityElement(children: .combine)
@@ -178,6 +186,65 @@ struct AccountPage: View {
     }
 }
 
+// Keep high-frequency receipt updates local to this part of the account sheet.
+private struct QuoteSettings: View {
+    @EnvironmentObject private var store: Store
+    @Binding var streaming: Bool
+    let symbols: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle(isOn: $streaming) {
+                Label("Stream quotes", systemImage: "waveform.path.ecg")
+            }.tint(Paint.green)
+            if streaming {
+                if store.streamList(symbols).isEmpty {
+                    Caption("Open a stock or save a symbol to start streaming.")
+                } else {
+                    Caption(streamSummary).monospacedDigit()
+                        .accessibilityIdentifier("account.streamStatus")
+                }
+            }
+            if !symbols.isEmpty {
+                TimelineView(.periodic(from: .now, by: 60)) { context in
+                    let minutes = Int(QuoteSelection.interval(for: symbols, at: context.date) / 60)
+                    Caption("Saved prices · Every \(minutes) min while open")
+                }
+            }
+            DisclosureGroup("How prices refresh") {
+                VStack(alignment: .leading, spacing: 8) {
+                    if !symbols.isEmpty {
+                        if let checked = store.lastSavedCheck {
+                            Caption("Last full price check · " + localStamp(checked)).monospacedDigit()
+                        }
+                        if let message = store.priceMessage { Caption(message) }
+                    }
+                    Caption("When open, AURYN can receive trades once a second for up to 30 symbols, including the stock you’re viewing.")
+                    Caption("Saved prices refresh about every 2 minutes from premarket through after-hours, then every 15 minutes. Saving crypto keeps the 2-minute schedule.")
+                    Caption("Last trade uses your local time. A refresh only changes that time if a newer trade arrives. Prices can be delayed.")
+                }.padding(.vertical, 6)
+            }
+            .font(.footnote.weight(.medium)).tint(Paint.muted)
+            .frame(minHeight: 44)
+        }
+    }
+
+    private var streamSummary: String {
+        switch store.streamStatus {
+        case .reconnecting: return "Reconnecting · Price checks continue"
+        case .unavailable: return "Stream unavailable · Price checks continue"
+        case .waiting, .receiving:
+            guard let receipt = store.lastStreamReceipt else { return "Waiting for new trades" }
+            return "Stream update received · " + localStamp(receipt)
+        }
+    }
+
+    private func localStamp(_ date: Date) -> String {
+        let today = Calendar.autoupdatingCurrent.isDateInToday(date)
+        return date.formatted(date: today ? .omitted : .abbreviated, time: .standard)
+    }
+}
+
 private enum Period: String, CaseIterable {
     case today = "Today", yesterday = "Yesterday", month = "This month", all = "All"
 }
@@ -186,6 +253,7 @@ struct OwnerDirectory: View {
     typealias Directory = SignupCounts.Directory
     @EnvironmentObject private var store: Store
     @State private var directory: Directory?
+    @State private var membersByDate: [Period: [Directory.Member]] = [:]
     @State private var counts: SignupCounts?
     @State private var period: Period = .month
     @State private var trialEligible = false
@@ -203,17 +271,18 @@ struct OwnerDirectory: View {
         VStack(alignment: .leading, spacing: 10) {
             PrismPanel(inset: 16, gap: 10) {
                 HStack {
-                    Label("Member signups", systemImage: "person.2.fill").font(.headline).foregroundStyle(.white)
+                    Label("Member signups", systemImage: "person.2.fill").font(.headline.weight(.medium)).foregroundStyle(Paint.ink)
                     Spacer(minLength: 4)
-                    if loading { ProgressView().controlSize(.small).tint(.white) }
                     Button { refreshID += 1 } label: {
-                        Image(systemName: "arrow.clockwise").foregroundStyle(.white)
-                            .frame(width: 44, height: 44).background(Color.white.opacity(0.11), in: Circle())
+                        Group {
+                            if loading { ActivityMark( immediate: true) }
+                            else { Image(systemName: "arrow.clockwise").foregroundStyle(Paint.ink) }
+                        }.frame(width: 44, height: 44).background(Paint.muted.opacity(0.11), in: Circle())
                     }.buttonStyle(.plain).disabled(loading || store.writing).accessibilityLabel("Refresh members")
                 }
-                if let directory, let counts {
-                    totals(counts, directory.accounts.filter { !$0.owner }.count)
-                    Text("Central time · Owner excluded").font(.caption.weight(.medium)).foregroundStyle(Paint.onInk)
+                if let counts {
+                    totals(counts, membersByDate[.all]?.count ?? 0)
+                    Text("Central time · Owner excluded").font(.caption.weight(.medium)).foregroundStyle(Paint.muted)
                 }
             }
             if let feedback { Text(feedback).font(.subheadline) }
@@ -225,7 +294,7 @@ struct OwnerDirectory: View {
                     if counts.partial { Caption("Partial directory. Counts include only the accounts returned.") }
                     SearchField(term: $query, prompt: "Search email in this period")
                     Toggle("Eligible for a 30-day trial", isOn: $trialEligible).font(.subheadline).tint(Paint.green)
-                    members(directory)
+                    members()
                 } else { Caption("Signup dates are unavailable. Refresh to try again.") }
             }
             Surface(inset: 12, gap: 2) {
@@ -257,41 +326,42 @@ struct OwnerDirectory: View {
                     limit = 10
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(key.rawValue).font(.caption.weight(.semibold)).foregroundStyle(period == key ? Paint.mint : Paint.onInk)
-                        Text((values[key] ?? 0).formatted()).font(.title2.bold().monospacedDigit()).foregroundStyle(.white)
+                        Text(key.rawValue).font(.caption.weight(.semibold)).foregroundStyle(period == key ? Paint.green : Paint.muted)
+                        Text((values[key] ?? 0).formatted()).font(.title2.weight(.medium).monospacedDigit()).foregroundStyle(Paint.ink)
                     }
                     .padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
-                    .background(period == key ? Paint.mint.opacity(0.16) : Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(period == key ? Paint.mint : Color.white.opacity(0.12)))
+                    .background(period == key ? Paint.green.opacity(0.16) : Paint.muted.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(period == key ? Paint.green : Paint.muted.opacity(0.12)))
                 }.buttonStyle(.plain).accessibilityAddTraits(period == key ? .isSelected : [])
             }
         }
     }
 
-    private func filter(_ source: Directory) -> [Directory.Member] {
+    // Parse join dates once per response, not once for every search keystroke.
+    private func index(_ source: Directory) -> [Period: [Directory.Member]] {
         var calendar = Calendar(identifier: .gregorian)
-        guard let zone = TimeZone(identifier: "America/Chicago"), let date = parseStamp(source.asOf) else { return [] }
+        guard let zone = TimeZone(identifier: "America/Chicago"), let date = parseStamp(source.asOf) else { return [:] }
         calendar.timeZone = zone
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: date)
-        return source.accounts.filter { member in
-            guard !member.owner, query.isEmpty || member.email.localizedCaseInsensitiveContains(query) else { return false }
-            if trialEligible && (!member.confirmed || member.email.isEmpty || member.membership?.source != "free") { return false }
-            if period == .all { return true }
-            guard let created = parseStamp(member.created) else { return false }
-            switch period {
-            case .today: return calendar.isDate(created, inSameDayAs: date)
-            case .yesterday: return yesterday.map { calendar.isDate(created, inSameDayAs: $0) } ?? false
-            case .month: return calendar.isDate(created, equalTo: date, toGranularity: .month)
-            case .all: return true
-            }
+        let prior = calendar.date(byAdding: .day, value: -1, to: date)
+        var groups: [Period: [Directory.Member]] = [:]
+        for member in source.accounts where !member.owner {
+            groups[.all, default: []].append(member)
+            guard let created = parseStamp(member.created) else { continue }
+            if calendar.isDate(created, inSameDayAs: date) { groups[.today, default: []].append(member) }
+            if let prior, calendar.isDate(created, inSameDayAs: prior) { groups[.yesterday, default: []].append(member) }
+            if calendar.isDate(created, equalTo: date, toGranularity: .month) { groups[.month, default: []].append(member) }
         }
+        return groups
     }
 
-    @ViewBuilder private func members(_ source: Directory) -> some View {
-        let list = filter(source)
+    @ViewBuilder private func members() -> some View {
+        let list = (membersByDate[period] ?? []).filter { member in
+            if trialEligible && (!member.confirmed || member.email.isEmpty || member.membership?.source != "free") { return false }
+            return query.isEmpty || member.email.localizedCaseInsensitiveContains(query)
+        }
         if list.isEmpty {
             Surface {
-                Label("No matching signups", systemImage: "person.2").font(.subheadline.bold())
+                Label("No matching signups", systemImage: "person.2").font(.subheadline.weight(.medium))
                 if !query.isEmpty || trialEligible || period != .all {
                     Button("Show all members") { query = ""; trialEligible = false; period = .all; limit = 10 }
                         .font(.subheadline.weight(.medium)).frame(minHeight: 44)
@@ -301,13 +371,13 @@ struct OwnerDirectory: View {
             HStack {
                 Kicker(title: period.rawValue)
                 Spacer()
-                Text(list.count == 1 ? "1 member" : "\(list.count) members").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text(list.count == 1 ? "1 member" : "\(list.count) members").font(.caption.weight(.semibold)).foregroundStyle(Paint.muted)
             }.padding(.top, 4)
         }
         ForEach(list.prefix(limit).indices, id: \.self) { index in
             let member = list[index]
             Surface(gap: 6) {
-                Text(member.email.isEmpty ? "Email unavailable" : member.email).font(.subheadline.bold()).textSelection(.enabled)
+                Text(member.email.isEmpty ? "Email unavailable" : member.email).font(.subheadline.weight(.medium)).textSelection(.enabled)
                 if let methods = member.methods, !methods.isEmpty {
                     Text(methods.map { $0.capitalized }.joined(separator: " · ")).font(.caption.weight(.medium)).foregroundStyle(Paint.violet)
                 }
@@ -321,7 +391,7 @@ struct OwnerDirectory: View {
                     if !member.confirmed { Caption("Waiting for email confirmation") }
                     else if access.source == "free" && !member.email.isEmpty && store.snapshot?.access.preview == nil {
                         Button("Grant 30 days of Pro") { pending = member.email }
-                            .font(.subheadline.weight(.semibold)).buttonStyle(.bordered).frame(minHeight: 44)
+                            .font(.subheadline.weight(.medium)).buttonStyle(.bordered).frame(minHeight: 44)
                             .disabled(store.busy || loading || store.writing)
                     }
                 } else { Caption("Access status unavailable") }
@@ -338,10 +408,12 @@ struct OwnerDirectory: View {
         do {
             let result: Directory = try await store.request("owner/accounts")
             try Task.checkCancellation()
+            membersByDate = index(result)
             counts = SignupCounts(result)
             directory = result
         } catch {
             guard !Task.isCancelled else { return }
+            membersByDate = [:]
             counts = nil
             directory = nil
             problem = failureText(error)
@@ -382,7 +454,7 @@ struct WorkspacePreferencePage: View {
     var body: some View {
         Group {
             if loading {
-                ProgressView("Loading preferences")
+                WaitingLine("Loading preferences")
             } else if original == nil {
                 ContentUnavailableView {
                     Label("Settings unavailable", systemImage: "wifi.exclamationmark")
@@ -399,6 +471,7 @@ struct WorkspacePreferencePage: View {
                     panelsSection
                     limitsSection
                 }.disabled(preview || saving).tint(Paint.violet)
+                    .scrollContentBackground(.hidden).background { AurynBackdrop() }
             }
         }
         .navigationTitle("Research preferences").navigationBarTitleDisplayMode(.inline)
@@ -409,7 +482,7 @@ struct WorkspacePreferencePage: View {
                 }.disabled(saving)
             }
             ToolbarItem(placement: .confirmationAction) {
-                if saving { ProgressView() }
+                if saving { ActivityMark() }
                 else if changed && !preview {
                     Button("Save") { Task { await save() } }
                         .disabled(store.busy || store.writing)
@@ -539,5 +612,84 @@ struct WorkspacePreferencePage: View {
             if case .conflict = error { conflict = true }
             issue = error.errorDescription
         } catch { issue = failureText(error) }
+    }
+}
+
+// Only an authenticated initiation. A confirmed response records a request,
+// never a claim that data was already erased.
+private struct AccountDeletionPage: View {
+    private struct Status: Decodable, Sendable {
+        let pending: Bool
+        let days: Int
+        let reference: String?
+        let email: String?
+        let confirmation: String?
+        var period: String { String(days) + (days == 1 ? " day" : " days") }
+    }
+
+    @EnvironmentObject private var store: Store
+    @State private var status: Status?
+    @State private var busy = false
+    @State private var confirm = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        ContentPage {
+            Surface {
+                if busy {
+                    ProgressView("Checking request…")
+                } else if let errorMessage {
+                    Caption(errorMessage)
+                    Button("Try again") { Task { await check() } }.frame(minHeight: 44)
+                } else if let status {
+                    if status.pending, let reference = status.reference {
+                        Label("Deletion requested", systemImage: "clock").font(.headline)
+                        Text("We’ll email you when deletion is complete, within \(status.period) of your request. Your account is still active.")
+                        Caption("Reference " + String(reference.prefix(8))).textSelection(.enabled)
+                    } else if let address = status.email, let confirmation = status.confirmation {
+                        Text(verbatim: address).font(.headline).textSelection(.enabled)
+                        Text("Deletion permanently removes this account and its data across web and iOS, except records we must legally retain. Cancel any paid subscription separately.")
+                        Caption("We process requests manually within " + status.period + " and email you when complete.")
+                        Button("Request account deletion", role: .destructive) { confirm = true }
+                            .frame(minHeight: 44).disabled(store.busy || store.writing)
+                            .confirmationDialog("Request permanent deletion?", isPresented: $confirm, titleVisibility: .visible) {
+                                Button("Confirm deletion request", role: .destructive) {
+                                    Task { await check(confirmation: confirmation) }
+                                }
+                                Button("Keep account", role: .cancel) {}
+                            }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Delete account")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await check() }
+    }
+
+    @MainActor private func check(confirmation: String? = nil) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        errorMessage = nil
+        do {
+            var body: Data?
+            if let confirmation {
+                body = try JSONEncoder().encode(["action": "request-deletion", "confirmation": confirmation])
+            }
+            let result: Status = try await store.request("account-deletion", body: body)
+            guard result.days > 0,
+                  result.pending ? result.reference != nil : (confirmation == nil && result.confirmation != nil && result.email != nil)
+            else { throw URLError(.badServerResponse) }
+            status = result
+        } catch {
+            status = nil
+            switch (error as? RequestFailure)?.code {
+            case 401: errorMessage = "Sign in again to continue."
+            case 403: errorMessage = "Exit preview and verify your email to continue."
+            case 429: errorMessage = "Please try again later."
+            default: errorMessage = "Couldn’t check your deletion request. Try again."
+            }
+        }
     }
 }

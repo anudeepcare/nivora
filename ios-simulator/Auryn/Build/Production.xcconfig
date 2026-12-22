@@ -1,0 +1,7 @@
+#include "App.xcconfig"
+AURYN_ENVIRONMENT = production
+AURYN_DISPLAY_NAME = AURYN
+PRODUCT_BUNDLE_IDENTIFIER = com.auryninvest.companion
+AURYN_API_HOST = www.auryninvest.com
+AURYN_PROJECT_REF = 
+AURYN_PUBLISHABLE_KEY = 

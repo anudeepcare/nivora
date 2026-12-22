@@ -1,0 +1,6 @@
+// Live account, preprod API.
+#include "Production.xcconfig"
+AURYN_ENVIRONMENT = staging-live
+AURYN_API_HOST = staging.auryninvest.com
+AURYN_DISPLAY_NAME = AURYN Staging
+PRODUCT_BUNDLE_IDENTIFIER = com.auryninvest.companion.staging

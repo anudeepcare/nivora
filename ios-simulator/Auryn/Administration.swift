@@ -7,7 +7,7 @@ struct PlanPreview: View {
     @State private var problem: String?
     var body: some View {
         VStack(alignment:.leading,spacing:8) {
-            Text("Preview access").font(.subheadline.bold())
+            if current != "owner" { Text("Preview access").font(.subheadline.weight(.medium)) }
             Picker("Preview access",selection:Binding(get:{ current },set:{ value in
                 Task {
                     do { try await store.switchPlan(value) }
@@ -17,7 +17,7 @@ struct PlanPreview: View {
                 Text("Owner").tag("owner")
                 Text("Free").tag("free")
                 Text("Pro").tag("pro")
-            }.pickerStyle(.segmented).disabled(store.busy || store.writing)
+            }.aurynChoice(minimum: 233).disabled(store.busy || store.writing)
             Caption(problem ?? "Preview your own workspace under a member plan. Switching returns to Today. Research limits still apply.")
         }.padding(.vertical,8)
     }
@@ -31,6 +31,7 @@ struct FeatureAccess: View {
         var rules: [String:String]
     }
     private struct Response: Decodable { let config: Policy; let enabled: Bool; let usage: Int }
+    @Environment(\.dynamicTypeSize) private var type
     private let fields = ["overview","business","financials","value","technicals","analysts","news","advanced","options","portfolio","home","ai","longHistory"]
     private let labels = ["Decision Atlas","Business analysis","Statements","Value scenarios","Technicals & Pace","Analyst coverage","Company news","Advanced workbench","Options","Portfolio insights","Personalized Today","AI analysis","Long chart history"]
     @State private var loaded: Response?
@@ -53,13 +54,13 @@ struct FeatureAccess: View {
                 }
                 if preview { Caption("Return to Owner in Account to edit access rules.") }
                 Surface {
-                    Text("Account limits").font(.headline)
+                    Text("Account limits").font(.headline.weight(.medium))
                     Stepper("Free watchlist · \(draft.freeWatchlist)", value:$draft.freeWatchlist,in:0...1000)
                     Stepper("Pro watchlist · \(draft.proWatchlist)", value:$draft.proWatchlist,in:0...1000)
                     Stepper("Monthly Pro AI · \(draft.proAi)", value:$draft.proAi,in:0...1000)
                 }.font(.subheadline).disabled(preview)
                 Surface(gap:3) {
-                    Text("Who can use each feature").font(.headline).padding(.bottom,8)
+                    Text("Who can use each feature").font(.headline.weight(.medium)).padding(.bottom,8)
                     ForEach(fields.indices,id:\.self) { i in
                         if i > 0 { Divider() }
                         rule(i)
@@ -68,7 +69,7 @@ struct FeatureAccess: View {
                 Button("Save access rules") { confirm = true }.buttonStyle(SolidAction())
                     .disabled(preview || stale || draft == loaded.config || store.writing)
             }
-            if working { ProgressView() }
+            if working { WaitingLine("Updating access") }
             if let notice { Text(notice).font(.callout).accessibilityAddTraits(.isStaticText) }
             Button("Reload saved settings",systemImage:"arrow.clockwise") { Task { await load() } }.frame(minHeight:44)
         }.disabled(working).task { if loaded == nil { await load() } }
@@ -79,13 +80,17 @@ struct FeatureAccess: View {
     }
     private func rule(_ i:Int) -> some View {
         let key = fields[i]
-        return LabeledContent(labels[i]) {
+        let layout = type > .large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                                   : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            Text(labels[i]).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
+            if type <= .large { Spacer(minLength: 0) }
             Picker(labels[i],selection:Binding(get:{ draft.rules[key] ?? "pro" },set:{ draft.rules[key] = $0 })) {
                 Text("Everyone").tag("free")
                 Text("Pro").tag("pro")
                 Text("Complimentary").tag("beta")
                 Text("Off").tag("off")
-            }.labelsHidden().pickerStyle(.menu)
+            }.labelsHidden().pickerStyle(.menu).frame(minHeight: 44).layoutPriority(1)
         }.font(.subheadline).frame(minHeight:44)
     }
     private func load() async {
@@ -141,13 +146,14 @@ struct ValidationLog: View {
     var body: some View {
         VStack(alignment:.leading,spacing:12) {
             Surface {
-                Text("Usability observation").font(.headline)
+                Text("Usability observation").font(.headline.weight(.medium))
                 Caption("Use an anonymous code. Leave out names, contact details and investments.")
                 TextField("Participant code",text:$id).textFieldStyle(.roundedBorder).autocorrectionDisabled()
                 Picker("Task",selection:$task) {
                     ForEach(["company-research","explain-evidence","save-thesis","monthly-plan","find-methodology"],id:\.self) { Text(human($0)).tag($0) }
                 }
-                DatePicker("Observed",selection:$when,in:...Date())
+                Text("Observed").font(.subheadline.weight(.medium)).accessibilityHidden(true)
+                DatePicker("Observed",selection:$when,in:...Date()).labelsHidden()
                 TextField("Duration in seconds",text:$seconds).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
                 Toggle("Task completed",isOn:$completed)
                 TextField("Observations",text:$notes,axis:.vertical).lineLimit(2...6).textFieldStyle(.roundedBorder)
@@ -181,6 +187,7 @@ struct ContactForm: View {
     @State private var confirm = false
     @State private var photo: PhotosPickerItem?
     @State private var attached: Data?
+    @State private var previewImage: UIImage?
     @State private var working = false
     @State private var loading = false
     @State private var feedback: String?
@@ -200,10 +207,12 @@ struct ContactForm: View {
                 .textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
             TextField("What happened?",text:$message,axis:.vertical).lineLimit(4...10).textFieldStyle(.roundedBorder)
             Caption("\(bodyText.utf16.count) / 5,000 characters · Minimum 10")
-            if loading { ProgressView() }
-            if let attached, let image = UIImage(data:attached) {
-                Image(uiImage:image).resizable().scaledToFit().frame(maxHeight:160)
-                Button("Remove screenshot",role:.destructive) { photo = nil; self.attached = nil }
+            if loading { WaitingLine("Reading attachment") }
+            if let previewImage, attached != nil {
+                Image(uiImage: previewImage).resizable().scaledToFit().frame(maxHeight: 160)
+                    .accessibilityLabel("Attached screenshot")
+                Button("Remove screenshot",role:.destructive) { photo = nil; attached = nil; self.previewImage = nil }
+                    .frame(minHeight: 44)
             } else {
                 PhotosPicker(selection:$photo,matching:.images) {
                     Label("Attach a screenshot",systemImage:"paperclip").frame(minHeight:44)
@@ -216,16 +225,24 @@ struct ContactForm: View {
             .onAppear { if email.isEmpty { email = store.snapshot?.workspace.email ?? "" } }
             .onChange(of:[email,message,category]) { _,_ in key = UUID() }
             .task(id:photo) {
-                key = UUID(); attached = nil
+                key = UUID(); attached = nil; previewImage = nil
                 guard let photo else { loading = false; return }
                 loading = true
                 defer { if !Task.isCancelled { loading = false } }
-                guard let raw = try? await photo.loadTransferable(type:Data.self), !Task.isCancelled,
-                      let image = UIImage(data:raw)?.preparingThumbnail(of:CGSize(width:1300,height:1300)),
-                      let data = image.jpegData(compressionQuality:0.65),data.count < 305000 else {
-                    if !Task.isCancelled { feedback = "Try a smaller image. No screenshot is attached." }
+                guard let raw = try? await photo.loadTransferable(type: Data.self), !Task.isCancelled else {
+                    if !Task.isCancelled { feedback = "Couldn’t read this image. No screenshot is attached." }
                     return
                 }
+                let compressed = await Task.detached(priority: .userInitiated) {
+                    UIImage(data: raw)?.preparingThumbnail(of: CGSize(width: 1300, height: 1300))?
+                        .jpegData(compressionQuality: 0.65)
+                }.value
+                guard !Task.isCancelled else { return }
+                guard let data = compressed, data.count < 305000, let image = UIImage(data: data) else {
+                    feedback = "Try a smaller image. No screenshot is attached."
+                    return
+                }
+                previewImage = image
                 attached = data; feedback = nil
             }
             .confirmationDialog("Send this message to AURYN?",isPresented:$confirm,titleVisibility:.visible) {
@@ -242,13 +259,19 @@ struct ContactForm: View {
             if let attached { payload["screenshot"] = "data:image/jpeg;base64," + attached.base64EncodedString() }
             let receipt = try await store.contact(payload)
             feedback = "Received · " + receipt
-            message = ""; photo = nil; attached = nil; key = UUID()
+            message = ""; photo = nil; attached = nil; previewImage = nil; key = UUID()
         } catch { feedback = "Couldn’t confirm delivery. Check your email before retrying. Reference " + key.uuidString.lowercased() }
     }
 }
 
 struct SupportInbox: View {
     @EnvironmentObject private var store: Store
+    @Environment(\.openURL) private var openURL
+    @State private var delivery = Datum.empty
+    @State private var deliverySession: UUID?
+    @State private var retrySession: UUID?
+    @State private var retrying = false
+    @State private var retryFeedback: String?
     @State private var query = ""
     @State private var status = "all"
     @State private var priority = "all"
@@ -257,6 +280,7 @@ struct SupportInbox: View {
     @State private var working = false
     @State private var notice: String?
     @State private var sequence = UUID()
+    @State private var searching = true
     @State private var selected = Set<String>()
     @State private var newStatus = ""
     @State private var newPriority = ""
@@ -274,22 +298,41 @@ struct SupportInbox: View {
     }
     var body: some View {
         VStack(alignment:.leading,spacing:12) {
+            if !delivery.missing { deliveryPanel }
             SearchField(term:$query,prompt:"Search the inbox")
+            if !query.isEmpty || status != "all" || priority != "all" {
+                Button("Clear filters", systemImage: "xmark.circle") { query = ""; status = "all"; priority = "all" }
+                    .font(.subheadline).frame(minHeight: 44)
+            }
             ViewThatFits(in:.horizontal) {
                 HStack { picker("Statuses",states,$status); picker("Priorities",priorities,$priority) }.fixedSize()
                 VStack { picker("Statuses",states,$status); picker("Priorities",priorities,$priority) }
             }
             if let notice { Caption(notice) }
-            if working { ProgressView() }
+            if searching || working { WaitingLine("Updating inbox") }
             else if rows.isEmpty && notice == nil { Caption("No requests match the filters.") }
             if !selected.isEmpty { edit }
-            ForEach(rows.indices,id:\.self) { i in ticket(rows[i]) }
-            if !cursor.isEmpty { Button("Load more requests") { Task { await load(more:true) } }.disabled(working) }
-            Button("Refresh inbox",systemImage:"arrow.clockwise") { Task { await load(more:false) } }.disabled(working)
-        }.disabled(store.writing)
+            if !rows.isEmpty {
+                LazyVStack(alignment: .leading, spacing: 10) {
+                    ForEach(rows.indices,id:\.self) { i in ticket(rows[i]) }
+                }
+            }
+            if !cursor.isEmpty {
+                Button("Load more requests") { Task { await load(more:true) } }
+                    .frame(minHeight: 44).disabled(searching || working)
+            }
+            Button("Refresh inbox",systemImage:"arrow.clockwise") { Task { await load(more:false) } }
+                .frame(minHeight: 44).disabled(searching || working)
+        }.disabled(store.writing || retrying)
+            .interactiveDismissDisabled(retrying)
             .task(id:filters) {
+                searching = true
                 rows = []; selected = []; cursor = ""; notice = nil
-                do { try await Task.sleep(for:.milliseconds(320)) } catch { return }
+                if !query.isEmpty {
+                    do { try await Task.sleep(for:.milliseconds(250)) } catch { return }
+                }
+                guard !Task.isCancelled else { return }
+                searching = false
                 await load(more:false)
             }
             .confirmationDialog("Apply changes to \(selected.count) requests?",isPresented:$confirm,titleVisibility:.visible) {
@@ -297,15 +340,138 @@ struct SupportInbox: View {
                 Button("Cancel",role:.cancel) {}
             }
     }
+    private var canEdit: Bool {
+        store.signedIn && store.snapshot?.access.owner == true && store.snapshot?.access.preview == nil
+            && store.snapshot?.demo == false && !store.busy && !store.writing && !working && !searching && !retrying
+    }
+    private var canRetry: Bool {
+        canEdit && selected.isEmpty && deliverySession == store.generation
+            && delivery["ready"].raw as? Bool == true && delivery["issue"].missing
+    }
+    private var deliveryPanel: some View {
+        Surface(gap: 6) {
+            DisclosureGroup {
+                ValueLine("Inbox", delivery["recipient"].text)
+                let sender = delivery["sender"].string ?? ""
+                ValueLine("Sender", sender.isEmpty ? "Not configured" : sender)
+                if let issue = delivery["issue"].string { Caption(issue) }
+                else { Caption("Provider acceptance doesn’t confirm inbox delivery.") }
+                if let url = URL(string: "https://resend.com/emails") {
+                    SourceButton(destination: url) {
+                        Label("Open delivery events", systemImage: "arrow.up.right")
+                            .font(.subheadline.weight(.medium)).foregroundStyle(Paint.violet)
+                    }
+                }
+            } label: {
+                Label("Email delivery", systemImage: "envelope.badge")
+                    .font(.subheadline.weight(.medium)).frame(minHeight: 44)
+            }
+            if store.snapshot?.access.preview != nil {
+                Caption("Switch to Owner to manage requests and retry emails.")
+            } else if !delivery["issue"].missing {
+                Caption("Email needs attention. Check the delivery settings above.")
+            } else if delivery["ready"].raw as? Bool == true {
+                Button {
+                    if canRetry { retrySession = store.generation }
+                } label: {
+                    Label(retrying ? "Retrying…" : "Retry pending emails", systemImage: "arrow.clockwise")
+                        .font(.subheadline.weight(.medium)).frame(minHeight: 44)
+                }.disabled(!canRetry).accessibilityIdentifier("support.retry")
+                if !selected.isEmpty { Caption("Clear your selection to retry emails across the inbox.") }
+            }
+            if let retryFeedback { Text(verbatim: retryFeedback).font(.footnote).textSelection(.enabled) }
+        }
+        .alert("Retry pending support emails?", isPresented: Binding(
+            get: { retrySession != nil }, set: { if !$0 { retrySession = nil } }
+        ), presenting: retrySession) { session in
+            Button("Retry emails") { Task { await retryEmails(session) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("This sends any missing owner notifications and customer receipts for up to two of the oldest pending requests across the entire inbox. Filters don’t apply. Owner messages may include screenshots.")
+        }
+    }
+    private struct RetryResponse: Decodable {
+        struct Entry: Decodable {
+            let notified: Bool
+            let receipt: Bool
+            let error: String?
+        }
+        let results: [Entry]
+        var summary: String {
+            guard !results.isEmpty else { return "No pending emails." }
+            let finished = results.filter { $0.notified && $0.receipt && $0.error == nil }.count
+            if finished == results.count {
+                let count = finished == 1 ? "one request" : "\(finished) requests"
+                return "The provider accepted the pending emails for \(count). Check delivery events for the final status."
+            }
+            let issue = results.compactMap(\.error).first ?? "Review delivery events before another retry."
+            if results.count == 1 { return "The request still needs attention. " + issue }
+            let pending = results.count - finished
+            return (pending == 1 ? "One request still needs attention. " : "\(pending) requests still need attention. ") + issue
+        }
+    }
+    private func retryEmails(_ session: UUID) async {
+        guard canRetry, session == store.generation else { return }
+        retrying = true
+        deliverySession = nil
+        retryFeedback = nil
+        defer { retrying = false }
+        do {
+            // Authenticated support mutations use PATCH. Retry returns results instead of a saved flag.
+            let body = try JSONEncoder().encode(["action":"retry"])
+            let response: RetryResponse = try await store.request("support", body: body)
+            guard session == store.generation, !Task.isCancelled else { return }
+            retryFeedback = response.summary
+            await load(more: false)
+        } catch {
+            guard session == store.generation, !Task.isCancelled else { return }
+            retryFeedback = "Couldn’t confirm the retry. Check delivery events and refresh the inbox before trying again."
+        }
+    }
+    private func replyURL(_ row: Datum) -> URL? {
+        guard let email = row["email"].string, email.utf16.count <= 254,
+              email.range(of: #"^[A-Za-z0-9._+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$"#, options: .regularExpression) != nil,
+              let id = row["id"].string, UUID(uuidString: id) != nil else { return nil }
+        var link = URLComponents()
+        link.scheme = "mailto"
+        link.path = email
+        link.queryItems = [URLQueryItem(name: "subject", value: "AURYN support · " + String(id.prefix(8)))]
+        return link.url
+    }
+    @ViewBuilder private func details(_ row: Datum) -> some View {
+        let id = row["id"].text
+        Caption(id + " · " + (row["page"].string ?? "Page unknown"))
+        if let url = replyURL(row) {
+            Button("Draft email reply", systemImage: "arrowshape.turn.up.left") {
+                guard canEdit else { return }
+                openURL(url) { accepted in
+                    if !accepted { notice = "No email app opened. Copy the sender address to draft a reply." }
+                }
+            }.frame(minHeight: 44).disabled(!canEdit).accessibilityIdentifier("support.reply." + id)
+        }
+        ValueLine("Owner notification", row["owner_notified_at"].string.map { stampText($0) } ?? "Pending")
+        ValueLine("Customer receipt", row["receipt_sent_at"].string.map { stampText($0) } ?? "Pending")
+        if let attempts = row["attempts"].numeric {
+            ValueLine("Delivery attempts", number(attempts))
+            if attempts >= 5 && row["receipt_sent_at"].missing {
+                Caption("Automatic retries paused. Use Retry pending emails to process the oldest requests.")
+            }
+        }
+        SupportImage(id: id)
+    }
     private var edit:some View {
         Surface {
-            Kicker(title:"\(selected.count) selected")
+            HStack {
+                Kicker(title:"\(selected.count) selected")
+                Spacer()
+                Button("Clear selection") { selected.removeAll() }.frame(minHeight: 44)
+            }
             LabeledContent("Status") { picker("Status",states,$newStatus,change:true).labelsHidden() }
             LabeledContent("Priority") { picker("Priority",priorities,$newPriority,change:true).labelsHidden() }
             Toggle("Reassign",isOn:$assign)
             if assign { TextField("Leave blank to unassign",text:$owner).textFieldStyle(.roundedBorder) }
-            Button("Update selected") { confirm = true }.buttonStyle(.borderedProminent)
-                .disabled((newStatus.isEmpty && newPriority.isEmpty && !assign) || owner.utf16.count > 120 || store.snapshot?.access.preview != nil)
+            Button("Update selected") { confirm = true }.buttonStyle(.borderedProminent).tint(Paint.button).foregroundStyle(Color.white)
+                .disabled((newStatus.isEmpty && newPriority.isEmpty && !assign) || owner.utf16.count > 120 || !canEdit)
         }
     }
     private func ticket(_ row:Datum) -> some View {
@@ -315,26 +481,26 @@ struct SupportInbox: View {
                 if selected.contains(id) { selected.remove(id) }
                 else if selected.count < 50 { selected.insert(id) }
             } label: {
-                HStack {
-                    Image(systemName:selected.contains(id) ? "checkmark.circle.fill" : "circle")
-                    Text(row["category"].text).font(.headline).foregroundStyle(Color.primary)
+                HStack(alignment: .firstTextBaseline) {
+                    Image(systemName:selected.contains(id) ? "checkmark.circle.fill" : "circle").accessibilityHidden(true)
+                    Text(row["category"].text).font(.subheadline.weight(.medium)).foregroundStyle(Color.primary)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Text(human(row["priority"].text)).font(.caption.bold()).foregroundStyle(row["priority"].text == "urgent" ? Paint.loss : Paint.green)
+                    Text(human(row["priority"].text)).font(.caption.weight(.medium)).foregroundStyle(row["priority"].text == "urgent" ? Paint.loss : Paint.green)
                 }.frame(minHeight:44)
             }.accessibilityValue(selected.contains(id) ? "Selected" : "Not selected")
-            Caption(row["email"].text + " · " + stampText(row["created_at"].string))
+            Caption(row["email"].text + " · " + stampText(row["created_at"].string)).textSelection(.enabled)
             Text(row["message"].text).font(.subheadline).textSelection(.enabled)
             ValueLine(human(row["status"].text),row["assignee"].string ?? "Unassigned")
             DisclosureGroup("Request details") {
-                Caption(id)
-                ValueLine("Receipt",row["receipt_sent_at"].string.map { stampText($0) } ?? "Unconfirmed")
-                SupportImage(id:id)
+                details(row)
             }
         }.id(id)
     }
     private func load(more:Bool) async {
-        guard store.snapshot?.access.owner == true else { return }
+        guard store.snapshot?.access.owner == true, store.snapshot?.demo == false else { return }
         let token = UUID()
+        deliverySession = nil
         sequence = token
         working = true
         defer { if sequence == token { working = false } }
@@ -346,13 +512,15 @@ struct SupportInbox: View {
         do {
             let page:Datum = try await store.request("support",args)
             guard sequence == token,!Task.isCancelled,search == filters else { return }
+            delivery = page["delivery"]
+            deliverySession = store.generation
             rows += page["requests"].list
             cursor = page["nextCursor"].string ?? ""
             notice = nil
         } catch { if sequence == token && !Task.isCancelled { notice = failureText(error) } }
     }
     private func submit() async {
-        guard !selected.isEmpty,selected.count <= 50,store.snapshot?.access.owner == true else { return }
+        guard canEdit, !selected.isEmpty, selected.count <= 50 else { return }
         var fields:[String:Any] = ["ids":Array(selected)]
         if !newPriority.isEmpty { fields["priority"] = newPriority }
         if !newStatus.isEmpty { fields["status"] = newStatus }
@@ -385,7 +553,8 @@ private struct SupportImage: View {
                         else { message = "No screenshot available." }
                     } catch { message = failureText(error) }
                 }
-            }.disabled(reading)
+            }.frame(minHeight: 44).disabled(reading)
+            if reading { WaitingLine("Checking for a screenshot") }
             if !message.isEmpty { Caption(message) }
         }
     }
