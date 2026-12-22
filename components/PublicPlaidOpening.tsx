@@ -374,6 +374,22 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
                 Explore the demo <ArrowRight size={17} aria-hidden="true" />
               </a>
             </div>
+            <a
+              href="/AURYN-Sample-30.pdf"
+              download
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: 44,
+                gap: 8,
+                color: "inherit",
+                textDecoration: "underline",
+                textUnderlineOffset: 4,
+              }}
+            >
+              <FileSearch size={17} aria-hidden="true" /> Read a sample research
+              report · PDF
+            </a>
           </div>
           <div data-atlas-art="" aria-hidden="true">
             <img

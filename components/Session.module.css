@@ -377,3 +377,11 @@
   background: #5745a9;
   color: white;
 }
+
+:global(#auryn-app) .auth.auth[data-plaid-page="access"] .main :global(.mp-auth-heading) {
+  text-align: center;
+  margin: 0 auto 22px;
+}
+.auth .main :global(.mp-auth-heading img) {display:block;margin:0 auto 12px}
+.auth .main :global(.mp-auth-heading h1) {font-weight:700;letter-spacing:-.035em}
+.auth .main :global(.mp-auth-heading p) {font-size:15px;margin-top:6px}

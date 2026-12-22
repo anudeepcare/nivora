@@ -22,6 +22,7 @@ type Rule = {
   };
 };
 type Event = {
+  source_url?: string;
   event_key?: string | null;
   rule_key?: string | null;
   id: string;
@@ -428,6 +429,15 @@ export default function AlertCenter() {
                     </Link>
                   )}
                   <p>{e.detail}</p>
+                  {e.source_url?.startsWith("https://") && (
+                    <a
+                      href={e.source_url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >
+                      Read original source ↗
+                    </a>
+                  )}
                   <small>
                     {quoteTime(e.created_at)}
                     {e.read_at ? " · Read" : ""}

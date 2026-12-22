@@ -43,6 +43,7 @@ async function run(accounts, accepted = true) {
   };
   const budget = { open: () => true, remaining: () => 36 };
   const modules = {
+    "smart-scan": { smartScan: async () => 0 },
     "access-server": {
       accessDb: () => db,
       getAccess: async (id) => {

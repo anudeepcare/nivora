@@ -81,14 +81,22 @@ async function processOne(db: SupabaseClient, job: Work) {
       if (!event) return done("skipped");
       const rule = requireResult(event).data?.rule_key;
       if (!rule) return done("skipped");
+      if (
+        rule.startsWith("internal:smart") &&
+        (!s.automatic ||
+          !s.smart ||
+          s.smart.mode === "Off" ||
+          !access.features.portfolio ||
+          process.env.AURYN_SMART_ALERTS !== "enabled" ||
+          rule === "internal:smart-inbox")
+      )
+        return done("skipped");
+      if (rule === "internal:smart-news" && !access.features.news)
+        return done("skipped");
       // A preset subscriber gets holding moves in-app and by push. The
       // closing letter is the only scheduled email. Never spend a mail slot
       // on a filtered event, even when it was queued before a preference edit.
-      if (
-        s.dailyEmailOnly &&
-        job.channel === "email" &&
-        rule !== "internal:portfolio-brief"
-      )
+      if (job.channel === "email" && rule !== "internal:portfolio-brief")
         return done("skipped");
       if (
         rule === "internal:portfolio-brief" &&
@@ -146,6 +154,43 @@ async function processOne(db: SupabaseClient, job: Work) {
       target = device.target as AlertTarget;
       original = device.fingerprint;
     }
+    let body = job.detail;
+    if (
+      !test &&
+      job.channel === "email" &&
+      process.env.AURYN_SMART_ALERTS === "enabled" &&
+      s.smart &&
+      s.smart.mode !== "Off"
+    ) {
+      const recent = await db
+        .from("auryn_alert_events")
+        .select("title,detail,event_key")
+        .eq("user_id", id)
+        .gte("created_at", new Date(Date.now() - 86400000).toISOString())
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (!recent.error) {
+        const highlights = new Set<string>();
+        for (const row of recent.data ?? []) {
+          if (
+            !/^(monthly|filing|atlas|valuation|earnings|news|weight):/.test(
+              row.event_key,
+            )
+          )
+            continue;
+          if (row.event_key.startsWith("news:") && !access.features.news)
+            continue;
+          highlights.add(
+            (row.title + " · " + row.detail)
+              .replace(/[\r\n]+/g, " ")
+              .slice(0, 170),
+          );
+          if (highlights.size >= 5) break;
+        }
+        if (highlights.size)
+          body += "\nPast 24 hours\n" + [...highlights].join("\n");
+      }
+    }
     // A queued item may have been cancelled while the account, channel
     // or quota was being checked. Never send a revoked or superseded lease.
     const active = requireResult(
@@ -162,7 +207,7 @@ async function processOne(db: SupabaseClient, job: Work) {
     const result = await deliverAlert(target, {
       id: job.id,
       title: job.title,
-      body: job.detail,
+      body,
       preview: s.preview,
       test,
     });

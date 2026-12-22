@@ -568,8 +568,12 @@ export function normalizeEodFundamentals(
       website: safeUrl(g.WebURL),
       logo:
         typeof g.LogoURL === "string" &&
-        /^\/img\/logos\/[A-Za-z0-9/_.-]+$/.test(g.LogoURL)
-          ? "https://eodhd.com" + g.LogoURL
+        /^(?:https:\/\/eodhd\.com)?\/img\/logos\/[A-Za-z0-9/_.-]+$/.test(
+          g.LogoURL,
+        )
+          ? g.LogoURL.startsWith("/")
+            ? "https://eodhd.com" + g.LogoURL
+            : g.LogoURL
           : null,
     },
   };

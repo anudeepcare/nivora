@@ -1,6 +1,7 @@
 "use client";
 
 import { disconnectedSession, mergePriceTick } from "@/lib/live-price";
+import { automaticQuoteInterval } from "@/lib/quote-refresh";
 import { quoteHealth } from "@/lib/quote-health";
 import { readResource } from "@/lib/resource-cache";
 import {
@@ -61,14 +62,20 @@ export function useWorkspaceQuotes(
   const [dataOwner, setDataOwner] = useState(owner);
   const latestData = useRef(data);
   latestData.current = dataOwner === owner ? data : {};
-  const [mode, setMode] = useState<RefreshMode>("balanced");
+  const [mode, setMode] = useState<RefreshMode>("automatic");
   const [checkedAt, setCheckedAt] = useState<string | null>(null);
   useEffect(() => {
     if (scope !== "portfolio" || demo || !owner) return;
     try {
       const saved = localStorage.getItem("auryn-refresh-v1:" + owner);
-      if (saved && saved in refreshIntervals) setMode(saved as RefreshMode);
-    } catch {}
+      setMode(
+        saved && Object.hasOwn(refreshIntervals, saved)
+          ? (saved as RefreshMode)
+          : "automatic",
+      );
+    } catch {
+      setMode("automatic");
+    }
   }, [owner, scope, demo]);
   const changeMode = (value: RefreshMode) => {
     setMode(value);
@@ -271,12 +278,18 @@ export function useWorkspaceQuotes(
     const tick = () => {
       if (document.visibilityState === "visible" && !loading) refresh();
     };
-    const interval = scope === "portfolio" ? refreshIntervals[mode] : 120000;
-    if (!interval) return;
+    const fixed =
+      scope === "portfolio" && mode !== "automatic"
+        ? refreshIntervals[mode]
+        : null;
+    if (fixed === 0) return;
+    const symbols = (JSON.parse(key) as string[][]).flat();
     let last = Date.now();
     const due = () => {
       if (
-        Date.now() - last >= interval &&
+        (Date.now() < last ||
+          Date.now() - last >=
+            (fixed ?? automaticQuoteInterval(symbols, Date.now()))) &&
         document.visibilityState === "visible" &&
         !loading
       ) {
@@ -284,13 +297,13 @@ export function useWorkspaceQuotes(
         tick();
       }
     };
-    const timer = setInterval(due, Math.min(interval, 60000));
+    const timer = setInterval(due, 60000);
     document.addEventListener("visibilitychange", due);
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", due);
     };
-  }, [demo, loading, refresh, scope, mode]);
+  }, [demo, loading, refresh, scope, mode, key]);
   const live = useLivePrices(
     groups.flat(),
     !!demo || (scope === "portfolio" && mode !== "live"),

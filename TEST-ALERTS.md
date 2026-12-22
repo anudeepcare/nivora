@@ -1,6 +1,8 @@
-# Test AURYN alerts in release 21
+# Test AURYN alerts in release 22
 
-[Set up portfolio alerts and prepare for TestFlight](AURYN-Launch-21.md)
+**Production pilot only.** Staging uses isolated test data with outbound delivery disabled. Review [environment variables](ENVIRONMENTS.md) first.
+
+[Set up portfolio alerts and prepare for TestFlight](AURYN-Launch-22.md)
 
 **Test email** and **Test push** queue a channel test. **Check rules** on iOS and **Check now** on web evaluate custom rules. Only scheduled checks generate the portfolio alerts below. A queued request does not confirm delivery.
 
@@ -8,7 +10,7 @@
 
 ## Turn on portfolio alerts
 
-Follow [the server setup](ALERTS.md), including the queue migration introduced with Web 19. Existing pilots reuse the same schedule. Install Native 21 after upgrading the server. Both clients share one account.
+Follow [the server setup](ALERTS.md), including the queue migration introduced with Web 19. Existing pilots reuse the same schedule. Install Native 22 after upgrading the server. Both clients share one account.
 
 Verify that Vercel Production has `AURYN_ALERT_PILOT=enabled` and the Supabase job `auryn-notifications-pilot` runs every five minutes. Email also needs `RESEND_API_KEY` and a verified sender in `AURYN_ALERT_FROM` or `AURYN_SUPPORT_FROM`. Keep credentials on the server. Redeploy after changing production variables.
 
@@ -54,7 +56,7 @@ Create a **Daily price drop** alert on a stock you follow. Enter **10** for a dr
 1. In [Apple Developer](https://developer.apple.com/account/resources/identifiers/list), enable **Push Notifications** for the explicit identifier `com.auryninvest.companion`. Use your developer team and refresh any manual provisioning profiles.
 2. In [Keys](https://developer.apple.com/account/resources/authkeys/list), create or reuse an Apple Push Notifications service signing key. Use a key authorized for the sandbox when testing from Xcode and production for TestFlight. The server uses one signing key at a time. Keep the .p8 file private. Save the Key ID and Team ID.
 3. Open [Vercel production environment variables](https://vercel.com/anudeeppaleru/nivora/settings/environment-variables). Add `AURYN_APNS_TEAM_ID`, `AURYN_APNS_KEY_ID` and `AURYN_APNS_PRIVATE_KEY` for Production. Paste the entire .p8 text as the private key, including its first and last lines. Mark the private key sensitive. Verify the configured topic matches the signing identifier. Redeploy the latest production build. Never send the key in chat or copy it into Xcode.
-4. Native 21 has push signing configured by default. Open `Auryn.xcodeproj`, choose the same team in Signing & Capabilities and run Debug on a real iPhone.
+4. Native 22 has push signing configured by default. Open `Auryn.xcodeproj`, select **AURYN Production**, choose the same team in Signing & Capabilities and run Debug on a real iPhone.
 5. Sign in. Open **Tools → Alerts → Alert delivery**. Save any changes. Tap **Enable on this device**, grant permission and choose **Test push on this device**. Confirm and background the app. Check that tapping the notification opens the inbox after you unlock. Disconnect an unused browser to avoid receiving duplicate notifications on the same phone.
 
 ## If nothing arrives

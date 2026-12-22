@@ -9,6 +9,8 @@ export async function GET(request: Request) {
       .from("auryn_documents")
       .select("kind,key,body,created_at,updated_at")
       .eq("user_id", user.id);
+    const key = new URL(request.url).searchParams.get("key");
+    if (key && kind === "note") query = query.eq("key", key);
     if (kind) query = query.eq("kind", kind);
     const r = await query
       .not("key", "like", "internal:%")

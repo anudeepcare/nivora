@@ -9,6 +9,7 @@ import type { QuoteRows } from "./portfolio-quotes";
 
 type Run = ReturnType<typeof createAlertRun>;
 type Settings = {
+  smart?: import("./smart-policy").Smart;
   digest: boolean;
   portfolioDrop: number;
   zone: string;
@@ -288,15 +289,24 @@ async function portfolio(
     !run.open()
   )
     return 0;
+  const smart =
+    settings.smart && settings.smart.mode !== "Off" ? settings.smart : null;
   const threshold = settings.portfolioDrop;
   const dropKey = "portfolio:" + market.day;
+  const escalation =
+    smart &&
+    threshold > 0 &&
+    threshold < 5 &&
+    (await pending(db, user, "internal:portfolio", "portfolio5:" + market.day));
+  const firstDropPending =
+    threshold > 0 && (await pending(db, user, "internal:portfolio", dropKey));
   const briefKey = "portfolio-brief:" + market.day;
   const movesEnabled = settings.holdingMoves === true;
   const drop =
     Number.isFinite(threshold) &&
     threshold >= 0.01 &&
     threshold <= 100 &&
-    (await pending(db, user, "internal:portfolio", dropKey));
+    (smart && threshold < 5 ? escalation : firstDropPending);
   const brief =
     settings.portfolioBrief === true &&
     market.minutes >= market.close &&
@@ -401,10 +411,15 @@ async function portfolio(
       ? day.movePct
       : null;
   const events: Event[] = [];
-  if (drop && pct != null && pct <= -threshold + 1e-10) {
+  if (
+    drop &&
+    pct != null &&
+    pct <= -threshold + 1e-10 &&
+    (firstDropPending || (escalation && pct <= -5))
+  ) {
     events.push({
       rule_key: "internal:portfolio",
-      event_key: dropKey,
+      event_key: escalation && pct <= -5 ? "portfolio5:" + market.day : dropKey,
       symbol: "ACCOUNT",
       title: "Stock holdings down " + Math.abs(pct).toFixed(2) + "%",
       detail:
@@ -414,17 +429,68 @@ async function portfolio(
     });
   }
   if (brief && moves.length) {
+    const extra: string[] = [];
+    if (smart) {
+      if (smart.amounts && pct != null && day?.move != null)
+        extra.push(
+          "Estimated change · " +
+            day.move.toLocaleString("en-US", {
+              style: "currency",
+              currency: "USD",
+            }),
+        );
+      for (const bench of ["SPY", "QQQ"]) {
+        if (!run.open() || !run.remaining()) break;
+        try {
+          const b = await run.quote(bench);
+          const change = dayMove(bench, b.quote, now.getTime());
+          if (
+            b.company.symbol === bench &&
+            b.quote.currency === "USD" &&
+            change !== null &&
+            b.quote.asOf &&
+            usQuoteClock(Date.parse(b.quote.asOf)).minutes <= market.close
+          )
+            extra.push(
+              bench +
+                " ETF · " +
+                signedPct(change) +
+                (pct !== null
+                  ? " · Relative " + signedPct(pct - change).replace("%", " pp")
+                  : ""),
+            );
+        } catch {
+          /* Optional market context. */
+        }
+      }
+      if (day && smart.amounts)
+        for (const driver of [...day.gainers, ...day.decliners]
+          .sort((a, b) => Math.abs(b.move) - Math.abs(a.move))
+          .slice(0, 3)) {
+          extra.push(
+            driver.symbol +
+              " · " +
+              signedPct(driver.changePct) +
+              " · " +
+              driver.move.toLocaleString("en-US", {
+                style: "currency",
+                currency: "USD",
+              }),
+          );
+        }
+    }
     events.push({
       rule_key: "internal:portfolio-brief",
       event_key: briefKey,
       symbol: "ACCOUNT",
       title: "Daily portfolio insights",
-      detail: insights(
-        market.day,
-        moves,
-        symbols.length,
-        moves.length === symbols.length ? pct : null,
-      ),
+      detail:
+        insights(
+          market.day,
+          moves,
+          symbols.length,
+          moves.length === symbols.length ? pct : null,
+        ) + (extra.length ? "\n" + extra.join("\n") : ""),
     });
   }
   if (movesEnabled) {

@@ -1,4 +1,5 @@
 "use client";
+import PortfolioLens from "./PortfolioLens";
 import HoldingImpact from "./HoldingImpact";
 import AllocationDial from "./AllocationDial";
 import DecisionAttention from "./DecisionAttention";
@@ -25,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { DeviceBrief } from "./LocalInsight";
 import { useEffect, useRef, useState } from "react";
 import { FeatureGate } from "./Access";
 import AccountBalances from "./AccountBalances";
@@ -62,6 +64,7 @@ import {
   WealthStrip,
 } from "./WorkspaceShared";
 export function Portfolio() {
+  const [shock, setShock] = useState(-10);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [focus, setFocus] = useState("Holdings");
   // On phones Performance is a separate tab. Preserve its chart and selected
@@ -243,6 +246,61 @@ export function Portfolio() {
         <WealthStrip state={state} portfolio className={reference.snapshot} />
       </div>
       <Coverage state={state} />
+      {quotes.ready && model.invested > 0 && (
+        <PortfolioLens
+          items={model.allocations}
+          missing={model.unpriced.length}
+        />
+      )}
+      {quotes.ready && model.invested > 0 && (
+        <details style={{ padding: "12px 0" }}>
+          <summary style={{ fontWeight: 650, cursor: "pointer" }}>
+            What if my holdings move?
+          </summary>
+          <p>
+            Apply one hypothetical change to all priced holdings. Cash, managed
+            balances, debt and unpriced holdings are excluded.
+          </p>
+          <label>
+            Price change · {shock}%
+            <input
+              type="range"
+              min="-50"
+              max="50"
+              step="1"
+              style={{
+                width: "100%",
+                minHeight: 44,
+                accentColor: "var(--portfolio-basket)",
+              }}
+              value={shock}
+              onChange={(e) => setShock(Number(e.target.value))}
+            />
+          </label>
+          <p aria-live="polite">
+            Change{" "}
+            <strong>{amount((model.invested * shock) / 100, "USD")}</strong> ·
+            Resulting holdings{" "}
+            <strong>{amount(model.invested * (1 + shock / 100), "USD")}</strong>
+          </p>
+          <DeviceBrief
+            key={JSON.stringify([
+              shock,
+              model.invested,
+              model.allocations.map((x) => x.weight),
+            ])}
+            text={
+              "Hypothetical uniform change " +
+              shock +
+              "%. Largest priced weights: " +
+              model.allocations
+                .slice(0, 5)
+                .map((x) => x.symbol + " " + x.weight + "%")
+                .join(", ")
+            }
+          />
+        </details>
+      )}
       {quotes.ready && model.allocations.length > 0 && (
         <HoldingImpact
           items={model.allocations}
@@ -473,6 +531,7 @@ export function Portfolio() {
                     quotes.changeMode(e.target.value as typeof quotes.mode)
                   }
                 >
+                  <option value="automatic">Automatic</option>
                   <option value="balanced">Every 5 min</option>
                   <option value="live">Every 2 min</option>
                   <option value="hourly">Hourly</option>

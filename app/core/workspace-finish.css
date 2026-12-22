@@ -178,13 +178,13 @@
   background:
     radial-gradient(
       ellipse at top left,
-      color-mix(in srgb, var(--card) 82%, #ab95fa),
+      color-mix(in srgb, var(--card) 82%, #7da3e4),
       transparent 72%
     ),
     linear-gradient(
       130deg,
       var(--card),
-      color-mix(in srgb, var(--card) 88%, #70dabd)
+      color-mix(in srgb, var(--card) 88%, #90bef1)
     );
   border: 0;
   border-radius: 18px;
@@ -590,7 +590,7 @@
   font-weight: 750;
   line-height: 1;
   letter-spacing: -0.025em;
-  background: linear-gradient(135deg, #e9e7fe, #d4f6ef);
+  background: #e0ecf8;
   color: #283765;
   -webkit-text-fill-color: #283765;
   text-shadow: none;
@@ -1418,4 +1418,16 @@ html[data-theme="dark"] #auryn-app {
     padding: 4px;
     line-height: 1.25;
   }
+}
+
+#auryn-app [data-edition] section[data-today-summary] {
+  background-image: radial-gradient(ellipse at right top, #15b59a20, transparent 68%);
+}
+#auryn-app [data-edition] .approved-research-home .research-discovery-heading {
+  background-image: linear-gradient(105deg, transparent 24%, #ba619919);
+}
+#auryn-app [data-edition] table {
+  font-variant-numeric: tabular-nums;
+  --line: light-dark(#bfcada, #4a5d79);
+  --muted: light-dark(#424f67, #c7d4e8);
 }

@@ -11,7 +11,7 @@ import { expandedStudies } from "@/lib/technical-expanded";
 import { amount, dateLabel, percent } from "@/lib/format";
 import TechnicalLevels from "./TechnicalLevels";
 import OwnershipPicture from "./OwnershipPicture";
-import Analyst from "./Analyst";
+
 import { Help, DataStamp } from "./Ui";
 
 export function TechnicalPicture({
@@ -147,7 +147,6 @@ export function ThesisPicture({ research: r }: { research: Research }) {
       </div>
       <div className="case-ownership-row">
         <OwnershipPicture research={r} />
-        <Analyst research={r} compact />
       </div>
     </>
   );

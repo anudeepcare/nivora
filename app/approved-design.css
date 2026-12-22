@@ -5,8 +5,8 @@
   --au-paper: light-dark(#fff, #171f2e);
   --au-soft: light-dark(#edf1f8, #202a3b);
   --au-ink: light-dark(#19253b, #f0f4fc);
-  --au-muted: light-dark(#5c6b80, #a3b0c6);
-  --au-line: light-dark(#e0e6f0, #303c50);
+  --au-muted: light-dark(#45546b, #c7d4e8);
+  --au-line: light-dark(#c1ccdc, #495b76);
   --au-blue: light-dark(#345fe7, #94afff);
   --au-blue-soft: light-dark(#eaf0ff, #233352);
   --au-green: light-dark(#087e67, #6bdfb7);
@@ -1046,9 +1046,9 @@
   font-size: 13px;
 }
 #auryn-app .au-table th {
-  font-weight: 400;
+  font-weight: 600;
   color: var(--au-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 #auryn-app .au-table th,
 #auryn-app .au-table td {

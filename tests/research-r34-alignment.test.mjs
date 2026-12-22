@@ -249,6 +249,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
           "FinancingContext",
           "BusinessMap",
           "Analyst",
+          "LocalInsight",
           "DecisionWorkspace",
           "DecisionWatch",
           "ResearchNotes",
@@ -259,6 +260,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
     };
     const render = new Function(...Object.keys(bindings), js);
     const html = renderToStaticMarkup(render(...Object.values(bindings)));
+    assert.match(html, /data-component="LocalInsight"/);
     if (tab === "Thesis") {
       const linked = renderToStaticMarkup(
         render(...Object.values({ ...bindings, reviewingNote: true })),
@@ -273,7 +275,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
     );
     assert.equal(
       (html.match(/data-component="/g) || []).length,
-      tab === "Thesis" ? 3 : tab === "Financials" ? 2 : 1,
+      tab === "Thesis" ? 3 : tab === "Financials" ? 3 : 2,
       tab,
     );
     assert.match(

@@ -5,7 +5,7 @@ export function supportDeliveryStatus(
   const recipient = env.AURYN_SUPPORT_NOTIFY_EMAIL || "support@auryninvest.com";
   const sender = env.AURYN_SUPPORT_FROM || "";
   const issue =
-    env.VERCEL_ENV === "preview"
+    env.VERCEL_ENV === "preview" || env.AURYN_ENVIRONMENT === "staging"
       ? "Email is disabled on preview deployments."
       : env.AURYN_SUPPORT_EMAIL_ENABLED !== "true"
         ? "Support email sending is disabled."

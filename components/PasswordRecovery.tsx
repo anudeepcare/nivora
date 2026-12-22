@@ -12,6 +12,8 @@ export default function PasswordRecovery() {
   const [complete, setComplete] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
+    let active = true;
+    const timer = setTimeout(() => controller.abort(), 15000);
     fetch("/api/auth/recovery", {
       cache: "no-store",
       signal: controller.signal,
@@ -23,11 +25,16 @@ export default function PasswordRecovery() {
           setEmail(response.ok ? value.email : "");
         }
       })
-      .catch(() => {})
+      .catch(() => active && setError("We couldn’t verify your connection."))
       .finally(() => {
-        if (!controller.signal.aborted) setChecking(false);
+        clearTimeout(timer);
+        if (active) setChecking(false);
       });
-    return () => controller.abort();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, []);
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -41,6 +48,7 @@ export default function PasswordRecovery() {
     try {
       const response = await fetch("/api/auth/recovery", {
         method: "POST",
+        signal: AbortSignal.timeout(20000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
@@ -112,6 +120,13 @@ export default function PasswordRecovery() {
           )}
           {checking ? (
             <p role="status">Checking your reset link…</p>
+          ) : !ready && !complete && error ? (
+            <p role="alert">
+              {error}{" "}
+              <button onClick={() => window.location.reload()}>
+                Try again
+              </button>
+            </p>
           ) : !ready && !complete ? (
             <p role="alert">
               This reset link has expired or could not be verified in this

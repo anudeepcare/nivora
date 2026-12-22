@@ -1,3 +1,4 @@
+import { isStaging } from "@/lib/site-metadata";
 import { ImageResponse } from "next/og";
 export const alt = "AURYN — Clear research. A better next move.";
 export const size = { width: 1200, height: 630 };
@@ -46,7 +47,7 @@ export default function Image() {
           </div>
         </div>
         <div style={{ display: "flex", fontSize: 22, color: "#92b4ef" }}>
-          auryninvest.com
+          {isStaging ? "staging.auryninvest.com" : "auryninvest.com"}
         </div>
       </div>
     ),

@@ -519,6 +519,10 @@ export async function eodEnrichment(symbol: string) {
     source: "EODHD",
   };
 }
+export async function alertCIK(symbol: string) {
+  const raw = await fundamentalPayload(symbol, { filter: "General" }, 86400000);
+  return String((raw.General ?? raw).CIK ?? "");
+}
 export async function eodFilings(
   symbol: string,
 ): Promise<{ filings: Filing[]; issues: string[] }> {

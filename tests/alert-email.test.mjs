@@ -30,6 +30,7 @@ async function render(t, message) {
   const old = process.env;
   process.env = {
     VERCEL_ENV: "production",
+    AURYN_ENVIRONMENT: "production",
     RESEND_API_KEY: "fake-local-only",
     AURYN_ALERT_FROM: "sender@example.invalid",
   };

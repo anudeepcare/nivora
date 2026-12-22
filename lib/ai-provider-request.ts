@@ -22,14 +22,60 @@ export async function aiProviderRequest(
         "Content-Type": "application/json",
         Authorization: `Bearer ${key}`,
       },
-      body: JSON.stringify({ ...body, model: models[i] }),
+      body: JSON.stringify({
+        ...economyBody(body, models[i]),
+        model: models[i],
+      }),
     });
     if (
       response.ok ||
-      ![429, 502, 503, 504].includes(response.status) ||
+      ![502, 503, 504].includes(response.status) ||
       i === models.length - 1
     )
       return { response, model: models[i] };
   }
   return { response: response!, model };
+}
+
+// Keep every observation, including conflicting facts. Send field names once.
+export function economyBody(body: Record<string, unknown>, model: string) {
+  if (model !== "gpt-5.4-mini" || typeof body.input !== "string") return body;
+  const input = JSON.parse(body.input);
+  const rows = input.observations;
+  const format = (body.text as { format?: { name?: string } })?.format?.name;
+  const limit =
+    format === "auryn_question"
+      ? 1000
+      : format === "auryn_evidence_review"
+        ? 500
+        : input.format === "snapshot"
+          ? 1300
+          : 2200;
+  const result = {
+    ...body,
+    reasoning: { effort: "none" },
+    max_output_tokens: Math.min(limit, Number(body.max_output_tokens ?? limit)),
+  };
+  if (!Array.isArray(rows) || rows.length < 2) return result;
+  const columns = [
+    "id",
+    "label",
+    "value",
+    "unit",
+    "period",
+    "filed",
+    "passage",
+  ].filter((k) => rows.some((row) => Object.hasOwn(row, k)));
+  if (rows.some((row) => Object.keys(row).some((k) => !columns.includes(k))))
+    return result;
+  const compact = JSON.stringify({
+    ...input,
+    observations: {
+      columns,
+      rows: rows.map((row) => columns.map((k) => row[k] ?? null)),
+    },
+  });
+  return compact.length < body.input.length
+    ? { ...result, input: compact }
+    : result;
 }

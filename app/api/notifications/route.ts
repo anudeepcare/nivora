@@ -118,6 +118,10 @@ async function respond(request: Request, write: boolean) {
       rights.features.advanced;
     const ready = deliveryCapabilities();
     const capabilities = {
+      intelligent:
+        canUse &&
+        rights.features.portfolio &&
+        process.env.AURYN_SMART_ALERTS === "enabled",
       automatic: canUse,
       portfolio: canUse && rights.features.portfolio,
       portfolioPreset: canUse && rights.features.portfolio === true,
@@ -216,6 +220,17 @@ async function respond(request: Request, write: boolean) {
       // A save from an earlier app can omit either opt-in. Preserve a prior
       // choice only while its prerequisites and verified recipient still match.
       // Explicit false always wins, and disabling automatic checks clears both.
+      if (settings.smart === undefined)
+        settings.smart = (await readSettings()).settings.smart;
+      else if (settings.smart.mode !== "Off" && !capabilities.intelligent)
+        throw new HttpError("Automatic monitoring is unavailable.");
+      if (settings.smart && !settings.automatic) settings.smart.mode = "Off";
+      if (settings.smart?.mode && settings.smart.mode !== "Off") {
+        settings.holdingMoves = false;
+        delete settings.dailyMovePush;
+      }
+      if (settings.email && settings.portfolioBrief)
+        settings.dailyEmailOnly = true;
       const legacyMoves = !Object.hasOwn(action.settings, "holdingMoves");
       const legacyBrief =
         !Object.hasOwn(action.settings, "portfolioBrief") && settings.email;

@@ -771,13 +771,15 @@ function Login({ initialError }: { initialError: string }) {
           className={`mp-auth-panel ${mode === "reset" ? "mp-reset-panel" : ""}`}
         >
           <div className="mp-auth-heading">
+            <img src="/icon.svg" width="48" height="48" alt="" />
             <h1>
               {mode === "login"
-                ? "Sign in to Auryn"
+                ? "Welcome back"
                 : mode === "signup"
                   ? "Create your workspace"
                   : "Reset your password"}
             </h1>
+            {mode === "login" && <p>Sign in to Auryn</p>}
             {mode === "reset" && (
               <p>We’ll email a link to reset your password.</p>
             )}

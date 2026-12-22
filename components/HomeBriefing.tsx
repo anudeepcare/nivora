@@ -1,4 +1,6 @@
 "use client";
+import DailyDesk from "./DailyDesk";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
@@ -246,6 +248,41 @@ export default function HomeBriefing({
           {observed && <small>Quotes {quoteTime(observed, true, now)}</small>}
         </span>
       </header>
+      {ordered.length > 0 && (
+        <DailyDesk
+          href={companyHref}
+          moves={day.moves.map((m) => ({
+            symbol: m.symbol,
+            fact: amount(m.impact, "USD") + " estimated contribution",
+            source:
+              (q[m.symbol]?.stale ? "Older price · " : "") +
+              (q[m.symbol]?.asOf || "Quote time unavailable"),
+          }))}
+          weights={
+            pricedTotal > 0
+              ? [...exposure]
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([symbol, value]) => ({
+                    symbol,
+                    fact:
+                      percent((value / pricedTotal) * 100) +
+                      " of priced investments",
+                    source: q[symbol]?.asOf || "Quote time unavailable",
+                  }))
+              : []
+          }
+          events={eventRows.map((x) => ({
+            symbol: x.symbol,
+            fact: x.kind,
+            source: x.date,
+          }))}
+          news={allHeadlines.map((x) => ({
+            symbol: x.symbol,
+            fact: x.title,
+            source: x.date,
+          }))}
+        />
+      )}
       <section
         className="home-command-bar"
         aria-label="AURYN daily command center"

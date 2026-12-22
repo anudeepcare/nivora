@@ -627,8 +627,14 @@ html[data-theme="dark"]
   main#content
   [data-atlas] {
   --blend: linear-gradient(115deg, #143142, #17233c 58%, #241e49);
-  &:is([data-atlas="moves"], [data-atlas="wealth"], [data-atlas="pace"], [data-atlas="signals"]) {
-    --blend: linear-gradient(to bottom, transparent 22%, var(--card) 115%),
+  &:is(
+    [data-atlas="moves"],
+    [data-atlas="wealth"],
+    [data-atlas="pace"],
+    [data-atlas="signals"]
+  ) {
+    --blend:
+      linear-gradient(to bottom, transparent 22%, var(--card) 115%),
       linear-gradient(to right, #302b60, #192942, #123c46);
     @media (prefers-contrast: more), (forced-colors: active) {
       --blend: var(--card);

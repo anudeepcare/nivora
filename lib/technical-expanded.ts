@@ -62,8 +62,9 @@ export function expandedStudies(
       else if (dx.length > n) adx = (adx! * (n - 1) + dx.at(-1)!) / n;
     }
   }
+  const validVolume = (b: Candle) => Number.isFinite(b.volume) && b.volume > 0;
   const avgVolume =
-    rows.length >= 21
+    rows.length >= 21 && rows.slice(-21).every(validVolume)
       ? rows.slice(-21, -1).reduce((s, b) => s + b.volume, 0) / 20
       : 0;
   const bb = studies.bands,
@@ -109,7 +110,7 @@ export function expandedStudies(
     adx,
     atr,
     atrPct: atr != null && last ? (atr / last.close) * 100 : null,
-    obv: rows.some((b) => b.volume > 0) ? obv : null,
+    obv: rows.length >= 2 && rows.every(validVolume) ? obv : null,
     relativeVolume: avgVolume > 0 && last ? last.volume / avgVolume : null,
     bandwidth: bb && bb.mid > 0 ? (width / bb.mid) * 100 : null,
     percentB:

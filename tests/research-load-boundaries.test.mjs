@@ -22,7 +22,7 @@ test("inactive heavy research evidence modules are dynamic import boundaries, no
     "DecisionWatch",
     "TimingContext",
     "OwnershipPicture",
-    "Analyst",
+    "LocalInsight",
     "OptionsDesk",
   ]) {
     assert.ok(

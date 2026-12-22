@@ -143,7 +143,7 @@ const TechnicalPicture = dynamic(() =>
   import("./ResearchDetails").then((module) => module.TechnicalPicture),
 );
 const OwnershipPicture = dynamic(() => import("./OwnershipPicture"));
-const Analyst = dynamic(() => import("./Analyst"));
+const LocalInsight = dynamic(() => import("./LocalInsight"));
 import { groupHistory } from "@/lib/chart-period";
 const DcaResearch = dynamic(() => import("./DcaResearch"), {
   loading: () => <PanelProgress label="Loading Pace" />,
@@ -291,7 +291,7 @@ export default function Research({ symbol }: { symbol: string }) {
   refreshQuote.current = latestQuote.refresh;
   useEffect(() => {
     if (demo || !baseResearch) return;
-    return startQuotePolling(() => refreshQuote.current());
+    return startQuotePolling(() => refreshQuote.current(), undefined, [symbol]);
   }, [symbol, demo, baseResearch]);
   const live = useLivePrices([symbol], !!demo || !baseResearch);
   const retainedQuote = useRef<{ symbol: string; quote: Quote | undefined }>({
@@ -443,6 +443,10 @@ export default function Research({ symbol }: { symbol: string }) {
         setChoices((previous) => ({ ...previous, [id]: index })),
     };
   }
+  const [backTab, rememberTab] = useState<{
+    ticker: string;
+    section: Section;
+  }>();
   const researchNavigation = useRef<HTMLElement>(null);
   const revealSelection = useCallback(() => {
     const navigation = researchNavigation.current;
@@ -492,7 +496,10 @@ export default function Research({ symbol }: { symbol: string }) {
     next: (typeof tabs)[number],
     anchor?: "peer-comparison",
   ) => {
-    if (next !== tab) setExpandedCompany(null);
+    if (next !== tab) {
+      rememberTab({ ticker: symbol, section: tab });
+      setExpandedCompany(null);
+    }
     if (next === "Technicals" || next === "Snapshot")
       setRetainedCharts((old) => (old.includes(next) ? old : [...old, next]));
     setTab(next);
@@ -892,6 +899,7 @@ export default function Research({ symbol }: { symbol: string }) {
     >
       <header
         data-company-mast=""
+        data-auryn-banner="stock"
         className={`${experience.stockHeader} ${headerPaceStyles.header}`}
         data-quote-expanded={expandedCompany === symbol}
       >
@@ -1145,24 +1153,68 @@ export default function Research({ symbol }: { symbol: string }) {
             <ChevronRight size={19} aria-hidden="true" />
           </button>
         </div>
-        {availableLenses.map((lens) => (
-          <button
-            key={lens.label}
-            data-section={lens.sections[0]}
-            aria-current={activeLens.label === lens.label ? "page" : undefined}
-            aria-controls={
-              destination(lens) === "Snapshot"
-                ? "research-overview"
-                : "research-content"
-            }
-            onClick={() => switchTab(destination(lens))}
-          >
-            <ResearchTabIcon section={lens.sections[0]} />
-            {lens.label}
-          </button>
-        ))}
+        {availableLenses
+          .filter((lens) =>
+            ["Atlas", "Pace", "Scenarios", "Technicals"].includes(lens.label),
+          )
+          .map((lens) => (
+            <button
+              key={lens.label}
+              data-section={lens.sections[0]}
+              aria-current={
+                activeLens.label === lens.label ? "page" : undefined
+              }
+              aria-controls={
+                destination(lens) === "Snapshot"
+                  ? "research-overview"
+                  : "research-content"
+              }
+              onClick={() => switchTab(destination(lens))}
+            >
+              <ResearchTabIcon section={lens.sections[0]} />
+              {lens.label === "Technicals"
+                ? "Chart"
+                : lens.label === "Scenarios"
+                  ? "Value"
+                  : lens.label}
+            </button>
+          ))}
+        <select
+          className="auryn-more32"
+          aria-label="More research views"
+          value={activeLens.label}
+          onChange={(e) => {
+            const next = availableLenses.find(
+              (l) => l.label === e.target.value,
+            );
+            if (next) switchTab(destination(next));
+          }}
+        >
+          {availableLenses.map((l) => (
+            <option key={l.label} value={l.label}>
+              More · {l.label}
+            </option>
+          ))}
+        </select>
       </nav>
+      {backTab?.ticker === symbol &&
+        visible.includes(backTab.section) &&
+        backTab.section !== tab && (
+          <button
+            className="button"
+            type="button"
+            onClick={() => switchTab(backTab.section)}
+          >
+            ← Back to{" "}
+            {backTab.section === "Snapshot" ? "Atlas" : backTab.section}
+          </button>
+        )}
       {evidenceToolbar}
+      <LocalInsight
+        key={r.company.symbol}
+        research={r}
+        features={access.features}
+      />
       <div id="research-overview" hidden={tab !== "Snapshot"}>
         {(tab === "Snapshot" || retainedCharts.includes("Snapshot")) && (
           <FeatureGate
@@ -1203,6 +1255,22 @@ export default function Research({ symbol }: { symbol: string }) {
           className={`approved-evidence-body au-stack ${deskLayout.content}`}
           data-desk={tab}
         >
+          {access.features.advanced &&
+            access.features.business &&
+            !reviewingNote && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  const url = new URL(window.location.href);
+                  url.searchParams.set("view", "notes");
+                  window.history.replaceState(null, "", url);
+                  switchTab("Thesis");
+                }}
+              >
+                My notes & thesis ↗
+              </button>
+            )}
           {/* A first visit can suspend while a lens downloads. Keep the
               company header and section controls available during that load. */}
           <Suspense
@@ -1427,7 +1495,7 @@ export default function Research({ symbol }: { symbol: string }) {
                       views={[
                         {
                           title: "Business context & assistant",
-                          shortTitle: "Business & assistant",
+                          shortTitle: "Business",
                           content: (
                             <>
                               <BusinessMap
@@ -1435,7 +1503,6 @@ export default function Research({ symbol }: { symbol: string }) {
                                 research={r}
                                 preview={!!demo}
                               />
-                              <Analyst research={r} compact />
                             </>
                           ),
                         },
@@ -1460,7 +1527,10 @@ export default function Research({ symbol }: { symbol: string }) {
                           content: (
                             <>
                               <FeatureGate feature="advanced">
-                                <ResearchNotes research={r} />
+                                <ResearchNotes
+                                  key={r.company.symbol}
+                                  research={r}
+                                />
                               </FeatureGate>
                               <CompanyBrief research={r} />
                             </>

@@ -143,6 +143,14 @@ test("production-only dispatcher, simulated web push, APNs and transactional ema
   for (const target of [browser, ios, mail])
     assert.equal(await deliverAlert(target, message), "disabled");
   process.env.VERCEL_ENV = "production";
+  process.env.AURYN_ENVIRONMENT = "staging";
+  assert.deepEqual(deliveryCapabilities(), disabled);
+  for (const target of [browser, ios, mail])
+    assert.equal(await deliverAlert(target, message), "disabled");
+  process.env.AURYN_ENVIRONMENT = "production";
+  process.env.AURYN_APNS_TOPIC = "com.auryninvest.companion.staging";
+  assert.equal(deliveryCapabilities().ios, false);
+  process.env.AURYN_APNS_TOPIC = "com.auryninvest.companion";
   assert.deepEqual(deliveryCapabilities(), {
     ios: true,
     web: true,

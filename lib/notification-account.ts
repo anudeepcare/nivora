@@ -16,6 +16,7 @@ export function verifiedMailbox(user: User | undefined | null) {
 export function online() {
   return (
     process.env.VERCEL_ENV === "production" &&
+    process.env.AURYN_ENVIRONMENT === "production" &&
     process.env.AURYN_ALERT_PILOT === "enabled"
   );
 }

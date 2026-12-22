@@ -921,16 +921,28 @@ test("help and methodology show their publication date without internal release 
       React.createElement("a", { ...props, href: "/" }, children),
     DocumentBack: () => null,
   });
-  for (const id of ["help", "methodology", "terms"]) {
+  for (const id of ["help", "methodology", "terms", "privacy"]) {
     const html = renderToStaticMarkup(
       React.createElement(LegalDocument, { id }),
     );
-    assert.match(html, /Updated November 4, 2026/);
-    assert.match(html, /data-document-version="continuation-20261104"/);
+    if (id === "privacy") {
+      for (const detail of [
+        "OpenAI",
+        "SentiSense",
+        "Apple Push Notification service",
+        "Resend",
+        "lock screen",
+        "disconnect a device",
+      ]) {
+        assert.ok(html.includes(detail), detail);
+      }
+    }
+    assert.match(html, /Updated December 21, 2026/);
+    assert.match(html, /data-document-version="auryn-20261221"/);
     const visible = html.replace(/<[^>]*>/g, " ");
     assert.doesNotMatch(
       visible,
-      /continuation-20261104|evidence-lenses-v1|lib\/decision-research/,
+      /auryn-20261221|continuation-20261104|evidence-lenses-v1|lib\/decision-research/,
     );
   }
 });

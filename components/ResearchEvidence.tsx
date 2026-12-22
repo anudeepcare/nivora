@@ -2,13 +2,7 @@
 import evidenceScroll from "./EvidenceScroll.module.css";
 import { customerText } from "@/lib/customer-language";
 import { useMemo, useState, type ReactNode } from "react";
-import {
-  ArrowUpRight,
-  CalendarDays,
-  Sparkles,
-  Users,
-  Building2,
-} from "lucide-react";
+import { ArrowUpRight, CalendarDays, Users, Building2 } from "lucide-react";
 import type { Research, Filing } from "@/lib/types";
 import type { EodNews } from "@/lib/eodhd";
 import { amount, percent, dateLabel } from "@/lib/format";
@@ -20,7 +14,7 @@ import {
   upcomingEstimates,
 } from "@/lib/evidence-display";
 import { InvestmentCase } from "./ResearchSummary";
-import Analyst from "./Analyst";
+
 import { useGrow } from "./GrowCompany";
 export function ProviderMetrics({
   research: r,
@@ -709,8 +703,7 @@ function CorporateActions({ symbol }: { symbol: string }) {
   );
 }
 export function ResearchThesis({ research: r }: { research: Research }) {
-  const [ai, setAi] = useState(false),
-    e = r.evidence,
+  const e = r.evidence,
     crypto = r.company.assetType === "crypto";
   return (
     <div className="au-stack">
@@ -755,27 +748,6 @@ export function ResearchThesis({ research: r }: { research: Research }) {
         </>
       )}
       <NewsAndFilings research={r} />
-      <section className="au-panel">
-        <div className="au-between">
-          <div>
-            <h2>
-              <Sparkles size={19} /> Evidence analyst
-            </h2>
-            <p className="au-caption">
-              Ask for a sourced interpretation of this research. Generation
-              requires a separately configured AI budget.
-            </p>
-          </div>
-          <button
-            className="button"
-            aria-expanded={ai}
-            onClick={() => setAi((x) => !x)}
-          >
-            {ai ? "Close analyst" : "Open analyst"}
-          </button>
-        </div>
-        {ai && <Analyst research={r} />}
-      </section>
     </div>
   );
 }

@@ -1,4 +1,6 @@
 "use client";
+import ReportButton from "./ReportButton";
+import { DeviceBrief } from "./LocalInsight";
 import { useState, useEffect } from "react";
 import type { PeerCandidate } from "@/lib/market-context";
 import type { Research } from "@/lib/types";
@@ -58,6 +60,64 @@ export default function ResearchCompare({
   }
   return (
     <section className="compare-workspace">
+      {items.length > 1 && (
+        <ReportButton
+          label="Comparison PDF"
+          make={() => ({
+            name: "Comparison",
+            date: new Date().toISOString(),
+            sheets: [
+              {
+                title: "Company comparison",
+                sub: "Quote currencies and times may differ · report observations",
+                rows: items.map((i) => ({
+                  label: i.company.symbol,
+                  value: [
+                    i.company.name,
+                    i.quote.price ?? "Unavailable",
+                    i.quote.currency,
+                    i.quote.asOf,
+                    i.quote.stale ? "Older quote" : "",
+                    i.snapshot?.valuation,
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
+                })),
+              },
+            ],
+          })}
+        />
+      )}
+      <DeviceBrief
+        key={
+          items.length > 1
+            ? items
+                .map((i) =>
+                  [
+                    i.company.symbol,
+                    i.retrievedAt,
+                    i.snapshot?.valuation,
+                    ...(i.snapshot?.risks || []),
+                  ].join(" "),
+                )
+                .join("\n")
+            : ""
+        }
+        text={
+          items.length > 1
+            ? items
+                .map((i) =>
+                  [
+                    i.company.symbol,
+                    i.retrievedAt,
+                    i.snapshot?.valuation,
+                    ...(i.snapshot?.risks || []),
+                  ].join(" "),
+                )
+                .join("\n")
+            : ""
+        }
+      />
       <header className="section-head">
         <div>
           <span className="eyebrow">Side by side</span>

@@ -1,10 +1,14 @@
-# AURYN Web 21
+# AURYN Web 22
 
-[Set up portfolio alerts and prepare for TestFlight](AURYN-Launch-21.md)
+**Before deployment** · [Set production and staging variables](ENVIRONMENTS.md) · [Configure account deletion](ACCOUNT-DELETION.md) · [iOS release checklist](APP-STORE.md)
+
+Set AURYN_ENVIRONMENT separately for Vercel Production and Preview. Hosted builds require a matching Supabase project, its public key and a server-side service key. Keep staging disconnected from production data. This is the standalone web root or `apps/web` in the private workspace. Use a single private repository for changes. Release 22 updates the automatic quote interval to two minutes during scheduled market windows or for saved /USD pairs and 15 minutes otherwise. A user's manual preference can override the web portfolio schedule.
+
+[Set up portfolio alerts and prepare for TestFlight](AURYN-Launch-22.md)
 
 **Private source for local review · December 21, 2026**
 
-## Web 21
+## Web 22
 
 Signed-in displays request `/api/quotes?symbols=APP&sessions=1`. Only the premarket and after-hours windows for eligible equities use the delayed extended endpoint. Quotes for dated reports and automated rules use the original request and separate cache keys. A provider can charge quote units for a secondary lookup when extended data is missing. Access denials, missing coverage and server errors have backoff handling. No new provider key is included.
 
@@ -34,17 +38,17 @@ From **Portfolio → bell → Enable portfolio updates** on iOS or **Alerts → 
 
 ## Server setup
 
-The reviewed production pilot still needs both December 21 migrations in order. Pilots already running Web 19 or 20 with both updates applied need no new migration. A release 18 pilot with the privacy migration already applied still needs `supabase/migrations/202612210002_daily_email_only.sql` before deploying Web 21. Back up the database first. Reuse the existing scheduled job. For other starting points see [the setup guide](ALERTS.md). Use [the delivery checklist](TEST-ALERTS.md) to check an eligible test account. Keep APNs and email credentials on the server. This handoff does not deploy code, change a database or send alerts.
+The reviewed production pilot still needs both December 21 migrations in order. Pilots already running Web 19 or 20 with both updates applied need no new migration. A release 18 pilot with the privacy migration already applied still needs `supabase/migrations/202612210002_daily_email_only.sql` before deploying Web 22. Back up the database first. Reuse the existing scheduled job. For other starting points see [the setup guide](ALERTS.md). Use [the delivery checklist](TEST-ALERTS.md) to check an eligible test account. Keep APNs and email credentials on the server. This handoff does not deploy code, change a database or send alerts.
 
 ## Local verification
 
 | Check | Result |
 | --- | --- |
-| Node 24 | 2,940 passed with zero failures and zero skipped. |
-| Production build | Next.js compiled and type-checked the site. The build warned that the Next.js ESLint plugin was absent. Separate ESLint checks passed with zero warnings allowed on the changed TypeScript, TSX and test files. |
-| APIs | Built notification routes and API suites passed with simulated users, data and delivery. Production isolation checks covered 103 traces. |
+| Node 24 | 2,951 passed with zero failures and zero skipped. |
+| Production build | Next.js compiled and type-checked the site. The build warned that the Next.js ESLint plugin was absent. The configured ESLint and Prettier checks passed. |
+| APIs | Built notification routes and API suites passed with simulated users, data and delivery. Production isolation checks covered 106 traces. |
 | Queue | Web 19 verification included applying the queue migration twice in isolated PGlite. This release leaves that migration unchanged. Tests cover two iOS devices, one web device, day rollover, duplicate prevention, independent inbox events, opt-out, email suppression and null-event tests. |
-| Browser | Local Chromium checked 150 states across 24 demo routes at 320, 390, 768 and 1,180 CSS pixels. Each width included eight research sections. A Chromium renderer crashed during the initial 320 px pass. All 33 states at that width passed when rerun separately. No page overflow or uncaught application errors were reported in the completed passes. A separate local fixture verified the preset, local scan time and two simulated provider receipts across four time zones. |
+| Browser | Local Chromium passed 150 state checks at 320, 390, 768 and 1,180 CSS pixels. Separate tests checked the staging banner and manifest. An isolated alert component with synthetic responses verified enrollment, local times in four time zones, and simulated push and email status. |
 
 These checks do not establish live sign-in, provider accuracy, performance on an iPhone, Safari rendering, push receipt or mailbox delivery. The browser checks sampled nested interactions. They cannot establish that every combination of menus and account states has been exercised.
 
@@ -60,7 +64,7 @@ Both archives use the v8 growth-review rule introduced on the web in release 17.
 
 The website now uses the same report cutoff, exchange session, currency and completed observations as the native calculator for the affected technical studies. The paired source comparison covered 42 fixed reports with and without a position. All 84 decisions, contribution multiples and explanations matched, as did 6,826 reported statement numbers. Missing inputs can yield a matching unavailable result. This checks two implementations against identical inputs. It does not verify market providers, all securities or the currently deployed site.
 
-The apps still have separate presentation code. Run the paired comparison whenever a model changes, before shipping the corresponding app and website together. From the extracted native directory with Node 24, run `node Review/VerifySharedModels.mjs /path/to/extracted-web`. Web 21 already includes the changes in the older parity patch.
+The apps still have separate presentation code. Run the paired comparison whenever a model changes, before shipping the corresponding app and website together. From the extracted native directory with Node 24, run `node Review/VerifySharedModels.mjs /path/to/extracted-web`. Web 22 already includes the changes in the older parity patch.
 
 ## Email and push
 

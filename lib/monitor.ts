@@ -52,6 +52,7 @@ export function createAlertRun(
     open,
     remaining: () => remaining,
     quote: shared(quote),
+    extended: shared((symbol: string) => quote(symbol, { sessions: true })),
     report: shared(research),
     news: shared(eodNews),
     calendar: shared(async (symbol) => {

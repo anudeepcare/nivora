@@ -293,6 +293,7 @@ function researchMarkup(issues = [], options = {}) {
     "EarningsPrep",
     "EarningsReview",
     "ResearchNotes",
+    "LocalInsight",
     "ResearchCompare",
     "ComparisonCharts",
     "TargetsEstimates",

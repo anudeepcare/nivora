@@ -52,3 +52,23 @@ test("stochastic, directional movement and 20-session momentum use completed obs
   assert.equal(short.stochasticK, null);
   assert.equal(short.roc20, null);
 });
+
+test("volume gaps withhold only the studies whose windows use them", () => {
+  for (const volume of [null, undefined, 0, -1, NaN, Infinity]) {
+    for (const index of [
+      0,
+      bars.length - 21,
+      bars.length - 2,
+      bars.length - 1,
+    ]) {
+      const rows = bars.map((bar, i) =>
+        i === index ? { ...bar, volume } : bar,
+      );
+      const values = m.expandedStudies(rows, "2026-04-01");
+      assert.equal(values.relativeVolume, index === 0 ? 1 : null);
+      assert.equal(values.obv, null);
+      assert.equal(values.atr, 3);
+    }
+  }
+  assert.equal(m.expandedStudies(bars.slice(0, 1), "2026-04-01").obv, null);
+});

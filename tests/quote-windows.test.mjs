@@ -309,7 +309,7 @@ test("Private API serves premarket quotes only after access and budget checks, w
       return Response.json({
         dailyRateLimit: 10000,
         apiRequests: 100,
-        apiRequestsDate: new Date().toISOString().slice(0, 10),
+        apiRequestsDate: new Date(pre).toISOString().slice(0, 10),
       });
     if (path === "/api/us-quote-delayed" || path.startsWith("/api/real-time/"))
       reads.push([path, opts.cache]);

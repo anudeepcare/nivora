@@ -691,8 +691,9 @@ export function Portfolio() {
               value={quotes.mode}
               onChange={(e) => quotes.changeMode(e.target.value as RefreshMode)}
             >
+              <option value="automatic">Automatic</option>
               <option value="balanced">Every 5 minutes</option>
-              <option value="live">Live</option>
+              <option value="live">Every 2 minutes</option>
               <option value="hourly">Hourly</option>
               <option value="manual">Manual</option>
             </select>

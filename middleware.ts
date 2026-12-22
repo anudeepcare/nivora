@@ -4,6 +4,13 @@ import { isProductPage } from "./lib/page-routing";
 import { allowedPreview } from "./lib/presentation/preview";
 /** Emit an actual 404 before App Router streaming can commit a 200 response. */
 export function middleware(request: NextRequest) {
+  // Catch a staging artifact accidentally assigned a production alias (or vice versa).
+  const environment = process.env.NEXT_PUBLIC_AURYN_ENVIRONMENT;
+  const host = request.nextUrl.hostname.toLowerCase();
+  if ((environment === "staging" && ["www.auryninvest.com", "auryninvest.com"].includes(host)) ||
+      (environment === "production" && host === "staging.auryninvest.com")) {
+    return new NextResponse("Deployment mismatch.", {status: 503, headers: {"Cache-Control": "no-store"}});
+  }
   const path = request.nextUrl.pathname;
   if (request.method === "GET") {
     const target = authReturnPath(path, request.nextUrl.searchParams);

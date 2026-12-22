@@ -1,10 +1,18 @@
-# AURYN 21 · Portfolio alerts and iPhone release
+# AURYN · Release 22 · Portfolio alerts and TestFlight
 
-**December 21, 2026 · Private release candidate · Native 0.21.0 (24)**
+**December 21, 2026 · Private source · 0.22.0 (26) · Push signing enabled**
+
+## Choose a team and environment
+
+Apple's enrollment confirmation and your paid developer team must be visible before testing push on an iPhone. Open [Membership](https://developer.apple.com/account/), then refresh your Apple Account in Xcode settings. Select the enrolled team under **Auryn target → Signing & Capabilities**. Keep automatic signing on. The Personal Team shown in the earlier build error cannot sign push-enabled builds.
+
+**AURYN Staging** has a separate ID and can run the examples before the test project is set up. It never sends alerts from the Preview server. **AURYN Production** connects to live services. Use only an approved pilot account for real device delivery. [Environment mapping](ENVIRONMENTS.md) and [App Store checklist](APP-STORE.md).
+
+For public release, review [Apple’s guidelines](https://developer.apple.com/app-store/review/guidelines/) 3.2.1(viii) and 5.1.1(ix) with the actual product scope. Confirm who can submit AURYN before committing to a seller identity. Individual enrollment lists your legal name as the seller.
 
 ## The current installation
 
-The production scheduler is active. A read-only check found 12 successful schedule runs in an hour, two email jobs marked sent in 48 hours, no registered iOS devices and no accounts enrolled in the holding-move preset. Production had the Apple topic but lacked the three APNs credentials below. The queue trigger does not yet support the two December 21 updates. These observations describe the installation at review time. This package changes nothing in production.
+At the earlier pilot check the production scheduler was active. A read-only check found 12 successful schedule runs in an hour, two email jobs marked sent in 48 hours, no registered iOS devices and no accounts enrolled in the holding-move preset. Production had the Apple topic but lacked the three APNs credentials below. The queue trigger does not yet support the two December 21 updates. These observations describe the installation at review time. This package changes nothing in production.
 
 ## One-time owner setup
 
@@ -18,13 +26,13 @@ The production scheduler is active. A read-only check found 12 successful schedu
    | `AURYN_APNS_PRIVATE_KEY` | Entire multiline .p8 file including its first and last lines. Mark sensitive. |
    | `AURYN_APNS_TOPIC` | Verify it matches the signed bundle ID exactly. Already present at review. |
 
-3. **Supabase.** Back up the database. In the intended project, apply the two Web 21 files below in order. Review the queue cleanup before running. It cancels pending messages that conflict with delivery preferences. The existing schedule is already active. Do not add another cron job.
+3. **Supabase.** Back up the database. In the intended project, apply the two existing web migration files below in order. Review the queue cleanup before running. It cancels pending messages that conflict with delivery preferences. The existing schedule is already active. Do not add another cron job.
 
    - `supabase/migrations/202612210001_alert_privacy.sql`
    - `supabase/migrations/202612210002_daily_email_only.sql`
 
-4. **Server.** Deploy the reviewed Web 21 source privately to the intended production project after the migrations. Preserve the existing pilot and email configuration. Check that `/auryn-release.json` reports `auryn-mobile-20261221-r21` and that the scheduler endpoint still receives requests. Real notifications are disabled on local and preview deployments. Keep the source private.
-5. **iPhone.** Open `Auryn.xcodeproj` in Xcode and select your team under Signing & Capabilities. Verify the provisioning profile includes Push Notifications. The device entitlement is configured for sandbox in Debug and production in Release. Run Debug on an iPhone. Repeat the test below on a TestFlight build before releasing. Simulator results alone cannot verify delivery for this app.
+4. **Server.** Set AURYN_ENVIRONMENT=production in Vercel Production, configure the deletion workflow and validate the separate Preview configuration first. Deploy the reviewed Web 22 source privately to the intended production project after the migrations. Preserve the existing pilot and email configuration. Check that `/auryn-release.json` reports `auryn-mobile-20261221-r22` and that the scheduler endpoint still receives requests. Real notifications are disabled on local and preview deployments. Keep the source private.
+5. **iPhone.** Verify `bash PUSH.command status` reports enabled. Open `Auryn.xcodeproj` in Xcode, select **AURYN Production** and select the team enrolled in the Apple Developer Program under Signing & Capabilities. Verify the provisioning profile includes Push Notifications. The device entitlement is configured for sandbox in Debug and production in Release. Run Debug on an iPhone. Repeat the test below on a TestFlight build before releasing. Simulator results alone cannot verify delivery for this app.
 
 ## Test in five steps
 
@@ -44,5 +52,5 @@ The production scheduler is active. A read-only check found 12 successful schedu
 ## Before submitting to the App Store
 
 - Complete a signed Release archive, review the combined Xcode privacy report with dependencies, reconcile App Store privacy answers, and run TestFlight on a physical iPhone. Test opt-out, another account, sign-out, a denied permission and no connection. Confirm private information stays hidden by default.
-- The reviewed iOS code offers account creation. I found no in-app path to initiate account deletion. Resolve this and verify what data is retained or removed before submission. See [Apple’s account deletion guidance](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/).
+- Set AURYN_DELETION_DAYS to a processing window your team can meet. Test in-app initiation, manual completion and user confirmation as described in [Account deletion](ACCOUNT-DELETION.md). See [Apple’s account deletion guidance](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/).
 - Google and X can be offered by the app. Review guideline 4.8 for an equivalent privacy-preserving login option, such as Sign in with Apple, or confirm an applicable exception. Review financial-app eligibility and data redistribution rights for the intended public offering. See [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) and [APNs setup](https://developer.apple.com/help/account/capabilities/communicate-with-apns-using-authentication-tokens/).

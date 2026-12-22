@@ -1,3 +1,4 @@
+import { smartScan } from "@/lib/smart-scan";
 import { accessDb, getAccess } from "@/lib/access-server";
 import { privateJson, HttpError, failure } from "@/lib/server";
 import { backgroundWork } from "@/lib/provider-budget";
@@ -52,6 +53,8 @@ export async function POST(request: Request) {
             portfolioBrief:
               portfolio && settings.email && settings.portfolioBrief,
           };
+          if (!portfolio || process.env.AURYN_SMART_ALERTS !== "enabled")
+            delete options.smart;
           try {
             const result = await checkAlerts(
               db,
@@ -75,6 +78,20 @@ export async function POST(request: Request) {
             const summary = await checkBrief(db, id, options, run);
             unavailable += summary.failed;
           }
+          if (
+            portfolio &&
+            settings.smart &&
+            process.env.AURYN_SMART_ALERTS === "enabled" &&
+            run.open()
+          )
+            unavailable += await smartScan(
+              db,
+              id,
+              settings.smart,
+              run,
+              !!access.features.news,
+              settings.zone,
+            );
         });
       } catch {
         unavailable++;

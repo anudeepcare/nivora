@@ -4,8 +4,16 @@ export type QuoteRows = Record<
   string,
   { company?: Company; quote?: Quote; error?: string }
 >;
-export type RefreshMode = "balanced" | "live" | "hourly" | "manual";
-export const refreshIntervals: Record<RefreshMode, number> = {
+export type RefreshMode =
+  | "automatic"
+  | "balanced"
+  | "live"
+  | "hourly"
+  | "manual";
+export const refreshIntervals: Record<
+  Exclude<RefreshMode, "automatic">,
+  number
+> = {
   balanced: 300000,
   live: 120000,
   hourly: 3600000,

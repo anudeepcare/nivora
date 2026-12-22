@@ -17,7 +17,9 @@ import {
 } from "@/lib/alert-browser";
 import styles from "./AlertDelivery.module.css";
 
+import { initialSmart, type Smart } from "@/lib/smart-policy";
 type Preferences = PortfolioPreferences & {
+  smart?: Smart;
   digest: boolean;
   portfolioDrop: number;
   quiet: boolean;
@@ -39,6 +41,7 @@ type Delivery = {
   recentTests?: TestReceipt[];
   settings: Preferences;
   capabilities: {
+    intelligent?: boolean;
     email: boolean;
     automatic: boolean;
     portfolio?: boolean;
@@ -234,10 +237,17 @@ export default function AlertDelivery({ owner }: { owner: string }) {
     caps?.portfolio === true &&
     typeof data?.settings.portfolioBrief === "boolean";
   const automatic = caps?.automatic && settings?.automatic;
-  const email = caps?.email && settings?.email;
+
   const devices = data?.devices ?? [];
   const connected = devices.some((d) => d.platform === "web" && d.id === local);
-  const preset = data && portfolioPreset(data.settings, data.capabilities);
+  const smart = settings?.smart ?? initialSmart;
+  const intelligent = smart.mode !== "Off";
+  const updateSmart = (changes: Partial<Smart>) =>
+    patch({ smart: { ...smart, ...changes } });
+  const preset =
+    intelligent || data?.capabilities.intelligent
+      ? null
+      : data && portfolioPreset(data.settings, data.capabilities);
   const offerBrowser = !!(caps?.web && caps.vapid && !issue && !connected);
   const otherPush = devices.some((d) => caps?.[d.platform] && d.id !== local);
   const label = !data
@@ -268,6 +278,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
     if (!next.automatic) {
       // A hidden validation error must never block an opt-out. Cancel any
       // unsaved threshold edit and retain the last accepted value.
+      if (next.smart) next.smart = { ...next.smart, mode: "Off" };
       next.portfolioDrop = data?.settings.portfolioDrop ?? 0;
       setDropText(undefined);
     }
@@ -507,7 +518,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                 {preset.email
                   ? preset.dailyEmailOnly
                     ? "One closing email with stock names and moves. No individual alert emails."
-                    : "Your email setting includes individual 5% moves and one closing brief."
+                    : "One closing email with stock names and moves."
                   : "Email is unavailable."}{" "}
                 {offerBrowser
                   ? "Allow notifications for push on this browser."
@@ -581,6 +592,139 @@ export default function AlertDelivery({ owner }: { owner: string }) {
             >
               <fieldset disabled={!!busy}>
                 <legend>Alert preferences</legend>
+                {(caps.intelligent || intelligent) && (
+                  <fieldset className={styles.portfolio}>
+                    <legend>Intelligent alerts</legend>
+                    <label>
+                      Monitoring style{" "}
+                      <select
+                        value={smart.mode}
+                        onChange={(e) => {
+                          const mode = e.target.value as Smart["mode"];
+                          if (mode === "Off") {
+                            updateSmart({ mode });
+                            return;
+                          }
+                          if (!intelligent) setDropText("3");
+                          patch({
+                            smart: { ...smart, mode },
+                            automatic: true,
+                            holdingMoves: false,
+                            dailyMovePush: false,
+                            ...(!intelligent
+                              ? {
+                                  quiet: true,
+                                  start: "22:00",
+                                  end: "07:00",
+                                  portfolioDrop: 3,
+                                  preview: false,
+                                }
+                              : {}),
+                          });
+                        }}
+                      >
+                        {["Off", "Essential", "Balanced", "Comprehensive"].map(
+                          (x) => (
+                            <option
+                              key={x}
+                              disabled={x !== "Off" && !caps.intelligent}
+                            >
+                              {x}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                    </label>
+                    <small>
+                      Balanced monitors saved holdings, watchlist and favorites.
+                      Essential raises ordinary moves to 10%. Comprehensive adds
+                      analyst, technical and insider updates. Switching on
+                      replaces the first-move rule, sets a 3% portfolio drop,
+                      hides previews and enables quiet hours from 10 PM to 7 AM.
+                      Save to apply.
+                    </small>
+                    {intelligent && (
+                      <>
+                        <label>
+                          Favorites · up to 20 symbols
+                          <input
+                            value={smart.favorites}
+                            maxLength={400}
+                            placeholder="APP, VST, BTC/USD"
+                            onChange={(e) =>
+                              updateSmart({ favorites: e.target.value })
+                            }
+                          />
+                        </label>
+                        <label>
+                          First push{" "}
+                          <select
+                            value={smart.threshold}
+                            onChange={(e) =>
+                              updateSmart({ threshold: Number(e.target.value) })
+                            }
+                          >
+                            {[5, 10, 15, 20].map((x) => (
+                              <option key={x} value={x}>
+                                ±{x}%
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          Stock weight{" "}
+                          <select
+                            value={smart.weight}
+                            onChange={(e) =>
+                              updateSmart({ weight: Number(e.target.value) })
+                            }
+                          >
+                            {[10, 15, 20, 25, 30, 50, 100].map((x) => (
+                              <option value={x} key={x}>
+                                {x === 100 ? "Off" : x + "%"}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        {(
+                          [
+                            ["watch", "Include watchlist"],
+                            ["news", "Material news"],
+                            ["filings", "SEC filings"],
+                            [
+                              "research",
+                              "Pace, Atlas, valuation, earnings and range",
+                            ],
+                            [
+                              "overnight",
+                              "Overnight crypto pushes during allowed hours",
+                            ],
+                            [
+                              "amounts",
+                              "Include estimated dollar impact in alerts and email",
+                            ],
+                          ] as const
+                        ).map(([k, label]) => (
+                          <label key={k} className={styles.switch}>
+                            {label}
+                            <input
+                              type="checkbox"
+                              checked={smart[k]}
+                              onChange={(e) =>
+                                updateSmart({ [k]: e.target.checked })
+                              }
+                            />
+                          </label>
+                        ))}
+                        <small>
+                          3% moves stay in the inbox. Higher levels escalate
+                          once per direction. Up to six routine smart pushes per
+                          day. Reviews rotate and may miss brief moves.
+                        </small>
+                      </>
+                    )}
+                  </fieldset>
+                )}
                 <label className={styles.switch}>
                   <span>
                     Automatic checks
@@ -607,27 +751,30 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                 </label>
                 <label className={styles.switch}>
                   <span>
-                    Email alerts
+                    Daily closing email
                     <small>
-                      {settings.dailyEmailOnly
-                        ? "Only the closing email is on. Change this under Schedule and privacy."
-                        : caps.email
-                          ? settings.email
-                            ? data.settings.email
-                              ? "Uses your verified account email."
-                              : "Save preferences to reveal Test email."
-                            : "Enable and save to send a test email."
-                          : "Email unavailable. Check that your account email is verified."}
+                      One summary around 4:30 PM Central on covered US trading
+                      days. No individual alert emails. Requires automatic
+                      checks and a verified address.
                     </small>
                   </span>
                   <input
                     type="checkbox"
-                    disabled={!caps.email && !settings.email}
-                    checked={settings.email}
-                    onChange={(e) => patch({ email: e.target.checked })}
+                    disabled={
+                      (!caps.email || !automatic || !showBrief) &&
+                      !settings.email
+                    }
+                    checked={settings.email && !!settings.portfolioBrief}
+                    onChange={(e) =>
+                      patch({
+                        email: e.target.checked,
+                        portfolioBrief: e.target.checked,
+                        dailyEmailOnly: e.target.checked,
+                      })
+                    }
                   />
                 </label>
-                {(showMoves || showBrief) && (
+                {showMoves && !intelligent && (
                   <fieldset className={styles.portfolio}>
                     <legend>Portfolio alerts</legend>
                     {showMoves && (
@@ -645,43 +792,10 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                         onChange={(holdingMoves) => patch({ holdingMoves })}
                       />
                     )}
-                    {showBrief && (
-                      <PortfolioOption
-                        title="Daily portfolio email"
-                        detail={
-                          settings.dailyEmailOnly
-                            ? "Get stock names and moves after the US close on weekdays with fresh prices. Turning this off also turns off email."
-                            : "US stock moves after the market closes, including early closes. Requires fresh prices. Includes tickers and percentages even with push previews off."
-                        }
-                        requirement={
-                          automatic && email
-                            ? ""
-                            : automatic
-                              ? "Requires email alerts."
-                              : email
-                                ? "Requires automatic checks."
-                                : "Requires automatic checks and email."
-                        }
-                        checked={settings.portfolioBrief === true}
-                        onChange={(portfolioBrief) => patch({ portfolioBrief })}
-                      />
-                    )}
                   </fieldset>
                 )}
                 <details className={styles.schedule}>
                   <summary>Schedule and privacy</summary>
-                  {(settings.dailyEmailOnly ||
-                    (caps.portfolioPreset &&
-                      settings.email &&
-                      settings.portfolioBrief)) && (
-                    <PortfolioOption
-                      title="Closing email only"
-                      detail="Turn off to receive individual alert emails and enabled recaps too. You can always request a test email."
-                      requirement=""
-                      checked={settings.dailyEmailOnly === true}
-                      onChange={(dailyEmailOnly) => patch({ dailyEmailOnly })}
-                    />
-                  )}
                   {settings.automatic && (
                     <>
                       <label className={styles.switch}>

@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
+import { deploymentFor } from "./lib/deployment.ts";
+const deployment = deploymentFor(process.env);
 const config: NextConfig = {
+  env: { NEXT_PUBLIC_AURYN_ENVIRONMENT: deployment.environment },
   reactStrictMode: true,
   devIndicators: false,
   outputFileTracingRoot: process.cwd(),

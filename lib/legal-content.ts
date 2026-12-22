@@ -2,8 +2,8 @@ import { SUPPORT_EMAIL } from "./site-metadata.ts";
 export const legalConfiguration = {
   operator: process.env.NEXT_PUBLIC_AURYN_OPERATOR || "AURYN",
   contact: process.env.NEXT_PUBLIC_AURYN_SUPPORT_EMAIL || SUPPORT_EMAIL,
-  updated: "November 4, 2026",
-  version: "continuation-20261104",
+  updated: "December 21, 2026",
+  version: "auryn-20261221",
 };
 export type DocumentId =
   | "terms"
@@ -108,8 +108,16 @@ export const documents: Record<
         text: "This device stores session information and preferences such as appearance, text size and motion. Account-saved research settings include style, depth, chart period, sorting and visible overview cards. Some caches and research tools retain local state. Clearing site data or removing an installed web app can remove device-only information. Confirm server-saved holdings before doing so.",
       },
       {
-        title: "AI processing",
-        text: "When you explicitly request AI research, the research input and supplied context may be transmitted to the configured AI provider. Do not assume that AI output is accurate or that a source citation validates its interpretation. Provider processing and retention depend on the operator’s actual configuration.",
+        title: "AI research",
+        text: "When you ask a question, AURYN sends the question, ticker and selected public evidence to OpenAI to generate an answer. Research briefs use public company evidence. If you include public news, AURYN also sends your search topic and ticker to SentiSense. Keep personal information out of questions and search topics. Check AI responses against the sources.",
+      },
+      {
+        title: "Portfolio alerts and delivery",
+        text: "When you turn on automatic alerts, AURYN uses your rules, saved holdings and market data to check for changes. We store alert settings, your selected time zone, alert history and delivery records, including test results, with your account. For push alerts we store an installation ID and an Apple device token or browser subscription. Apple Push Notification service or your browser’s push service delivers the message. For email alerts, Resend processes the verified account email and message, which may include portfolio details.",
+      },
+      {
+        title: "Notification controls",
+        text: "Open Alerts to disconnect a device, stop emails or turn off automatic checks. If you enable push details, financial information can appear on the lock screen of each connected device. Disconnect a device before giving it to someone else. If you signed out offline, check your connected devices again when online.",
       },
       {
         title: "Service providers and sharing",
@@ -117,7 +125,7 @@ export const documents: Record<
       },
       {
         title: "Your controls and requests",
-        text: "You can edit or remove saved positions and watchlist entries through the application and change device preferences. Account deletion, data access and correction requests must be handled by this deployment’s operator. A contact address is shown below when configured. No automatic retention deadline is promised by this private release.",
+        text: "You can remove saved holdings and watchlist entries in the app. To request deletion of your account and associated data, open Account on iOS or Settings on the web and choose Delete account. When available, this shows the processing time before you confirm. The operator processes requests manually and confirms completion by email. Records required by law may be retained. Use Contact for access or correction requests.",
       },
       {
         title: "Security and changes",

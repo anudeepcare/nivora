@@ -34,7 +34,9 @@ const lifespan = 300;
 const timeout = 4500;
 const settingsURL = "https://www.auryninvest.com/alerts";
 const isProduction = () =>
-  typeof window === "undefined" && process.env.VERCEL_ENV === "production";
+  typeof window === "undefined" &&
+  process.env.VERCEL_ENV === "production" &&
+  process.env.AURYN_ENVIRONMENT === "production";
 const mailbox = (value: string) =>
   value.length <= 254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value);
 
@@ -144,7 +146,7 @@ function appleConfig() {
     !pem ||
     !/^[A-Z0-9]{10}$/.test(team) ||
     !/^[A-Z0-9]{10}$/.test(kid) ||
-    !/^[A-Za-z0-9.-]{1,255}$/.test(topic)
+    topic !== "com.auryninvest.companion"
   )
     return null;
   try {
@@ -244,8 +246,21 @@ function dailyInsights(body: string) {
 // All visual elements are part of the message. No external fonts, imagery,
 // user-specific URL parameters or client-side tracking are needed.
 function alertHTML(title: string, body: string) {
-  const details =
-    title === "Daily portfolio insights" ? dailyInsights(body) : null;
+  const [overview, ...lines] = body.split("\n");
+  const main =
+    title === "Daily portfolio insights" ? dailyInsights(overview) : null;
+  const details = main
+    ? main +
+      lines
+        .map((line) =>
+          line === "Past 24 hours"
+            ? '<h2 style="font-size:18px;margin:24px 0 10px">Past 24 hours</h2>'
+            : '<p style="font-size:15px;line-height:22px;padding:10px 0;margin:0;border-bottom:1px solid #a6b5ca55">' +
+              escapeEmail(line) +
+              "</p>",
+        )
+        .join("")
+    : null;
   const settings = escapeEmail(settingsURL);
   return `<!doctype html>
 <html lang="en">
@@ -279,6 +294,7 @@ function alertHTML(title: string, body: string) {
         <tr><td align="left" style="padding:20px;font-size:16px;line-height:24px;overflow-wrap:anywhere;word-break:break-word">
           ${details ?? `<p style="margin:0">${escapeEmail(body).replace(/\r\n?|\n/g, "<br>")}</p>`}
           <a href="${settings}" style="display:inline-block;margin:24px 0 0;padding:12px 24px;border-radius:12px;background:#5341c6;color:white;text-decoration:none;font-size:16px;line-height:22px;font-weight:600">View alerts</a>
+          ${lines.length && main ? '<a href="https://www.auryninvest.com/portfolio" style="margin-left:16px;color:#5483bb">Open portfolio →</a>' : ""}
         </td></tr>
       </table>
       <p class="muted" style="font-size:14px;line-height:21px;margin:18px 12px;color:#505a73">Manage your alerts or turn off email updates in

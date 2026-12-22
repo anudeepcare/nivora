@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-export const SITE_URL = "https://www.auryninvest.com";
+export const isStaging =
+  process.env.NEXT_PUBLIC_AURYN_ENVIRONMENT === "staging";
+export const SITE_URL = isStaging
+  ? "https://staging.auryninvest.com"
+  : "https://www.auryninvest.com";
 export const SUPPORT_EMAIL = "support@auryninvest.com";
 export const publicPages: Record<
   string,
@@ -76,7 +80,9 @@ export function routeMetadata(path: string): Metadata {
   const page = publicPages[path];
   if (!page)
     return {
-      title: "AURYN · Your workspace",
+      title: isStaging
+        ? "AURYN Staging · Your workspace"
+        : "AURYN · Your workspace",
       robots: { index: false, follow: false },
       alternates: { canonical: undefined },
       openGraph: {
@@ -87,8 +93,9 @@ export function routeMetadata(path: string): Metadata {
   const url = SITE_URL + path;
   return {
     ...page,
+    title: isStaging ? "Staging · " + page.title : page.title,
     alternates: { canonical: url },
-    robots: { index: true, follow: true },
+    robots: { index: !isStaging, follow: !isStaging },
     openGraph: {
       ...page,
       url,

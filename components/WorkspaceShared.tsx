@@ -245,7 +245,7 @@ export function WealthStrip({
     <>
       <section
         className={className ?? `wealth-strip${portfolio ? " four" : ""}`}
-        aria-label="Portfolio summary"
+        data-auryn-banner="portfolio" aria-label="Portfolio summary"
       >
         <Metric
           label={

@@ -9,6 +9,7 @@ export async function deliverSupport(id: string) {
   if (
     process.env.AURYN_SUPPORT_EMAIL_ENABLED !== "true" ||
     process.env.VERCEL_ENV === "preview" ||
+    process.env.AURYN_ENVIRONMENT === "staging" ||
     !key ||
     !from ||
     !to

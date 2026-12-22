@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site-metadata";
+import { isStaging, SITE_URL } from "@/lib/site-metadata";
 export default function robots(): MetadataRoute.Robots {
+  if (isStaging) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/preview/"] },
     sitemap: SITE_URL + "/sitemap.xml",

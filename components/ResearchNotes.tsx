@@ -1,5 +1,7 @@
 "use client";
+import ReportButton from "./ReportButton";
 import { useEffect, useMemo, useState } from "react";
+import { noteHints } from "@/lib/local-insight";
 import Link from "next/link";
 import { thesisMetrics } from "@/lib/thesis-rules";
 import { researchDecision } from "@/lib/decision-research";
@@ -14,7 +16,10 @@ export default function ResearchNotes({ research: r }: { research: Research }) {
     preview = useMemo(() => (demo ? { documents: [] } : undefined), [demo]),
     records = useResource<{
       documents: { key: string; body: Record<string, string> }[];
-    }>("documents?kind=note", preview);
+    }>(
+      "documents?kind=note&key=" + encodeURIComponent(r.company.symbol),
+      preview,
+    );
   const empty = useMemo(
     () => ({
       thesis: "",
@@ -37,11 +42,12 @@ export default function ResearchNotes({ research: r }: { research: Research }) {
     [busy, setBusy] = useState(false),
     [editing, setEditing] = useState(false);
   useEffect(() => {
+    if (editing) return;
     const found = records.data?.documents.find(
       (x) => x.key === r.company.symbol,
     );
     setForm(found ? { ...empty, ...found.body } : empty);
-  }, [records.data, r.company.symbol, empty]);
+  }, [records.data, r.company.symbol, empty, editing]);
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -109,6 +115,31 @@ export default function ResearchNotes({ research: r }: { research: Research }) {
           <h2>My notes</h2>
         </div>
         <div className="note-actions">
+          {!editing && form.thesis && (
+            <ReportButton
+              label="Private memo PDF"
+              make={() => ({
+                name: r.company.symbol + " Private memo",
+                date: new Date().toISOString(),
+                sheets: [
+                  {
+                    title: r.company.symbol + " / Investment memo",
+                    sub: "Private · includes your saved notes",
+                    rows: Object.entries({
+                      Thesis: form.thesis,
+                      Risk: form.counterargument,
+                      Milestone: form.milestone,
+                      Condition: form.condition,
+                      Review: form.reviewDate,
+                      Status: form.status,
+                    })
+                      .filter(([, value]) => value)
+                      .map(([label, value]) => ({ label, value })),
+                  },
+                ],
+              })}
+            />
+          )}
           <button
             className="button"
             disabled={busy || records.loading || !!records.error}
@@ -163,6 +194,7 @@ export default function ResearchNotes({ research: r }: { research: Research }) {
           Check saved condition
         </button>
       )}
+      {!demo && !editing && <JournalTimeline research={r} />}
       {records.error && <Notice error>{records.error}</Notice>}
       {message && <Notice>{message}</Notice>}
       {!editing &&
@@ -223,6 +255,29 @@ export default function ResearchNotes({ research: r }: { research: Research }) {
       )}
       {editing && (
         <form id="thesis-editor" className="research-note-form" onSubmit={save}>
+          <button
+            className="button"
+            type="button"
+            disabled={!form.thesis.trim()}
+            onClick={() => {
+              const hints = noteHints(form.thesis);
+              const next = { ...form };
+              for (const k of [
+                "milestone",
+                "condition",
+                "counterargument",
+              ] as const)
+                if (!next[k] && hints[k]) next[k] = hints[k].slice(0, 1500);
+              setMessage(
+                JSON.stringify(next) === JSON.stringify(form)
+                  ? "Include a risk, time horizon or if-condition in the thesis. Existing fields stay unchanged."
+                  : "Review the extracted sentences before saving.",
+              );
+              setForm(next);
+            }}
+          >
+            ✦ Organize my thesis
+          </button>
           <fieldset>
             <legend>Measurable thesis check</legend>
             <label>
@@ -378,5 +433,80 @@ export default function ResearchNotes({ research: r }: { research: Research }) {
         </form>
       )}
     </section>
+  );
+}
+
+function JournalTimeline({ research: r }: { research: Research }) {
+  const [open, toggle] = useState(false);
+  const result = useResource<{
+    versions: Array<{ saved_at: string; body: Record<string, string> }>;
+  }>(
+    open ? "note-history?key=" + encodeURIComponent(r.company.symbol) : null,
+    undefined,
+    0,
+  );
+  return (
+    <details onToggle={(e) => toggle(e.currentTarget.open)}>
+      <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
+        Decision journal · previous versions
+      </summary>
+      {open && (
+        <>
+          <p>
+            Up to 20 previous versions. Comparisons use displayed closes,
+            excluding dividends and trades.
+          </p>
+          {result.error ? (
+            <Notice error>{result.error}</Notice>
+          ) : result.loading ? (
+            "Loading journal…"
+          ) : !result.data?.versions.length ? (
+            "Your next edit will keep the previous version here."
+          ) : (
+            result.data.versions.map((v, i) => {
+              const day = v.saved_at.slice(0, 10);
+              const prices = r.history
+                .filter(
+                  (c) =>
+                    c.time.slice(0, 10) < r.retrievedAt.slice(0, 10) &&
+                    Number.isFinite(c.close) &&
+                    c.close > 0,
+                )
+                .sort((a, b) => a.time.localeCompare(b.time));
+              const before = prices
+                  .filter((c) => c.time.slice(0, 10) < day)
+                  .at(-1),
+                last = prices.at(-1);
+              return (
+                <details key={v.saved_at + i}>
+                  <summary>
+                    {day} · {v.body.status || "Research"}
+                  </summary>
+                  {["thesis", "counterargument", "milestone", "condition"].map(
+                    (k) =>
+                      typeof v.body[k] === "string" &&
+                      v.body[k] && (
+                        <p key={k}>
+                          <strong>{k}</strong> · {v.body[k]}
+                        </p>
+                      ),
+                  )}
+                  {before &&
+                    last &&
+                    last.time > before.time &&
+                    Date.parse(day) - Date.parse(before.time) <=
+                      7 * 86400000 && (
+                      <p>
+                        Close to close · {before.time} to {last.time} ·{" "}
+                        {((last.close / before.close - 1) * 100).toFixed(2)}%
+                      </p>
+                    )}
+                </details>
+              );
+            })
+          )}
+        </>
+      )}
+    </details>
   );
 }

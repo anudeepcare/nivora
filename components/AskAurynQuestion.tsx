@@ -16,9 +16,15 @@ type Answer = {
   limitations: string[];
   generatedAt: string;
 };
-export default function AskAurynQuestion({ symbol }: { symbol: string }) {
+export default function AskAurynQuestion({
+  symbol,
+  initialQuestion = "",
+}: {
+  symbol: string;
+  initialQuestion?: string;
+}) {
   const { demo } = useProduct();
-  const [question, setQuestion] = useState(""),
+  const [question, setQuestion] = useState(initialQuestion),
     [busy, setBusy] = useState(false),
     [answer, setAnswer] = useState<Answer | null>(null),
     [error, setError] = useState("");
@@ -32,12 +38,20 @@ export default function AskAurynQuestion({ symbol }: { symbol: string }) {
     publicSearch.symbol === symbol
       ? publicSearch
       : { symbol, enabled: false, topic: "", days: 7 as 7 | 14 };
+  const [last, setLast] = useState("");
+  const fingerprint = JSON.stringify([
+    symbol,
+    question.trim().toLowerCase(),
+    search.enabled ? [search.topic.trim(), search.days] : null,
+  ]);
+  const answered = !!answer && last === fingerprint;
   return (
     <section className={styles.ask} aria-label="Ask a stock question">
       <form
         onSubmit={async (e) => {
           e.preventDefault();
-          if (busy || demo) return;
+          if (busy || demo || answered) return;
+          setLast(fingerprint);
           setBusy(true);
           setError("");
           setAnswer(null);
@@ -67,18 +81,28 @@ export default function AskAurynQuestion({ symbol }: { symbol: string }) {
           }
         }}
       >
-        <label htmlFor={`ask-${symbol}`}>Your question about {symbol}</label>
-        <textarea
-          id={`ask-${symbol}`}
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          maxLength={1200}
-          minLength={3}
-          required
-          disabled={busy || !!demo}
-          rows={3}
-          placeholder="What supports the growth case, and what evidence is missing?"
-        />
+        {!initialQuestion && (
+          <>
+            <label htmlFor={`ask-${symbol}`}>
+              Your question about {symbol}
+            </label>
+            <textarea
+              id={`ask-${symbol}`}
+              value={question}
+              onChange={(e) => {
+                setAnswer(null);
+                setError("");
+                setQuestion(e.target.value);
+              }}
+              maxLength={1200}
+              minLength={3}
+              required
+              disabled={busy || !!demo}
+              rows={3}
+              placeholder="What supports the growth case, and what evidence is missing?"
+            />
+          </>
+        )}
         <label className={styles.searchOptIn}>
           <input
             type="checkbox"
@@ -150,12 +174,17 @@ export default function AskAurynQuestion({ symbol }: { symbol: string }) {
             type="submit"
             disabled={
               busy ||
+              answered ||
               !!demo ||
               question.trim().length < 3 ||
               (search.enabled && search.topic.trim().length < 2)
             }
           >
-            {busy ? "Reviewing evidence…" : "Ask AURYN"}
+            {busy
+              ? "Reviewing evidence…"
+              : answered
+                ? "Answer below"
+                : "Ask AURYN"}
           </button>
         </div>
       </form>

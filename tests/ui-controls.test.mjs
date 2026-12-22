@@ -2015,6 +2015,7 @@ test("approved Home keeps account companies, real quotes and missing history sep
     watchlist: [],
   };
   const Home = loadComponent("components/HomeBriefing.tsx", "HomeBriefing", {
+    DeviceBrief: () => null, DailyDesk: () => null,
     React,
     useMemo: React.useMemo,
     useState: React.useState,
@@ -2064,6 +2065,7 @@ test("approved Home renders an honest empty account without fabricated companies
   );
   const { relevantHoldingHeadlines } = await import("../lib/home-feed.ts");
   const Home = loadComponent("components/HomeBriefing.tsx", "HomeBriefing", {
+    DeviceBrief: () => null, DailyDesk: () => null,
     React,
     useMemo: React.useMemo,
     useState: React.useState,
@@ -2337,6 +2339,7 @@ test("Home exposes complete matching-news count and expands past three companies
     let state = 0;
     const keys = [];
     const Home = loadComponent("components/HomeBriefing.tsx", "HomeBriefing", {
+    DeviceBrief: () => null, DailyDesk: () => null,
       React,
       useMemo: React.useMemo,
       useState: (v) => [state++ === 1 ? expanded : v, () => {}],
@@ -2393,6 +2396,7 @@ test("adaptive Home keeps missing moves neutral, shares current contributor data
   };
   const keys = [];
   const Home = loadComponent("components/HomeBriefing.tsx", "HomeBriefing", {
+    DeviceBrief: () => null, DailyDesk: () => null,
     React,
     useMemo: React.useMemo,
     useState: React.useState,
@@ -2487,6 +2491,7 @@ test("Home has a compact evidence pulse without a large decorative hero", async 
   );
   const { relevantHoldingHeadlines } = await import("../lib/home-feed.ts");
   const Home = loadComponent("components/HomeBriefing.tsx", "HomeBriefing", {
+    DeviceBrief: () => null, DailyDesk: () => null,
     React,
     useMemo: React.useMemo,
     useState: React.useState,

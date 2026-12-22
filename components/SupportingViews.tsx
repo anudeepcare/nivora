@@ -12,6 +12,7 @@ import { SettingsSignalPolicies } from "./SettingsExperience";
 import { sameProviderSymbol } from "@/lib/provider-symbol";
 import { SUPPORT_EMAIL } from "@/lib/site-metadata";
 import { ContextLink } from "./ContextLink";
+import AccountDeletion from "./AccountDeletion";
 import { PrivacyChoices } from "./AnalyticsConsent";
 import PaceGuidance from "./PaceGuidance";
 import Search from "./Search";
@@ -49,7 +50,7 @@ import { amount, percent, dateLabel, symbolInput } from "@/lib/format";
 import { perspective } from "@/lib/analysis";
 import type { Research } from "@/lib/types";
 export function Settings() {
-  const { workspace, demo } = useProduct();
+  const { workspace, demo, owner } = useProduct();
   const { access } = useAccess();
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   const [backHref, setBackHref] = useState(`${prefix}/overview`);
@@ -315,6 +316,9 @@ export function Settings() {
                 </button>
               </form>
             </details>
+            {!demo && !access.preview && owner && owner !== "preview" && (
+              <AccountDeletion owner={owner} key={owner} />
+            )}
           </div>
         </section>
       </div>

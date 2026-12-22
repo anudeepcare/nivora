@@ -24,6 +24,7 @@ Object.assign(process.env, {
   NEXT_PUBLIC_SUPABASE_URL: "https://alerts.example.invalid",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "example-only",
   VERCEL_ENV: "production",
+    AURYN_ENVIRONMENT: "production",
   AURYN_SHARED_RATE_LIMIT: "true",
   AURYN_ALERT_PILOT: "enabled",
   RESEND_API_KEY: "example-only",
@@ -270,7 +271,7 @@ assert.equal(
 );
 assert.deepEqual(
   (await save({ ...enabled, dailyEmailOnly: false })).settings,
-  enabled,
+  { ...enabled, dailyEmailOnly: true },
 );
 assert.equal(
   (await save({ ...enabled, dailyMovePush: true })).settings.dailyMovePush,
@@ -288,7 +289,7 @@ assert.equal(s.settings.holdingMoves, false);
 assert.equal(s.settings.portfolioBrief, false);
 s = await save(enabled);
 assert.equal(s.settings.automatic, true);
-assert.deepEqual(s.settings, enabled);
+assert.deepEqual(s.settings, { ...enabled, dailyEmailOnly: true });
 const saved = state;
 failRead = true;
 await save(legacy, 503);
@@ -299,9 +300,9 @@ assert.equal(
 );
 failRead = false;
 s = await save({ ...legacy, quiet: false });
-assert.deepEqual(s.settings, { ...enabled, quiet: false });
+assert.deepEqual(s.settings, { ...enabled, dailyEmailOnly: true, quiet: false });
 s = await save({ ...legacy, holdingMoves: false });
-assert.deepEqual(s.settings, { ...enabled, holdingMoves: false });
+assert.deepEqual(s.settings, { ...enabled, dailyEmailOnly: true, holdingMoves: false });
 s = await save({ ...legacy, email: false, holdingMoves: true });
 assert.equal(s.settings.holdingMoves, true);
 assert.equal(s.settings.portfolioBrief, false);
@@ -412,7 +413,7 @@ assert.deepEqual(diagnostics.recentTests, [
 assert(!JSON.stringify(diagnostics).includes("Hidden"));
 failHistory = true;
 const offline = await save(enabled);
-assert.deepEqual(offline.settings, enabled);
+assert.deepEqual(offline.settings, { ...enabled, dailyEmailOnly: true });
 assert.deepEqual(offline.recentTests, []);
 failHistory = false;
 historyRows = [];

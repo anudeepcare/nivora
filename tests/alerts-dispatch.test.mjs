@@ -24,9 +24,11 @@ async function scenario({
   outcome = "sent",
   expired = false,
   test = false,
-  rule = "custom",
+  rule = channel === "email" ? "internal:portfolio-brief" : "custom",
   portfolio = true,
-  prefsOverride = {},
+  prefsOverride = channel === "email" && rule === "internal:portfolio-brief"
+    ? { automatic: true, portfolioBrief: email }
+    : {},
 } = {}) {
   const calls = [],
     changes = [],
@@ -178,6 +180,12 @@ test("stock move delivery follows per-holding consent and the selected channels"
   const prefsOverride = { automatic: true, holdingMoves: true };
   for (const channel of ["ios", "web", "email"]) {
     const enabled = await scenario({ rule, channel, prefsOverride });
+    if (channel === "email") {
+      assert.equal(enabled.result.skipped, 1);
+      assert.equal(enabled.calls.length, 0);
+      assert.equal(enabled.reservations.length, 0);
+      continue;
+    }
     assert.equal(enabled.result.sent, 1);
     assert.equal(enabled.calls[0].m.preview, false);
     for (const extra of [

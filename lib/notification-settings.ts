@@ -1,3 +1,4 @@
+import { parseSmart, type Smart } from "./smart-policy.ts";
 export const defaults = {
   automatic: false,
   email: false,
@@ -14,6 +15,7 @@ export const defaults = {
 // Older clients omit this restriction. Never infer all-alert mail when
 // updating a closing-only subscription from an older app.
 export type Settings = typeof defaults & {
+  smart?: Smart;
   dailyEmailOnly?: boolean;
   dailyMovePush?: boolean;
 };
@@ -53,6 +55,8 @@ export function parseSettings(raw: unknown): Settings | null {
     zone,
     preview,
   } = v;
+  const smart = v.smart === undefined ? undefined : parseSmart(v.smart);
+  if (smart === null) return null;
   const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
   if (
     ((holdingMoves || portfolioBrief) && !automatic) ||
@@ -84,6 +88,7 @@ export function parseSettings(raw: unknown): Settings | null {
     end,
     zone,
     preview,
+    ...(smart ? { smart } : {}),
     ...(v.dailyMovePush && holdingMoves ? { dailyMovePush: true } : {}),
     ...(v.dailyEmailOnly ? { dailyEmailOnly: true } : {}),
   };

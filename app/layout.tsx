@@ -1,5 +1,5 @@
 import AnalyticsConsent from "@/components/AnalyticsConsent";
-import { SITE_URL } from "@/lib/site-metadata";
+import { isStaging, SITE_URL } from "@/lib/site-metadata";
 import { AppearanceSync } from "@/components/AppearanceControls";
 import Pwa from "@/components/Pwa";
 import ThemeDaylightSync from "@/components/ThemeDaylightSync";
@@ -35,12 +35,16 @@ export const metadata: Metadata = {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
   },
   robots: { index: false, follow: false },
-  title: "AURYN · Investment Intelligence",
+  title: isStaging
+    ? "AURYN Staging · Investment Intelligence"
+    : "AURYN · Investment Intelligence",
   description: "Understand the business. Put the price in perspective.",
-  manifest: "/manifest.webmanifest?v=20261213-rotate",
+  manifest: isStaging
+    ? "/staging.webmanifest"
+    : "/manifest.webmanifest?v=20261213-rotate",
   appleWebApp: {
     capable: true,
-    title: "AURYN",
+    title: isStaging ? "AURYN Stage" : "AURYN",
     statusBarStyle: "default",
   },
   icons: {
@@ -74,8 +78,23 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Pwa />
         <ThemeDaylightSync />
         <AppearanceSync />
+        {isStaging && (
+          <div
+            style={{
+              textAlign: "center",
+              background: "#30265f",
+              color: "#fff",
+              padding: "3px 8px",
+              fontSize: 12,
+              lineHeight: "16px",
+              letterSpacing: 0.2,
+            }}
+          >
+            AURYN Staging · Test accounts only
+          </div>
+        )}
         <AppSession>{children}</AppSession>
-        <AnalyticsConsent />
+        {!isStaging && <AnalyticsConsent />}
       </body>
     </html>
   );

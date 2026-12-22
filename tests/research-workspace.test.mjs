@@ -64,11 +64,12 @@ test("Ownership retains unique evidence and controls without duplicated investme
     s.indexOf("</FeatureGate>", s.indexOf('{tab === "Thesis" && (')),
   );
   assert.doesNotMatch(ownership, /<ThesisPicture/);
+  assert.equal(s.split("<LocalInsight").length - 1, 1);
+  assert.doesNotMatch(ownership, /<Analyst\s/);
   assert.match(ownership, /<details\s+ref=\{noteTarget\}[^>]*className="ownership-workspace-tools"\s*>\s*<summary>Company context, alerts &amp; notes<\/summary>/);
   for (const component of [
     "OwnershipPicture",
     "BusinessMap",
-    "Analyst",
     "DecisionWatch",
     "DecisionWorkspace",
     "SentiSensePanels",
