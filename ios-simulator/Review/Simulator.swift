@@ -168,7 +168,7 @@ private struct ReviewScreen: View {
     @MainActor private func scrolls(_ view: UIView) -> [UIScrollView] {
         var list = [UIScrollView]()
         if let scroll = view as? UIScrollView, !scroll.isHidden, scroll.bounds.height > 90,
-           scroll.contentSize.height > scroll.bounds.height + 32 { list.append(scroll) }
+           scroll.contentSize.height > 0, scroll.bounds.width > 160 { list.append(scroll) }
         for child in view.subviews { list.append(contentsOf: scrolls(child)) }
         return list
     }
@@ -188,7 +188,8 @@ private struct ReviewScreen: View {
         if requested.hasSuffix("-Deep") || requested.hasSuffix("-End") {
             let screens = scrolls(window).sorted { $0.bounds.height > $1.bounds.height }
             guard let scroll = screens.first else { return }
-            let last = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
+            let last = max(0, scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom)
+            if last == 0 { print("Full content fits without scrolling:", requested) }
             let target = requested.hasSuffix("-End") ? last : min(last,scroll.bounds.height * 0.88)
             scroll.setContentOffset(CGPoint(x:0,y:target),animated:false)
             try? await Task.sleep(for:.milliseconds(540))

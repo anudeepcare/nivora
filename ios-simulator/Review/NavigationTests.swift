@@ -91,6 +91,13 @@ final class NavigationTests: XCTestCase {
                                 file: StaticString = #filePath, line: UInt = #line) {
         reveal(item, in: app, hittable: true, file: file, line: line)
         print("Tap", item.identifier, item.frame)
+        if item.frame.width > 0 && item.frame.height > 0 && !app.frame.contains(item.frame) {
+            let visible = item.frame.intersection(app.frame)
+            if !visible.isEmpty {
+                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: visible.midX - app.frame.minX, dy: visible.midY - app.frame.minY)).tap()
+                return
+            }
+        }
         item.tap()
     }
 
@@ -118,9 +125,9 @@ final class NavigationTests: XCTestCase {
         reveal(remember, in: app, hittable: true)
         let original = remember.value as? String
         XCTAssertTrue(original == "0" || original == "1")
-        remember.tap()
+        remember.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
         checkView(original == "1" ? "0" : "1", remember)
-        tap(remember, in: app)
+        remember.coordinate(withNormalizedOffset: CGVector(dx: 0.94, dy: 0.5)).tap()
         checkView(original == "1" ? "1" : "0", remember)
         tap(done, in: app)
         let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: done)
@@ -419,25 +426,18 @@ final class NavigationTests: XCTestCase {
         if symbol == "APP" { business() }
         open("Pace")
         if symbol == "APP" && app.frame.width < 600 {
-            // A swipe must change the report along with the visible group
-            // of tabs. Reuse screen coordinates because the first tab goes
-            // away when the second group replaces it.
-            let origin = app.coordinate(withNormalizedOffset: .zero)
-            let y = app.buttons["lens.Pace"].firstMatch.frame.midY - app.frame.minY
-            let left = origin.withOffset(CGVector(dx: app.frame.width * 0.28, dy: y))
-            let right = origin.withOffset(CGVector(dx: app.frame.width * 0.65, dy: y))
-            right.press(forDuration: 0.06, thenDragTo: left)
-            let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value != %@", "Pace"),
-                                                    object: picker)
-            XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 6), .completed)
-            guard let next = picker.value as? String else {
-                XCTFail("No research view selected after a swipe")
-                return
-            }
-            verify(next)
-            XCTAssertFalse(app.buttons["lens.Pace"].exists)
-            XCTAssertFalse(dashboard.exists)
-            left.press(forDuration: 0.06, thenDragTo: right)
+            // Scrolling exposes more tabs without silently changing the report.
+            let strip = app.scrollViews["research.strip"].firstMatch
+            XCTAssertTrue(strip.waitForExistence(timeout: 8))
+            let pace = app.buttons["lens.Pace"].firstMatch
+            strip.swipeLeft()
+            checkView("Pace", picker)
+            XCTAssertFalse(pace.isHittable)
+            for _ in 0..<6 where !pace.isHittable { strip.swipeRight() }
+            XCTAssertTrue(pace.isHittable)
+            tap(app.buttons["lens.Atlas"].firstMatch, in: app)
+            verify("Atlas")
+            tap(pace, in: app)
             verify("Pace")
         }
         find(dashboard, in: app)
@@ -473,6 +473,7 @@ final class NavigationTests: XCTestCase {
     @MainActor private func checkRecord(_ wide: Bool) {
         let app = launch("Portfolio",wide)
         tap(app.buttons["portfolio.Transactions"],in:app)
+        tap(app.buttons["Record transaction"].firstMatch, in: app)
         XCTAssertTrue(app.navigationBars["Record transaction"].waitForExistence(timeout: 10))
         app.terminate()
     }
@@ -487,25 +488,19 @@ final class NavigationTests: XCTestCase {
         XCTAssertTrue(app.buttons["Refresh news"].firstMatch.waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["News"].firstMatch.isSelected)
 
-        // The Today shortcut and the tool must both present the same inbox.
-        // Close each before the next route. Never create a rule or send a test.
-        for fromTools in [false, true] {
-            if fromTools { tap(app.buttons["auryn.tools"], in: app) }
-            let route = fromTools ? "tool/alerts|" : "shortcut/alerts"
-            tap(app.buttons[route].firstMatch, in: app)
-            let delivery = app.buttons.matching(identifier: "alerts.delivery")
-            XCTAssertTrue(delivery.firstMatch.waitForExistence(timeout: 10))
-            XCTAssertEqual(delivery.count, 1)
-            tap(app.buttons["Done"].firstMatch, in: app)
-            XCTAssertTrue(app.buttons["auryn.tools"].waitForExistence(timeout: 8))
-        }
+        // Alerts and radar now live in Tools. Exercise the actual menu.
+        tap(app.buttons["auryn.tools"], in: app)
+        tap(app.buttons["tool/alerts|"].firstMatch, in: app)
+        let delivery = app.buttons.matching(identifier: "alerts.delivery")
+        XCTAssertTrue(delivery.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertEqual(delivery.count, 1)
+        tap(app.buttons["Done"].firstMatch, in: app)
+        XCTAssertTrue(app.buttons["auryn.tools"].waitForExistence(timeout: 8))
         tap(app.buttons["auryn.tools"],in:app)
         tap(app.buttons["tool/discover|"].firstMatch,in:app)
         XCTAssertTrue(app.navigationBars["Market radar"].waitForExistence(timeout: 10))
         tap(app.buttons["Done"].firstMatch,in:app)
         XCTAssertTrue(app.buttons["auryn.tools"].waitForExistence(timeout: 8))
-        tap(app.buttons["shortcut/discover"].firstMatch,in:app)
-        XCTAssertTrue(app.navigationBars["Market radar"].waitForExistence(timeout: 10))
         app.terminate()
 
         // Read-only fixture. Exercise consent controls without saving a rule,
@@ -753,6 +748,7 @@ final class NavigationTests: XCTestCase {
         let matrix = wide ? "MATRIX_LANDSCAPE" : "MATRIX_PORTRAIT"
         XCTAssertFalse(matrix.isEmpty)
         let app = launch("Home",wide,matrix:matrix)
+        Thread.sleep(forTimeInterval: Double(matrix.split(separator: "|").count) * 1.1) // Avoid snapshot queries while the matrix is rapidly replacing views.
         XCTAssertTrue(app.staticTexts["review.finished"].waitForExistence(timeout: 600))
         app.terminate()
     }

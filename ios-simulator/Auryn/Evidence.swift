@@ -566,7 +566,7 @@ struct Branch: View {
                 } else { ValueLine(title, ResearchCopy.prose(value.text)) }
             } else {
                 DisclosureGroup(isExpanded: $open) {
-                    if open { AnyView(DetailTree(value: value)) }
+                    if open { AnyView(DetailTree(value: value).disclosureGroupStyle(AurynDisclosure())) }
                 } label: {
                     Group {
                         if let preview {

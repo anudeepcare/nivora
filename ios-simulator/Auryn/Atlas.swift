@@ -94,7 +94,7 @@ struct LensBar: View {
                             .accessibilityIdentifier("lens."+item.rawValue)
                         }
                     }
-                }.onChange(of:selection,initial:true) { _,item in reader.scrollTo(item) }
+                }.accessibilityIdentifier("research.strip").onChange(of:selection,initial:true) { _,item in reader.scrollTo(item) }
             }
             if let showAll {
                 Button(action:showAll) {Image(systemName:"square.grid.2x2").frame(width:44,height:44)}
