@@ -16,10 +16,9 @@ export function middleware(request: NextRequest) {
     if (host !== "staging.auryninvest.com" || process.env.VERCEL_ENV !== "preview" || process.env.VERCEL_GIT_COMMIT_REF !== "preprod")
       return new NextResponse("Use staging.auryninvest.com for preprod.", {status:403});
     const section = path.split("/")[2];
-    const read = ["GET","HEAD","OPTIONS"].includes(request.method);
-    if (path.startsWith("/api/") && (["jobs","billing","owner","account-deletion","support","paper-plans"].includes(section) ||
-        (!read && path !== "/api/access/visit" && !["ask","analyst","stock-screener","etf-screener","publication-search"].includes(section)))) {
-      return NextResponse.json({error:"Live preview is read-only. Use production to make account changes."},{status:403,headers:{"Cache-Control":"no-store"}});
+    // Keep the production scheduler and webhook as the single delivery endpoints.
+    if (path.startsWith("/api/") && (section === "jobs" || path.startsWith("/api/billing/webhook"))) {
+      return NextResponse.json({error:"Use the production event endpoint."},{status:403,headers:{"Cache-Control":"no-store"}});
     }
   }
   if (request.method === "GET") {

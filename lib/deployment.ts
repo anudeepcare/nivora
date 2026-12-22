@@ -71,13 +71,13 @@ export function deploymentFor(env: Variables) {
   if (label === "staging") {
     if (
       env.AURYN_BILLING_MODE === "live" ||
-      env.AURYN_BILLING_LIVE_ENABLED === "true" ||
+      (!livePreview && env.AURYN_BILLING_LIVE_ENABLED === "true") ||
       /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY || "")
     )
       throw Error("Staging may only use Stripe test settings.");
     if (
       env.AURYN_ALERT_PILOT === "enabled" ||
-      env.AURYN_SUPPORT_EMAIL_ENABLED === "true" ||
+      (!livePreview && env.AURYN_SUPPORT_EMAIL_ENABLED === "true") ||
       (!livePreview && env.RESEND_API_KEY) ||
       env.AURYN_APNS_PRIVATE_KEY ||
       env.AURYN_VAPID_PRIVATE_KEY

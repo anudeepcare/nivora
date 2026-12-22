@@ -140,7 +140,7 @@ test("Staging has its own PWA name, links and indexing rules; mail and alerts st
   assert.equal(supportDeliveryStatus().ready, false);
 });
 test("Live account preview requires explicit branch, target and matching project",()=>{
- const env={...fixture("production"),AURYN_ENVIRONMENT:"staging-live",VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"preprod",RESEND_API_KEY:"inert"};
+ const env={...fixture("production"),AURYN_ENVIRONMENT:"staging-live",VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"preprod",RESEND_API_KEY:"inert",AURYN_SUPPORT_EMAIL_ENABLED:"true",AURYN_BILLING_LIVE_ENABLED:"true"};
  assert.deepEqual(deploymentFor(env),{environment:"staging-live",projectRef:prod,bundleId:id+".staging",contract:1});
- for(const bad of [{VERCEL_ENV:"production"},{VERCEL_GIT_COMMIT_REF:"main"},{AURYN_ALERT_PILOT:"enabled"},{AURYN_SUPPORT_EMAIL_ENABLED:"true"},{NEXT_PUBLIC_SUPABASE_URL:fixture().NEXT_PUBLIC_SUPABASE_URL}])assert.throws(()=>deploymentFor({...env,...bad}));
+ for(const bad of [{VERCEL_ENV:"production"},{VERCEL_GIT_COMMIT_REF:"main"},{AURYN_ALERT_PILOT:"enabled"},{AURYN_BILLING_MODE:"live"},{STRIPE_SECRET_KEY:"sk_live_example"},{NEXT_PUBLIC_SUPABASE_URL:fixture().NEXT_PUBLIC_SUPABASE_URL}])assert.throws(()=>deploymentFor({...env,...bad}));
 });
