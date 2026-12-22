@@ -1520,6 +1520,7 @@ export default function Research({ symbol }: { symbol: string }) {
         </div>
       </section>
       <LocalInsight
+        screen={activeLens.label}
         key={r.company.symbol}
         research={r}
         features={access.features}

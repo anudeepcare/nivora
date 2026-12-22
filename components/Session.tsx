@@ -502,6 +502,7 @@ function Login({ initialError }: { initialError: string }) {
     [resendPending, setResendPending] = useState(false),
     [resendUntil, setResendUntil] = useState(0);
   useEffect(() => {
+    if (typeof document !== "undefined" && document.cookie?.split(";").some(pair => pair.trim() === "auryn-remember-session=session")) setRemember(false);
     const params = new URLSearchParams(window.location.search);
     const requestedMode = params.get("mode");
     if (requestedMode === "signup" || requestedMode === "reset")

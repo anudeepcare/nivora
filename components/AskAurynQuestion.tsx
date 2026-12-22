@@ -34,36 +34,17 @@ function readableLabel(label: string) {
 export default function AskAurynQuestion({
   symbol,
   initialQuestion = "",
-  onReport,
-  scenarios = false,
-  allowNews = true,
+  screen = "Research",
 }: {
   symbol: string;
   initialQuestion?: string;
-  onReport?: (query: string) => void;
-  scenarios?: boolean;
-  allowNews?: boolean;
+  screen?: string;
 }) {
   const { demo, workspace, owner } = useProduct();
   const [question, setQuestion] = useState(initialQuestion),
     [busy, setBusy] = useState(false),
     [answer, setAnswer] = useState<Answer | null>(null),
     [error, setError] = useState("");
-  const [publicSearch, setPublicSearch] = useState({
-    symbol,
-    enabled: false,
-    topic: "",
-    days: 7 as 7 | 14,
-  });
-  const updateSearch = (next: typeof publicSearch) => {
-    setAnswer(null);
-    setError("");
-    setPublicSearch(next);
-  };
-  const search =
-    publicSearch.symbol === symbol
-      ? publicSearch
-      : { symbol, enabled: false, topic: "", days: 7 as 7 | 14 };
   const [last, setLast] = useState("");
   const [thread, setThread] = useState<{
     symbol: string;
@@ -92,9 +73,15 @@ export default function AskAurynQuestion({
   const fingerprint = JSON.stringify([
     symbol,
     question.trim().toLowerCase(),
-    search.enabled ? [search.topic.trim(), search.days] : null,
   ]);
   const answered = !!answer && last === fingerprint;
+  const context = /pace/i.test(screen) ? "What does the current Pace zone mean and what would change it?"
+    : /chart|technical|indicator/i.test(screen) ? "What does the price trend show and where is the risk?"
+    : /scenario|value/i.test(screen) ? "What assumptions separate the bear and bull valuation scenarios?"
+    : /event|news/i.test(screen) ? "What recent news could affect earnings?"
+    : /ownership/i.test(screen) ? "What changed in institutional ownership?"
+    : /options/i.test(screen) ? "What can we tell from the options data?"
+    : "How well does operating cash flow support earnings?";
   async function submit(q: string, history: string[]) {
     if (busy || demo) return;
     setBusy(true);
@@ -105,23 +92,14 @@ export default function AskAurynQuestion({
         question:
           q.trim().toUpperCase() === symbol
             ? "What is the investment case for " + symbol + "?"
-            : q,
+            : !history.length && /^(explain( this)?|why|what does this mean|what about this)[?!.]*$/i.test(q.trim())
+              ? context : q,
         ...(history.length ? { previous: history } : {}),
-        ...(search.enabled
-          ? {
-              publicNewsSearch: {
-                enabled: true,
-                topic: search.topic.trim() || "company news",
-                days: search.days,
-              },
-            }
-          : {}),
       });
       setLast(
         JSON.stringify([
           symbol,
           q.trim().toLowerCase(),
-          search.enabled ? [search.topic.trim(), search.days] : null,
         ]),
       );
       setThread({ symbol, owner, questions: history });
@@ -170,7 +148,7 @@ export default function AskAurynQuestion({
           <div className={styles.prompts}>
             {Object.entries({
               "Buy or wait?": "Buy now or wait?",
-              Outlook: "What could drive growth next quarter?",
+              [screen === "Research" ? "Cash flow" : "Explain " + screen]: context,
               Compare: "Compare " + symbol + " with ",
               Risks: "What is the main balance sheet risk for " + symbol + "?",
             }).map(([label, q]) => (
@@ -185,90 +163,8 @@ export default function AskAurynQuestion({
                 {label}
               </button>
             ))}
-            {scenarios && onReport && (
-              <button type="button" onClick={() => onReport("Scenarios")}>
-                Bear · Base · Bull
-              </button>
-            )}
           </div>
         )}
-        <details className={styles.options}>
-          <summary>
-            {search.enabled ? "Options · News included" : "Options"}
-          </summary>
-          {allowNews && (
-            <label className={styles.searchOptIn}>
-              <input
-                type="checkbox"
-                checked={search.enabled}
-                disabled={busy || !!demo}
-                onChange={(e) =>
-                  updateSearch({
-                    symbol,
-                    enabled: e.target.checked,
-                    topic: "",
-                    days: 7,
-                  })
-                }
-              />
-              <span>Include news</span>
-            </label>
-          )}
-          {search.enabled && (
-            <div className={styles.publicSearch}>
-              <label htmlFor={`public-topic-${symbol}`}>
-                Public topic (optional)
-              </label>
-              <input
-                id={`public-topic-${symbol}`}
-                name="public-topic"
-                value={search.topic}
-                minLength={2}
-                maxLength={239 - symbol.length}
-                disabled={busy || !!demo}
-                onChange={(e) =>
-                  updateSearch({ ...search, topic: e.target.value })
-                }
-                placeholder="Company news"
-              />
-              <label htmlFor={`public-days-${symbol}`}>News window</label>
-              <select
-                id={`public-days-${symbol}`}
-                value={search.days}
-                disabled={busy || !!demo}
-                onChange={(e) =>
-                  updateSearch({
-                    ...search,
-                    days: Number(e.target.value) as 7 | 14,
-                  })
-                }
-              >
-                <option value={7}>Past 7 days</option>
-                <option value={14}>Past 14 days</option>
-              </select>
-              <small>
-                News search uses {symbol}
-                {search.topic.trim()
-                  ? ` ${search.topic.trim()}`
-                  : " + company news"}
-                ; {search.days} days, up to 20 story summaries. Your question
-                and portfolio stay out of this search. Do not enter private
-                details in this topic. Automated privacy checks are limited.
-                This replaces the ordinary news feed for this question.
-              </small>
-            </div>
-          )}
-          {onReport && (
-            <button
-              className={styles.local}
-              type="button"
-              disabled={busy}
-              onClick={() => onReport(question)}
-            >
-              Search report
-            </button>
-          )}
-        </details>
         <div className={styles.actions}>
           <small>
             OpenAI receives your question and public sources.{" "}
@@ -282,8 +178,7 @@ export default function AskAurynQuestion({
               answered ||
               !!demo ||
               (question.trim().length < 3 &&
-                question.trim().toUpperCase() !== symbol) ||
-              (search.enabled && search.topic.trim().length === 1)
+                question.trim().toUpperCase() !== symbol)
             }
           >
             {busy ? "Reviewing evidence…" : answered ? "Answered" : "Ask AURYN"}
@@ -311,12 +206,6 @@ export default function AskAurynQuestion({
                   setReveal(false);
                   setAnswer(null);
                   setQuestion("");
-                  setPublicSearch({
-                    symbol,
-                    enabled: false,
-                    days: 7,
-                    topic: "",
-                  });
                   requestAnimationFrame(() =>
                     document.getElementById("ask-" + symbol)?.focus(),
                   );
@@ -527,7 +416,6 @@ export default function AskAurynQuestion({
               />
               <small>
                 OpenAI gets up to two earlier questions with this follow-up.
-                {search.enabled ? " News search stays on." : ""}
               </small>
               <button type="submit" disabled={busy || follow.trim().length < 3}>
                 {busy ? "Checking…" : "Ask follow-up"}

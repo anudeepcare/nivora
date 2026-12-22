@@ -14,7 +14,7 @@ export type WebSubscription = {
 };
 export type AlertTarget =
   | { channel: "email"; email: string; verified: boolean }
-  | { channel: "ios"; token: string; environment: "sandbox" | "production" }
+  | { channel: "ios"; app?: "staging"; token: string; environment: "sandbox" | "production" }
   | { channel: "web"; subscription: WebSubscription };
 export type AlertMessage = {
   id: string;
@@ -433,6 +433,7 @@ function apple(
   if (!config) return Promise.resolve("disabled");
   if (
     !validAppleToken(target.token) ||
+    (target.app !== undefined && target.app !== "staging") ||
     !["sandbox", "production"].includes(target.environment)
   )
     return Promise.resolve("invalid");
@@ -447,7 +448,7 @@ function apple(
       ":method": "POST",
       ":path": "/3/device/" + target.token,
       authorization: "bearer " + jwt,
-      "apns-topic": config.topic,
+      "apns-topic": target.app === "staging" ? config.topic + ".staging" : config.topic,
       "apns-push-type": "alert",
       "apns-priority": "10",
       "apns-expiration": String(now + lifespan),

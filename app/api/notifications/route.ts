@@ -279,7 +279,10 @@ async function respond(request: Request, write: boolean) {
             .eq("channel", "email")
             .eq("status", "waiting"),
         );
-    } else if (action.op === "register") {
+    } else if (action.op === "register" || action.op === "register-staging-ios") {
+      // A distinct operation prevents older servers from accepting the wrong topic.
+      const stagingIOS = action.op === "register-staging-ios";
+      if (stagingIOS && action.platform !== "ios") throw new HttpError("Invalid device.");
       if (!validId(action.id)) throw new HttpError("Invalid device.");
       const { platform, token, environment, subscription } = action;
       let target;
@@ -290,7 +293,7 @@ async function respond(request: Request, write: boolean) {
         validAppleToken(token) &&
         ["production", "sandbox"].includes(environment)
       ) {
-        target = { channel: "ios", token: token.toLowerCase(), environment };
+        target = { channel: "ios", token: token.toLowerCase(), environment, ...(stagingIOS ? { app: "staging" } : {}) };
         identity = "ios:" + environment + ":" + target.token;
       } else if (
         platform === "web" &&

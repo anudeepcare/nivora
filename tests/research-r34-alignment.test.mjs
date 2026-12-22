@@ -220,6 +220,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
   assert.ok(r.history.length);
   for (const [tab, component] of Object.entries(paths)) {
     const bindings = {
+      activeLens: {label: tab},
       noteTarget: {current: null},
       PeerPerformance: () => null,
       reviewingNote: false,

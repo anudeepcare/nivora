@@ -113,9 +113,11 @@ export function DeviceBrief({ text }: { text: string }) {
   );
 }
 export default function LocalInsight({
+  screen,
   research: r,
   features,
 }: {
+  screen?: string;
   research: Research;
   features: Partial<
     Record<
@@ -262,9 +264,7 @@ export default function LocalInsight({
         </summary>
         <div className={styles.inner}>
         {eligible && !reportOnly && <CloudAsk key={r.company.symbol} symbol={r.company.symbol}
-          allowNews={!!features.news && !r.company.symbol.includes("/")}
-          onReport={(q)=>{set(q);ask(q);showReport(true)}}
-          scenarios={!!features.value} />}
+          screen={screen} />}
         {eligible && reportOnly && <button type="button" onClick={()=>{clear();showReport(false)}}>← Ask AURYN</button>}
         <div hidden={eligible && !reportOnly}>
         <form

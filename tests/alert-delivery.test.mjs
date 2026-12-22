@@ -267,6 +267,12 @@ test("production-only dispatcher, simulated web push, APNs and transactional ema
     },
     auryn: "alerts",
   });
+  for (const environment of ["sandbox","production"]) {
+    assert.equal(await deliverAlert({...ios, environment, app:"staging"}, message), "sent");
+    assert.equal(push.at(-1).headers["apns-topic"], "com.auryninvest.companion.staging");
+    assert.equal(push.at(-1).host, environment === "sandbox" ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com");
+  }
+  assert.equal(await deliverAlert({...ios,app:"foreign"},message),"invalid");
   status = 410;
   reason = "Unregistered";
   assert.equal(await deliverAlert(ios, message), "invalid");
@@ -282,4 +288,31 @@ test("production-only dispatcher, simulated web push, APNs and transactional ema
   status = 503;
   reason = "ServiceUnavailable";
   assert.equal(await deliverAlert(ios, message), "retry");
+});
+
+test("live iOS registrations store only the server-selected app variant", async () => {
+  const {readFileSync} = await import("node:fs");
+  const {default:ts} = await import("typescript");
+  const {createRequire} = await import("node:module");
+  const native = createRequire(import.meta.url);
+  const js = ts.transpileModule(readFileSync(new URL("../app/api/notifications/route.ts",import.meta.url),"utf8"),
+    {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const registrations = [];
+  const db = {
+    rpc: async (op,body) => {assert.equal(op,"auryn_attach_device");registrations.push(body.p_target);return {data:true}},
+    from() {return this}, select(){return this}, eq(){return this}, order(){return {data:[]}}, maybeSingle(){return {data:null}}
+  };
+  const modules = {
+    "@/lib/server":{account:async()=>({user:{id:"owner"}}),privateJson:v=>v,limit:async()=>{},failure:e=>{throw e},HttpError:Error},
+    "@/lib/access-server":{accessDb:()=>db,requestAccess:async()=>({admitted:true,features:{advanced:true}})},
+    "@/lib/alert-delivery":{deliveryCapabilities:()=>({ios:true}),validAppleToken},
+    "@/lib/notification-account":{online:()=>true,verifiedMailbox:()=>null},
+    "@/lib/notification-settings":{defaults:{},parseSettings:()=>null,validId:()=>true}
+  };
+  const api = {};
+  new Function("exports","require",js)(api,k=>modules[k]??native(k));
+  for(const op of ["register","register-staging-ios"]) {
+    await api.POST({json:async()=>({...ios,op,id:"device",platform:"ios",app:"untrusted",topic:"foreign"})});
+  }
+  assert.deepEqual(registrations,[ios,{...ios,app:"staging"}]);
 });

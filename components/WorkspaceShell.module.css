@@ -1335,3 +1335,20 @@
     --dock-offset: 0px;
   }
 }
+
+@media (max-width: 760px) {
+  .shell .dock :is(a,button) {
+    font: 550 clamp(10px,2.85vw,12px)/1.2 system-ui,sans-serif;
+    letter-spacing: -.015em;
+    font-variant-numeric: tabular-nums;
+  }
+  .shell .dock svg { width:21px; height:21px; flex-basis:21px; stroke-width:1.85 }
+  .shell .dock a[aria-current="page"] { font-weight:650 }
+  .shell .dock a[aria-current="page"]::after { display:none }
+  @supports (backdrop-filter:blur(1px)) {
+    .shell[data-appearance="plaid"] .dock {
+      background:color-mix(in srgb,var(--plaid-surface) 89%,transparent);
+      backdrop-filter:blur(20px) saturate(135%);
+    }
+  }
+}

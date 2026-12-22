@@ -13,9 +13,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   LogOut,
   Home,
-  ChartNoAxesCombined,
+  ChartColumn,
   Bookmark,
-  PieChart,
+  BriefcaseBusiness,
   Search as SearchIcon,
   History,
   X,
@@ -53,12 +53,12 @@ function LinkProgress() {
 }
 const navigationIcons = {
   overview: Home,
-  research: ChartNoAxesCombined,
+  research: ChartColumn,
   options: SlidersHorizontal,
   discover: Compass,
   compare: Scale,
   watchlist: Bookmark,
-  portfolio: PieChart,
+  portfolio: BriefcaseBusiness,
 };
 const primary = desktopNavigation.map((item) => ({
   ...item,
@@ -355,7 +355,7 @@ export default function Shell({
               path: "trading",
               label: "Paper trading",
               detail: "Practice with a paper portfolio",
-              icon: ChartNoAxesCombined,
+              icon: ChartColumn,
             },
             {
               path: "help",

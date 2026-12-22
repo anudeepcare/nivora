@@ -173,7 +173,7 @@ test("news gate and invalid consent fail before research and search", async () =
   assert.equal(bad.status, 400);
   assert.ok(!h.calls.some((x) => x[0] === "search"));
 });
-test("Ask renders explicit unchecked public search opt-in, no prefilled topic", () => {
+test("Ask offers a screen-specific question without public search controls", () => {
   const View = load("components/AskAurynQuestion.tsx", {
     react: React,
     "@/lib/client": { api: async () => {} },
@@ -181,10 +181,10 @@ test("Ask renders explicit unchecked public search opt-in, no prefilled topic", 
     "./AskAurynQuestion.module.css": { default: {} },
   }).default;
   const html = renderToStaticMarkup(
-    React.createElement(View, { symbol: "TEST" }),
+    React.createElement(View, { symbol: "TEST",screen:"Pace" }),
   );
-  assert.match(html, /Include news/);
-  assert.match(html, /type="checkbox"/);
+  assert.match(html, /Explain Pace/);
+  assert.doesNotMatch(html, /Include news|Search report|type="checkbox"/);
   assert.doesNotMatch(html, /checked=""/);
   assert.doesNotMatch(html, /name="public-topic"/);
 });
@@ -288,7 +288,7 @@ test("Ask route through actual guarded search projects exact ticker evidence int
   );
   assert.ok(!wire[0].includes("Explain"));
 });
-test("opt-in topic starts empty, is never copied from question and resets on company change", async () => {
+test("custom question is never sent as public news search", async () => {
   const state = [];
   let index = 0,
     sent;
@@ -340,37 +340,8 @@ test("opt-in topic starts empty, is never copied from question and resets on com
     target: { value: "My private question about growth" },
   });
   tree = render("TEST");
-  find(tree, (n) => n.props?.type === "checkbox").props.onChange({
-    target: { checked: true },
-  });
-  tree = render("TEST");
-  assert.equal(
-    find(tree, (n) => n.props?.name === "public-topic").props.value,
-    "",
-  );
   await find(tree, (n) => n.type === "form").props.onSubmit({preventDefault() {}});
-  assert.equal(sent.body.publicNewsSearch.topic,"company news");
   assert.equal(sent.path,"ask/TEST");
-  tree = render("TEST");
-  find(tree, (n) => n.props?.name === "public-topic").props.onChange({
-    target: { value: "earnings" },
-  });
-  tree = render("TEST");
-  await find(tree, (n) => n.type === "form").props.onSubmit({
-    preventDefault() {},
-  });
-  assert.deepEqual(sent.body.publicNewsSearch, {
-    enabled: true,
-    topic: "earnings",
-    days: 7,
-  });
-  tree = render("OTHER");
-  assert.equal(
-    find(tree, (n) => n.props?.type === "checkbox").props.checked,
-    false,
-  );
-  assert.equal(
-    find(tree, (n) => n.props?.name === "public-topic"),
-    null,
-  );
+  assert.equal(sent.body.question,"My private question about growth");
+  assert.equal(sent.body.publicNewsSearch,undefined);
 });
