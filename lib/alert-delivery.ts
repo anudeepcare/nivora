@@ -35,11 +35,10 @@ export type DeliveryResult =
 const lifespan = 300;
 const timeout = 4500;
 const site = () => "https://www.auryninvest.com";
+// Use the same Vercel deployment boundary as the shared production scheduler.
+// Both app variants register here. Preview deployments never send directly.
 const isProduction = () =>
-  typeof window === "undefined" &&
-  process.env.VERCEL_ENV === "production" &&
-  // Match the live scheduler. Vercel's deployment tier is authoritative.
-  !/^(?:staging(?:-live)?|preview|development)$/i.test(process.env.AURYN_ENVIRONMENT?.trim() ?? "");
+  typeof window === "undefined" && process.env.VERCEL_ENV === "production";
 const mailbox = (value: string) =>
   value.length <= 254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value);
 
