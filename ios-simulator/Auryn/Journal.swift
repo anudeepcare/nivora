@@ -640,7 +640,7 @@ struct DeliveryStatus: Decodable {
         if capabilities.email {
             preset.setEmail(true)
             preset.setBrief(true)
-            preset.dailyEmailOnly = true
+            if !settings.email { preset.dailyEmailOnly = true }
         }
         return preset
     }
