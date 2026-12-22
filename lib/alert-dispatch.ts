@@ -204,7 +204,18 @@ async function processOne(db: SupabaseClient, job: Work) {
         .maybeSingle(),
     ).data;
     if (active?.id !== job.id) return "skipped";
+    let diagnostics;
+    if (test && job.channel === "email") {
+      const devices = await db.from("auryn_notify_devices")
+        .select("id", {count:"exact",head:true}).eq("user_id",id).eq("platform","ios");
+      diagnostics = {
+        automatic: s.automatic,
+        close: s.automatic && s.portfolioBrief,
+        phones: devices.error ? null : devices.count,
+      };
+    }
     const result = await deliverAlert(target, {
+      diagnostics,
       id: job.id,
       title: job.title,
       body,

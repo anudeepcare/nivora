@@ -1,10 +1,11 @@
-import { online } from "@/lib/notification-account";
+import { alertDb, online } from "@/lib/notification-account";
 import { accessDb, requestAccess } from "@/lib/access-server";
 import { account, failure, HttpError, privateJson, limit } from "@/lib/server";
 import { checkAlerts } from "@/lib/monitor";
 export async function GET(request: Request) {
   try {
-    const { user, db } = await account(request, { market: false });
+    const { user, db: raw } = await account(request, { market: false });
+    const db = alertDb(raw);
     const r = await db
       .from("auryn_alert_events")
       .select("*")
@@ -33,14 +34,15 @@ function clientZone(value: unknown) {
 }
 export async function POST(request: Request) {
   try {
-    const { user, db } = await account(request, { market: false });
+    const { user, db: raw } = await account(request, { market: false });
+    const db = alertDb(raw);
     const body = await request.json();
     if (body?.op === "read") await limit(`alert-read:${user.id}`, 30, 60000);
     else await limit(`alerts:${user.id}`, 2, 60000);
     if (body?.op === "check") {
       const trusted =
         online() && !(await requestAccess(request, user.id)).preview;
-      const store = trusted ? accessDb() : db;
+      const store = trusted ? alertDb(accessDb()) : db;
       let zone = clientZone(body.zone);
       // Older clients do not include a device zone. Read only this account's
       // preferences in production, without requiring alert delivery for checks.

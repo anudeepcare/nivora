@@ -288,6 +288,17 @@ test("production-only dispatcher, simulated web push, APNs and transactional ema
   status = 503;
   reason = "ServiceUnavailable";
   assert.equal(await deliverAlert(ios, message), "retry");
+  status = 200;
+  Object.assign(process.env,{VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"preprod",AURYN_ENVIRONMENT:"staging-live",
+    AURYN_STAGING_APNS_PRIVATE_KEY:process.env.AURYN_APNS_PRIVATE_KEY});
+  delete process.env.AURYN_APNS_PRIVATE_KEY;
+  delete process.env.AURYN_APNS_TOPIC;
+  assert.equal(deliveryCapabilities().ios,true);
+  assert.equal(await deliverAlert(ios,message),"disabled");
+  assert.equal(await deliverAlert({...ios,app:"staging"},message),"sent");
+  assert.equal(push.at(-1).headers["apns-topic"],"com.auryninvest.companion.staging");
+  process.env.VERCEL_GIT_COMMIT_REF="different";
+  assert.equal(await deliverAlert({...ios,app:"staging"},message),"disabled");
 });
 
 test("live iOS registrations store only the server-selected app variant", async () => {
@@ -306,7 +317,7 @@ test("live iOS registrations store only the server-selected app variant", async 
     "@/lib/server":{account:async()=>({user:{id:"owner"}}),privateJson:v=>v,limit:async()=>{},failure:e=>{throw e},HttpError:Error},
     "@/lib/access-server":{accessDb:()=>db,requestAccess:async()=>({admitted:true,features:{advanced:true}})},
     "@/lib/alert-delivery":{deliveryCapabilities:()=>({ios:true}),validAppleToken},
-    "@/lib/notification-account":{online:()=>true,verifiedMailbox:()=>null},
+    "@/lib/notification-account":{alertDb:db=>db,online:()=>true,verifiedMailbox:()=>null},
     "@/lib/notification-settings":{defaults:{},parseSettings:()=>null,validId:()=>true}
   };
   const api = {};

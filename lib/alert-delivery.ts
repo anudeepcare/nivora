@@ -1,5 +1,6 @@
 // Node server only. Only the authenticated dispatcher may call these adapters.
 // An accepted request does not mean the user saw a notification.
+import { stagingAlerts } from "./notification-account.ts";
 import http2 from "node:http2";
 import {
   createHash,
@@ -22,6 +23,7 @@ export type AlertMessage = {
   body: string;
   preview?: boolean;
   test?: boolean;
+  diagnostics?: { automatic: boolean; close: boolean; phones: number | null };
 };
 export type DeliveryResult =
   | "sent"
@@ -32,7 +34,7 @@ export type DeliveryResult =
 
 const lifespan = 300;
 const timeout = 4500;
-const settingsURL = "https://www.auryninvest.com/alerts";
+const site = () => stagingAlerts() ? "https://staging.auryninvest.com" : "https://www.auryninvest.com";
 const isProduction = () =>
   typeof window === "undefined" &&
   process.env.VERCEL_ENV === "production" &&
@@ -139,7 +141,7 @@ function appleConfig() {
   const team = process.env.AURYN_APNS_TEAM_ID;
   const kid = process.env.AURYN_APNS_KEY_ID;
   const topic = process.env.AURYN_APNS_TOPIC || "com.auryninvest.companion";
-  const pem = process.env.AURYN_APNS_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const pem = (stagingAlerts() ? process.env.AURYN_STAGING_APNS_PRIVATE_KEY : process.env.AURYN_APNS_PRIVATE_KEY)?.replace(/\\n/g, "\n");
   if (
     !team ||
     !kid ||
@@ -166,8 +168,8 @@ export function deliveryCapabilities() {
   const enabled = isProduction();
   const vapid = enabled && webConfig();
   return {
-    email: enabled && !!emailConfig(),
-    ios: enabled && !!appleConfig(),
+    email: (enabled || (stagingAlerts() && !!process.env.AURYN_STAGING_APNS_PRIVATE_KEY)) && !!emailConfig(),
+    ios: (enabled || stagingAlerts()) && !!appleConfig(),
     web: !!vapid,
     vapid: vapid ? vapid.publicKey : "",
   };
@@ -249,7 +251,11 @@ function alertHTML(title: string, body: string) {
   const [overview, ...lines] = body.split("\n");
   const main =
     title === "Daily portfolio insights" ? dailyInsights(overview) : null;
-  const details = main
+  const receipt = title === "Your email delivery check";
+  const details = receipt
+    ? lines.reduce((html, line) => html + '<p style="margin:0;padding:12px 0;border-top:1px solid #a6b5ca55;font-size:15px;line-height:22px">' + escapeEmail(line) + '</p>',
+        '<p style="margin:0 0 18px">' + escapeEmail(overview) + '</p>')
+    : main
     ? main +
       lines
         .map((line) =>
@@ -261,7 +267,7 @@ function alertHTML(title: string, body: string) {
         )
         .join("")
     : null;
-  const settings = escapeEmail(settingsURL);
+  const settings = escapeEmail((site() + "/alerts"));
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -293,8 +299,8 @@ function alertHTML(title: string, body: string) {
         </td></tr>
         <tr><td align="left" style="padding:20px;font-size:16px;line-height:24px;overflow-wrap:anywhere;word-break:break-word">
           ${details ?? `<p style="margin:0">${escapeEmail(body).replace(/\r\n?|\n/g, "<br>")}</p>`}
-          <a href="${settings}" style="display:inline-block;margin:24px 0 0;padding:12px 24px;border-radius:12px;background:#5341c6;color:white;text-decoration:none;font-size:16px;line-height:22px;font-weight:600">View alerts</a>
-          ${lines.length && main ? '<a href="https://www.auryninvest.com/portfolio" style="margin-left:16px;color:#5483bb">Open portfolio →</a>' : ""}
+          <a href="${settings}" style="display:inline-block;margin:24px 0 0;padding:12px 24px;border-radius:12px;background:#5341c6;color:white;text-decoration:none;font-size:16px;line-height:22px;font-weight:600">${receipt ? "Manage alert delivery" : "View alerts"}</a>
+          ${lines.length && main ? '<a href="' + site() + '/portfolio" style="margin-left:16px;color:#5483bb">Open portfolio →</a>' : ""}
         </td></tr>
       </table>
       <p class="muted" style="font-size:14px;line-height:21px;margin:18px 12px;color:#505a73">Manage your alerts or turn off email updates in
@@ -323,12 +329,12 @@ async function mail(
     body: JSON.stringify({
       from: config.from,
       to: [target.email],
-      subject: "AURYN · " + title,
+      subject: (stagingAlerts() ? "AURYN Staging · " : "AURYN · ") + title,
       html: alertHTML(title, body),
       text: [
         title,
         body,
-        "Manage your alerts or turn off email updates at " + settingsURL,
+        "Manage your alerts or turn off email updates at " + (site() + "/alerts"),
       ].join("\n\n"),
     }),
     redirect: "manual",
@@ -507,7 +513,7 @@ export async function deliverAlert(
   target: AlertTarget,
   message: AlertMessage,
 ): Promise<DeliveryResult> {
-  if (!isProduction()) return "disabled";
+  if (!isProduction() && !(stagingAlerts() && !!process.env.AURYN_STAGING_APNS_PRIVATE_KEY && ((target.channel === "ios" && target.app === "staging") || target.channel === "email"))) return "disabled";
   if (!message.id) return "failed";
   const id = createHash("sha256").update(message.id).digest("hex");
   const title = message.test
@@ -517,6 +523,18 @@ export async function deliverAlert(
     ? "AURYN notifications are working."
     : message.body.trim();
   try {
+    if (target.channel === "email" && message.test) {
+      const d = message.diagnostics;
+      const lines = ["This test reached your inbox. It checks email delivery only."];
+      if (d) {
+        lines.push(d.automatic ? "Automatic checks are on." : "Automatic checks are off. Enable them to monitor saved rules.");
+        lines.push(d.close ? "Closing email is on for eligible market days." : "Closing email is off. Enable the closing briefing for a daily portfolio summary.");
+        if (d.phones === 0) lines.push("No Apple device is connected. In the app, open Alerts → Alert delivery → Enable on this device.");
+        else if (d.phones != null && d.phones > 0) lines.push("Apple device registered. Use Test push on this device to verify delivery.");
+        else lines.push("Device status unavailable. Check Alert delivery in the app.");
+      } else lines.push("Check automatic alerts and iPhone push separately in Alert delivery.");
+      return await mail(target,"Your email delivery check",lines.join("\n"),id);
+    }
     if (target.channel === "email")
       return await mail(target, title, body.slice(0, 5000), id);
     const visible = message.preview === true || message.test === true;

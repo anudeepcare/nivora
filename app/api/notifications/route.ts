@@ -12,7 +12,7 @@ import {
   validId,
   type Settings,
 } from "@/lib/notification-settings";
-import { online, verifiedMailbox } from "@/lib/notification-account";
+import { alertDb, online, verifiedMailbox } from "@/lib/notification-account";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 function check(result: { error: unknown }) {
@@ -86,7 +86,7 @@ async function respond(request: Request, write: boolean) {
   try {
     const { user } = await account(request, { market: false });
     const id = user.id,
-      db = accessDb(),
+      db = alertDb(accessDb()),
       mailbox = verifiedMailbox(user);
     const action = write ? await request.json().catch(() => null) : null;
     if (
@@ -282,6 +282,7 @@ async function respond(request: Request, write: boolean) {
     } else if (action.op === "register" || action.op === "register-staging-ios") {
       // A distinct operation prevents older servers from accepting the wrong topic.
       const stagingIOS = action.op === "register-staging-ios";
+      if (process.env.AURYN_ENVIRONMENT === "staging-live" && !stagingIOS) throw new HttpError("Install the current staging build.");
       if (stagingIOS && action.platform !== "ios") throw new HttpError("Invalid device.");
       if (!validId(action.id)) throw new HttpError("Invalid device.");
       const { platform, token, environment, subscription } = action;

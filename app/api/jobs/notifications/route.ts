@@ -6,7 +6,7 @@ import { checkAlerts, createAlertRun } from "@/lib/monitor";
 import { checkBrief } from "@/lib/alert-brief";
 import { dispatch } from "@/lib/alert-dispatch";
 import { validId, parseSettings } from "@/lib/notification-settings";
-import { online } from "@/lib/notification-account";
+import { alertDb, online } from "@/lib/notification-account";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 export async function POST(request: Request) {
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
       ?.match(/^Bearer ([\da-f-]+)$/i)?.[1];
     if (!online() || !validId(ticket))
       throw new HttpError("Scheduler authorization required.", 401);
-    const db = accessDb();
+    const db = alertDb(accessDb());
     const accepted = await db.rpc("auryn_consume_tick", { p_ticket: ticket });
     if (accepted.error || accepted.data !== true)
       throw new HttpError("Invalid or expired schedule.", 401);

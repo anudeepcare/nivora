@@ -10,6 +10,7 @@ export function deploymentFor(env: Variables) {
     (env.VERCEL_ENV !== "preview" || env.VERCEL_GIT_COMMIT_REF !== "preprod")
   )
     throw Error("Live preview requires the preprod branch on Vercel Preview.");
+  if (env.AURYN_STAGING_APNS_PRIVATE_KEY && !livePreview) throw Error("Limit the staging APNs secret to the preprod branch.");
   const label = livePreview ? "staging" : env.AURYN_ENVIRONMENT;
   const tier = env.VERCEL_ENV;
   const local = !tier || tier === "development";

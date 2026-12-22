@@ -105,8 +105,13 @@ test("unexpected detail formats fall back to escaped copy and cannot add images,
 });
 
 test("test notifications never copy the queued portfolio into either email alternative", async (t) => {
-  const payload = await render(t, { ...brief, body, test: true });
+  const payload = await render(t, { ...brief, body, test: true, diagnostics:{automatic:true,close:false,phones:0} });
   assert.doesNotMatch(JSON.stringify(payload), /IREN|APP|private-mail-123/);
   for (const part of [payload.text, payload.html])
-    assert.ok(part.includes("AURYN notifications are working."));
+    {
+      assert.match(part,/email delivery only/);
+      assert.match(part,/Closing email is off/);
+      assert.match(part,/No Apple device is connected/);
+      assert.doesNotMatch(part,/notifications are working/);
+    }
 });
