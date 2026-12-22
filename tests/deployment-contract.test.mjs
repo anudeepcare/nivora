@@ -107,7 +107,7 @@ test("iOS probe returns a no-store response and fails closed on deployment misma
     /server-only-example|invalid|sb_publishable_/,
   );
 });
-test("Staging has its own PWA name, links and indexing rules; mail and alerts stay offline", async (t) => {
+test("Preview shares the app name and retains its own links and indexing rules; mail and alerts stay offline", async (t) => {
   const original = process.env;
   t.after(() => {
     process.env = original;
@@ -124,14 +124,14 @@ test("Staging has its own PWA name, links and indexing rules; mail and alerts st
   for (const page of links.publicPaths) {
     const metadata = links.routeMetadata(page);
     assert.equal(metadata.robots.index, false);
-    assert.match(metadata.title, /Staging/);
+    assert.doesNotMatch(metadata.title, /Staging/);
     assert.equal(
       metadata.alternates.canonical,
       "https://staging.auryninvest.com" + page,
     );
   }
   const info = await manifest().json();
-  assert.equal(info.name, "AURYN Staging");
+  assert.equal(info.name, "AURYN");
   assert.equal(info.start_url, "/overview");
   assert.equal(online(), false);
   assert.equal(supportDeliveryStatus().ready, false);

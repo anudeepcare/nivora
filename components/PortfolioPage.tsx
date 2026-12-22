@@ -1,4 +1,5 @@
 "use client";
+import lensStyles from "./LocalInsight.module.css";
 import PortfolioLens from "./PortfolioLens";
 import HoldingImpact from "./HoldingImpact";
 import AllocationDial from "./AllocationDial";
@@ -253,7 +254,7 @@ export function Portfolio() {
         />
       )}
       {quotes.ready && model.invested > 0 && (
-        <details style={{ padding: "12px 0" }}>
+        <details className={lensStyles.ask}>
           <summary style={{ fontWeight: 650, cursor: "pointer" }}>
             What if my holdings move?
           </summary>

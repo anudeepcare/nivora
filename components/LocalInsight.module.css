@@ -5,7 +5,7 @@
   overflow-wrap: anywhere;
 }
 .ask {
-  background: linear-gradient(105deg, #21bca215, #7265dc12);
+  background: var(--card, Canvas); border: 1px solid var(--line);
   border-radius: 18px;
   padding: 5px 16px;
   margin-block: 10px;
@@ -26,7 +26,7 @@
   flex-wrap: wrap;
   margin-bottom: 10px;
 }
-.ask input {
+.ask input:not([type=checkbox]) {
   min-width: 130px;
   flex: 1;
   padding: 11px;
@@ -98,3 +98,15 @@
     display: block;
   }
 }
+.ask summary {list-style:none;display:flex;align-items:center;gap:10px}
+.ask summary::-webkit-details-marker {display:none}
+.ask summary::after {content:"+";margin-left:auto;font-size:1.2rem}
+.ask[open]>summary::after,.ask details[open]>summary::after {content:"−"}
+.ask summary small {color:var(--muted);font-size:.82rem}
+.ask > div:not([hidden]):not(.row) {max-width:760px;margin-inline:auto}
+.ask form input[type=checkbox]{flex:none;width:18px;height:18px;min-width:18px;margin:0;accent-color:#543bc0}
+.ask form label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px}
+.ask form small {float:none}
+.ask form button[type=submit]{background:#5035ba;color:white}
+.ask form button:disabled {opacity:.65}
+@media(max-width:540px){.ask summary small{display:none}}

@@ -1154,9 +1154,6 @@ export default function Research({ symbol }: { symbol: string }) {
           </button>
         </div>
         {availableLenses
-          .filter((lens) =>
-            ["Atlas", "Pace", "Scenarios", "Technicals"].includes(lens.label),
-          )
           .map((lens) => (
             <button
               key={lens.label}
@@ -1172,36 +1169,16 @@ export default function Research({ symbol }: { symbol: string }) {
               onClick={() => switchTab(destination(lens))}
             >
               <ResearchTabIcon section={lens.sections[0]} />
-              {lens.label === "Technicals"
-                ? "Chart"
-                : lens.label === "Scenarios"
-                  ? "Value"
-                  : lens.label}
+              {lens.label}
             </button>
           ))}
-        <select
-          className="auryn-more32"
-          aria-label="More research views"
-          value={activeLens.label}
-          onChange={(e) => {
-            const next = availableLenses.find(
-              (l) => l.label === e.target.value,
-            );
-            if (next) switchTab(destination(next));
-          }}
-        >
-          {availableLenses.map((l) => (
-            <option key={l.label} value={l.label}>
-              More · {l.label}
-            </option>
-          ))}
-        </select>
       </nav>
       {backTab?.ticker === symbol &&
         visible.includes(backTab.section) &&
         backTab.section !== tab && (
           <button
             className="button"
+            style={{width:"fit-content",justifySelf:"start",border:0,background:"transparent"}}
             type="button"
             onClick={() => switchTab(backTab.section)}
           >

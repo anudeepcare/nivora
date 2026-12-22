@@ -83,7 +83,7 @@
 }
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr));margin-top:14px;
   gap: 10px;
   align-items: stretch;
 }
@@ -97,7 +97,7 @@
   overflow-wrap: anywhere;
 }
 .row[data-kind="alert"] {
-  background: color-mix(in srgb, #d5a23b 9%, var(--card));
+  background: var(--card); border:1px solid var(--line); border-inline-start:3px solid #cf9025;
 }
 .highlight {
   display: flex;

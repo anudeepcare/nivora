@@ -35,16 +35,14 @@ export const metadata: Metadata = {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
   },
   robots: { index: false, follow: false },
-  title: isStaging
-    ? "AURYN Staging · Investment Intelligence"
-    : "AURYN · Investment Intelligence",
+  title: "AURYN · Investment Intelligence",
   description: "Understand the business. Put the price in perspective.",
   manifest: isStaging
     ? "/staging.webmanifest"
     : "/manifest.webmanifest?v=20261213-rotate",
   appleWebApp: {
     capable: true,
-    title: isStaging ? "AURYN Stage" : "AURYN",
+    title: "AURYN",
     statusBarStyle: "default",
   },
   icons: {
@@ -78,21 +76,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Pwa />
         <ThemeDaylightSync />
         <AppearanceSync />
-        {isStaging && (
-          <div
-            style={{
-              textAlign: "center",
-              background: "#30265f",
-              color: "#fff",
-              padding: "3px 8px",
-              fontSize: 12,
-              lineHeight: "16px",
-              letterSpacing: 0.2,
-            }}
-          >
-            AURYN Staging · Test accounts only
-          </div>
-        )}
         <AppSession>{children}</AppSession>
         {!isStaging && <AnalyticsConsent />}
       </body>

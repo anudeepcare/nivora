@@ -58,12 +58,12 @@ export default function AskAurynQuestion({
           try {
             setAnswer(
               await api<Answer>(`ask/${encodeURIComponent(symbol)}`, {
-                question,
+                question: question.trim().toUpperCase() === symbol ? "What is the investment case for "+symbol+"?" : question,
                 ...(search.enabled
                   ? {
                       publicNewsSearch: {
                         enabled: true,
-                        topic: search.topic,
+                        topic: search.topic.trim() || "company news",
                         days: search.days,
                       },
                     }
@@ -95,10 +95,10 @@ export default function AskAurynQuestion({
                 setQuestion(e.target.value);
               }}
               maxLength={1200}
-              minLength={3}
+              minLength={Math.min(3,symbol.length)}
               required
               disabled={busy || !!demo}
-              rows={3}
+              rows={2}
               placeholder="What supports the growth case, and what evidence is missing?"
             />
           </>
@@ -117,23 +117,22 @@ export default function AskAurynQuestion({
               })
             }
           />
-          <span>Search SentiSense for a public news topic about {symbol}</span>
+          <span>Search SentiSense news for {symbol}</span>
         </label>
         {search.enabled && (
           <div className={styles.publicSearch}>
-            <label htmlFor={`public-topic-${symbol}`}>Public topic only</label>
+            <label htmlFor={`public-topic-${symbol}`}>Public topic (optional)</label>
             <input
               id={`public-topic-${symbol}`}
               name="public-topic"
               value={search.topic}
-              required
               minLength={2}
               maxLength={239 - symbol.length}
               disabled={busy || !!demo}
               onChange={(e) =>
                 setPublicSearch({ ...search, topic: e.target.value })
               }
-              placeholder="e.g. product launch"
+              placeholder="Company news"
             />
             <label htmlFor={`public-days-${symbol}`}>News window</label>
             <select
@@ -154,7 +153,7 @@ export default function AskAurynQuestion({
               Sent to SentiSense when you submit: {symbol}
               {search.topic.trim()
                 ? ` ${search.topic.trim()}`
-                : " + your public topic"}
+                : " + company news"}
               ; {search.days} days, up to 20 story summaries. Your question and
               portfolio are not sent to SentiSense. Do not enter private details
               in this topic. Automated privacy checks are limited. This replaces
@@ -164,11 +163,7 @@ export default function AskAurynQuestion({
         )}
         <div className={styles.actions}>
           <small>
-            Your question and selected company evidence are sent to the
-            configured AI provider. Do not include private financial details. AI
-            answers and their automated review can be wrong. This is limited
-            company research, not personal trading advice. Account AI limits
-            apply.
+            OpenAI receives your question and public company evidence. Do not include private financial details. Check cited sources. AI limits apply.
           </small>
           <button
             type="submit"
@@ -176,8 +171,8 @@ export default function AskAurynQuestion({
               busy ||
               answered ||
               !!demo ||
-              question.trim().length < 3 ||
-              (search.enabled && search.topic.trim().length < 2)
+              (question.trim().length < 3 && question.trim().toUpperCase() !== symbol) ||
+              (search.enabled && search.topic.trim().length === 1)
             }
           >
             {busy

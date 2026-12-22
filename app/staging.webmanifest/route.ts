@@ -6,7 +6,7 @@ export function GET() {
     readFileSync(join(process.cwd(), "public", "manifest.webmanifest"), "utf8"),
   );
   return Response.json(
-    { ...base, name: "AURYN Staging", short_name: "AURYN Stage" },
+    base,
     { headers: { "Content-Type": "application/manifest+json" } },
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { researchDesk, equityBook } from "@/lib/equity33";
-import { api } from "@/lib/client";
+
 import dynamic from "next/dynamic";
 const CloudAsk = dynamic(() => import("./AskAurynQuestion"));
 import { thesis, changes, companyBook, replay } from "@/lib/report30";
@@ -139,7 +139,7 @@ export default function LocalInsight({
       ?.slice(0, 400);
     if (q && panel.current) {
       set(q);
-      ask(q);
+      ask(q); showReport(true);
       panel.current.open = true;
       panel.current.scrollIntoView();
     }
@@ -170,23 +170,8 @@ export default function LocalInsight({
     ),
   );
   const other = targets.filter((t) => t !== r.company.symbol);
-  const [ready, setReady] = useState(false);
-  const eligible = !!asked && !!features.ai && !r.demo && !other.length;
-  useEffect(() => {
-    setReady(false);
-    if (!eligible) return;
-    const controller = new AbortController();
-    api<{ available: boolean }>(
-      "analyst/" + encodeURIComponent(r.company.symbol.replace("/", "-")),
-      undefined,
-      controller.signal,
-    )
-      .then((status) => {
-        if (!controller.signal.aborted) setReady(status.available === true);
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [eligible, r.company.symbol]);
+  const eligible = !!features.ai && !r.demo;
+  const [reportOnly, showReport] = useState(false);
   const question =
     (tokens.length === 1 &&
       (targets.length || tokens[0] === r.company.symbol.toLowerCase())) ||
@@ -283,8 +268,14 @@ export default function LocalInsight({
         }}
       >
         <summary>
-          ✦　Ask AURYN <small>{r.company.symbol} · Local</small>
+          ✦　Ask AURYN about {r.company.symbol} <small>{eligible ? "AI & report" : "Report search"}</small>
         </summary>
+        {eligible && <div className={styles.row}>
+          <button aria-pressed={!reportOnly} onClick={()=>showReport(false)}>Ask AI</button>
+          <button aria-pressed={reportOnly} onClick={()=>showReport(true)}>Search report</button>
+        </div>}
+        {eligible && <div hidden={reportOnly}><CloudAsk symbol={r.company.symbol} /></div>}
+        <div hidden={eligible && !reportOnly}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -301,7 +292,7 @@ export default function LocalInsight({
             }}
             placeholder="What are the risks?"
           />
-          <button disabled={!query.trim()}>Ask</button>
+          <button disabled={!query.trim()}>Search</button>
         </form>
         <div className={styles.row}>
           {query && (
@@ -414,16 +405,7 @@ export default function LocalInsight({
               </div>
             ))}
         </div>
-        {ready && eligible && (
-          <details key={asked}>
-            <summary>Detailed AI answer with citations</summary>
-            <p>
-              Optional online research. Review your question before sharing it.
-              Account limits apply.
-            </p>
-            <CloudAsk symbol={r.company.symbol} initialQuestion={asked} />
-          </details>
-        )}
+        </div>
       </details>
     </>
   );

@@ -163,6 +163,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
     ts.ScriptKind.TSX,
   );
   const regions = [];
+  let askPanel;
   function walk(n) {
     if (
       ts.isJsxElement(n) &&
@@ -171,10 +172,13 @@ test("populated Research routes open their actual top-level evidence branch", ()
       )
     )
       regions.push(n);
+    if(ts.isJsxSelfClosingElement(n) && n.tagName.getText(ast)==="LocalInsight") askPanel=n;
     ts.forEachChild(n, walk);
   }
   walk(ast);
   assert.equal(regions.length, 2);
+  assert.ok(askPanel);
+  regions.unshift(askPanel);
   const js = ts.transpileModule(
     "return <>" + regions.map((n) => n.getText(ast)).join("") + "</>",
     { compilerOptions: { jsx: ts.JsxEmit.React } },

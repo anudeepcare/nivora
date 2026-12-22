@@ -344,6 +344,10 @@ test("opt-in topic starts empty, is never copied from question and resets on com
     find(tree, (n) => n.props?.name === "public-topic").props.value,
     "",
   );
+  await find(tree, (n) => n.type === "form").props.onSubmit({preventDefault() {}});
+  assert.equal(sent.body.publicNewsSearch.topic,"company news");
+  assert.equal(sent.path,"ask/TEST");
+  tree = render("TEST");
   find(tree, (n) => n.props?.name === "public-topic").props.onChange({
     target: { value: "earnings" },
   });

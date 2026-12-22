@@ -193,11 +193,13 @@ export async function POST(
         askModelTimeout(deadline, "generation"),
         deadline.signal,
       );
-      if (!provider.response.ok)
+      if (!provider.response.ok) {
+        console.warn("ask.provider", {phase:"answer",status:provider.response.status});
         throw new HttpError(
           "AI could not complete this question. This attempt counts toward the allowance.",
           503,
         );
+      }
       const output = await readBoundedMarketJson(provider.response, 65536);
       if (output.status !== "completed")
         throw new HttpError(
@@ -264,7 +266,7 @@ export async function POST(
             askModelTimeout(deadline, "review"),
             deadline.signal,
           );
-          if (!review.response.ok) throw Error("Review unavailable");
+          if (!review.response.ok) { console.warn("ask.provider", {phase:"review",status:review.response.status}); throw Error("Review unavailable"); }
           const checked = await readBoundedMarketJson(review.response, 32768);
           if (
             checked.status !== "completed" ||

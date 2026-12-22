@@ -81,9 +81,7 @@ export function routeMetadata(path: string): Metadata {
   const page = publicPages[path];
   if (!page)
     return {
-      title: isStaging
-        ? "AURYN Staging · Your workspace"
-        : "AURYN · Your workspace",
+      title: "AURYN · Your workspace",
       robots: { index: false, follow: false },
       alternates: { canonical: undefined },
       openGraph: {
@@ -94,7 +92,7 @@ export function routeMetadata(path: string): Metadata {
   const url = SITE_URL + path;
   return {
     ...page,
-    title: isStaging ? "Staging · " + page.title : page.title,
+    title: page.title,
     alternates: { canonical: url },
     robots: { index: !isStaging, follow: !isStaging },
     openGraph: {
