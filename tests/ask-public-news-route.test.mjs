@@ -69,6 +69,10 @@ function harness(overrides = {}) {
       },
       reserveAccess: async () => {},
     },
+    "@/lib/analysis": { perspective: () => { throw Error("unexpected Pace lookup") } },
+    "@/lib/current-pace": {},
+    "@/lib/pace-presentation": {},
+    "@/lib/research-brief": {}, "@/lib/price-reference": {},
     "@/lib/providers": {
       research: async () => {
         calls.push(["research"]);

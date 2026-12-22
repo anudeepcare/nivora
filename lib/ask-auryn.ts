@@ -222,6 +222,7 @@ export function validateSynthesisReview(
   )
     throw Error("Unsupported answer");
   const indexes = new Set<number>();
+  const rejected = new Set<number>();
   for (const row of v.claims) {
     if (
       !row ||
@@ -231,9 +232,22 @@ export function validateSynthesisReview(
       row.index < 0 ||
       row.index >= answer.claims.length ||
       indexes.has(row.index) ||
-      row.supported !== true
+      typeof row.supported !== "boolean"
     )
       throw Error("Unsupported answer");
     indexes.add(row.index);
+    if (!row.supported) rejected.add(row.index);
   }
+  // Only retain an intact, approved answer when optional commentary fails.
+  // Never infer approval from a missing vote or override a global rejection.
+  if (rejected.size) {
+    const direct = answer.claims.filter((c) => c.kind === "answer");
+    if (
+      !direct.length ||
+      answer.claims.some((c, i) => c.kind === "answer" && rejected.has(i))
+    )
+      throw Error("Unsupported answer");
+    return direct;
+  }
+  return answer.claims;
 }

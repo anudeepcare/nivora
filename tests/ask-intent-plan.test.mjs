@@ -245,7 +245,10 @@ test("actual Ask route enforces selected topics before acquisition and carries d
       HttpError,
       limit: async () => {},
       privateJson: Response.json,
-      requestAccess: async () => ({ sampleOnly: false }),
+      requestAccess: async () => ({ sampleOnly: false,features:{technicals:true} }),
+      perspective:()=>({dca:{}}),
+      currentPace:()=>({level:1,date:"2026-12-21",provisional:true}),
+      PACE_LEVELS:["Paused","Watch zone"],
       requireFeature: (_, f) => {
         features.push(f);
         if (deny && f === "analysts") throw new HttpError("locked", 403);
@@ -351,11 +354,11 @@ test("actual Ask route enforces selected topics before acquisition and carries d
     },
     "POST",
   );
-  const req = (q) =>
+  const req = (q,previous) =>
       new Request("https://example.test/api/ask/TEST", {
         method: "POST",
         body: JSON.stringify({
-          question: q,
+          question: q,previous,
         }),
       }),
     context = { params: Promise.resolve({ symbol: "TEST" }) };
@@ -451,6 +454,26 @@ test("actual Ask route enforces selected topics before acquisition and carries d
   const pair=await (await POST(req(compare),context)).json();
   assert.equal(modelInputs.length,beforeCash+1);
   assert.deepEqual(pair.facts.map(f=>f.id),["E1","E3"]);
+  assert.match(pair.calculation,/were equal/);
+  cashFacts[0].value=52;
+  malformed=false;
+  const rejectedPair=await (await POST(req("Compare net income and operating cash flow for the latest reported quarter."),context)).json();
+  assert.deepEqual(rejectedPair.claims,[]);
+  assert.equal(rejectedPair.calculation,"Net income was 10 USD above operating cash flow.");
+  cashFacts[0].value=32;
+  const below=await (await POST(req("Earnings vs operating cash flow?"),context)).json();
+  assert.equal(below.calculation,"Net income was 10 USD below operating cash flow.");
+  const timing=await (await POST(req("Buy now or wait"),context)).json();
+  assert.match(timing.paceNote,/P1 · Watch zone/);
+  assert.deepEqual(timing.claims,[]);
+  const contextReply=await (await POST(req("Explain that simply",["Buy now or wait"]),context)).json();
+  assert.match(contextReply.paceNote,/P1/);
+  assert.deepEqual(modelInputs.at(-1).previous,["Buy now or wait"]);
+  const pairReply=await (await POST(req("Compare TEST with META"),context)).json();
+  assert.match(pairReply.insights[0],/TEST .* vs META/);
+  assert.equal(new Set(pairReply.sources.map(s=>s.id)).size,pairReply.sources.length);
+  assert.equal((await POST(req("Explain that",["one","two","three"]),context)).status,400);
+  assert.equal((await POST(req("Compare TEST with"),context)).status,400);
   cashFacts.length=0;
   malformed=false;
   hangResearch = true;

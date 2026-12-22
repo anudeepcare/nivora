@@ -124,3 +124,12 @@ test('limitation: a false-positive model review can admit unsupported prose desp
   assert.doesNotThrow(() => ask.validateSynthesisReview({safe:true, claims:[{index:0,supported:true}]}, answer));
   // This deliberately records the semantic limitation, not a claim of acceptable truth.
 });
+
+test("retain an approved direct answer only when optional interpretation fails independently",()=>{
+ const result=ask.validateSynthesis(draft(),evidence);
+ result.claims=[result.claims[0],{...result.claims[0],kind:"interpretation"}];
+ const claims=[{index:0,supported:true},{index:1,supported:false}];
+ assert.deepEqual(ask.validateSynthesisReview({safe:true,claims},result),[result.claims[0]]);
+ assert.throws(()=>ask.validateSynthesisReview({safe:false,claims},result));
+ assert.throws(()=>ask.validateSynthesisReview({safe:true,claims:[claims[0],claims[0]]},result));
+});

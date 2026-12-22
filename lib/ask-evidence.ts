@@ -496,3 +496,165 @@ export async function askTopicEvidence(
   );
   return { evidence, limitations };
 }
+
+// Only public company questions are carried forward. Prior replies never count as evidence.
+export function questionScope(
+  question: string,
+  symbol: string,
+  previous: string[] = [],
+) {
+  const text = [question, ...previous.slice().reverse()].join("\n");
+  const peerFor = (q: string) => {
+    const pattern =
+      /\b(?:vs\.?|versus|against|compared? (?:with|to)|compare \$?[A-Z.]{1,6} (?:and|with|to))\s+\$?([a-z]{1,5}(?:\.[a-z])?)(?=[?.,!\s]|$)/i;
+    if (
+      /\b(?:cash flow|earnings|profit|net income|revenue|sales|costs?|debt|margin|eps|fcf|income)\s+(?:vs\.?|versus|against|compared? (?:with|to))\s+(?:operating|net|earnings|free|sales|debt|cash|revenue|income|margin|profit|costs?|eps|fcf)\b/i.test(
+        q,
+      )
+    )
+      return;
+    const match = q.match(pattern);
+    if (!match) return;
+    const token = match[1].toUpperCase();
+    if (
+      !/^[A-Z.]+$/.test(match[1]) &&
+      !q.toUpperCase().includes(symbol) &&
+      !match[0].includes("$")
+    )
+      return;
+    if (
+      /^(LAST|THE|OTHER|PRIOR|THIS|ITS|MY|PEERS|NET|CASH|DEBT|PRICE|SALES|P[0-4]|A|AN|NOW|WAIT|RISK|BASE|BEAR|BULL|EPS|FCF|AND|NEXT|PAST|BOOK|VALUE|AWARE)$/.test(
+        token,
+      )
+    )
+      return;
+    if (token === symbol) {
+      const first = q
+        .match(
+          /(?:^|compare\s+)\$?([a-z]{1,5})\s+(?:vs\.?|versus|with|and|to)\s+/i,
+        )?.[1]
+        ?.toUpperCase();
+      return first !== symbol && first !== "IT" ? first : undefined;
+    }
+    return token;
+  };
+  const peer = [question, ...previous.slice().reverse()]
+    .map(peerFor)
+    .find(Boolean);
+  const cashPair =
+    /\b(net income|net profit|earnings)\b/i.test(question) &&
+    /\b(operating cash flow|cash flow from operations|ocf)\b/i.test(question) &&
+    !/\b(year|annual|ttm|historical|growth|trend|margin|quarters|quarter over quarter|previous|last year|q[1-4]|20\d\d|forecast|next|guidance|free cash flow|why|risk|debt)\b/i.test(
+      question,
+    );
+  const move = question.match(
+    /\b(falls?|drops?|declines?|down|loses?|rises?|up|gains?|jumps?|crashes?|dips?|grows?|moves?)\s*(?:by\s*)?([+-]?\d+(?:\.\d+)?)\s*%/i,
+  );
+  let shock: number | undefined;
+  if (
+    !peer &&
+    move &&
+    !/\b(?:revenue|income|sales|margin|earnings|eps|cash flow|profit|growth|costs?|debt)\b/i.test(
+      question,
+    )
+  ) {
+    const n = Number(move[2]);
+    if (!/^moves?$/i.test(move[1]) || /^[+-]/.test(move[2]))
+      shock = /^(fall|drop|declin|down|lose|crash|dip)/i.test(move[1])
+        ? -Math.abs(n)
+        : n;
+    if (shock !== undefined && (shock < -100 || shock > 1000))
+      shock = undefined;
+  }
+  return {
+    text,
+    peer,
+    shock,
+    cashPair,
+    timing:
+      /\b(?:buy(?:ing)?|wait|entry|enter|invest now|add now|accumulat\w*|pace|sell|hold|good time|worth it|at this price|average down|start a position|p[0-4]|too late|add more)\b/i.test(
+        text,
+      ),
+    value:
+      /\b(?:cheap|expensive|worth|overvalued|undervalued|valuation|atlas|fair value|upside|downside|scenarios?|bear|bull|price target)\b/i.test(
+        text,
+      ),
+    chart:
+      /\b(?:chart|moving average|rsi|trend|momentum|technicals?|support level)\b/i.test(
+        text,
+      ),
+    news:
+      /\b(?:why|what caused|what moved|what happened|catalysts?)\b/i.test(
+        text,
+      ) &&
+      /\b(?:fall\w*|fell|down|up|rise\w*|rising|drop\w*|jump\w*|mov\w*|today|yesterday|catalysts?|crash\w*)\b/i.test(
+        text,
+      ) &&
+      !/\b(?:no|skip|without|ignore|exclude) news\b/i.test(text),
+    simple:
+      /\b(?:simple|simply|plain english|explain like|eli5|beginner|simplify)\b/i.test(
+        question,
+      ),
+  };
+}
+
+export function compareQuarter(
+  rows: Evidence[],
+  other: Evidence[],
+  symbol: string,
+  peer: string,
+) {
+  const result: string[] = [];
+  for (const metric of [
+    "revenue",
+    "netIncome",
+    "operatingCashFlow",
+    "operatingIncome",
+  ]) {
+    const pick = (items: Evidence[]) =>
+      items.filter(
+        (r) =>
+          r.label.startsWith(metric + " · ") &&
+          r.label.endsWith(" · quarterly") &&
+          Number.isFinite(r.value),
+      );
+    const left = pick(rows),
+      right = pick(other);
+    const a = left[0],
+      b = right[0];
+    if (
+      !a ||
+      !b ||
+      a.period !== b.period ||
+      !a.unit ||
+      a.unit !== b.unit ||
+      [left, right].some(
+        (list) => list.filter((r) => r.period === a.period).length !== 1,
+      )
+    )
+      continue;
+    const fmt = (r: Evidence) =>
+      r.value!.toLocaleString("en-US", {
+        notation: "compact",
+        maximumSignificantDigits: 4,
+      });
+    const title = metric.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+    result.push(
+      title[0].toUpperCase() +
+        title.slice(1) +
+        " · " +
+        a.period +
+        " · " +
+        a.unit +
+        " — " +
+        symbol +
+        " " +
+        fmt(a) +
+        " vs " +
+        peer +
+        " " +
+        fmt(b),
+    );
+  }
+  return result.slice(0, 3);
+}

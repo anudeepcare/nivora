@@ -261,7 +261,7 @@ export default function LocalInsight({
           ✦　Ask AURYN · {r.company.symbol}
         </summary>
         <div className={styles.inner}>
-        {eligible && !reportOnly && <CloudAsk symbol={r.company.symbol}
+        {eligible && !reportOnly && <CloudAsk key={r.company.symbol} symbol={r.company.symbol}
           allowNews={!!features.news && !r.company.symbol.includes("/")}
           onReport={(q)=>{set(q);ask(q);showReport(true)}}
           scenarios={!!features.value} />}
@@ -397,7 +397,7 @@ export default function LocalInsight({
             ))}
         </div>
         </div>
-      <div className={styles.tools}>
+      <details><summary>Export PDF</summary><div className={styles.tools}>
         <ReportButton
           label="Brief PDF"
           make={() => companyBook(r, features, false)}
@@ -406,7 +406,7 @@ export default function LocalInsight({
           label="Research PDF"
           make={() => equityBook(r, features)}
         />
-      </div>
+      </div></details>
         </div>
       </details>
     </>
