@@ -285,3 +285,10 @@
   font-size: 0.82rem;
   color: var(--muted);
 }
+@container (min-width:760px){
+ .cards:has(>.row:only-child){display:block}
+ .cards .row:only-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;padding:12px 16px;align-items:center}
+ .cards .row:only-child .actions{gap:18px;margin:0;align-self:center}
+ .impact{grid-template-columns:auto 1fr;justify-content:start;gap:4px 24px}
+ .impact strong{justify-self:start}
+}

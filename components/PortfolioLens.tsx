@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { concentration } from "@/lib/report30";
 import ReportButton from "./ReportButton";
-import { DeviceBrief } from "./LocalInsight";
+
 import styles from "./LocalInsight.module.css";
 type Item = { symbol: string; value: number };
 export default function PortfolioLens({
@@ -36,7 +36,8 @@ export default function PortfolioLens({
       <summary>
         Portfolio X-ray <small>{x.items.length} priced</small>
       </summary>
-      <h3>{label}</h3>
+      <div className={styles.split}>
+      <section><h3>{label}</h3>
       <p>{detail}</p>
       {x.items.slice(0, 5).map((i) => (
         <div key={i.symbol} className={styles.weight}>
@@ -48,7 +49,7 @@ export default function PortfolioLens({
         </div>
       ))}
       <p>{scope}</p>
-      <h3>Test a change</h3>
+      </section><section><h3>What if {selected.symbol} moves?</h3>
       <div className={styles.row}>
         <select
           aria-label="Investment"
@@ -82,16 +83,16 @@ export default function PortfolioLens({
       </label>
       {valid ? (
         <p aria-live="polite">
-          Adding {dollar(cash)} before the move changes the weight from{" "}
-          {selected.weight.toFixed(1)}% to{" "}
-          {(((selected.value + cash) / (x.total + cash)) * 100).toFixed(1)}%.
-          With everything else flat, the move would change holdings by{" "}
-          <b>{dollar(((selected.value + cash) * move) / 100)}</b>.
+          <strong style={{fontSize:"1.45rem",display:"block"}}>{dollar(((selected.value + cash) * move) / 100)}</strong>
+          Change in portfolio value if other holdings stay flat.
+          {cash > 0 && <> Investing {dollar(cash)} first changes the weight from {selected.weight.toFixed(1)}% to {(((selected.value + cash) / (x.total + cash)) * 100).toFixed(1)}% before the move.</>}
         </p>
       ) : (
         <p>Enter a nonnegative contribution up to $10 billion.</p>
       )}
-      <DeviceBrief key={label + detail} text={label + " " + detail} />
+      <details><summary>How this works</summary>
+      <p>Multiply {selected.symbol}’s value of {dollar(selected.value + (valid ? cash : 0))} after any contribution by {move}%. The contribution itself is excluded from the gain or loss.</p></details>
+      </section></div>
       <ReportButton
         label="Download private portfolio PDF"
         make={() => ({
@@ -101,9 +102,11 @@ export default function PortfolioLens({
             {
               title: "Portfolio X-ray",
               sub: scope,
+              story:{headline:"Portfolio concentration",body:label+". Your largest holding is "+x.items[0].symbol+" at "+x.items[0].weight.toFixed(1)+"%. "+detail},
+              chart:x.items.length>1 ? {label:"Largest holdings by weight (%)",bars:true,points:x.items.slice(0,5).map(i=>({x:i.symbol,y:i.weight}))}:undefined,
               rows: [
                 { label: "Priced holdings", value: dollar(x.total) },
-                { label: "Concentration", value: label + ". " + detail },
+                ...(valid?[{label:"Hypothetical change",value:selected.symbol+" moving "+move+"% after a "+dollar(cash)+" contribution would change holdings by "+dollar((selected.value+cash)*move/100)+" if other prices stay flat."}]:[]),
                 ...x.items.map((i) => ({
                   label: i.symbol,
                   value: dollar(i.value) + " · " + i.weight.toFixed(2) + "%",

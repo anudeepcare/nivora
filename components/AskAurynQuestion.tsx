@@ -5,6 +5,7 @@ import { useProduct } from "./Session";
 import type { Evidence } from "@/lib/report";
 import styles from "./AskAurynQuestion.module.css";
 type Answer = {
+  recordsOnly?: boolean;
   publicNewsSearch?: { status: string; days: number; observations: number };
   claims: {
     text: string;
@@ -99,7 +100,7 @@ export default function AskAurynQuestion({
               required
               disabled={busy || !!demo}
               rows={2}
-              placeholder="What supports the growth case, and what evidence is missing?"
+              placeholder="What could drive growth, and what could go wrong?"
             />
           </>
         )}
@@ -117,7 +118,7 @@ export default function AskAurynQuestion({
               })
             }
           />
-          <span>Search SentiSense news for {symbol}</span>
+          <span>Search SentiSense news</span>
         </label>
         {search.enabled && (
           <div className={styles.publicSearch}>
@@ -163,7 +164,7 @@ export default function AskAurynQuestion({
         )}
         <div className={styles.actions}>
           <small>
-            OpenAI receives your question and public company evidence. Do not include private financial details. Check cited sources. AI limits apply.
+            OpenAI receives your question and public sources. Do not include private financial details.
           </small>
           <button
             type="submit"
@@ -190,6 +191,8 @@ export default function AskAurynQuestion({
       {error && <p role="alert">{error}</p>}
       {answer && (
         <div aria-live="polite">
+          {answer.recordsOnly && <div role="status"><strong>What the records show</strong>
+            <p>I couldn’t verify an AI answer for {symbol}. These are the latest available source records. They don’t predict future results.</p></div>}
           {answer.publicNewsSearch && (
             <p>
               Public-topic search: {answer.publicNewsSearch.status} ·{" "}
@@ -235,7 +238,7 @@ export default function AskAurynQuestion({
                     {f.passage || (
                       <>
                         {f.value?.toLocaleString(undefined, {
-                          maximumFractionDigits: 2,
+                          notation: Math.abs(f.value ?? 0) >= 1e6 ? "compact" : "standard", maximumFractionDigits: 2,
                         })}{" "}
                         {f.unit}
                       </>
@@ -255,11 +258,11 @@ export default function AskAurynQuestion({
               <p key={i}>{text}</p>
             ))}
           </details>
-          {!answer.claims.length && (
+          {!answer.claims.length && !answer.facts.length && (
             <p>No eligible evidence was available to answer this question.</p>
           )}
           <small>
-            AI-generated interpretation. Verify claims against sources.
+            {answer.claims.length ? "AI interpretation · Check sources." : "Source records only."}
             Generated {new Date(answer.generatedAt).toLocaleString()}.
           </small>
         </div>

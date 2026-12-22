@@ -250,7 +250,7 @@ export default function LocalInsight({
 
   return (
     <>
-      <div className={styles.row}>
+      <div className={styles.tools}>
         <ReportButton
           label="Brief PDF"
           make={() => companyBook(r, features, false)}
@@ -262,14 +262,15 @@ export default function LocalInsight({
       </div>
       <details
         ref={panel}
-        className={styles.ask}
+        className={styles.workspace}
         onToggle={(e) => {
           if (!e.currentTarget.open) clear();
         }}
       >
         <summary>
-          ✦　Ask AURYN about {r.company.symbol} <small>{eligible ? "AI & report" : "Report search"}</small>
+          ✦　Ask AURYN · {r.company.symbol}
         </summary>
+        <div className={styles.inner}>
         {eligible && <div className={styles.row}>
           <button aria-pressed={!reportOnly} onClick={()=>showReport(false)}>Ask AI</button>
           <button aria-pressed={reportOnly} onClick={()=>showReport(true)}>Search report</button>
@@ -330,8 +331,8 @@ export default function LocalInsight({
             company to continue.
           </p>
         )}
-        <details open={!asked}>
-          <summary>Explore this stock</summary>
+        <details>
+          <summary>Browse report topics</summary>
           <div className={styles.row}>
             {[
               "Overview",
@@ -405,7 +406,7 @@ export default function LocalInsight({
               </div>
             ))}
         </div>
-        </div>
+        </div></div>
       </details>
     </>
   );

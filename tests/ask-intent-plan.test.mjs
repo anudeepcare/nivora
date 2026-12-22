@@ -215,7 +215,7 @@ test("actual Ask route enforces selected topics before acquisition and carries d
   let researchCalls = 0,
     deny = false,
     reviewSafe = true,
-    malicious = false,
+    malformed = false, malicious = false,
     hangResearch = false;
   class HttpError extends Error {
     constructor(m, status) {
@@ -329,7 +329,7 @@ test("actual Ask route enforces selected topics before acquisition and carries d
                         : {
                             answer: [
                               {
-                                text: malicious
+                                text: malformed ? "Unverified 500% growth." : malicious
                                   ? "The chief executive has resigned."
                                   : "A published analyst action is available, but it does not establish a change in company performance.",
                                 evidenceIds: [fact.id],
@@ -412,6 +412,13 @@ test("actual Ask route enforces selected topics before acquisition and carries d
   assert.doesNotMatch(JSON.stringify(modelInputs), /SHOULD_NOT_LEAVE|987/);
   assert.match(answer.facts[0].url, /analyst-ratings/);
   assert.equal(answer.facts[0].period, now.slice(0, 10));
+  malformed = true;
+  const limited = await (await POST(req("Analyst upgrades"),context)).json();
+  assert.equal(limited.recordsOnly,true);
+  assert.deepEqual(limited.claims,[]);
+  assert.ok(limited.facts.length);
+  assert.doesNotMatch(JSON.stringify(limited),/Unverified 500%/);
+  malformed=false;
   reviewSafe = false;
   malicious = true;
   const rejected = await POST(

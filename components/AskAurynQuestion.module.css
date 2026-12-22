@@ -118,3 +118,14 @@
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
+.ask.ask {margin:0;padding:0;border:0}
+.ask.ask form {gap:12px;margin:0}
+.ask.ask form label.searchOptIn {display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:10px;width:fit-content;cursor:pointer}
+.ask.ask form label.searchOptIn input[type=checkbox]{margin:0!important;width:18px!important;flex:none!important}
+.ask.ask textarea {min-height:84px;background:color-mix(in srgb,#7056cd 4%,var(--card));font-size:1rem}
+.ask .actions {flex-wrap:wrap}
+.ask .actions small{flex:1 1 230px}
+.ask [aria-live=polite]{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.ask .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.ask .facts>div{border-radius:12px;padding:12px;background:color-mix(in srgb,#028377 6%,var(--card))}
+@media(max-width:600px){.ask .actions small{flex:auto}}

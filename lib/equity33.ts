@@ -249,8 +249,9 @@ export function equityBook(r: Research, g: Grants) {
   const assumptions = d.valuation.filter((x) =>
     ["Assumptions", "Model horizon"].includes(x.label),
   );
-  const story = d.cash.find((x) => x.label === "Next filing");
-  if (story) drivers.push({ label: "What to watch", value: story.value });
+  const risk = d.risks.find(row=>row.label==="Risk");
+  if (front.story && risk && front.story.body.length+risk.value.length<450)
+    front.story.body += " Key risk: "+sentence(risk.value);
   if (d.points.length === 3) {
     const [low, mid, high] = d.points.map((p) => p.y);
     const model = assumptions.some((x) => x.value.includes("discount rates"));
@@ -293,7 +294,7 @@ export function equityBook(r: Research, g: Grants) {
   add(
     "Earnings and cash conversion",
     stamp + "Annual statements and operating sensitivities",
-    d.cash,
+    d.cash.filter(row=>!front.story || row.label!=="Operating story"),
   );
   const pts = d.points;
   add(

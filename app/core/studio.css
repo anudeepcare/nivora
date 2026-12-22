@@ -1670,3 +1670,29 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
     margin-bottom: 12px;
   }
 }
+#auryn-app main #ap-main#ap-main {
+ background:radial-gradient(ellipse at 95% 12%,#47399a 0%,transparent 53%),radial-gradient(ellipse at 82% 109%,#00655f,transparent 47%),#101735;
+ border-radius:32px; margin:28px auto 38px; padding:clamp(26px,4.2vw,70px);
+ color:#f7f9ff;isolation:isolate; overflow:hidden;
+}
+#auryn-app main #ap-main#ap-main h1#ap-hero-heading {font:750 clamp(3rem,5.7vw,5.5rem)/1.04 var(--font-ui);letter-spacing:-.057em;color:white}
+#auryn-app main #ap-main#ap-main h1 em {font:inherit;color:#72e9d3}
+#auryn-app main #ap-main#ap-main > div:first-of-type > span {color:#cfc5ff;letter-spacing:.1em}
+#auryn-app main #ap-main#ap-main [data-research-methods]{color:#e1e6fa;font-size:1.04rem}
+#auryn-app main #ap-main#ap-main dt{color:#c5baff}
+#auryn-app main #ap-main#ap-main div:last-child dt{color:#71e6d2}
+#auryn-app main #ap-main#ap-main [data-start-actions] a:first-child{background:#fcfcff;color:#231563}
+#auryn-app main #ap-main#ap-main [data-start-actions] a[data-demo-action]{background:#ffffff0d;border-color:#ffffff70;color:white}
+#auryn-app main #ap-main#ap-main a[download]{font:500 .89rem var(--font-ui);margin-top:8px;color:#e4e6fa!important;text-decoration:none!important}
+#auryn-app main.mp-auth[data-auth-mode] .mp-auth-panel .mp-auth-heading h1 {font:730 clamp(1.7rem,3vw,2rem)/1.15 var(--font-ui)!important;letter-spacing:-.04em}
+#auryn-app main.mp-auth[data-auth-mode] .mp-auth-panel {border-radius:26px;box-shadow:0 16px 52px #17134010}
+#auryn-app main.mp-auth[data-auth-mode] .mp-auth-panel .mp-auth-heading img {width:44px;height:44px}
+#auryn-app main.mp-auth[data-auth-mode] .mp-auth-form input:not([type=checkbox]){min-height:46px;font-size:16px}
+@media(max-width:900px){
+ #auryn-app main #ap-main#ap-main {width:calc(100% - 24px);padding:26px 20px;margin:12px auto 20px;border-radius:24px;grid-template-columns:minmax(0,1fr)}
+ #auryn-app main #ap-main#ap-main h1#ap-hero-heading{font-size:clamp(2.3rem,10.5vw,3.5rem);margin:14px auto}
+ #auryn-app main #ap-main#ap-main [data-atlas-art]{max-width:190px;margin:auto}
+ #auryn-app main #ap-main#ap-main [data-research-methods]{font-size:.94rem;margin:16px auto}
+ #auryn-app main #ap-main#ap-main [data-start-actions]{justify-content:center;gap:8px}
+ #auryn-app main #ap-main#ap-main [data-start-actions] a{padding-inline:10px;font-size:.85rem}
+}

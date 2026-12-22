@@ -6,6 +6,7 @@
     "dev": "node scripts/dev-server.mjs",
     "build": "next build",
     "start": "next start",
+    "check": "node --experimental-strip-types --test tests/ask*.test.mjs tests/equity33.test.mjs tests/report30.test.mjs tests/public-plaid-opening.test.mjs tests/public-auth-r33.test.mjs tests/approved-public.test.mjs tests/research-r34-alignment.test.mjs tests/portfolio-attention-continuation.test.mjs tests/portfolio-benchmark-coverage.test.mjs tests/auth-persistence.test.mjs tests/ai-provider-request.test.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "audit:data": "node --experimental-strip-types scripts/data-release.mjs",
