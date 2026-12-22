@@ -82,6 +82,7 @@ async function readTests(
   }
 }
 
+let checkedAdapters = false;
 async function respond(request: Request, write: boolean) {
   try {
     // Existing native preprod installs use the preview origin. Forward only
@@ -99,6 +100,7 @@ async function respond(request: Request, write: boolean) {
       if (!result.headers.get("content-type")?.includes("application/json")) throw new HttpError("Delivery service unavailable.",503);
       return Response.json(await result.json(),{status:result.status,headers:{"Cache-Control":"private, no-store"}});
     }
+    if (!checkedAdapters) { deliveryCapabilities(); checkedAdapters = true; }
     const { user } = await account(request, { market: false });
     const id = user.id,
       db = accessDb(),

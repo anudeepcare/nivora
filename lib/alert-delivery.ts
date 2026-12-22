@@ -38,7 +38,8 @@ const site = () => "https://www.auryninvest.com";
 const isProduction = () =>
   typeof window === "undefined" &&
   process.env.VERCEL_ENV === "production" &&
-  (!process.env.AURYN_ENVIRONMENT || process.env.AURYN_ENVIRONMENT === "production");
+  // Match the live scheduler. Vercel's deployment tier is authoritative.
+  !/^(?:staging(?:-live)?|preview|development)$/i.test(process.env.AURYN_ENVIRONMENT?.trim() ?? "");
 const mailbox = (value: string) =>
   value.length <= 254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value);
 
@@ -137,6 +138,7 @@ function webConfig() {
   }
 }
 
+let logged = false;
 function appleConfig() {
   const team = process.env.AURYN_APNS_TEAM_ID?.trim();
   const kid = process.env.AURYN_APNS_KEY_ID?.trim();
@@ -163,15 +165,25 @@ function appleConfig() {
 }
 function emailConfig() {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.AURYN_ALERT_FROM || process.env.AURYN_SUPPORT_FROM;
+  const from = (process.env.AURYN_ALERT_FROM || process.env.AURYN_SUPPORT_FROM)?.trim();
   return key && from && !/[\r\n]/.test(from) ? { key, from } : null;
 }
 export function deliveryCapabilities() {
   const enabled = isProduction();
   const vapid = enabled && webConfig();
+  const ios = enabled && !!appleConfig();
+  const email = enabled && !!emailConfig();
+  if (!logged && process.env.VERCEL_ENV === "production") {
+    logged = true;
+    console.info("Notification adapters", { enabled, ios, email,
+      teamFormat: /^[A-Z0-9]{10}$/.test(process.env.AURYN_APNS_TEAM_ID?.trim() ?? ""),
+      keyIdFormat: /^[A-Z0-9]{10}$/.test(process.env.AURYN_APNS_KEY_ID?.trim() ?? ""),
+      keyPresent: !!process.env.AURYN_APNS_PRIVATE_KEY,
+      topicValid: !process.env.AURYN_APNS_TOPIC || process.env.AURYN_APNS_TOPIC.trim() === "com.auryninvest.companion"
+    });
+  }
   return {
-    email: enabled && !!emailConfig(),
-    ios: enabled && !!appleConfig(),
+    email, ios,
     web: !!vapid,
     vapid: vapid ? vapid.publicKey : "",
   };
