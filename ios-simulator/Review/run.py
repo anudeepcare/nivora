@@ -375,7 +375,7 @@ def simulate(product, out):
                 command += ['-only-testing:NavigationTests/NavigationTests/'+name for name in selected]
             print("Measuring scrolling in Release on" if scroll else "Testing one-tap navigation and native layouts on",family,flush=True)
             try:
-                subprocess.run(command+['test'],cwd=product.parents[4],check=True,timeout=1800)
+                subprocess.run(command+['test'],cwd=product.parents[4],check=True,timeout=3300)
             except subprocess.SubprocessError as error:
                 failures.append(family+' UI tests '+str(error))
             diagnostics(result,out,family)

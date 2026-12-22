@@ -88,8 +88,12 @@ final class NavigationTests: XCTestCase {
                 if enough && item.isHittable { return }
             }
             let reverse = exists && item.frame.midY < app.windows.firstMatch.frame.midY
-            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.53, dy: reverse ? 0.39 : 0.73))
-            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.53, dy: reverse ? 0.73 : 0.39))
+            // In compact landscape the chart or nested horizontal table
+            // can own the centre drag. Use the outer scroll view's gutter.
+            let bounds = app.windows.firstMatch.frame
+            let x: CGFloat = bounds.width > bounds.height && bounds.height < 500 ? 0.14 : 0.53
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: reverse ? 0.39 : 0.73))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: reverse ? 0.73 : 0.39))
             from.press(forDuration: 0.06, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.10)
         }
         print("Visible controls:", app.debugDescription.prefix(10000))
