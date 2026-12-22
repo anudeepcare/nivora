@@ -336,3 +336,10 @@ test("Alert observations follow the delivery zone including a date rollover with
   assert.equal(news("Asia/Tokyo").event_key, news("America/Chicago").event_key);
   assert.match(news("Asia/Tokyo").detail, /Oct 27, 2026.*4:30 AM/);
 });
+
+test("bad IREN baseline cannot create a daily move alert",()=>{
+ const bad={...q,price:12.555,previousClose:405,changePct:-96.9};
+ assert.equal(dayMove("IREN",bad,now),null);
+ assert.equal(dayMove("IREN",quoteHealth(bad,now),now),null);
+ assert.ok(Math.abs(dayMove("IREN",{...bad,previousClose:13.50},now)+7)<1e-6);
+});

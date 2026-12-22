@@ -1,6 +1,6 @@
-# Test AURYN alerts in R51
+# Test AURYN alerts in R52
 
-**Read START-51.md first. Each app uses its own delivery service.** Enable each installation separately. If both are enabled the same alert can appear once per app. Review [environment variables](ENVIRONMENTS.md) first.
+**Read START-52.md first. Both live apps use the same delivery service.** Enable each installation separately. If both are enabled the same alert can appear once per app. Review [environment variables](ENVIRONMENTS.md) first.
 
 [Set up portfolio alerts and prepare for TestFlight](AURYN-Launch-22.md)
 
@@ -10,7 +10,7 @@
 
 ## Turn on portfolio alerts
 
-Follow [the server setup](ALERTS.md), including the queue migration introduced with Web 19. Existing pilots reuse the same schedule. Install R50 after upgrading the server. Both clients share one account.
+Follow [the server setup](ALERTS.md), including the queue migration introduced with Web 19. Existing pilots reuse the same schedule. Install R52 after upgrading the server. Both clients share one account.
 
 Verify that Vercel Production has `AURYN_ALERT_PILOT=enabled` and the Supabase job `auryn-notifications-pilot` runs every five minutes. Email also needs `RESEND_API_KEY` and a verified sender in `AURYN_ALERT_FROM` or `AURYN_SUPPORT_FROM`. Keep credentials on the server. Redeploy after changing production variables.
 
@@ -51,12 +51,12 @@ With dependencies installed, run `node --test tests/alert-brief.test.mjs tests/p
 
 Create a **Daily price drop** alert on a stock you follow. Enter **10** for a drop of at least 10% from the previous close. The rule uses observed prices and may miss moves between checks. Use a test message to check delivery without waiting for a price change. Turn on company news separately to receive new matching headlines.
 
-## Production signing and provider settings (use START-51.md for preprod)
+## Production signing and provider settings (use START-52.md for preprod)
 
 1. In [Apple Developer](https://developer.apple.com/account/resources/identifiers/list), enable **Push Notifications** for the explicit identifiers `com.auryninvest.companion` and `com.auryninvest.companion.staging`. Use your developer team and refresh any manual provisioning profiles.
 2. In [Keys](https://developer.apple.com/account/resources/authkeys/list), create or reuse an Apple Push Notifications service signing key. Use a key authorized for the sandbox when testing from Xcode and production for TestFlight. The server uses one signing key at a time. Keep the .p8 file private. Save the Key ID and Team ID.
 3. Open [Vercel production environment variables](https://vercel.com/anudeeppaleru/nivora/settings/environment-variables). Add `AURYN_APNS_TEAM_ID`, `AURYN_APNS_KEY_ID` and `AURYN_APNS_PRIVATE_KEY` for Production. Paste the entire .p8 text as the private key, including its first and last lines. Mark the private key sensitive. Keep the base topic com.auryninvest.companion. The server appends .staging for Staging registrations. The key must cover both apps. Redeploy the latest production build. Never send the key in chat or copy it into Xcode.
-4. R51 has push signing configured by default. Open `Auryn.xcodeproj`, select either live scheme, choose the same team in Signing & Capabilities and run Debug on a real iPhone.
+4. R52 has push signing configured by default. Open `Auryn.xcodeproj`, select either live scheme, choose the same team in Signing & Capabilities and run Debug on a real iPhone.
 5. Sign in. Open **Tools → Alerts → Alert delivery**. Save any changes. Tap **Enable on this device**, grant permission and choose **Test push on this device**. Confirm and background the app. Check that tapping the notification opens the inbox after you unlock. Disconnect an unused browser to avoid receiving duplicate notifications on the same phone.
 
 ## If nothing arrives

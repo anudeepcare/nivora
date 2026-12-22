@@ -95,7 +95,7 @@ async function run(accounts, accepted = true) {
         return { failed: 0 };
       },
     },
-    "notification-account": { alertDb: db => db, online: () => true },
+    "notification-account": { online: () => true },
     "notification-settings": settings,
   };
   const api = {};

@@ -63,15 +63,17 @@ export function portfolioDay(
     // The display staleness flag is minutes-strict during sessions; a quote
     // that is a few minutes old still carries that session's change. Age is
     // bounded by its own timestamp instead.
+    const close = symbol.includes("/") ? null : q.previousClose;
+    if (close != null && (!finite(close) || close <= 0)) continue;
+    const change = close == null ? q.changePct : (q.price - close) * 100 / close;
     if (
-      !finite(q.changePct) ||
-      q.changePct <= -100 ||
+      !finite(change) || change <= -50 || change >= 100 ||
       !Number.isFinite(at) ||
       at > now + 60000 ||
       now - at > 4 * DAY
     )
       continue;
-    const before = worth / (1 + q.changePct / 100);
+    const before = close == null ? worth / (1 + change / 100) : quantity * close;
     coveredValue += worth;
     prior += before;
     newest = Math.max(newest, at);
@@ -81,7 +83,7 @@ export function portfolioDay(
       symbol,
       value: worth,
       move: worth - before,
-      changePct: q.changePct,
+      changePct: change,
       asOf: q.asOf!,
     });
   }

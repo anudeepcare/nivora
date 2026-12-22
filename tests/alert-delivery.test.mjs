@@ -289,15 +289,12 @@ test("production-only dispatcher, simulated web push, APNs and transactional ema
   reason = "ServiceUnavailable";
   assert.equal(await deliverAlert(ios, message), "retry");
   status = 200;
-  Object.assign(process.env,{VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"preprod",AURYN_ENVIRONMENT:"staging-live",
-    AURYN_STAGING_APNS_PRIVATE_KEY:process.env.AURYN_APNS_PRIVATE_KEY});
-  delete process.env.AURYN_APNS_PRIVATE_KEY;
-  delete process.env.AURYN_APNS_TOPIC;
+  const original = process.env.AURYN_APNS_PRIVATE_KEY;
+  process.env.AURYN_APNS_PRIVATE_KEY = Buffer.from(original.replaceAll("\\n","\n")).toString("base64");
   assert.equal(deliveryCapabilities().ios,true);
-  assert.equal(await deliverAlert(ios,message),"disabled");
-  assert.equal(await deliverAlert({...ios,app:"staging"},message),"sent");
-  assert.equal(push.at(-1).headers["apns-topic"],"com.auryninvest.companion.staging");
-  process.env.VERCEL_GIT_COMMIT_REF="different";
+  process.env.AURYN_APNS_PRIVATE_KEY = original;
+  Object.assign(process.env,{VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"preprod",AURYN_ENVIRONMENT:"staging-live"});
+  assert.equal(deliveryCapabilities().ios,false);
   assert.equal(await deliverAlert({...ios,app:"staging"},message),"disabled");
 });
 
@@ -326,4 +323,34 @@ test("live iOS registrations store only the server-selected app variant", async 
     await api.POST({json:async()=>({...ios,op,id:"device",platform:"ios",app:"untrusted",topic:"foreign"})});
   }
   assert.deepEqual(registrations,[ios,{...ios,app:"staging"}]);
+});
+
+test("live preview forwards authenticated requests only to shared service",async t=>{
+ const old={...process.env},fetch0=globalThis.fetch;
+ t.after(()=>{process.env=old;globalThis.fetch=fetch0});
+ Object.assign(process.env,{VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"preprod",AURYN_ENVIRONMENT:"staging-live"});
+ const {readFileSync}=await import("node:fs");
+ const {default:ts}=await import("typescript");
+ const js=ts.transpileModule(readFileSync(new URL("../app/api/notifications/route.ts",import.meta.url),"utf8"),
+   {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ const api={};
+ new Function("exports","require",js)(api,k=>k==="@/lib/server"?{HttpError:Error,failure:e=>{throw e}}:{});
+ let calls=0;
+ globalThis.fetch=async(url,init)=>{
+   calls++;
+   assert.equal(url,"https://www.auryninvest.com/api/notifications");
+   assert.equal(init.headers.authorization,"Bearer test.token");
+   assert.equal(init.headers.cookie,undefined);
+   assert.equal(init.redirect,"error");
+   if(init.method==="POST")assert.equal(JSON.parse(init.body).op,"register-staging-ios");
+   return Response.json({ok:true});
+ };
+ const url="https://staging.auryninvest.com/api/notifications";
+ await assert.rejects(api.GET(new Request(url)),/Sign in/);
+ for(const method of ["GET","POST"]){
+   const res=await api[method](new Request(url,{method,headers:{authorization:"Bearer test.token",cookie:"never=forward"},body:method==="POST"?'{"op":"register-staging-ios"}':undefined}));
+   assert.equal(res.headers.get("cache-control"),"private, no-store");
+   assert.equal((await res.json()).ok,true);
+ }
+ assert.equal(calls,2);
 });

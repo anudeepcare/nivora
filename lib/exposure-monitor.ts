@@ -111,7 +111,7 @@ export async function checkExposureAlert(
   // concurrent capture must never replace a newer observation or emit from it.
   for (let attempt = 0; attempt < 3; attempt++) {
     const stored = await db
-      .from(process.env.AURYN_ENVIRONMENT === "staging-live" ? "auryn_stage_documents" : "auryn_documents")
+      .from("auryn_documents")
       .select("body,updated_at")
       .eq("user_id", userId)
       .eq("kind", "view")
@@ -160,14 +160,14 @@ export async function checkExposureAlert(
     const row = { user_id: userId, kind: "view", key, body, updated_at };
     const saved = stored.data
       ? await db
-          .from(process.env.AURYN_ENVIRONMENT === "staging-live" ? "auryn_stage_documents" : "auryn_documents")
+          .from("auryn_documents")
           .update(row)
           .eq("user_id", userId)
           .eq("kind", "view")
           .eq("key", key)
           .eq("updated_at", stored.data.updated_at)
           .select("updated_at")
-      : await db.from(process.env.AURYN_ENVIRONMENT === "staging-live" ? "auryn_stage_documents" : "auryn_documents").insert(row).select("updated_at");
+      : await db.from("auryn_documents").insert(row).select("updated_at");
     if (saved.error) {
       if (saved.error.code === "23505") continue;
       throw Error("Exposure alert baseline could not be saved.");

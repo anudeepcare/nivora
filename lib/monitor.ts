@@ -130,7 +130,7 @@ export async function checkAlerts(
   let batch = enabled.slice(0, 12);
   if (rotate) {
     const cursor = await db
-      .from(process.env.AURYN_ENVIRONMENT === "staging-live" ? "auryn_stage_documents" : "auryn_documents")
+      .from("auryn_documents")
       .select("body")
       .eq("user_id", userId)
       .eq("kind", "view")
@@ -211,7 +211,7 @@ export async function checkAlerts(
     // Checkpoint only the rule about to be attempted. A terminated request
     // resumes its unattempted tail on the next invocation.
     if (rotate) {
-      const saved = await db.from(process.env.AURYN_ENVIRONMENT === "staging-live" ? "auryn_stage_documents" : "auryn_documents").upsert(
+      const saved = await db.from("auryn_documents").upsert(
         {
           user_id: userId,
           kind: "view",
@@ -398,7 +398,7 @@ export async function checkAlerts(
             .digest("hex")
             .slice(0, 48);
         const state = await db
-          .from(process.env.AURYN_ENVIRONMENT === "staging-live" ? "auryn_stage_documents" : "auryn_documents")
+          .from("auryn_documents")
           .select("body")
           .eq("user_id", userId)
           .eq("kind", "view")
@@ -415,7 +415,7 @@ export async function checkAlerts(
         // A failed event write must leave the old anchor for a later retry.
         if (event) await write(event, record.key);
         if (baseline) {
-          const saved = await db.from(process.env.AURYN_ENVIRONMENT === "staging-live" ? "auryn_stage_documents" : "auryn_documents").upsert(
+          const saved = await db.from("auryn_documents").upsert(
             {
               user_id: userId,
               kind: "view",
@@ -469,7 +469,7 @@ export async function checkAlerts(
           continue;
         }
         const state = await db
-          .from(process.env.AURYN_ENVIRONMENT === "staging-live" ? "auryn_stage_documents" : "auryn_documents")
+          .from("auryn_documents")
           .select("body")
           .eq("user_id", userId)
           .eq("kind", "view")
@@ -514,7 +514,7 @@ export async function checkAlerts(
       );
       const saveBaseline = async () => {
         if (!financial) return;
-        const saved = await db.from(process.env.AURYN_ENVIRONMENT === "staging-live" ? "auryn_stage_documents" : "auryn_documents").upsert(
+        const saved = await db.from("auryn_documents").upsert(
           {
             user_id: userId,
             kind: "view",

@@ -42,13 +42,13 @@ export function dayMove(
   const close = q.previousClose;
   if (close != null && Number.isFinite(close) && close > 0) {
     const move = ((q.price - close) * 100) / close;
-    return Number.isFinite(move) ? move : null;
+    return Number.isFinite(move) && move > -50 && move < 100 ? move : null;
   }
   // A rolling crypto 24-hour change does not establish a daily reference.
   return !symbol.includes("/") &&
     q.changePct != null &&
     Number.isFinite(q.changePct) &&
-    q.changePct > -100
+    close == null && q.changePct > -50 && q.changePct < 100
     ? q.changePct
     : null;
 }

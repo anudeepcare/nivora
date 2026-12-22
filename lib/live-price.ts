@@ -140,7 +140,7 @@ export function mergePriceTick(
     source: "EODHD · streaming venue trades",
     changePct: crypto
       ? tick.changePct
-      : validPrice(previous)
+      : validPrice(previous) && tick.price > previous / 2 && tick.price < previous * 2
         ? (tick.price / previous - 1) * 100
         : null,
   };

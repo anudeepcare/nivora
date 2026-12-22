@@ -1,6 +1,6 @@
 // Node server only. Only the authenticated dispatcher may call these adapters.
 // An accepted request does not mean the user saw a notification.
-import { stagingAlerts } from "./notification-account.ts";
+
 import http2 from "node:http2";
 import {
   createHash,
@@ -34,7 +34,7 @@ export type DeliveryResult =
 
 const lifespan = 300;
 const timeout = 4500;
-const site = () => stagingAlerts() ? "https://staging.auryninvest.com" : "https://www.auryninvest.com";
+const site = () => "https://www.auryninvest.com";
 const isProduction = () =>
   typeof window === "undefined" &&
   process.env.VERCEL_ENV === "production" &&
@@ -138,10 +138,12 @@ function webConfig() {
 }
 
 function appleConfig() {
-  const team = process.env.AURYN_APNS_TEAM_ID;
-  const kid = process.env.AURYN_APNS_KEY_ID;
-  const topic = process.env.AURYN_APNS_TOPIC || "com.auryninvest.companion";
-  const pem = (stagingAlerts() ? process.env.AURYN_STAGING_APNS_PRIVATE_KEY : process.env.AURYN_APNS_PRIVATE_KEY)?.replace(/\\n/g, "\n");
+  const team = process.env.AURYN_APNS_TEAM_ID?.trim();
+  const kid = process.env.AURYN_APNS_KEY_ID?.trim();
+  const topic = process.env.AURYN_APNS_TOPIC?.trim() || "com.auryninvest.companion";
+  const raw = process.env.AURYN_APNS_PRIVATE_KEY?.trim().replace(/^["']|["']$/g, "").trim();
+  const pem = raw?.includes("-----BEGIN") ? raw.replace(/\\r\\n|\\n/g, "\n")
+    : raw && raw.length < 8192 ? Buffer.from(raw,"base64").toString("utf8") : undefined;
   if (
     !team ||
     !kid ||
@@ -168,8 +170,8 @@ export function deliveryCapabilities() {
   const enabled = isProduction();
   const vapid = enabled && webConfig();
   return {
-    email: (enabled || (stagingAlerts() && !!process.env.AURYN_STAGING_APNS_PRIVATE_KEY)) && !!emailConfig(),
-    ios: (enabled || stagingAlerts()) && !!appleConfig(),
+    email: enabled && !!emailConfig(),
+    ios: enabled && !!appleConfig(),
     web: !!vapid,
     vapid: vapid ? vapid.publicKey : "",
   };
@@ -329,7 +331,7 @@ async function mail(
     body: JSON.stringify({
       from: config.from,
       to: [target.email],
-      subject: (stagingAlerts() ? "AURYN Staging · " : "AURYN · ") + title,
+      subject: "AURYN · " + title,
       html: alertHTML(title, body),
       text: [
         title,
@@ -513,7 +515,7 @@ export async function deliverAlert(
   target: AlertTarget,
   message: AlertMessage,
 ): Promise<DeliveryResult> {
-  if (!isProduction() && !(stagingAlerts() && !!process.env.AURYN_STAGING_APNS_PRIVATE_KEY && ((target.channel === "ios" && target.app === "staging") || target.channel === "email"))) return "disabled";
+  if (!isProduction()) return "disabled";
   if (!message.id) return "failed";
   const id = createHash("sha256").update(message.id).digest("hex");
   const title = message.test

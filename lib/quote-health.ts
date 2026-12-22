@@ -30,6 +30,12 @@ export function quoteHealth(
   now = Date.now(),
 ): Quote | undefined {
   if (!q) return q;
+  // Keep the trade, but quarantine an unconfirmed discontinuity in its reference.
+  if (q.price != null && q.previousClose != null &&
+      (!Number.isFinite(q.previousClose) || q.price <= q.previousClose / 2 || q.price >= 2 * q.previousClose))
+    q = { ...q, previousClose: null, changePct: null };
+  else if (q.previousClose == null && q.changePct != null && (q.changePct <= -50 || q.changePct >= 100))
+    q = { ...q, changePct: null };
   const stamp = Date.parse(q.asOf || ""),
     regular = regularSession(now);
   const continuous = /continuous/i.test(q.session),

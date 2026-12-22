@@ -120,3 +120,14 @@ test("mixed-date quoted changes retain the full observation range and mover time
   );
   assert.equal(portfolioDay([], {}, NOW).oldestAsOf, null);
 });
+
+test("IREN three lots quarantine a 30x close and prefer a valid close over stale percent",()=>{
+ const positions=[4000,4000,2400].map(n=>pos("IREN",n));
+ const run=(price,previousClose)=>portfolioDay(positions,{IREN:q(price,-96.9,{previousClose})},NOW);
+ assert.equal(10400*(12.555-405),-4081428);
+ for(const close of [405,undefined]) {
+   const d=run(12.555,close);
+   assert.equal(d.move,null);assert.equal(d.covered,0);assert.equal(d.priced,1);
+ }
+ assert.ok(Math.abs(run(12.56,13.50).move+9776)<1e-6);
+});
