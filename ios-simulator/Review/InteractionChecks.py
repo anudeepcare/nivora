@@ -60,7 +60,7 @@ actor Calculations {
         for lens in destinations {
             for automatic in [true, false] {
                 for history in [true, false] {
-                    let skip = [Lens.notes, .ask, .options, .news].contains(lens)
+                    let skip = [Lens.notes, .options, .news].contains(lens)
                         || (lens == .chart && !automatic && !history)
                     precondition(lens.needsStudy(automatic: automatic, wantsHistory: history) == !skip)
                 }
