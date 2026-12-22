@@ -125,19 +125,25 @@ struct TechnicalLevels: View {
                 Text("vs close")
             }.font(.caption.weight(.medium)).foregroundStyle(Paint.muted)
             ForEach(rows) { row in
-                let gap = row.value / last - 1
-                let color = gap > 0 ? Paint.violet : gap < 0 ? Paint.green : Paint.muted
-                let price = figure(row.value, "money", study.currency)
-                GridRow {
-                    Text(row.id).fontWeight(.medium).fixedSize().frame(minHeight: 28)
-                    relativeBar(gap: gap, extent: extent, color: color).frame(minWidth: 30)
-                    Text(price).fixedSize()
-                    Text(pct(gap * 100)).foregroundStyle(color).fixedSize()
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(row.id + ", " + price + ", " + pct(gap * 100) + " from the close")
+                levelRow(row, last: last, extent: extent)
             }
         }.font(.footnote.monospacedDigit())
+    }
+
+    private func levelRow(_ row: Item, last: Double, extent: Double) -> some View {
+        let gap = row.value / last - 1
+        let color: Color = gap > 0 ? Paint.violet : gap < 0 ? Paint.green : Paint.muted
+        let price = figure(row.value, "money", study.currency)
+        let change = pct(gap * 100)
+        let label = "\(row.id), \(price), \(change) from the close"
+        return GridRow {
+            Text(row.id).fontWeight(.medium).fixedSize().frame(minHeight: 28)
+            relativeBar(gap: gap, extent: extent, color: color).frame(minWidth: 30)
+            Text(price).fixedSize()
+            Text(change).foregroundStyle(color).fixedSize()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
     }
 
     private func stacked(_ rows: [Item], last: Double, extent: Double) -> some View {
