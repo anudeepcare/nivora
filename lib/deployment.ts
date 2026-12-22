@@ -4,7 +4,13 @@ type Variables = Record<string, string | undefined>;
 const productionRef = "culqkfmyqfpcuklonnog";
 const appId = "com.auryninvest.companion";
 export function deploymentFor(env: Variables) {
-  const label = env.AURYN_ENVIRONMENT;
+  const livePreview = env.AURYN_ENVIRONMENT === "staging-live";
+  if (
+    livePreview &&
+    (env.VERCEL_ENV !== "preview" || env.VERCEL_GIT_COMMIT_REF !== "preprod")
+  )
+    throw Error("Live preview requires the preprod branch on Vercel Preview.");
+  const label = livePreview ? "staging" : env.AURYN_ENVIRONMENT;
   const tier = env.VERCEL_ENV;
   const local = !tier || tier === "development";
   if (!label && local && env.VERCEL !== "1") {
@@ -34,7 +40,7 @@ export function deploymentFor(env: Variables) {
   )?.[1];
   if (
     !projectRef ||
-    (projectRef === productionRef) !== (label === "production")
+    (projectRef === productionRef) !== (label === "production" || livePreview)
   )
     throw Error(
       "Set the Supabase URL for this environment. Staging needs its own project.",
@@ -72,7 +78,7 @@ export function deploymentFor(env: Variables) {
     if (
       env.AURYN_ALERT_PILOT === "enabled" ||
       env.AURYN_SUPPORT_EMAIL_ENABLED === "true" ||
-      env.RESEND_API_KEY ||
+      (!livePreview && env.RESEND_API_KEY) ||
       env.AURYN_APNS_PRIVATE_KEY ||
       env.AURYN_VAPID_PRIVATE_KEY
     )
@@ -83,5 +89,12 @@ export function deploymentFor(env: Variables) {
     )
       throw Error("Disable paper execution and scheduling on staging.");
   }
+  if (livePreview)
+    return {
+      environment: "staging-live",
+      projectRef,
+      bundleId,
+      contract: 1,
+    } as const;
   return { environment: label, projectRef, bundleId, contract: 1 } as const;
 }

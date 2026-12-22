@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 export const isStaging =
-  process.env.NEXT_PUBLIC_AURYN_ENVIRONMENT === "staging";
+  process.env.NEXT_PUBLIC_AURYN_ENVIRONMENT === "staging" ||
+  process.env.NEXT_PUBLIC_AURYN_ENVIRONMENT === "staging-live";
 export const SITE_URL = isStaging
   ? "https://staging.auryninvest.com"
   : "https://www.auryninvest.com";

@@ -603,7 +603,13 @@ function Login({ initialError }: { initialError: string }) {
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (busy || resendPending || (mode === "signup" && notice)) return;
+    if (
+      busy ||
+      resendPending ||
+      (mode === "reset" && resendUntil > Date.now()) ||
+      (mode === "signup" && notice)
+    )
+      return;
     setBusy(true);
     setUnconfirmed(false);
     setError("");
@@ -658,6 +664,7 @@ function Login({ initialError }: { initialError: string }) {
         );
         setResendUntil(Date.now() + 60000);
       } else if (mode === "reset") {
+        setResendUntil(Date.now() + 60000);
         setNotice(
           "Check your email for the password reset link. Open the newest link in this browser to choose a new password.",
         );
@@ -933,6 +940,11 @@ function Login({ initialError }: { initialError: string }) {
             )}
             {notice && (
               <p role="status" className="mp-form-message success">
+                {mode === "reset" && (
+                  <strong style={{ display: "block", fontSize: "1.2rem" }}>
+                    Check your inbox
+                  </strong>
+                )}
                 {notice}
               </p>
             )}
@@ -955,7 +967,9 @@ function Login({ initialError }: { initialError: string }) {
               <button
                 type="submit"
                 className="mp-button mp-button-primary mp-form-submit"
-                disabled={busy || resendPending}
+                disabled={
+                  busy || resendPending || (mode === "reset" && !!resendUntil)
+                }
               >
                 {busy
                   ? "Please wait…"
@@ -963,7 +977,11 @@ function Login({ initialError }: { initialError: string }) {
                     ? "Sign in"
                     : mode === "signup"
                       ? "Create workspace"
-                      : "Send reset link"}
+                      : notice
+                        ? resendUntil
+                          ? "Wait one minute to resend"
+                          : "Resend reset link"
+                        : "Send reset link"}
                 <span aria-hidden="true">→</span>
               </button>
             )}
