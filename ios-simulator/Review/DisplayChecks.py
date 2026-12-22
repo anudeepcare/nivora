@@ -114,7 +114,9 @@ func makeQuote(price: Double = 101, move: Double? = 0, previous: Double? = 100,
 }
 precondition(makeQuote().dayMove(symbol: "APP") == 1)
 precondition(makeQuote(price: 100).dayMove(symbol: "IREN") == 0)
-precondition(makeQuote(move: 2.5).dayMove(symbol: "APP") == 2.5)
+precondition(makeQuote(move: 2.5).dayMove(symbol: "APP") == 1)
+precondition(makeQuote(move: 2.5, previous: nil).dayMove(symbol: "APP") == 2.5)
+precondition(makeQuote(price: 12.56, move: -96.9, previous: 405).dayMove(symbol: "IREN") == nil)
 precondition(makeQuote(price: 99, move: nil).dayMove(symbol: "HIMS") == -1)
 precondition(makeQuote(move: nil, previous: 0).dayMove(symbol: "SAP") == nil)
 precondition(makeQuote(move: nil, previous: nil).dayMove(symbol: "ASTS") == nil)
