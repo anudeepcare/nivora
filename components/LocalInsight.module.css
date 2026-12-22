@@ -132,3 +132,5 @@
 .workspace {scroll-margin-top:110px}
 .workspace .inner>[hidden]{display:none!important}
 .workspace .inner>.tools {margin-top:20px;padding-top:12px;border-top:1px solid var(--line);align-items:center}
+.workspace .line[data-case]{display:grid;grid-template-columns:5ch minmax(0,1fr);gap:14px;align-items:baseline;font-variant-numeric:tabular-nums;padding:12px;border-bottom:1px solid var(--line)}
+.workspace .tools{justify-content:flex-end}

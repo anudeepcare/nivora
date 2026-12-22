@@ -232,6 +232,7 @@ test("actual Ask route enforces selected topics before acquisition and carries d
     retrievedAt: now,
     asOf: now.slice(0, 10),
   });
+  const cashFacts = [];
   const POST = load(
     "app/api/ask/[symbol]/route.ts",
     {
@@ -256,7 +257,7 @@ test("actual Ask route enforces selected topics before acquisition and carries d
         if (hangResearch) return new Promise(() => {});
         return {};
       },
-      evidenceFor: () => [],
+      evidenceFor: () => [...cashFacts],
       analystStatus: () => ({ available: true }),
       createAskDeadline: (signal) =>
         createAskDeadline(signal, hangResearch ? 10 : 55000),
@@ -307,7 +308,7 @@ test("actual Ask route enforces selected topics before acquisition and carries d
         modelInputs.push(input);
         const fact = input.observations.find((e) =>
           e.id.startsWith("T-analystChanges-"),
-        );
+        ) ?? input.observations[0];
         return {
           response: Response.json({
             status: "completed",
@@ -434,6 +435,24 @@ test("actual Ask route enforces selected topics before acquisition and carries d
     /chief executive has resigned/,
   );
   assert.doesNotMatch(JSON.stringify(modelInputs), /SHOULD_NOT_LEAVE/);
+  const compare = "How do earnings compare with operating cash flow?";
+  const beforeCash = modelInputs.length;
+  const fact = (id,name,period,unit="USD") => ({id,label:name+" · "+period+" · quarterly",period,unit,value:42,filed:period,url:"https://example.test"});
+  cashFacts.push(fact("E1","netIncome","2025-03-31"),fact("E2","operatingCashFlow","2024-12-31"));
+  const unmatched = await (await POST(req(compare),context)).json();
+  assert.equal(unmatched.recordsOnly,true);
+  assert.equal(unmatched.facts.length,1);
+  assert.equal(modelInputs.length,beforeCash);
+  cashFacts.push(fact("E3","operatingCashFlow","2025-03-31","EUR"));
+  await POST(req(compare),context);
+  assert.equal(modelInputs.length,beforeCash);
+  cashFacts[2].unit="USD";
+  malformed=true;
+  const pair=await (await POST(req(compare),context)).json();
+  assert.equal(modelInputs.length,beforeCash+1);
+  assert.deepEqual(pair.facts.map(f=>f.id),["E1","E3"]);
+  cashFacts.length=0;
+  malformed=false;
   hangResearch = true;
   const modelCount = modelInputs.length;
   const timed = await POST(req("What are the earnings?"), context);

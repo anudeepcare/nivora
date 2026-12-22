@@ -88,13 +88,15 @@ export async function POST(
       }
       const plan = askEvidencePlan(question, symbol);
       if (plan.error) throw new HttpError(plan.error, 400);
-      const topics = publicSearch
+      const comparison = !publicSearch && /^(?:how do earnings compare with operating cash flow|compare net income and operating cash flow for the latest reported quarter)[?.]?$/i.test(question.trim());
+      const topics = comparison ? [] : publicSearch
         ? (["news", ...plan.topics.filter((t) => t !== "news")].slice(
             0,
             2,
           ) as typeof plan.topics)
         : plan.topics;
-      for (const topic of topics.slice(0, 2))
+      if (comparison) requireFeature(access,"financials");
+      for (const topic of (comparison ? plan.topics : topics).slice(0, 2))
         requireFeature(access, askTopics[topic].feature);
       deadline.check();
       await reserveAccess(user.id, access, "research", symbol);
@@ -126,6 +128,20 @@ export async function POST(
       const evidence: Evidence[] = evidenceFor(data).filter(
         (fact) => validDate(fact.period) && validDate(fact.filed),
       );
+      // Keep the comparison tied to one reported period. Never substitute free cash flow.
+      if (comparison) {
+        const quarterly = evidence.filter(e=>/^(netIncome|operatingCashFlow) · .* · quarterly$/.test(e.label));
+        const latest = quarterly.map(e=>e.period).sort().at(-1);
+        const selected = quarterly.filter(e=>e.period===latest);
+        evidence.splice(0,evidence.length,...selected);
+        const income = selected.filter(e=>e.label.startsWith("netIncome ·"));
+        const cash = selected.filter(e=>e.label.startsWith("operatingCashFlow ·"));
+        if (income.length!==1 || cash.length!==1 || !income[0].unit || income[0].unit!==cash[0].unit) {
+          return privateJson({recordsOnly:true,claims:[],facts:selected,sources:selected,
+            limitations:["The latest quarter lacks a unique pair of net income and operating cash flow figures in the same unit. Free cash flow is a different measure."],
+            generatedAt:new Date().toISOString()});
+        }
+      }
       const limitations = [
         ...plan.limitations,
         "AI synthesis and its separate automated review can both be wrong. Citation IDs do not prove that a claim is supported. This is bounded company research, not personal trading advice. Answers use bounded, dated company evidence, not unrestricted web research. Coverage depends on the requested topic and source availability. Headlines and provider narratives are untrusted observations, not verified causes. Provider disagreement is not reconciled automatically.",
@@ -161,7 +177,7 @@ export async function POST(
       const quota = await db.rpc("auryn_reserve_ai_request");
       if (quota.error || quota.data !== true)
         throw new HttpError(
-          "AI budget could not be authorized. No answer was generated.",
+          quota.error ? "We couldn’t check AI access. Please try again shortly." : "The daily AI limit has been reached. It resets at midnight UTC. You can still search the report.",
           quota.error ? 503 : 429,
         );
       // Deliberately no shared cache or stored conversation: questions can contain private text.
@@ -240,7 +256,7 @@ export async function POST(
         .join("");
       // Never display a failed generation. Return only server-selected records.
       const recordsOnly = () => {
-        const facts = [...evidence].sort((a,b) => b.period.localeCompare(a.period))
+        const facts = [...evidence].sort((a,b) => Number(!!a.passage)-Number(!!b.passage) || b.period.localeCompare(a.period))
           .filter((item,i,all)=>all.findIndex(x=>x.label.split(" · ")[0]===item.label.split(" · ")[0])===i)
           .slice(0,4);
         return privateJson({recordsOnly:true,claims:[],facts,sources:facts,publicNewsSearch,

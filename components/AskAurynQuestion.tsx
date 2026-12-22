@@ -24,10 +24,10 @@ function readableLabel(label:string) {
 }
 export default function AskAurynQuestion({
   symbol,
-  initialQuestion = "",
+  initialQuestion = "", onReport, scenarios=false, allowNews=true,
 }: {
   symbol: string;
-  initialQuestion?: string;
+  initialQuestion?: string; onReport?:(query:string)=>void; scenarios?:boolean; allowNews?:boolean;
 }) {
   const { demo } = useProduct();
   const [question, setQuestion] = useState(initialQuestion),
@@ -40,6 +40,7 @@ export default function AskAurynQuestion({
     topic: "",
     days: 7 as 7 | 14,
   });
+  const updateSearch = (next: typeof publicSearch) => {setAnswer(null);setError("");setPublicSearch(next)};
   const search =
     publicSearch.symbol === symbol
       ? publicSearch
@@ -53,7 +54,7 @@ export default function AskAurynQuestion({
   const answered = !!answer && last === fingerprint;
   return (
     <section className={styles.ask} aria-label="Ask a stock question">
-      <form
+      <form hidden={answered && !initialQuestion}
         onSubmit={async (e) => {
           e.preventDefault();
           if (busy || demo || answered) return;
@@ -90,7 +91,7 @@ export default function AskAurynQuestion({
         {!initialQuestion && (
           <>
             <label htmlFor={`ask-${symbol}`}>
-              Your question about {symbol}
+              Ask about {symbol}
             </label>
             <textarea
               id={`ask-${symbol}`}
@@ -109,13 +110,18 @@ export default function AskAurynQuestion({
             />
           </>
         )}
-        <label className={styles.searchOptIn}>
+        {!question && !initialQuestion && <div className={styles.prompts}>
+          {Object.entries({"Thesis":"What is the investment case for "+symbol+"?", "Fundamentals":"How do earnings compare with operating cash flow?", "Outlook":"What could drive growth next quarter?", "Risks":"What is the main balance sheet risk for "+symbol+"?"}).map(([label,q])=>
+            <button key={label} type="button" onClick={()=>setQuestion(q)}>{label}</button>)}
+          {scenarios && onReport && <button type="button" onClick={()=>onReport("Scenarios")}>Bear · Base · Bull</button>}
+        </div>}
+        {allowNews && <label className={styles.searchOptIn}>
           <input
             type="checkbox"
             checked={search.enabled}
             disabled={busy || !!demo}
             onChange={(e) =>
-              setPublicSearch({
+              updateSearch({
                 symbol,
                 enabled: e.target.checked,
                 topic: "",
@@ -124,7 +130,7 @@ export default function AskAurynQuestion({
             }
           />
           <span>Include news</span>
-        </label>
+        </label>}
         {search.enabled && (
           <div className={styles.publicSearch}>
             <label htmlFor={`public-topic-${symbol}`}>Public topic (optional)</label>
@@ -136,7 +142,7 @@ export default function AskAurynQuestion({
               maxLength={239 - symbol.length}
               disabled={busy || !!demo}
               onChange={(e) =>
-                setPublicSearch({ ...search, topic: e.target.value })
+                updateSearch({ ...search, topic: e.target.value })
               }
               placeholder="Company news"
             />
@@ -146,7 +152,7 @@ export default function AskAurynQuestion({
               value={search.days}
               disabled={busy || !!demo}
               onChange={(e) =>
-                setPublicSearch({
+                updateSearch({
                   ...search,
                   days: Number(e.target.value) as 7 | 14,
                 })
@@ -171,6 +177,7 @@ export default function AskAurynQuestion({
           <small>
             OpenAI receives your question and public sources. Do not include private financial details.
           </small>
+          {onReport && <button className={styles.local} type="button" disabled={busy} onClick={()=>onReport(question)}>Search report</button>}
           <button
             type="submit"
             disabled={
@@ -184,7 +191,7 @@ export default function AskAurynQuestion({
             {busy
               ? "Reviewing evidence…"
               : answered
-                ? "Answer below"
+                ? "Answered"
                 : "Ask AURYN"}
           </button>
         </div>
@@ -195,9 +202,12 @@ export default function AskAurynQuestion({
       )}
       {error && <p role="alert">{error}</p>}
       {answer && (
-        <div aria-live="polite">
+        <div aria-live="polite" className={styles.response}>
+          <div className={styles.answerHead}><strong>{symbol} · {answer.recordsOnly ? "Report" : "Research note"}</strong>
+            {!initialQuestion && <button type="button" onClick={()=>{setAnswer(null);setQuestion("");document.getElementById("ask-"+symbol)?.focus()}}>New question</button>}</div>
+          <h3 className={styles.question}>{question}</h3>
           {answer.recordsOnly && <div role="status"><strong>What the records show</strong>
-            <p>I couldn’t verify an AI answer for {symbol}. These are the latest available source records. They don’t predict future results.</p></div>}
+            <p>{answer.limitations[0]?.startsWith("The latest quarter lacks") ? answer.limitations[0] : "I couldn’t verify an AI answer for "+symbol+". Check the available records or ask about one metric."}</p></div>}
           {answer.publicNewsSearch && (
             <p>
               Public-topic search: {answer.publicNewsSearch.status} ·{" "}
@@ -206,11 +216,11 @@ export default function AskAurynQuestion({
             </p>
           )}
           {answer.claims.map((claim, index) => (
-            <div key={index}>
+            <div className={styles.claim} key={index}>
               {(index===0 || claim.kind!==answer.claims[index-1].kind) && <strong>
                 {claim.kind === "interpretation"
-                  ? "AI interpretation"
-                  : "Short answer"}
+                  ? "Why it matters"
+                  : "Key takeaway"}
               </strong>}
               <p>{claim.text}</p>
               <div className={styles.highlights}>
@@ -219,11 +229,11 @@ export default function AskAurynQuestion({
                     !answer.claims.slice(0,index).some(c=>c.evidenceIds.includes(s.id)))
                   .slice(0,2).map(s=><a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer">
                     <span>{readableLabel(s.label)}</span>
-                    <b>{s.value?.toLocaleString("en-US",{notation:Math.abs(s.value??0)>=1e6?"compact":"standard",maximumSignificantDigits:5})} {s.unit}</b>
-                    <small>{s.period}</small>
+                    <b>{s.value?.toLocaleString("en-US",{...(s.unit==="USD"?{style:"currency",currency:"USD"}:{}),notation:Math.abs(s.value??0)>=1e6?"compact":"standard",maximumSignificantDigits:4})}{s.unit==="USD"?"":" "+s.unit}</b>
+                    <small>{/^\d{4}-\d{2}-\d{2}$/.test(s.period)?new Date(s.period+"T00:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}):s.period}</small>
                   </a>)}
               </div>
-              <details className={styles.citations}><summary>Sources ({claim.evidenceIds.length})</summary>
+              <details className={styles.citations}><summary>View sources ({claim.evidenceIds.length})</summary>
                 {claim.evidenceIds.map((id) => {
                   const source = answer.sources.find((s) => s.id === id);
                   return source ? (
@@ -241,7 +251,7 @@ export default function AskAurynQuestion({
             </div>
           ))}
           {!!answer.facts.length && (
-            <details open={answer.recordsOnly}><summary>Reported figures and evidence ({answer.facts.length})</summary><dl className={styles.facts}>
+            <details open={answer.recordsOnly && !answer.facts.some(f=>f.passage)}><summary>All reported figures ({answer.facts.length})</summary><dl className={styles.facts}>
               {answer.facts.map((f) => (
                 <div key={f.id}>
                   <dt>
@@ -267,17 +277,17 @@ export default function AskAurynQuestion({
               ))}
             </dl></details>
           )}
-          <details>
-            <summary>Evidence limits</summary>
+          {!!answer.limitations.length && <details>
+            <summary>What’s missing</summary>
             {answer.limitations.map((text, i) => (
               <p key={i}>{text}</p>
             ))}
-          </details>
+          </details>}
           {!answer.claims.length && !answer.facts.length && (
             <p>No eligible evidence was available to answer this question.</p>
           )}
           <small>
-            {answer.claims.length ? "AI interpretation · Check sources." : "Source records only."}
+            {answer.claims.length ? "AI analysis ·" : "Source records only."}
             Generated {new Date(answer.generatedAt).toLocaleString()}.
           </small>
         </div>

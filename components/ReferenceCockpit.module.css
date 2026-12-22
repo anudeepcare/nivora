@@ -704,7 +704,7 @@
   }
 }
 :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] > button[aria-current="page"] {
- background:#5138b8!important;color:white!important;border-color:transparent!important;border-radius:12px!important;box-shadow:none!important;
+ background:transparent!important;color:var(--auryn-violet,var(--ink))!important;border-color:transparent!important;border-radius:0!important;box-shadow:inset 0 -2px currentColor!important;
 }
 .root .lenses[data-research-nav] > button[aria-current] svg {color:inherit!important}
 .root .lenses[data-research-nav] > button[aria-current]::after,
@@ -724,6 +724,14 @@
  display:grid!important;grid-template-columns:1fr 1fr minmax(0,1.45fr) 48px!important;gap:3px!important;align-items:center;
  }
  .root .lenses[data-research-nav] > button[aria-controls="ask-auryn"]{grid-column:4;grid-row:1;padding-inline:2px!important}
- .root .lenses[data-research-nav] .phoneSections label[data-other=true]{background:#5138b8!important;color:white!important;border:0!important;border-radius:12px}
- .root .lenses[data-research-nav] .phoneSections label span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .root .lenses[data-research-nav] .phoneSections label[data-other=true]{background:transparent!important;color:var(--auryn-violet,var(--ink))!important;border:0!important;box-shadow:inset 0 -2px currentColor!important;border-radius:0}
+ .root .lenses[data-research-nav] .phoneSections label span{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+}
+
+@media (hover:hover) {
+ :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] > button:not([aria-current]):hover {
+ color:var(--ink)!important;background:color-mix(in srgb,currentColor 5%,transparent)!important;box-shadow:none!important;border-color:transparent!important;text-decoration:none!important;border-radius:8px!important;
+ }
+ .root .lenses[data-research-nav] > button:not([aria-current]):hover::after,
+ .root .lenses[data-research-nav] > button:not([aria-current]):hover::before {content:none!important}
 }

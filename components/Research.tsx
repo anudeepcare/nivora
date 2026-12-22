@@ -899,8 +899,8 @@ export default function Research({ symbol }: { symbol: string }) {
     >
       <header
         data-company-mast=""
-        data-auryn-banner="stock"
         className={`${experience.stockHeader} ${headerPaceStyles.header}`}
+        data-auryn-banner="stock"
         data-quote-expanded={expandedCompany === symbol}
       >
         <div

@@ -254,18 +254,18 @@ export default function LocalInsight({
         id="ask-auryn" ref={panel}
         className={styles.workspace}
         onToggle={(e) => {
-          if (!e.currentTarget.open) clear();
+          if (!e.currentTarget.open) {clear();showReport(false)}
         }}
       >
         <summary>
           ✦　Ask AURYN · {r.company.symbol}
         </summary>
         <div className={styles.inner}>
-        {eligible && <div className={styles.row}>
-          <button aria-pressed={!reportOnly} onClick={()=>showReport(false)}>Ask AI</button>
-          <button aria-pressed={reportOnly} onClick={()=>showReport(true)}>Search report</button>
-        </div>}
-        {eligible && <div hidden={reportOnly}><CloudAsk symbol={r.company.symbol} /></div>}
+        {eligible && !reportOnly && <CloudAsk symbol={r.company.symbol}
+          allowNews={!!features.news && !r.company.symbol.includes("/")}
+          onReport={(q)=>{set(q);ask(q);showReport(true)}}
+          scenarios={!!features.value} />}
+        {eligible && reportOnly && <button type="button" onClick={()=>{clear();showReport(false)}}>← Ask AURYN</button>}
         <div hidden={eligible && !reportOnly}>
         <form
           onSubmit={(e) => {
@@ -386,7 +386,7 @@ export default function LocalInsight({
           {matches
             .filter((x, i, a) => a.findIndex((v) => v.text === x.text) === i)
             .map((x, i) => (
-              <div key={i} className={styles.line}>
+              <div key={i} className={styles.line} data-case={/^(Bear|Base|Bull)$/i.test(x.tag) || undefined}>
                 <b>{x.tag}</b> {x.text}{" "}
                 {x.url && (
                   <a href={x.url} target="_blank" rel="noreferrer">
