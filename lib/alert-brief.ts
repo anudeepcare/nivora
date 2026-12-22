@@ -317,6 +317,7 @@ async function portfolio(
     .from("portfolio_positions")
     .select("symbol,shares,asset_type,currency", { count: "exact" })
     .eq("user_id", user)
+    .eq("asset_type", "EQUITY")
     .limit(500);
   if (lots.error) throw Error("Portfolio inputs unavailable.");
   if (!lots.data?.length || lots.count !== lots.data.length || !run.open())
@@ -499,6 +500,117 @@ async function portfolio(
         events.push(holdingEvent(move, market.day, settings.zone));
     }
   }
+  console.info("Stock alert scan", {
+    eligible: symbols.length,
+    covered: moves.length,
+    matched: events.length,
+  });
+  return save(db, user, events);
+}
+
+// Crypto trades continuously. Keep its lots, reference prices and event keys
+// independent of the US stock session, including on weekends.
+async function cryptoPortfolio(
+  db: SupabaseClient,
+  user: string,
+  now: Date,
+  settings: Settings,
+  run: Run,
+) {
+  if (!run.open() || (!settings.holdingMoves && !(settings.portfolioDrop > 0)))
+    return 0;
+  const lots = await db
+    .from("portfolio_positions")
+    .select("symbol,shares,asset_type,currency", { count: "exact" })
+    .eq("user_id", user)
+    .eq("asset_type", "CRYPTO")
+    .limit(500);
+  if (lots.error) throw Error("Crypto inputs unavailable.");
+  if (!lots.data?.length || lots.count !== lots.data.length) return 0;
+  const units = new Map<string, number>(),
+    invalid = new Set<string>();
+  for (const p of normalizePositions(lots.data)) {
+    if (
+      !/^[A-Z0-9]{2,12}\/USD$/.test(p.symbol) ||
+      p.currency !== "USD" ||
+      !Number.isFinite(p.quantity) ||
+      p.quantity <= 0
+    )
+      invalid.add(p.symbol);
+    else units.set(p.symbol, (units.get(p.symbol) ?? 0) + p.quantity);
+  }
+  const symbols = Array.from(units.keys()).filter((s) => !invalid.has(s));
+  if (!symbols.length || !run.open()) return 0;
+  const rows = await alertQuotes(run, coverage(run, symbols, now));
+  // A live quote may arrive seconds after the scheduler started the scan.
+  const received = Date.now();
+  const checked = received >= now.getTime() && received - now.getTime() <= 40000
+    ? received : now.getTime();
+  const date = new Date(checked).toISOString().slice(0, 10);
+  const events: Event[] = [];
+  let absent = 0, missingReference = 0, rejected = 0;
+  let before = 0,
+    current = 0,
+    covered = 0;
+  for (const symbol of symbols) {
+    const row = rows[symbol],
+      q = row?.quote;
+    if (
+      !q ||
+      row.company?.symbol !== symbol ||
+      row.company.assetType !== "crypto" ||
+      row.company.currency !== "USD" ||
+      q.currency !== "USD" ||
+      !q.asOf ||
+      !q.previousClose ||
+      !q.price ||
+      !/continuous/i.test(q.session)
+    ) {
+      if (!q) absent++;
+      else if (!q.previousClose) missingReference++;
+      else rejected++;
+      continue;
+    }
+    const change = dayMove(symbol, q, checked);
+    if (change == null) { rejected++; continue; }
+    covered++;
+    before += units.get(symbol)! * q.previousClose;
+    current += units.get(symbol)! * q.price;
+    if (settings.holdingMoves && Math.abs(change) + 1e-10 >= 5) {
+      const event = holdingEvent(
+        { symbol, change, observed: new Date(q.asOf) },
+        date,
+        settings.zone,
+      );
+      event.title = event.title.replace("Holding move", "Crypto");
+      event.detail =
+        "Compared with the feed’s previous close. Observed " +
+        alertTimestamp(new Date(q.asOf), settings.zone) +
+        ". Quotes may be delayed.";
+      events.push(event);
+    }
+  }
+  const pct = ((current - before) * 100) / before;
+  if (
+    settings.portfolioDrop > 0 &&
+    invalid.size === 0 &&
+    covered === symbols.length &&
+    Number.isFinite(pct) &&
+    pct <= -settings.portfolioDrop + 1e-10
+  )
+    events.push({
+      rule_key: "internal:portfolio",
+      event_key: "crypto-drop:" + date,
+      symbol: "ACCOUNT",
+      title: "Crypto holdings down " + Math.abs(pct).toFixed(2) + "%",
+      detail:
+        "Current USD crypto holdings compared with the feed’s previous closes. Excludes stocks and cash. Quotes may be delayed.",
+    });
+  console.info("Crypto alert scan", { absent, missingReference, rejected,
+    eligible: symbols.length,
+    covered,
+    matched: events.length,
+  });
   return save(db, user, events);
 }
 
@@ -529,6 +641,11 @@ export async function checkBrief(
     } catch {
       failed++;
     }
+  }
+  try {
+    created += await cryptoPortfolio(db, userId, now, settings, run);
+  } catch {
+    failed++;
   }
   return { created, failed };
 }

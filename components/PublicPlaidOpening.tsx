@@ -350,15 +350,13 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
               <div>
                 <dt>Atlas</dt>
                 <dd>
-                  Compare earnings and cash flow with the share
-                  price.
+                  See how earnings and cash flow compare with the stock price.
                 </dd>
               </div>
               <div>
                 <dt>Pace</dt>
                 <dd>
-                  See this month’s price zone and when to pause
-                  contributions.
+                  Check this month’s price zone before your next contribution.
                 </dd>
               </div>
             </dl>

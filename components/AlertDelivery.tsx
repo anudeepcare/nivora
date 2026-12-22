@@ -510,7 +510,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
             </h3>
             <div id={consent}>
               <p>
-                Get an inbox alert when any USD stock you own rises or falls 5%
+                Get an inbox alert when a stock or crypto holding rises or falls 5%
                 from its previous close. Push covers the first move each trading
                 day. Other moves stay in your inbox.
               </p>
@@ -782,8 +782,8 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                         title="Holding moves of ±5%"
                         detail={
                           settings.dailyMovePush
-                            ? "One inbox alert per direction per USD stock each session. Only the first move sends a push."
-                            : "Every USD stock you own vs. its previous close. One alert per direction per US trading day in your inbox and enabled channels."
+                            ? "One inbox alert per direction per USD holding each day. Only the first move sends a push."
+                            : "Each USD stock or crypto holding versus its previous close. One alert per direction per stock session or UTC crypto day."
                         }
                         requirement={
                           automatic ? "" : "Requires automatic checks."
@@ -816,9 +816,7 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                           <span>
                             Portfolio drop · %
                             <small>
-                              Requires fresh prices for a full USD equity
-                              portfolio. Mixed or incomplete portfolios are
-                              skipped. Leave blank to disable.
+                              Stocks and crypto are checked separately. Each group needs fresh USD prices for all its holdings. Leave blank to disable.
                             </small>
                           </span>
                           <input

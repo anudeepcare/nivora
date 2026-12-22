@@ -1,6 +1,6 @@
-# Test AURYN alerts in R52
+# Test AURYN alerts in R53
 
-**Read START-52.md first. Both live apps use the same delivery service.** Enable each installation separately. If both are enabled the same alert can appear once per app. Review [environment variables](ENVIRONMENTS.md) first.
+**Read START-53.md first. Both live apps use the same delivery service.** Enable each installation separately. If both are enabled the same alert can appear once per app. Review [environment variables](ENVIRONMENTS.md) first.
 
 [Set up portfolio alerts and prepare for TestFlight](AURYN-Launch-22.md)
 
@@ -10,13 +10,13 @@
 
 ## Turn on portfolio alerts
 
-Follow [the server setup](ALERTS.md), including the queue migration introduced with Web 19. Existing pilots reuse the same schedule. Install R52 after upgrading the server. Both clients share one account.
+Follow [the server setup](ALERTS.md), including the queue migration introduced with Web 19. Existing pilots reuse the same schedule. Install R53 after upgrading the server. Both clients share one account.
 
 Verify that Vercel Production has `AURYN_ALERT_PILOT=enabled` and the Supabase job `auryn-notifications-pilot` runs every five minutes. Email also needs `RESEND_API_KEY` and a verified sender in `AURYN_ALERT_FROM` or `AURYN_SUPPORT_FROM`. Keep credentials on the server. Redeploy after changing production variables.
 
 Use a verified account with advanced and portfolio access, outside demo and plan preview. Save your USD stock holdings in Portfolio. On a fresh account, tap **Portfolio → bell → Enable portfolio updates** on iOS or **Alerts → Enable portfolio alerts** on web. Allow push when prompted. Reopen settings. Verify automatic checks, stock moves, and, when email is available, the closing email and its daily-only restriction. No ticker entry or extra Save is required.
 
-The preset limits move push to the first qualifying event per device per US trading date. Other moves remain in the inbox. Unrelated rules and explicit tests are separate. A user already receiving individual emails keeps that preference and can select closing email only. To configure individual options instead, use this table.
+Eligible moves can trigger separately per symbol. Unrelated rules and explicit tests are separate. A user already receiving individual emails keeps that preference and can select closing email only. To configure individual options instead, use this table.
 
 | Step | Web | Native iOS |
 | --- | --- | --- |
@@ -30,9 +30,9 @@ Turning off automatic checks clears both choices. Turning off email clears the c
 
 ## What to expect
 
-- **Stock moves.** An eligible holding triggers when the observed price rises or falls at least 5% from its previous close. Multiple lots count as one symbol. Expect at most one event per direction per symbol per New York trading day, in the AURYN inbox. The preset limits move pushes and emails as described above. Separate manually created rules can also fire.
+- **Stock moves.** An eligible holding triggers when the observed price rises or falls at least 5% from its previous close. Multiple lots count as one symbol. Expect at most one event per direction per symbol per New York trading day, in the AURYN inbox. Crypto moves are evaluated separately against previous closes, once per direction per symbol per UTC day. Separate manually created rules can also fire.
 - **Closing email.** On scheduled US trading days the job looks for fresh data from the close through 45 minutes afterward. Early closes follow the shorter session. It ranks percentage changes, counts rising and falling stocks and shows a weighted move using current quantities only with full coverage. Partial coverage is labeled. No qualifying quotes means no summary. The email includes symbols and moves even with push previews off. The summary also appears in your AURYN inbox. Push delivery is excluded.
-- **Coverage.** The job checks weekdays from 9:30 AM through 4:45 PM New York time. It requires same-day regular-session USD stock quotes from 9:30 AM through 4 PM, an explicit previous close and prices no more than 45 minutes old that pass freshness checks. Delayed quotes can qualify. Cash, borrowing and other assets are excluded. Invalid lots exclude that symbol. More than 500 saved position rows or an incomplete position read skips the portfolio scan.
+- **Stock coverage.** The job checks weekdays from 9:30 AM through 4:45 PM New York time. It requires same-day regular-session USD stock quotes from 9:30 AM through 4 PM, an explicit previous close and prices no more than 45 minutes old that pass freshness checks. Delayed quotes can qualify. Cash, borrowing and other assets are excluded. Invalid lots exclude that symbol. More than 500 saved position rows or an incomplete position read skips the portfolio scan.
 - **Timing.** Five-minute runs share a budget across accounts and symbols. Checks can miss temporary moves. Quiet hours can delay scheduled delivery. The pilot shares a limit of 100 email attempts per UTC day and 3,000 per UTC month across alerts, tests and support.
 
 ## Check locally without sending
@@ -51,12 +51,12 @@ With dependencies installed, run `node --test tests/alert-brief.test.mjs tests/p
 
 Create a **Daily price drop** alert on a stock you follow. Enter **10** for a drop of at least 10% from the previous close. The rule uses observed prices and may miss moves between checks. Use a test message to check delivery without waiting for a price change. Turn on company news separately to receive new matching headlines.
 
-## Production signing and provider settings (use START-52.md for preprod)
+## Production signing and provider settings (use START-53.md for preprod)
 
 1. In [Apple Developer](https://developer.apple.com/account/resources/identifiers/list), enable **Push Notifications** for the explicit identifiers `com.auryninvest.companion` and `com.auryninvest.companion.staging`. Use your developer team and refresh any manual provisioning profiles.
 2. In [Keys](https://developer.apple.com/account/resources/authkeys/list), create or reuse an Apple Push Notifications service signing key. Use a key authorized for the sandbox when testing from Xcode and production for TestFlight. The server uses one signing key at a time. Keep the .p8 file private. Save the Key ID and Team ID.
 3. Open [Vercel production environment variables](https://vercel.com/anudeeppaleru/nivora/settings/environment-variables). Add `AURYN_APNS_TEAM_ID`, `AURYN_APNS_KEY_ID` and `AURYN_APNS_PRIVATE_KEY` for Production. Paste the entire .p8 text as the private key, including its first and last lines. Mark the private key sensitive. Keep the base topic com.auryninvest.companion. The server appends .staging for Staging registrations. The key must cover both apps. Redeploy the latest production build. Never send the key in chat or copy it into Xcode.
-4. R52 has push signing configured by default. Open `Auryn.xcodeproj`, select either live scheme, choose the same team in Signing & Capabilities and run Debug on a real iPhone.
+4. R53 has push signing configured by default. Open `Auryn.xcodeproj`, select either live scheme, choose the same team in Signing & Capabilities and run Debug on a real iPhone.
 5. Sign in. Open **Tools → Alerts → Alert delivery**. Save any changes. Tap **Enable on this device**, grant permission and choose **Test push on this device**. Confirm and background the app. Check that tapping the notification opens the inbox after you unlock. Disconnect an unused browser to avoid receiving duplicate notifications on the same phone.
 
 ## If nothing arrives

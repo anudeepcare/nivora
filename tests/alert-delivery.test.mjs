@@ -142,11 +142,13 @@ test("production-only dispatcher, simulated web push, APNs and transactional ema
   assert.deepEqual(deliveryCapabilities(), disabled);
   for (const target of [browser, ios, mail])
     assert.equal(await deliverAlert(target, message), "disabled");
-  process.env.VERCEL_ENV = "production";
+  process.env.VERCEL_ENV = "preview";
   process.env.AURYN_ENVIRONMENT = "staging";
   assert.deepEqual(deliveryCapabilities(), disabled);
   for (const target of [browser, ios, mail])
     assert.equal(await deliverAlert(target, message), "disabled");
+  process.env.VERCEL_ENV = "production";
+  assert.equal(deliveryCapabilities().ios,true);
   process.env.AURYN_ENVIRONMENT = "production";
   process.env.AURYN_APNS_TOPIC = "com.auryninvest.companion.staging";
   assert.equal(deliveryCapabilities().ios, false);
@@ -292,6 +294,12 @@ test("production-only dispatcher, simulated web push, APNs and transactional ema
   const original = process.env.AURYN_APNS_PRIVATE_KEY;
   process.env.AURYN_APNS_PRIVATE_KEY = Buffer.from(original.replaceAll("\\n","\n")).toString("base64");
   assert.equal(deliveryCapabilities().ios,true);
+  for (const pem of [original.replaceAll("\\n"," "),original.replaceAll("\\n","\\\\n"),original.replace(/-----[^-]+-----/g,"").replaceAll("\\n","")]) {
+    process.env.AURYN_APNS_PRIVATE_KEY = pem;
+    assert.equal(deliveryCapabilities().ios,true);
+  }
+  process.env.AURYN_APNS_PRIVATE_KEY = "invalid";
+  assert.equal(deliveryCapabilities().ios,false);
   process.env.AURYN_APNS_PRIVATE_KEY = original;
   Object.assign(process.env,{VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"preprod",AURYN_ENVIRONMENT:"staging-live"});
   assert.equal(deliveryCapabilities().ios,false);

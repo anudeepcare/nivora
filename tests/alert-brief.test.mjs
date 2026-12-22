@@ -172,7 +172,6 @@ test("No total is inferred from unsupported, missing, stale, mixed or truncated 
     (db) => (db.rows.IREN.quote.currency = "EUR"),
     (db) => (db.rows.IREN.company.symbol = "IRN"),
     (db) => (db.rows.IREN.company.assetType = "crypto"),
-    (db) => db.lots.push(shares("BTC/USD", 1, "CRYPTO")),
     (db) => (db.lots[1].currency = null),
     (db) => (db.lots[1].shares = -1),
     (db) => (db.truncated = true),
@@ -603,5 +602,81 @@ test("US holidays skip the market request. Short days send one closing brief and
     const delayed = fixture();
     timestamp(delayed, close);
     assert.equal((await delayed.scan(insights, when(45 * 60))).created, 1);
+  }
+});
+
+test("independent stock and crypto thresholds, stale isolation and daily deduplication", async () => {
+  for (const missing of ["none", "BTC/USD", "APP"]) {
+    const db = fixture();
+    db.lots.push(
+      shares("BTC/USD", 1, "CRYPTO"),
+      shares("BTC/USD", 2, "CRYPTO"),
+    );
+    const btc = price("BTC/USD", 88);
+    btc.company.assetType = "crypto";
+    btc.quote.session = "Continuous market";
+    db.rows["BTC/USD"] = btc;
+    delete db.rows[missing];
+    await db.scan();
+    await db.scan();
+    assert.equal(
+      db.events.filter((e) => e.title.startsWith("Stock holdings")).length,
+      missing === "APP" ? 0 : 1,
+    );
+    assert.equal(
+      db.events.filter((e) => e.title.startsWith("Crypto holdings")).length,
+      missing === "BTC/USD" ? 0 : 1,
+    );
+  }
+});
+test("crypto holding can trigger when stock market is closed, never on a stale quote", async () => {
+  const db = fixture(),
+    weekend = "2026-03-08T15:00:00Z";
+  db.lots.push(shares("ETH/USD", 1, "CRYPTO"));
+  const eth = price("ETH/USD", 107);
+  eth.company.assetType = "crypto";
+  eth.quote.session = "Continuous market";
+  db.rows["ETH/USD"] = eth;
+  await db.scan(moving, weekend);
+  assert.equal(db.events.length, 0);
+  eth.quote.asOf = weekend;
+  await db.scan(moving, weekend);
+  await db.scan(moving, weekend);
+  assert.deepEqual(
+    db.events.map((x) => x.symbol),
+    ["ETH/USD"],
+  );
+});
+test("continuous quotes observed after the scan started must already have arrived", async (t) => {
+  const db = fixture(), started = "2026-03-08T15:00:00Z";
+  const received = Date.parse(started) + 4000;
+  t.mock.method(Date, "now", () => received);
+  db.lots.push(shares("BTC/USD", 1, "CRYPTO"));
+  const btc = price("BTC/USD", 107);
+  btc.company.assetType = "crypto";
+  btc.quote.session = "Continuous market";
+  db.rows["BTC/USD"] = btc;
+  btc.quote.asOf = new Date(received + 1000).toISOString();
+  await db.scan(moving, started);
+  assert.equal(db.events.length, 0);
+  btc.quote.asOf = new Date(received - 1000).toISOString();
+  await db.scan(moving, started);
+  assert.deepEqual(db.events.map(e => e.symbol), ["BTC/USD"]);
+});
+test("only dated EODHD indicative crypto qualifies through 20 minutes", async () => {
+  for (const [minutes, stale, source, expected] of [
+    [15,false,"EODHD · delayed / indicative",1],
+    [21,false,"EODHD · delayed / indicative",0],
+    [15,true,"EODHD · delayed / indicative",0],
+    [15,false,"Live",0],
+  ]) {
+    const db = fixture();
+    db.lots.push(shares("BTC/USD",1,"CRYPTO"));
+    const btc = price("BTC/USD",107);
+    btc.company.assetType = "crypto";
+    Object.assign(btc.quote,{source,stale,session:"Continuous market · indicative",asOf:new Date(Date.parse(open)-minutes*60000).toISOString()});
+    db.rows["BTC/USD"] = btc;
+    await db.scan(moving,open);
+    assert.equal(db.events.filter(e=>e.symbol==="BTC/USD").length,expected);
   }
 });

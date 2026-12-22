@@ -96,7 +96,7 @@ async function processOne(db: SupabaseClient, job: Work) {
       // A preset subscriber gets holding moves in-app and by push. The
       // closing letter is the only scheduled email. Never spend a mail slot
       // on a filtered event, even when it was queued before a preference edit.
-      if (job.channel === "email" && rule !== "internal:portfolio-brief")
+      if (job.channel === "email" && (s.dailyEmailOnly || rule === "internal:holding-move") && rule !== "internal:portfolio-brief")
         return done("skipped");
       if (
         rule === "internal:portfolio-brief" &&

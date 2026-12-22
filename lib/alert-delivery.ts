@@ -35,10 +35,10 @@ export type DeliveryResult =
 const lifespan = 300;
 const timeout = 4500;
 const site = () => "https://www.auryninvest.com";
+// Use the same Vercel deployment boundary as the shared production scheduler.
+// Both app variants register here. Preview deployments never send directly.
 const isProduction = () =>
-  typeof window === "undefined" &&
-  process.env.VERCEL_ENV === "production" &&
-  process.env.AURYN_ENVIRONMENT === "production";
+  typeof window === "undefined" && process.env.VERCEL_ENV === "production";
 const mailbox = (value: string) =>
   value.length <= 254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value);
 
@@ -137,41 +137,63 @@ function webConfig() {
   }
 }
 
+let logged = false;
+function appleSigningKey(input: string | undefined) {
+  if (!input || input.length > 8192) return null;
+  const normalize = (value: string) => value.trim().replace(/^["']|["']$/g, "")
+    .replace(/\\+[rn]/g, "\n").trim();
+  let value = normalize(input);
+  if (/^[A-Za-z0-9+/=\s_-]+$/.test(value) && !value.includes("BEGIN")) {
+    const decoded = Buffer.from(value, "base64").toString("utf8");
+    if (decoded.includes("-----BEGIN PRIVATE KEY-----")) value = normalize(decoded);
+  }
+  const wrapped = /^-----BEGIN PRIVATE KEY-----([\s\S]+)-----END PRIVATE KEY-----$/.exec(value);
+  const body = (wrapped?.[1] ?? value).replace(/\s+/g, "");
+  if (!/^[a-zA-Z0-9+/_-]+={0,2}$/.test(body)) return null;
+  try {
+    const key = createPrivateKey({key: Buffer.from(body, "base64"), format: "der", type: "pkcs8"});
+    return key.asymmetricKeyType === "ec" && key.asymmetricKeyDetails?.namedCurve === "prime256v1" ? key : null;
+  } catch {
+    return null;
+  }
+}
 function appleConfig() {
   const team = process.env.AURYN_APNS_TEAM_ID?.trim();
   const kid = process.env.AURYN_APNS_KEY_ID?.trim();
   const topic = process.env.AURYN_APNS_TOPIC?.trim() || "com.auryninvest.companion";
-  const raw = process.env.AURYN_APNS_PRIVATE_KEY?.trim().replace(/^["']|["']$/g, "").trim();
-  const pem = raw?.includes("-----BEGIN") ? raw.replace(/\\r\\n|\\n/g, "\n")
-    : raw && raw.length < 8192 ? Buffer.from(raw,"base64").toString("utf8") : undefined;
+  const key = appleSigningKey(process.env.AURYN_APNS_PRIVATE_KEY);
   if (
     !team ||
     !kid ||
-    !pem ||
+    !key ||
     !/^[A-Z0-9]{10}$/.test(team) ||
     !/^[A-Z0-9]{10}$/.test(kid) ||
     topic !== "com.auryninvest.companion"
   )
     return null;
-  try {
-    const key = createPrivateKey(pem);
-    if (key.asymmetricKeyDetails?.namedCurve !== "prime256v1") return null;
-    return { team, kid, topic, key };
-  } catch {
-    return null;
-  }
+  return { team, kid, topic, key };
 }
 function emailConfig() {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.AURYN_ALERT_FROM || process.env.AURYN_SUPPORT_FROM;
+  const from = (process.env.AURYN_ALERT_FROM || process.env.AURYN_SUPPORT_FROM)?.trim();
   return key && from && !/[\r\n]/.test(from) ? { key, from } : null;
 }
 export function deliveryCapabilities() {
   const enabled = isProduction();
   const vapid = enabled && webConfig();
+  const ios = enabled && !!appleConfig();
+  const email = enabled && !!emailConfig();
+  if (!logged && process.env.VERCEL_ENV === "production") {
+    logged = true;
+    console.info("Notification adapters", { enabled, ios, email,
+      teamFormat: /^[A-Z0-9]{10}$/.test(process.env.AURYN_APNS_TEAM_ID?.trim() ?? ""),
+      keyIdFormat: /^[A-Z0-9]{10}$/.test(process.env.AURYN_APNS_KEY_ID?.trim() ?? ""),
+      keyPresent: !!process.env.AURYN_APNS_PRIVATE_KEY,
+      topicValid: !process.env.AURYN_APNS_TOPIC || process.env.AURYN_APNS_TOPIC.trim() === "com.auryninvest.companion"
+    });
+  }
   return {
-    email: enabled && !!emailConfig(),
-    ios: enabled && !!appleConfig(),
+    email, ios,
     web: !!vapid,
     vapid: vapid ? vapid.publicKey : "",
   };
