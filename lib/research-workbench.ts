@@ -1,3 +1,4 @@
+import { atlasV2 } from "./atlas-value-v2.ts";
 import type { FinancialPeriod, Research } from "./types";
 import { researchPeriods, type FinancialScope } from "./financial-catalog.ts";
 export function safeChange(
@@ -53,23 +54,34 @@ export function comparisonRows(items: Research[]) {
     researchPeriods(r, scopes[i] === "TTM" ? "ttm" : "annual").at(-1),
   );
   const base = periods[0];
-  return items.map((r, i) => ({
-    symbol: r.company.symbol,
-    name: r.company.name,
-    sector: r.evidence?.profile.sector || r.company.sector || "Unclassified",
-    currency: periods[i]?.currency ?? null,
-    end: periods[i]?.end ?? null,
-    start: periods[i]?.start ?? null,
-    scope: periods[i] ? scopes[i] : "Unavailable",
-    basis: periods[i]?.basis ?? null,
-    comparable: scopes[i] === scopes[0] && comparablePeriods(base, periods[i]),
-    revenue: periods[i]?.revenue ?? null,
-    margin: periods[i]?.margin ?? null,
-    fcfMargin: periods[i]?.fcfMargin ?? null,
-    netDebt: periods[i]?.netDebt ?? null,
-    forwardPE: r.evidence?.multiples.ForwardPE ?? null,
-    asOf: r.retrievedAt,
-  }));
+  return items.map((r, i) => {
+    const atlas = atlasV2(r);
+    return {
+      symbol: r.company.symbol,
+      name: r.company.name,
+      sector: r.evidence?.profile.sector || r.company.sector || "Unclassified",
+      currency: periods[i]?.currency ?? null,
+      end: periods[i]?.end ?? null,
+      start: periods[i]?.start ?? null,
+      scope: periods[i] ? scopes[i] : "Unavailable",
+      basis: periods[i]?.basis ?? null,
+      comparable:
+        scopes[i] === scopes[0] && comparablePeriods(base, periods[i]),
+      revenue: periods[i]?.revenue ?? null,
+      margin: periods[i]?.margin ?? null,
+      fcfMargin: periods[i]?.fcfMargin ?? null,
+      netDebt: periods[i]?.netDebt ?? null,
+      forwardPE: r.evidence?.multiples.ForwardPE ?? null,
+      asOf: r.retrievedAt,
+      atlasBase: atlas.cases?.[1] ?? null,
+      atlasBear: atlas.cases?.[0] ?? null,
+      atlasBull: atlas.cases?.[2] ?? null,
+      atlasGap: atlas.upside,
+      atlasCurrency: atlas.currency,
+      atlasDate: atlas.priceDate,
+      atlasStatus: atlas.status,
+    };
+  });
 }
 export function csvRows(rows: unknown[][]) {
   return rows

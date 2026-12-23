@@ -2,9 +2,6 @@ import { currentPace } from "./current-pace.ts";
 import { scenarioHeadline } from "./scenario-headline.ts";
 import { consensusOutlook } from "./outlook.ts";
 import { aurynDecision } from "./auryn-decision.ts";
-import { selectedScenarioProjection } from "./scenario-projection.ts";
-import { scenarioResearchInput } from "./scenario-reference.ts";
-import { extremeRevenueModel } from "./scenario-cases.ts";
 import type { Research } from "./types";
 import { adaptiveSettledBars } from "./accumulation-policy-v3.ts";
 import { earningsCalendar } from "./earnings-calendar.ts";
@@ -67,40 +64,16 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
       ? finite(research.evidence?.ownership?.institutions)
       : null;
   const decision = aurynDecision(research, { now: Date.parse(observedAt) });
-  const projection = selectedScenarioProjection(
-    scenarioResearchInput(research),
-    !!decision.valuation,
-    fiscalEnd,
-  );
-  const extreme =
-    projection.available &&
-    extremeRevenueModel(projection, decision.reference?.price);
-  const usable =
-    research.company.assetType === "stock" && projection.available && !extreme
-      ? projection
-      : null;
-  const valuation =
-    research.company.assetType === "stock" && !projection.available
-      ? decision.valuation
-      : null;
+  const model = decision.atlas;
   const tones = ["orange", "cyan", "violet"];
-  const cases = usable
-    ? usable.cases.map((item, index) => ({
-        label: item.name,
-        value: item.target,
-        annual: item.annual,
+  const cases = model.cases
+    ? model.cases.map((value, index) => ({
+        label: ["Bear", "Base", "Bull"][index],
+        value,
+        annual: null,
         tone: tones[index],
       }))
-    : valuation
-      ? [valuation.bear, valuation.base, valuation.bull].map(
-          (value, index) => ({
-            label: ["Bear", "Base", "Bull"][index],
-            value,
-            annual: null,
-            tone: tones[index],
-          }),
-        )
-      : [];
+    : [];
   // Mirror Scenarios' existing historical fallback without passing it off as
   // a model. Published targets are a separate reference, never model inputs.
   const fallback =
@@ -143,23 +116,13 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
           }
         : null;
   const outcome = {
-    currency: usable?.currency ?? research.company.currency,
-    method: usable
-      ? usable.multipleSource === "price-implied"
-        ? "Price-anchored earnings sensitivity"
-        : usable.basis === "revenue"
-          ? "Conditional revenue sensitivity"
-          : "Forecast-multiple sensitivity"
-      : (valuation?.label ?? "Model range unavailable"),
-    caveat: usable
-      ? (usable.caveat ??
-        "Conditional scenario prices, not independent fair value.")
-      : (valuation?.assumptions ??
-        (!projection.available
-          ? projection.reason
-          : "Revenue sensitivity exceeds the model's plausibility limits.")),
-    asOf: usable?.asOf ?? null,
-    end: usable?.end ?? valuation?.end ?? null,
+    currency: model.currency,
+    method: model.cases ? "Atlas present value" : "Model range unavailable",
+    caveat: model.cases
+      ? model.methods.map((m) => m.inputs).join(" ")
+      : (model.reasons[0] ?? "Qualified model inputs are missing."),
+    asOf: model.priceDate,
+    end: null,
   };
   const signals: AtlasSignal[] = [
     {
@@ -172,9 +135,12 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
     },
     {
       label: "Value",
-      value: brief.scenarioEligible ? (brief.scenario?.base ?? null) : null,
+      value: model.cases?.[1] ?? null,
       unit: "money",
-      detail: brief.value.reason,
+      detail:
+        model.status +
+        " · " +
+        (model.reasons[0] ?? "Conditional present-value calculation."),
       target: "Valuation",
       score: null,
     },
@@ -267,7 +233,8 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
     cases,
     reference: decision.reference,
     referenceRange,
-    horizon: usable?.years ?? null,
+    horizon: null,
+    model,
     outcome,
   };
 }

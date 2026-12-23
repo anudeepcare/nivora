@@ -1,0 +1,753 @@
+{
+  "NVDA": {
+    "symbol": "NVDA",
+    "asOf": "2026-12-23T19:39:19.806Z",
+    "quote": {
+      "price": 138.605,
+      "previousClose": 134.93,
+      "changePct": 2.7236,
+      "currency": "USD",
+      "asOf": "2026-12-23T19:23:00.000Z",
+      "source": "EODHD \u00b7 delayed / indicative",
+      "session": "Delayed quote",
+      "stale": false
+    },
+    "history": {
+      "count": 2759,
+      "first": "2016-01-04",
+      "last": "2026-12-22",
+      "close": 134.93
+    },
+    "provider": {
+      "highlights": {
+        "MarketCapitalization": 3238319882240,
+        "RevenueTTM": 361808003072,
+        "DilutedEpsTTM": 8.88
+      },
+      "target": 231.211
+    },
+    "period": {
+      "end": "2026-10-31",
+      "basis": "Provider",
+      "currency": "USD",
+      "revenue": 361807000000,
+      "netIncome": 226256000000,
+      "fcf": 148723000000,
+      "ocf": 158863000000,
+      "capex": 10140000000,
+      "eps": null
+    },
+    "cap": null,
+    "rawCap": 3238319882240,
+    "listing": "missing",
+    "analyst": {
+      "target": 231.211,
+      "asOf": "2026-12-23",
+      "change": 71.35625880085969,
+      "referencePrice": 134.93,
+      "referenceAsOf": "2026-12-22",
+      "referenceBasis": "settled-close",
+      "referenceStatus": "current"
+    },
+    "cases": [
+      {
+        "label": "Bear",
+        "value": 375.83779675338394,
+        "annual": null,
+        "tone": "orange"
+      },
+      {
+        "label": "Base",
+        "value": 578.7459447871346,
+        "annual": null,
+        "tone": "cyan"
+      },
+      {
+        "label": "Bull",
+        "value": 753.5504076158628,
+        "annual": null,
+        "tone": "violet"
+      }
+    ],
+    "atlas": {
+      "price": 134.93,
+      "priceDate": "2026-12-22",
+      "priceBasis": "settled-close",
+      "period": "2026-10-31",
+      "currency": "USD",
+      "family": "operating-company",
+      "methods": [
+        {
+          "name": "Earnings model",
+          "values": [
+            375.83779675338394,
+            578.7459447871346,
+            753.5504076158628
+          ],
+          "basis": "present-value",
+          "inputs": "FY ending 2028-01-31: EPS 12.27 / 16.62 / 18.79; 25th/50th/75th percentiles of 7 post-report historical P/E observations (same earnings basis): 35.1 / 38.7 / 44.1\u00d7. Missing EPS bounds use disclosed \u00b120% stress, not analyst estimates; discounted at 13% / 10% / 9%."
+        }
+      ],
+      "primaryMethod": "Earnings model",
+      "cases": [
+        375.83779675338394,
+        578.7459447871346,
+        753.5504076158628
+      ],
+      "status": "High sensitivity",
+      "upside": 328.92310441498154,
+      "reasons": []
+    },
+    "value": "unassessed",
+    "decision": "Wait",
+    "pace": {
+      "level": 4,
+      "eligibleLevel": 3,
+      "historicalLevel": 3,
+      "version": "monthly-v7",
+      "history": 119
+    },
+    "checks": [
+      {
+        "label": "Reporting period",
+        "status": "available",
+        "detail": "2026-10-31 \u00b7 USD"
+      },
+      {
+        "label": "Recent quote",
+        "status": "available",
+        "detail": "2026-12-23T19:23:00.000Z"
+      },
+      {
+        "label": "Listing reconciliation",
+        "status": "missing",
+        "detail": "No qualifying dated share bridge: matching ordinary-share units, currency and a share count within 120 days are required. Conflicting counts, ADR ratios or splits need reconciliation; undated snapshots are insufficient."
+      },
+      {
+        "label": "Model suitability",
+        "status": "available",
+        "detail": "Cash-flow sensitivity when positive cash flow and reconciled shares are available."
+      },
+      {
+        "label": "Revenue cross-check",
+        "status": "available",
+        "detail": "Statement TTM and provider headline differ by 0.0%. Provider updated 2026-12-23; confirm reporting periods before treating a difference as an error."
+      },
+      {
+        "label": "Cash-flow reconciliation",
+        "status": "available",
+        "detail": "FCF equals operating cash flow less absolute capital expenditure within the same statement periods. Other vendors may include different investment outflows."
+      }
+    ],
+    "conflicts": [],
+    "paceComparison": {
+      "periods": 60,
+      "v7": 1,
+      "contributed": 6000,
+      "pace": 17747.969768064224,
+      "ordinary": 17952.470851824513,
+      "cash": 0,
+      "differencePct": -1.1391250009438414,
+      "start": "2021-12-21",
+      "end": "2026-12-22",
+      "note": "Historical policy sequence; following-session open; same monthly cash; no dividends, friction or cash interest. Not live out-of-sample v7 performance."
+    }
+  },
+  "MP": {
+    "symbol": "MP",
+    "asOf": "2026-12-23T19:39:19.821Z",
+    "quote": {
+      "price": 45.07,
+      "previousClose": 40.83,
+      "changePct": 10.3845,
+      "currency": "USD",
+      "asOf": "2026-12-23T19:23:00.000Z",
+      "source": "EODHD \u00b7 delayed / indicative",
+      "session": "Delayed quote",
+      "stale": false
+    },
+    "history": {
+      "count": 1635,
+      "first": "2020-06-22",
+      "last": "2026-12-22",
+      "close": 40.83
+    },
+    "provider": {
+      "highlights": {
+        "MarketCapitalization": 7278681600,
+        "RevenueTTM": 518456992,
+        "DilutedEpsTTM": -0.23
+      },
+      "target": 62.9375
+    },
+    "period": {
+      "end": "2026-09-30",
+      "basis": "Provider",
+      "currency": "USD",
+      "revenue": 399479000,
+      "netIncome": -39548000,
+      "fcf": -537267000,
+      "ocf": -54611000,
+      "capex": 482656000,
+      "eps": null
+    },
+    "cap": null,
+    "rawCap": 7278681600,
+    "listing": "missing",
+    "analyst": {
+      "target": 62.9375,
+      "asOf": "2026-12-23",
+      "change": 54.14523634582415,
+      "referencePrice": 40.83,
+      "referenceAsOf": "2026-12-22",
+      "referenceBasis": "settled-close",
+      "referenceStatus": "current"
+    },
+    "cases": [
+      {
+        "label": "Bear",
+        "value": 3.7972238431759244,
+        "annual": null,
+        "tone": "orange"
+      },
+      {
+        "label": "Base",
+        "value": 4.997337013855247,
+        "annual": null,
+        "tone": "cyan"
+      },
+      {
+        "label": "Bull",
+        "value": 25.00664610271504,
+        "annual": null,
+        "tone": "violet"
+      }
+    ],
+    "atlas": {
+      "price": 40.83,
+      "priceDate": "2026-12-22",
+      "priceBasis": "settled-close",
+      "period": "2026-09-30",
+      "currency": "USD",
+      "family": "operating-company",
+      "methods": [
+        {
+          "name": "Earnings model",
+          "values": [
+            3.7972238431759244,
+            4.997337013855247,
+            25.00664610271504
+          ],
+          "basis": "present-value",
+          "inputs": "FY ending 2027-12-31: EPS 0.22 / 0.28 / 1.34; 25th/50th/75th percentiles of 6 post-report historical P/E observations (same earnings basis): 19.4 / 19.9 / 20.4\u00d7. Missing EPS bounds use disclosed \u00b120% stress, not analyst estimates; discounted at 13% / 10% / 9%."
+        }
+      ],
+      "primaryMethod": "Earnings model",
+      "cases": [
+        3.7972238431759244,
+        4.997337013855247,
+        25.00664610271504
+      ],
+      "status": "High sensitivity",
+      "upside": -87.76062450684485,
+      "reasons": []
+    },
+    "value": "unassessed",
+    "decision": "Review",
+    "pace": {
+      "level": 2,
+      "eligibleLevel": 2,
+      "historicalLevel": 4,
+      "version": "monthly-v7",
+      "history": 66
+    },
+    "checks": [
+      {
+        "label": "Reporting period",
+        "status": "available",
+        "detail": "2026-09-30 \u00b7 USD"
+      },
+      {
+        "label": "Recent quote",
+        "status": "available",
+        "detail": "2026-12-23T19:23:00.000Z"
+      },
+      {
+        "label": "Listing reconciliation",
+        "status": "missing",
+        "detail": "No qualifying dated share bridge: matching ordinary-share units, currency and a share count within 120 days are required. Conflicting counts, ADR ratios or splits need reconciliation; undated snapshots are insufficient."
+      },
+      {
+        "label": "Model suitability",
+        "status": "available",
+        "detail": "Cash-flow sensitivity when positive cash flow and reconciled shares are available."
+      },
+      {
+        "label": "Revenue cross-check",
+        "status": "conflicting",
+        "detail": "Statement TTM and provider headline differ by 22.9%. Provider updated 2026-12-23; confirm reporting periods before treating a difference as an error."
+      },
+      {
+        "label": "Cash-flow reconciliation",
+        "status": "available",
+        "detail": "FCF equals operating cash flow less absolute capital expenditure within the same statement periods. Other vendors may include different investment outflows."
+      }
+    ],
+    "conflicts": [],
+    "paceComparison": {
+      "periods": 60,
+      "v7": 1,
+      "contributed": 6000,
+      "pace": 9050.245868930806,
+      "ordinary": 9161.694982350771,
+      "cash": 100,
+      "differencePct": -1.2164682805382854,
+      "start": "2021-12-21",
+      "end": "2026-12-22",
+      "note": "Historical policy sequence; following-session open; same monthly cash; no dividends, friction or cash interest. Not live out-of-sample v7 performance."
+    }
+  },
+  "MSFT": {
+    "symbol": "MSFT",
+    "asOf": "2026-12-23T19:39:19.827Z",
+    "quote": {
+      "price": 458.7,
+      "previousClose": 458.91,
+      "changePct": -0.0458,
+      "currency": "USD",
+      "asOf": "2026-12-23T19:23:00.000Z",
+      "source": "EODHD \u00b7 delayed / indicative",
+      "session": "Delayed quote",
+      "stale": false
+    },
+    "history": {
+      "count": 2759,
+      "first": "2016-01-04",
+      "last": "2026-12-22",
+      "close": 458.91
+    },
+    "provider": {
+      "highlights": {
+        "MarketCapitalization": 3407954837504,
+        "RevenueTTM": 346444988416,
+        "DilutedEpsTTM": 19.16
+      },
+      "target": 634.1395
+    },
+    "period": {
+      "end": "2026-09-30",
+      "basis": "Provider",
+      "currency": "USD",
+      "revenue": 346445000000,
+      "netIncome": 142631000000,
+      "fcf": 59957000000,
+      "ocf": 195878000000,
+      "capex": 135921000000,
+      "eps": null
+    },
+    "cap": null,
+    "rawCap": 3407954837504,
+    "listing": "missing",
+    "analyst": {
+      "target": 634.1395,
+      "asOf": "2026-12-23",
+      "change": 38.18384868492733,
+      "referencePrice": 458.91,
+      "referenceAsOf": "2026-12-22",
+      "referenceBasis": "settled-close",
+      "referenceStatus": "current"
+    },
+    "cases": [
+      {
+        "label": "Bear",
+        "value": 507.3558407177522,
+        "annual": null,
+        "tone": "orange"
+      },
+      {
+        "label": "Base",
+        "value": 634.7107913010911,
+        "annual": null,
+        "tone": "cyan"
+      },
+      {
+        "label": "Bull",
+        "value": 738.245198541693,
+        "annual": null,
+        "tone": "violet"
+      }
+    ],
+    "atlas": {
+      "price": 458.91,
+      "priceDate": "2026-12-22",
+      "priceBasis": "settled-close",
+      "period": "2026-09-30",
+      "currency": "USD",
+      "family": "operating-company",
+      "methods": [
+        {
+          "name": "Cash-flow proxy",
+          "values": [
+            32.28517536242882,
+            89.04642280645331,
+            146.3844581313889
+          ],
+          "basis": "present-value",
+          "inputs": "Trailing cash/share 8.05 (period-average diluted shares (proxy)); base initial growth -2.6%; 10-year fade; assumed discount 13% / 10% / 9%; terminal growth 1.5% / 2.5% / 3%; observed base dilution 0.0%."
+        },
+        {
+          "name": "Earnings model",
+          "values": [
+            507.3558407177522,
+            634.7107913010911,
+            738.245198541693
+          ],
+          "basis": "present-value",
+          "inputs": "FY ending 2027-06-30: EPS 19.55 / 20.08 / 21.90; 25th/50th/75th percentiles of 16 post-report historical P/E observations (same earnings basis): 27.6 / 33.2 / 35.2\u00d7. Missing EPS bounds use disclosed \u00b120% stress, not analyst estimates; discounted at 13% / 10% / 9%."
+        }
+      ],
+      "primaryMethod": "Earnings model",
+      "cases": [
+        507.3558407177522,
+        634.7107913010911,
+        738.245198541693
+      ],
+      "status": "Undervalued",
+      "upside": 38.30833743023494,
+      "reasons": [
+        "When the methods agree within 2.5\u00d7, their present values receive equal weight; wider disagreement uses the dated earnings reference and exposes the cash-flow stress case. This is an uncalibrated model policy, not a forecast guarantee.",
+        "Cash-flow and earnings estimates diverge materially: the dated earnings model is the primary reference; cash-flow is a stress sensitivity, not an equal-weight blend."
+      ]
+    },
+    "value": "attractive",
+    "decision": "Buy",
+    "pace": {
+      "level": 1,
+      "eligibleLevel": 1,
+      "historicalLevel": 1,
+      "version": "monthly-v7",
+      "history": 119
+    },
+    "checks": [
+      {
+        "label": "Reporting period",
+        "status": "available",
+        "detail": "2026-09-30 \u00b7 USD"
+      },
+      {
+        "label": "Recent quote",
+        "status": "available",
+        "detail": "2026-12-23T19:23:00.000Z"
+      },
+      {
+        "label": "Listing reconciliation",
+        "status": "missing",
+        "detail": "No qualifying dated share bridge: matching ordinary-share units, currency and a share count within 120 days are required. Conflicting counts, ADR ratios or splits need reconciliation; undated snapshots are insufficient."
+      },
+      {
+        "label": "Model suitability",
+        "status": "available",
+        "detail": "Cash-flow sensitivity when positive cash flow and reconciled shares are available."
+      },
+      {
+        "label": "Revenue cross-check",
+        "status": "available",
+        "detail": "Statement TTM and provider headline differ by 0.0%. Provider updated 2026-12-23; confirm reporting periods before treating a difference as an error."
+      },
+      {
+        "label": "Cash-flow reconciliation",
+        "status": "available",
+        "detail": "FCF equals operating cash flow less absolute capital expenditure within the same statement periods. Other vendors may include different investment outflows."
+      }
+    ],
+    "conflicts": [],
+    "paceComparison": {
+      "periods": 60,
+      "v7": 1,
+      "contributed": 6000,
+      "pace": 7583.3001305323805,
+      "ordinary": 7601.781890701579,
+      "cash": 0,
+      "differencePct": -0.24312405216210253,
+      "start": "2021-12-21",
+      "end": "2026-12-22",
+      "note": "Historical policy sequence; following-session open; same monthly cash; no dividends, friction or cash interest. Not live out-of-sample v7 performance."
+    }
+  },
+  "NFLX": {
+    "symbol": "NFLX",
+    "asOf": "2026-12-23T19:39:19.832Z",
+    "quote": {
+      "price": 64.4699,
+      "previousClose": 63.2,
+      "changePct": 2.0093,
+      "currency": "USD",
+      "asOf": "2026-12-23T19:23:00.000Z",
+      "source": "EODHD \u00b7 delayed / indicative",
+      "session": "Delayed quote",
+      "stale": false
+    },
+    "history": {
+      "count": 2759,
+      "first": "2016-01-04",
+      "last": "2026-12-22",
+      "close": 63.22
+    },
+    "provider": {
+      "highlights": {
+        "MarketCapitalization": 259519807488,
+        "RevenueTTM": 49734631424,
+        "DilutedEpsTTM": 3.47
+      },
+      "target": 83.2409
+    },
+    "period": {
+      "end": "2026-09-30",
+      "basis": "Provider",
+      "currency": "USD",
+      "revenue": 49734633000,
+      "netIncome": 14766653000,
+      "fcf": 11375063000,
+      "ocf": 12307938000,
+      "capex": 932875000,
+      "eps": null
+    },
+    "cap": null,
+    "rawCap": 259519807488,
+    "listing": "missing",
+    "analyst": {
+      "target": 83.2409,
+      "asOf": "2026-12-23",
+      "change": 31.66861752609933,
+      "referencePrice": 63.22,
+      "referenceAsOf": "2026-12-22",
+      "referenceBasis": "settled-close",
+      "referenceStatus": "current"
+    },
+    "cases": [
+      {
+        "label": "Bear",
+        "value": 25.057828881069643,
+        "annual": null,
+        "tone": "orange"
+      },
+      {
+        "label": "Base",
+        "value": 75.01372707312166,
+        "annual": null,
+        "tone": "cyan"
+      },
+      {
+        "label": "Bull",
+        "value": 123.20416746354816,
+        "annual": null,
+        "tone": "violet"
+      }
+    ],
+    "atlas": {
+      "price": 63.22,
+      "priceDate": "2026-12-22",
+      "priceBasis": "settled-close",
+      "period": "2026-09-30",
+      "currency": "USD",
+      "family": "operating-company",
+      "methods": [
+        {
+          "name": "Cash-flow proxy",
+          "values": [
+            25.057828881069643,
+            75.01372707312166,
+            123.20416746354816
+          ],
+          "basis": "present-value",
+          "inputs": "Trailing cash/share 2.67 (period-average diluted shares (proxy)); base initial growth 20.8%; 10-year fade; assumed discount 13% / 10% / 9%; terminal growth 1.5% / 2.5% / 3%; observed base dilution 0.0%."
+        }
+      ],
+      "primaryMethod": "Cash-flow proxy",
+      "cases": [
+        25.057828881069643,
+        75.01372707312166,
+        123.20416746354816
+      ],
+      "status": "Undervalued",
+      "upside": 18.65505705966728,
+      "reasons": []
+    },
+    "value": "fair",
+    "decision": "Wait",
+    "pace": {
+      "level": 3,
+      "eligibleLevel": 3,
+      "historicalLevel": 4,
+      "version": "monthly-v7",
+      "history": 119
+    },
+    "checks": [
+      {
+        "label": "Reporting period",
+        "status": "available",
+        "detail": "2026-09-30 \u00b7 USD"
+      },
+      {
+        "label": "Recent quote",
+        "status": "available",
+        "detail": "2026-12-23T19:23:00.000Z"
+      },
+      {
+        "label": "Listing reconciliation",
+        "status": "missing",
+        "detail": "No qualifying dated share bridge: matching ordinary-share units, currency and a share count within 120 days are required. Conflicting counts, ADR ratios or splits need reconciliation; undated snapshots are insufficient."
+      },
+      {
+        "label": "Model suitability",
+        "status": "available",
+        "detail": "Cash-flow sensitivity when positive cash flow and reconciled shares are available."
+      },
+      {
+        "label": "Revenue cross-check",
+        "status": "available",
+        "detail": "Statement TTM and provider headline differ by 0.0%. Provider updated 2026-12-23; confirm reporting periods before treating a difference as an error."
+      },
+      {
+        "label": "Cash-flow reconciliation",
+        "status": "available",
+        "detail": "FCF equals operating cash flow less absolute capital expenditure within the same statement periods. Other vendors may include different investment outflows."
+      }
+    ],
+    "conflicts": [],
+    "paceComparison": {
+      "periods": 60,
+      "v7": 1,
+      "contributed": 6000,
+      "pace": 7633.931217334936,
+      "ordinary": 7710.529015258805,
+      "cash": 0,
+      "differencePct": -0.9934181918294427,
+      "start": "2021-12-21",
+      "end": "2026-12-22",
+      "note": "Historical policy sequence; following-session open; same monthly cash; no dividends, friction or cash interest. Not live out-of-sample v7 performance."
+    }
+  },
+  "HIMS": {
+    "symbol": "HIMS",
+    "asOf": "2026-12-23T19:39:19.836Z",
+    "quote": {
+      "price": 13.275,
+      "previousClose": 13.13,
+      "changePct": 1.1043,
+      "currency": "USD",
+      "asOf": "2026-12-23T19:23:00.000Z",
+      "source": "EODHD \u00b7 delayed / indicative",
+      "session": "Delayed quote",
+      "stale": false
+    },
+    "history": {
+      "count": 1829,
+      "first": "2019-09-13",
+      "last": "2026-12-22",
+      "close": 13.13
+    },
+    "provider": {
+      "highlights": {
+        "MarketCapitalization": 3077835008,
+        "RevenueTTM": 2869509120,
+        "DilutedEpsTTM": -0.81
+      },
+      "target": 22.5
+    },
+    "period": {
+      "end": "2026-09-30",
+      "basis": "Provider",
+      "currency": "USD",
+      "revenue": 2869509000,
+      "netIncome": -190844000,
+      "fcf": 30581000,
+      "ocf": 183512000,
+      "capex": 152931000,
+      "eps": null
+    },
+    "cap": null,
+    "rawCap": 3077835008,
+    "listing": "missing",
+    "analyst": {
+      "target": 22.5,
+      "asOf": "2026-12-23",
+      "change": 71.36329017517136,
+      "referencePrice": 13.13,
+      "referenceAsOf": "2026-12-22",
+      "referenceBasis": "settled-close",
+      "referenceStatus": "current"
+    },
+    "cases": [],
+    "atlas": {
+      "price": 13.13,
+      "priceDate": "2026-12-22",
+      "priceBasis": "settled-close",
+      "period": "2026-09-30",
+      "currency": "USD",
+      "family": "operating-company",
+      "methods": [],
+      "primaryMethod": null,
+      "cases": null,
+      "status": "Model not established",
+      "upside": null,
+      "reasons": [
+        "The available cash-flow and historic earnings evidence does not qualify for an independent model. Analyst estimates and an assumption-driven calculator remain available."
+      ]
+    },
+    "value": "unassessed",
+    "decision": "Review",
+    "pace": {
+      "level": 4,
+      "eligibleLevel": 4,
+      "historicalLevel": 4,
+      "version": "monthly-v7",
+      "history": 75
+    },
+    "checks": [
+      {
+        "label": "Reporting period",
+        "status": "available",
+        "detail": "2026-09-30 \u00b7 USD"
+      },
+      {
+        "label": "Recent quote",
+        "status": "available",
+        "detail": "2026-12-23T19:23:00.000Z"
+      },
+      {
+        "label": "Listing reconciliation",
+        "status": "missing",
+        "detail": "No qualifying dated share bridge: matching ordinary-share units, currency and a share count within 120 days are required. Conflicting counts, ADR ratios or splits need reconciliation; undated snapshots are insufficient."
+      },
+      {
+        "label": "Model suitability",
+        "status": "available",
+        "detail": "Cash-flow sensitivity when positive cash flow and reconciled shares are available."
+      },
+      {
+        "label": "Revenue cross-check",
+        "status": "available",
+        "detail": "Statement TTM and provider headline differ by 0.0%. Provider updated 2026-12-23; confirm reporting periods before treating a difference as an error."
+      },
+      {
+        "label": "Cash-flow reconciliation",
+        "status": "available",
+        "detail": "FCF equals operating cash flow less absolute capital expenditure within the same statement periods. Other vendors may include different investment outflows."
+      }
+    ],
+    "conflicts": [],
+    "paceComparison": {
+      "periods": 60,
+      "v7": 1,
+      "contributed": 6000,
+      "pace": 7269.399915208457,
+      "ordinary": 7055.1905552887565,
+      "cash": 0,
+      "differencePct": 3.036195241517947,
+      "start": "2021-12-21",
+      "end": "2026-12-22",
+      "note": "Historical policy sequence; following-session open; same monthly cash; no dividends, friction or cash interest. Not live out-of-sample v7 performance."
+    }
+  }
+}

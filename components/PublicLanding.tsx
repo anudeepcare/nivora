@@ -1,6 +1,7 @@
 "use client";
 import "./PublicLandingRefresh.css";
 import PublicPlaidOpening from "./PublicPlaidOpening";
+import PublicResearchPreview from "./PublicResearchPreview";
 import { ContextLink } from "./ContextLink";
 import PaceInstrument from "./PaceInstrument";
 import experience from "./IntegratedExperience.module.css";
@@ -853,10 +854,16 @@ export default function PublicLanding({
       </a>
       <PublicPlaidOpening brand={<PublicBrand />} />
 
-      {sampleOnly && <ProductWalkthrough />}
+      {sampleOnly && (
+        <>
+          <PublicResearchPreview />
+          <ProductWalkthrough />
+          <ReferenceProductTour />
+        </>
+      )}
       <section
         className={`${landing.referenceStory} public-story`}
-        id="how-it-works"
+        id={sampleOnly ? "market-preview" : "how-it-works"}
         aria-labelledby="reference-story-title"
       >
         <span className={landing.eyebrow} id="use-cases">
@@ -864,7 +871,26 @@ export default function PublicLanding({
         </span>
         <h2 id="reference-story-title">Five ways to research a company.</h2>
         <p>Start with a question, then explore the evidence.</p>
-        {sampleOnly ? <InvestmentDemo /> : <ReferenceProductTour />}
+        {sampleOnly ? (
+          <InvestmentDemo />
+        ) : (
+          <div className={landing.publicDirectLinks}>
+            {(
+              [
+                ["Stock research", "/sample#research-preview"],
+                ["Compare stocks", "/sample#market-preview"],
+                ["Market heatmap & screeners", "/sample#market-preview"],
+                ["Portfolio analysis", "/portfolio-check"],
+                ["Explore full product guide", "/sample#product-guide"],
+              ] as const
+            ).map(([label, href]) => (
+              <Link key={label} href={href}>
+                {label}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       <section

@@ -834,17 +834,6 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     .product[data-edition]
     main#content
     .approved-research-page
-    nav[data-research-nav="primary"]
-    > button[data-section]:not(
-      [data-section="Snapshot"],
-      [data-section="Pace"]
-    ) {
-    display: none;
-  }
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page
     [data-desk="Pace"] {
     margin-block-start: 10px;
     padding-top: 0;

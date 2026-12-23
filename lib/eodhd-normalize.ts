@@ -186,6 +186,8 @@ export function normalizeEodBars(
 }
 export type EodEvidence = {
   updatedAt: string | null;
+  /** Latest provider-reported split date; historical EPS basis must be checked. */
+  lastSplitDate?: string | null;
   /** Optional field observations supplied explicitly by a source. A dataset
    * update timestamp alone does not establish these economic observation dates. */
   listingObservations?: {
@@ -240,6 +242,7 @@ export type EodEvidence = {
     date: string;
     period: string;
     time: string;
+    currency?: string | null;
     actual: number | null;
     estimate: number | null;
     surprise: number | null;
@@ -351,7 +354,6 @@ export function normalizeEodFundamentals(
       equity: ["totalStockholderEquity"],
       currentAssets: ["totalCurrentAssets"],
       currentLiabilities: ["totalCurrentLiabilities"],
-      shares: ["commonStockSharesOutstanding"],
       receivables: ["netReceivables"],
       inventory: ["inventory"],
       payables: ["accountsPayable"],
@@ -424,6 +426,51 @@ export function normalizeEodFundamentals(
         }
       }
     }
+  // EODHD documents outstandingShares as split-adjusted weighted-average diluted
+  // shares; the calendar dateFormatted can differ from the company's fiscal end.
+  // Do not convert it into an instantaneous ordinary share count.
+  for (const [frequency, scope] of [
+    ["annual", "annual"],
+    ["quarterly", "quarterly"],
+  ] as const) {
+    const candidates = entries(raw.outstandingShares?.[frequency]).flatMap(
+      (row) => {
+        const end = date(row.dateFormatted);
+        const whole = numeric(row.shares),
+          millions = numeric(row.sharesMln);
+        const value = whole ?? (millions == null ? null : millions * 1e6);
+        return end &&
+          end <= day &&
+          new Date(end).toISOString().slice(0, 10) === end &&
+          value != null &&
+          value > 0 &&
+          (whole == null ||
+            millions == null ||
+            Math.abs(whole - millions * 1e6) <= Math.max(1, whole * 1e-6))
+          ? [{ end, value }]
+          : [];
+      },
+    );
+    for (const anchor of facts.filter(
+      (f) => f.metric === "revenue" && f.scope === scope,
+    )) {
+      const matches = candidates.filter((x) => x.end === anchor.end);
+      if (!matches.length) continue;
+      const chosen = matches[0];
+      if (matches.some((x) => Math.abs(x.value / chosen.value - 1) > 1e-6))
+        continue;
+      facts.push({
+        ...anchor,
+        id: anchor.id + ":weightedShares",
+        metric: "weightedShares",
+        value: chosen.value,
+        unit: "shares",
+        currency: null,
+        form: "EODHD split-adjusted weighted-average diluted shares",
+        sourceUrl: eodSource,
+      });
+    }
+  }
   const values = (obj: any, keys: string[]) =>
     Object.fromEntries(keys.map((k) => [k, numeric(obj?.[k])]));
   const safeUrl = (v: any) => {
@@ -439,6 +486,7 @@ export function normalizeEodFundamentals(
   const a = raw.AnalystRatings ?? {};
   const evidence: EodEvidence = {
     updatedAt: date(g.UpdatedAt),
+    lastSplitDate: date(raw.SplitsDividends?.LastSplitDate),
     source: "EODHD",
     reportingCurrency:
       text(raw.Financials?.Income_Statement?.currency_symbol) || null,
@@ -502,6 +550,7 @@ export function normalizeEodFundamentals(
           date: x.reportDate,
           period: date(x.date) ?? "",
           time: text(x.beforeAfterMarket),
+          currency: text(x.currency) || null,
           actual,
           estimate,
           surprise:
@@ -577,81 +626,8 @@ export function normalizeEodFundamentals(
           : null,
     },
   };
-  // These are period-dated outstanding counts, not the undated SharesStats
-  // snapshot. General.UpdatedAt is deliberately not used as an economic date.
-  if (
-    g.Type === "Common Stock" &&
-    g.CountryISO === "US" &&
-    (US_EXCHANGES as readonly string[]).includes(
-      text(g.Exchange).toUpperCase(),
-    ) &&
-    (!g.PrimaryTicker ||
-      String(g.PrimaryTicker).toUpperCase() === eodTicker(symbol))
-  ) {
-    const genuineDay = (value: unknown) => {
-      const d = date(value);
-      return d &&
-        Number.isFinite(Date.parse(d)) &&
-        new Date(d).toISOString().slice(0, 10) === d
-        ? d
-        : null;
-    };
-    const candidates: { value: number; asOf: string; sourceField: string }[] =
-      [];
-    for (const frequency of ["annual", "quarterly"])
-      for (const row of entries(raw.outstandingShares?.[frequency])) {
-        const asOf = genuineDay(row.dateFormatted),
-          whole = numeric(row.shares),
-          millions = numeric(row.sharesMln),
-          value = whole ?? (millions == null ? null : millions * 1e6);
-        if (
-          !asOf ||
-          asOf > day ||
-          value == null ||
-          !Number.isFinite(value) ||
-          value <= 0 ||
-          (whole != null &&
-            millions != null &&
-            Math.abs(whole - millions * 1e6) > Math.max(1, whole * 1e-6))
-        )
-          continue;
-        candidates.push({
-          value,
-          asOf,
-          sourceField: `outstandingShares.${frequency}.${whole == null ? "sharesMln × 1000000" : "shares"}`,
-        });
-      }
-    for (const f of facts)
-      if (
-        f.metric === "shares" &&
-        f.scope === "instant" &&
-        f.unit === "shares" &&
-        f.value > 0 &&
-        genuineDay(f.end) &&
-        f.filed <= day
-      )
-        candidates.push({ value: f.value, asOf: f.end, sourceField: f.id });
-    candidates.sort((a, b) => b.asOf.localeCompare(a.asOf));
-    const selected = candidates[0],
-      split = genuineDay(raw.SplitsDividends?.LastSplitDate);
-    if (
-      selected &&
-      (!split || split <= selected.asOf || split > day) &&
-      !candidates.some(
-        (x) =>
-          x.asOf === selected.asOf &&
-          Math.abs(x.value / selected.value - 1) > 1e-6,
-      )
-    )
-      evidence.reportedShareObservation = {
-        ...selected,
-        observedAt: asOf,
-        unit: "shares",
-        shareBasis: symbol,
-        sourceUrl: eodSource,
-        securityType: "ordinary-common",
-      };
-  }
+  // No instantaneous dated ordinary shares are documented in this payload.
+  // Keep the provider's capitalization snapshot and diluted count distinct.
   const company: Company = {
     symbol,
     name: text(g.Name) || symbol,

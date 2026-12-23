@@ -1,6 +1,6 @@
 import type { Research } from "./types";
 import type { aurynDecision } from "./auryn-decision.ts";
-import { researchOutlook, type Outlook } from "./outlook.ts";
+import { type Outlook } from "./outlook.ts";
 import { scenarioHeadline } from "./scenario-headline.ts";
 
 export type ScenarioCases = {
@@ -33,18 +33,6 @@ export function scenarioCases(
   options: { fundamentalsOnly?: boolean } = {},
 ): ScenarioCases | null {
   if (r.company.assetType !== "stock") return null;
-  const input = d.reference
-    ? {
-        ...r,
-        quote: {
-          ...r.quote,
-          price: d.reference.price,
-          asOf: d.reference.asOf,
-          currency: d.reference.currency,
-          stale: false,
-        },
-      }
-    : r;
   // The decision engine has already qualified this model against business,
   // currency, consecutive cash-flow history and dilution safeguards. Keep the
   // headline on the same valuation rather than replacing it with market multiples.
@@ -65,19 +53,9 @@ export function scenarioCases(
         kind: "model",
       }
     : null;
-  if (valuation?.basis === "cash-flow" && valuationCases) return valuationCases;
-  const o = researchOutlook(input);
-  if (o.available && !extremeRevenueModel(o, d.reference?.price))
-    return {
-      bear: o.cases[0].target,
-      base: o.cases[1].target,
-      bull: o.cases[2].target,
-      source:
-        o.basis === "revenue" ? "AURYN revenue model" : "AURYN earnings model",
-      kind: "model",
-    };
   if (valuationCases) return valuationCases;
   if (options.fundamentalsOnly) return null;
+  if (!Array.isArray(r.history) || !Array.isArray(r.facts)) return null;
   const h = scenarioHeadline(r);
   return h
     ? {

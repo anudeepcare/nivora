@@ -412,3 +412,39 @@
     max-width: 100% !important;
   }
 }
+
+/* R66: every research section is directly accessible at phone widths. The
+ * legacy lens-picker rules assumed a dropdown that no longer exists. */
+@media (max-width: 800px) {
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    nav[data-research-nav="primary"] {
+    display: flex !important;
+    grid-template-columns: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    overflow-x: auto !important;
+    scrollbar-width: thin !important;
+    white-space: nowrap;
+    overscroll-behavior-x: contain;
+    padding-inline: 0 !important;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-research-page
+    nav[data-research-nav="primary"]
+    > button[data-section] {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: max-content;
+    min-height: 44px;
+    padding: 10px 6px !important;
+  }
+}

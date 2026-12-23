@@ -22,44 +22,46 @@ export function AtlasSummary({
   research,
   model,
   onOpen,
+  compact = false,
 }: {
   research: Research;
   model: ReturnType<typeof atlasV2>;
   onOpen?: () => void;
+  compact?: boolean;
 }) {
+  const tone =
+    model.upside == null
+      ? "neutral"
+      : model.upside > 10
+        ? "up"
+        : model.upside < -10
+          ? "down"
+          : "neutral";
   return (
-    <div className={s.atlasValue}>
-      <div>
-        <span className={s.eyebrow}>ATLAS · MODEL VALUE</span>
-        <strong className={s.heroNumber}>
-          {model.cases
-            ? amount(model.cases[1], research.quote.currency)
-            : "Not established"}
+    <div className={s.atlasValue} data-compact-atlas={compact}>
+      <span className={s.eyebrow}>ATLAS · MODEL VALUE</span>
+      <div className={s.atlasStatus} data-tone={tone}>
+        <strong>
+          {compact
+            ? model.status
+            : model.cases
+              ? amount(model.cases[1], research.quote.currency)
+              : "Not established"}
         </strong>
-        {model.priceDate && model.price != null && (
-          <small>
-            Vs {amount(model.price, research.quote.currency)} close ·{" "}
-            {dateLabel(model.priceDate)}
-          </small>
+        {model.upside !== null && (
+          <b>
+            {percent(model.upside, true)}{" "}
+            <small>{compact ? "vs reference" : model.status}</small>
+          </b>
         )}
       </div>
-      <div className={s.atlasStatus}>
-        <span
-          data-tone={
-            model.upside == null
-              ? "neutral"
-              : model.upside > 10
-                ? "up"
-                : model.upside < -10
-                  ? "down"
-                  : "neutral"
-          }
-        >
-          {model.status}
-        </span>
-        {model.upside !== null && <b>{percent(model.upside, true)}</b>}
-        {model.upside !== null && <small>Model-relative</small>}
-      </div>
+      {model.priceDate && model.price != null && (
+        <small>
+          Vs {amount(model.price, research.quote.currency)}{" "}
+          {model.priceBasis === "quote" ? "quote" : "close"} ·{" "}
+          {dateLabel(model.priceDate)}
+        </small>
+      )}
       {onOpen && (
         <button
           type="button"
@@ -200,7 +202,10 @@ export default function CleanResearchOverview({
         ]
       : null;
   const rows = [
-    ["Market cap", amount(cap, currency, true)],
+    [
+      quality.cap == null ? "Market cap · provider" : "Market cap",
+      amount(cap, currency, true),
+    ],
     [
       "52-week closing range",
       closingRange
@@ -304,6 +309,7 @@ export default function CleanResearchOverview({
             research={r}
             model={model}
             onOpen={() => onTab("Valuation")}
+            compact
           />
         )}
         {!crypto && (
@@ -320,10 +326,49 @@ export default function CleanResearchOverview({
                 : "No qualified target"}
               {analyst?.asOf ? " · " + dateLabel(analyst.asOf) : ""}
             </small>
+            {analyst?.low != null && analyst.high != null && (
+              <small>
+                Low–high {amount(analyst.low, currency)} –{" "}
+                {amount(analyst.high, currency)}
+              </small>
+            )}
             <ChevronRight size={16} className={s.chevron} />
           </button>
         )}
       </section>
+      {!crypto && (
+        <section
+          className={s.valuationPanel}
+          aria-label="Model valuation range"
+        >
+          <header>
+            <div>
+              <h2>Valuation range</h2>
+              <small>
+                {model.methods.length
+                  ? model.methods.map((m) => m.name).join(" + ")
+                  : "Separate company value from analyst expectations"}{" "}
+                ·{" "}
+                {model.priceDate
+                  ? dateLabel(model.priceDate)
+                  : "No reference close"}
+              </small>
+            </div>
+            <button
+              type="button"
+              className={s.action}
+              onClick={() => onTab("Valuation")}
+            >
+              Valuation <ArrowUpRight size={15} />
+            </button>
+          </header>
+          <ScenarioStrip
+            model={model}
+            currency={currency}
+            onOpen={() => onTab("Valuation")}
+          />
+        </section>
+      )}
       <div className={s.mainGrid}>
         <section className={s.chartPanel} aria-label="Price history">
           {chart}
@@ -366,7 +411,7 @@ export default function CleanResearchOverview({
                 <dt>Price drawdown</dt>
                 <dd>
                   {percent(
-                    a.signals.find((x) => x.label === "Drawdown")?.value,
+                    a.signals.find((x) => x.metricLabel === "DRAWDOWN")?.value,
                   )}
                 </dd>
               </div>
@@ -387,49 +432,6 @@ export default function CleanResearchOverview({
           )}
         </section>
       </div>
-      {!crypto && (
-        <section
-          className={s.valuationPanel}
-          aria-label="Model assumptions and analyst confidence"
-        >
-          <header>
-            <div>
-              <h2>Valuation range</h2>
-              <small>
-                {model.methods.length
-                  ? model.methods.map((m) => m.name).join(" + ")
-                  : "Separate company value from analyst expectations"}{" "}
-                ·{" "}
-                {model.priceDate
-                  ? dateLabel(model.priceDate)
-                  : "No reference close"}
-              </small>
-            </div>
-            <button
-              type="button"
-              className={s.action}
-              onClick={() => onTab("Valuation")}
-            >
-              Valuation <ArrowUpRight size={15} />
-            </button>
-          </header>
-          <ScenarioStrip
-            model={model}
-            currency={currency}
-            onOpen={() => onTab("Valuation")}
-          />
-          {analyst?.low != null && analyst.high != null && (
-            <div className={s.targets}>
-              <span>12-month analyst range</span>
-              <strong>
-                {amount(analyst.low, currency)}
-                <i /> {amount(analyst.target, currency)}
-                <i /> {amount(analyst.high, currency)}
-              </strong>
-            </div>
-          )}
-        </section>
-      )}
       {!crypto && (
         <section className={s.financialPanel} aria-label="Financial trends">
           <header>

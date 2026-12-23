@@ -1,101 +1,8 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChevronDown,
-  Layers3,
-  TrendingUp,
-  Scale,
-  FileSearch,
-  Filter,
-  Columns2,
-  ChartNoAxesCombined,
-} from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import s from "./PublicPlaidOpening.module.css";
-const groups = [
-  {
-    name: "Research",
-    links: [
-      ["Atlas", "Business results and valuation", "/overview", Layers3],
-      ["Pace", "Monthly price zones", "/#pace-public", TrendingUp],
-      [
-        "Scenarios",
-        "Bear, base and bull",
-        "/research/APP?tab=Valuation",
-        Scale,
-      ],
-      [
-        "Ownership",
-        "Review risk and ownership",
-        "/research/APP?tab=Thesis",
-        FileSearch,
-      ],
-      [
-        "Options",
-        "Contracts and exposure",
-        "/research/APP?tab=Options",
-        Filter,
-      ],
-      ["Compare", "See stocks side by side", "/compare", Columns2],
-      [
-        "Super Investors",
-        "Reported institutional holdings",
-        "/research",
-        FileSearch,
-      ],
-      [
-        "Chart lab",
-        "Explore reported fundamentals",
-        "/research",
-        ChartNoAxesCombined,
-      ],
-    ],
-  },
-  {
-    name: "Portfolio",
-    links: [
-      ["Your holdings", "Positions and exposure", "/portfolio", Layers3],
-      [
-        "Portfolio check",
-        "Review diversification",
-        "/portfolio-check",
-        Columns2,
-      ],
-      ["Your watchlist", "Keep companies in view", "/watchlist", FileSearch],
-    ],
-  },
-  {
-    name: "Markets",
-    links: [
-      ["Screener", "Explore available filters", "/options", Filter],
-      ["Market radar", "Dated market context", "/overview", TrendingUp],
-      [
-        "Heatmap",
-        "Price moves across a defined universe",
-        "/research",
-        Layers3,
-      ],
-      [
-        "Earnings calendar",
-        "Upcoming company earnings",
-        "/research",
-        FileSearch,
-      ],
-      ["Events", "News and filings", "/research/APP?tab=News", FileSearch],
-    ],
-  },
-  {
-    name: "Guide",
-    links: [
-      ["About AURYN", "Our approach", "/about", Layers3],
-      ["How it works", "Explore research views", "/#how-it-works", FileSearch],
-      ["Product guide", "Try the demo", "/sample", Columns2],
-      ["Track record", "Evidence and limits", "/track-record", Scale],
-      ["What’s new", "Product updates", "/changelog", TrendingUp],
-    ],
-  },
-] as const;
 function Contours() {
   return (
     <svg
@@ -172,16 +79,29 @@ function MethodPreview({ kind }: { kind: string }) {
       <small>Method preview · not live data</small>
       {kind === "Atlas" ? (
         <>
-          <strong>What does the price assume?</strong>
+          <strong>Understand value at a glance.</strong>
+          <div className={s.heroExampleQuote}>
+            <span>Illustrative reference price</span>
+            <b>$100.00</b>
+            <span>Atlas model relative</span>
+            <b>+26%</b>
+          </div>
           <div className={s.range}>
-            {["Bear", "Base", "Bull"].map((label) => (
+            {[
+              ["Bear", "$78"],
+              ["Base", "$126"],
+              ["Bull", "$164"],
+            ].map(([label, value]) => (
               <span key={label}>
                 <i />
                 {label}
+                <b>{value}</b>
               </span>
             ))}
           </div>
-          <p>Growth, margins and valuation</p>
+          <p>
+            Fictional values illustrate the model display; not investment data.
+          </p>
         </>
       ) : kind === "Pace" ? (
         <>
@@ -229,133 +149,27 @@ function MethodPreview({ kind }: { kind: string }) {
   );
 }
 export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
-  const [open, setOpen] = useState(false),
-    [category, setCategory] = useState(0);
   const [heroView, setHeroView] = useState("Atlas");
-  const container = useRef<HTMLElement>(null),
-    trigger = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (event: PointerEvent) => {
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
   return (
     <>
       <div className={s.opening} data-entry="home">
-        <header
-          data-public-menu
-          data-phone-header="home"
-          className={s.header}
-          ref={container}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              setOpen(false);
-              trigger.current?.focus();
-            }
-          }}
-          onBlur={(event) => {
-            if (
-              event.relatedTarget &&
-              !event.currentTarget.contains(event.relatedTarget as Node)
-            )
-              setOpen(false);
-          }}
-        >
-          <div className={s.nav}>
+        <header className={s.header} data-phone-header="home">
+          <div className={s.nav} data-public-direct-nav="">
             <div className={s.brand}>{brand}</div>
-            <button
-              ref={trigger}
-              type="button"
-              className={s.explore}
-              aria-expanded={open}
-              aria-controls="public-explore"
-              onClick={() => setOpen(!open)}
-            >
-              Explore <ChevronDown size={17} />
-            </button>
             <nav className={s.direct} aria-label="Public navigation">
-              <Link href="/methodology">Methodology</Link>
+              <Link href="/sample#research-preview">Research</Link>
+              <Link href="/pace">Pace</Link>
+              <Link href="/portfolio-check">Portfolio</Link>
+              <Link href="/sample#market-preview">Markets</Link>
               <Link href="/pricing">Pricing</Link>
-              <Link href="/help">Help</Link>
             </nav>
             <div className={s.navActions}>
               <Link href="/login">Sign in</Link>
-              <a className={s.demo} href="/sample#product-guide">
-                Try the demo
-              </a>
+              <Link className={s.demo} href="/login?mode=signup">
+                Get started
+              </Link>
             </div>
           </div>
-          {open && (
-            <div id="public-explore" className={s.mega}>
-              <div
-                className={s.categories}
-                role="group"
-                aria-label="Explore categories"
-              >
-                {groups.map((g, index) => (
-                  <button
-                    type="button"
-                    key={g.name}
-                    aria-pressed={category === index}
-                    onClick={() => setCategory(index)}
-                  >
-                    {g.name}
-                    <ArrowRight size={18} />
-                  </button>
-                ))}
-              </div>
-              <nav
-                key={category}
-                className={s.links}
-                aria-label={`${groups[category].name} destinations`}
-              >
-                {groups[category].links.map(([title, detail, href, Icon]) => (
-                  <Link href={href} key={title} onClick={() => setOpen(false)}>
-                    <span className={s.icon}>
-                      <Icon size={25} />
-                    </span>
-                    <span>
-                      <strong>{title}</strong>
-                      <small>{detail}</small>
-                    </span>
-                  </Link>
-                ))}
-              </nav>
-              <a
-                className={s.featured}
-                href="/sample#product-guide"
-                onClick={() => setOpen(false)}
-              >
-                <strong>Explore the workspace</strong>
-                <MethodPreview
-                  kind={["Atlas", "Portfolio", "Radar", "Pace"][category]}
-                />
-                <span>
-                  Open the product guide <ArrowRight size={20} />
-                </span>
-              </a>
-              <nav
-                className={s.mobileLinks}
-                aria-label="More public navigation"
-              >
-                <Link href="/methodology" onClick={() => setOpen(false)}>
-                  Methodology
-                </Link>
-                <Link href="/pricing" onClick={() => setOpen(false)}>
-                  Pricing
-                </Link>
-                <Link href="/help" onClick={() => setOpen(false)}>
-                  Help
-                </Link>
-                <Link href="/#use-cases" onClick={() => setOpen(false)}>
-                  Product tour
-                </Link>
-              </nav>
-            </div>
-          )}
         </header>
         <section
           id="ap-main"
@@ -364,35 +178,19 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
         >
           <Contours />
           <div data-studio-hero-copy="">
-            <span className={s.eyebrow}>Investment research, connected.</span>
             <h1 id="ap-hero-heading">
-              Invest with <em>clarity.</em>
+              Stock research, <em>without the noise.</em>
             </h1>
             <p className={s.heroDescription}>
-              Know the business, understand the price, and find your Pace.
-              Research stocks, compare scenarios, and manage your portfolio in
-              one workspace.
+              Check company financials, fair-value assumptions, entry timing and
+              your portfolio in one clear workspace.
             </p>
-            <dl data-research-methods="">
-              <div>
-                <dt>Atlas</dt>
-                <dd>
-                  Understand financials and valuation, with dated evidence.
-                </dd>
-              </div>
-              <div>
-                <dt>Pace</dt>
-                <dd>
-                  Evaluate accumulation conditions within your own limits.
-                </dd>
-              </div>
-            </dl>
             <div data-start-actions="">
               <Link href="/login?mode=signup">
                 Create an account <ArrowRight size={17} aria-hidden="true" />
               </Link>
               <a
-                href="/sample#product-guide"
+                href="/sample#research-preview"
                 className={s.heroCta}
                 data-demo-action=""
               >
@@ -407,7 +205,7 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
             <div className={s.showcaseHeader}>
               <img src="/icon.svg" width="28" height="28" alt="" />
               <b>AURYN</b>
-              <small>Explore the method</small>
+              <small className={s.showcaseTag}>Interactive product tour</small>
             </div>
             <div
               className={s.showcaseTabs}
@@ -436,32 +234,6 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
           </div>
         </section>
       </div>
-      <section
-        className={`${s.productSection} public-product-width`}
-        id="product"
-        aria-labelledby="public-products"
-      >
-        <h2 id="public-products" className="sr-only">
-          Explore AURYN
-        </h2>
-        <div data-product-links="">
-          {(
-            [
-              ["Decision Atlas", Layers3, "/#how-it-works"],
-              ["Auryn Pace", TrendingUp, "/#pace-public"],
-              ["Portfolio check", Columns2, "/portfolio-check"],
-              ["Market Radar", FileSearch, "/overview"],
-              ["Screener", Filter, "/options"],
-            ] as const
-          ).map(([title, Icon, href]) => (
-            <Link href={href} key={title}>
-              <Icon size={19} aria-hidden="true" />
-              {title}
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
-      </section>
     </>
   );
 }

@@ -3,7 +3,7 @@ import type { Research, FinancialPeriod } from "./types";
 import { latestFinancialEvidence } from "./analysis.ts";
 import { metricEvidence } from "./research-integrity.ts";
 import { reportedCashPerShare } from "./research-summary.ts";
-import { settledPriceBars } from "./price-reference.ts";
+import { settledPriceBars, selectPriceReference } from "./price-reference.ts";
 import { modelCoverage } from "./research-depth.ts";
 import { listingReconciliation } from "./listing-reconciliation.ts";
 
@@ -134,16 +134,96 @@ export function datedEarningsMultiples(
   }
   return out;
 }
+/** Use comparable non-GAAP earnings, not the current forward P/E.
+ * Four consecutive reported quarters, each with a dated report. The next
+ * settled close after the last report is the historical observation.
+ * If the provider indicates a split, conservatively discard pre-split EPS.
+ */
+export function historicalProviderEarningsMultiples(r: Research, day: string) {
+  const history = settledPriceBars(
+    r,
+    Date.parse(r.priceObservedAt ?? r.retrievedAt),
+  );
+  const split = r.evidence?.lastSplitDate;
+  const unique = new Map<
+    string,
+    NonNullable<Research["evidence"]>["earnings"][number]
+  >();
+  const conflicted = new Set<string>();
+  for (const row of r.evidence?.earnings ?? []) {
+    if (
+      !row.period ||
+      row.period > row.date ||
+      row.date >= day ||
+      (split && row.period < split && split <= day) ||
+      (row.currency ?? r.evidence?.reportingCurrency) !== r.quote.currency ||
+      !finite(row.actual) ||
+      !Number.isFinite(Date.parse(row.period)) ||
+      !Number.isFinite(Date.parse(row.date))
+    )
+      continue;
+    const previous = unique.get(row.period);
+    if (previous && previous.actual !== row.actual) conflicted.add(row.period);
+    if (!previous || row.date < previous.date) unique.set(row.period, row);
+  }
+  const rows = [...unique.values()]
+    .filter((x) => !conflicted.has(x.period))
+    .sort((a, b) => a.period.localeCompare(b.period));
+  const out: {
+    period: string;
+    filed: string;
+    priceDate: string;
+    multiple: number;
+  }[] = [];
+  for (let i = 3; i < rows.length; i++) {
+    const window = rows.slice(i - 3, i + 1),
+      last = window[3];
+    if (
+      window.some(
+        (x, j) =>
+          j > 0 &&
+          (Date.parse(x.period) - Date.parse(window[j - 1].period) <
+            65 * 86400000 ||
+            Date.parse(x.period) - Date.parse(window[j - 1].period) >
+              115 * 86400000),
+      )
+    )
+      continue;
+    const eps = window.reduce((n, x) => n + x.actual!, 0);
+    const filed = window
+      .map((x) => x.date)
+      .sort()
+      .at(-1)!;
+    const bar = history.find((x) => x.time > filed && x.time <= day);
+    if (
+      !positive(eps) ||
+      !bar ||
+      Date.parse(bar.time) - Date.parse(filed) > 10 * 86400000
+    )
+      continue;
+    const multiple = bar.close / eps;
+    if (multiple >= 3 && multiple <= 100)
+      out.push({ period: last.period, filed, priceDate: bar.time, multiple });
+  }
+  return out.slice(-16);
+}
+
 function computeAtlasV2(r: Research) {
   const now = Date.parse(r.priceObservedAt ?? r.retrievedAt),
     day = new Date(Number.isFinite(now) ? now : 0).toISOString().slice(0, 10);
   const close = settledPriceBars(r, now).at(-1);
-  const price =
+  const closingReference =
     close &&
     positive(close.close) &&
     now - Date.parse(close.time) <= 5 * 86400000
-      ? close.close
+      ? {
+          price: close.close,
+          asOf: close.time,
+          basis: "settled-close" as const,
+        }
       : null;
+  const reference = closingReference ?? selectPriceReference(r, now);
+  const price = reference?.price ?? null;
   const { latest: p, prior: q, rows } = latestFinancialEvidence(r);
   const coverage = modelCoverage(r.company.symbol, r.company.assetType, {
     sector: r.evidence?.profile?.sector ?? r.company.sector,
@@ -152,31 +232,58 @@ function computeAtlasV2(r: Research) {
   const methods: Method[] = [];
   const reasons: string[] = [];
   const result = () => {
-    const calculated = methods.length
-      ? [0, 1, 2].map(
-          (i) =>
-            methods.reduce((sum, m) => sum + m.values[i], 0) / methods.length,
-        )
-      : [];
+    const earnings = methods.find((m) => m.name === "Earnings model");
+    const cashFlow = methods.find((m) => m.name === "Cash-flow proxy");
+    const dislocated = !!(
+      earnings &&
+      cashFlow &&
+      (earnings.values[1] / cashFlow.values[1] > 2.5 ||
+        cashFlow.values[1] / earnings.values[1] > 2.5)
+    );
+    const calculated =
+      dislocated && earnings
+        ? earnings.values
+        : methods.length
+          ? [0, 1, 2].map(
+              (i) =>
+                methods.reduce((sum, m) => sum + m.values[i], 0) /
+                methods.length,
+            )
+          : [];
     const cases = ordered(calculated) ? calculated : null;
     return {
       price,
-      priceDate: close?.time ?? null,
+      priceDate: reference?.asOf ?? null,
+      priceBasis: reference?.basis ?? null,
       period: p?.end ?? null,
       currency: r.quote.currency,
       family: coverage.family,
       methods,
+      primaryMethod: dislocated
+        ? "Earnings model"
+        : methods.length === 1
+          ? methods[0].name
+          : methods.length > 1
+            ? "Combined present value"
+            : null,
       cases,
       status:
         cases && price
-          ? cases[1] / price > 1.1
-            ? "Undervalued"
-            : cases[1] / price < 0.9
-              ? "Overvalued"
-              : "Near fair value"
+          ? cases[1] / price > 2.5 || cases[1] / price < 0.25
+            ? "High sensitivity"
+            : cases[1] / price > 1.1
+              ? "Undervalued"
+              : cases[1] / price < 0.9
+                ? "Overvalued"
+                : "Near fair value"
           : "Model not established",
       upside: cases && price ? (cases[1] / price - 1) * 100 : null,
-      reasons,
+      reasons: dislocated
+        ? [
+            ...reasons,
+            "Cash-flow and earnings estimates diverge materially: the dated earnings model is the primary reference; cash-flow is a stress sensitivity, not an equal-weight blend.",
+          ]
+        : reasons,
     };
   };
   if (
@@ -223,6 +330,9 @@ function computeAtlasV2(r: Research) {
   const share = reportedCashPerShare(r, p, now);
   const cashPerShare =
     share.cash ??
+    (!r.company.foreignListing && positive(p.weightedShares) && positive(p.fcf)
+      ? p.fcf / p.weightedShares
+      : null) ??
     (!r.company.foreignListing &&
     listing.status === "available" &&
     positive(listing.shares) &&
@@ -234,7 +344,9 @@ function computeAtlasV2(r: Research) {
   const denominator =
     share.cash != null
       ? "reported ordinary shares"
-      : "dated listing share bridge";
+      : positive(p.weightedShares)
+        ? "period-average diluted shares (proxy)"
+        : "dated listing share bridge";
 
   const observedDilution =
     positive(p.weightedShares) && positive(q?.weightedShares)
@@ -251,6 +363,8 @@ function computeAtlasV2(r: Research) {
     positive(p.fcf) &&
     positive(q?.fcf) &&
     revenueGrowth !== null &&
+    revenueGrowth <= 0.4 &&
+    positive(p.netIncome) &&
     dilution <= 0.15
   ) {
     const growth = clamp(
@@ -288,17 +402,24 @@ function computeAtlasV2(r: Research) {
   const history = settledPriceBars(r, now);
   // An observed historic earnings range is independent of today's price. The
   // multiple sample is taken only from same-currency reported statement periods.
-  const multiples = datedEarningsMultiples(rows, p, history, day);
-  const forecast = (r.evidence?.estimates ?? [])
-    .filter(
-      (x) =>
-        /annual|year/i.test(x.frequency) &&
-        x.currency === p.currency &&
-        positive(x.eps) &&
-        x.date > day &&
-        Date.parse(x.date) - now <= 4 * 365.25 * 86400000,
-    )
-    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const providerMultiples = historicalProviderEarningsMultiples(r, day);
+  const multiples =
+    r.evidence?.source === "EODHD"
+      ? providerMultiples
+      : datedEarningsMultiples(rows, p, history, day);
+  const forecast =
+    (r.evidence?.estimates ?? [])
+      .filter(
+        (x) =>
+          /annual|year/i.test(x.frequency) &&
+          x.currency === p.currency &&
+          positive(x.eps) &&
+          (x.analysts ?? 0) >= 3 &&
+          x.date > day &&
+          Date.parse(x.date) - now <= 4 * 365.25 * 86400000,
+      )
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .find((x) => Date.parse(x.date) - now >= 180 * 86400000) ?? undefined;
   if (
     coverage.family === "operating-company" &&
     !r.company.foreignListing &&
@@ -339,7 +460,7 @@ function computeAtlasV2(r: Research) {
         name: "Earnings model",
         values,
         basis: "present-value",
-        inputs: `FY ending ${forecast.date}: EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}; 25th/50th/75th percentiles of ${multiples.length} post-filing P/E observations reconstructed from current statements: ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Missing EPS bounds use disclosed ±20% stress, not analyst estimates; discounted at 13% / 10% / 9%.`,
+        inputs: `FY ending ${forecast.date}: EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}; 25th/50th/75th percentiles of ${multiples.length} post-report historical P/E observations (same earnings basis): ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Missing EPS bounds use disclosed ±20% stress, not analyst estimates; discounted at 13% / 10% / 9%.`,
       });
   }
   if (!methods.length)
@@ -350,7 +471,7 @@ function computeAtlasV2(r: Research) {
     );
   if (methods.length > 1)
     reasons.push(
-      "The displayed estimate is the equal-weight average of qualifying present-value models. This is an uncalibrated model policy, not a forecast guarantee.",
+      "When the methods agree within 2.5×, their present values receive equal weight; wider disagreement uses the dated earnings reference and exposes the cash-flow stress case. This is an uncalibrated model policy, not a forecast guarantee.",
     );
   return result();
 }

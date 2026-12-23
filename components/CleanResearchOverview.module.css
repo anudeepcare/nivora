@@ -416,11 +416,8 @@
   border-bottom-color: var(--accent);
 }
 @media (max-width: 1180px) {
-  .metricTable {
-    grid-template-columns: 1fr;
-  }
   .metricTable > div {
-    padding: 4px 0;
+    padding: 5px 0;
   }
 }
 @media (max-width: 800px) {
@@ -475,5 +472,192 @@
   .nav button {
     padding: 12px 10px;
     min-height: 44px;
+  }
+}
+
+/* Equal reading baselines and predictable metric cells on all widths. */
+.metricTable {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+.metricTable > div {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.metricTable dt {
+  font-size: 11px;
+  line-height: 1.25;
+}
+.metricTable dd {
+  text-align: left;
+  font-weight: 650;
+  font-size: 15px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.decisionBar .atlasStatus span {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.15;
+}
+.decisionBar .atlasValue {
+  align-items: center;
+}
+.valuationPanel {
+  padding: 10px 16px !important;
+}
+.valuationPanel header {
+  margin-bottom: 5px;
+}
+.caseStrip {
+  align-items: stretch;
+}
+.caseStrip > div {
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .valuationPanel {
+    padding: 10px !important;
+  }
+}
+
+/* Shared numeric baseline for price, valuation and portfolio-style metrics. */
+.decisionBar {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+.decisionBar > * {
+  padding: 12px 16px;
+  align-content: start;
+  gap: 4px;
+}
+.decisionBar .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.045em;
+  min-height: 16px;
+}
+.atlasValue {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  position: relative;
+}
+.atlasValue .iconLink {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.atlasStatus {
+  display: grid;
+  gap: 4px;
+  align-items: baseline;
+}
+.atlasStatus strong {
+  margin-block: 1px;
+  font-size: clamp(17px, 1.7vw, 24px);
+}
+.atlasStatus b {
+  font-size: 14px;
+}
+.atlasStatus b small {
+  font-weight: 450;
+}
+.caseStrip > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.caseStrip small {
+  grid-column: 2;
+  text-align: right;
+  justify-self: end;
+}
+.metricTable dt {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.metricTable dd {
+  font-size: 15px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .root {
+    gap: 10px;
+  }
+  .decisionBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .decisionBar > * {
+    padding: 9px 10px;
+  }
+  .decisionBar > :first-child {
+    grid-column: auto;
+    border-bottom: 0;
+  }
+  .decisionBar > :nth-child(2) {
+    border-left: 1px solid var(--line);
+  }
+  .decisionBar > :only-child {
+    grid-column: 1 / -1;
+  }
+  .decisionBar .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.015em;
+    min-height: 14px;
+    padding-right: 0;
+  }
+  .decisionBar strong, .decisionBar .atlasStatus strong {
+    font-size: 17px;
+    margin: 1px 0;
+    overflow-wrap: anywhere;
+  }
+  .decisionBar .atlasValue {
+    padding-right: 9px;
+  }
+  .decisionBar .atlasStatus {
+    padding-right: 0;
+  }
+  .decisionBar .atlasValue .iconLink {
+    position: static;
+    justify-self: end;
+    min-width: 32px;
+    min-height: 32px;
+    margin: -8px 0 0;
+  }
+  .decisionBar .pace .chevron {
+    top: auto;
+    bottom: 8px;
+    right: 6px;
+  }
+  .decisionBar .consensusLead {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    padding-right: 30px;
+    gap: 2px 8px;
+  }
+  .decisionBar .consensusLead strong {
+    text-align: right;
+  }
+  .decisionBar .consensusLead small {
+    grid-column: 1 / -1;
+  }
+  .caseStrip > div {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 5px 8px;
+  }
+  .caseStrip small {
+    grid-column: 1;
+    text-align: start;
+    justify-self: start;
+  }
+  .metricTable dd {
+    font-size: 14px;
   }
 }

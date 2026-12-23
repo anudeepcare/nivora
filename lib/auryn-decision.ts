@@ -2,15 +2,12 @@ import { currentPace } from "./current-pace.ts";
 import { pacePresentation } from "./pace-presentation.ts";
 import type { Research } from "./types";
 import { evidenceOdds } from "./evidence-odds.ts";
-import {
-  annualRows,
-  latestFinancialEvidence,
-  perspective,
-} from "./analysis.ts";
+import { latestFinancialEvidence, perspective } from "./analysis.ts";
 import { researchBrief } from "./research-brief.ts";
 
 import { financingContext, metricEvidence } from "./research-integrity.ts";
-import { comparableGrowth, reportedCashPerShare } from "./research-summary.ts";
+import { comparableGrowth } from "./research-summary.ts";
+import { atlasV2 } from "./atlas-value-v2.ts";
 import { selectPriceReference, settledResearch } from "./price-reference.ts";
 import { amount, percent } from "./format.ts";
 
@@ -173,11 +170,23 @@ export function assessDecision(x: DecisionInput): {
   // zone; sound businesses did best in an uptrend and worst after a deep fall.
   if (!supported)
     return x.record?.business === "fail"
-      ? { action: x.operatingBurn === true ? (x.ownsPosition ? "Reduce" : "Avoid") : "Review", code: "record" }
+      ? {
+          action:
+            x.operatingBurn === true
+              ? x.ownsPosition
+                ? "Reduce"
+                : "Avoid"
+              : "Review",
+          code: "record",
+        }
       : { action: "Review", code: "business" };
   // A malformed zone must never fall through to the valuation-only entry rule.
-  if (x.confirmedPace != null && (!Number.isInteger(x.confirmedPace) ||
-      x.confirmedPace < 0 || x.confirmedPace > 4))
+  if (
+    x.confirmedPace != null &&
+    (!Number.isInteger(x.confirmedPace) ||
+      x.confirmedPace < 0 ||
+      x.confirmedPace > 4)
+  )
     return { action: "Review", code: "history" };
   if (x.confirmedPace === 0)
     return { action: x.ownsPosition ? "Hold" : "Wait", code: "pace" };
@@ -193,9 +202,14 @@ export function assessDecision(x: DecisionInput): {
     return { action: x.ownsPosition ? "Hold" : "Watch", code: "zone" };
   // Review policy: a recovered trend can clear a deep drawdown only in
   // completed P3/P4 with affirmative valuation and business evidence.
-  if (x.record?.deepFall && (x.confirmedPace === 3 || x.confirmedPace === 4) &&
-      x.record.business === "pass" && x.record.uptrend && !x.extended &&
-      (x.value === "fair" || x.value === "attractive"))
+  if (
+    x.record?.deepFall &&
+    (x.confirmedPace === 3 || x.confirmedPace === 4) &&
+    x.record.business === "pass" &&
+    x.record.uptrend &&
+    !x.extended &&
+    (x.value === "fair" || x.value === "attractive")
+  )
     return { action: x.ownsPosition ? "Add" : "Buy", code: "trend" };
   if (
     x.record?.deepFall &&
@@ -294,6 +308,8 @@ export type DecisionValuation = {
   entryPrice: number;
   assumptions: string;
   end: string | null;
+  referencePrice?: number;
+  referenceDate?: string;
 };
 export function aurynDecision(
   r: Research,
@@ -544,140 +560,59 @@ export function aurynDecision(
         "Capital spending exceeds operating cash generation; future funding and investment returns matter.",
       );
   }
+  // One independently calculated present-value model, shared with Overview,
+  // Valuation, Compare and Watchlist. Timing and business screens remain separate.
+  const atlas = atlasV2(r);
   let valuation: DecisionValuation | null = null;
-  const price = reference?.price;
-  // Earnings sensitivities are a fallback. A market multiple must not displace
-  // an eligible independent cash-flow model merely because analyst coverage exists.
-  if (reference && financialsUsable) {
-    const priced = {
-      ...r,
-      priceObservedAt: new Date(now).toISOString(),
-      quote: {
-        ...r.quote,
-        price: reference.price,
-        asOf: reference.asOf,
-        stale: false,
-        session:
-          reference.basis === "settled-close"
-            ? "Settled close"
-            : r.quote.session,
-      },
+  const price = atlas.price;
+  if (
+    atlas.cases &&
+    price != null &&
+    atlas.priceDate &&
+    now - Date.parse(atlas.priceDate) <= 5 * 86400000
+  ) {
+    const [bear, base, bull] = atlas.cases;
+    valuation = {
+      basis:
+        atlas.primaryMethod === "Earnings model" ? "earnings" : "cash-flow",
+      label: "Atlas present value",
+      bear,
+      base,
+      bull,
+      years: null,
+      annualReturn: null,
+      end: null,
+      downside: (bear / price - 1) * 100,
+      upside: (base / price - 1) * 100,
+      entryPrice: Math.min(base * 0.8, bear / 0.65),
+      referencePrice: price,
+      referenceDate: atlas.priceDate,
+      assumptions:
+        atlas.methods.map((method) => method.inputs).join(" ") +
+        " " +
+        atlas.reasons.join(" "),
     };
-    const pricedBrief = researchBrief(priced),
-      s = pricedBrief.scenario;
-    if (
-      s &&
-      pricedBrief.scenarioEligible &&
-      s.currency === reference.currency &&
-      s.years > 0 &&
-      s.years <= 4 &&
-      s.low > 0 &&
-      s.low <= s.base &&
-      s.base <= s.high
-    ) {
-      const annual = annualizedReturn(s.base, reference.price, s.years);
-      valuation = {
-        basis: "earnings",
-        label: "Earnings sensitivity",
-        bear: s.low,
-        base: s.base,
-        bull: s.high,
-        years: s.years,
-        annualReturn: annual,
-        downside: (s.low / reference.price - 1) * 100,
-        upside: (s.base / reference.price - 1) * 100,
-        entryPrice: Math.min(s.base / 1.12 ** s.years, s.low / 0.65),
-        end: s.end,
-        assumptions:
-          "Published annual EPS estimates × 80% / 100% / 120% of the reported forward P/E. This sensitivity keeps the current market multiple as an anchor; it is not intrinsic value.",
-      };
-    }
-    // This conservative model caps starting growth at 10%. Do not promote it
-    // to a headline valuation for companies growing revenue above 20%.
-    // The threshold is an applicability policy, not a fitted price target.
-    if (growth != null && growth > 20)
-      reasons.push(
-        "Rapid growth: the conservative mature-business cash-flow model is not used for valuation guidance.",
-      );
-    // Prefer observed cash flow only when the mature-business safeguards pass.
-    if (
-      family === "operating-company" &&
-      !r.company.foreignListing &&
-      growth != null &&
-      growth <= 20 &&
-      strong &&
-      p &&
-      q &&
-      p.currency === reference.currency
-    ) {
-      const rows = annualRows(r)
-        .filter(
-          (x) =>
-            x.currency === p.currency && x.basis === p.basis && x.end <= p.end,
-        )
-        .slice(-3);
-      const share = reportedCashPerShare(priced, p, now);
-      const diluted = funding.dilution;
-      if (
-        rows.length >= 3 &&
-        rows.every((x) => hasPositive(x.fcf)) &&
-        rows.slice(1).every((row, i) => {
-          const days =
-            (Date.parse(row.end) - Date.parse(rows[i].end)) / 86400000;
-          return days >= 330 && days <= 400;
-        }) &&
-        hasPositive(q.fcf) &&
-        share &&
-        share.cash != null &&
-        p.fcf != null &&
-        p.fcf > 0
-      ) {
-        const cashes = rows.map((x) => x.fcf!).sort((a, b) => a - b),
-          normal = Math.min(p.fcf, cashes[1]);
-        const v = cashFlowValuation({
-          cashPerShare: (share.cash * normal) / p.fcf,
-          growth: growth ?? 0,
-          dilution: Math.max(0, diluted ?? 0),
-        });
-        if (v)
-          valuation = {
-            basis: "cash-flow",
-            label: "Cash-flow valuation",
-            bear: v.bear,
-            base: v.base,
-            bull: v.bull,
-            years: null,
-            annualReturn: null,
-            downside: (v.bear / reference.price - 1) * 100,
-            upside: (v.base / reference.price - 1) * 100,
-            entryPrice: Math.min(v.base * 0.8, v.bear / 0.65),
-            end: null,
-            assumptions: `Starting cash is the lower of latest cash after capex and the median of the latest three consecutive annual observations, all positive. Starting company cash-flow growth uses comparable revenue growth as a proxy, capped at 10% on the upside while preserving contraction (${v.growth.toFixed(1)}%). It fades over ten years. Bear starts at the lower of that growth and 0%. Shares grow ${v.dilution.toFixed(1)}% annually throughout the forecast and terminal period. Bear/base/bull discount rates: 15%/12%/10%; terminal growth: 1%/2%/3%. These are explicit model assumptions, not company guidance.${diluted == null ? " Future dilution is assumed 0% because comparable share counts were not reported." : ""}`,
-          };
-      }
-    }
   }
-  // A dated quote, not the price's location in a chart, anchors valuation conditions.
   let value: DecisionInput["value"] = "unassessed";
-  if (valuation && price) {
-    // entryPrice includes both constraints. Comparing the price directly avoids
-    // floating-point drift at the displayed return/downside boundary.
+  if (valuation && price && atlas.status !== "High sensitivity") {
     const favorable = price <= valuation.entryPrice;
     value = favorable
       ? "attractive"
-      : valuation.upside < 0
+      : atlas.status === "Overvalued"
         ? "expensive"
         : "fair";
     reasons.push(
-      valuation.basis === "earnings"
-        ? `Modelled annual return: ${percent(valuation.annualReturn, true)} over ${valuation.years!.toFixed(1)} years.`
-        : `Base cash-flow value is ${percent(Math.abs(valuation.upside))} ${valuation.upside >= 0 ? "above" : "below"} the dated price.`,
+      `Atlas base value is ${percent(Math.abs(valuation.upside))} ${valuation.upside >= 0 ? "above" : "below"} the dated model reference price.`,
     );
     if (!favorable)
       risks.push(
-        `Price is above the conservative ${valuation.basis === "cash-flow" ? "cash-flow" : "earnings"} model screen of ${amount(valuation.entryPrice, reference!.currency)}. Review growth, cash conversion and downside assumptions before committing more capital; this sensitivity is not a complete valuation verdict.`,
+        `The dated model reference price is above the conservative Atlas entry screen of ${amount(valuation.entryPrice, atlas.currency)}. This is a separate margin-of-safety screen, not a price forecast.`,
       );
   }
+  if (atlas.status === "High sensitivity")
+    risks.push(
+      "The model is unusually sensitive to assumptions; review the inputs before treating it as a fair-value or entry signal.",
+    );
   const odds = p
     ? evidenceOdds(r, {
         operatingMargin:
@@ -747,8 +682,11 @@ export function aurynDecision(
     record?.business !== "pass" && "a passing business record",
     !record?.uptrend && "a close above the 200-day average",
     extended && "RSI below 75",
-    (value === "expensive" || value === "unassessed") && "a fair or attractive valuation",
-  ].filter(Boolean).join(", ");
+    (value === "expensive" || value === "unassessed") &&
+      "a fair or attractive valuation",
+  ]
+    .filter(Boolean)
+    .join(", ");
   let headline = "The price needs a stronger margin of safety.";
   if (assessment.code === "trend")
     headline = "Business supported and the price trend is positive.";
@@ -1000,9 +938,11 @@ export function aurynDecision(
         : assessment.code === "record"
           ? {
               title: "Operating loss · Negative free cash flow",
-              why: operatingBurn ? "Both operating income and operating cash flow are negative. The cash deficit starts before capital spending." :
-                p?.operatingCashFlow == null ? "Operating cash flow is unavailable. Check funding before interpreting negative free cash flow." :
-                "Operating cash flow is nonnegative, but capital spending exceeds it. Review investment funding and dilution.",
+              why: operatingBurn
+                ? "Both operating income and operating cash flow are negative. The cash deficit starts before capital spending."
+                : p?.operatingCashFlow == null
+                  ? "Operating cash flow is unavailable. Check funding before interpreting negative free cash flow."
+                  : "Operating cash flow is nonnegative, but capital spending exceeds it. Review investment funding and dilution.",
               next: "Check the next report for positive operating margin or free cash flow. Either would clear this specific test.",
             }
           : assessment.code === "funding" || assessment.code === "insolvency"
@@ -1039,7 +979,7 @@ export function aurynDecision(
           ? "neutral"
           : "caution";
   return {
-    version: "auryn-decision-v8-growth-review",
+    version: "auryn-decision-v9-atlas-aligned",
     pace,
     explanation,
     context,
@@ -1064,6 +1004,7 @@ export function aurynDecision(
     value,
     reference,
     valuation,
+    atlas,
     fundingAssessment,
     brief,
     horizon: valuation?.years

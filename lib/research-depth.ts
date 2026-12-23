@@ -290,6 +290,20 @@ export function modelCoverage(
       method:
         "Milestone and unit-economics scenarios; no automatic intrinsic value from current losses.",
     };
+  if (["MELI", "PGY", "SOFI", "HOOD", "COIN"].includes(symbol))
+    return {
+      family: "specialized-financial",
+      classificationSource: "known-symbol",
+      drivers: [
+        "Credit exposure and customer funds",
+        "Underlying segment earnings",
+        "Capital and liquidity",
+        "Funding costs",
+        "Sustainable distributions",
+      ],
+      method:
+        "Financing and customer-fund flows require a segment-aware model; consolidated cash flow cannot be assumed distributable.",
+    };
   const label = (value?: string | null) =>
       (value ?? "")
         .toLowerCase()

@@ -225,6 +225,12 @@ export default function ResearchCompare({
                 "fcfMargin",
                 "netDebt",
                 "forwardPE",
+                "atlasBear",
+                "atlasBase",
+                "atlasBull",
+                "atlasGap",
+                "atlasStatus",
+                "atlasDate",
               ] as const
             ).map((key) => (
               <tr key={key}>
@@ -242,26 +248,38 @@ export default function ResearchCompare({
                       fcfMargin: "FCF margin",
                       netDebt: "Net debt",
                       forwardPE: "Forward P/E",
+                      atlasBear: "Atlas bear",
+                      atlasBase: "Atlas base",
+                      atlasBull: "Atlas bull",
+                      atlasGap: "Atlas value vs close",
+                      atlasStatus: "Atlas valuation",
+                      atlasDate: "Atlas reference date",
                     }[key]
                   }
                 </th>
                 {rows.map((row) => (
                   <td key={row.symbol}>
-                    {key === "end" || key === "start"
+                    {key === "end" || key === "start" || key === "atlasDate"
                       ? row[key]
                         ? dateLabel(row[key])
                         : "—"
-                      : key === "revenue" || key === "netDebt"
-                        ? amount(row[key], row.currency ?? undefined, true)
-                        : key === "margin" || key === "fcfMargin"
-                          ? percent(row[key])
-                          : key === "forwardPE"
-                            ? row[key] == null
-                              ? "—"
-                              : row[key]! > 0
-                                ? `${row[key]!.toFixed(1)}×`
-                                : "N/M"
-                            : (row[key] ?? "—")}
+                      : key === "atlasBear" ||
+                          key === "atlasBase" ||
+                          key === "atlasBull"
+                        ? amount(row[key], row.atlasCurrency)
+                        : key === "atlasGap"
+                          ? percent(row[key], true)
+                          : key === "revenue" || key === "netDebt"
+                            ? amount(row[key], row.currency ?? undefined, true)
+                            : key === "margin" || key === "fcfMargin"
+                              ? percent(row[key])
+                              : key === "forwardPE"
+                                ? row[key] == null
+                                  ? "—"
+                                  : row[key]! > 0
+                                    ? `${row[key]!.toFixed(1)}×`
+                                    : "N/M"
+                                : (row[key] ?? "—")}
                   </td>
                 ))}
               </tr>

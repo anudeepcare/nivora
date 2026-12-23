@@ -2285,3 +2285,38 @@
   outline: 2px solid var(--accent-text, var(--blue));
   outline-offset: 3px;
 }
+
+.publicDirectLinks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.publicDirectLinks a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card, #fff) 95%, #7663c8);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 14px;
+  border: 1px solid var(--line, #e3e7eb);
+}
+.publicDirectLinks a:hover {
+  border-color: #7462c8;
+}
+@media (max-width: 900px) {
+  .publicDirectLinks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .publicDirectLinks {
+    grid-template-columns: 1fr;
+  }
+}

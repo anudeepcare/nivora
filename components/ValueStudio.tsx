@@ -1,7 +1,11 @@
 "use client";
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { atlasV2, datedEarningsMultiples } from "@/lib/atlas-value-v2";
+import {
+  atlasV2,
+  datedEarningsMultiples,
+  historicalProviderEarningsMultiples,
+} from "@/lib/atlas-value-v2";
 import { latestFinancialEvidence } from "@/lib/analysis";
 import { settledPriceBars } from "@/lib/price-reference";
 import { earningsScenario, reportedCashPerShare } from "@/lib/research-summary";
@@ -28,14 +32,19 @@ export default function ValueStudio({
   const fit = useMemo(() => modelAssessment(r), [r]);
   const historic = useMemo(
     () =>
-      financial.latest
-        ? datedEarningsMultiples(
-            financial.rows,
-            financial.latest,
-            settledPriceBars(r, Date.parse(r.priceObservedAt ?? r.retrievedAt)),
-            r.retrievedAt.slice(0, 10),
-          )
-        : [],
+      r.evidence?.source === "EODHD"
+        ? historicalProviderEarningsMultiples(r, r.retrievedAt.slice(0, 10))
+        : financial.latest
+          ? datedEarningsMultiples(
+              financial.rows,
+              financial.latest,
+              settledPriceBars(
+                r,
+                Date.parse(r.priceObservedAt ?? r.retrievedAt),
+              ),
+              r.retrievedAt.slice(0, 10),
+            )
+          : [],
     [r, financial],
   );
   const [funding, setFunding] = useState(false);
@@ -47,7 +56,8 @@ export default function ValueStudio({
           <div>
             <h2>Atlas valuation</h2>
             <p>
-              Present-value scenarios · reference close{" "}
+              Present-value scenarios ·{" "}
+              {m.priceBasis === "quote" ? "dated quote" : "reference close"}{" "}
               {amount(m.price, currency)} ·{" "}
               {m.priceDate ? dateLabel(m.priceDate) : "No dated close"}
             </p>
