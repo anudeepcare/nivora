@@ -127,7 +127,7 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
             : fallback.eyebrow,
           note: "Same price-risk range as Scenarios. Not a valuation or forecast.",
           values: [fallback.bear, fallback.base, fallback.bull],
-          labels: ["Bear", "Base", "Bull"],
+          labels: ["Lower", "Reference", "Upper"],
           asOf: fallback.referenceAsOf ?? null,
           currency: research.quote.currency,
         }

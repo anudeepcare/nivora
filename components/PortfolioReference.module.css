@@ -571,3 +571,19 @@
   outline: 2px solid var(--journal-accent);
   outline-offset: 2px;
 }
+
+/* One selected portfolio view on desktop and mobile. */
+.page .grid[data-portfolio-layout="reference"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: none;
+}
+.page .grid[data-portfolio-layout="reference"] > [id^="portfolio-"] {
+  grid-area: auto;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.page .grid[data-portfolio-layout="reference"] > [hidden],
+.page [hidden] {
+  display: none !important;
+}

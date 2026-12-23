@@ -140,7 +140,11 @@ export default function SelectedValuation({
                 >
                   <span className={s.caseLabel}>
                     <Icon size={17} />
-                    {name[0].toUpperCase() + name.slice(1)}
+                    {lead
+                      ? { bear: "Lower", base: "Reference", bull: "Upper" }[
+                          name
+                        ]
+                      : name[0].toUpperCase() + name.slice(1)}
                   </span>
                   <strong aria-label={`${name} target not calculated`}>
                     —
@@ -270,12 +274,24 @@ export default function SelectedValuation({
                     <Sparkles size={17} />
                   )}
                   <span className="sr-only">
-                    {name[0].toUpperCase() +
-                      name.slice(1) +
-                      (v.basis === "cash-flow" ? " model value" : " scenario")}
+                    {lead
+                      ? {
+                          bear: "Lower historical range",
+                          base: "Reference price",
+                          bull: "Upper historical range",
+                        }[name]
+                      : name[0].toUpperCase() +
+                        name.slice(1) +
+                        (v.basis === "cash-flow"
+                          ? " model value"
+                          : " scenario")}
                   </span>
                   <span aria-hidden="true">
-                    {name[0].toUpperCase() + name.slice(1)}
+                    {lead
+                      ? { bear: "Lower", base: "Reference", bull: "Upper" }[
+                          name
+                        ]
+                      : name[0].toUpperCase() + name.slice(1)}
                   </span>
                 </span>
                 <strong data-length={scale.size}>
@@ -327,7 +343,7 @@ export default function SelectedValuation({
               ? "Historical price range. These are not forecasts."
               : "Conditional model, not independent fair value."}
           </p>
-          {reference != null && reference > 0 && (
+          {!lead && reference != null && reference > 0 && (
             <PriceSensitivity
               key={r.company.symbol}
               reference={reference}
@@ -336,7 +352,11 @@ export default function SelectedValuation({
             />
           )}
           <details className={s.assumptions}>
-            <summary>Model inputs, assumptions &amp; limits</summary>
+            <summary>
+              {lead
+                ? "Historical range method & limits"
+                : "Model inputs, assumptions & limits"}
+            </summary>
             <p>
               <strong>Why scenario ranges differ</strong>
             </p>

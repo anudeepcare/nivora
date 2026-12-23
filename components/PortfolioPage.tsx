@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { FeatureGate } from "./Access";
 import AccountBalances from "./AccountBalances";
 import ApprovedPortfolioChart from "./ApprovedPortfolioChart";
@@ -68,19 +68,8 @@ export function Portfolio() {
   const [shock, setShock] = useState(-10);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [focus, setFocus] = useState("Holdings");
-  // On phones Performance is a separate tab. Preserve its chart and selected
-  // date once visited, but do not fetch the entire portfolio just to show holdings.
+  // Performance is loaded only when selected, on every viewport.
   const [historyOpened, setHistoryOpened] = useState(false);
-  useEffect(() => {
-    if (historyOpened) return;
-    const wide = window.matchMedia("(min-width: 861px)");
-    const reveal = () => {
-      if (wide.matches) setHistoryOpened(true);
-    };
-    reveal();
-    wide.addEventListener("change", reveal);
-    return () => wide.removeEventListener("change", reveal);
-  }, [historyOpened]);
   const preferences = useWorkspacePreferences();
   const state = useWorkspaceData("portfolio"),
     { workspace, quotes, model, q, prefix } = state;
@@ -223,19 +212,6 @@ export function Portfolio() {
             onClick={() => {
               if (name === "Performance") setHistoryOpened(true);
               setFocus(name);
-              if (window.matchMedia("(min-width: 861px)").matches) {
-                const target = document.getElementById(
-                  "portfolio-" + name.toLowerCase(),
-                );
-                target?.focus({ preventScroll: true });
-                target?.scrollIntoView({
-                  block: "start",
-                  behavior:
-                    document.documentElement.dataset.motion === "reduce"
-                      ? "instant"
-                      : "auto",
-                });
-              }
             }}
             aria-controls={"portfolio-" + name.toLowerCase()}
           >
@@ -247,17 +223,10 @@ export function Portfolio() {
         <WealthStrip state={state} portfolio className={reference.snapshot} />
       </div>
       <Coverage state={state} />
-      {quotes.ready && model.allocations.length > 0 && (
-        <HoldingImpact
-          items={model.allocations}
-          invested={model.invested}
-          net={model.net}
-          prefix={prefix}
-        />
-      )}
       <div className={reference.grid} data-portfolio-layout="reference">
         <section
           id="portfolio-holdings"
+          hidden={focus !== "Holdings"}
           tabIndex={-1}
           className={`portfolio-holdings-panel ${reference.holdings}`}
         >
@@ -409,6 +378,7 @@ export function Portfolio() {
         </section>
         <section
           id="portfolio-performance"
+          hidden={focus !== "Performance"}
           tabIndex={-1}
           className={reference.history}
           aria-label="Portfolio history"
@@ -430,6 +400,7 @@ export function Portfolio() {
         </section>
         <div
           id="portfolio-allocation"
+          hidden={focus !== "Allocation"}
           tabIndex={-1}
           aria-label="Investment weights"
           className={reference.capitalOverview}
@@ -556,57 +527,75 @@ export function Portfolio() {
           </section>
         </div>
       </div>
-      <div className={lensStyles.portfolioTools}>
-      {quotes.ready && model.invested > 0 && (
-        <PortfolioLens
-          items={model.allocations}
-          missing={model.unpriced.length}
-        />
-      )}
-      {quotes.ready && model.invested > 0 && (
+      <div
+        className={lensStyles.portfolioTools}
+        hidden={focus !== "Allocation"}
+      >
+        {quotes.ready && model.allocations.length > 0 && (
+          <HoldingImpact
+            items={model.allocations}
+            invested={model.invested}
+            net={model.net}
+            prefix={prefix}
+          />
+        )}
+
+        {quotes.ready && model.invested > 0 && (
+          <PortfolioLens
+            items={model.allocations}
+            missing={model.unpriced.length}
+          />
+        )}
+        {quotes.ready && model.invested > 0 && (
+          <details className={lensStyles.ask}>
+            <summary>All holdings scenario</summary>
+            <p>
+              Apply one hypothetical change to all priced holdings. Cash,
+              managed balances, debt and unpriced holdings are excluded.
+            </p>
+            <label>
+              Price change · {shock}%
+              <input
+                type="range"
+                min="-50"
+                max="50"
+                step="1"
+                style={{
+                  width: "100%",
+                  minHeight: 44,
+                  accentColor: "var(--portfolio-basket)",
+                }}
+                value={shock}
+                onChange={(e) => setShock(Number(e.target.value))}
+              />
+            </label>
+            <p aria-live="polite">
+              Change{" "}
+              <strong>{amount((model.invested * shock) / 100, "USD")}</strong> ·
+              Resulting holdings{" "}
+              <strong>
+                {amount(model.invested * (1 + shock / 100), "USD")}
+              </strong>
+            </p>
+            <p>
+              Largest weights ·{" "}
+              {model.allocations
+                .slice(0, 5)
+                .map((x) => x.symbol + " " + x.weight.toFixed(1) + "%")
+                .join(" · ")}
+            </p>
+          </details>
+        )}
         <details className={lensStyles.ask}>
-          <summary>
-            All holdings scenario
-          </summary>
-          <p>
-            Apply one hypothetical change to all priced holdings. Cash, managed
-            balances, debt and unpriced holdings are excluded.
+          <summary>About these values</summary>
+          <p className="chart-note">
+            Unrealized returns exclude realized trades, dividends, fees and
+            taxes. Non-USD prices and costs are not converted.{" "}
+            {quotes.checkedAt
+              ? `Prices checked ${quoteTime(quotes.checkedAt)}.`
+              : ""}
           </p>
-          <label>
-            Price change · {shock}%
-            <input
-              type="range"
-              min="-50"
-              max="50"
-              step="1"
-              style={{
-                width: "100%",
-                minHeight: 44,
-                accentColor: "var(--portfolio-basket)",
-              }}
-              value={shock}
-              onChange={(e) => setShock(Number(e.target.value))}
-            />
-          </label>
-          <p aria-live="polite">
-            Change{" "}
-            <strong>{amount((model.invested * shock) / 100, "USD")}</strong> ·
-            Resulting holdings{" "}
-            <strong>{amount(model.invested * (1 + shock / 100), "USD")}</strong>
-          </p>
-          <p>Largest weights · {model.allocations.slice(0,5).map(x=>x.symbol+" "+x.weight.toFixed(1)+"%").join(" · ")}</p>
         </details>
-      )}
-      <details className={lensStyles.ask}>
-        <summary>About these values</summary>
-        <p className="chart-note">
-          Unrealized returns exclude realized trades, dividends, fees and taxes.
-          Non-USD prices and costs are not converted.{" "}
-          {quotes.checkedAt
-            ? `Prices checked ${quoteTime(quotes.checkedAt)}.`
-            : ""}
-        </p>
-      </details>
       </div>
       {editing && (
         <PositionEditor
@@ -1059,103 +1048,112 @@ function HoldingsTable({
               <details data-position-detail="">
                 <summary>
                   <span>{cash ? "Balance details" : "Position details"}</span>
-                  {!cash && <span>{quantity ?? "—"} {p.assetType === "crypto" ? "units" : "shares"} · {percent(row.weight)} weight</span>}
+                  {!cash && (
+                    <span>
+                      {quantity ?? "—"}{" "}
+                      {p.assetType === "crypto" ? "units" : "shares"} ·{" "}
+                      {percent(row.weight)} weight
+                    </span>
+                  )}
                 </summary>
-              {!cash && (
-                <>
-                  <dl
-                    className={composition.phoneFacts}
-                    data-long={
-                      String(quantity ?? "").length > 10 ||
-                      String(cost).length > 11
-                    }
-                    aria-label="Position metrics"
-                  >
-                    <div>
-                      <dt>{p.assetType === "crypto" ? "Units" : "Shares"}</dt>
-                      <dd>{quantity ?? "Unavailable"}</dd>
-                    </div>
-                    <div>
-                      <dt>Average cost</dt>
-                      <dd>{cost}</dd>
-                    </div>
-                    <div>
-                      <dt>Weight</dt>
-                      <dd>
-                        {percent(row.weight)}
-                        {row.weight != null &&
-                          row.weight >= 0 &&
-                          row.weight <= 100 && (
-                            <span className="weight-line" aria-hidden="true">
-                              <i style={{ width: row.weight + "%" }} />
-                            </span>
-                          )}
-                      </dd>
-                    </div>
-                  </dl>
-                  <dl
-                    className={composition.phoneEvidence}
-                    aria-label="Position evidence"
-                  >
-                    <div>
-                      <dt>Quoted price</dt>
-                      <dd>
-                        {quote?.price == null
-                          ? "Unavailable"
-                          : amount(quote.price, quote.currency)}
-                        {quote?.asOf && (
-                          <small>{quoteLabel(p.symbol, quote)}</small>
-                        )}
-                      </dd>
-                    </div>
-                    {p.assetType !== "crypto" && (
+                {!cash && (
+                  <>
+                    <dl
+                      className={composition.phoneFacts}
+                      data-long={
+                        String(quantity ?? "").length > 10 ||
+                        String(cost).length > 11
+                      }
+                      aria-label="Position metrics"
+                    >
                       <div>
-                        <dt aria-label="Accumulation Pace">Pace</dt>
+                        <dt>{p.assetType === "crypto" ? "Units" : "Shares"}</dt>
+                        <dd>{quantity ?? "Unavailable"}</dd>
+                      </div>
+                      <div>
+                        <dt>Average cost</dt>
+                        <dd>{cost}</dd>
+                      </div>
+                      <div>
+                        <dt>Weight</dt>
                         <dd>
-                          <PaceBadge
-                            signal={state.pace(p.symbol)}
-                            loading={state.paceScan.loading}
-                          />
+                          {percent(row.weight)}
+                          {row.weight != null &&
+                            row.weight >= 0 &&
+                            row.weight <= 100 && (
+                              <span className="weight-line" aria-hidden="true">
+                                <i style={{ width: row.weight + "%" }} />
+                              </span>
+                            )}
                         </dd>
                       </div>
-                    )}
-                  </dl>
-                </>
-              )}
-              <div className={composition.phoneActions} data-holding-actions="">
-                {!cash && (
+                    </dl>
+                    <dl
+                      className={composition.phoneEvidence}
+                      aria-label="Position evidence"
+                    >
+                      <div>
+                        <dt>Quoted price</dt>
+                        <dd>
+                          {quote?.price == null
+                            ? "Unavailable"
+                            : amount(quote.price, quote.currency)}
+                          {quote?.asOf && (
+                            <small>{quoteLabel(p.symbol, quote)}</small>
+                          )}
+                        </dd>
+                      </div>
+                      {p.assetType !== "crypto" && (
+                        <div>
+                          <dt aria-label="Accumulation Pace">Pace</dt>
+                          <dd>
+                            <PaceBadge
+                              signal={state.pace(p.symbol)}
+                              loading={state.paceScan.loading}
+                            />
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                  </>
+                )}
+                <div
+                  className={composition.phoneActions}
+                  data-holding-actions=""
+                >
+                  {!cash && (
+                    <button
+                      type="button"
+                      aria-label={`Add purchase for ${p.symbol}`}
+                      onClick={() =>
+                        onAddPurchase({
+                          symbol: p.symbol,
+                          currency: row.costCurrency,
+                        })
+                      }
+                    >
+                      <Plus size={15} aria-hidden="true" />
+                      Add purchase
+                    </button>
+                  )}
                   <button
                     type="button"
-                    aria-label={`Add purchase for ${p.symbol}`}
-                    onClick={() =>
-                      onAddPurchase({
-                        symbol: p.symbol,
-                        currency: row.costCurrency,
-                      })
+                    aria-label={
+                      cash
+                        ? `Edit ${p.symbol} cash`
+                        : `Manage ${p.symbol} purchases (${row.lots.length} recorded)`
                     }
+                    onClick={() => {
+                      if (cash) onEdit(p);
+                      else {
+                        setActiveKey(row.groupKey);
+                        purchaseDialog.current?.showModal();
+                      }
+                    }}
                   >
-                    <Plus size={15} aria-hidden="true" />
-                    Add purchase
+                    {cash ? "Edit balance" : `Purchases (${row.lots.length})`}
                   </button>
-                )}
-                <button
-                  type="button"
-                  aria-label={
-                    cash
-                      ? `Edit ${p.symbol} cash`
-                      : `Manage ${p.symbol} purchases (${row.lots.length} recorded)`
-                  }
-                  onClick={() => {
-                    if (cash) onEdit(p);
-                    else {
-                      setActiveKey(row.groupKey);
-                      purchaseDialog.current?.showModal();
-                    }
-                  }}
-                >
-                  {cash ? "Edit balance" : `Purchases (${row.lots.length})`}
-                </button>
-              </div>
+                </div>
               </details>
             </li>
           );

@@ -17,6 +17,7 @@ export default function PriceStudyChart({
   range,
   style,
   contrast,
+  compact = false,
   onOptions,
   controls,
 }: {
@@ -25,6 +26,7 @@ export default function PriceStudyChart({
   range: string;
   style: "line" | "candles";
   contrast?: boolean;
+  compact?: boolean;
   onOptions?: () => void;
   controls?: ReactNode;
 }) {
@@ -64,43 +66,47 @@ export default function PriceStudyChart({
     <>
       <div className={`signal-chart-tools ${s.tools}`}>
         {controls}
-        <button
-          className="btn"
-          aria-label="Fibonacci levels"
-          aria-pressed={overlay}
-          onClick={() => setOverlay(!overlay)}
-        >
-          <Layers size={15} /> Fibonacci
-        </button>
-        <Help
-          label="Price reference levels"
-          trigger={
-            <>
-              <Info size={15} />
-            </>
-          }
-        >
-          Fibonacci levels divide a historical price range into reference
-          points. They are not forecasts or confirmed support. The automatic
-          calculation uses the last 63 valid completed daily observations;
-          changing the chart period does not change those anchors. Open
-          Technicals for custom anchors, moving averages, momentum, volatility
-          and volume studies.
-        </Help>
-        {!overlay && references.length > 0 && (
-          <button
-            type="button"
-            className="btn"
-            aria-pressed={showReferences}
-            onClick={() => setShowReferences((shown) => !shown)}
-          >
-            Reference lines
-          </button>
-        )}
-        {onOptions && (
-          <button className="text-link" onClick={onOptions}>
-            Gamma & options <ArrowRight size={15} />
-          </button>
+        {!compact && (
+          <>
+            <button
+              className="btn"
+              aria-label="Fibonacci levels"
+              aria-pressed={overlay}
+              onClick={() => setOverlay(!overlay)}
+            >
+              <Layers size={15} /> Fibonacci
+            </button>
+            <Help
+              label="Price reference levels"
+              trigger={
+                <>
+                  <Info size={15} />
+                </>
+              }
+            >
+              Fibonacci levels divide a historical price range into reference
+              points. They are not forecasts or confirmed support. The automatic
+              calculation uses the last 63 valid completed daily observations;
+              changing the chart period does not change those anchors. Open
+              Technicals for custom anchors, moving averages, momentum,
+              volatility and volume studies.
+            </Help>
+            {!overlay && references.length > 0 && (
+              <button
+                type="button"
+                className="btn"
+                aria-pressed={showReferences}
+                onClick={() => setShowReferences((shown) => !shown)}
+              >
+                Reference lines
+              </button>
+            )}
+            {onOptions && (
+              <button className="text-link" onClick={onOptions}>
+                Gamma & options <ArrowRight size={15} />
+              </button>
+            )}
+          </>
         )}
       </div>
       <PriceChart
@@ -110,9 +116,11 @@ export default function PriceStudyChart({
         style={style}
         contrast={contrast}
         referenceValuesInLegend={!overlay}
-        levels={overlay ? levels : showReferences ? references : []}
+        levels={
+          compact ? [] : overlay ? levels : showReferences ? references : []
+        }
       />
-      {!overlay && references.length > 0 && (
+      {!compact && !overlay && references.length > 0 && (
         <details className={s.referenceDetails} open>
           <summary>
             Reference prices{!showReferences && " · not plotted"}
@@ -131,7 +139,7 @@ export default function PriceStudyChart({
         <summary>Price range & completed volume</summary>
         <StockFacts research={research} priceContext />
       </details>
-      {overlay && (
+      {!compact && overlay && (
         <p className="signal-fib-caption">
           {fib
             ? `Range ${amount(fib.low, research.quote.currency)} (${dateLabel(fib.lowDate)}) to ${amount(fib.high, research.quote.currency)} (${dateLabel(fib.highDate)}). ${fib.direction === "up" ? "Pullbacks measured down from high." : "Rebounds measured up from low."}`

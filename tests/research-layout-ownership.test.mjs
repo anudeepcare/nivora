@@ -41,7 +41,7 @@ test("Atlas keeps its observed price chart outside collapsed secondary evidence"
   );
   assert.match(
     atlas,
-    /<div className=\{cockpit.primaryChart\}>\{chart\}<\/div>/,
+    /<CleanResearchOverview[\s\S]*?chart=\{chart\}/,
   );
   const detail = atlas.slice(atlas.indexOf("<details"));
   assert.doesNotMatch(detail, /chart=\{chart\}/);
@@ -77,10 +77,10 @@ test("Technical chart precedes interpretation and supplementary facts", () => {
     source.indexOf('{tab === "Pace"'),
   );
   assert.doesNotMatch(technical, /<h2>Technicals<\/h2>|Chart interval/);
-  assert.equal((source.match(/\{evidenceToolbar\}/g) || []).length, 1);
+  assert.equal((source.match(/data-research-nav="primary"/g) || []).length, 1);
   assert.doesNotMatch(source, /<details className=\{cockpit.facts\}>/);
   assert.match(
     source,
-    /const evidenceToolbar =\s*supportingSections.length > 1/,
+    /aria-label="Additional research tools"/,
   );
 });

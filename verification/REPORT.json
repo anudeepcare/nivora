@@ -1,0 +1,17 @@
+{
+  "release": "R64-clean-research-candidate",
+  "date": "2026-12-23",
+  "releaseApproved": false,
+  "baseline": "R63 aligned web/PWA source",
+  "liveComparison": {"verifiedTickers":["NBIS","IREN","APP","NFLX","ZETA","FPS"],"completed":6,"requested":50,"largerBatch":"timed out; no results claimed","independentFilingAudit":"pending"},
+  "controlledRegression": {"tests":50,"passed":50,"failed":0,"input":"synthetic MSFT preview fixture with ten controlled conditions repeated across 50 ticker labels; not live market data"},
+  "targetedRegression": {"tests":90,"passed":90,"failed":0,"includesControlledRegression":true},
+  "initialBroadRegression": {"tests":3065,"passed":3040,"failed":25,"scope":"initial redesign before subsequent targeted fixes","finalFullSuite":"not rerun"},
+  "typescript": "passed on initial candidate",
+  "lint": "passed on initial candidate",
+  "build": "Next.js optimized compilation succeeded with a CSS compatibility warning; full final build not yet verified",
+  "visualBrowser": "not verified; local Chromium executable missing",
+  "nativeIOS": "unchanged",
+  "deployed": false,
+  "notes": "See docs/R64-RESEARCH-RESET.md. No forecast accuracy or competitor superiority claim. Final source candidate requires release validation."
+}

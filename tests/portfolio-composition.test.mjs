@@ -13,8 +13,8 @@ test("allocation shows scoped concentration and accessible on-demand sector cont
       source.indexOf("reference.capitalOverview}"),
   );
   assert.ok(
-    source.indexOf("reference.capitalOverview}") <
-      source.indexOf("portfolio-holdings-panel"),
+    source.indexOf("portfolio-holdings-panel") <
+      source.indexOf("reference.capitalOverview}"),
   );
   assert.match(source, /aria-label="Sector and crypto exposure groups"/);
 });

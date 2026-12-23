@@ -324,7 +324,8 @@ function researchMarkup(issues = [], options = {}) {
   bindings.headerPaceStyles = new Proxy({}, { get: (_, key) => String(key) });
   bindings.workspacePaceStyles = { palette: "pace-palette" };
   bindings.currentPace = currentPace;
-  bindings.ReferenceAtlas = () =>
+  bindings.clean = new Proxy({}, { get: (_, key) => String(key) });
+  bindings.CleanResearchOverview = () =>
     React.createElement("section", { "data-reference-atlas": true });
   bindings.tabVisuals = { root: "research-tab-visuals" };
   bindings.plaidResearch = { root: "research-plaid" };

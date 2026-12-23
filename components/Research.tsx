@@ -1,18 +1,18 @@
 "use client";
 import PanelProgress from "./PanelProgress";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import ResearchOpening, { openResearch } from "./ResearchOpening";
 import headerPaceStyles from "./ResearchHeaderPace.module.css";
 import workspacePaceStyles from "./WorkspacePace.module.css";
-import { currentPace } from "@/lib/current-pace";
 import { navigateSelection } from "@/lib/selection-navigation";
+import { currentPace } from "@/lib/current-pace";
 import {
-  researchLenses,
   lensForSection,
   supportsResearchSection,
 } from "@/lib/reference-navigation";
 import cockpit from "./ReferenceCockpit.module.css";
-import ReferenceAtlas from "./ReferenceAtlas";
+import CleanResearchOverview from "./CleanResearchOverview";
+import clean from "./CleanResearchOverview.module.css";
 import ResearchWorkspace from "./ResearchWorkspace";
 import { useWorkspacePreferences } from "./WorkspacePreferences";
 import { customerText } from "@/lib/customer-language";
@@ -23,10 +23,7 @@ import { FeatureGate, useAccess } from "./Access";
 import FreeSnapshot from "./FreeSnapshot";
 import type { Feature } from "@/lib/access-policy";
 import StockFacts, { QuoteContext } from "./StockFacts";
-import {
-  ResearchModeSwitch,
-  useResearchPreferences,
-} from "./ResearchPreferences";
+import { useResearchPreferences } from "./ResearchPreferences";
 import { researchTabTarget } from "@/lib/research-interaction";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -100,20 +97,7 @@ import {
 } from "react";
 import { researchLink } from "@/lib/approved-workspace";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Bookmark,
-  RefreshCw,
-  LayoutDashboard,
-  Building2,
-  Scale,
-  ChartCandlestick,
-  Users,
-  Newspaper,
-  SlidersHorizontal,
-  Layers,
-  BriefcaseBusiness,
-  LineChart,
-} from "lucide-react";
+import { Bookmark, RefreshCw, ChartCandlestick, LineChart } from "lucide-react";
 import type {
   Research as ResearchData,
   Candle,
@@ -165,7 +149,6 @@ const AnalystRatings = dynamic(() => import("./AnalystRatings"), {
   loading: () => <PanelProgress label="Loading ratings" />,
 });
 
-import OverviewContext from "./OverviewContext";
 const OptionsPositioningOverview = dynamic(
   () => import("./OptionsPositioningOverview"),
 );
@@ -192,42 +175,6 @@ const ranges = [
   "5Y",
   "ALL",
 ] as const;
-const tabPresentation = {
-  Snapshot: { label: "Decision atlas", icon: LayoutDashboard },
-  Financials: { label: "Business", icon: Building2 },
-  Valuation: { label: "Valuation", icon: Scale },
-  Technicals: { label: "Technicals", icon: ChartCandlestick },
-  Analysts: { label: "Targets & estimates", icon: Users },
-  Options: { label: "Options", icon: Layers },
-  Thesis: { label: "Case & ownership", icon: BriefcaseBusiness },
-  News: { label: "News & earnings", icon: Newspaper },
-  Advanced: { label: "Indicators & tools", icon: SlidersHorizontal },
-  Pace: { label: "Pace", icon: ChartCandlestick },
-};
-function ResearchTabIcon({
-  section,
-}: {
-  section: keyof typeof tabPresentation;
-}) {
-  if (section === "Pace")
-    return (
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinejoin="round"
-      >
-        <path d="M2 10 7 4h10l5 6-10 11Z M2 10h6l2-3 3 7 2-4h7" />
-      </svg>
-    );
-  const Icon = tabPresentation[section].icon;
-  return <Icon size={16} aria-hidden="true" />;
-}
-
 export default function Research({ symbol }: { symbol: string }) {
   const { access } = useAccess();
   const workspacePreferences = useWorkspacePreferences();
@@ -416,18 +363,6 @@ export default function Research({ symbol }: { symbol: string }) {
   // Keep navigation choices local to this mounted company workspace.
   type Section = (typeof tabs)[number];
   const [choices, setChoices] = useState<Record<string, number>>({});
-  const [lastAtlas, setLastAtlas] = useState<{
-    symbol: string;
-    section: Section;
-  }>();
-  useEffect(() => {
-    if (lensForSection(tab)?.label === "Atlas")
-      setLastAtlas((prev) =>
-        prev?.symbol === symbol && prev.section === tab
-          ? prev
-          : { symbol, section: tab },
-      );
-  }, [symbol, tab]);
   useEffect(() => {
     if (!reviewingNote || tab !== "Thesis" || !r?.company.symbol) return;
     const target = noteTarget.current;
@@ -443,15 +378,13 @@ export default function Research({ symbol }: { symbol: string }) {
         setChoices((previous) => ({ ...previous, [id]: index })),
     };
   }
-  const [backTab, rememberTab] = useState<{
-    ticker: string;
-    section: Section;
-  }>();
   const researchNavigation = useRef<HTMLElement>(null);
   const revealSelection = useCallback(() => {
     const navigation = researchNavigation.current;
     if (!navigation) return;
-    const secondary = navigation.parentElement?.querySelector('[data-research-nav="secondary"]');
+    const secondary = navigation.parentElement?.querySelector(
+      '[data-research-nav="secondary"]',
+    );
     const reveal = (navigation: HTMLElement) => {
       if (navigation.scrollWidth <= navigation.clientWidth) return;
       const selected = navigation.querySelector<HTMLElement>(
@@ -461,7 +394,9 @@ export default function Research({ symbol }: { symbol: string }) {
       const frame = navigation.getBoundingClientRect();
       const item = selected.getBoundingClientRect();
       const picker = navigation.querySelector<HTMLElement>(".lens-picker");
-      const end = picker?.offsetWidth ? picker.getBoundingClientRect().left : frame.right;
+      const end = picker?.offsetWidth
+        ? picker.getBoundingClientRect().left
+        : frame.right;
       if (item.left < frame.left || item.right > end)
         navigation.scrollLeft +=
           item.left - frame.left - (end - frame.left - item.width) / 2;
@@ -499,7 +434,6 @@ export default function Research({ symbol }: { symbol: string }) {
     anchor?: "peer-comparison",
   ) => {
     if (next !== tab) {
-      rememberTab({ ticker: symbol, section: tab });
       setExpandedCompany(null);
     }
     if (next === "Technicals" || next === "Snapshot")
@@ -517,6 +451,7 @@ export default function Research({ symbol }: { symbol: string }) {
       scrollFrame.current = undefined;
       if (anchor === "peer-comparison") {
         const target = document.getElementById(anchor);
+        if (target instanceof HTMLDetailsElement) target.open = true;
         target?.focus({ preventScroll: true });
         target?.scrollIntoView({
           block: "start",
@@ -620,29 +555,6 @@ export default function Research({ symbol }: { symbol: string }) {
   const crypto = r.company.assetType === "crypto",
     saved = workspace?.watchlist.some((x) => x.symbol === symbol);
   const activeLens = lensForSection(tab)!;
-  const availableLenses = researchLenses.filter((lens) =>
-    lens.sections.some((section) => visible.includes(section)),
-  );
-  const activeIndex = availableLenses.findIndex(
-    (lens) => lens.label === activeLens.label,
-  );
-  const previousLens = availableLenses[activeIndex - 1];
-  const nextLens = availableLenses[activeIndex + 1];
-  function destination(lens: (typeof availableLenses)[number]) {
-    if (
-      lens.label === "Atlas" &&
-      lastAtlas?.symbol === symbol &&
-      visible.includes(lastAtlas.section)
-    )
-      return lastAtlas.section;
-    return (
-      lens.sections.find((section) => visible.includes(section)) ??
-      lens.sections[0]
-    );
-  }
-  const supportingSections = activeLens.sections.filter((section) =>
-    visible.includes(section),
-  );
   const intervalControls =
     tab === "Technicals" ? (
       <div className="segments" aria-label="Chart interval">
@@ -706,6 +618,7 @@ export default function Research({ symbol }: { symbol: string }) {
           range={frequency === "Daily" ? range : `${range} ${frequency}`}
           style={style}
           contrast={tab === "Snapshot"}
+          compact={tab === "Snapshot"}
         />
       ) : (
         <>
@@ -849,49 +762,6 @@ export default function Research({ symbol }: { symbol: string }) {
       </Help>
     </div>
   );
-  const evidenceToolbar =
-    supportingSections.length > 1 ? (
-      <nav
-        className={`${cockpit.supporting} auryn-view-tabs research-compact-tabs`}
-        data-research-nav="secondary"
-        data-selection-navigation
-        onKeyDown={(event) => navigateSelection(event)}
-        aria-label={`${activeLens.label} evidence`}
-      >
-        {supportingSections.flatMap((section) => {
-          const option = (
-            <button
-              key={section}
-              aria-current={tab === section ? "page" : undefined}
-              onClick={() => switchTab(section)}
-            >
-              <ResearchTabIcon section={section} />
-              {section === "Snapshot"
-                ? "Overview"
-                : section === "Analysts"
-                  ? "Analysts"
-                  : tabPresentation[section].label}
-            </button>
-          );
-          if (
-            section !== "Snapshot" ||
-            r.company.assetType !== "stock" ||
-            !access.features.overview
-          )
-            return [option];
-          return [
-            option,
-            <button
-              key="peer-link"
-              type="button"
-              onClick={() => switchTab("Snapshot", "peer-comparison")}
-            >
-              Peers
-            </button>,
-          ];
-        })}
-      </nav>
-    ) : null;
   return (
     <article
       className={`research-page approved-research-page ${cockpit.root} ${plaidResearch.root}`}
@@ -1091,137 +961,102 @@ export default function Research({ symbol }: { symbol: string }) {
       {resource.error && <Notice error>{resource.error}</Notice>}
       <span aria-hidden="true" className={cockpit.railStart} />
       <nav
-        className={cockpit.lenses}
+        className={clean.nav}
         aria-label="Research sections"
         ref={researchNavigation}
         data-research-nav="primary"
+        data-selection-navigation=""
         onKeyDown={(event) => navigateSelection(event)}
       >
-        <div
-          className={cockpit.phoneSections}
-          onKeyDown={(event) => event.stopPropagation()}
-        >
-          <button
-            type="button"
-            className={cockpit.step}
-            disabled={!previousLens}
-            aria-label={
-              previousLens
-                ? "Previous section, " + previousLens.label
-                : "Previous section"
-            }
-            onClick={() => previousLens && switchTab(destination(previousLens))}
-          >
-            <ChevronLeft size={19} aria-hidden="true" />
-          </button>
-          <label
-            className="lens-picker"
-            data-other={
-              activeLens.label !== "Atlas" && activeLens.label !== "Pace"
-            }
-          >
-            <span aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7">
-                <rect x="2" y="2" width="6" height="6" rx="1.4"/>
-                <rect x="12" y="2" width="6" height="6" rx="1.4"/>
-                <rect x="2" y="12" width="6" height="6" rx="1.4"/>
-                <rect x="12" y="12" width="6" height="6" rx="1.4"/>
-              </svg>
-            </span>
-            <select
-              aria-label="Research section"
-              value={activeLens.label}
-              onChange={(event) => {
-                const next = availableLenses.find(
-                  (lens) => lens.label === event.target.value,
-                );
-                if (next) switchTab(destination(next));
-              }}
-            >
-              {availableLenses.map((lens) => (
-                <option key={lens.label} value={lens.label}>
-                  {lens.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className={cockpit.step}
-            disabled={!nextLens}
-            aria-label={
-              nextLens ? "Next section, " + nextLens.label : "Next section"
-            }
-            onClick={() => nextLens && switchTab(destination(nextLens))}
-          >
-            <ChevronRight size={19} aria-hidden="true" />
-          </button>
-        </div>
-        {availableLenses
-          .map((lens) => (
+        {(
+          [
+            ["Snapshot", "Overview"],
+            ["Financials", "Financials"],
+            ["Valuation", "Valuation"],
+            ["Pace", "Pace"],
+            ["News", "Activity"],
+          ] as const
+        )
+          .filter(([section]) => visible.includes(section))
+          .map(([section, label]) => (
             <button
-              key={lens.label}
-              data-section={lens.sections[0]}
-              aria-current={
-                activeLens.label === lens.label ? "page" : undefined
-              }
-              aria-controls={
-                destination(lens) === "Snapshot"
-                  ? "research-overview"
-                  : "research-content"
-              }
-              onClick={() => switchTab(destination(lens))}
+              key={section}
+              type="button"
+              data-section={section}
+              aria-current={tab === section ? "page" : undefined}
+              onClick={() => switchTab(section)}
             >
-              <ResearchTabIcon section={lens.sections[0]} />
-              {lens.label}
+              {label}
             </button>
           ))}
-        <button type="button" aria-controls="ask-auryn" onClick={()=>{
-          const desk=document.querySelector<HTMLDetailsElement>("#ask-auryn");
-          if(desk){desk.open=true;desk.querySelector("summary")?.focus({preventScroll:true});desk.scrollIntoView({block:"start"});}
-        }}>Ask</button>
+        <select
+          aria-label="Additional research tools"
+          value={
+            (
+              [
+                "Analysts",
+                "Technicals",
+                "Thesis",
+                "Advanced",
+                "Options",
+              ] as Section[]
+            ).includes(tab)
+              ? tab
+              : ""
+          }
+          onChange={(e) => {
+            const next = visible.find((s) => s === e.target.value);
+            if (next) switchTab(next);
+          }}
+        >
+          <option value="" disabled>
+            Research tools
+          </option>
+          {(
+            [
+              ["Analysts", "Analyst forecasts"],
+              ["Technicals", "Technicals"],
+              ["Thesis", "Ownership"],
+              ["Advanced", "Indicators"],
+              ["Options", "Options"],
+            ] as const
+          )
+            .filter(([section]) => visible.includes(section))
+            .map(([section, label]) => (
+              <option key={section} value={section}>
+                {label}
+              </option>
+            ))}
+        </select>
       </nav>
-      {backTab?.ticker === symbol &&
-        visible.includes(backTab.section) &&
-        backTab.section !== tab && (
-          <button
-            className="button"
-            data-return-lens=""
-            style={{width:"fit-content",justifySelf:"start",border:0,background:"transparent"}}
-            type="button"
-            onClick={() => switchTab(backTab.section)}
-          >
-            ← Back to{" "}
-            {lensForSection(backTab.section)?.label ?? backTab.section}
-          </button>
-        )}
-      {evidenceToolbar}
       <div id="research-overview" hidden={tab !== "Snapshot"}>
         {(tab === "Snapshot" || retainedCharts.includes("Snapshot")) && (
           <FeatureGate
             feature="overview"
             fallback={<FreeSnapshot research={r} />}
           >
-            <ReferenceAtlas
+            <CleanResearchOverview
               research={r}
+              chart={chart}
               fiscalEnd={fiscalEnd}
               onTab={switchTab}
               asOf={headerPaceNow}
+              onPeers={() => switchTab("Snapshot", "peer-comparison")}
             />
             {r.company.assetType === "stock" && (
-              <div
+              <details
                 id="peer-comparison"
                 tabIndex={-1}
                 className={cockpit.peerTarget}
               >
+                <summary>Peer comparison</summary>
                 <PeerPerformance
                   key={r.company.symbol}
                   research={r}
                   active={tab === "Snapshot"}
                 />
-              </div>
+              </details>
             )}
-            <div className={cockpit.primaryChart}>{chart}</div>
           </FeatureGate>
         )}
       </div>
@@ -1229,7 +1064,7 @@ export default function Research({ symbol }: { symbol: string }) {
         className={`signal-research-panel ${tabVisuals.root}`}
         data-research-section={tab}
         hidden={tab === "Snapshot"}
-        aria-label={tabPresentation[tab].label}
+        aria-label={tab}
       >
         <div
           id="research-content"

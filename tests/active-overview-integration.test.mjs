@@ -297,9 +297,10 @@ test("active Atlas has one leading navigation and no appended legacy decision fe
     s,
     /<DecisionOverview|Decision context & supporting inputs/,
   );
-  assert.equal((s.match(/\{evidenceToolbar\}/g) || []).length, 1);
+  assert.equal((s.match(/data-research-nav="primary"/g) || []).length, 1);
   assert.ok(
-    s.indexOf("{evidenceToolbar}") < s.indexOf('id="research-overview"'),
+    s.indexOf('data-research-nav="primary"') <
+      s.indexOf('id="research-overview"'),
   );
   const companyFactsHelp = s.match(
     /<Help label="Company facts and source dates">([\s\S]*?)<\/Help>/,
@@ -307,7 +308,7 @@ test("active Atlas has one leading navigation and no appended legacy decision fe
   assert.ok(companyFactsHelp, "Company facts retain their named disclosure");
   assert.match(companyFactsHelp[1], /<StockFacts research=\{r\} \/>/);
   assert.match(companyFactsHelp[1], /r\.company\.name/);
-  assert.match(s, /<ReferenceAtlas\s+research=\{r\}/);
+  assert.match(s, /<CleanResearchOverview\s+research=\{r\}/);
   assert.match(s, /<DecisionWorkspace/);
   assert.match(s, /<DecisionWatch/);
 });
