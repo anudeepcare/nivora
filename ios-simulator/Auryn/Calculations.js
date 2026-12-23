@@ -10365,12 +10365,16 @@ function assessDecision(x) {
         return x.record?.business === "fail"
             ? { action: x.operatingBurn === true ? (x.ownsPosition ? "Reduce" : "Avoid") : "Review", code: "record" }
             : { action: "Review", code: "business" };
+    // A malformed zone must never fall through to the valuation-only entry rule.
+    if (x.confirmedPace != null && (!Number.isInteger(x.confirmedPace) ||
+        x.confirmedPace < 0 || x.confirmedPace > 4))
+        return { action: "Review", code: "history" };
     if (x.confirmedPace === 0)
         return { action: x.ownsPosition ? "Hold" : "Wait", code: "pace" };
     if (x.confirmedPace === 1 &&
         x.record?.business === "pass" &&
         x.record.uptrend &&
-        x.value !== "expensive" &&
+        (x.value === "fair" || x.value === "attractive") &&
         !x.extended)
         return { action: x.ownsPosition ? "Add" : "Buy", code: "trend" };
     if (x.confirmedPace === 1)

@@ -1181,6 +1181,8 @@ struct SourcedAnswer: View {
             if let calculation = answer["calculation"].string {
                 Text(calculation).font(.body).fixedSize(horizontal: false, vertical: true)
                 Caption("Calculated from the reported figures. AI commentary unavailable.")
+            } else if !insights.isEmpty {
+                Caption("Only AURYN calculations are available. AI commentary could not be verified.")
             } else if let reason = answer["limitations"].list.first?.string, reason.hasPrefix("The latest quarter lacks") {
                 Caption(reason)
             } else { Caption("The AI answer could not be verified. These are source records only.") }

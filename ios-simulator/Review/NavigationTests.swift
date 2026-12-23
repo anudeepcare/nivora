@@ -156,6 +156,11 @@ final class NavigationTests: XCTestCase {
         tap(app.buttons["entry.device"].firstMatch, in: app)
         find(protect, in: app)
         reveal(remember, in: app, hittable: true)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { element, _ in
+            guard let control = element as? XCUIElement else { return false }
+            return control.isHittable && control.isEnabled
+        }, object: remember)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 6), .completed)
         let original = remember.value as? String
         XCTAssertTrue(original == "0" || original == "1")
         toggle(remember, in: app, to: original == "1" ? "0" : "1")
