@@ -31,7 +31,7 @@ export default function MarketSummary() {
               <>
                 Generated{" "}
                 <time dateTime={data.generatedAt}>
-                  {marketTime(data.generatedAt)}
+                  {marketTime(data.generatedAt, false, true)}
                 </time>
               </>
             ) : (
@@ -55,8 +55,8 @@ export default function MarketSummary() {
             <summary>Source and coverage</summary>
             <p className={s.note}>
               SentiSense served this session summary at{" "}
-              {marketTime(data.servedAt)}. Received{" "}
-              {marketTime(data.receivedAt)}. The server caches responses for 15
+              {marketTime(data.servedAt, false, true)}. Received{" "}
+              {marketTime(data.receivedAt, false, true)}. The server caches responses for 15
               minutes. The loaded view may be older. Checking for updates can
               return the same report. Coverage varies and third-party citations
               are unverified.

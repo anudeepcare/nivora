@@ -764,3 +764,13 @@
  }
  :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] > button[data-section] svg {display:none!important}
 }
+
+/* Fade only edges that lead to additional sections. */
+@media (max-width: 767px) and (forced-colors: none) {
+  .root .lenses[data-research-nav="primary"]:not(:focus-visible):not(:has(:focus-visible)) {
+    mask-image: linear-gradient(to right, transparent, black var(--start, 0px),
+      black calc(100% - var(--end, 0px)), transparent);
+  }
+  .root .lenses[data-before] { --start: 16px; }
+  .root .lenses[data-after] { --end: 20px; }
+}

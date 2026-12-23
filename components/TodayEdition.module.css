@@ -1912,3 +1912,18 @@
     display: none;
   }
 }
+:global(#auryn-app main#content) .page .session [data-move-coverage] {
+  display: block !important;
+  grid-column: 1 / -1;
+  font-size: .78rem;
+  line-height: 1.4;
+  color: inherit;
+}
+
+@media (max-width: 767px) {
+  :global(#auryn-app main#content) .page .moverGroup .leaders a[data-move] > strong {
+    min-width: 0;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -7,6 +7,8 @@
   min-width: 0;
 }
 .root header {
+  min-width: 0;
+  flex-wrap: wrap;
   display: flex;
   justify-content: space-between;
   align-items: baseline;

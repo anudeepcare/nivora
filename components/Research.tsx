@@ -476,10 +476,23 @@ export default function Research({ symbol }: { symbol: string }) {
   useEffect(() => {
     const navigation = researchNavigation.current;
     if (!navigation) return;
-    const observer = new ResizeObserver(revealSelection);
+    const updateEdges = () => {
+      const remaining = navigation.scrollWidth - navigation.clientWidth - navigation.scrollLeft;
+      navigation.toggleAttribute("data-before", navigation.scrollLeft > 1);
+      navigation.toggleAttribute("data-after", remaining > 1);
+    };
+    const observer = new ResizeObserver(() => {
+      revealSelection();
+      updateEdges();
+    });
+    navigation.addEventListener("scroll", updateEdges, { passive: true });
+    updateEdges();
     observer.observe(navigation);
     for (const child of navigation.children) observer.observe(child);
-    return () => observer.disconnect();
+    return () => {
+      navigation.removeEventListener("scroll", updateEdges);
+      observer.disconnect();
+    };
   }, [revealSelection, r?.company.symbol]);
   // Keep chart instances and their zoom intact. Only the latest selection can
   // reposition the desk, even on rapid taps.

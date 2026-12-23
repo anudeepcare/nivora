@@ -775,6 +775,9 @@ function Login({ initialError }: { initialError: string }) {
         </div>
       </header>
       <section className={experience.main} aria-label="Account access">
+        <div data-access-art="" aria-hidden="true">
+          <img src="/auryn-layers.svg" width="600" height="474" alt="" />
+        </div>
         <div
           className={`mp-auth-panel ${mode === "reset" ? "mp-reset-panel" : ""}`}
         >

@@ -129,7 +129,7 @@ function Activity({ days }: { days: number }) {
         <p className={s.note}>
           Received{" "}
           <time dateTime={data.receivedAt} title={data.receivedAt}>
-            {marketTime(data.receivedAt)}
+            {marketTime(data.receivedAt, false, true)}
           </time>
           . The server caches results for 15 minutes. This page may be older.
           The provider supplies no update time.

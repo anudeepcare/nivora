@@ -1,4 +1,4 @@
-# AURYN Web and PWA R59
+# AURYN Web and PWA R60
 Preproduction UX review. Project files at archive root. Keep your existing environment configuration. No database or native changes.
 Install with npm ci, then npm run build.
 For local browser checks use AURYN_ENABLE_PREVIEW=true npm run dev -- --hostname 127.0.0.1 --port 3196

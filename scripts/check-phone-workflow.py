@@ -37,6 +37,12 @@ with sync_playwright() as pw:
                 capture('condition')
                 toggle.click()
             if route=='portfolio':
+                item = page.locator('[data-position-detail]').first
+                item.locator('summary').click()
+                item.locator('[data-holding-actions]').wait_for()
+                capture('position-expanded')
+                item.locator('summary').click()
+                capture('position-list')
                 rows = page.locator('summary').filter(has_text=r'Portfolio X-ray')
                 rows.first.wait_for()
                 heights = []

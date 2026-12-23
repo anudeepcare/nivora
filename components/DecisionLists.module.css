@@ -1002,3 +1002,31 @@
   }
 }
 :global(#auryn-app main#content) .watchlist .queue [data-watch-preview] {display:none!important}
+
+/* Keep the filters together when the tablet toolbar fits in one row. */
+@media (min-width: 540px) and (max-width: 900px) {
+  :global(#auryn-app main#content) .watchlist .movers {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  :global(#auryn-app main#content) .watchlist .movers > button {
+    flex: 1 1 auto !important;
+    max-width: none !important;
+    padding-inline: 6px !important;
+  }
+  :global(#auryn-app main#content) .watchlist [data-watch-tools][data-mixed=false] {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px !important;
+    grid-template-rows: auto !important;
+  }
+  :global(#auryn-app main#content) .watchlist [data-watch-tools][data-mixed=false] > button {
+    grid-area: 1 / 3 !important;
+  }
+  :global(#auryn-app main#content) .watchlist [data-watch-tools][data-mixed=false] > :global(#watch-query) {
+    grid-area: 1 / 1 !important;
+  }
+  :global(#auryn-app main#content) .watchlist [data-watch-tools][data-mixed=false] > :global(#watch-order) {
+    grid-area: 1 / 2 !important;
+  }
+}

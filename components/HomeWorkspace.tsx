@@ -395,6 +395,7 @@ function HomeOverview() {
   const heldMoves = breadth.filter((m) => heldSymbols.has(m.symbol));
   const canFilter = heldMoves.length > 0 && heldMoves.length < breadth.length;
   const filterActive = heldOnly && canFilter;
+  const sessionTotal = filterActive ? symbols.filter((s) => heldSymbols.has(s)).length : symbols.length;
   const sessionMoves = filterActive ? heldMoves : breadth;
   const largestMove = Math.max(
     0,
@@ -602,9 +603,10 @@ function HomeOverview() {
                     ),
                 )}
               </div>
-              {sessionMoves.length > advancing + declining && (
-                <small>
-                  {sessionMoves.length - advancing - declining} unchanged
+              {(sessionMoves.length < sessionTotal || sessionMoves.length > advancing + declining) && (
+                <small data-move-coverage="">
+                  {sessionMoves.length} of {sessionTotal} priced for this session
+                  {sessionMoves.length > advancing + declining && ` · ${sessionMoves.length - advancing - declining} unchanged`}
                 </small>
               )}
             </div>

@@ -205,12 +205,12 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
               {data.windowStart}–{data.windowEnd} · calendar day boundary:
               America/New_York. Session labels follow the provider; exact
               release times are not inferred. Snapshot received{" "}
-              {marketTime(data.retrievedAt)}.
+              {marketTime(data.retrievedAt, false, true)}.
             </p>
             <p className={s.note}>
               Provider snapshot built{" "}
               {data.generatedAt
-                ? marketTime(data.generatedAt)
+                ? marketTime(data.generatedAt, false, true)
                 : "at an unavailable time"}
               . Server snapshots are cached for 24 hours; this loaded view can
               be older. Check the receipt date above. Schedules may change
@@ -292,7 +292,7 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
                       <td data-field="Call details">
                         {e.callTime ? (
                           <time dateTime={e.callTime} title={e.callTime}>
-                            {marketTime(e.callTime)}
+                            {marketTime(e.callTime, false, true)}
                           </time>
                         ) : (
                           <span>Time not supplied</span>

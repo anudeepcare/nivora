@@ -1056,6 +1056,11 @@ function HoldingsTable({
                 </div>
               </div>
               {row.note && <p className={composition.phoneNote}>{row.note}</p>}
+              <details data-position-detail="">
+                <summary>
+                  <span>{cash ? "Balance details" : "Position details"}</span>
+                  {!cash && <span>{quantity ?? "—"} {p.assetType === "crypto" ? "units" : "shares"} · {percent(row.weight)} weight</span>}
+                </summary>
               {!cash && (
                 <>
                   <dl
@@ -1151,6 +1156,7 @@ function HoldingsTable({
                   {cash ? "Edit balance" : `Purchases (${row.lots.length})`}
                 </button>
               </div>
+              </details>
             </li>
           );
         })}
