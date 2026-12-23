@@ -565,9 +565,10 @@ html #auryn-app .product[data-shell][data-edition] {
       }
       & [aria-label="Today’s highlights"] [data-holding-impact] {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 4px 16px;
+        grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+        gap: 4px 24px;
         & strong {
+          justify-self: start;
           grid-column: 2;
           grid-row: 1 / 3;
           align-self: center;
@@ -602,10 +603,3 @@ html #auryn-app .product[data-shell][data-edition] {
   }
 }
 
-/* Shared AURYN prism edge. Keep underlying theme and semantic price colors. */
-.home-wealth-strip,[data-auryn-banner] {
-  border-top: 3px solid transparent;
-  border-image: linear-gradient(90deg,#343976,#7361d4 27%,#101633 51%,#094553 68%,#15b6a9 91%,#ffad42 91%) 1;
-}
-.auryn-more32{font:inherit;color:inherit;background:transparent;padding:8px;min-height:44px;max-width:165px;border:1px solid #8293ad55;border-radius:14px}
-@media(max-width:767px){.auryn-more32{display:none}}

@@ -134,3 +134,26 @@
 .workspace .inner>.tools {margin-top:20px;padding-top:12px;border-top:1px solid var(--line);align-items:center}
 .workspace .line[data-case]{display:grid;grid-template-columns:5ch minmax(0,1fr);gap:14px;align-items:baseline;font-variant-numeric:tabular-nums;padding:12px;border-bottom:1px solid var(--line)}
 .workspace .tools{justify-content:flex-end}
+
+.portfolioTools:empty {display:none}
+.portfolioTools {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ align-items:start;
+ gap:10px;
+}
+.portfolioTools > .ask {margin:0;min-width:0;border-radius:14px;padding:0 14px}
+.portfolioTools > .ask > summary {
+ display:flex;align-items:center;gap:8px;min-height:48px;
+ font:600 .94rem/1.35 var(--font-ui);
+}
+.portfolioTools > .ask > summary::after {margin-left:auto}
+.portfolioTools > .ask[open] {grid-column:1/-1;padding-bottom:12px}
+.portfolioTools:has(> details[open]) {grid-template-columns:minmax(0,1fr)}
+.portfolioTools .split > section {padding:8px 0;border:0;background:none}
+.portfolioTools .split {column-gap:24px}
+.portfolioTools .weight {grid-template-columns: minmax(62px,auto) minmax(0,1fr) 6ch;font-variant-numeric:tabular-nums}
+@media(max-width:767px) {
+ .portfolioTools {grid-template-columns:minmax(0,1fr);gap:6px}
+ .portfolioTools .split select {max-width:100%}
+}

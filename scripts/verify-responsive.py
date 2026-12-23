@@ -72,6 +72,15 @@ with sync_playwright() as p:
             response=page.goto(BASE+route,wait_until='domcontentloaded',timeout=90000)
             if not response.ok:raise ValueError(response.status)
             page.wait_for_load_state("load")
+            ready = {
+                "/preview/overview": ".approved-home",
+                "/preview/watchlist": "[data-watch-company]",
+                "/preview/portfolio": '[aria-label="Portfolio summary"]',
+                "/preview/research": "[data-saved-companies]",
+                "/preview/discover": "main h1"
+            }
+            if route in ready:
+                page.locator(ready[route]).first.wait_for(state="visible",timeout=30000)
             page.wait_for_timeout(400)
             if route=='/preview/research/MSFT':
                 page.locator('[data-company-mast]').first.wait_for(timeout=30000)

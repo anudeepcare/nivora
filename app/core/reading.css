@@ -1406,6 +1406,7 @@
     .product[data-shell][data-edition]
     main#content
     :is(
+      .approved-home [aria-label="Largest moves across your list"],
       .approved-research-page [aria-label="Decision Atlas"] > div:first-child,
       .approved-research-page .accumulation-desk-head,
       .approved-research-page [data-price-workbench],
@@ -1442,8 +1443,7 @@
     main#content
     .approved-home
     [aria-label="Largest moves across your list"] {
-    padding: 0;
-    gap: 0;
+    gap: 10px;
   }
   #auryn-app
     .product[data-shell][data-edition]

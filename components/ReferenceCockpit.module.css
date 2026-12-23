@@ -719,7 +719,7 @@
 @media(max-width:350px){
  .root .lenses[data-research-nav] .phoneSections {grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:760px){
+@media(max-width:767px){
  :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"]{
  display:grid!important;grid-template-columns:1fr 1fr minmax(0,1.45fr) 48px!important;gap:3px!important;align-items:center;
  }

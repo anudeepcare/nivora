@@ -247,46 +247,6 @@ export function Portfolio() {
         <WealthStrip state={state} portfolio className={reference.snapshot} />
       </div>
       <Coverage state={state} />
-      {quotes.ready && model.invested > 0 && (
-        <PortfolioLens
-          items={model.allocations}
-          missing={model.unpriced.length}
-        />
-      )}
-      {quotes.ready && model.invested > 0 && (
-        <details className={lensStyles.ask}>
-          <summary style={{ fontWeight: 650, cursor: "pointer" }}>
-            What if my holdings move?
-          </summary>
-          <p>
-            Apply one hypothetical change to all priced holdings. Cash, managed
-            balances, debt and unpriced holdings are excluded.
-          </p>
-          <label>
-            Price change · {shock}%
-            <input
-              type="range"
-              min="-50"
-              max="50"
-              step="1"
-              style={{
-                width: "100%",
-                minHeight: 44,
-                accentColor: "var(--portfolio-basket)",
-              }}
-              value={shock}
-              onChange={(e) => setShock(Number(e.target.value))}
-            />
-          </label>
-          <p aria-live="polite">
-            Change{" "}
-            <strong>{amount((model.invested * shock) / 100, "USD")}</strong> ·
-            Resulting holdings{" "}
-            <strong>{amount(model.invested * (1 + shock / 100), "USD")}</strong>
-          </p>
-          <p>Largest weights · {model.allocations.slice(0,5).map(x=>x.symbol+" "+x.weight.toFixed(1)+"%").join(" · ")}</p>
-        </details>
-      )}
       {quotes.ready && model.allocations.length > 0 && (
         <HoldingImpact
           items={model.allocations}
@@ -595,6 +555,48 @@ export function Portfolio() {
             )}
           </div>
         </section>
+      </div>
+      <div className={lensStyles.portfolioTools}>
+      {quotes.ready && model.invested > 0 && (
+        <PortfolioLens
+          items={model.allocations}
+          missing={model.unpriced.length}
+        />
+      )}
+      {quotes.ready && model.invested > 0 && (
+        <details className={lensStyles.ask}>
+          <summary style={{ fontWeight: 650, cursor: "pointer" }}>
+            All holdings scenario
+          </summary>
+          <p>
+            Apply one hypothetical change to all priced holdings. Cash, managed
+            balances, debt and unpriced holdings are excluded.
+          </p>
+          <label>
+            Price change · {shock}%
+            <input
+              type="range"
+              min="-50"
+              max="50"
+              step="1"
+              style={{
+                width: "100%",
+                minHeight: 44,
+                accentColor: "var(--portfolio-basket)",
+              }}
+              value={shock}
+              onChange={(e) => setShock(Number(e.target.value))}
+            />
+          </label>
+          <p aria-live="polite">
+            Change{" "}
+            <strong>{amount((model.invested * shock) / 100, "USD")}</strong> ·
+            Resulting holdings{" "}
+            <strong>{amount(model.invested * (1 + shock / 100), "USD")}</strong>
+          </p>
+          <p>Largest weights · {model.allocations.slice(0,5).map(x=>x.symbol+" "+x.weight.toFixed(1)+"%").join(" · ")}</p>
+        </details>
+      )}
       </div>
       <details className={reference.methodology}>
         <summary>About these values</summary>
