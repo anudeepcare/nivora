@@ -523,7 +523,7 @@ export function questionScope(
     )
       return;
     if (
-      /^(LAST|THE|OTHER|PRIOR|THIS|ITS|MY|PEERS|NET|CASH|DEBT|PRICE|SALES|P[0-4]|A|AN|NOW|WAIT|RISK|BASE|BEAR|BULL|EPS|FCF|AND|NEXT|PAST|BOOK|VALUE|AWARE)$/.test(
+      /^(LAST|THE|OTHER|PRIOR|THIS|ITS|MY|PEERS|NET|CASH|DEBT|PRICE|SALES|P[0-4]|A|AN|NOW|WAIT|RISK|BASE|BEAR|BULL|EPS|FCF|OCF|AND|NEXT|PAST|BOOK|VALUE|AWARE)$/.test(
         token,
       )
     )
@@ -544,7 +544,7 @@ export function questionScope(
   const cashPair =
     /\b(net income|net profit|earnings)\b/i.test(question) &&
     /\b(operating cash flow|cash flow from operations|ocf)\b/i.test(question) &&
-    !/\b(year|annual|ttm|historical|growth|trend|margin|quarters|quarter over quarter|previous|last year|q[1-4]|20\d\d|forecast|next|guidance|free cash flow|why|risk|debt)\b/i.test(
+    !/\b(years?|yoy|qoq|annual|ttm|historical|growth|trend|margin|quarters|quarter[ -]over[ -]quarter|previous|last year|q[1-4]|20\d\d|forecast|next|guidance|free cash flow|why|risk|debt)\b/i.test(
       question,
     );
   const move = question.match(
@@ -657,4 +657,39 @@ export function compareQuarter(
     );
   }
   return result.slice(0, 3);
+}
+
+// Use fiscal dates, not array offsets. Missing quarters and restatements must
+// never turn a partial history into a year-over-year headline.
+export function freeCashComparison(rows: Evidence[]) {
+  const inputs = rows.filter(r => /^(operatingCashFlow|capex) · .* · quarterly$/.test(r.label));
+  const dates = [...new Set(inputs.map(r => r.period))].sort().reverse();
+  const latest = dates[0];
+  if (!latest) return;
+  const prior = dates.filter(d => {
+    const days = (Date.parse(latest) - Date.parse(d)) / 86400000;
+    return days >= 357 && days <= 373;
+  });
+  if (prior.length !== 1) return;
+  function pair(date: string) {
+    const raw = inputs.filter(r => r.period === date);
+    const cash = raw.find(r => r.label.startsWith("operatingCashFlow ·"));
+    const spent = raw.find(r => r.label.startsWith("capex ·"));
+    if (raw.length !== 2 || !cash || !spent || cash.value == null || spent.value == null ||
+      !/^[A-Z]{3}$/.test(cash.unit) || cash.unit !== spent.unit ||
+      !cash.basis || cash.basis !== spent.basis || cash.start !== spent.start ||
+      !cash.start || cash.filed < date || spent.filed < date) return;
+    const days = (Date.parse(date) - Date.parse(cash.start)) / 86400000;
+    const value = cash.value - Math.abs(spent.value);
+    if (!(days >= 79 && days <= 100) || !Number.isFinite(value)) return;
+    return {value, unit:cash.unit, basis:cash.basis, rows:[cash,spent]};
+  }
+  const now = pair(latest), before = pair(prior[0]);
+  if (!now || !before || now.unit !== before.unit || now.basis !== before.basis) return;
+  const fmt = (n:number) => n.toLocaleString("en-US",{style:"currency",currency:now.unit,notation:"compact",maximumSignificantDigits:5});
+  const direction = now.value > before.value ? "rose" : now.value < before.value ? "fell" : "was unchanged";
+  return { rows:[...now.rows,...before.rows],
+    text:"Quarterly free cash flow " + direction + " year over year. " +
+      fmt(now.value) + " for " + latest + " vs " + fmt(before.value) + " for " + prior[0] +
+      ". Calculated as operating cash flow minus capital spending." };
 }

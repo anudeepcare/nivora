@@ -1672,13 +1672,13 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
 }
 #auryn-app main #ap-main#ap-main {
  --title:#1e223b;--body:#414762;--accent:#5841bb;--second:#076961;--edge:#23234a1c;--glaze:#ffffffb8;
- background:radial-gradient(ellipse at 89% 10%,#ffdec1,transparent 42%),linear-gradient(118deg,#fffdfa 2%,#f8f6ff 54%,#e1f5f2);
+ background:radial-gradient(ellipse at 89% 10%,#c4f4e9,transparent 45%),linear-gradient(118deg,#ffffff 2%,#f6f9ff 54%,#dddafb);
  border:1px solid var(--edge);border-radius:30px;margin:26px auto 20px;padding:clamp(28px,4.3vw,72px);
  color:var(--title);isolation:isolate;overflow:hidden;position:relative;
 }
 html[data-theme="dark"] #auryn-app main #ap-main#ap-main {
  --title:#f7f6ff;--body:#deddeb;--accent:#c6baff;--second:#8cead6;--edge:#ffffff28;--glaze:#ffffff12;
- background:radial-gradient(ellipse at 85% 12%,#74403b,transparent 46%),linear-gradient(125deg,#1c1c2b,#30233e 65%,#143f43);
+ background:radial-gradient(ellipse at 85% 12%,#184c52,transparent 46%),linear-gradient(125deg,#1c1c2b,#30233e 65%,#143f43);
 }
 #auryn-app main #ap-main#ap-main > svg{display:none}
 #auryn-app main #ap-main#ap-main h1#ap-hero-heading{font:680 clamp(3rem,5.6vw,5.4rem)/1.04 var(--font-ui);letter-spacing:-.045em;color:var(--title)}

@@ -1218,6 +1218,13 @@
 .atlas .tape {
   column-gap: var(--column-space, 20px);
 }
+.atlas .tape > button:has(.metricTrend) {
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+}
+.atlas .tape > button > strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .atlas .tape > button {
   align-content: start;
   row-gap: 4px;

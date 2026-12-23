@@ -455,6 +455,10 @@ test("actual Ask route enforces selected topics before acquisition and carries d
   assert.equal(modelInputs.length,beforeCash+1);
   assert.deepEqual(pair.facts.map(f=>f.id),["E1","E3"]);
   assert.match(pair.calculation,/were equal/);
+  assert.match(pair.insights[0], /2025-03-31 .*100% of net income/);
+  cashFacts[0].value=-42;
+  const loss=await (await POST(req(compare),context)).json();
+  assert.ok(!loss.insights.some(line=>line.includes("% of net income")));
   cashFacts[0].value=52;
   malformed=false;
   const rejectedPair=await (await POST(req("Compare net income and operating cash flow for the latest reported quarter."),context)).json();
@@ -474,6 +478,18 @@ test("actual Ask route enforces selected topics before acquisition and carries d
   assert.equal(new Set(pairReply.sources.map(s=>s.id)).size,pairReply.sources.length);
   assert.equal((await POST(req("Explain that",["one","two","three"]),context)).status,400);
   assert.equal((await POST(req("Compare TEST with"),context)).status,400);
+  cashFacts.length=0;
+  malformed=true;
+  for (const date of ["2025-03-31","2024-03-31"]) {
+    cashFacts.push(fact("O"+date,"operatingCashFlow",date),fact("C"+date,"capex",date));
+  }
+  const history=await (await POST(req("How has free cash flow changed over the last year?"),context)).json();
+  assert.equal(history.recordsOnly,true);
+  assert.deepEqual(history.sources.map(f=>f.id),cashFacts.map(f=>f.id));
+  cashFacts.forEach(f=>{f.start=f.period.slice(0,4)+"-01-01"; f.basis="Provider";f.value=f.id.startsWith("C")?-10:(f.period.startsWith("2025")?100:70)});
+  const yearly=await (await POST(req("How has TEST free cash flow changed year over year? Compare the same quarter last year and explain what changed."),context)).json();
+  assert.match(yearly.insights.join(" "),/\$90.*\$60/);
+  assert.equal(yearly.sources.length,4);
   cashFacts.length=0;
   malformed=false;
   hangResearch = true;

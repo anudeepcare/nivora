@@ -131,3 +131,15 @@ test("IREN three lots quarantine a 30x close and prefer a valid close over stale
  }
  assert.ok(Math.abs(run(12.56,13.50).move+9776)<1e-6);
 });
+
+test("a corrupt stock lot cannot poison the crypto move, or the reverse", () => {
+  for (const bad of ["IREN","BTC/USD"]) {
+    const good = bad === "IREN" ? "BTC/USD" : "IREN";
+    const result = portfolioDay([pos(bad,Number.MAX_VALUE),pos(good,2)],
+      {[bad]:q(12,-96.9),[good]:q(110,10)},NOW);
+    assert.equal(result.covered,1);
+    assert.equal(result.holdings,2);
+    assert.equal(result.value,220);
+    assert.ok(Math.abs(result.move-20)<1e-8);
+  }
+});

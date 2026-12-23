@@ -137,7 +137,7 @@ test("switching workspace tabs restores their own position; tapping the active t
     Scale: icon,
     HelpCircle: icon,
     ArrowUpRight: icon,
-    ChartNoAxesCombined: icon,
+    ChartColumn: icon, ChartNoAxesCombined: icon,
   });
   function links(node, href) {
     if (!node || typeof node !== "object") return [];

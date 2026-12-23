@@ -230,11 +230,6 @@ export default function AskAurynQuestion({
               <p>{answer.paceNote}</p>
             </div>
           )}
-          {answer.insights?.map((line, i) => (
-            <p className={styles.metric} key={i}>
-              {line}
-            </p>
-          ))}
           {move && (
             <div>
               <button type="button" onClick={() => setReveal(!reveal)}>
@@ -255,12 +250,17 @@ export default function AskAurynQuestion({
               )}
             </div>
           )}
+          {answer.insights?.map((line, i) => (
+            <p className={styles.metric} key={i}>
+              {line}
+            </p>
+          ))}
           {answer.recordsOnly && (
             <div role="status">
               <strong>What the records show</strong>
               <p>
-                {answer.paceNote || answer.insights?.length
-                  ? "AURYN calculations are shown above. AI commentary could not be verified."
+                {answer.paceNote || (!answer.calculation && answer.insights?.length)
+                  ? "Figures calculated by AURYN. AI commentary couldn’t be verified."
                   : answer.calculation
                     ? answer.calculation +
                       " Calculated from the reported figures. AI commentary unavailable."
@@ -282,11 +282,11 @@ export default function AskAurynQuestion({
             </p>
           )}
           {answer.claims.map((claim, index) => (
-            <div className={styles.claim} key={index}>
+            <div className={styles.claim} data-lead={index === 0} key={index}>
               {(index === 0 ||
                 claim.kind !== answer.claims[index - 1].kind) && (
                 <strong>
-                  {claim.kind === "interpretation"
+                  {index === 0 ? "In brief" : claim.kind === "interpretation"
                     ? "Why it matters"
                     : "Key takeaway"}
                 </strong>
@@ -392,7 +392,7 @@ export default function AskAurynQuestion({
               <p>No eligible evidence was available to answer this question.</p>
             )}
           <small>
-            {answer.claims.length ? "AI analysis" : "Report"}·{" "}
+            {answer.claims.length ? "AI analysis" : "Report"} ·{" "}
             {new Date(answer.generatedAt).toLocaleString()}.
           </small>
           {!initialQuestion && (

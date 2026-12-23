@@ -12,7 +12,7 @@ OUT = Path(os.getenv('AUDIT_DIR', 'responsive-results'))
 OUT.mkdir(parents=True, exist_ok=True)
 routes = re.findall(r'^        "(/[^"]*)",', Path('scripts/verify-edge-browser.mjs').read_text().split('for (const route of [')[1].split(']) {')[0], re.M)
 assert len(routes) >= 30
-sections = dict(Snapshot='Atlas', Financials='Business', Analysts='Targets', Pace='Pace',
+sections = dict(Snapshot='Atlas', Financials='Business', Analysts='Analysts', Pace='Pace',
                 Valuation='Scenarios', Technicals='Technicals', Thesis='Ownership',
                 News='Events', Advanced='Indicators', Options='Options')
 audit = r"""() => {
@@ -79,7 +79,7 @@ with sync_playwright() as p:
                     name=route+'/'+label
                     resize(1440)
                     if index in (1,2):
-                        page.locator('[data-research-nav=secondary] button:visible').nth(index).click()
+                        page.locator('[data-research-nav=secondary]').get_by_role('button', name=label, exact=True).click()
                     elif index:
                         page.locator('button[data-section='+key+']:visible').first.click()
                     page.locator('[data-research-section='+key+']').first.wait_for(state='attached')

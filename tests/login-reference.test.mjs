@@ -10,7 +10,7 @@ const css = fs.readFileSync(
   "utf8",
 );
 test("login keeps account controls without pretending illustration is live market evidence", () => {
-  for (const text of ["Sign in to Auryn", "Create your workspace"])
+  for (const text of ["Sign in to AURYN", "Create your workspace"])
     assert.ok(view.includes(text));
   assert.ok(!view.includes("APP entered your P4 zone"));
   assert.ok(view.includes("auth.signInWithPassword"));

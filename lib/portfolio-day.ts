@@ -57,6 +57,7 @@ export function portfolioDay(
     if (!q || q.currency !== "USD" || !finite(q.price) || q.price <= 0)
       continue;
     const worth = quantity * q.price;
+    if (!finite(worth) || !finite(value + worth)) continue;
     value += worth;
     priced++;
     const at = Date.parse(q.asOf ?? "");
@@ -74,6 +75,7 @@ export function portfolioDay(
     )
       continue;
     const before = close == null ? worth / (1 + change / 100) : quantity * close;
+    if (!finite(before) || before <= 0 || !finite(prior + before)) continue;
     coveredValue += worth;
     prior += before;
     newest = Math.max(newest, at);

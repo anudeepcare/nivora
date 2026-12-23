@@ -8,6 +8,8 @@ export type Evidence = {
   unit: string;
   period: string;
   filed: string;
+  start?: string | null;
+  basis?: string;
 };
 export type Claim = { text: string; evidenceIds: string[] };
 export type ReportBody = {
@@ -16,7 +18,7 @@ export type ReportBody = {
   risks: Claim[];
   watch: Claim[];
 };
-export function evidenceFor(research: Research): Evidence[] {
+export function evidenceFor(research: Research, cashHistory = false): Evidence[] {
   const day = research.retrievedAt.slice(0, 10),
     unique = new Map<string, Research["facts"][number]>();
   const facts = research.facts
@@ -47,7 +49,17 @@ export function evidenceFor(research: Research): Evidence[] {
     const key = [f.metric, f.start, f.end, f.unit, f.basis].join("|");
     if (!unique.has(key)) unique.set(key, f);
   }
-  return [...unique.values()].slice(0, 64).map((f, i) => ({
+  const rows = [...unique.values()];
+  // Preserve both inputs for up to two years of quarterly free cash flow.
+  // A date-only cutoff can otherwise exhaust the budget in three quarters.
+  if (cashHistory) {
+    const cash = rows.filter((f) => f.scope === "quarterly" &&
+      (f.metric === "operatingCashFlow" || f.metric === "capex"));
+    const dates = new Set([...new Set(cash.map((f) => f.end))].slice(0, 8));
+    const priority = new Set(cash.filter((f) => dates.has(f.end)));
+    rows.sort((a, b) => Number(priority.has(b)) - Number(priority.has(a)));
+  }
+  return rows.slice(0, 64).map((f, i) => ({
     id: `E${i + 1}`,
     label: `${f.metric} · ${f.end} · ${f.scope}`,
     url: f.sourceUrl,
@@ -55,6 +67,7 @@ export function evidenceFor(research: Research): Evidence[] {
     unit: f.unit,
     period: f.end,
     filed: f.filed,
+    ...(cashHistory ? {start:f.start, basis:f.basis} : {}),
   }));
 }
 export function validateReport(

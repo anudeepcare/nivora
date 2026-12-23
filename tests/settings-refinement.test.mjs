@@ -96,7 +96,7 @@ function shell(
     Scale: empty,
     HelpCircle: empty,
     ArrowUpRight: empty,
-    ChartNoAxesCombined: empty,
+    ChartColumn: empty, ChartNoAxesCombined: empty,
     SettingsSheet: "SettingsSheet",
   });
   return { tree: Shell({ page, children: "content" }), pushes, signOutCalls: () => signOutCalls };
@@ -169,7 +169,7 @@ function settings(demo, overrides = {}) {
     Bell: empty,
     Layers3: empty,
     Scale: empty,
-    ChartNoAxesCombined: empty,
+    ChartColumn: empty, ChartNoAxesCombined: empty,
     Notice: empty,
     ...navigation,
     ...overrides,

@@ -36,6 +36,7 @@ export type DecisionInput = {
   extended: boolean;
   distress: boolean;
   deterioration: boolean;
+  operatingBurn?: boolean;
   insolvency: boolean;
   /** Measured-record state (lib/evidence-odds.ts). Absent leaves the price-zone rules unchanged. */
   record?: {
@@ -172,20 +173,30 @@ export function assessDecision(x: DecisionInput): {
   // zone; sound businesses did best in an uptrend and worst after a deep fall.
   if (!supported)
     return x.record?.business === "fail"
-      ? { action: x.ownsPosition ? "Reduce" : "Avoid", code: "record" }
+      ? { action: x.operatingBurn === true ? (x.ownsPosition ? "Reduce" : "Avoid") : "Review", code: "record" }
       : { action: "Review", code: "business" };
+  // A malformed zone must never fall through to the valuation-only entry rule.
+  if (x.confirmedPace != null && (!Number.isInteger(x.confirmedPace) ||
+      x.confirmedPace < 0 || x.confirmedPace > 4))
+    return { action: "Review", code: "history" };
   if (x.confirmedPace === 0)
     return { action: x.ownsPosition ? "Hold" : "Wait", code: "pace" };
   if (
     x.confirmedPace === 1 &&
     x.record?.business === "pass" &&
     x.record.uptrend &&
-    x.value !== "expensive" &&
+    (x.value === "fair" || x.value === "attractive") &&
     !x.extended
   )
     return { action: x.ownsPosition ? "Add" : "Buy", code: "trend" };
   if (x.confirmedPace === 1)
     return { action: x.ownsPosition ? "Hold" : "Watch", code: "zone" };
+  // Review policy: a recovered trend can clear a deep drawdown only in
+  // completed P3/P4 with affirmative valuation and business evidence.
+  if (x.record?.deepFall && (x.confirmedPace === 3 || x.confirmedPace === 4) &&
+      x.record.business === "pass" && x.record.uptrend && !x.extended &&
+      (x.value === "fair" || x.value === "attractive"))
+    return { action: x.ownsPosition ? "Add" : "Buy", code: "trend" };
   if (
     x.record?.deepFall &&
     Number.isInteger(x.confirmedPace) &&
@@ -692,6 +703,7 @@ export function aurynDecision(
     !specialist && !strong && growth != null && growth >= 20;
   const decisionInputs = {
     growthCandidate,
+    operatingBurn,
     ownsPosition,
     growthEligible: growthAssessment.eligible,
     confirmedPace: pace.eligibleLevel,
@@ -730,17 +742,25 @@ export function aurynDecision(
     !reference ||
     !financialsUsable ||
     (pace.historicalLevel !== null && pace.level === null);
+  const blockers = [
+    pace.eligibleLevel === 2 && "P3 or P4 confirmation",
+    record?.business !== "pass" && "a passing business record",
+    !record?.uptrend && "a close above the 200-day average",
+    extended && "RSI below 75",
+    (value === "expensive" || value === "unassessed") && "a fair or attractive valuation",
+  ].filter(Boolean).join(", ");
   let headline = "The price needs a stronger margin of safety.";
   if (assessment.code === "trend")
     headline = "Business supported and the price trend is positive.";
   else if (assessment.code === "steady")
-    headline = "Business supported; wait for a deep fall to steady.";
+    headline = `Deep fall of 30% or more. Still needed: ${blockers}.`;
   else if (assessment.code === "growthReview")
     headline =
       "Revenue is growing rapidly. Check margins and funding before adding.";
   else if (assessment.code === "record")
-    headline =
-      "Losing money and burning cash; the record for stocks like this is poor.";
+    headline = operatingBurn
+      ? "Operating losses coincide with cash used in operations and negative free cash flow."
+      : "Operating losses and negative free cash flow warrant a funding review.";
   else if (action === "Buy" || action === "Add")
     headline =
       assessment.code === "accumulation"
@@ -925,10 +945,8 @@ export function aurynDecision(
         : "Revenue grew at least 20% over the comparable year, but operating margin and free cash flow were negative. Review capital spending and funding.",
     },
     record: {
-      label: "Poor record for this state",
-      detail: odds
-        ? odds.detail
-        : "Operations lose money and cash after investment is negative.",
+      label: operatingBurn ? "Operating cash burn" : "Funding review",
+      detail: headline,
     },
     trend: {
       label: `${actionLabel} · trend positive`,
@@ -939,7 +957,7 @@ export function aurynDecision(
     steady: {
       label: "Deep fall · wait",
       detail: odds
-        ? `The price is ${odds.offHigh.toFixed(0)}% below its one-year high. ${odds.detail} Wait for the fall to steady before adding.`
+        ? `The price is ${odds.offHigh.toFixed(0)}% below its one-year high. ${odds.detail} Recovery needs ${blockers}.`
         : "The price has fallen deeply from its one-year high. Wait for it to steady before adding.",
     },
     accumulation: {
@@ -970,8 +988,8 @@ export function aurynDecision(
     assessment.code === "steady" && odds
       ? {
           title: "Business passes · Deep drawdown",
-          why: `The latest close is ${odds.offHigh.toFixed(1)}% below the highest close in ${Math.min(252, r.history.filter((bar) => Number.isFinite(bar.close) && bar.close > 0).length)} sessions. At ${drawdownThreshold}% or more, the model pauses new entries even in a deep price zone.`,
-          next: `A drawdown under ${drawdownThreshold}% clears this check. Business and price conditions still apply.`,
+          why: `The latest close is ${odds.offHigh.toFixed(1)}% below the highest close in ${Math.min(252, r.history.filter((bar) => Number.isFinite(bar.close) && bar.close > 0).length)} sessions. The ${drawdownThreshold}% drawdown check is still active.`,
+          next: `This clears below ${drawdownThreshold}% drawdown. In completed P3/P4, recovery also qualifies above the 200-day average with a passing business record, fair or attractive value and no extension.`,
         }
       : assessment.code === "growthReview"
         ? {
@@ -982,7 +1000,9 @@ export function aurynDecision(
         : assessment.code === "record"
           ? {
               title: "Operating loss · Negative free cash flow",
-              why: "The company is losing money from operations and spending more on investment than operations generate. A lower price alone cannot resolve that.",
+              why: operatingBurn ? "Both operating income and operating cash flow are negative. The cash deficit starts before capital spending." :
+                p?.operatingCashFlow == null ? "Operating cash flow is unavailable. Check funding before interpreting negative free cash flow." :
+                "Operating cash flow is nonnegative, but capital spending exceeds it. Review investment funding and dilution.",
               next: "Check the next report for positive operating margin or free cash flow. Either would clear this specific test.",
             }
           : assessment.code === "funding" || assessment.code === "insolvency"

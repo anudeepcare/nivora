@@ -134,6 +134,15 @@ for (const q of [
 for (const q of [
   "Compare annual net income and operating cash flow",
   "OCF vs earnings growth",
+  "Compare OCF and earnings YoY",
+  "Operating cash flow and net income quarter-over-quarter",
+  "OCF vs earnings for two years",
   "Earnings and operating cash flow over three quarters",
 ])
   test(q, () => assert.equal(questionScope(q, "APP").cashPair, false));
+
+test("APP earnings vs OCF stays with APP instead of routing to a second ticker", () => {
+  const scope = questionScope("APP earnings vs OCF?", "APP");
+  assert.equal(scope.peer, undefined);
+  assert.equal(scope.cashPair, true);
+});

@@ -35,7 +35,7 @@ test("eligible zones produce distinct actions without promising purchase multipl
   for (const [level, entry, holding] of [
     [2, "Buy small", "Add small"],
     [3, "Buy gradually", "Add gradually"],
-    [4, "Accumulate", "Accumulate"],
+    [4, "Buy in stages", "Add in stages"],
   ]) {
     assert.equal(
       assessDecision({ ...base, confirmedPace: level }).action,
@@ -84,5 +84,26 @@ test("P4 cannot bypass any business risk or essential data check", () => {
         .action,
       "Review",
     );
+  }
+});
+test("deep recovery requires all checks and a confirmed deep zone", () => {
+  for (const confirmedPace of [3,4]) {
+    const x = {...base, confirmedPace, value:"fair",record:{business:"pass",deepFall:true,uptrend:true}};
+    assert.equal(assessDecision(x).action,"Buy");
+    assert.equal(assessDecision({...x,ownsPosition:true}).action,"Add");
+    for (const change of [{extended:true},{value:"expensive"},{value:"unassessed"},{confirmedPace:2},{record:{...x.record,uptrend:false}},{record:{...x.record,business:"fail"}}])
+      assert.equal(assessDecision({...x,...change}).action,"Wait");
+    assert.equal(assessDecision({...x, distress:true}).action,"Avoid");
+  }
+  assert.equal(pacePresentation("Buy",1).actionLabel,"Buy · trend");
+});
+
+test("invalid Pace readings cannot activate an entry and P1 trend requires observed value", () => {
+  for (const ownsPosition of [true,false]) {
+    for (const confirmedPace of [-1,1.5,5,NaN,Infinity,"4"])
+      assert.equal(assessDecision({...base,ownsPosition,confirmedPace}).action,"Review");
+    const trend = {...base, ownsPosition, confirmedPace:1, record:{business:"pass",uptrend:true,deepFall:false}};
+    assert.equal(assessDecision({...trend,value:"unassessed"}).action, ownsPosition?"Hold":"Watch");
+    assert.equal(assessDecision({...trend,value:"fair"}).action, ownsPosition?"Add":"Buy");
   }
 });

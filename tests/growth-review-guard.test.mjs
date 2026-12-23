@@ -22,3 +22,14 @@ for (const ownsPosition of [true, false]) {
     assert.equal(assessDecision({...input,priceUsable:false}).code,"price");
   });
 }
+
+test("operating loss and investment spending require separate cash evidence", () => {
+  const x = {ownsPosition:true, financialsUsable:true, priceUsable:true, business:"weak",
+    confirmedPace:4, record:{business:"fail", uptrend:false, deepFall:true}};
+  for (const operatingBurn of [false, undefined]) {
+    assert.equal(assessDecision({...x,operatingBurn}).action,"Review");
+    assert.equal(assessDecision({...x,operatingBurn,distress:true}).action,"Reduce");
+  }
+  assert.equal(assessDecision({...x,operatingBurn:true}).action,"Reduce");
+  assert.equal(assessDecision({...x,operatingBurn:true,ownsPosition:false}).action,"Avoid");
+});

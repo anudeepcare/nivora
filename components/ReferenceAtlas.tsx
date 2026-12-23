@@ -595,6 +595,7 @@ export default function ReferenceAtlas({
               {values.map((item) => (
                 <button
                   key={item.label}
+                  title={item.detail}
                   data-tone={item.tone}
                   onClick={() => onTab(item.target)}
                 >

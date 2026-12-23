@@ -234,7 +234,7 @@
   max-width: 68ch;
   text-wrap: pretty;
 }
-.response .claim:first-child p {
+.response .claim[data-lead="true"] p {
   font-weight: 550;
   font-size: clamp(1.08rem, 2vw, 1.24rem);
   line-height: 1.48;
@@ -273,8 +273,10 @@
   font-size: 1.04rem;
   font-variant-numeric: tabular-nums;
 }
-.claim .highlights a:hover span {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .claim .highlights a:hover span {
+    text-decoration: underline;
+  }
 }
 .response .claim details summary {
   padding: 6px 0;

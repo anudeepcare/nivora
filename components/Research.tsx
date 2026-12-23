@@ -1229,22 +1229,6 @@ export default function Research({ symbol }: { symbol: string }) {
           className={`approved-evidence-body au-stack ${deskLayout.content}`}
           data-desk={tab}
         >
-          {access.features.advanced &&
-            access.features.business &&
-            !reviewingNote && (
-              <button
-                type="button"
-                className="button"
-                onClick={() => {
-                  const url = new URL(window.location.href);
-                  url.searchParams.set("view", "notes");
-                  window.history.replaceState(null, "", url);
-                  switchTab("Thesis");
-                }}
-              >
-                My notes & thesis ↗
-              </button>
-            )}
           {/* A first visit can suspend while a lens downloads. Keep the
               company header and section controls available during that load. */}
           <Suspense
