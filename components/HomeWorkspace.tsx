@@ -550,7 +550,7 @@ function HomeOverview() {
                 type="button"
                 key={label}
                 data-review-menu={label === "More" || undefined}
-                aria-pressed={currentView === label}
+                aria-pressed={currentView === label} data-market-tools={label === "Markets" && currentView === "More" && openReview !== "week" || undefined}
                 onClick={() => {
                   setPicked("");
                   if (label === "More" && !openReview)
@@ -565,21 +565,20 @@ function HomeOverview() {
               </button>
             );
           })}
-          {reviewItems.map(({key, label}) => (
+          {reviewItems.filter(item => item.key === "week").map(({key}) => (
             <button
               key={key}
               type="button"
               data-brief-link={key}
               aria-controls={`today-review-${key}`}
               aria-pressed={currentView === "More" && openReview === key}
-              onClick={(event) => {
+              onClick={() => {
                 setPicked("");
                 setOpenReview(key);
                 setView("More");
-                event.currentTarget.scrollIntoView({block:"nearest",inline:"nearest"});
               }}
             >
-              {{week:"Calendar",quarter:"Earnings",compare:"Compare",radar:"Radar",note:"Thought"}[key] ?? label}
+              Calendar
             </button>
           ))}
         </div>
@@ -1393,6 +1392,21 @@ function HomeOverview() {
           </nav>
         </aside>
       </div>
+      {currentView === "Markets" && (
+        <nav className={edition.marketTools} aria-label="Market tools">
+          {reviewItems.filter(item => item.key !== "week").map(({key,label,Icon}) => (
+            <button type="button" key={key} aria-controls={`today-review-${key}`}
+              onClick={() => {
+                setPicked("");
+                setOpenReview(key);
+                setView("More");
+                requestAnimationFrame(() => document.querySelector(".brief-switch")?.scrollIntoView({block:"nearest"}));
+              }}>
+              <Icon size={17} aria-hidden="true" />{label}
+            </button>
+          ))}
+        </nav>
+      )}
       <section
         className={edition.closing}
         hidden={currentView !== "More"}

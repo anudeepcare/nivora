@@ -1186,6 +1186,7 @@ export default function Research({ symbol }: { symbol: string }) {
         backTab.section !== tab && (
           <button
             className="button"
+            data-return-lens=""
             style={{width:"fit-content",justifySelf:"start",border:0,background:"transparent"}}
             type="button"
             onClick={() => switchTab(backTab.section)}
