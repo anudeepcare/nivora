@@ -460,9 +460,11 @@ export default function Research({ symbol }: { symbol: string }) {
       if (!selected?.getClientRects().length) return;
       const frame = navigation.getBoundingClientRect();
       const item = selected.getBoundingClientRect();
-      if (item.left < frame.left || item.right > frame.right)
+      const picker = navigation.querySelector<HTMLElement>(".lens-picker");
+      const end = picker?.offsetWidth ? picker.getBoundingClientRect().left : frame.right;
+      if (item.left < frame.left || item.right > end)
         navigation.scrollLeft +=
-          item.left - frame.left - (frame.width - item.width) / 2;
+          item.left - frame.left - (end - frame.left - item.width) / 2;
     };
     reveal(navigation);
     if (
@@ -476,23 +478,10 @@ export default function Research({ symbol }: { symbol: string }) {
   useEffect(() => {
     const navigation = researchNavigation.current;
     if (!navigation) return;
-    const updateEdges = () => {
-      const remaining = navigation.scrollWidth - navigation.clientWidth - navigation.scrollLeft;
-      navigation.toggleAttribute("data-before", navigation.scrollLeft > 1);
-      navigation.toggleAttribute("data-after", remaining > 1);
-    };
-    const observer = new ResizeObserver(() => {
-      revealSelection();
-      updateEdges();
-    });
-    navigation.addEventListener("scroll", updateEdges, { passive: true });
-    updateEdges();
+    const observer = new ResizeObserver(revealSelection);
     observer.observe(navigation);
     for (const child of navigation.children) observer.observe(child);
-    return () => {
-      navigation.removeEventListener("scroll", updateEdges);
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [revealSelection, r?.company.symbol]);
   // Keep chart instances and their zoom intact. Only the latest selection can
   // reposition the desk, even on rapid taps.
@@ -1132,8 +1121,12 @@ export default function Research({ symbol }: { symbol: string }) {
             }
           >
             <span aria-hidden="true">
-              {["Atlas","Pace"].includes(activeLens.label) ? "More" : activeLens.label}{" "}
-              <ChevronRight size={14} />
+              <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <rect x="2" y="2" width="6" height="6" rx="1.4"/>
+                <rect x="12" y="2" width="6" height="6" rx="1.4"/>
+                <rect x="2" y="12" width="6" height="6" rx="1.4"/>
+                <rect x="12" y="12" width="6" height="6" rx="1.4"/>
+              </svg>
             </span>
             <select
               aria-label="Research section"

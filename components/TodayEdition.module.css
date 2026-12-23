@@ -1927,3 +1927,52 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+.page [data-brief-link] { display:none !important; }
+@media (max-width:767px) {
+  :global(#auryn-app main#content) .page[data-briefing] :global(.brief-switch)[data-view] {
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    justify-content:flex-start!important;
+    overflow-x:auto!important;
+    min-width:0;
+    max-width:100%;
+    gap:2px!important;
+    scrollbar-width:none;
+    overscroll-behavior-inline:contain;
+    scroll-padding-inline:4px;
+    border-radius:24px!important;
+  }
+  :global(#auryn-app main#content) .page[data-briefing] :global(.brief-switch)[data-view] > button:not([data-review-menu]) {
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    min-height:44px!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    padding:0 clamp(10px,3.2vw,16px)!important;
+    white-space:nowrap;
+    font:600 .875rem/1.25 var(--font-ui)!important;
+    border-radius:22px!important;
+    border:0!important;
+  }
+  :global(#auryn-app main#content) .page[data-briefing] :global(.brief-switch)[data-view] > button[aria-pressed=true] {
+    box-shadow:0 1px 5px #24305718!important;
+    background:var(--card)!important;
+  }
+  :global(#auryn-app main#content) .page[data-briefing] :global(.brief-switch)[data-view] > button[data-review-menu],
+  :global(#auryn-app main#content) .page[data-briefing] [data-review-picker] {display:none!important}
+}
+@media(max-width:520px){
+  :global(#auryn-app main#content) .page[data-briefing] :global(.brief-switch)[data-view] > button:not([data-review-menu]) {
+    flex:0 0 calc(25% - 1.5px)!important; min-inline-size:calc(25% - 1.5px)!important; width:calc(25% - 1.5px)!important;
+    min-width:0!important;
+    padding-inline:0!important;
+    font-size:clamp(.78rem,3.6vw,.9rem)!important;
+    scroll-snap-align:start;
+  }
+  :global(#auryn-app main#content) .page[data-briefing] :global(.brief-switch)[data-view] {
+    scroll-snap-type:x proximity;
+    scroll-padding-inline:3px;
+  }
+}

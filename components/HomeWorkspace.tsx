@@ -549,6 +549,7 @@ function HomeOverview() {
               <button
                 type="button"
                 key={label}
+                data-review-menu={label === "More" || undefined}
                 aria-pressed={currentView === label}
                 onClick={() => {
                   setPicked("");
@@ -560,10 +561,27 @@ function HomeOverview() {
                 }}
               >
                 <Icon size={16} aria-hidden="true" />
-                {label}
+                {label === "More" ? "Review" : label}
               </button>
             );
           })}
+          {reviewItems.map(({key, label}) => (
+            <button
+              key={key}
+              type="button"
+              data-brief-link={key}
+              aria-controls={`today-review-${key}`}
+              aria-pressed={currentView === "More" && openReview === key}
+              onClick={(event) => {
+                setPicked("");
+                setOpenReview(key);
+                setView("More");
+                event.currentTarget.scrollIntoView({block:"nearest",inline:"nearest"});
+              }}
+            >
+              {{week:"Calendar",quarter:"Earnings",compare:"Compare",radar:"Radar",note:"Thought"}[key] ?? label}
+            </button>
+          ))}
         </div>
       </div>
       {currentView === "News" &&
@@ -1381,7 +1399,7 @@ function HomeOverview() {
         data-today-closing=""
         aria-label="More in Today"
       >
-        <div className={edition.reviewBar}>
+        <div className={edition.reviewBar} data-review-picker="">
           <label className={edition.mobileReview}>
             <span className="sr-only">More in Today</span>
             <select
