@@ -410,12 +410,21 @@ private struct EntryPreferences: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 9) {
-                    Toggle(isOn: $store.rememberMe) {
-                        Text("Remember me").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    }
-                        .toggleStyle(.switch).contentShape(Rectangle())
-                        .tint(Paint.violet).font(.subheadline).frame(minHeight: 44)
-                        .accessibilityIdentifier("entry.remember")
+                    HStack(spacing: 12) {
+                        Button {
+                            store.rememberMe.toggle()
+                        } label: {
+                            Text("Remember me").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHidden(true)
+                        Toggle("Remember me", isOn: $store.rememberMe)
+                            .labelsHidden().toggleStyle(.switch).fixedSize()
+                            .tint(Paint.violet).frame(minHeight: 44)
+                            .accessibilityLabel("Remember me")
+                            .accessibilityIdentifier("entry.remember")
+                    }.font(.subheadline)
                     Caption("Save your session in Keychain on this device. Turn this off to sign in each time the app opens.")
                     Divider().padding(.vertical, 6)
                     LockSettings(compact: true, canEnable: store.rememberMe)
