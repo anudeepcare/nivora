@@ -1363,11 +1363,11 @@ enum LeadTone {
     var colors: [Color] {
         switch self {
         case .today:
-            return [Paint.adaptive(0xFFFFFF, 0x121A2A), Paint.adaptive(0xF4F8FF, 0x17283A), Paint.adaptive(0xDBEDFF, 0x183854)]
+            return [Paint.adaptive(0xFFFFFF, 0x121A2A), Paint.adaptive(0xF3FAFC, 0x142632), Paint.adaptive(0xD2F5EF, 0x123A40)]
         case .welcome:
             return [Paint.adaptive(0xFFFBF5, 0x231D29), Paint.adaptive(0xFFF1E5, 0x382132), Paint.adaptive(0xFFDBCB, 0x562F3B)]
         case .portfolio:
-            return [Paint.adaptive(0xFAFFFC, 0x112527), Paint.adaptive(0xE2F7F1, 0x133638), Paint.adaptive(0xC4EBE8, 0x164149)]
+            return [Paint.adaptive(0xFFFFFF, 0x151C30), Paint.adaptive(0xF4F6FF, 0x202943), Paint.adaptive(0xDFE6FF, 0x2C375D)]
         case .research:
             return [Paint.adaptive(0xFDFCFF, 0x211F34), Paint.adaptive(0xF0ECFF, 0x2C2846), Paint.adaptive(0xE0DAFF, 0x403467)]
         }
@@ -1376,7 +1376,7 @@ enum LeadTone {
         switch self {
         case .today: return Paint.adaptive(0x235BB7, 0x82C6FF)
         case .welcome: return Paint.coral
-        case .portfolio: return Paint.green
+        case .portfolio: return Paint.violet
         case .research: return Paint.violet
         }
     }
@@ -1388,7 +1388,22 @@ private struct LeadArtwork: View {
         Canvas { context, size in
             let w = size.width, h = size.height
             let radius = min(w * 0.16, h * 0.36)
-            if tone == .today || tone == .welcome {
+            if tone == .today || tone == .portfolio {
+                // Geometric brand facets stay at the trailing edge, away from the amount.
+                for index in 0..<3 {
+                    let side = radius * (0.86 + CGFloat(index) * 0.46)
+                    let x = w - radius * 0.42, y = radius * 0.4
+                    var facet = Path()
+                    facet.move(to: CGPoint(x:x-side,y:y))
+                    facet.addLine(to: CGPoint(x:x,y:y+side))
+                    facet.addLine(to: CGPoint(x:x+side,y:y))
+                    facet.addLine(to: CGPoint(x:x,y:y-side))
+                    facet.closeSubpath()
+                    context.stroke(facet, with:.color(tone.accent.opacity(0.10)), lineWidth:1.5)
+                }
+                return
+            }
+            if tone == .welcome {
                 let sun = CGRect(x: w - 2.1 * radius, y: -0.38 * radius, width: radius * 2, height: radius * 2)
                 context.fill(Path(ellipseIn: sun), with: .color(tone.accent.opacity(0.08)))
             }

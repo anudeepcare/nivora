@@ -1214,7 +1214,10 @@ struct SourcedAnswer: View {
             }
         }
         ForEach(insights.indices,id: \.self) { i in
-            Text(insights[i]).font(.subheadline.weight(.medium)).monospacedDigit().fixedSize(horizontal:false,vertical:true)
+            VStack(alignment:.leading,spacing:5) {
+                if i == 0 { Kicker(title:"AURYN calculations",color:Paint.green) }
+                Text(insights[i]).font(.subheadline.weight(.medium)).monospacedDigit().lineSpacing(3).fixedSize(horizontal:false,vertical:true)
+            }.frame(maxWidth:.infinity,alignment:.leading).padding(12).background(Paint.green.opacity(0.07),in:RoundedRectangle(cornerRadius:12))
         }
         if let stamp = answer["generatedAt"].string { Caption(stampText(stamp)) }
         let evidence = sources.isEmpty ? facts : sources

@@ -74,7 +74,7 @@ func run() throws {
     let path = URL(fileURLWithPath: CommandLine.arguments[1])
     let rows = try JSONDecoder().decode([Datum].self, from: Data(contentsOf: path))
     precondition(rows.count >= 12)
-    var qualified = Set<String>()
+    var contexts = Set<String>()
     for row in rows {
         let decision = row["decision"]
         let study = CompanyStudy(source: Datum(["quote": ["currency": "USD"]]), model: row)
@@ -98,9 +98,25 @@ func run() throws {
         precondition(label.action == ResearchCopy.guidance(expected))
         if expected == opposite { precondition(label.alternate == nil) }
         else { precondition(label.alternate?.action == ResearchCopy.guidance(opposite)) }
-        if decision["action"].string != expected { qualified.insert(row["symbol"].text) }
+        precondition(!expected.isEmpty && !opposite.isEmpty)
+        contexts.insert(row["symbol"].text + (owned ? ":held" : ":entry"))
     }
-    precondition(qualified.contains("IREN") && qualified.contains("ASTS"))
+    for ticker in ["IREN", "ASTS"] {
+        precondition(contexts.contains(ticker + ":held") && contexts.contains(ticker + ":entry"))
+    }
+    // Exercise qualified labels even if all examples happen to be in Watch.
+    for stage in ["small", "gradually", "in stages"] {
+        let labels = ["entry":"Buy " + stage, "holding":"Add " + stage]
+        for held in [true, false] {
+            let key = held ? "holding" : "entry"
+            let other = held ? "entry" : "holding"
+            let sample: [String:Any] = ["contextLabel":held ? "Existing holding" : "New purchase",
+                "action":held ? "Add" : "Buy", "actionLabel":labels[key]!, "actionLabels":labels]
+            let result = StudyDirection(Datum(sample))
+            precondition(result.action == ResearchCopy.guidance(labels[key]!))
+            precondition(result.alternate?.action == ResearchCopy.guidance(labels[other]!))
+        }
+    }
     let noise = [
         Datum(["label": "Revenue", "key": "revenue", "value": 0] as [String: Any]),
         Datum(["label": "Revenue ", "key": "other", "value": 3] as [String: Any]),

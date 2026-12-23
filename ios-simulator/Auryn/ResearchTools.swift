@@ -1885,7 +1885,7 @@ struct LocalResearchDesk: View {
                 TextField("What would you like to know?",text:$question,axis:.vertical)
                     .lineLimit(2...5).focused($typing).padding(12).background(Paint.soft,in:RoundedRectangle(cornerRadius:14))
                 if question.isEmpty {
-                    LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())],spacing:8) {
+                    LazyVGrid(columns:[GridItem(.adaptive(minimum:128),spacing:8)],spacing:8) {
                         ForEach(["Buy or wait?",screen == "Research" ? "Cash flow" : "Explain view","Risks","Compare"],id:\.self) { name in
                             Button {
                                 switch name {
@@ -1895,7 +1895,7 @@ struct LocalResearchDesk: View {
                                 default: question="What is the main balance sheet risk for " + study.symbol + "?"
                                 }
                             } label: {
-                                Text(name).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
+                                Text(name).font(.subheadline.weight(.medium)).fixedSize(horizontal:false,vertical:true)
                                     .frame(maxWidth:.infinity,minHeight:44).background(Paint.violet.opacity(0.08),in:RoundedRectangle(cornerRadius:12))
                             }.buttonStyle(.plain).foregroundStyle(Paint.violet)
                         }
