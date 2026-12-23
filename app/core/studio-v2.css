@@ -1,0 +1,414 @@
+/* AURYN Studio — layered brand accents, compact analytical workspace.
+   Scoped to signed-in Shell, preserving public/auth styles and mobile controls. */
+#auryn-app .product[data-auryn-studio="v2"] {
+  --workspace-gap: 14px;
+  --workspace-panel-padding: 15px;
+  --workspace-title-size: clamp(24px, 2.1vw, 32px);
+  --workspace-panel-radius: 13px;
+  --studio-violet: #7160c7;
+  --studio-teal: #208c83;
+  --studio-gold: #c0954d;
+}
+#auryn-app .product[data-auryn-studio="v2"] > header:first-of-type {
+  min-height: 58px;
+  padding-block: 7px;
+}
+#auryn-app .product[data-auryn-studio="v2"] [data-workspace-heading] {
+  padding-block: 10px !important;
+  margin-block: 0 12px !important;
+  min-height: 0 !important;
+}
+#auryn-app .product[data-auryn-studio="v2"] [data-workspace-heading] h1 {
+  font-size: clamp(24px, 2.2vw, 32px) !important;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+#auryn-app .product[data-auryn-studio="v2"] [data-workspace-heading] p {
+  font-size: 13px !important;
+}
+#auryn-app .product[data-auryn-studio="v2"] .approved-workspace {
+  max-width: 1450px !important;
+  margin-inline: auto !important;
+  min-width: 0;
+}
+#auryn-app
+  .product[data-auryn-studio="v2"]
+  .research-page[data-auryn-studio="research"] {
+  max-width: 1450px !important;
+  margin: 0 auto !important;
+  padding: 18px 24px !important;
+}
+#auryn-app
+  .product[data-auryn-studio="v2"]
+  .research-page[data-auryn-studio="research"]
+  [data-company-mast] {
+  min-height: 0 !important;
+  padding: 4px 0 9px !important;
+  margin: 0 0 5px !important;
+  gap: 8px 12px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+#auryn-app .product[data-auryn-studio="v2"] [data-company-mast] h1 {
+  font-size: clamp(21px, 2.2vw, 29px) !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.04em;
+}
+#auryn-app .product[data-auryn-studio="v2"] [data-company-mast] .quote strong {
+  font-size: clamp(22px, 2vw, 30px) !important;
+  line-height: 1.1;
+}
+#auryn-app .product[data-auryn-studio="v2"] [data-research-nav="primary"] {
+  margin-block: 3px 12px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+#auryn-app .product[data-auryn-studio="v2"] .brief-title {
+  min-height: 0 !important;
+  padding: 10px 0 !important;
+  margin: 0 !important;
+}
+#auryn-app .product[data-auryn-studio="v2"] .brief-title h1 {
+  font-size: 28px !important;
+  line-height: 1.1;
+}
+#auryn-app .product[data-auryn-studio="v2"] .brief-title img {
+  max-width: 78px;
+  max-height: 45px;
+  object-fit: contain;
+}
+.studio-library {
+  display: grid;
+  gap: 13px;
+}
+.studio-search-lead {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(250px, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  border-radius: 14px;
+  background: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--studio-violet, #7160c7) 11%, var(--card)),
+    color-mix(in srgb, var(--studio-teal, #208c83) 10%, var(--card)) 67%,
+    color-mix(in srgb, var(--studio-gold, #c0954d) 10%, var(--card))
+  );
+  border: 1px solid var(--line);
+}
+.studio-search-lead h2 {
+  font-size: 20px;
+  margin: 0 0 4px;
+  letter-spacing: -0.03em;
+}
+.studio-search-lead p,
+.studio-panel p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.studio-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.studio-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  background: transparent;
+  padding: 10px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  flex: none;
+  cursor: pointer;
+}
+.studio-tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--studio-violet);
+  color: var(--ink);
+}
+.studio-panel {
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  min-width: 0;
+}
+.studio-panel h2,
+.studio-allocation h2 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  margin: 0 0 3px;
+}
+.studio-head,
+.studio-allocation header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  flex-wrap: wrap;
+}
+.studio-head small,
+.studio-allocation small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.studio-head input {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  max-width: 100%;
+}
+.studio-table-wrap {
+  overflow-x: auto;
+}
+.studio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.studio-table th,
+.studio-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.studio-table tr > *:first-child {
+  text-align: left;
+}
+.studio-table thead th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.studio-company-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.studio-company-link span {
+  display: grid;
+  gap: 3px;
+}
+.studio-company-link small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.studio-table [data-move="up"] {
+  color: var(--positive, #187b68);
+}
+.studio-table [data-move="down"] {
+  color: var(--negative, #b54454);
+}
+.studio-atlas-link {
+  display: block;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 550;
+  margin-top: 4px;
+  text-decoration: none;
+}
+.studio-allocation {
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.studio-allocation-bars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0;
+}
+.studio-allocation-bars a {
+  color: var(--ink);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--line) 22%, var(--card));
+  border-radius: 6px;
+  padding: 8px;
+  overflow: hidden;
+}
+.studio-allocation-bars a div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+.studio-allocation-bars i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  max-width: 100%;
+}
+@media (max-width: 767px) {
+  #auryn-app
+    .product[data-auryn-studio="v2"]
+    .research-page[data-auryn-studio="research"] {
+    padding: 9px 11px !important;
+  }
+  #auryn-app .product[data-auryn-studio="v2"] [data-company-mast] h1 {
+    font-size: 17px !important;
+  }
+  #auryn-app
+    .product[data-auryn-studio="v2"]
+    [data-company-mast]
+    .quote
+    strong {
+    font-size: 22px !important;
+  }
+  .studio-search-lead {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 12px;
+  }
+  .studio-tabs button {
+    min-height: 44px;
+    padding: 10px;
+  }
+  .studio-allocation-bars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .studio-panel {
+    padding: 12px;
+  }
+}
+#auryn-app .product[data-auryn-studio="v2"] .mini-chart.blue {
+  color: #557eb9;
+}
+#auryn-app .product[data-auryn-studio="v2"] .mini-chart.violet {
+  color: #8064c5;
+}
+#auryn-app .product[data-auryn-studio="v2"] .mini-chart.teal {
+  color: #25978d;
+}
+#auryn-app .product[data-auryn-studio="v2"] .mini-chart.amber {
+  color: #b9893e;
+}
+
+/* Public entry and authentication use the same brand palette and a quiet form. */
+#auryn-app [data-auryn-studio="public"] .public-story,
+#auryn-app [data-auryn-studio="public"] .public-pace {
+  padding-block: clamp(20px, 3vw, 35px) !important;
+}
+#auryn-app [data-auryn-studio="public"] .public-story h2,
+#auryn-app [data-auryn-studio="public"] .public-pace h2 {
+  font-size: clamp(25px, 3vw, 38px) !important;
+}
+#auryn-app .mp-auth[data-auryn-studio="access"] {
+  min-height: 100svh;
+  height: auto;
+  align-content: start;
+  background: var(--app-background);
+}
+#auryn-app .mp-auth[data-auryn-studio="access"] [data-access-art] {
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 70% 65%, #5ba79b55, transparent 65%),
+    radial-gradient(ellipse at 15% 35%, #7761cf60, transparent 55%),
+    linear-gradient(145deg, #172237, #293c4f);
+  color: #f5f7ff !important;
+  padding: clamp(22px, 4vw, 54px) !important;
+  min-height: 420px;
+}
+.studio-access-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 340px;
+}
+.studio-access-copy h2 {
+  font-size: clamp(29px, 3.4vw, 46px) !important;
+  color: #f6f9ff !important;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  margin: 13px 0 !important;
+}
+.studio-access-copy p {
+  font-size: 15px;
+  color: #d3dbe9 !important;
+  line-height: 1.6;
+}
+.studio-access-copy > img {
+  width: 80px !important;
+  height: auto !important;
+  max-width: 100%;
+  position: static !important;
+}
+.studio-access-pillars {
+  display: grid;
+  gap: 6px;
+  margin-top: 20px;
+}
+.studio-access-pillars span {
+  color: #ecf5ff;
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #ffffff15;
+  width: fit-content;
+}
+#auryn-app
+  .mp-auth[data-auryn-studio="access"]
+  [data-access-art]
+  .studio-access-art {
+  position: absolute !important;
+  inset: auto -19% -8% auto !important;
+  width: 85% !important;
+  height: auto !important;
+  max-height: 72%;
+  object-fit: contain;
+  opacity: 0.44;
+  z-index: 0;
+  pointer-events: none;
+}
+#auryn-app .mp-auth[data-auryn-studio="access"] .mp-auth-panel {
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 40px #172a3a0a;
+  border-radius: 20px;
+  max-width: 440px !important;
+}
+#auryn-app .mp-auth[data-auryn-studio="access"] .mp-auth-heading h1 {
+  font-size: clamp(24px, 2.5vw, 31px) !important;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+#auryn-app .mp-auth[data-auryn-studio="access"] .mp-social-button,
+#auryn-app .mp-auth[data-auryn-studio="access"] .mp-form-field input {
+  border-radius: 9px !important;
+  min-height: 44px;
+}
+#auryn-app .mp-auth[data-auryn-studio="access"] .mp-form-submit {
+  min-height: 46px !important;
+  border-radius: 10px !important;
+  background: #6359b5;
+  color: #fff;
+}
+#auryn-app .mp-auth[data-auryn-studio="access"] .mp-auth-story {
+  background: linear-gradient(135deg, #172237, #343761, #24514e) !important;
+  color: #f5f7ff !important;
+}
+@media (max-width: 760px) {
+  #auryn-app .mp-auth[data-auryn-studio="access"] [data-access-art] {
+    display: none !important;
+  }
+  #auryn-app .mp-auth[data-auryn-studio="access"] .mp-auth-panel {
+    box-shadow: none !important;
+    padding: 18px !important;
+    max-width: 100% !important;
+  }
+}

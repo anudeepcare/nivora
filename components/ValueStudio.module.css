@@ -1,183 +1,145 @@
-.root.root.root {
+.studio {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: start;
+  gap: 14px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.panel {
+  min-width: 0;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.panel header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
 }
-.root.root.root > * {
-  grid-column: 1 / -1;
-  min-width: 0;
-  margin: 0;
+.panel h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  letter-spacing: -0.03em;
 }
-.scenarios {
-  min-width: 0;
+.panel h3 {
+  margin: 12px 0 4px;
+  font-size: 15px;
 }
-.root[data-has-consensus="true"] > .scenarios {
-  grid-column: span 8;
+.panel p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 6px 0;
 }
-.root.root.root > .consensus {
-  grid-column: span 4;
-  align-self: stretch;
-  min-width: 0;
-  padding: clamp(14px, 1.5vw, 20px);
-  border-radius: 18px;
-  color: var(--plaid-ink, var(--ink));
-  background: var(--plaid-surface, var(--card));
+.panel details {
+  margin-top: 10px;
 }
-.root.root.root > .market {
-  grid-column: 1 / -1;
+.panel summary {
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 7px 0;
 }
-.root.root.root > .calculator {
-  grid-column: 1 / -1;
+.panel dt {
+  font-size: 13px;
+  font-weight: 650;
 }
-.root.root.root > .manual:empty {
-  display: none;
+.panel dd {
+  margin: 4px 0 10px;
+  font-size: 12px;
+  color: var(--muted);
 }
-.root.root.root :global(.valuation-board),
-.calculator.calculator {
-  padding: 20px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--card);
-  box-shadow: 0 4px 24px #17342c06;
+.scroll {
+  overflow-x: auto;
+  margin: 10px 0;
 }
-.root.root.root :global(.valuation-board-grid) {
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 340px;
+}
+.scroll th,
+.scroll td {
+  text-align: right;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.scroll th:first-child,
+.scroll td:first-child {
+  text-align: left;
+}
+.scroll thead th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+.ratios {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 15px;
+}
+.ratios > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ratios span,
+.ratios small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ratios b {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+}
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+  margin: 10px 0;
 }
-.root.root.root :global(.valuation-board-grid > article) {
-  padding: 15px;
-  border: 0;
-  border-radius: 12px;
+.controls label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.controls input,
+.controls select {
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
   background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px;
 }
-.root.root.root :global(.valuation-board-grid > article > strong) {
-  font-size: clamp(20px, 1.65vw, 25px);
-  margin: 5px 0 4px;
-}
-.root.root.root :global(.valuation-board-grid > article > p) {
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 5px 0 0;
-}
-.root.root.root :global(.valuation-board-grid > article > span) {
-  font-size: 14px;
-}
-.root.root.root > .methods {
-  grid-column: 1 / -1;
-  padding: 20px;
-  margin: 0;
-  background: var(--card);
-  border-radius: 18px;
-}
-.methods > summary {
-  font-size: 16px;
-  font-weight: 600;
-  padding: 0;
-  min-height: 28px;
-  background: transparent;
-}
-.methodGrid {
+.history {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 18px 26px;
-  margin: 6px 0 18px;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  align-items: center;
 }
-.root.root.root .methodGrid > div {
-  display: grid;
-  grid-template-columns: 7px minmax(0, 1fr);
-  gap: 9px;
-  padding: 0;
-  border: 0;
+.history svg {
+  width: 100%;
+  height: 150px;
 }
-.methodGrid i {
-  margin-top: 0.55em;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--muted);
-}
-.methodGrid i[data-state="available"] {
-  background: var(--green);
-}
-.methodGrid strong {
-  font-size: 0.94rem;
-}
-.methodGrid span {
-  display: block;
-  color: var(--muted);
-  font-size: 0.83rem;
-  margin: 3px 0;
-}
-.root.root.root .methodGrid p {
-  font-size: 0.88rem;
-  margin: 6px 0 0;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.root.root.root:not(:has(.market)) > .methods {
-  grid-column: 1 / -1;
-}
-.root.root.root > :global(.desk-footnote) {
-  font-size: 13px;
-  line-height: 1.6;
-}
-@media (max-width: 1100px) {
-  .root.root.root > .scenarios,
-  .root.root.root > .consensus {
-    grid-column: 1/-1;
-  }
-  .root.root.root > .market,
-  .root.root.root > .methods {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 760px) {
-  .root.root.root.root > *,
-  .root.root.root:not(:has(.market)) > .calculator,
-  .root.root.root:not(:has(.market)) > .methods {
-    grid-column: 1/-1;
-  }
-  .root.root.root > .methods {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .root.root.root :global(.valuation-board),
-  .calculator.calculator,
-  .root.root.root > .methods {
-    padding: 16px;
-  }
-  .root.root.root :global(.valuation-board-grid) {
+@media (max-width: 700px) {
+  .ratios,
+  .controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-@media (max-width: 360px) {
-  .root.root.root :global(.valuation-board-grid > article) {
+  .history {
+    grid-template-columns: 1fr;
+  }
+  .panel {
     padding: 12px;
   }
-}
-.root.root.root
-  :global(.valuation-board-grid:has(> article:nth-child(4):last-child)) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@media (max-width: 760px) {
-  .root.root.root
-    :global(.valuation-board-grid > article:last-child:nth-child(odd)) {
-    grid-column: span 2;
-  }
-}
-
-.root.root.root > .assumptions {
-  grid-column: 1 / -1;
-}
-.calculator > summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.root.root.root > .crosscheck {
-  grid-column: 1 / -1;
-}
-.crosscheck:empty {
-  display: none;
 }

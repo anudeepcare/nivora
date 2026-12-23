@@ -630,7 +630,7 @@ export default function Research({ symbol }: { symbol: string }) {
           </div>
         </>
       )}
-      <div className="chart-note">
+      <div className="chart-note" data-compact-chart={tab === "Snapshot"}>
         <DataStamp
           source={
             intraday
@@ -765,6 +765,7 @@ export default function Research({ symbol }: { symbol: string }) {
   return (
     <article
       className={`research-page approved-research-page ${cockpit.root} ${plaidResearch.root}`}
+      data-auryn-studio="research"
       data-research-mode={preferences.detail}
       data-active-lens={activeLens.sections[0]}
       data-reading-layout={tab === "Technicals" ? "technical" : undefined}
@@ -778,7 +779,7 @@ export default function Research({ symbol }: { symbol: string }) {
         <div
           className={`${experience.stockIdentity} ${headerPaceStyles.identity}`}
         >
-          <SecurityLogo symbol={symbol} size={52} />
+          <SecurityLogo symbol={symbol} size={40} />
           <div>
             <h1 title={r.company.name}>
               <span className={headerPaceStyles.desktopName}>
@@ -863,7 +864,9 @@ export default function Research({ symbol }: { symbol: string }) {
                 </button>
               </Help>
             </div>
-            <div className={headerPaceStyles.paceDesktop}>{paceReading}</div>
+            {tab !== "Snapshot" && tab !== "Pace" && (
+              <div className={headerPaceStyles.paceDesktop}>{paceReading}</div>
+            )}
           </div>
         </div>
         <div className={`${experience.stockPrice} ${headerPaceStyles.price}`}>
@@ -908,7 +911,9 @@ export default function Research({ symbol }: { symbol: string }) {
                 </Help>
               </span>
             </div>
-            <div className={headerPaceStyles.paceMobile}>{paceReading}</div>
+            {tab !== "Snapshot" && tab !== "Pace" && (
+              <div className={headerPaceStyles.paceMobile}>{paceReading}</div>
+            )}
             <DataStamp
               source={
                 headerReference?.basis === "settled-close"
@@ -952,7 +957,7 @@ export default function Research({ symbol }: { symbol: string }) {
           <ChevronRight size={16} aria-hidden="true" />
         </button>
       </header>
-      <QuoteContext research={r} />
+      {expandedCompany === symbol && <QuoteContext research={r} />}
       {sessionDetail && (
         <p className={headerPaceStyles.sessionNote}>{sessionDetail}</p>
       )}
@@ -971,10 +976,15 @@ export default function Research({ symbol }: { symbol: string }) {
         {(
           [
             ["Snapshot", "Overview"],
+            ["Analysts", "Forecasts"],
             ["Financials", "Financials"],
             ["Valuation", "Valuation"],
             ["Pace", "Pace"],
+            ["Thesis", "Ownership"],
             ["News", "Activity"],
+            ["Technicals", "Technicals"],
+            ["Advanced", "Indicators"],
+            ["Options", "Options"],
           ] as const
         )
           .filter(([section]) => visible.includes(section))
@@ -989,45 +999,6 @@ export default function Research({ symbol }: { symbol: string }) {
               {label}
             </button>
           ))}
-        <select
-          aria-label="Additional research tools"
-          value={
-            (
-              [
-                "Analysts",
-                "Technicals",
-                "Thesis",
-                "Advanced",
-                "Options",
-              ] as Section[]
-            ).includes(tab)
-              ? tab
-              : ""
-          }
-          onChange={(e) => {
-            const next = visible.find((s) => s === e.target.value);
-            if (next) switchTab(next);
-          }}
-        >
-          <option value="" disabled>
-            Research tools
-          </option>
-          {(
-            [
-              ["Analysts", "Analyst forecasts"],
-              ["Technicals", "Technicals"],
-              ["Thesis", "Ownership"],
-              ["Advanced", "Indicators"],
-              ["Options", "Options"],
-            ] as const
-          )
-            .filter(([section]) => visible.includes(section))
-            .map(([section, label]) => (
-              <option key={section} value={section}>
-                {label}
-              </option>
-            ))}
-        </select>
       </nav>
       <div id="research-overview" hidden={tab !== "Snapshot"}>
         {(tab === "Snapshot" || retainedCharts.includes("Snapshot")) && (

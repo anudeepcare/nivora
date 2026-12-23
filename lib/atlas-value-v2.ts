@@ -1,0 +1,380 @@
+import { evidenceMemo } from "./evidence-memo.ts";
+import type { Research, FinancialPeriod } from "./types";
+import { latestFinancialEvidence } from "./analysis.ts";
+import { metricEvidence } from "./research-integrity.ts";
+import { reportedCashPerShare } from "./research-summary.ts";
+import { settledPriceBars } from "./price-reference.ts";
+import { modelCoverage } from "./research-depth.ts";
+import { listingReconciliation } from "./listing-reconciliation.ts";
+
+type Triple = [number, number, number];
+type Method = {
+  name: string;
+  values: Triple;
+  inputs: string;
+  basis: "present-value";
+};
+const positive = (n: unknown): n is number =>
+  typeof n === "number" && Number.isFinite(n) && n > 0;
+const finite = (n: unknown): n is number =>
+  typeof n === "number" && Number.isFinite(n);
+const clamp = (n: number, lo: number, hi: number) =>
+  Math.max(lo, Math.min(hi, n));
+const quantile = (values: number[], q: number) => {
+  const sorted = [...values].sort((a, b) => a - b),
+    i = (sorted.length - 1) * q;
+  return (
+    sorted[Math.floor(i)] +
+    (sorted[Math.ceil(i)] - sorted[Math.floor(i)]) * (i % 1)
+  );
+};
+function ordered(values: number[]): values is Triple {
+  return (
+    values.length === 3 &&
+    values.every(positive) &&
+    values[0] <= values[1] &&
+    values[1] <= values[2]
+  );
+}
+
+/** Explicit cash-to-equity present value. Percentages are decimal fractions.
+ * Starting cash is reported trailing cash after capital expenditure, not a target-derived input.
+ * Future share dilution is applied once, to company cash flows per existing share.
+ */
+export function atlasDiscountedCashValue(
+  cashPerShare: number,
+  initialGrowth: number,
+  discount: number,
+  terminalGrowth: number,
+  dilution: number,
+): number | null {
+  if (
+    ![cashPerShare, initialGrowth, discount, terminalGrowth, dilution].every(
+      finite,
+    ) ||
+    cashPerShare <= 0 ||
+    initialGrowth <= -1 ||
+    terminalGrowth <= -1 ||
+    discount <= 0 ||
+    dilution < 0 ||
+    discount <= terminalGrowth
+  )
+    return null;
+  let cash = cashPerShare,
+    present = 0;
+  for (let year = 1; year <= 10; year++) {
+    const growth =
+      initialGrowth + ((terminalGrowth - initialGrowth) * (year - 1)) / 9;
+    cash *= (1 + growth) / (1 + dilution);
+    present += cash / (1 + discount) ** year;
+  }
+  const g = (1 + terminalGrowth) / (1 + dilution) - 1;
+  if (discount <= g) return null;
+  const value =
+    present + (cash * (1 + g)) / (discount - g) / (1 + discount) ** 10;
+  return positive(value) ? value : null;
+}
+
+function comparableEarnings(p: FinancialPeriod) {
+  // A diluted share-weighted approximation is only used when both reported
+  // numerator and denominator qualify. It is not a reported diluted EPS fact.
+  if (positive(p.eps)) return p.eps;
+  return positive(p.netIncome) && positive(p.weightedShares)
+    ? p.netIncome / p.weightedShares
+    : null;
+}
+
+/** Historical multiple observations use prices AFTER the statement was filed,
+ * never earlier prices. Exclude suspected share-basis changes; do not project
+ * a current-price-implied multiple or use analyst target as a model input. */
+export function datedEarningsMultiples(
+  rows: FinancialPeriod[],
+  current: FinancialPeriod,
+  history: Research["history"],
+  asOf: string,
+) {
+  const out: {
+    period: string;
+    filed: string;
+    priceDate: string;
+    multiple: number;
+  }[] = [];
+  if (!positive(current.weightedShares)) return out;
+  for (const row of rows) {
+    if (
+      row.currency !== current.currency ||
+      row.basis !== current.basis ||
+      row.end > current.end ||
+      !positive(row.weightedShares) ||
+      row.weightedShares / current.weightedShares < 0.65 ||
+      row.weightedShares / current.weightedShares > 1.5 ||
+      !Number.isFinite(Date.parse(row.filed)) ||
+      row.filed < row.end ||
+      row.filed >= asOf
+    )
+      continue;
+    const eps = comparableEarnings(row);
+    if (!positive(eps)) continue;
+    const bar = history.find(
+      (x) =>
+        x.time.slice(0, 10) > row.filed &&
+        x.time.slice(0, 10) <= asOf &&
+        positive(x.close),
+    );
+    if (!bar || Date.parse(bar.time) - Date.parse(row.filed) > 10 * 86400000)
+      continue;
+    const multiple = bar.close / eps;
+    if (multiple >= 3 && multiple <= 100)
+      out.push({
+        period: row.end,
+        filed: row.filed,
+        priceDate: bar.time,
+        multiple,
+      });
+  }
+  return out;
+}
+function computeAtlasV2(r: Research) {
+  const now = Date.parse(r.priceObservedAt ?? r.retrievedAt),
+    day = new Date(Number.isFinite(now) ? now : 0).toISOString().slice(0, 10);
+  const close = settledPriceBars(r, now).at(-1);
+  const price =
+    close &&
+    positive(close.close) &&
+    now - Date.parse(close.time) <= 5 * 86400000
+      ? close.close
+      : null;
+  const { latest: p, prior: q, rows } = latestFinancialEvidence(r);
+  const coverage = modelCoverage(r.company.symbol, r.company.assetType, {
+    sector: r.evidence?.profile?.sector ?? r.company.sector,
+    industry: r.evidence?.profile?.industry,
+  });
+  const methods: Method[] = [];
+  const reasons: string[] = [];
+  const result = () => {
+    const calculated = methods.length
+      ? [0, 1, 2].map(
+          (i) =>
+            methods.reduce((sum, m) => sum + m.values[i], 0) / methods.length,
+        )
+      : [];
+    const cases = ordered(calculated) ? calculated : null;
+    return {
+      price,
+      priceDate: close?.time ?? null,
+      period: p?.end ?? null,
+      currency: r.quote.currency,
+      family: coverage.family,
+      methods,
+      cases,
+      status:
+        cases && price
+          ? cases[1] / price > 1.1
+            ? "Undervalued"
+            : cases[1] / price < 0.9
+              ? "Overvalued"
+              : "Near fair value"
+          : "Model not established",
+      upside: cases && price ? (cases[1] / price - 1) * 100 : null,
+      reasons,
+    };
+  };
+  if (
+    r.company.assetType !== "stock" ||
+    !p ||
+    !price ||
+    p.currency !== r.quote.currency ||
+    p.currency !== r.company.currency ||
+    now - Date.parse(p.end) > 550 * 86400000
+  ) {
+    reasons.push(
+      "A matching current close and dated company financials are required.",
+    );
+    return result();
+  }
+  if (
+    listingReconciliation(r).status === "conflicting" ||
+    [
+      "revenue",
+      "netIncome",
+      "operatingCashFlow",
+      "capex",
+      "weightedShares",
+      "shares",
+    ].some(
+      (m) =>
+        metricEvidence(r, [m as Parameters<typeof metricEvidence>[1][number]])
+          .status === "Conflicting",
+    )
+  ) {
+    reasons.push(
+      "Reported financial or share observations conflict. Model withheld until reconciled.",
+    );
+    return result();
+  }
+  const revenueGrowth =
+    positive(p.revenue) &&
+    positive(q?.revenue) &&
+    q?.currency === p.currency &&
+    q.basis === p.basis
+      ? p.revenue / q.revenue - 1
+      : null;
+  const listing = listingReconciliation(r);
+  const share = reportedCashPerShare(r, p, now);
+  const cashPerShare =
+    share.cash ??
+    (!r.company.foreignListing &&
+    listing.status === "available" &&
+    positive(listing.shares) &&
+    positive(p.fcf) &&
+    listing.sharesAsOf &&
+    now - Date.parse(listing.sharesAsOf) <= 120 * 86400000
+      ? p.fcf / listing.shares
+      : null);
+  const denominator =
+    share.cash != null
+      ? "reported ordinary shares"
+      : "dated listing share bridge";
+
+  const observedDilution =
+    positive(p.weightedShares) && positive(q?.weightedShares)
+      ? Math.max(0, p.weightedShares / q.weightedShares - 1)
+      : null;
+  const dilution = observedDilution ?? 0.01;
+  const cashGrowth =
+    positive(p.fcf) && positive(q?.fcf) ? p.fcf / q.fcf - 1 : null;
+  // Separate valuation policy from Pace. Avoid automatic DCF for capital-intensive
+  // buildout, pre-revenue ventures, banks, REITs or unmatched listing bases.
+  if (
+    coverage.family === "operating-company" &&
+    positive(cashPerShare) &&
+    positive(p.fcf) &&
+    positive(q?.fcf) &&
+    revenueGrowth !== null &&
+    dilution <= 0.15
+  ) {
+    const growth = clamp(
+      (revenueGrowth + clamp(cashGrowth ?? revenueGrowth, -0.25, 0.35)) / 2,
+      -0.25,
+      0.25,
+    );
+    const annualCash = cashPerShare;
+    const values = [
+      atlasDiscountedCashValue(
+        annualCash * 0.85,
+        clamp(growth - 0.08, -0.4, 0.15),
+        0.13,
+        0.015,
+        Math.min(0.2, dilution + 0.02),
+      ),
+      atlasDiscountedCashValue(annualCash, growth, 0.1, 0.025, dilution),
+      atlasDiscountedCashValue(
+        annualCash,
+        clamp(growth + 0.07, -0.2, 0.32),
+        0.09,
+        0.03,
+        dilution,
+      ),
+    ].map((n) => n ?? NaN);
+    if (ordered(values))
+      methods.push({
+        name: "Cash-flow proxy",
+        values,
+        basis: "present-value",
+        inputs: `Trailing cash/share ${annualCash.toFixed(2)} (${denominator}); base initial growth ${(growth * 100).toFixed(1)}%; 10-year fade; assumed discount 13% / 10% / 9%; terminal growth 1.5% / 2.5% / 3%; ${observedDilution === null ? "assumed" : "observed"} base dilution ${(dilution * 100).toFixed(1)}%.`,
+      });
+  }
+  const dated = Date.parse(r.evidence?.updatedAt ?? "");
+  const history = settledPriceBars(r, now);
+  // An observed historic earnings range is independent of today's price. The
+  // multiple sample is taken only from same-currency reported statement periods.
+  const multiples = datedEarningsMultiples(rows, p, history, day);
+  const forecast = (r.evidence?.estimates ?? [])
+    .filter(
+      (x) =>
+        /annual|year/i.test(x.frequency) &&
+        x.currency === p.currency &&
+        positive(x.eps) &&
+        x.date > day &&
+        Date.parse(x.date) - now <= 4 * 365.25 * 86400000,
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (
+    coverage.family === "operating-company" &&
+    !r.company.foreignListing &&
+    multiples.length >= 4 &&
+    forecast &&
+    positive(forecast.eps) &&
+    Number.isFinite(dated) &&
+    dated <= now + 60000 &&
+    now - dated <= 120 * 86400000
+  ) {
+    const years = Math.max(
+      0.5,
+      (Date.parse(forecast.date) - now) / (365.25 * 86400000),
+    );
+    const mult = multiples.map((x) => x.multiple);
+    const pe = [
+      quantile(mult, 0.25),
+      quantile(mult, 0.5),
+      quantile(mult, 0.75),
+    ];
+    const low =
+      finite(forecast.epsLow) &&
+      forecast.epsLow > 0 &&
+      forecast.epsLow <= forecast.eps
+        ? forecast.epsLow
+        : forecast.eps * 0.8;
+    const high =
+      finite(forecast.epsHigh) && forecast.epsHigh >= forecast.eps
+        ? forecast.epsHigh
+        : forecast.eps * 1.2;
+    const values = [
+      (low * pe[0]) / 1.13 ** years,
+      (forecast.eps * pe[1]) / 1.1 ** years,
+      (high * pe[2]) / 1.09 ** years,
+    ];
+    if (ordered(values))
+      methods.push({
+        name: "Earnings model",
+        values,
+        basis: "present-value",
+        inputs: `FY ending ${forecast.date}: EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}; 25th/50th/75th percentiles of ${multiples.length} post-filing P/E observations reconstructed from current statements: ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Missing EPS bounds use disclosed ±20% stress, not analyst estimates; discounted at 13% / 10% / 9%.`,
+      });
+  }
+  if (!methods.length)
+    reasons.push(
+      coverage.family === "infrastructure"
+        ? "Capacity, complete capex and financing assumptions must reconcile before an automatic present-value model can be published. Analyst forecasts remain separate."
+        : "The available cash-flow and historic earnings evidence does not qualify for an independent model. Analyst estimates and an assumption-driven calculator remain available.",
+    );
+  if (methods.length > 1)
+    reasons.push(
+      "The displayed estimate is the equal-weight average of qualifying present-value models. This is an uncalibrated model policy, not a forecast guarantee.",
+    );
+  return result();
+}
+
+/** In source-level audits, components must be mutually exclusive outflows.
+ * Never sum a reported all-in capex subtotal with its constituent lines. */
+export function reconcileCapex(
+  operatingCash: number,
+  exclusiveOutflows: number[],
+) {
+  if (
+    !finite(operatingCash) ||
+    !exclusiveOutflows.length ||
+    !exclusiveOutflows.every(finite)
+  )
+    return null;
+  const capex = exclusiveOutflows.reduce((s, v) => s + Math.abs(v), 0);
+  const fcf = operatingCash - capex;
+  return finite(capex) && finite(fcf) ? { capex, fcf } : null;
+}
+
+const cachedAtlas = evidenceMemo<ReturnType<typeof computeAtlasV2>>();
+export function atlasV2(r: Research) {
+  return cachedAtlas(r, r.priceObservedAt ?? r.retrievedAt, () =>
+    computeAtlasV2(r),
+  );
+}

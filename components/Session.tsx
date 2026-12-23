@@ -502,7 +502,13 @@ function Login({ initialError }: { initialError: string }) {
     [resendPending, setResendPending] = useState(false),
     [resendUntil, setResendUntil] = useState(0);
   useEffect(() => {
-    if (typeof document !== "undefined" && document.cookie?.split(";").some(pair => pair.trim() === "auryn-remember-session=session")) setRemember(false);
+    if (
+      typeof document !== "undefined" &&
+      document.cookie
+        ?.split(";")
+        .some((pair) => pair.trim() === "auryn-remember-session=session")
+    )
+      setRemember(false);
     const params = new URLSearchParams(window.location.search);
     const requestedMode = params.get("mode");
     if (requestedMode === "signup" || requestedMode === "reset")
@@ -739,6 +745,7 @@ function Login({ initialError }: { initialError: string }) {
     <main
       className={`mp-auth ${experience.auth}`}
       data-auth-mode={mode}
+      data-auryn-studio="access"
       data-plaid-page="access"
     >
       <header className={experience.accessBar}>
@@ -775,8 +782,27 @@ function Login({ initialError }: { initialError: string }) {
         </div>
       </header>
       <section className={experience.main} aria-label="Account access">
-        <div data-access-art="" aria-hidden="true">
-          <img src="/auryn-layers.svg" width="600" height="474" alt="" />
+        <div data-access-art="">
+          <div className="studio-access-copy">
+            <img src="/auryn-prism-01.svg" width="96" height="58" alt="" />
+            <h2>Make room for better decisions.</h2>
+            <p>
+              Keep your company research, Atlas valuation, Pace and portfolio
+              together.
+            </p>
+            <div className="studio-access-pillars">
+              <span>Atlas · Business & value</span>
+              <span>Pace · Entry conditions</span>
+              <span>Portfolio · Your holdings</span>
+            </div>
+          </div>
+          <img
+            className="studio-access-art"
+            src="/auryn-layers.svg"
+            width="600"
+            height="474"
+            alt=""
+          />
         </div>
         <div
           className={`mp-auth-panel ${mode === "reset" ? "mp-reset-panel" : ""}`}

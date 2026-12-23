@@ -209,6 +209,7 @@ export default function Shell({
   return (
     <div
       className={`product approved-product ${experience.shell}`}
+      data-auryn-studio="v2"
       data-page={page}
       data-shell="mobile-first"
       data-edition="reading"

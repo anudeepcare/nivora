@@ -1,17 +1,64 @@
 {
-  "release": "R64-clean-research-candidate",
+  "release": "R65-Studio-private-development-candidate",
   "date": "2026-12-23",
   "releaseApproved": false,
-  "baseline": "R63 aligned web/PWA source",
-  "liveComparison": {"verifiedTickers":["NBIS","IREN","APP","NFLX","ZETA","FPS"],"completed":6,"requested":50,"largerBatch":"timed out; no results claimed","independentFilingAudit":"pending"},
-  "controlledRegression": {"tests":50,"passed":50,"failed":0,"input":"synthetic MSFT preview fixture with ten controlled conditions repeated across 50 ticker labels; not live market data"},
-  "targetedRegression": {"tests":90,"passed":90,"failed":0,"includesControlledRegression":true},
-  "initialBroadRegression": {"tests":3065,"passed":3040,"failed":25,"scope":"initial redesign before subsequent targeted fixes","finalFullSuite":"not rerun"},
-  "typescript": "passed on initial candidate",
-  "lint": "passed on initial candidate",
-  "build": "Next.js optimized compilation succeeded with a CSS compatibility warning; full final build not yet verified",
-  "visualBrowser": "not verified; local Chromium executable missing",
+  "baseline": "R64 private clean-research candidate / R63 aligned web and PWA",
+  "targetedRegression": {
+    "tests": 109,
+    "passed": 109,
+    "failed": 0,
+    "log": "r65-targeted-tests.txt",
+    "scope": "new Atlas eligibility and cases, R64 accuracy contract, funded scenarios, provider routing, institution directory, stock screener, React-rendered Overview/public opening, heatmap layout, authentication, research navigation"
+  },
+  "typescript": {
+    "status": "passed",
+    "log": "r65-typecheck.txt"
+  },
+  "lint": {
+    "status": "passed",
+    "log": "r65-lint.txt"
+  },
+  "build": {
+    "status": "passed, exit 0; 80/80 static pages generated",
+    "log": "r65-build.txt",
+    "warning": "Existing ESLint configuration does not include the Next.js plugin; explicit project lint passed."
+  },
+  "earlierHTTP": {
+    "status": "15/15 returned HTTP 200",
+    "log": "r65-http-smoke.json",
+    "scope": "earlier R65 build; public pages and unauthenticated route shells only; not signed-in data or visual test"
+  },
+  "liveComparison": {
+    "tickers": [
+      "NBIS",
+      "IREN",
+      "APP",
+      "NFLX",
+      "ZETA",
+      "FPS"
+    ],
+    "completed": 6,
+    "scope": "observed R64 signed-in AURYN and Footnte values; no R65 live valuation parity test"
+  },
+  "independentQuotes": {
+    "completed": 50,
+    "scope": "real US-listed USD quote and prior-close snapshots, not 50 live financial statement or valuation comparisons",
+    "log": "r65-twelve-data-quotes-20261223.json",
+    "provider": "one-time independent Twelve Data check preceding cancellation instruction; application remains EODHD-only for market feed"
+  },
+  "fullRegression": {
+    "status": "not certified; R64 initial broad run 3040/3065 passed; later R65 broad run interrupted before completion",
+    "finalFullSuiteApproved": false
+  },
+  "visualBrowser": "Candidate desktop/mobile/tablet rendering and signed-in visual testing not verified; local Chromium executable unavailable; user chose private ZIP rather than Vercel preview.",
   "nativeIOS": "unchanged",
   "deployed": false,
-  "notes": "See docs/R64-RESEARCH-RESET.md. No forecast accuracy or competitor superiority claim. Final source candidate requires release validation."
+  "githubPush": false,
+  "databaseChange": false,
+  "notes": "See docs/R65-STUDIO-REBUILD.md. This is not a verified 50-stock valuation audit, model calibration, Pace parity benchmark, or complete screen-by-screen redesign.",
+  "finalHTTP": {
+    "status": "15/15 returned HTTP 200 on final local build",
+    "log": "r65-final-http-smoke.json",
+    "scope": "public pages and unauthenticated route shells only; not a signed-in data or visual test"
+  }
 }

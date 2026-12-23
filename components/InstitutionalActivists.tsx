@@ -10,7 +10,9 @@ const num = (v: unknown) =>
   typeof v === "number" && Number.isFinite(v)
     ? v.toLocaleString("en-US")
     : "Not supplied";
-export default function InstitutionalActivists() {
+export default function InstitutionalActivists({
+  directoryOpen = false,
+}: { directoryOpen?: boolean } = {}) {
   const [open, setOpen] = useState(false),
     [selected, setSelected] = useState("");
   const r = useResource<SentiSenseResult>(
@@ -23,7 +25,7 @@ export default function InstitutionalActivists() {
     : [];
   return (
     <>
-      <InstitutionFinder />
+      <InstitutionFinder defaultOpen={directoryOpen} />
       <InstitutionQuarterly />
       <details onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary>Activist positions · latest completed filing quarter</summary>

@@ -115,6 +115,7 @@ export default function PriceStudyChart({
         range={range}
         style={style}
         contrast={contrast}
+        compact={compact}
         referenceValuesInLegend={!overlay}
         levels={
           compact ? [] : overlay ? levels : showReferences ? references : []
@@ -135,10 +136,12 @@ export default function PriceStudyChart({
           </div>
         </details>
       )}
-      <details className="chart-context">
-        <summary>Price range & completed volume</summary>
-        <StockFacts research={research} priceContext />
-      </details>
+      {!compact && (
+        <details className="chart-context">
+          <summary>Price range & completed volume</summary>
+          <StockFacts research={research} priceContext />
+        </details>
+      )}
       {!compact && overlay && (
         <p className="signal-fib-caption">
           {fib

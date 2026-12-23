@@ -30,6 +30,7 @@ export function PriceChart({
   contrast = false,
   candleColors = EMPTY_COLORS,
   referenceValuesInLegend = false,
+  compact = false,
   currency,
 }: {
   bars: Candle[];
@@ -39,6 +40,7 @@ export function PriceChart({
   contrast?: boolean;
   candleColors?: Record<string, string>;
   referenceValuesInLegend?: boolean;
+  compact?: boolean;
   currency?: string;
 }) {
   const [hover, setHover] = useState<{
@@ -317,7 +319,11 @@ export function PriceChart({
     maximumFractionDigits: point && Math.abs(point.close) < 1 ? 6 : 2,
   });
   return (
-    <div className="chart-wrap" onPointerLeave={() => setHover(null)}>
+    <div
+      className="chart-wrap"
+      data-compact={compact}
+      onPointerLeave={() => setHover(null)}
+    >
       <div className={readings.panel} aria-label="Chart inspection">
         <div className={readings.context}>
           <strong>{active ? "Inspected bar" : "Latest plotted bar"}</strong>
@@ -366,7 +372,7 @@ export function PriceChart({
         aria-label={`Price history for ${range}; ${bars.length} observations. Scroll continues through the page.`}
         ref={element}
       />
-      {bars.length > 4 && (
+      {!compact && bars.length > 4 && (
         <div className={readings.tools} role="group" aria-label="Chart zoom">
           <span>Drag to pan · Select a bar to pin</span>
           <button type="button" aria-label="Zoom out" onClick={() => zoom(1.6)}>
@@ -404,7 +410,7 @@ export function MiniChart({
   if (valid.length < 2)
     return <div className="mini-empty">More reported periods needed</div>;
   const min = bars ? Math.min(0, ...valid) : Math.min(...valid),
-    max = Math.max(...valid),
+    max = bars ? Math.max(0, ...valid) : Math.max(...valid),
     span = max - min || 1,
     y = (v: number) => 68 - ((v - min) / span) * 57,
     zero = y(0),

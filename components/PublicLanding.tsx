@@ -845,6 +845,7 @@ export default function PublicLanding({
 }) {
   return (
     <main
+      data-auryn-studio="public"
       className={`mp-public ap-public public-reading-layout ${experience.public} ${landing.page} ${sampleOnly ? "ap-sample-page" : ""}`}
     >
       <a className="ap-skip-link" href="#ap-main">
@@ -926,6 +927,12 @@ export default function PublicLanding({
           <ContextLink page="terms">Terms</ContextLink>
           <ContextLink page="privacy">Privacy</ContextLink>
           <ContextLink page="risk">Risks</ContextLink>
+          <Link href="/sample#product-guide">Product guide</Link>
+          {sampleOnly && (
+            <a href="/AURYN-Sample-30.pdf" download>
+              Sample report
+            </a>
+          )}
           <PrivacyChoices compact />
         </nav>
       </footer>

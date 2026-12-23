@@ -70,6 +70,7 @@ export default function PasswordRecovery() {
   return (
     <main
       className="mp-auth ap-auth"
+      data-auryn-studio="access"
       data-recovery-entry=""
       data-auth-mode="recovery"
       data-plaid-page="access"

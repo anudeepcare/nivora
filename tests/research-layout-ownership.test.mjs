@@ -79,8 +79,9 @@ test("Technical chart precedes interpretation and supplementary facts", () => {
   assert.doesNotMatch(technical, /<h2>Technicals<\/h2>|Chart interval/);
   assert.equal((source.match(/data-research-nav="primary"/g) || []).length, 1);
   assert.doesNotMatch(source, /<details className=\{cockpit.facts\}>/);
-  assert.match(
-    source,
-    /aria-label="Additional research tools"/,
-  );
+  const navigation = source.slice(source.indexOf('data-research-nav="primary"'), source.indexOf('</nav>', source.indexOf('data-research-nav="primary"')));
+  assert.doesNotMatch(navigation, /<select|Research tools/);
+  for (const section of ["Snapshot", "Analysts", "Financials", "Valuation", "Pace", "Thesis", "News", "Technicals", "Advanced", "Options"]) {
+    assert.ok(navigation.includes('["' + section + '",'), section);
+  }
 });

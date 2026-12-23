@@ -3,6 +3,10 @@ import plaidDiscovery from "./PlaidDiscovery.module.css";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
+const StudioHeatmap = dynamic(() => import("./StudioHeatmap"));
+const InstitutionalActivists = dynamic(
+  () => import("./InstitutionalActivists"),
+);
 import dynamic from "next/dynamic";
 const EtfScreener = dynamic(() => import("./EtfScreener"));
 const MarketSummary = dynamic(() => import("./MarketSummary"));
@@ -57,6 +61,8 @@ export default function OptionsMarketPage() {
             >
               <option value="options">Market options</option>
               <option value="stocks">Stock screener</option>
+              <option value="heatmap">Heatmap</option>
+              <option value="investors">Super Investors</option>
               <option value="trackers">Market trackers</option>
               <option value="mood">Mood &amp; breadth</option>
               <option value="indexes">Alternative indexes</option>
@@ -72,6 +78,18 @@ export default function OptionsMarketPage() {
               role="group"
               aria-label="Market research views"
             >
+              <button
+                aria-pressed={view === "heatmap"}
+                onClick={() => setView("heatmap")}
+              >
+                Heatmap
+              </button>
+              <button
+                aria-pressed={view === "investors"}
+                onClick={() => setView("investors")}
+              >
+                Super Investors
+              </button>
               <button
                 aria-pressed={view === "options"}
                 onClick={() => setView("options")}
@@ -128,7 +146,18 @@ export default function OptionsMarketPage() {
               </button>
             </div>
           </div>
-          {view === "etfs" ? (
+          {view === "heatmap" ? (
+            <StudioHeatmap />
+          ) : view === "investors" ? (
+            <section className="studio-panel">
+              <h2>Super Investors</h2>
+              <p>
+                Reported manager holdings and filing changes, not real-time
+                trades.
+              </p>
+              <InstitutionalActivists directoryOpen />
+            </section>
+          ) : view === "etfs" ? (
             <EtfScreener />
           ) : view === "summary" ? (
             <MarketSummary />

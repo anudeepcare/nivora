@@ -1,0 +1,92 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "bytes": 51417,
+    "destination": "/"
+  },
+  {
+    "path": "/login",
+    "status": 200,
+    "bytes": 18950,
+    "destination": "/login"
+  },
+  {
+    "path": "/login?mode=signup",
+    "status": 200,
+    "bytes": 19005,
+    "destination": "/login?mode=signup"
+  },
+  {
+    "path": "/reset-password",
+    "status": 200,
+    "bytes": 20866,
+    "destination": "/reset-password"
+  },
+  {
+    "path": "/pricing",
+    "status": 200,
+    "bytes": 23179,
+    "destination": "/pricing"
+  },
+  {
+    "path": "/about",
+    "status": 200,
+    "bytes": 24229,
+    "destination": "/about"
+  },
+  {
+    "path": "/pace",
+    "status": 200,
+    "bytes": 27107,
+    "destination": "/pace"
+  },
+  {
+    "path": "/portfolio-check",
+    "status": 200,
+    "bytes": 19793,
+    "destination": "/portfolio-check"
+  },
+  {
+    "path": "/track-record",
+    "status": 200,
+    "bytes": 25990,
+    "destination": "/track-record"
+  },
+  {
+    "path": "/methodology",
+    "status": 200,
+    "bytes": 32506,
+    "destination": "/methodology"
+  },
+  {
+    "path": "/contact",
+    "status": 200,
+    "bytes": 22987,
+    "destination": "/contact"
+  },
+  {
+    "path": "/research/NFLX",
+    "status": 200,
+    "bytes": 19003,
+    "destination": "/research/NFLX"
+  },
+  {
+    "path": "/portfolio",
+    "status": 200,
+    "bytes": 18966,
+    "destination": "/portfolio"
+  },
+  {
+    "path": "/watchlist",
+    "status": 200,
+    "bytes": 18966,
+    "destination": "/watchlist"
+  },
+  {
+    "path": "/options",
+    "status": 200,
+    "bytes": 18958,
+    "destination": "/options"
+  }
+]

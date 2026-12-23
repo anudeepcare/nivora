@@ -1,4 +1,5 @@
 "use client";
+import { atlasV2 } from "@/lib/atlas-value-v2";
 import plaidDiscovery from "./PlaidDiscovery.module.css";
 import DecisionAttention from "./DecisionAttention";
 import { customerText } from "@/lib/customer-language";
@@ -320,7 +321,7 @@ export function Watchlist() {
           <div data-reading-list="" className={decisionStyles.queue}>
             <div className={decisionStyles.queueHead} aria-hidden="true">
               <span>COMPANY</span>
-              <span>POSITION</span>
+              <span>DECISION / ATLAS</span>
               <span>PACE</span>
               <span>NEXT REVIEW</span>
               <span>TODAY</span>
@@ -334,6 +335,8 @@ export function Watchlist() {
                 const row = quotes.data[symbol],
                   change = visibleMove(symbol, row?.quote),
                   signal = pace(symbol);
+                const cached = state.research(symbol);
+                const value = cached ? atlasV2(cached) : null;
                 const condition = notesBySymbol.get(symbol)?.condition;
                 const evidence =
                   condition ||
@@ -364,6 +367,20 @@ export function Watchlist() {
                         (state.paceScan.loading
                           ? "Checking evidence"
                           : "Reading unavailable")}
+                      <Link
+                        className="studio-atlas-link"
+                        href={researchLink(symbol, prefix) + "?tab=Valuation"}
+                        title={
+                          value?.priceDate
+                            ? "Model reference close " + value.priceDate
+                            : "Open Atlas to establish dated model evidence"
+                        }
+                      >
+                        Atlas{" "}
+                        {value?.cases
+                          ? amount(value.cases[1], value.currency)
+                          : "—"}
+                      </Link>
                     </strong>
                     <Link
                       data-watch-zone=""

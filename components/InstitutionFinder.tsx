@@ -5,8 +5,10 @@ import InstitutionDetail from "./InstitutionDetail";
 import type { InstitutionPage } from "@/lib/institution-directory";
 import { amount } from "@/lib/format";
 import styles from "./InstitutionFinder.module.css";
-export default function InstitutionFinder() {
-  const [open, setOpen] = useState(false),
+export default function InstitutionFinder({
+  defaultOpen = false,
+}: { defaultOpen?: boolean } = {}) {
+  const [open, setOpen] = useState(defaultOpen),
     [draft, setDraft] = useState(""),
     [query, setQuery] = useState({ q: "", offset: 0, quarter: "" }),
     [selected, setSelected] = useState("");
@@ -20,6 +22,7 @@ export default function InstitutionFinder() {
   return (
     <details
       className={styles.finder}
+      open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary>Find an institution · reported equity holdings</summary>

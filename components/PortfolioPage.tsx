@@ -223,6 +223,42 @@ export function Portfolio() {
         <WealthStrip state={state} portfolio className={reference.snapshot} />
       </div>
       <Coverage state={state} />
+      {focus === "Holdings" && model.allocations.length > 0 && (
+        <section className="studio-allocation">
+          <header>
+            <h2>Largest allocations</h2>
+            <button
+              className="text-link"
+              onClick={() => setFocus("Allocation")}
+            >
+              Full allocation <ArrowUpRight size={14} />
+            </button>
+          </header>
+          <div className="studio-allocation-bars">
+            {model.allocations.slice(0, 5).map((a, i) => (
+              <Link key={a.symbol} href={researchLink(a.symbol, prefix)}>
+                <div>
+                  <b>{a.symbol}</b>
+                  <span>{percent(a.weight)}</span>
+                </div>
+                <i
+                  style={{
+                    width: a.weight + "%",
+                    background: [
+                      "#7161c5",
+                      "#2d998f",
+                      "#b98b45",
+                      "#507da8",
+                      "#897bb5",
+                    ][i],
+                  }}
+                />
+              </Link>
+            ))}
+          </div>
+          <small>Priced investments only, excluding cash.</small>
+        </section>
+      )}
       <div className={reference.grid} data-portfolio-layout="reference">
         <section
           id="portfolio-holdings"

@@ -29,6 +29,7 @@ import "./core/focus.css";
 import "./core/studio.css";
 import "./core/interaction.css";
 import "./core/structure.css";
+import "./core/studio-v2.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   verification: {

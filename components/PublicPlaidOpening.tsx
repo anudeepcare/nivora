@@ -10,6 +10,7 @@ import {
   FileSearch,
   Filter,
   Columns2,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import s from "./PublicPlaidOpening.module.css";
 const groups = [
@@ -37,6 +38,18 @@ const groups = [
         Filter,
       ],
       ["Compare", "See stocks side by side", "/compare", Columns2],
+      [
+        "Super Investors",
+        "Reported institutional holdings",
+        "/research",
+        FileSearch,
+      ],
+      [
+        "Chart lab",
+        "Explore reported fundamentals",
+        "/research",
+        ChartNoAxesCombined,
+      ],
     ],
   },
   {
@@ -57,6 +70,18 @@ const groups = [
     links: [
       ["Screener", "Explore available filters", "/options", Filter],
       ["Market radar", "Dated market context", "/overview", TrendingUp],
+      [
+        "Heatmap",
+        "Price moves across a defined universe",
+        "/research",
+        Layers3,
+      ],
+      [
+        "Earnings calendar",
+        "Upcoming company earnings",
+        "/research",
+        FileSearch,
+      ],
       ["Events", "News and filings", "/research/APP?tab=News", FileSearch],
     ],
   },
@@ -206,6 +231,7 @@ function MethodPreview({ kind }: { kind: string }) {
 export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
   const [open, setOpen] = useState(false),
     [category, setCategory] = useState(0);
+  const [heroView, setHeroView] = useState("Atlas");
   const container = useRef<HTMLElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -337,26 +363,27 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
           className={s.hero}
         >
           <Contours />
-          <div>
-            <span className={s.eyebrow}>
-              STOCK RESEARCH &amp; PORTFOLIO TRACKING
-            </span>
+          <div data-studio-hero-copy="">
+            <span className={s.eyebrow}>Investment research, connected.</span>
             <h1 id="ap-hero-heading">
-              Know what
-              <br />
-              <em>you own.</em>
+              Invest with <em>clarity.</em>
             </h1>
+            <p className={s.heroDescription}>
+              Know the business, understand the price, and find your Pace.
+              Research stocks, compare scenarios, and manage your portfolio in
+              one workspace.
+            </p>
             <dl data-research-methods="">
               <div>
                 <dt>Atlas</dt>
                 <dd>
-                  See how earnings and cash flow stack up against the share price.
+                  Understand financials and valuation, with dated evidence.
                 </dd>
               </div>
               <div>
                 <dt>Pace</dt>
                 <dd>
-                  Check this month’s price zone and what could pause your next purchase.
+                  Evaluate accumulation conditions within your own limits.
                 </dd>
               </div>
             </dl>
@@ -372,30 +399,40 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
                 Explore the demo <ArrowRight size={17} aria-hidden="true" />
               </a>
             </div>
-            <a
-              href="/AURYN-Sample-30.pdf"
-              download
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                minHeight: 44,
-                gap: 8,
-                color: "inherit",
-                textDecoration: "underline",
-                textUnderlineOffset: 4,
-              }}
-            >
-              <FileSearch size={17} aria-hidden="true" /> Sample research report · PDF
-            </a>
+            <p className={s.heroNote}>
+              Research only. Your investment decisions stay yours.
+            </p>
           </div>
-          <div data-atlas-art="" aria-hidden="true">
-            <img
-              src="/auryn-layers.svg"
-              width="600"
-              height="474"
-              alt=""
-              fetchPriority="high"
-            />
+          <div className={s.studioShowcase} data-studio-showcase="">
+            <div className={s.showcaseHeader}>
+              <img src="/icon.svg" width="28" height="28" alt="" />
+              <b>AURYN</b>
+              <small>Explore the method</small>
+            </div>
+            <div
+              className={s.showcaseTabs}
+              role="group"
+              aria-label="Explore AURYN capabilities"
+            >
+              {["Atlas", "Pace", "Portfolio", "Radar"].map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={heroView === name}
+                  onClick={() => setHeroView(name)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+            <MethodPreview kind={heroView} />
+            <div className={s.showcaseFooter}>
+              <img src="/auryn-prism-01.svg" width="54" height="34" alt="" />
+              <span>Business · Value · Timing</span>
+              <Link href="/sample#product-guide">
+                Product guide <ArrowRight size={15} />
+              </Link>
+            </div>
           </div>
         </section>
       </div>

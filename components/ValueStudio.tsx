@@ -1,168 +1,315 @@
 "use client";
-import "./ResearchEvidenceDisclosures.css";
-import layout from "./ValueStudio.module.css";
-import SentiSenseConsensus from "./SentiSenseConsensus";
-import AnalystTargets from "./AnalystTargets";
-import SelectedValuation from "./SelectedValuation";
-import { scenarioHeadline } from "@/lib/scenario-headline";
-import ScenarioLenses from "./ScenarioLenses";
-import SectionIcon from "./SectionIcon";
-import { useMemo } from "react";
-import type { Research } from "@/lib/types";
-import { valueDesk, type DeskMetric } from "@/lib/research-desks";
-import { percent } from "@/lib/format";
+import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { atlasV2, datedEarningsMultiples } from "@/lib/atlas-value-v2";
+import { latestFinancialEvidence } from "@/lib/analysis";
+import { settledPriceBars } from "@/lib/price-reference";
+import { earningsScenario, reportedCashPerShare } from "@/lib/research-summary";
+import { amount, percent, dateLabel } from "@/lib/format";
+import { valueDesk } from "@/lib/research-desks";
 import { modelAssessment } from "@/lib/model-assessment";
-const display = (m: DeskMetric) =>
-  m.value == null
-    ? "Not available"
-    : m.unit === "ratio"
-      ? `${m.value.toFixed(1)}×`
-      : percent(m.value);
+import type { Research } from "@/lib/types";
+import { AtlasSummary, ScenarioStrip } from "./CleanResearchOverview";
+import { MiniChart } from "./Charts";
+import layout from "./ValueStudio.module.css";
+const FundedScenarios = dynamic(() => import("./FundedScenarios"), {
+  loading: () => <p role="status">Loading funding assumptions…</p>,
+});
+const labels = ["Bear", "Base", "Bull"];
 export default function ValueStudio({
   research: r,
-  preview = false,
 }: {
   research: Research;
   preview?: boolean;
 }) {
-  const d = useMemo(() => valueDesk(r), [r]);
-  const methods = useMemo(() => modelAssessment(r), [r]);
-  const headline = useMemo(() => {
-    const range = scenarioHeadline(r);
-    return range?.source === "history" ? range : null;
-  }, [r]);
-  const available = d.metrics.filter(
-    (m) =>
-      m.value != null &&
-      !["earningsYield", "forwardYield", "dividendYield"].includes(m.key),
+  const m = useMemo(() => atlasV2(r), [r]);
+  const desk = useMemo(() => valueDesk(r), [r]);
+  const financial = useMemo(() => latestFinancialEvidence(r), [r]);
+  const fit = useMemo(() => modelAssessment(r), [r]);
+  const historic = useMemo(
+    () =>
+      financial.latest
+        ? datedEarningsMultiples(
+            financial.rows,
+            financial.latest,
+            settledPriceBars(r, Date.parse(r.priceObservedAt ?? r.retrievedAt)),
+            r.retrievedAt.slice(0, 10),
+          )
+        : [],
+    [r, financial],
   );
-  const missing = d.metrics.filter((m) => m.value == null);
-  const yields = d.metrics.filter((m) =>
-    ["earningsYield", "forwardYield"].includes(m.key),
-  );
-
+  const [funding, setFunding] = useState(false);
+  const currency = r.quote.currency;
   return (
-    <div
-      className={`${layout.root} value-studio depth-value`}
-      data-has-consensus={!preview}
-    >
-      <div data-atlas="valuation">
-        <div className={layout.scenarios} data-model="">
-          <SelectedValuation research={r} headline={headline} />
-        </div>
-        {!preview && (
-          <div className={layout.consensus} data-consensus="">
-            <SentiSenseConsensus
-              symbol={r.company.symbol}
-              preview={preview}
-              fallback={<AnalystTargets research={r} showUnavailable />}
-            />
+    <div className={layout.studio}>
+      <section className={layout.panel}>
+        <header>
+          <div>
+            <h2>Atlas valuation</h2>
+            <p>
+              Present-value scenarios · reference close{" "}
+              {amount(m.price, currency)} ·{" "}
+              {m.priceDate ? dateLabel(m.priceDate) : "No dated close"}
+            </p>
+          </div>
+          <AtlasSummary research={r} model={m} />
+        </header>
+        <ScenarioStrip model={m} currency={currency} />
+        {m.methods.length > 0 && (
+          <div className={layout.scroll}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  {labels.map((l) => (
+                    <th key={l}>{l}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {m.methods.map((method) => (
+                  <tr key={method.name}>
+                    <th scope="row">{method.name}</th>
+                    {method.values.map((v, i) => (
+                      <td key={i}>{amount(v, currency)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
-      </div>
-      <div className={layout.crosscheck}>
-        <ScenarioLenses research={r} hideSingle excludeAnalyst />
-      </div>
-      {available.length > 0 && (
-        <section
-          className={`valuation-board ${layout.market}`}
-          aria-labelledby="market-pricing-title"
-          data-atlas="pricing"
-        >
-          <header className="section-head">
-            <div>
-              <span className="eyebrow">Reported market pricing</span>
-              <h3 id="market-pricing-title">
-                <SectionIcon name="Valuation" />
-                What you are paying for
-              </h3>
-            </div>
-          </header>
-          <div className="valuation-board-grid">
-            {available.map((m) => (
-              <article key={m.key} data-tone="neutral">
-                <span>{m.label}</span>
-                <strong>{display(m)}</strong>
-                {["pe", "forwardPe", "trailingPE", "forwardPE"].includes(
-                  m.key,
-                ) && (
-                  <small>
-                    {yields.find(
-                      (y) =>
-                        y.key ===
-                        (/forward/i.test(m.key)
-                          ? "forwardYield"
-                          : "earningsYield"),
-                    )?.value != null
-                      ? `Earnings yield ${yields.find((y) => y.key === (/forward/i.test(m.key) ? "forwardYield" : "earningsYield"))!.value!.toFixed(2)}%`
-                      : ""}
-                  </small>
-                )}
-              </article>
-            ))}
+        <details open={!m.cases}>
+          <summary>Model inputs and limitations</summary>
+          <p>
+            Model values are conditional estimates, not price forecasts. Analyst
+            consensus is displayed in Forecasts, independent of Atlas.
+          </p>
+          {m.methods.map((method) => (
+            <p key={method.name}>
+              <b>{method.name}: </b>
+              {method.inputs}
+            </p>
+          ))}
+          {m.reasons.map((reason) => (
+            <p key={reason}>{reason}</p>
+          ))}
+        </details>
+      </section>
+      <section className={layout.panel}>
+        <header>
+          <div>
+            <h2>Market pricing</h2>
+            <p>
+              Provider-reported multiples; the observation date may differ from
+              the closing price.
+            </p>
           </div>
-          <details data-ratio-guide="">
-            <summary>Definitions &amp; coverage</summary>
-            <dl>
-              {available.map((m) => (
-                <div key={m.key}>
-                  <dt>{m.label}</dt>
-                  <dd>{m.note}</dd>
-                </div>
-              ))}
-            </dl>
-            {!!missing.length && (
-              <p className="desk-footnote">
-                Not supplied or not meaningful:{" "}
-                {missing.map((m) => m.label).join(" · ")}. These measures are
-                not treated as zero.
-              </p>
-            )}
-          </details>
-        </section>
-      )}
-      {d.metrics.find((m) => m.key === "dividendYield")?.value != null && (
-        <p className="desk-footnote">
-          Dividend yield{" "}
-          {percent(d.metrics.find((m) => m.key === "dividendYield")!.value)}
-        </p>
-      )}
-      {!available.length && r.company.assetType !== "crypto" && (
-        <p className="desk-footnote">
-          Market multiples not supplied; missing values are not zero.
-        </p>
-      )}
-      <details
-        className={`value-model-fit ${layout.methods}`}
-        data-research-disclosure
-      >
-        <summary>Valuation methods</summary>
-        <div className={layout.methodGrid}>
-          {methods.methods.map((method) => (
-            <div key={method.key}>
-              <i data-state={method.status} />
-              <div>
-                <strong>{method.name}</strong>
-                <span>
-                  {method.status === "available"
-                    ? "Available"
-                    : method.status === "unsuitable"
-                      ? "Different model"
-                      : "More evidence needed"}
-                </span>
-                <p>{method.reason}</p>
-              </div>
+        </header>
+        <div className={layout.ratios}>
+          {desk.metrics.map((metric) => (
+            <div key={metric.key}>
+              <span>{metric.label}</span>
+              <b>
+                {metric.value == null
+                  ? "—"
+                  : metric.unit === "ratio"
+                    ? metric.value.toFixed(1) + "×"
+                    : percent(metric.value)}
+              </b>
+              <small>{metric.note}</small>
             </div>
           ))}
         </div>
-        <p className="desk-footnote">
-          Multiples are reported observations and can use different dates from
-          the quote. A low multiple alone does not establish value.{" "}
-          {r.company.assetType === "crypto"
-            ? "Corporate earnings multiples do not apply to this instrument."
-            : "Review the reporting date, currency and earnings definition before comparing multiples."}
-        </p>
-      </details>
+        {historic.length > 0 && (
+          <>
+            <h3>Historical earnings multiples</h3>
+            <p>
+              First available close after the selected financial period's filing
+              date. Reconstructed from currently supplied statements; not
+              archived point-in-time data.
+            </p>
+            <div className={layout.history}>
+              <MiniChart
+                values={historic.map((x) => x.multiple)}
+                labels={historic.map((x) => x.period.slice(0, 7))}
+                color="teal"
+              />
+              <div className={layout.scroll}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Period</th>
+                      <th>Close date</th>
+                      <th>P/E</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {historic
+                      .slice(-8)
+                      .reverse()
+                      .map((x, i) => (
+                        <tr key={x.period + i}>
+                          <td>{x.period}</td>
+                          <td>{x.priceDate}</td>
+                          <td>{x.multiple.toFixed(1)}×</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+      <ProjectionCalculator research={r} />
+      <section className={layout.panel}>
+        <details onToggle={(e) => setFunding(e.currentTarget.open)}>
+          <summary>Funding, capital expenditure and dilution scenarios</summary>
+          {funding && <FundedScenarios research={r} />}
+        </details>
+        <details>
+          <summary>Method suitability</summary>
+          <dl>
+            {fit.methods.map((method) => (
+              <div key={method.key}>
+                <dt>
+                  {method.name} · {method.status}
+                </dt>
+                <dd>{method.reason}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      </section>
     </div>
+  );
+}
+function ProjectionCalculator({ research: r }: { research: Research }) {
+  const [kind, setKind] = useState("earnings");
+  const [start, setStart] = useState("");
+  const [years, setYears] = useState("5");
+  const [growth, setGrowth] = useState("10");
+  const [multiple, setMultiple] = useState("20");
+  const [discount, setDiscount] = useState("10");
+  const [dilution, setDilution] = useState("0");
+  const financial = latestFinancialEvidence(r);
+  const p = financial.latest;
+  const reported =
+    kind === "earnings" ? p?.eps : reportedCashPerShare(r, p).cash;
+  const valid =
+    [start, years, growth, multiple, discount, dilution].every(
+      (x) => x.trim() && Number.isFinite(Number(x)),
+    ) &&
+    Number.isInteger(+years) &&
+    +years >= 1 &&
+    +years <= 10 &&
+    +growth > -90 &&
+    +growth <= 100 &&
+    +multiple > 0 &&
+    +multiple <= 100 &&
+    +discount > 0 &&
+    +discount <= 50 &&
+    +dilution >= 0 &&
+    +dilution <= 50;
+  const values = valid
+    ? [-1, 0, 1].map((i) =>
+        earningsScenario(
+          +start,
+          +growth + 5 * i,
+          +multiple * (1 + 0.2 * i),
+          +discount,
+          +dilution,
+          +years,
+        ),
+      )
+    : null;
+  return (
+    <section className={layout.panel}>
+      <header>
+        <div>
+          <h2>Projection calculator</h2>
+          <p>
+            Explore your own assumptions; these results never change Atlas or
+            Pace.
+          </p>
+        </div>
+      </header>
+      <div className={layout.controls}>
+        <label>
+          Starting measure
+          <select
+            value={kind}
+            onChange={(e) => {
+              setKind(e.target.value);
+              setStart("");
+            }}
+          >
+            <option value="earnings">Earnings per share</option>
+            <option value="cash">Free cash flow per share</option>
+          </select>
+        </label>
+        {(
+          [
+            ["Starting value / share", start, setStart],
+            ["Years", years, setYears],
+            ["Annual growth %", growth, setGrowth],
+            ["Exit multiple ×", multiple, setMultiple],
+            ["Discount rate %", discount, setDiscount],
+            ["Annual dilution %", dilution, setDilution],
+          ] as const
+        ).map(([label, value, set]) => (
+          <label key={label}>
+            {label}
+            <input
+              type="number"
+              step="any"
+              value={value}
+              onChange={(e) => set(e.target.value)}
+            />
+          </label>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="btn"
+        disabled={reported == null || reported <= 0}
+        onClick={() => setStart(String(reported))}
+      >
+        Use reported {financial.periodBasis} value{" "}
+        {reported != null ? amount(reported, r.quote.currency) : "—"}
+      </button>
+      <p>
+        Bear and bull stress annual growth by ±5 percentage points and the exit
+        multiple by ±20%. All other inputs are held constant. No dividends
+        included.
+      </p>
+      {values?.every(Boolean) ? (
+        <div className={layout.scroll}>
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Terminal value</th>
+                <th>Present value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {values.map((v, i) => (
+                <tr key={i}>
+                  <th scope="row">{labels[i]}</th>
+                  <td>{amount(v?.exitPrice, r.quote.currency)}</td>
+                  <td>{amount(v?.presentValue, r.quote.currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p role="status">
+          Enter a positive starting value and valid assumptions to calculate.
+        </p>
+      )}
+    </section>
   );
 }
