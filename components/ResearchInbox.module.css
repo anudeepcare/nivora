@@ -305,3 +305,6 @@
   .actions { margin-top:0 }
   .category,.highlight time { font-variant-numeric:tabular-nums }
 }
+:global(#auryn-app main#content) .quiet[data-clear="true"] {
+ min-height:44px!important;padding-block:0!important;margin-block:0!important;
+}

@@ -735,3 +735,32 @@
  .root .lenses[data-research-nav] > button:not([aria-current]):hover::after,
  .root .lenses[data-research-nav] > button:not([aria-current]):hover::before {content:none!important}
 }
+@media(max-width:767px) {
+ :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] {
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) minmax(54px,.8fr)!important;
+ padding:0 10px!important;margin-block:0!important;min-height:44px!important;
+ }
+ :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] > button,
+ :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] .phoneSections label {
+ height:auto!important;min-height:44px!important;justify-content:center!important;
+ font-size:14px!important;font-weight:600!important;padding:0 2px!important;
+ }
+ :global(#auryn-app main#content) .root[data-active-lens] nav.supporting[data-research-nav="secondary"] {
+ padding-block:0!important;margin-block:4px!important;gap:2px!important;
+ }
+ :global(#auryn-app main#content) .root[data-active-lens] nav.supporting[data-research-nav="secondary"] button {
+ min-height:44px!important;font-size:13px!important;padding-inline:6px!important;border-radius:12px!important;
+ }
+}
+:global(#auryn-app main#content) .library :global(.research-discovery-heading) {margin-bottom:10px!important}
+@media(max-width:767px) {
+ :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] {
+  display:flex!important;flex-flow:row nowrap!important;overflow-x:auto!important;scrollbar-width:none;
+  justify-content:flex-start!important;scroll-padding-inline:12px;overscroll-behavior-inline:contain;
+ }
+ :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] > .phoneSections {display:none!important}
+ :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] > button:is([data-section],[aria-controls="ask-auryn"]) {
+ display:inline-flex!important;flex:0 0 auto!important;width:auto!important;white-space:nowrap!important;padding-inline:10px!important;align-items:center!important;
+ }
+ :global(#auryn-app main#content) .root[data-active-lens] > nav.lenses[data-research-nav="primary"] > button[data-section] svg {display:none!important}
+}

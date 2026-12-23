@@ -135,25 +135,39 @@
 .workspace .line[data-case]{display:grid;grid-template-columns:5ch minmax(0,1fr);gap:14px;align-items:baseline;font-variant-numeric:tabular-nums;padding:12px;border-bottom:1px solid var(--line)}
 .workspace .tools{justify-content:flex-end}
 
-.portfolioTools:empty {display:none}
+
 .portfolioTools {
  display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));
  align-items:start;
+ margin-block:12px;
  gap:10px;
 }
-.portfolioTools > .ask {margin:0;min-width:0;border-radius:14px;padding:0 14px}
-.portfolioTools > .ask > summary {
- display:flex;align-items:center;gap:8px;min-height:48px;
- font:600 .94rem/1.35 var(--font-ui);
+:global(#auryn-app main#content) .portfolioTools > details.ask {
+ margin:0!important;min-width:0;padding:0 14px!important;
+ background:var(--card,var(--surface))!important;border:1px solid var(--line)!important;border-radius:14px!important;
 }
-.portfolioTools > .ask > summary::after {margin-left:auto}
-.portfolioTools > .ask[open] {grid-column:1/-1;padding-bottom:12px}
+:global(#auryn-app main#content) .portfolioTools > details.ask > summary {
+ display:flex!important;align-items:center;justify-content:flex-start;gap:8px;
+ margin:0!important;min-height:48px!important;padding:0!important;
+ font:600 .935rem/1.35 var(--font-ui)!important;cursor:pointer;list-style:none;
+}
+:global(#auryn-app main#content) .portfolioTools > details.ask > summary::after {
+ content:""!important;display:block!important;position:static!important;
+ width:8px!important;height:8px!important;flex:0 0 8px;
+ margin:0 4px 3px auto!important;background:none!important;
+ border:solid var(--muted)!important;border-width:0 2px 2px 0!important;
+ transform:rotate(45deg)!important;
+}
+:global(#auryn-app main#content) .portfolioTools > details.ask[open] > summary::after {transform:rotate(225deg)!important}
+:global(#auryn-app main#content) .portfolioTools > details.ask[open] {grid-column:1/-1;padding-bottom:12px!important}
 .portfolioTools:has(> details[open]) {grid-template-columns:minmax(0,1fr)}
 .portfolioTools .split > section {padding:8px 0;border:0;background:none}
 .portfolioTools .split {column-gap:24px}
-.portfolioTools .weight {grid-template-columns: minmax(62px,auto) minmax(0,1fr) 6ch;font-variant-numeric:tabular-nums}
+.portfolioTools .weight {grid-template-columns:minmax(62px,auto) minmax(0,1fr) 6ch;font-variant-numeric:tabular-nums}
 @media(max-width:767px) {
- .portfolioTools {grid-template-columns:minmax(0,1fr);gap:6px}
+ .portfolioTools {grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:16px;padding-inline:14px;background:var(--card,var(--surface))}
+ :global(#auryn-app main#content) .portfolioTools > details.ask {padding-inline:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+ :global(#auryn-app main#content) .portfolioTools > details.ask + details.ask {border-top:1px solid var(--line)!important}
  .portfolioTools .split select {max-width:100%}
 }

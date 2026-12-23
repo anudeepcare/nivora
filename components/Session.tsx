@@ -782,12 +782,11 @@ function Login({ initialError }: { initialError: string }) {
             <img src="/icon.svg" width="48" height="48" alt="" />
             <h1>
               {mode === "login"
-                ? "Welcome back"
+                ? "Sign in to AURYN"
                 : mode === "signup"
                   ? "Create your workspace"
                   : "Reset your password"}
             </h1>
-            {mode === "login" && <p>Sign in to AURYN</p>}
             {mode === "reset" && (
               <p>We’ll email a link to reset your password.</p>
             )}

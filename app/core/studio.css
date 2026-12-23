@@ -667,7 +667,7 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
   @media (max-width: 767px) {
     & > section[aria-label] {
       align-self: flex-start;
-      margin: 22px auto 0;
+      margin: 14px auto 0;
     }
     & > header > div {
       gap: 6px;
@@ -685,7 +685,8 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
       box-shadow: none;
     }
     & .mp-auth-panel .mp-auth-heading {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+      & img {display:none}
     }
   }
 }
@@ -1672,8 +1673,8 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
 }
 #auryn-app main #ap-main#ap-main {
  --title:#1e223b;--body:#414762;--accent:#5841bb;--second:#076961;--edge:#23234a1c;--glaze:#ffffffb8;
- background:radial-gradient(ellipse at 89% 10%,#c4f4e9,transparent 45%),linear-gradient(118deg,#ffffff 2%,#f6f9ff 54%,#dddafb);
- border:1px solid var(--edge);border-radius:30px;margin:26px auto 20px;padding:clamp(28px,4.3vw,72px);
+ background:linear-gradient(110deg,#fff 18%,#f8f9ff 61%,#edf5fb);
+ border:1px solid var(--edge);border-radius:22px;margin:18px auto 4px;padding:clamp(24px,2.4vw,38px) clamp(24px,3.6vw,54px);
  color:var(--title);isolation:isolate;overflow:hidden;position:relative;
 }
 html[data-theme="dark"] #auryn-app main #ap-main#ap-main {
@@ -1681,26 +1682,27 @@ html[data-theme="dark"] #auryn-app main #ap-main#ap-main {
  background:radial-gradient(ellipse at 85% 12%,#184c52,transparent 46%),linear-gradient(125deg,#1c1c2b,#30233e 65%,#143f43);
 }
 #auryn-app main #ap-main#ap-main > svg{display:none}
-#auryn-app main #ap-main#ap-main h1#ap-hero-heading{font:680 clamp(3rem,5.6vw,5.4rem)/1.04 var(--font-ui);letter-spacing:-.045em;color:var(--title)}
-#auryn-app main #ap-main#ap-main h1 em {font:italic 500 1.08em/1.04 Georgia,serif;letter-spacing:-.05em;color:var(--accent)}
+#auryn-app main #ap-main#ap-main h1#ap-hero-heading{font:700 clamp(3rem,4.6vw,4.25rem)/1.04 var(--font-ui);letter-spacing:-.045em;color:var(--title)}
+#auryn-app main #ap-main#ap-main h1 em {font:inherit;letter-spacing:inherit;color:var(--accent)}
 #auryn-app main #ap-main#ap-main > div:first-of-type > span {color:var(--accent);letter-spacing:.1em}
-#auryn-app main #ap-main#ap-main [data-research-methods]{color:var(--body);font-size:1rem;max-width:45ch}
+#auryn-app main #ap-main#ap-main [data-research-methods]{color:var(--body);font-size:1rem;max-width:51ch;margin:16px 0 20px;gap:8px}
 #auryn-app main #ap-main#ap-main dt{color:var(--accent)}
 #auryn-app main #ap-main#ap-main div:last-child dt{color:var(--second)}
 #auryn-app main #ap-main#ap-main [data-start-actions] a:first-child{background:#563ac0;color:#fff}
 #auryn-app main #ap-main#ap-main [data-start-actions] a[data-demo-action]{background:var(--glaze);border-color:var(--edge);color:var(--title)}
 #auryn-app main #ap-main#ap-main a[download]{font:500 .87rem var(--font-ui);margin-top:6px;color:var(--body)!important;text-decoration:none!important}
-#auryn-app main #ap-main#ap-main [data-atlas-art] img{filter:none}
-#auryn-app main.mp-auth[data-auth-mode] .mp-auth-panel .mp-auth-heading h1 {font:730 clamp(1.7rem,3vw,2rem)/1.15 var(--font-ui)!important;letter-spacing:-.04em}
-#auryn-app main.mp-auth[data-auth-mode] .mp-auth-panel {border-radius:26px;box-shadow:0 16px 52px #17134010}
-#auryn-app main.mp-auth[data-auth-mode] .mp-auth-panel .mp-auth-heading img {width:44px;height:44px}
+#auryn-app main #ap-main#ap-main [data-atlas-art] img{filter:none;max-width:450px}
+#auryn-app main.mp-auth[data-auth-mode] .mp-auth-panel .mp-auth-heading h1 {font:700 clamp(1.5rem,2.5vw,1.85rem)/1.18 var(--font-ui)!important;letter-spacing:-.04em}
+#auryn-app main.mp-auth[data-auth-mode] .mp-auth-panel {border-radius:20px;box-shadow:0 10px 36px #1713400d}
+#auryn-app main.mp-auth[data-auth-mode] .mp-auth-panel .mp-auth-heading img {width:36px;height:36px;margin:0 auto 8px}
 #auryn-app main.mp-auth[data-auth-mode] .mp-auth-form input:not([type=checkbox]){min-height:46px;font-size:16px}
 @media(max-width:900px){
- #auryn-app main #ap-main#ap-main {width:calc(100% - 24px);padding:26px 20px;margin:12px auto 20px;border-radius:24px;grid-template-columns:minmax(0,1fr)}
+ #auryn-app main #ap-main#ap-main {width:calc(100% - 24px);padding:22px 16px 14px;margin:12px auto 0;border-radius:18px;grid-template-columns:minmax(0,1fr);gap:4px}
  #auryn-app main #ap-main#ap-main h1#ap-hero-heading{font-size:clamp(2.3rem,10.5vw,3.5rem);margin:14px auto}
- #auryn-app main #ap-main#ap-main [data-atlas-art]{max-width:260px;margin:auto}
- #auryn-app main #ap-main#ap-main [data-research-methods]{font-size:.94rem;margin:16px auto}
+ #auryn-app main #ap-main#ap-main [data-atlas-art]{max-width:204px;margin:auto}
+ #auryn-app main #ap-main#ap-main [data-research-methods]{font-size:.94rem;margin:14px auto;max-width:39ch}
  #auryn-app main #ap-main#ap-main [data-start-actions]{justify-content:center;gap:8px}
- #auryn-app main #ap-main#ap-main [data-start-actions] a{padding-inline:10px;font-size:.85rem}
+ #auryn-app main #ap-main#ap-main [data-start-actions] a{padding-inline:10px;font-size:.875rem}
+ #auryn-app main #ap-main#ap-main [data-start-actions] a svg{display:none}
 }
 @media(max-width:900px){#auryn-app main #ap-main#ap-main>div:first-of-type{text-align:center} #auryn-app main #ap-main#ap-main [data-research-methods]{text-align:left}}

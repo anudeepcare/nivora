@@ -451,7 +451,7 @@ export default function Research({ symbol }: { symbol: string }) {
   const revealSelection = useCallback(() => {
     const navigation = researchNavigation.current;
     if (!navigation) return;
-    const secondary = navigation.nextElementSibling;
+    const secondary = navigation.parentElement?.querySelector('[data-research-nav="secondary"]');
     const reveal = (navigation: HTMLElement) => {
       if (navigation.scrollWidth <= navigation.clientWidth) return;
       const selected = navigation.querySelector<HTMLElement>(
@@ -1185,7 +1185,7 @@ export default function Research({ symbol }: { symbol: string }) {
             onClick={() => switchTab(backTab.section)}
           >
             ← Back to{" "}
-            {backTab.section === "Snapshot" ? "Atlas" : backTab.section}
+            {lensForSection(backTab.section)?.label ?? backTab.section}
           </button>
         )}
       {evidenceToolbar}

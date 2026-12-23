@@ -401,3 +401,6 @@
     min-height: 46px;
   }
 }
+:global(#auryn-app main#content) .root :is(.condition,.additional) > label {
+ width:100%!important;max-width:none!important;min-width:0;
+}

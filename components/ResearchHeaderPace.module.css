@@ -537,3 +537,15 @@
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
 }
+@media(max-width:700px) {
+ :global(#auryn-app main#content) .header[data-company-mast][data-quote-expanded=false] {
+   padding:6px 12px 0!important;min-height:0!important;row-gap:0!important;column-gap:6px!important;
+   margin-block:0!important;grid-template-rows:auto auto!important;
+ }
+ :global(#auryn-app main#content) .header[data-company-mast][data-quote-expanded=false] .identity h1 {
+   font-size:clamp(16px,4.4vw,19px)!important;letter-spacing:-.025em!important;line-height:1.2!important;
+ }
+ :global(#auryn-app main#content) .header[data-company-mast] .priceMetrics {font-variant-numeric:tabular-nums;gap:2px!important}
+ :global(#auryn-app main#content) .header[data-company-mast] .priceMetrics strong {font-size:clamp(17px,4.7vw,20px)!important}
+ :global(#auryn-app main#content) .header[data-company-mast][data-quote-expanded=false] .quote > :global(.data-stamp) {margin:0!important;line-height:1.3!important;font-size:12px!important}
+}

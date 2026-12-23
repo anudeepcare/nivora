@@ -350,13 +350,13 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
               <div>
                 <dt>Atlas</dt>
                 <dd>
-                  See how earnings and cash flow support the share price.
+                  Compare the price with earnings and cash flow.
                 </dd>
               </div>
               <div>
                 <dt>Pace</dt>
                 <dd>
-                  Check this month’s price zone and what could put a purchase on hold.
+                  See this month’s price zone and risks to watch.
                 </dd>
               </div>
             </dl>
@@ -385,8 +385,7 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
                 textUnderlineOffset: 4,
               }}
             >
-              <FileSearch size={17} aria-hidden="true" /> Read a sample research
-              report · PDF
+              <FileSearch size={17} aria-hidden="true" /> Sample research report · PDF
             </a>
           </div>
           <div data-atlas-art="" aria-hidden="true">

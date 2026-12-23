@@ -967,3 +967,38 @@
     min-width: 0;
   }
 }
+
+/* Keep the list close to its actions without reducing hit areas. */
+@media (max-width: 700px) {
+  :global(#auryn-app main#content) .watchlist {
+    row-gap: 10px !important;
+  }
+  :global(#auryn-app main#content) .watchlist > [data-workspace-heading] {
+    padding-block: 4px 0 !important;
+    margin-block: 0 !important;
+    row-gap: 10px !important;
+  }
+  :global(#auryn-app main#content) .watchlist > [data-workspace-heading] > div:first-child {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  :global(#auryn-app main#content) .watchlist > [data-workspace-heading] h1 {
+    font-size: 1.375rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -.025em;
+  }
+  :global(#auryn-app main#content) .watchlist > [data-workspace-heading] p {
+    margin-block: 0;
+  }
+  :global(#auryn-app main#content) .watchlist [data-atlas="watchlist"] .moveSummary,
+  :global(#auryn-app main#content) .watchlist [data-watch-tools] {
+    padding-block: 6px !important;
+  }
+  :global(#auryn-app main#content) .watchlist .queue [data-watch-price] small {
+    text-wrap: balance;
+    line-height: 1.3;
+  }
+}
+:global(#auryn-app main#content) .watchlist .queue [data-watch-preview] {display:none!important}

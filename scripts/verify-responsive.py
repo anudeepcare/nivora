@@ -101,10 +101,9 @@ with sync_playwright() as p:
                             contract.locator('..').locator('p').wait_for()
                             contract.click()
                 resize(402)
-                picker=page.locator('select[aria-label="Research section"]')
                 for option in ('Pace','Events','Options','Atlas'):
                     started=time.monotonic()
-                    picker.select_option(label=option)
+                    page.locator('[data-research-nav=primary]').get_by_role('button',name=option,exact=True).click()
                     page.locator('[data-active-lens='+next(k for k,v in sections.items() if v==option)+']').wait_for()
                     print('Local section selection to DOM (ms)',option,round((time.monotonic()-started)*1000))
             else:

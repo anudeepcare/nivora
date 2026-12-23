@@ -257,154 +257,6 @@ export function Portfolio() {
       )}
       <div className={reference.grid} data-portfolio-layout="reference">
         <section
-          id="portfolio-performance"
-          tabIndex={-1}
-          className={reference.history}
-          aria-label="Portfolio history"
-        >
-          {historyOpened && (
-            <AccountHistory
-              readOnly
-              key={historyVersion}
-              onReviewRecords={openTransaction}
-              currentHoldingsHistory={
-                <ApprovedPortfolioChart
-                  positions={positions}
-                  quotes={quotes.data}
-                  compact
-                />
-              }
-            />
-          )}
-        </section>
-        <div
-          id="portfolio-allocation"
-          tabIndex={-1}
-          aria-label="Investment weights"
-          className={reference.capitalOverview}
-        >
-          <section className="portfolio-allocation-panel">
-            <SectionHead
-              title="Allocation"
-              subtitle="Priced investments only · excludes cash"
-            />
-            {model.allocations.length ? (
-              <>
-                <AllocationDial items={model.allocations} />
-                {showWeights && (
-                  <div className={composition.allocationList}>
-                    {model.allocations.map((a, index) => (
-                      <Link
-                        key={a.symbol}
-                        href={researchLink(a.symbol, prefix)}
-                        className={composition.weightRow}
-                      >
-                        <i
-                          aria-hidden="true"
-                          style={{
-                            width: a.weight + "%",
-                            background:
-                              [
-                                "var(--portfolio-basket)",
-                                "var(--portfolio-spy)",
-                                "var(--portfolio-qqq)",
-                              ][index] ?? "var(--muted)",
-                          }}
-                        />
-                        <span>
-                          <i
-                            style={{
-                              background:
-                                [
-                                  "var(--portfolio-basket)",
-                                  "var(--portfolio-spy)",
-                                  "var(--portfolio-qqq)",
-                                ][index] ?? "var(--muted)",
-                            }}
-                          />
-                          {a.symbol}
-                        </span>
-                        <strong>{percent(a.weight)}</strong>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-                {model.allocations.length > 0 && (
-                  <button
-                    type="button"
-                    className={composition.expandWeights}
-                    aria-expanded={showWeights}
-                    onClick={() => setShowWeights(!showWeights)}
-                  >
-                    {showWeights
-                      ? "Hide holdings"
-                      : "See all " + model.allocations.length + " weights"}
-                  </button>
-                )}
-                <div className={composition.concentration}>
-                  <span>
-                    {model.allocations.length >= 3
-                      ? "Top 3 concentration"
-                      : "Largest holdings share"}
-                  </span>
-                  <strong>
-                    {percent(
-                      model.allocations
-                        .slice(0, 3)
-                        .reduce((sum, a) => sum + a.weight, 0),
-                    )}
-                  </strong>
-                  <small>
-                    Share of priced investments; unpriced holdings excluded.
-                  </small>
-                </div>
-              </>
-            ) : (
-              <Empty title="See how your holdings fit together">
-                Available USD prices will reveal your allocation.
-              </Empty>
-            )}
-            {model.groups.length > 0 && (
-              <details
-                className={`${reference.exposure} ${composition.sectors}`}
-              >
-                <summary>View sector exposure</summary>
-                <div
-                  className="portfolio-exposure-rows"
-                  role="region"
-                  tabIndex={0}
-                  aria-label="Sector and crypto exposure groups"
-                >
-                  {model.groups.map((group, i) => (
-                    <div key={group.name}>
-                      <div>
-                        <strong>{group.name}</strong>
-                        <b>{percent(group.weight)}</b>
-                      </div>
-                      <span className="portfolio-exposure-track">
-                        <i
-                          style={{
-                            width: `${group.weight}%`,
-                            background: [
-                              "var(--portfolio-basket)",
-                              "var(--portfolio-spy)",
-                              "var(--portfolio-qqq)",
-                            ][i % 3],
-                          }}
-                        />
-                      </span>
-                      <small>
-                        {group.symbols.length}{" "}
-                        {group.symbols.length === 1 ? "company" : "companies"}
-                      </small>
-                    </div>
-                  ))}
-                </div>
-              </details>
-            )}
-          </section>
-        </div>
-        <section
           id="portfolio-holdings"
           tabIndex={-1}
           className={`portfolio-holdings-panel ${reference.holdings}`}
@@ -555,6 +407,154 @@ export function Portfolio() {
             )}
           </div>
         </section>
+        <section
+          id="portfolio-performance"
+          tabIndex={-1}
+          className={reference.history}
+          aria-label="Portfolio history"
+        >
+          {historyOpened && (
+            <AccountHistory
+              readOnly
+              key={historyVersion}
+              onReviewRecords={openTransaction}
+              currentHoldingsHistory={
+                <ApprovedPortfolioChart
+                  positions={positions}
+                  quotes={quotes.data}
+                  compact
+                />
+              }
+            />
+          )}
+        </section>
+        <div
+          id="portfolio-allocation"
+          tabIndex={-1}
+          aria-label="Investment weights"
+          className={reference.capitalOverview}
+        >
+          <section className="portfolio-allocation-panel">
+            <SectionHead
+              title="Allocation"
+              subtitle="Priced investments only · excludes cash"
+            />
+            {model.allocations.length ? (
+              <>
+                <AllocationDial items={model.allocations} />
+                {showWeights && (
+                  <div className={composition.allocationList}>
+                    {model.allocations.map((a, index) => (
+                      <Link
+                        key={a.symbol}
+                        href={researchLink(a.symbol, prefix)}
+                        className={composition.weightRow}
+                      >
+                        <i
+                          aria-hidden="true"
+                          style={{
+                            width: a.weight + "%",
+                            background:
+                              [
+                                "var(--portfolio-basket)",
+                                "var(--portfolio-spy)",
+                                "var(--portfolio-qqq)",
+                              ][index] ?? "var(--muted)",
+                          }}
+                        />
+                        <span>
+                          <i
+                            style={{
+                              background:
+                                [
+                                  "var(--portfolio-basket)",
+                                  "var(--portfolio-spy)",
+                                  "var(--portfolio-qqq)",
+                                ][index] ?? "var(--muted)",
+                            }}
+                          />
+                          {a.symbol}
+                        </span>
+                        <strong>{percent(a.weight)}</strong>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+                {model.allocations.length > 0 && (
+                  <button
+                    type="button"
+                    className={composition.expandWeights}
+                    aria-expanded={showWeights}
+                    onClick={() => setShowWeights(!showWeights)}
+                  >
+                    {showWeights
+                      ? "Hide holdings"
+                      : "See all " + model.allocations.length + " weights"}
+                  </button>
+                )}
+                <div className={composition.concentration}>
+                  <span>
+                    {model.allocations.length >= 3
+                      ? "Top 3 concentration"
+                      : "Largest holdings share"}
+                  </span>
+                  <strong>
+                    {percent(
+                      model.allocations
+                        .slice(0, 3)
+                        .reduce((sum, a) => sum + a.weight, 0),
+                    )}
+                  </strong>
+                  <small>
+                    Share of priced investments; unpriced holdings excluded.
+                  </small>
+                </div>
+              </>
+            ) : (
+              <Empty title="See how your holdings fit together">
+                Available USD prices will reveal your allocation.
+              </Empty>
+            )}
+            {model.groups.length > 0 && (
+              <details
+                className={`${reference.exposure} ${composition.sectors}`}
+              >
+                <summary>View sector exposure</summary>
+                <div
+                  className="portfolio-exposure-rows"
+                  role="region"
+                  tabIndex={0}
+                  aria-label="Sector and crypto exposure groups"
+                >
+                  {model.groups.map((group, i) => (
+                    <div key={group.name}>
+                      <div>
+                        <strong>{group.name}</strong>
+                        <b>{percent(group.weight)}</b>
+                      </div>
+                      <span className="portfolio-exposure-track">
+                        <i
+                          style={{
+                            width: `${group.weight}%`,
+                            background: [
+                              "var(--portfolio-basket)",
+                              "var(--portfolio-spy)",
+                              "var(--portfolio-qqq)",
+                            ][i % 3],
+                          }}
+                        />
+                      </span>
+                      <small>
+                        {group.symbols.length}{" "}
+                        {group.symbols.length === 1 ? "company" : "companies"}
+                      </small>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+          </section>
+        </div>
       </div>
       <div className={lensStyles.portfolioTools}>
       {quotes.ready && model.invested > 0 && (
@@ -565,7 +565,7 @@ export function Portfolio() {
       )}
       {quotes.ready && model.invested > 0 && (
         <details className={lensStyles.ask}>
-          <summary style={{ fontWeight: 650, cursor: "pointer" }}>
+          <summary>
             All holdings scenario
           </summary>
           <p>
@@ -597,8 +597,7 @@ export function Portfolio() {
           <p>Largest weights · {model.allocations.slice(0,5).map(x=>x.symbol+" "+x.weight.toFixed(1)+"%").join(" · ")}</p>
         </details>
       )}
-      </div>
-      <details className={reference.methodology}>
+      <details className={lensStyles.ask}>
         <summary>About these values</summary>
         <p className="chart-note">
           Unrealized returns exclude realized trades, dividends, fees and taxes.
@@ -608,6 +607,7 @@ export function Portfolio() {
             : ""}
         </p>
       </details>
+      </div>
       {editing && (
         <PositionEditor
           key={editing === "new" ? "new" : editing.id}
