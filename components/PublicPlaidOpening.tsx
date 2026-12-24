@@ -44,14 +44,6 @@ function ResearchSnapshot() {
         </div>
       </div>
       <div className={s.snapshotRead}>
-        <div className={s.atlasRead}>
-          <Layers3 size={18} aria-hidden="true" />
-          <div>
-            <small>Atlas model</small>
-            <strong>Undervalued</strong>
-          </div>
-          <b>+26%</b>
-        </div>
         <div className={s.paceRead}>
           <Gauge size={18} aria-hidden="true" />
           <div>
@@ -59,6 +51,14 @@ function ResearchSnapshot() {
             <strong>Start small</strong>
           </div>
           <b>P2</b>
+        </div>
+        <div className={s.atlasRead}>
+          <Layers3 size={18} aria-hidden="true" />
+          <div>
+            <small>Atlas model</small>
+            <strong>Undervalued</strong>
+          </div>
+          <b>+26%</b>
         </div>
       </div>
       <div className={s.snapshotCases}>
@@ -130,12 +130,11 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
           <Contours />
           <div data-studio-hero-copy="">
             <h1 id="ap-hero-heading">
-              Know the business. <em>Know the value.</em>
+              Know the business. <em>Find your pace.</em>
             </h1>
             <p className={s.heroDescription}>
-              Research stocks, estimate fair value with Atlas, and evaluate
-              entry timing with Pace. Connect the evidence to your portfolio in
-              one workspace.
+              Understand entry timing with AURYN Pace, estimate fair value with
+              Atlas, and connect fundamental research to your portfolio.
             </p>
             <div data-start-actions="">
               <Link href="/login?mode=signup">

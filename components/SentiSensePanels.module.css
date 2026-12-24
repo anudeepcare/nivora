@@ -570,3 +570,16 @@
     min-height: 44px;
   }
 }
+.directAnalysts {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.directAnalystSection {
+  min-width: 0;
+  padding: 0;
+}
+.directAnalystSection + .directAnalystSection {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}

@@ -775,3 +775,89 @@
     margin-top: auto;
   }
 }
+
+/* Pace owns entry timing and is the leading decision surface. */
+.pace.pace {
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 16px;
+  gap: 7px;
+  background: color-mix(in srgb, #1d887b 10%, var(--card));
+}
+.pace.pace > strong {
+  font-size: clamp(21px, 2vw, 28px);
+  font-weight: 700;
+  color: var(--ink);
+}
+.paceTrack {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  max-width: 360px;
+  margin: 4px 18px 2px 0;
+}
+.paceTrack > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  padding: 6px 2px;
+}
+.paceTrack i {
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: var(--line);
+}
+.paceTrack [data-active="true"] {
+  background: color-mix(in srgb, #258a7c 19%, var(--card));
+  color: var(--ink);
+  outline: 1px solid #258a7c;
+}
+.paceTrack [data-active="true"] i {
+  background: #258a7c;
+}
+.pace.pace .paceMeta,
+.pace.pace small {
+  font-size: 13px;
+}
+.caseStrip > div[data-tone="down"] {
+  background: color-mix(in srgb, #c74250 10%, var(--card));
+}
+.caseStrip > div[data-tone="up"] {
+  background: color-mix(in srgb, #15816b 11%, var(--card));
+}
+.caseStrip > div[data-tone="neutral"] {
+  background: color-mix(in srgb, #7563cb 10%, var(--card));
+}
+@media (max-width: 700px) {
+  .mainGrid .insightPanel {
+    order: -1;
+  }
+}
+
+/* Use the desktop chart area instead of leaving the decision card's height blank. */
+@media (min-width: 1181px) {
+  .chartPanel :global(.price-chart) {
+    height: 384px !important;
+    min-height: 384px !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .chartPanel :global(.price-chart) {
+    height: 326px !important;
+    min-height: 326px !important;
+  }
+}
+.root h2 {
+  font-size: 16px !important;
+}
+.note,
+.root header small {
+  font-size: 12.5px;
+}

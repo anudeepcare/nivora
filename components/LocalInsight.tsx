@@ -1,10 +1,10 @@
 "use client";
-import { researchDesk, equityBook } from "@/lib/equity33";
+import { researchDesk } from "@/lib/equity33";
 
 import dynamic from "next/dynamic";
+import { createPortal } from "react-dom";
 const CloudAsk = dynamic(() => import("./AskAurynQuestion"));
-import { thesis, changes, companyBook, replay } from "@/lib/report30";
-import ReportButton from "./ReportButton";
+import { thesis, changes, replay } from "@/lib/report30";
 import { useRef, useState, useMemo, useEffect } from "react";
 import type { Research } from "@/lib/types";
 import { answer, evidence } from "@/lib/local-insight";
@@ -141,12 +141,17 @@ export default function LocalInsight({
       ?.slice(0, 400);
     if (q && panel.current) {
       set(q);
-      ask(q); showReport(true);
-      panel.current.open = true;
-      panel.current.scrollIntoView();
+      ask(q);
+      showReport(true);
+      panel.current.showModal();
     }
   }, []);
-  const panel = useRef<HTMLDetailsElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+  const [mobileSlot, setMobileSlot] = useState<HTMLElement | null>(null);
+  useEffect(
+    () => setMobileSlot(document.getElementById("auryn-ask-mobile-slot")),
+    [],
+  );
   const clear = () => {
     ask("");
     set("");
@@ -252,163 +257,226 @@ export default function LocalInsight({
 
   return (
     <>
-      <details
-        id="ask-auryn" ref={panel}
-        className={styles.workspace}
-        onToggle={(e) => {
-          if (!e.currentTarget.open) {clear();showReport(false)}
+      <button
+        type="button"
+        id="ask-auryn"
+        className={styles.launcher}
+        data-docked={!!mobileSlot}
+        aria-label={`Ask AURYN about ${r.company.symbol}`}
+        onClick={() => {
+          if (panel.current && !panel.current.open) panel.current.showModal();
         }}
       >
-        <summary>
-          ✦　Ask AURYN · {r.company.symbol}
-        </summary>
-        <div className={styles.inner}>
-        {eligible && !reportOnly && <CloudAsk key={r.company.symbol} symbol={r.company.symbol}
-          screen={screen} />}
-        {eligible && reportOnly && <button type="button" onClick={()=>{clear();showReport(false)}}>← Ask AURYN</button>}
-        <div hidden={eligible && !reportOnly}>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            ask(query.trim());
-          }}
-        >
-          <input
-            aria-label="Question about this report"
-            value={query}
-            maxLength={400}
-            onChange={(e) => {
-              set(e.target.value);
-              ask("");
-            }}
-            placeholder="What are the risks?"
-          />
-          <button disabled={!query.trim()}>Search</button>
-        </form>
-        <div className={styles.row}>
-          {query && (
-            <button type="button" onClick={clear}>
-              Clear
-            </button>
-          )}
+        <span aria-hidden="true">✦</span> Ask AURYN
+      </button>
+      {mobileSlot &&
+        createPortal(
           <button
             type="button"
+            className={styles.dockAsk}
+            aria-label={`Ask AURYN about ${r.company.symbol}`}
             onClick={() => {
-              clear();
-              if (panel.current) panel.current.open = false;
+              if (panel.current && !panel.current.open)
+                panel.current.showModal();
             }}
           >
-            Back to report
-          </button>
-          {other.map((t) => (
-            <a
-              key={t}
-              href={
-                (r.demo ? "/preview" : "") +
-                "/research/" +
-                t +
-                "#ask=" +
-                encodeURIComponent(asked)
-              }
-            >
-              Open {t} research
-            </a>
-          ))}
-        </div>
-        {other.length > 0 && (
-          <p>
-            This report covers {r.company.symbol} only. Open the matching
-            company to continue.
-          </p>
+            <span aria-hidden="true">✦</span>
+            <span>Ask</span>
+          </button>,
+          mobileSlot,
         )}
-        <details>
-          <summary>Browse report topics</summary>
-          <div className={styles.row}>
-            {[
-              "Overview",
-              ...(features.value ? ["Scenarios"] : []),
-              ...(features.business ? ["Business"] : []),
-              ...(features.financials
-                ? ["What changed", "Revenue", "Cash flow"]
-                : []),
-              ...(features.technicals ? ["Pace", "Replay"] : []),
-              ...(features.overview ? ["Risk"] : []),
-              ...(features.news ? ["Filings"] : []),
-            ].map((t) => (
+      <dialog
+        ref={panel}
+        className={styles.drawer}
+        aria-labelledby="ask-auryn-heading"
+        onClose={() => {
+          clear();
+          showReport(false);
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            if (
+              e.clientX < rect.left ||
+              e.clientX > rect.right ||
+              e.clientY < rect.top ||
+              e.clientY > rect.bottom
+            )
+              e.currentTarget.close();
+          }
+        }}
+      >
+        <header className={styles.drawerHead}>
+          <div>
+            <span>✦ AURYN</span>
+            <h2 id="ask-auryn-heading">Ask about {r.company.symbol}</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => panel.current?.close()}
+            aria-label="Close Ask AURYN"
+          >
+            ×
+          </button>
+        </header>
+        <div className={styles.inner}>
+          {eligible && !reportOnly && (
+            <CloudAsk
+              key={r.company.symbol}
+              symbol={r.company.symbol}
+              screen={screen}
+            />
+          )}
+          {eligible && reportOnly && (
+            <button
+              type="button"
+              onClick={() => {
+                clear();
+                showReport(false);
+              }}
+            >
+              ← Ask AURYN
+            </button>
+          )}
+          <div hidden={eligible && !reportOnly}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                ask(query.trim());
+              }}
+            >
+              <input
+                aria-label="Question about this report"
+                value={query}
+                maxLength={400}
+                onChange={(e) => {
+                  set(e.target.value);
+                  ask("");
+                }}
+                placeholder="What are the risks?"
+              />
+              <button disabled={!query.trim()}>Search</button>
+            </form>
+            <div className={styles.row}>
+              {query && (
+                <button type="button" onClick={clear}>
+                  Clear
+                </button>
+              )}
               <button
-                key={t}
                 type="button"
-                aria-pressed={asked === t}
                 onClick={() => {
-                  ask(t);
-                  set(t);
+                  clear();
+                  panel.current?.close();
                 }}
               >
-                {t}
+                Back to report
               </button>
-            ))}
-          </div>
-        </details>
-        {asked === "Replay" && features.technicals && (
-          <label>
-            Review from a date{" "}
-            <input
-              type="date"
-              value={day}
-              max={r.retrievedAt.slice(0, 10)}
-              onChange={(e) => choose(e.target.value)}
-            />
-            <p>
-              Uses the first available close on or after your date. Excludes
-              dividends and trades. Choose a date with at least two closes.
-            </p>
-          </label>
-        )}
-        <p>
-          {r.demo ? "Sample · " : ""}Report through {r.retrievedAt.slice(0, 10)}{" "}
-          · Matching evidence only
-        </p>
-        {!!matches.length &&
-          story &&
-          /^(overview|summary|brief|revenue|fundamentals|thesis)$/i.test(
-            question,
-          ) && (
-            <p>
-              <strong>{story.headline}</strong> {story.body}
-            </p>
-          )}
-        <div aria-live="polite">
-          {asked &&
-            !other.length &&
-            !matches.length &&
-            (asked !== "Replay" || !!day) &&
-            "No matching evidence in this report. Try a topic above."}
-          {matches
-            .filter((x, i, a) => a.findIndex((v) => v.text === x.text) === i)
-            .map((x, i) => (
-              <div key={i} className={styles.line} data-case={/^(Bear|Base|Bull)$/i.test(x.tag) || undefined}>
-                <b>{x.tag}</b> {x.text}{" "}
-                {x.url && (
-                  <a href={x.url} target="_blank" rel="noreferrer">
-                    Source ↗
-                  </a>
-                )}
+              {other.map((t) => (
+                <a
+                  key={t}
+                  href={
+                    (r.demo ? "/preview" : "") +
+                    "/research/" +
+                    t +
+                    "#ask=" +
+                    encodeURIComponent(asked)
+                  }
+                >
+                  Open {t} research
+                </a>
+              ))}
+            </div>
+            {other.length > 0 && (
+              <p>
+                This report covers {r.company.symbol} only. Open the matching
+                company to continue.
+              </p>
+            )}
+            <details>
+              <summary>Browse report topics</summary>
+              <div className={styles.row}>
+                {[
+                  "Overview",
+                  ...(features.value ? ["Scenarios"] : []),
+                  ...(features.business ? ["Business"] : []),
+                  ...(features.financials
+                    ? ["What changed", "Revenue", "Cash flow"]
+                    : []),
+                  ...(features.technicals ? ["Pace", "Replay"] : []),
+                  ...(features.overview ? ["Risk"] : []),
+                  ...(features.news ? ["Filings"] : []),
+                ].map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={asked === t}
+                    onClick={() => {
+                      ask(t);
+                      set(t);
+                    }}
+                  >
+                    {t}
+                  </button>
+                ))}
               </div>
-            ))}
+            </details>
+            {asked === "Replay" && features.technicals && (
+              <label>
+                Review from a date{" "}
+                <input
+                  type="date"
+                  value={day}
+                  max={r.retrievedAt.slice(0, 10)}
+                  onChange={(e) => choose(e.target.value)}
+                />
+                <p>
+                  Uses the first available close on or after your date. Excludes
+                  dividends and trades. Choose a date with at least two closes.
+                </p>
+              </label>
+            )}
+            <p>
+              {r.demo ? "Sample · " : ""}Report through{" "}
+              {r.retrievedAt.slice(0, 10)} · Matching evidence only
+            </p>
+            {!!matches.length &&
+              story &&
+              /^(overview|summary|brief|revenue|fundamentals|thesis)$/i.test(
+                question,
+              ) && (
+                <p>
+                  <strong>{story.headline}</strong> {story.body}
+                </p>
+              )}
+            <div aria-live="polite">
+              {asked &&
+                !other.length &&
+                !matches.length &&
+                (asked !== "Replay" || !!day) &&
+                "No matching evidence in this report. Try a topic above."}
+              {matches
+                .filter(
+                  (x, i, a) => a.findIndex((v) => v.text === x.text) === i,
+                )
+                .map((x, i) => (
+                  <div
+                    key={i}
+                    className={styles.line}
+                    data-case={/^(Bear|Base|Bull)$/i.test(x.tag) || undefined}
+                  >
+                    <b>{x.tag}</b> {x.text}{" "}
+                    {x.url && (
+                      <a href={x.url} target="_blank" rel="noreferrer">
+                        Source ↗
+                      </a>
+                    )}
+                  </div>
+                ))}
+            </div>
+          </div>
         </div>
-        </div>
-      <details><summary>Export PDF</summary><div className={styles.tools}>
-        <ReportButton
-          label="Brief PDF"
-          make={() => companyBook(r, features, false)}
-        />
-        <ReportButton
-          label="Research PDF"
-          make={() => equityBook(r, features)}
-        />
-      </div></details>
-        </div>
-      </details>
+      </dialog>
     </>
   );
 }

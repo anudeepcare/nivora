@@ -312,6 +312,9 @@ export default function Shell({
             mobileNavigation.some((entry) => entry.path === item.path),
           )
           .map((r) => nav(r))}
+        {page === "research" && linkedSymbol(pathname) && (
+          <span id="auryn-ask-mobile-slot" />
+        )}
       </nav>
       <dialog
         ref={tools}

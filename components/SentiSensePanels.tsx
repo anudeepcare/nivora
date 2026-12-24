@@ -120,6 +120,24 @@ export default function SentiSensePanels({
         <Link href="/settings">Change research preferences</Link>
       </section>
     );
+  // Forecasts already owns the consensus and fiscal estimates. Show dated
+  // firm actions, revisions and coverage directly instead of a second tab system.
+  if (group === "analysts" && compactPresentation) {
+    return (
+      <div className={s.directAnalysts} aria-label="Analyst evidence">
+        {(["analystActions", "consensusHistory", "analystCoverage"] as const)
+          .filter((id) => choices.some(([choice]) => choice === id))
+          .map((id) => (
+            <section key={id} className={s.directAnalystSection}>
+              <Dataset symbol={symbol} dataset={id} />
+              {id === "analystCoverage" && (
+                <InsiderAnalystEvidence symbol={symbol} kind="calls" />
+              )}
+            </section>
+          ))}
+      </div>
+    );
+  }
   return (
     <section
       className={compact ? s.optionsPanel : s.panel}

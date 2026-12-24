@@ -1404,3 +1404,28 @@
     font-size: 18px;
   }
 }
+
+/* Single continuous public header, no floating white pill over the hero. */
+.opening.opening .header {
+  width: 100%;
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+.opening.opening .header .nav[data-public-direct-nav] {
+  width: 100%;
+  max-width: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--opening-ink) 16%, transparent) !important;
+  padding: 12px clamp(18px, 4vw, 64px) !important;
+}
+@media (max-width: 840px) {
+  .opening.opening .header .nav[data-public-direct-nav] {
+    padding: 8px 12px !important;
+  }
+}

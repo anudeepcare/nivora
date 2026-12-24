@@ -8,7 +8,6 @@ import {
   equityScenarioDisplay,
   type ScenarioDisplay,
 } from "@/lib/equity-scenario-display";
-import { settledPriceBars } from "@/lib/price-reference";
 import { financialPeriods } from "@/lib/engine";
 import { quarterFacts, ttmPeriods } from "@/lib/research-depth";
 import { PACE_LEVELS } from "@/lib/pace-presentation";
@@ -34,7 +33,7 @@ export function AtlasSummary({
   compact?: boolean;
 }) {
   const tone =
-    model.upside == null
+    model.upside == null || model.status === "High sensitivity"
       ? "neutral"
       : model.upside > 10
         ? "up"
@@ -92,7 +91,7 @@ export function ScenarioStrip({
 }) {
   const values = display ? display.values : model.cases;
   const reference = display ? display.reference : model.price;
-  const historical = display?.basis === "historical-risk";
+
   return (
     <>
       <div
@@ -123,9 +122,6 @@ export function ScenarioStrip({
               >
                 {move != null ? percent(move, true) : "Not established"}
               </small>
-              {historical && (
-                <span className={s.percentile}>{[10, 50, 90][i]}th pct.</span>
-              )}
             </div>
           );
         })}
@@ -230,14 +226,6 @@ export default function CleanResearchOverview({
     quality.cap ??
     (quality.listing.status !== "conflicting" ? quality.rawCap : null);
   const multiples = e?.multiples ?? {};
-  const settled = settledPriceBars(r, asOf).slice(-252);
-  const closingRange =
-    settled.length >= 240
-      ? [
-          Math.min(...settled.map((b) => b.close)),
-          Math.max(...settled.map((b) => b.close)),
-        ]
-      : null;
   const rows = [
     [
       quality.cap == null ? "Market cap · provider" : "Market cap",
@@ -297,37 +285,50 @@ export default function CleanResearchOverview({
       <div className={s.mainGrid}>
         <section className={s.chartPanel} aria-label="Price history">
           {chart}
-          <div className={s.underChart}>
-            <span>52-week closing range</span>
-            <strong>
-              {closingRange
-                ? closingRange.map((n) => amount(n, currency)).join(" – ")
-                : "—"}
-            </strong>
-            {closingRange && price != null && (
-              <div
-                className={s.rangeTrack}
-                title="Reference price inside closing range"
-              >
-                <i
-                  style={{
-                    left:
-                      Math.max(
-                        0,
-                        Math.min(
-                          100,
-                          ((price - closingRange[0]) /
-                            (closingRange[1] - closingRange[0] || 1)) *
-                            100,
-                        ),
-                      ) + "%",
-                  }}
-                />
-              </div>
-            )}
-          </div>
         </section>
         <aside className={s.insightPanel} aria-label="AURYN decision summary">
+          <button
+            type="button"
+            className={s.pace}
+            onClick={() => onTab("Pace")}
+          >
+            <span className={s.eyebrow}>
+              <img src="/pace-diamond.svg" width="17" height="17" alt="" /> Pace
+              · entry timing
+            </span>
+            <strong>{a.actionLabels.entry}</strong>
+            <span
+              className={s.paceTrack}
+              aria-label={
+                a.pace == null
+                  ? "Pace zone unavailable"
+                  : `Current technical zone P${a.pace}`
+              }
+            >
+              {[0, 1, 2, 3, 4].map((level) => (
+                <span
+                  key={level}
+                  data-active={a.pace === level}
+                  data-level={level}
+                >
+                  <i aria-hidden="true" /> P{level}
+                </span>
+              ))}
+            </span>
+            <span className={s.paceMeta}>
+              {a.paceState === "forming" ? "Provisional · " : ""}
+              {a.pace == null
+                ? "No zone"
+                : `Technical zone P${a.pace} · ${PACE_LEVELS[a.pace]}`}
+              {a.actionLabels.holding !== a.actionLabels.entry &&
+                " · Holder: " + a.actionLabels.holding}
+            </span>
+            <small>
+              {a.brief.business.title}
+              {a.paceDate ? " · " + dateLabel(a.paceDate) : ""}
+            </small>
+            <ChevronRight size={15} className={s.chevron} />
+          </button>
           {!crypto && (
             <>
               <section
@@ -355,13 +356,15 @@ export default function CleanResearchOverview({
                 <div
                   className={s.verdict}
                   data-tone={
-                    model.cases && model.upside != null && model.upside > 10
-                      ? "up"
-                      : model.cases &&
-                          model.upside != null &&
-                          model.upside < -10
-                        ? "down"
-                        : "neutral"
+                    model.status === "High sensitivity"
+                      ? "neutral"
+                      : model.cases && model.upside != null && model.upside > 10
+                        ? "up"
+                        : model.cases &&
+                            model.upside != null &&
+                            model.upside < -10
+                          ? "down"
+                          : "neutral"
                   }
                 >
                   <strong>
@@ -440,30 +443,6 @@ export default function CleanResearchOverview({
               </button>
             </>
           )}
-          <button
-            type="button"
-            className={s.pace}
-            onClick={() => onTab("Pace")}
-          >
-            <span className={s.eyebrow}>
-              <img src="/pace-diamond.svg" width="17" height="17" alt="" /> Pace
-              · entry timing
-            </span>
-            <strong>{a.actionLabels.entry}</strong>
-            <span className={s.paceMeta}>
-              {a.paceState === "forming" ? "Provisional · " : ""}
-              {a.pace == null
-                ? "No zone"
-                : `P${a.pace} · ${PACE_LEVELS[a.pace]}`}
-              {a.actionLabels.holding !== a.actionLabels.entry &&
-                " · Holder: " + a.actionLabels.holding}
-            </span>
-            <small>
-              {a.brief.business.title}
-              {a.paceDate ? " · " + dateLabel(a.paceDate) : ""}
-            </small>
-            <ChevronRight size={15} className={s.chevron} />
-          </button>
         </aside>
       </div>
       <div className={s.metricArea}>

@@ -417,12 +417,36 @@ export function MiniChart({
     y = (v: number) => 68 - ((v - min) / span) * 57,
     zero = y(0),
     step = 260 / Math.max(1, values.length - 1);
+  // A compact SVG cannot fit eight full dates. Keep exact periods on
+  // point tooltips and reserve space for three short axis labels.
+  const ticks = [
+    ...new Set([0, Math.floor((labels.length - 1) / 2), labels.length - 1]),
+  ].filter((i) => i >= 0 && i < labels.length);
+  const shortLabel = (label: string) => {
+    const match = /^(\d{4}|\d{2})-(\d{2})(?:-\d{2})?$/.exec(label);
+    if (!match) return label;
+    const month = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ][Number(match[2]) - 1];
+    return month ? month + " ’" + match[1].slice(-2) : label;
+  };
   return (
     <div className={`mini-chart ${color}`}>
       <svg viewBox="0 0 280 96" role="img" aria-label={ariaLabel}>
         {bars
           ? values.map((v, i) =>
-              v == null ? null : (
+              v == null || !Number.isFinite(v) ? null : (
                 <rect
                   key={i}
                   x={8 + (i * 268) / values.length}
@@ -432,14 +456,17 @@ export function MiniChart({
                   rx="2"
                   fill="currentColor"
                 >
-                  <title>{v.toLocaleString()}</title>
+                  <title>
+                    {labels[i] ? labels[i] + ": " : ""}
+                    {v.toLocaleString()}
+                  </title>
                 </rect>
               ),
             )
           : values
               .reduce<string[][]>(
                 (segments, v, i) => {
-                  if (v == null) segments.push([]);
+                  if (v == null || !Number.isFinite(v)) segments.push([]);
                   else segments.at(-1)!.push(`${10 + i * step},${y(v)}`);
                   return segments;
                 },
@@ -456,15 +483,45 @@ export function MiniChart({
                   strokeLinejoin="round"
                 />
               ))}
-        {labels.map((label, i) => (
+        {!bars &&
+          values.map((v, i) =>
+            v == null || !Number.isFinite(v) ? null : (
+              <circle
+                key={i}
+                cx={10 + i * step}
+                cy={y(v)}
+                r="5"
+                fill="transparent"
+              >
+                <title>
+                  {labels[i] ? labels[i] + ": " : ""}
+                  {v.toLocaleString()}
+                </title>
+              </circle>
+            ),
+          )}
+        {ticks.map((i) => (
           <text
             key={i}
-            x={bars ? 20 + (i * 268) / values.length : 10 + i * step}
-            y="91"
-            textAnchor="middle"
+            x={
+              i === 0
+                ? 6
+                : i === labels.length - 1
+                  ? 274
+                  : bars
+                    ? 8 +
+                      (i * 268) / values.length +
+                      Math.min(32, 190 / values.length) / 2
+                    : 10 + i * step
+            }
+            y="88"
+            textAnchor={
+              i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"
+            }
             className="chart-label"
+            style={{ fontSize: "10px", fontWeight: 500 }}
           >
-            {label}
+            {shortLabel(labels[i])}
           </text>
         ))}
       </svg>

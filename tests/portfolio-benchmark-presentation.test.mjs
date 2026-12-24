@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = (n) =>
   readFileSync(new URL("../components/" + n, import.meta.url), "utf8");
-test("history leads portfolio and names its supported comparison before setup", () => {
+test("current holdings lead portfolio; actual history names its supported comparison before setup", () => {
   const p = read("PortfolioPage.tsx"),
     h = read("AccountHistory.tsx");
-  assert.ok(p.indexOf("<AccountHistory") < p.indexOf('title="Allocation"'));
+  assert.ok(p.indexOf('title="Allocation"') < p.indexOf("<AccountHistory"));
   assert.match(h, /S&P 500 \(SPY\)/);
   assert.match(h, /Nasdaq-100 \(QQQ\)/);
   assert.match(h, /Crypto\s+and\s+non-US instruments\s+are not supported/);

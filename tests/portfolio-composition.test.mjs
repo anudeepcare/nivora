@@ -9,12 +9,12 @@ test("allocation shows scoped concentration and accessible on-demand sector cont
   assert.match(source, /View sector exposure/);
   assert.equal((fs.readFileSync("components/AllocationDial.tsx","utf8").match(/Other holdings/g) ?? []).length, 1);
   assert.ok(
-    source.indexOf("reference.history}") <
-      source.indexOf("reference.capitalOverview}"),
+    source.indexOf("reference.capitalOverview}") <
+      source.indexOf("reference.history}"),
   );
   assert.ok(
-    source.indexOf("portfolio-holdings-panel") <
-      source.indexOf("reference.capitalOverview}"),
+    source.indexOf("reference.capitalOverview}") <
+      source.indexOf("portfolio-holdings-panel"),
   );
   assert.match(source, /aria-label="Sector and crypto exposure groups"/);
 });

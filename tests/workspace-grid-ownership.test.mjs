@@ -19,7 +19,9 @@ test("current portfolio is isolated from obsolete twelve-column child placements
   assert.doesNotMatch(s, /className="portfolio-grid"/);
   for (const name of ["capitalOverview", "history", "exposure", "holdings"])
     assert.match(s, new RegExp("reference\\." + name));
-  assert.match(s, /<AccountHistory\b[^>]*\breadOnly\b/);
+  assert.equal((s.match(/<AccountHistory\b/g) ?? []).length, 1);
+  assert.match(s, /id="portfolio-account-history"/);
+  assert.doesNotMatch(s, /currentHoldingsHistory=/);
   const css = read("components/PortfolioReference.module.css");
   assert.match(css, /\.grid > \.history/);
   assert.doesNotMatch(css, /:global\(\.portfolio-grid/);

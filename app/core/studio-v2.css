@@ -670,3 +670,57 @@
   > :is(#research-overview, .signal-research-panel) {
   padding-top: 7px !important;
 }
+
+/* Full content-width research baseline; only the selected destination underlines. */
+#auryn-app
+  .product[data-auryn-studio="v2"]
+  .research-page[data-auryn-studio="research"]
+  > nav[data-research-nav="primary"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  justify-content: flex-start !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-sizing: border-box;
+}
+#auryn-app
+  .product[data-auryn-studio="v2"]
+  .research-page[data-auryn-studio="research"]
+  > nav[data-research-nav="primary"]
+  > button:not([aria-current="page"]):hover {
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+}
+@media (min-width: 761px) {
+  #auryn-app
+    .mp-auth[data-auryn-studio="access"]
+    > section[aria-label="Account access"] {
+    align-items: stretch !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important;
+  }
+  #auryn-app
+    .mp-auth[data-auryn-studio="access"]
+    > section[aria-label="Account access"]
+    > :is([data-access-art], .mp-auth-panel) {
+    align-self: stretch !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box;
+  }
+}
+#auryn-app .approved-portfolio .studio-portfolio-first {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+}
+#auryn-app .approved-portfolio #portfolio-allocation {
+  min-width: 0;
+}
+#auryn-app .approved-portfolio #portfolio-account-history {
+  margin-block: 16px;
+}
+@media (max-width: 860px) {
+  #auryn-app .approved-portfolio .studio-portfolio-first {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

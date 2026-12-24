@@ -37,7 +37,9 @@ test("Plaid workspace compositions are theme aware, responsive and have readable
 test("Portfolio preserves account history, benchmark context, transactions and full-width holdings", () => {
   const source = read("PortfolioPage.tsx");
   assert.match(source, /<AccountHistory/);
-  assert.match(source, /currentHoldingsHistory=/);
+  assert.doesNotMatch(source, /currentHoldingsHistory=/);
+  assert.match(source, /aria-label="Current holdings price performance"/);
+  assert.match(source, /aria-label="Actual account history"/);
   assert.match(source, /<ApprovedPortfolioChart/);
   assert.match(source, /Record transaction/);
   assert.match(source, /Cash &amp; balances/);

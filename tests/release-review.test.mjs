@@ -1,4 +1,8 @@
-import { researchLenses, lensForSection, supportsResearchSection } from "../lib/reference-navigation.ts";
+import {
+  researchLenses,
+  lensForSection,
+  supportsResearchSection,
+} from "../lib/reference-navigation.ts";
 import { readCompatCss } from "./read-compat-css.mjs";
 import { experience } from "./helpers/integrated-ui.mjs";
 import { customerText } from "../lib/customer-language.ts";
@@ -11,7 +15,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import postcss from "postcss";
 import * as format from "../lib/format.ts";
 import { latestFinancialEvidence } from "../lib/analysis.ts";
-import { selectPriceReference } from "../lib/price-reference.ts";
+import {
+  selectPriceReference,
+  settledPriceBars,
+} from "../lib/price-reference.ts";
 import { movementContext } from "../lib/movement-context.ts";
 import { currentPace } from "../lib/current-pace.ts";
 import { headerMarketContext } from "../lib/business-history.ts";
@@ -71,15 +78,35 @@ test("financial selected-control styles outrank global button resets", () => {
   }
 });
 function loadActualHelp(overrides = {}) {
-  const ast = ts.createSourceFile("Ui.tsx", fs.readFileSync("components/Ui.tsx", "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const node = ast.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === "Help");
+  const ast = ts.createSourceFile(
+    "Ui.tsx",
+    fs.readFileSync("components/Ui.tsx", "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const node = ast.statements.find(
+    (n) => ts.isFunctionDeclaration(n) && n.name?.text === "Help",
+  );
   const code = ts.transpileModule(node.getText(ast).replace("export ", ""), {
-    compilerOptions: {jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022},
+    compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  const bindings = {React, styles:{}, useRef:React.useRef, useId:React.useId,
-    useState:React.useState, useEffect:React.useEffect, Info:()=>null, X:()=>null,
-    createPortal:child=>child, document:{body:{}}, ...overrides};
-  return new Function(...Object.keys(bindings), code+";return Help;")(...Object.values(bindings));
+  const bindings = {
+    React,
+    styles: {},
+    useRef: React.useRef,
+    useId: React.useId,
+    useState: React.useState,
+    useEffect: React.useEffect,
+    Info: () => null,
+    X: () => null,
+    createPortal: (child) => child,
+    document: { body: {} },
+    ...overrides,
+  };
+  return new Function(...Object.keys(bindings), code + ";return Help;")(
+    ...Object.values(bindings),
+  );
 }
 function researchMarkup(issues = [], options = {}) {
   const source = fs.readFileSync("components/Research.tsx", "utf8");
@@ -215,13 +242,18 @@ function researchMarkup(issues = [], options = {}) {
       growth: null,
       last: null,
       tech: { trend: "Weak" },
-      dca: { forming: null, confirmed: null, reason: "Insufficient monthly history" },
+      dca: {
+        forming: null,
+        confirmed: null,
+        reason: "Insufficient monthly history",
+      },
     }),
     rangeBars: () => [],
     retainResearchQuote,
     headerMarketContext,
     latestFinancialEvidence,
     selectPriceReference,
+    settledPriceBars,
     movementContext,
   };
   // Render the actual shared provenance component too; details remain available
@@ -331,9 +363,13 @@ function researchMarkup(issues = [], options = {}) {
   bindings.plaidResearch = { root: "research-plaid" };
   bindings.deskLayout = { content: "research-desk-layout" };
   bindings.Help = (props) => {
-    const Help = loadActualHelp(options.openHelp === true || options.openHelp === props.label ? {
-      useState: () => [true, () => {}],
-    } : {});
+    const Help = loadActualHelp(
+      options.openHelp === true || options.openHelp === props.label
+        ? {
+            useState: () => [true, () => {}],
+          }
+        : {},
+    );
     return React.createElement(Help, props);
   };
   bindings.DecisionOverview = () =>
@@ -358,8 +394,11 @@ test("source provenance is reachable only in the actual opened info dialog", () 
   const closed = researchMarkup();
   assert.doesNotMatch(closed, /Displayed price source|EODHD/);
   assert.match(closed, /aria-haspopup="dialog"/);
-  const opened = researchMarkup([], {openHelp:true});
-  assert.match(opened, /<dialog[^>]*>[\s\S]*Displayed price source:[\s\S]*EODHD[\s\S]*<\/dialog>/);
+  const opened = researchMarkup([], { openHelp: true });
+  assert.match(
+    opened,
+    /<dialog[^>]*>[\s\S]*Displayed price source:[\s\S]*EODHD[\s\S]*<\/dialog>/,
+  );
   const outsideDialogs = opened.replace(/<dialog\b[\s\S]*?<\/dialog>/g, "");
   assert.doesNotMatch(outsideDialogs, /EODHD|Twelve Data/);
 });
@@ -383,10 +422,13 @@ test("Atlas is the sole active overview without appended legacy evidence panels"
 });
 
 test("coverage details preserve the failure without exposing vendor names", () => {
-  const html = researchMarkup([
-    "EODHD did not authorize this dataset",
-    "Twelve Data financial data is temporarily unavailable",
-  ], {openHelp: "Company facts and source dates"});
+  const html = researchMarkup(
+    [
+      "EODHD did not authorize this dataset",
+      "Twelve Data financial data is temporarily unavailable",
+    ],
+    { openHelp: "Company facts and source dates" },
+  );
   assert.doesNotMatch(html, /EODHD|Twelve Data/i);
   assert.match(html, /did not authorize this dataset/);
 });
@@ -401,15 +443,29 @@ test("technical visibility preference removes the actual panel and provides rest
   assert.doesNotMatch(html, /data-retained-panel="Technicals"/);
   assert.match(html, /separate Pace calculation/);
 });
-test('actual source explanation requires the info button activation',()=>{
- let open=false;
- const Help=loadActualHelp({useState:()=>[open,value=>{open=value;}],useEffect:()=>{},useId:()=> 'source-info',useRef:()=>({current:null})});
- const render=()=>Help({label:'Price provenance',children:React.createElement('p',null,'EODHD history')});
- const first=render();
- assert.doesNotMatch(renderToStaticMarkup(first),/EODHD/);
- first.props.children[0].props.onClick();
- const shown=renderToStaticMarkup(render());
- assert.match(shown,/<dialog[\s\S]*EODHD history[\s\S]*<\/dialog>/);
+test("actual source explanation requires the info button activation", () => {
+  let open = false;
+  const Help = loadActualHelp({
+    useState: () => [
+      open,
+      (value) => {
+        open = value;
+      },
+    ],
+    useEffect: () => {},
+    useId: () => "source-info",
+    useRef: () => ({ current: null }),
+  });
+  const render = () =>
+    Help({
+      label: "Price provenance",
+      children: React.createElement("p", null, "EODHD history"),
+    });
+  const first = render();
+  assert.doesNotMatch(renderToStaticMarkup(first), /EODHD/);
+  first.props.children[0].props.onClick();
+  const shown = renderToStaticMarkup(render());
+  assert.match(shown, /<dialog[\s\S]*EODHD history[\s\S]*<\/dialog>/);
 });
 
 test("Research starts compact and preserves price context and watch access", () => {
@@ -431,19 +487,34 @@ test("changing from a stock-only tab to crypto shows an available Atlas pane", (
 });
 
 test("compact Research distinguishes the extended quote from its regular close without a live claim", (t) => {
-  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-21T22:00:00Z") });
+  t.mock.timers.enable({
+    apis: ["Date"],
+    now: Date.parse("2026-12-21T22:00:00Z"),
+  });
   const quote = {
     session: "After-hours · delayed",
     asOf: "2026-12-21T21:45:00Z",
-    price: 99, previousClose: 90, sessionClose: 100, changePct: 10,
+    price: 99,
+    previousClose: 90,
+    sessionClose: 100,
+    changePct: 10,
   };
   const html = researchMarkup([], { quote });
   assert.match(html, /After-hours · delayed/);
   assert.match(html, /Regular close \$100\.00/);
   assert.match(html, /-1\.0%/);
-  assert.doesNotMatch(html, /No after-hours price|Older quote|Live · after-hours/);
+  assert.doesNotMatch(
+    html,
+    /No after-hours price|Older quote|Live · after-hours/,
+  );
   const missing = researchMarkup([], {
-    quote: { ...quote, session: "Regular close", price: 100, asOf: "2026-12-21T21:00:00Z", stale: true },
+    quote: {
+      ...quote,
+      session: "Regular close",
+      price: 100,
+      asOf: "2026-12-21T21:00:00Z",
+      stale: true,
+    },
   });
   assert.match(missing, /At close/);
   assert.match(missing, /No after-hours price/);

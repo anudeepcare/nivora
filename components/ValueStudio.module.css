@@ -168,3 +168,13 @@
   font-size: 11px;
   line-height: 1.35;
 }
+.modelEvidence {
+  background: color-mix(in srgb, var(--accent) 4%, var(--card));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 16px;
+}
+.modelEvidence h3 {
+  margin-top: 0;
+}

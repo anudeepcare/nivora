@@ -137,7 +137,7 @@ import experience from "./IntegratedExperience.module.css";
 import tabVisuals from "./ResearchTabVisuals.module.css";
 import plaidResearch from "./ResearchPlaid.module.css";
 import deskLayout from "./ResearchDeskLayout.module.css";
-import { selectPriceReference } from "@/lib/price-reference";
+import { selectPriceReference, settledPriceBars } from "@/lib/price-reference";
 import { movementContext } from "@/lib/movement-context";
 import PaceHelp from "./PaceHelp";
 import { paceCode } from "@/lib/pace-presentation";
@@ -662,6 +662,32 @@ export default function Research({ symbol }: { symbol: string }) {
     r,
     demo ? Date.parse(r.retrievedAt) : Date.now(),
   );
+  const mastBars = settledPriceBars(
+    r,
+    demo ? Date.parse(r.retrievedAt) : Date.now(),
+  );
+  const mastLatest = mastBars.at(-1);
+  const mastBoundary = mastLatest
+    ? new Date(Date.parse(mastLatest.time) - 364 * 86400000)
+        .toISOString()
+        .slice(0, 10)
+    : null;
+  const mastYear = mastBoundary
+    ? mastBars.filter((b) => b.time >= mastBoundary)
+    : [];
+  const fullMastYear = Boolean(
+    mastBoundary &&
+      mastBars[0]?.time <= mastBoundary &&
+      mastYear.length >= (r.company.assetType === "crypto" ? 360 : 240),
+  );
+  const mastRange =
+    mastLatest && mastYear.length >= 2
+      ? {
+          low: Math.min(...mastYear.map((b) => b.close)),
+          high: Math.max(...mastYear.map((b) => b.close)),
+          last: mastLatest.close,
+        }
+      : null;
   const headerMovement = movementContext(r, [], {
     now: demo ? Date.parse(r.retrievedAt) : Date.now(),
   });
@@ -865,6 +891,34 @@ export default function Research({ symbol }: { symbol: string }) {
                 </button>
               </Help>
             </div>
+            {mastRange && (
+              <div
+                className={headerPaceStyles.mastRange}
+                aria-label={
+                  fullMastYear
+                    ? "52-week closing price range"
+                    : "Available closing price range"
+                }
+                title={`Settled closes through ${mastLatest?.time}; ${mastYear.length} observations`}
+              >
+                <span>
+                  {fullMastYear
+                    ? "52-week closing range"
+                    : "Available closing range"}
+                </span>
+                <strong>
+                  {amount(mastRange.low, r.quote.currency)} –{" "}
+                  {amount(mastRange.high, r.quote.currency)}
+                </strong>
+                <i>
+                  <b
+                    style={{
+                      left: `${(100 * (mastRange.last - mastRange.low)) / (mastRange.high - mastRange.low || 1)}%`,
+                    }}
+                  />
+                </i>
+              </div>
+            )}
             {tab !== "Snapshot" && tab !== "Pace" && (
               <div className={headerPaceStyles.paceDesktop}>{paceReading}</div>
             )}

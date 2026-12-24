@@ -127,61 +127,63 @@ export default function FundedScenarios({
           assessment. Scenarios are not probabilities or validated forecasts.
         </p>
       </header>
-      <div className="funded-results">
-        {names.map((name, i) => {
-          const result = results[i];
-          const inputs = inputsByCase[i];
-          const implied =
-            inputs && r.quote.price != null
-              ? impliedFundedMultiple(inputs, r.quote.price)
-              : null;
-          return (
-            <article key={name} data-case={name}>
-              <span>{name}</span>
-              <strong>
-                {result?.available
-                  ? amount(result.presentValue, currency)
-                  : "—"}
-              </strong>
-              <small>Present value · personal assumptions</small>
-              {result?.available ? (
-                <>
+      {results.some((result) => result?.available) && (
+        <div className="funded-results">
+          {names.map((name, i) => {
+            const result = results[i];
+            const inputs = inputsByCase[i];
+            const implied =
+              inputs && r.quote.price != null
+                ? impliedFundedMultiple(inputs, r.quote.price)
+                : null;
+            return (
+              <article key={name} data-case={name}>
+                <span>{name}</span>
+                <strong>
+                  {result?.available
+                    ? amount(result.presentValue, currency)
+                    : "—"}
+                </strong>
+                <small>Present value · personal assumptions</small>
+                {result?.available ? (
+                  <>
+                    <p>
+                      Terminal equity / share:{" "}
+                      {amount(result.terminalPrice, currency)}
+                    </p>
+                    <p>
+                      Share count increase:{" "}
+                      {percent(
+                        (result.endingShares / Number(common.shares) - 1) * 100,
+                      )}
+                    </p>
+                    <p>
+                      Price-implied terminal EV/EBITDA:{" "}
+                      {implied == null
+                        ? "Outside supported bounds"
+                        : `${implied.toFixed(1)}×`}
+                    </p>
+                    <small>
+                      Ending cash {amount(result.endingCash, currency, true)} ·
+                      debt {amount(result.endingDebt, currency, true)} ·{" "}
+                      {result.endingShares.toLocaleString(undefined, {
+                        maximumFractionDigits: 0,
+                      })}{" "}
+                      shares
+                    </small>
+                  </>
+                ) : (
                   <p>
-                    Terminal equity / share:{" "}
-                    {amount(result.terminalPrice, currency)}
+                    {result?.reason ??
+                      "Reconcile starting facts, then complete funding assumptions and a source note."}
                   </p>
-                  <p>
-                    Share count increase:{" "}
-                    {percent(
-                      (result.endingShares / Number(common.shares) - 1) * 100,
-                    )}
-                  </p>
-                  <p>
-                    Price-implied terminal EV/EBITDA:{" "}
-                    {implied == null
-                      ? "Outside supported bounds"
-                      : `${implied.toFixed(1)}×`}
-                  </p>
-                  <small>
-                    Ending cash {amount(result.endingCash, currency, true)} ·
-                    debt {amount(result.endingDebt, currency, true)} ·{" "}
-                    {result.endingShares.toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })}{" "}
-                    shares
-                  </small>
-                </>
-              ) : (
-                <p>
-                  {result?.reason ??
-                    "Reconcile starting facts, then complete funding assumptions and a source note."}
-                </p>
-              )}
-            </article>
-          );
-        })}
-      </div>
-      <details>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+      <details open>
         <summary>Build and inspect the three cases</summary>
         <p>
           No assumptions are copied from the current market multiple. Enter zero

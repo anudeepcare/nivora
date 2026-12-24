@@ -269,7 +269,7 @@ function computeAtlasV2(r: Research) {
       cases,
       status:
         cases && price
-          ? cases[1] / price > 2.5 || cases[1] / price < 0.25
+          ? dislocated || cases[1] / price > 2.5 || cases[1] / price < 0.25
             ? "High sensitivity"
             : cases[1] / price > 1.1
               ? "Undervalued"

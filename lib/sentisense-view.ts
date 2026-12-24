@@ -365,7 +365,7 @@ export function intelligenceView(
       ),
     );
   } else if (dataset === "analystActions") {
-    title = "Analyst actions";
+    title = "Rating & target changes";
     note =
       "Published firm actions, not a reconstruction of the consensus rating panel. Missing targets remain absent.";
     add(

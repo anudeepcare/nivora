@@ -44,7 +44,7 @@ test("Compare keeps the ticker form visible and secondary company lookup collaps
 test("Portfolio starts with compact metrics and keeps coverage warnings visible", () => {
   const s = read("components/PortfolioPage.tsx");
   assert.match(s, /<Coverage state=\{state\} \/>/);
-  assert.match(s, /aria-label="Portfolio history"/);
+  assert.match(s, /aria-label="Actual account history"/);
   assert.doesNotMatch(
     s,
     /reference.summaryDetails|Your portfolio in 30 seconds/,

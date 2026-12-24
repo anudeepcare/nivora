@@ -8,7 +8,6 @@ import AnalystPriceChart from "./AnalystPriceChart";
 import { MiniChart } from "./Charts";
 import { settledPriceBars } from "@/lib/price-reference";
 import EstimateRevisions from "./EstimateRevisions";
-import SentiSenseConsensus from "./SentiSenseConsensus";
 import styles from "./TargetsEstimates.module.css";
 
 /** Forecasts is a single reading surface. Atlas and technical risk each live
@@ -17,7 +16,6 @@ export default function TargetsEstimates({
   research: r,
   ratings,
   providerEvidence,
-  initialSelection = 0,
 }: {
   research: Research;
   initialSelection?: number;
@@ -64,10 +62,7 @@ export default function TargetsEstimates({
             />
           )}
           {ratings && !hasRatings && (
-            <details className={styles.assumptions}>
-              <summary>Analyst rating coverage</summary>
-              {ratings}
-            </details>
+            <div className={styles.assumptions}>{ratings}</div>
           )}
         </section>
         {ratings && hasRatings && (
@@ -179,14 +174,12 @@ export default function TargetsEstimates({
         <EstimateRevisions research={r} />
       </section>
       {providerEvidence && (
-        <details
-          className={styles.forecastDetails}
-          open={initialSelection > 1 || undefined}
+        <section
+          className={styles.forecastPane}
+          aria-label="Analyst rating and target changes"
         >
-          <summary>Analyst actions, revisions & coverage</summary>
-          <SentiSenseConsensus symbol={r.company.symbol} preview={false} />
           {providerEvidence}
-        </details>
+        </section>
       )}
     </section>
   );

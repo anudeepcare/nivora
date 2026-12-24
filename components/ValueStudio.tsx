@@ -102,8 +102,11 @@ export default function ValueStudio({
             </table>
           </div>
         )}
-        <details>
-          <summary>Model inputs and limitations</summary>
+        <section
+          className={layout.modelEvidence}
+          aria-label="Model calculation and limitations"
+        >
+          <h3>How Atlas calculated this</h3>
           <p>
             Model values are conditional estimates, not price forecasts. Analyst
             consensus is displayed in Forecasts, independent of Atlas.
@@ -117,7 +120,7 @@ export default function ValueStudio({
           {m.reasons.map((reason) => (
             <p key={reason}>{reason}</p>
           ))}
-        </details>
+        </section>
       </section>
       <section className={layout.panel}>
         <header>

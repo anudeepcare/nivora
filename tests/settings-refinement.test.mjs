@@ -61,6 +61,7 @@ function shell(
   let signOutCalls = 0;
   const Shell = load("components/Shell.tsx", "Shell", {
     usePathname: () => location.pathname,
+    linkedSymbol: (path) => /^\/(?:preview\/)?research\/([^/]+)\/?$/.exec(path)?.[1] ?? null,
     useSearchParams: () => new URLSearchParams(location.search),
     PanelLeftClose: empty,
     PanelLeftOpen: empty,

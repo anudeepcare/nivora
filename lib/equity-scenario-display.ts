@@ -1,12 +1,11 @@
 import { atlasV2 } from "./atlas-value-v2.ts";
 import { targetsEstimates } from "./targets-estimates.ts";
 import { scenarioResearchInput } from "./scenario-reference.ts";
-import { priceRiskScenarios } from "./price-risk-scenarios.ts";
 import type { Research } from "./types.ts";
 
 type Triple = [number, number, number];
 export type ScenarioDisplay = {
-  basis: "atlas" | "earnings-sensitivity" | "historical-risk" | "unavailable";
+  basis: "atlas" | "earnings-sensitivity" | "unavailable";
   values: Triple | null;
   reference: number | null;
   date: string | null;
@@ -58,29 +57,12 @@ export function equityScenarioDisplay(
           " · EPS estimates × reported multiple; future price sensitivity, not fair value.",
       };
   }
-  const risk = priceRiskScenarios(r);
-  if (risk.available) {
-    const values = triple(risk.cases.map((c) => c.target));
-    if (values)
-      return {
-        basis: "historical-risk",
-        values,
-        reference: risk.reference,
-        date: risk.referenceDate,
-        label: "Historical price-risk scenarios",
-        detail:
-          risk.horizon +
-          " sessions · 10th / 50th / 90th percentiles of past returns; not targets or fair value.",
-      };
-  }
   return {
     basis: "unavailable",
     values: null,
     reference: m.price,
     date: m.priceDate,
     label: "Scenarios unavailable",
-    detail:
-      m.reasons[0] ??
-      (risk.available ? "Model inputs need review." : risk.reason),
+    detail: m.reasons[0] ?? "Model inputs need review.",
   };
 }

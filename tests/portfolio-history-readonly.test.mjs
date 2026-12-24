@@ -57,11 +57,13 @@ function render(result, period = "ALL", restoring = false) {
     View({ readOnly: true, onReviewRecords: () => {} }),
   );
 }
-test("portfolio exposes loading without recreating ledger review workflow", () => {
+test("portfolio exposes a single account history with the ledger review workflow", () => {
   assert.match(render(null, "ALL", true), /Loading saved market comparison/);
   assert.doesNotMatch(render({ status: "unavailable", points: [] }), /<svg/);
   const page = fs.readFileSync("components/PortfolioPage.tsx", "utf8");
-  assert.match(page, /<AccountHistory[\s\S]*?readOnly/);
+  assert.equal((page.match(/<AccountHistory\b/g) ?? []).length, 1);
+  assert.match(page, /<AccountHistory[\s\S]*?onReviewRecords=\{openTransaction\}/);
+  assert.doesNotMatch(page, /<AccountHistory\b[^>]*\breadOnly\b/);
   assert.doesNotMatch(
     page,
     /Portfolio over time|Your portfolio in 30 seconds|reference.summaryDetails|Review recorded transactions/,

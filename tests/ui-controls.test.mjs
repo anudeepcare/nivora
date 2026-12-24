@@ -2828,7 +2828,7 @@ test("embedded price question uses native labelled controls and compares only po
   assert.match(html, /Price needs/);
 });
 
-test("funded scenario workbench preserves all cases without fabricating incomplete assumptions", async () => {
+test("funded scenario workbench preserves case inputs without repeating uncalculated results", async () => {
   const { modelCoverage } = await import("../lib/research-depth.ts");
   const { fundedScenario, impliedFundedMultiple } = await import(
     "../lib/funded-scenarios.ts"
@@ -2857,9 +2857,10 @@ test("funded scenario workbench preserves all cases without fabricating incomple
     React.createElement(View, { research: demoData.research.MSFT }),
   );
   for (const name of ["Bear", "Base", "Bull"])
-    assert.match(html, new RegExp(`data-case="${name}"`));
+    assert.match(html, new RegExp(name));
   assert.match(html, /not probabilities or validated forecasts/);
-  assert.match(html, /Reconcile starting facts/);
+  assert.match(html, /I reconciled the reporting currency/);
+  assert.doesNotMatch(html, /data-case="(?:Bear|Base|Bull)"/);
   assert.doesNotMatch(html, /NaN|Infinity|Terminal equity \/ share/);
 });
 
