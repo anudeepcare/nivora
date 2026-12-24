@@ -1,19 +1,23 @@
+import { logoImage } from "@/lib/logo-image";
 import { account, failure, limit, privateJson } from "@/lib/server";
-import { symbolInput } from "@/lib/format";
+import { providerSymbol } from "@/lib/provider-symbol";
 import { companyLogo } from "@/lib/company-profiles";
 export async function GET(request: Request) {
   try {
     const { user } = await account(request, { market: true });
     await limit(`logos:${user.id}`, 12);
-    const symbols = [
-      ...new Set(
-        (new URL(request.url).searchParams.get("symbols") || "")
-          .split(",")
-          .filter(Boolean)
-          .slice(0, 20)
-          .map(symbolInput),
-      ),
-    ];
+    const query = new URL(request.url).searchParams;
+    const inline = query.get("format") === "inline";
+    const tickers = new Set<string>();
+    for (const raw of (query.get("symbols") || "").split(",").slice(0, 20)) {
+      try {
+        const symbol = providerSymbol(raw);
+        if (!symbol.includes("/")) tickers.add(symbol);
+      } catch {
+        // A single unsupported listing must not blank the whole watchlist.
+      }
+    }
+    const symbols = [...tickers];
     const results: Record<string, string | null> = {};
     let index = 0;
     await Promise.all(
@@ -21,7 +25,7 @@ export async function GET(request: Request) {
         while (index < symbols.length) {
           const symbol = symbols[index++];
           const p = await companyLogo(symbol);
-          results[symbol] = p.logoUrl;
+          results[symbol] = inline ? await logoImage(p.logoUrl) : p.logoUrl;
         }
       }),
     );

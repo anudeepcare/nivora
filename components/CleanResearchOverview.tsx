@@ -96,11 +96,17 @@ export function ScenarioHeading({
   children?: ReactNode;
 }) {
   const isAtlas = display.basis === "atlas";
+  const divergent =
+    isAtlas && model.status === "High sensitivity" && model.methods.length > 1;
   const title = isAtlas
-    ? "Atlas fair value"
+    ? divergent
+      ? "Atlas · Earnings model"
+      : "Atlas fair value"
     : display.values
       ? display.label
-      : "Scenario explorer";
+      : display.review
+        ? "Atlas valuation"
+        : "Scenario explorer";
   return (
     <header className={s.scenarioHead} data-scenario-basis={display.basis}>
       <div className={s.headingLine}>
@@ -121,13 +127,35 @@ export function ScenarioHeading({
             ) : (
               <>
                 <p>{display.detail}</p>
-                {!display.values && (
+                {!display.values && !display.review && (
                   <p>
                     Price what-if applies the selected move above and below the
                     reference price. It is an illustration only.
                   </p>
                 )}
               </>
+            )}
+            {display.review && display.review !== display.detail && (
+              <p>{display.review}</p>
+            )}
+            {display.review && model.cases && (
+              <p>
+                <strong>Excluded from fair value</strong>
+                <br />
+                {model.cases
+                  .map(
+                    (v, i) =>
+                      ["Bear", "Base", "Bull"][i] + " " + amount(v, currency),
+                  )
+                  .join(" · ")}
+                {model.priceDate && model.price && (
+                  <>
+                    <br />
+                    Vs {amount(model.price, currency)} ·{" "}
+                    {dateLabel(model.priceDate)}
+                  </>
+                )}
+              </p>
             )}
             {model.methods.map((method) => (
               <p key={method.name}>
@@ -144,12 +172,35 @@ export function ScenarioHeading({
             {children}
           </Help>
         </div>
+        {display.review && (
+          <span
+            className={s.valuationStatus}
+            data-atlas-status="High sensitivity"
+          >
+            {display.values ? "Atlas under review" : "Under review"}
+          </span>
+        )}
         {isAtlas && (
           <span className={s.valuationStatus} data-atlas-status={model.status}>
             {model.status}
           </span>
         )}
       </div>
+      {display.observed && (
+        <small className={s.sourceDate}>
+          {display.analystCount
+            ? display.analystCount +
+              (display.analystCount === 1 ? " analyst" : " analysts") +
+              " · "
+            : ""}
+          Targets as of {dateLabel(display.observed)}
+        </small>
+      )}
+      {display.fiscalEnd && (
+        <small className={s.sourceDate}>
+          FY ending {dateLabel(display.fiscalEnd)} · What-if
+        </small>
+      )}
       {(display.values || onOpen) && (
         <div className={s.headingLine}>
           {display.values && (
@@ -157,6 +208,11 @@ export function ScenarioHeading({
               {display.reference != null && display.date
                 ? "Vs " +
                   amount(display.reference, currency) +
+                  (display.referenceBasis === "settled-close"
+                    ? " close"
+                    : display.referenceBasis === "quote"
+                      ? " quote"
+                      : "") +
                   " · " +
                   dateLabel(display.date)
                 : "No dated comparison price"}
@@ -224,6 +280,12 @@ export function ScenarioStrip({
       : operating?.values);
   const reference =
     stress?.price ?? (display ? display.reference : model.price);
+  if (display?.review && !display.values)
+    return (
+      <p className={s.reviewLine}>
+        The model needs a closer look. No complete analyst range is available.
+      </p>
+    );
   const cases = values?.map((v) => ({
     value: v,
     formatted: amount(
@@ -283,8 +345,9 @@ export function ScenarioStrip({
           {cases.map(({ value: v, formatted, change }, i) => (
             <div key={i} data-tone={["down", "neutral", "up"][i]}>
               <span>
-                {["Bear", "Base", "Bull"][i]}
-                {analystBand && <small> · {["Low", "Mean", "High"][i]}</small>}
+                {analystBand
+                  ? ["Low", "Mean", "High"][i]
+                  : ["Bear", "Base", "Bull"][i]}
               </span>
               <strong>{formatted}</strong>
               {operating ? (
@@ -521,7 +584,7 @@ export default function CleanResearchOverview({
               Pace · entry timing
             </span>
             <strong>{a.actionLabels.entry}</strong>
-            <small>{a.brief.business.title}</small>
+            <small>{a.entryReason ?? a.brief.business.title}</small>
             <span
               className={s.paceTrack}
               aria-label={
@@ -547,6 +610,9 @@ export default function CleanResearchOverview({
                   : `Technical zone P${a.pace} · ${PACE_LEVELS[a.pace]}`}
               </b>
               {a.paceState === "forming" && <span>Provisional</span>}
+              {a.eligiblePace != null && a.eligiblePace !== a.pace && (
+                <span>Eligible P{a.eligiblePace}</span>
+              )}
               {a.actionLabels.holding !== a.actionLabels.entry && (
                 <span>Holder · {a.actionLabels.holding}</span>
               )}
@@ -558,7 +624,16 @@ export default function CleanResearchOverview({
           </button>
           {!crypto && (
             <>
-              <section className={s.scenarios} aria-label="Bear base bull">
+              <section
+                className={s.scenarios}
+                aria-label={
+                  display.basis === "analyst-band"
+                    ? "Analyst target range"
+                    : display.review
+                      ? "Atlas review"
+                      : "Bear base bull"
+                }
+              >
                 <ScenarioHeading
                   model={model}
                   display={display}

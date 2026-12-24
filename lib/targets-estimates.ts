@@ -3,6 +3,7 @@ import { scenarioResearchInput } from "./scenario-reference.ts";
 import { consensusOutlook, researchOutlook } from "./outlook.ts";
 import { annualForecastIntegrity } from "./annual-forecast-integrity.ts";
 import { priceRiskScenarios } from "./price-risk-scenarios.ts";
+import { predatesSplit } from "./price-reference.ts";
 
 const DAY = 86400000;
 const finite = (n: number | null | undefined): n is number =>
@@ -45,6 +46,8 @@ export function targetsEstimates(r: Research) {
   const estimateObservedAt =
     r.evidence?.estimateObservation?.observedAt ?? r.evidence?.updatedAt;
   const stamp = Date.parse(estimateObservedAt ?? "");
+  // A split changes EPS, not the company's total forecast revenue.
+  const beforeSplit = predatesSplit(r, stamp, now);
   const fresh =
     Number.isFinite(now) &&
     Number.isFinite(stamp) &&
@@ -77,7 +80,8 @@ export function targetsEstimates(r: Research) {
               !!x.currency &&
               /^[A-Z]{3}$/.test(x.currency) &&
               x.currency === r.evidence?.reportingCurrency &&
-              (finite(x.eps) || (finite(x.revenue) && x.revenue >= 0))
+              ((!beforeSplit && finite(x.eps)) ||
+                (finite(x.revenue) && x.revenue >= 0))
             );
           })
           .sort((a, b) => a.date.localeCompare(b.date))
@@ -94,14 +98,19 @@ export function targetsEstimates(r: Research) {
               ? x.period.toUpperCase()
               : `FY${x.date.slice(0, 4)}`,
             providerPeriod: x.period,
-            eps: finite(x.eps) ? x.eps : null,
+            eps: !beforeSplit && finite(x.eps) ? x.eps : null,
+            epsLow: beforeSplit ? null : x.epsLow,
+            epsHigh: beforeSplit ? null : x.epsHigh,
             revenue: finite(x.revenue) && x.revenue >= 0 ? x.revenue : null,
-            epsRange: orderedEstimateRange(x.epsLow, x.eps, x.epsHigh),
+            epsRange: beforeSplit
+              ? null
+              : orderedEstimateRange(x.epsLow, x.eps, x.epsHigh),
             revenueRange:
               x.revenueLow != null && x.revenueLow >= 0
                 ? orderedEstimateRange(x.revenueLow, x.revenue, x.revenueHigh)
                 : null,
             analysts:
+              !beforeSplit &&
               finite(x.analysts) &&
               x.analysts > 0 &&
               Number.isInteger(x.analysts)
@@ -118,9 +127,11 @@ export function targetsEstimates(r: Research) {
       r.evidence?.estimateObservation?.source ?? r.evidence?.source ?? null,
     estimatesReason: !fresh
       ? "A current, dated estimate dataset is unavailable."
-      : integrity.conflicts.length
-        ? "Conflicting same-period analyst estimates require source reconciliation; affected periods withheld."
-        : "No annual estimates with valid fiscal dates and a known reporting currency are available.",
+      : beforeSplit
+        ? "EPS estimates predate a stock split."
+        : integrity.conflicts.length
+          ? "Conflicting same-period analyst estimates require source reconciliation; affected periods withheld."
+          : "No annual estimates with valid fiscal dates and a known reporting currency are available.",
     forecast: researchOutlook(scenarioResearchInput(r)),
     risk: priceRiskScenarios(r),
   };

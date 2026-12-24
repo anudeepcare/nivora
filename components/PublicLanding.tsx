@@ -824,7 +824,7 @@ function ProductWalkthrough() {
               months; the current month is shown separately while it is forming.
             </p>
             <p>
-              P1 means Watch or Hold. Once the business qualifies, P2 starts
+              P1 is the watch zone. Once the business qualifies, P2 starts
               small, P3 builds gradually and P4 supports deeper planned
               accumulation within your budget. P0 pauses additions; it does not
               mean Sell. Valuation remains a separate check.

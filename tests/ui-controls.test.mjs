@@ -4,7 +4,7 @@ import {
   searchHighlightIndex,
   searchListingKey,
 } from "../lib/search-selection.ts";
-import { selectedScenarioProjection } from "../lib/scenario-projection.ts";
+import { selectedScenarioProjection, extremeProjection } from "../lib/scenario-projection.ts";
 import { scenarioResearchInput } from "../lib/scenario-reference.ts";
 import { earningsCalendar } from "../lib/earnings-calendar.ts";
 import { modelCoverage } from "../lib/research-depth.ts";
@@ -76,7 +76,7 @@ function loadComponent(file, name, bindings) {
     dateLabel: format.dateLabel,
     latestFinancialEvidence,
     scenarioResearchInput,
-    selectedScenarioProjection,
+    selectedScenarioProjection, extremeProjection,
     modelCoverage,
     operatingScenarioSupported,
     headerBusinessMetrics,
@@ -2258,7 +2258,7 @@ test("shared scenario surface keeps conditional horizons visible and all views u
       subscribe: () => () => {},
       selectedEnds: new Map(),
       listeners: new Set(),
-      aurynDecision: () => d,
+      aurynDecision: () => ({...d,publishedValuation:d.valuation}),
       researchOutlook: () => ({
         available: false,
         reason: "Matching dated cash/debt evidence is required.",
@@ -3159,7 +3159,7 @@ test("overview restores production historical fallback without replacing qualifi
       selectedEnds: new Map(),
       listeners: new Set(),
       aurynDecision: () => ({
-        valuation,
+        valuation, publishedValuation: valuation,
         reference: {
           price: 120,
           currency: "USD",

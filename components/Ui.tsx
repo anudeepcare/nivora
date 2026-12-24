@@ -9,6 +9,7 @@ import type { LucideIcon } from "lucide-react";
 import { ContextLink } from "./ContextLink";
 import { dominantLogoColor } from "@/lib/visual-signals";
 import { requestLogo } from "@/lib/logo-client";
+import { providerSymbol } from "@/lib/provider-symbol";
 import { dateLabel, quoteTime } from "@/lib/format";
 export function DataStamp({
   source,
@@ -64,6 +65,11 @@ const logos: Record<string, string> = {
   HIMS: "HIMS.png",
   CIFR: "CIFR.png",
   CRWV: "CRWV.png",
+  CBRS: "CBRS.png",
+  MP: "MP.png",
+  KTOS: "KTOS.png",
+  CRDO: "CRDO.png",
+  FPS: "FPS.png",
   TSLA: "TSLA.svg",
   SOFI: "SOFI.png",
   SHOP: "SHOP.svg",
@@ -81,7 +87,7 @@ const logos: Record<string, string> = {
   GOOG: "GOOGL.svg",
 };
 export function SecurityLogo({
-  symbol,
+  symbol: rawSymbol,
   size = 42,
   onAccent,
 }: {
@@ -89,25 +95,37 @@ export function SecurityLogo({
   size?: number;
   onAccent?: (color: string) => void;
 }) {
-  const [failed, setFailed] = useState(false);
+  let listing: string | null = null;
+  try {
+    listing = providerSymbol(rawSymbol);
+  } catch {
+    // Unsupported listings keep their own ticker without a US logo lookup.
+  }
+  const symbol =
+    listing ??
+    String(rawSymbol ?? "")
+      .trim()
+      .toUpperCase();
+  const local = listing && logos[listing] ? "/logos/" + logos[listing] : null;
+  const [failedLocal, setFailedLocal] = useState<string | null>(null);
+  const [failedRemote, setFailedRemote] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<string | null>(null);
   const [remote, setRemote] = useState<{
     symbol: string;
     url: string | null;
   } | null>(null);
+  const showLocal = !!local && failedLocal !== local;
   useEffect(() => {
+    if (!listing || showLocal || listing === "MSFT" || listing.includes("/"))
+      return;
     let active = true;
-    setFailed(false);
-
-    setRemote(null);
-    if (!logos[symbol] && !["MSFT", "BTC/USD", "ETH/USD"].includes(symbol))
-      void requestLogo(symbol).then((url) => {
-        if (active) setRemote({ symbol, url });
-      });
+    void requestLogo(listing).then((url) => {
+      if (active) setRemote({ symbol: listing, url });
+    });
     return () => {
       active = false;
     };
-  }, [symbol]);
+  }, [listing, showLocal]);
   const ticker = symbol.split("/")[0];
   const fallback = (
     <b
@@ -120,8 +138,8 @@ export function SecurityLogo({
       {ticker}
     </b>
   );
-  const imageSrc = logos[symbol]
-    ? `/logos/${logos[symbol]}`
+  const imageSrc = showLocal
+    ? local
     : remote?.symbol === symbol
       ? remote.url
       : null;
@@ -146,30 +164,30 @@ export function SecurityLogo({
           <path fill="#3c3c3d" d="m16 0 15 25-15-7z" />
           <path fill="#8c8c8c" d="m1 28 15 20 15-20-15 9z" />
         </svg>
-      ) : imageSrc && !failed ? (
+      ) : imageSrc && imageSrc !== failedRemote ? (
         <>
-          {!logos[symbol] && loaded !== imageSrc && fallback}
+          {!showLocal && loaded !== imageSrc && fallback}
           <img
             key={imageSrc}
             ref={(el) => {
               if (
                 el?.complete &&
                 el.naturalWidth &&
-                !logos[symbol] &&
+                !showLocal &&
                 loaded !== imageSrc
               )
                 setLoaded(imageSrc);
             }}
             alt=""
             style={
-              !logos[symbol] && loaded !== imageSrc
+              !showLocal && loaded !== imageSrc
                 ? { position: "absolute", opacity: 0 }
                 : undefined
             }
             src={imageSrc}
             width={size}
             height={size}
-            loading={logos[symbol] ? "eager" : "lazy"}
+            loading={showLocal ? "eager" : "lazy"}
             decoding="async"
             referrerPolicy="no-referrer"
             onLoad={(event) => {
@@ -191,7 +209,9 @@ export function SecurityLogo({
                 /* Cross-origin or undecodable logos retain the stable fallback. */
               }
             }}
-            onError={() => setFailed(true)}
+            onError={() =>
+              showLocal ? setFailedLocal(imageSrc) : setFailedRemote(imageSrc)
+            }
           />
         </>
       ) : (

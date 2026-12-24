@@ -248,7 +248,7 @@ export default function DecisionOverview({
               </div>
             </div>
             <p className="desk-footnote">
-              P1 means Watch/Hold; P2 starts small, P3 builds gradually and P4
+              P1 is the watch zone. P2 starts small, P3 builds gradually and P4
               supports deeper planned accumulation only when business checks
               qualify. The forming signal uses the latest eligible settled
               close.

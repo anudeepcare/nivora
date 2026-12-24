@@ -83,30 +83,32 @@ export default function ValueStudio({
           onMove={onMove}
           currency={currency}
         />
-        {m.methods.length > 1 && (
-          <div className={layout.scroll}>
-            <table>
-              <thead>
-                <tr>
-                  <th>Method</th>
-                  {labels.map((l) => (
-                    <th key={l}>{l}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {m.methods.map((method) => (
-                  <tr key={method.name}>
-                    <th scope="row">{method.name}</th>
-                    {method.values.map((v, i) => (
-                      <td key={i}>{amount(v, currency)}</td>
+        {display.basis === "atlas" &&
+          m.status !== "High sensitivity" &&
+          m.methods.length > 1 && (
+            <div className={layout.scroll}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    {labels.map((l) => (
+                      <th key={l}>{l}</th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {m.methods.map((method) => (
+                    <tr key={method.name}>
+                      <th scope="row">{method.name}</th>
+                      {method.values.map((v, i) => (
+                        <td key={i}>{amount(v, currency)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
       </section>
       <section className={layout.panel} data-pricing="market">
         <header>

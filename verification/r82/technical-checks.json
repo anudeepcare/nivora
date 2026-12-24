@@ -1,0 +1,127 @@
+{
+  "mode": "offline",
+  "frozen": {
+    "inputSha256": "d76e2d4090a895e32881716ff57e8ea7b0357030e8cddfb6ab2aa4ed30f52156",
+    "total": 997,
+    "excluded": [
+      "AHRT",
+      "BSP"
+    ],
+    "reproduced": 995,
+    "development": {
+      "n": 772,
+      "differences": [
+        "ARLO",
+        "ATLO",
+        "AVBH",
+        "BRCC",
+        "CAR",
+        "DEA",
+        "ECPG"
+      ]
+    },
+    "heldOutFromFit": {
+      "n": 223,
+      "differences": [
+        "AAUC",
+        "ABTC",
+        "AEFC",
+        "AMPX",
+        "ASLE",
+        "ATRO",
+        "BHF",
+        "BORR",
+        "BWXT",
+        "CD",
+        "CDNA",
+        "CLNE",
+        "CMSD",
+        "DCH",
+        "DMC",
+        "DRS",
+        "DY",
+        "EBS"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "symbol": "AVGO",
+      "day": "2026-11-06",
+      "source": "Historical fixture",
+      "bars": 800,
+      "zeroVolume": 0,
+      "policy": "monthly-v6",
+      "unavailable": [
+        "200-week WMA"
+      ],
+      "differences": [],
+      "metrics": {
+        "close": 293.69,
+        "prior": 291.53,
+        "volume": 32379300,
+        "sma50": 347.88579973999987,
+        "sma200": 367.0917003750001,
+        "rsi14": 32.61172356883267
+      },
+      "relative": 1.4008689642193113,
+      "low": 291.53,
+      "high": 481.57001,
+      "wma50": 365.3798116290196,
+      "wma200": null
+    },
+    {
+      "symbol": "APP",
+      "day": "2026-11-06",
+      "source": "Historical fixture",
+      "bars": 800,
+      "zeroVolume": 0,
+      "policy": "monthly-v6",
+      "unavailable": [
+        "200-week WMA"
+      ],
+      "differences": [],
+      "metrics": {
+        "close": 391.22,
+        "prior": 356.10001,
+        "volume": 11691900,
+        "sma50": 293.3551994200001,
+        "sma200": 409.3041001999999,
+        "rsi14": 76.31176116181092
+      },
+      "relative": 2.2724229246131045,
+      "low": 228.5,
+      "high": 733.59998,
+      "wma50": 391.9251213647059,
+      "wma200": null
+    },
+    {
+      "symbol": "ALAB",
+      "day": "2026-11-06",
+      "source": "Historical fixture",
+      "bars": 662,
+      "zeroVolume": 0,
+      "policy": "monthly-v6",
+      "unavailable": [
+        "200-week WMA",
+        "12-month history lens"
+      ],
+      "differences": [],
+      "metrics": {
+        "close": 190.71001,
+        "prior": 179.47,
+        "volume": 6644400,
+        "sma50": 300.4603999000001,
+        "sma200": 256.05692447999996,
+        "rsi14": 29.112632237558472
+      },
+      "relative": 1.4297533909948603,
+      "low": 100.27,
+      "high": 483.019989,
+      "wma50": 276.8785096109804,
+      "wma200": null
+    }
+  ],
+  "errors": [],
+  "status": "passed"
+}

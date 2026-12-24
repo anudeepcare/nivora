@@ -1,9 +1,14 @@
+import { outsideAtlasRange } from "./atlas-publication.ts";
 import { evidenceMemo } from "./evidence-memo.ts";
 import type { Research, FinancialPeriod } from "./types";
 import { latestFinancialEvidence } from "./analysis.ts";
 import { metricEvidence } from "./research-integrity.ts";
 import { reportedCashPerShare } from "./research-summary.ts";
-import { settledPriceBars, selectPriceReference } from "./price-reference.ts";
+import {
+  predatesSplit,
+  settledPriceBars,
+  selectPriceReference,
+} from "./price-reference.ts";
 import { modelCoverage } from "./research-depth.ts";
 import { annualForecastIntegrity } from "./annual-forecast-integrity.ts";
 import { listingReconciliation } from "./listing-reconciliation.ts";
@@ -79,8 +84,10 @@ export function atlasDiscountedCashValue(
 function comparableEarnings(p: FinancialPeriod) {
   // A diluted share-weighted approximation is only used when both reported
   // numerator and denominator qualify. It is not a reported diluted EPS fact.
-  if (positive(p.eps)) return p.eps;
-  return positive(p.netIncome) && positive(p.weightedShares)
+  // A loss (including zero EPS) is evidence. Consolidated income cannot
+  // replace it with a positive number attributable to different shareholders.
+  if (p.eps != null) return finite(p.eps) ? p.eps : null;
+  return finite(p.netIncome) && positive(p.weightedShares)
     ? p.netIncome / p.weightedShares
     : null;
 }
@@ -120,7 +127,7 @@ export function datedEarningsMultiples(
     )
       continue;
     const eps = comparableEarnings(row);
-    if (!positive(eps)) continue;
+    if (eps == null) continue;
     const existing = eligible.get(row.end);
     if (
       existing &&
@@ -130,14 +137,18 @@ export function datedEarningsMultiples(
     ) {
       conflicted.add(row.end);
     }
-    if (!existing || row.filed < existing.filed) eligible.set(row.end, row);
+    if (!existing || row.filed > existing.filed) eligible.set(row.end, row);
   }
   for (const row of [...eligible.values()].sort((a, b) =>
     a.end.localeCompare(b.end),
   )) {
     if (conflicted.has(row.end)) continue;
     const eps = comparableEarnings(row);
-    if (!positive(eps)) continue;
+    if (!positive(eps)) {
+      // Do not let only the profitable side of a cycle survive selection.
+      out.length = 0;
+      continue;
+    }
     const bar = chronological.find(
       (x) =>
         x.time.slice(0, 10) > row.filed &&
@@ -146,6 +157,7 @@ export function datedEarningsMultiples(
     );
     if (!bar || Date.parse(bar.time) - Date.parse(row.filed) > 10 * 86400000)
       continue;
+    while (out.length && out.at(-1)!.priceDate >= bar.time) out.pop();
     const multiple = bar.close / eps;
     if (multiple >= 3 && multiple <= 100)
       out.push({
@@ -157,7 +169,7 @@ export function datedEarningsMultiples(
   }
   return out;
 }
-/** Use comparable non-GAAP earnings, not the current forward P/E.
+/** Use dated earnings history on the provider's reported basis.
  * Four consecutive reported quarters, each with a dated report. The next
  * settled close after the last report is the historical observation.
  * If the provider indicates a split, conservatively discard pre-split EPS.
@@ -187,7 +199,8 @@ export function historicalProviderEarningsMultiples(r: Research, day: string) {
       continue;
     const previous = unique.get(row.period);
     if (previous && previous.actual !== row.actual) conflicted.add(row.period);
-    if (!previous || row.date < previous.date) unique.set(row.period, row);
+    // A revised report date cannot be treated as known at an earlier close.
+    if (!previous || row.date > previous.date) unique.set(row.period, row);
   }
   const rows = [...unique.values()]
     .filter((x) => !conflicted.has(x.period))
@@ -213,17 +226,22 @@ export function historicalProviderEarningsMultiples(r: Research, day: string) {
     )
       continue;
     const eps = window.reduce((n, x) => n + x.actual!, 0);
+    if (!positive(eps)) {
+      // A negative trailing year breaks the positive P/E sample. The old
+      // cycle cannot qualify a rebound with too few post-loss observations.
+      out.length = 0;
+      continue;
+    }
     const filed = window
       .map((x) => x.date)
       .sort()
       .at(-1)!;
     const bar = history.find((x) => x.time > filed && x.time <= day);
-    if (
-      !positive(eps) ||
-      !bar ||
-      Date.parse(bar.time) - Date.parse(filed) > 10 * 86400000
-    )
+    if (!bar || Date.parse(bar.time) - Date.parse(filed) > 10 * 86400000)
       continue;
+    // Restatements can release several windows on the same day. Only the
+    // newest trailing year was priced at that close.
+    while (out.length && out.at(-1)!.priceDate >= bar.time) out.pop();
     const multiple = bar.close / eps;
     if (multiple >= 3 && multiple <= 100)
       out.push({ period: last.period, filed, priceDate: bar.time, multiple });
@@ -235,8 +253,10 @@ function computeAtlasV2(r: Research) {
   const now = Date.parse(r.priceObservedAt ?? r.retrievedAt),
     day = new Date(Number.isFinite(now) ? now : 0).toISOString().slice(0, 10);
   const close = settledPriceBars(r, now).at(-1);
+  const preSplitClose = close && predatesSplit(r, Date.parse(close.time), now);
   const closingReference =
     close &&
+    !preSplitClose &&
     positive(close.close) &&
     now - Date.parse(close.time) <= 5 * 86400000
       ? {
@@ -292,7 +312,7 @@ function computeAtlasV2(r: Research) {
       cases,
       status:
         cases && price
-          ? dislocated || cases[1] / price > 2.5 || cases[1] / price < 0.25
+          ? dislocated || outsideAtlasRange(cases[1], price)
             ? "High sensitivity"
             : cases[1] / price > 1.1
               ? "Undervalued"
@@ -310,6 +330,13 @@ function computeAtlasV2(r: Research) {
     };
   };
   if (
+    !reference &&
+    (preSplitClose || predatesSplit(r, Date.parse(r.quote.asOf ?? ""), now))
+  ) {
+    reasons.push("A post-split reference price is needed.");
+    return result();
+  }
+  if (
     r.company.assetType !== "stock" ||
     !p ||
     !price ||
@@ -322,8 +349,11 @@ function computeAtlasV2(r: Research) {
     );
     return result();
   }
+  const lastSplit = r.evidence?.lastSplitDate;
+  const split = lastSplit && lastSplit <= day ? lastSplit : null;
+  const listing = listingReconciliation(r);
   if (
-    listingReconciliation(r).status === "conflicting" ||
+    listing.status === "conflicting" ||
     [
       "revenue",
       "netIncome",
@@ -349,12 +379,22 @@ function computeAtlasV2(r: Research) {
     q.basis === p.basis
       ? p.revenue / q.revenue - 1
       : null;
-  const listing = listingReconciliation(r);
-  const share = reportedCashPerShare(r, p, now);
+  // A split changes the share denominator, even when cash totals are current.
+  const share = reportedCashPerShare(
+    split
+      ? {
+          ...r,
+          facts: r.facts.filter((f) => f.metric !== "shares" || f.end >= split),
+        }
+      : r,
+    p,
+    now,
+  );
+  const weighted = !split || p.end >= split ? p.weightedShares : null;
   const cashPerShare =
     share.cash ??
-    (!r.company.foreignListing && positive(p.weightedShares) && positive(p.fcf)
-      ? p.fcf / p.weightedShares
+    (!r.company.foreignListing && positive(weighted) && positive(p.fcf)
+      ? p.fcf / weighted
       : null) ??
     (!r.company.foreignListing &&
     listing.status === "available" &&
@@ -363,6 +403,7 @@ function computeAtlasV2(r: Research) {
     positive(listing.shares) &&
     positive(p.fcf) &&
     listing.sharesAsOf &&
+    (!split || listing.sharesAsOf >= split) &&
     now - Date.parse(listing.sharesAsOf) <= 120 * 86400000
       ? p.fcf / listing.shares
       : null);
@@ -371,13 +412,15 @@ function computeAtlasV2(r: Research) {
       ? r.evidence?.source === "EODHD"
         ? "reported balance-sheet share proxy"
         : "reported ordinary shares"
-      : positive(p.weightedShares)
+      : positive(weighted)
         ? "period-average diluted shares (proxy)"
         : "dated listing share bridge";
 
   const observedDilution =
-    positive(p.weightedShares) && positive(q?.weightedShares)
-      ? Math.max(0, p.weightedShares / q.weightedShares - 1)
+    positive(weighted) &&
+    positive(q?.weightedShares) &&
+    (!split || q.end >= split)
+      ? Math.max(0, weighted / q.weightedShares - 1)
       : null;
   const dilution = observedDilution ?? 0.01;
   const cashGrowth =
@@ -435,21 +478,56 @@ function computeAtlasV2(r: Research) {
   const multiples =
     r.evidence?.source === "EODHD"
       ? providerMultiples
-      : datedEarningsMultiples(rows, p, history, day);
+      : datedEarningsMultiples(
+          split ? rows.filter((x) => x.end >= split) : rows,
+          p,
+          history,
+          day,
+        );
   const integrity = annualForecastIntegrity(r.evidence?.estimates ?? []);
-  const forecast =
-    integrity.rows
-      .filter(
-        (x) =>
-          /annual|year/i.test(x.frequency) &&
-          x.currency === p.currency &&
-          positive(x.eps) &&
-          (x.analysts ?? 0) >= 3 &&
-          x.date > day &&
-          Date.parse(x.date) - now <= 4 * 365.25 * 86400000,
-      )
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .find((x) => Date.parse(x.date) - now >= 180 * 86400000) ?? undefined;
+  // Select the nearest fiscal year *before* validating EPS. Searching for
+  // the first profitable year instead biases loss/recovery cases upward.
+  const eligibleDate = (date: string) => {
+    const days = (Date.parse(date) - now) / 86400000;
+    return days >= 180 && days <= 4 * 365.25;
+  };
+  const forecast = integrity.rows.find(
+    (x) => x.currency === p.currency && x.eps != null && eligibleDate(x.date),
+  );
+  const nearerConflict =
+    forecast &&
+    integrity.conflicts.some((key) => {
+      const [end, currency] = key.split("|");
+      return (
+        currency === p.currency && end < forecast.date && eligibleDate(end)
+      );
+    });
+  const fiscal = /^FY(\d{4})$/i.exec(forecast?.period ?? "");
+  const validRange =
+    forecast &&
+    positive(forecast.eps) &&
+    (forecast.epsLow == null ||
+      (positive(forecast.epsLow) && forecast.epsLow <= forecast.eps)) &&
+    (forecast.epsHigh == null ||
+      (positive(forecast.epsHigh) && forecast.epsHigh >= forecast.eps));
+  const validPeriod =
+    forecast &&
+    (!fiscal ||
+      Math.abs(Number(fiscal[1]) - Number(forecast.date.slice(0, 4))) <= 1);
+  if (forecast && coverage.family === "operating-company") {
+    if (!validRange)
+      reasons.push(
+        "The nearest annual earnings range includes a loss or inconsistent estimates.",
+      );
+    else if (!validPeriod)
+      reasons.push("The forecast year and fiscal end disagree.");
+    else if (split && dated < Date.parse(split))
+      reasons.push("The latest EPS forecast predates a stock split.");
+    else if (multiples.length < 4)
+      reasons.push(
+        "The earnings model needs four distinct post-report P/E observations on a comparable share basis after any trailing loss.",
+      );
+  }
   if (
     coverage.family === "operating-company" &&
     !r.company.foreignListing &&
@@ -459,8 +537,14 @@ function computeAtlasV2(r: Research) {
       "SentiSense analyst estimates" &&
     multiples.length >= 4 &&
     forecast &&
+    validPeriod &&
+    !nearerConflict &&
+    Number.isInteger(forecast.analysts) &&
+    (forecast.analysts ?? 0) >= 3 &&
+    validRange &&
     positive(forecast.eps) &&
     Number.isFinite(dated) &&
+    (!split || dated >= Date.parse(split)) &&
     dated <= now + 60000 &&
     now - dated <= 120 * 86400000
   ) {
@@ -474,16 +558,12 @@ function computeAtlasV2(r: Research) {
       quantile(mult, 0.5),
       quantile(mult, 0.75),
     ];
-    const low =
-      finite(forecast.epsLow) &&
-      forecast.epsLow > 0 &&
-      forecast.epsLow <= forecast.eps
-        ? forecast.epsLow
-        : forecast.eps * 0.8;
-    const high =
-      finite(forecast.epsHigh) && forecast.epsHigh >= forecast.eps
-        ? forecast.epsHigh
-        : forecast.eps * 1.2;
+    const low = forecast.epsLow ?? forecast.eps * 0.8;
+    const high = forecast.epsHigh ?? forecast.eps * 1.2;
+    const stresses = [
+      forecast.epsLow == null && "low −20%",
+      forecast.epsHigh == null && "high +20%",
+    ].filter(Boolean);
     const values = [
       (low * pe[0]) / 1.13 ** years,
       (forecast.eps * pe[1]) / 1.1 ** years,
@@ -494,7 +574,7 @@ function computeAtlasV2(r: Research) {
         name: "Earnings model",
         values,
         basis: "present-value",
-        inputs: `FY ending ${forecast.date}: EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}; 25th/50th/75th percentiles of ${multiples.length} post-report historical P/E observations (same earnings basis): ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Missing EPS bounds use disclosed ±20% stress, not analyst estimates; discounted at 13% / 10% / 9%.`,
+        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Missing bounds use stress assumptions (" + stresses.join(", ") + ")." : ""} Applies the 25th, 50th and 75th percentiles of ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}) to forecast EPS. Trailing P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
       });
   }
   if (integrity.conflicts.some((key) => key.endsWith("|" + p.currency)))

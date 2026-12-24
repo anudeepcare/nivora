@@ -280,9 +280,9 @@ test("analyst-only scenarios retain their attribution without a duplicate target
   const html = renderToStaticMarkup(React.createElement(Overview, {
     research, chart:null, asOf:Date.parse(research.retrievedAt), onTab:()=>{},
   }));
-  for (const label of ["Low","Mean","High","Bear","Base","Bull","Analyst price targets","Forecasts"]) assert.ok(html.includes(label),label);
+  for (const label of ["Low","Mean","High","Analyst target range","Analyst price targets","Forecasts"]) assert.ok(html.includes(label),label);
   for (const value of ["$80.00","$110.00","$145.00"]) assert.equal(html.split(value).length,2);
-  assert.doesNotMatch(html,/Atlas fair value|Analyst consensus|Price what-if|Historical return percentiles/);
+  assert.doesNotMatch(html,/Atlas fair value|Analyst consensus|Price what-if|Historical return percentiles|>Bear<|>Base<|>Bull</);
 });
 
 test("analyst prices with no comparison do not inherit an unrelated Atlas price",()=>{

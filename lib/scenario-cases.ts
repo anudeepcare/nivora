@@ -1,3 +1,5 @@
+import { atlasNeedsReview, outsideAtlasRange } from "./atlas-publication.ts";
+import { analystBand } from "./equity-scenario-display.ts";
 import { conditionalProjection } from "./scenario-projection.ts";
 import type { Research } from "./types";
 import type { aurynDecision } from "./auryn-decision.ts";
@@ -25,7 +27,13 @@ export function scenarioCases(
   // The decision engine has already qualified this model against business,
   // currency, consecutive cash-flow history and dilution safeguards. Keep the
   // headline on the same valuation rather than replacing it with market multiples.
-  const valuation = d.valuation;
+  const price =
+    d.valuation?.referencePrice ?? d.atlas?.price ?? d.reference?.price;
+  const review =
+    d.valuation && price && price > 0
+      ? outsideAtlasRange(d.valuation.base, price)
+      : atlasNeedsReview(d.atlas);
+  const valuation = review ? null : d.valuation;
   const validValuation =
     valuation &&
     [valuation.bear, valuation.base, valuation.bull].every(
@@ -44,7 +52,12 @@ export function scenarioCases(
     : null;
   if (valuationCases) return valuationCases;
   if (options.fundamentalsOnly) return null;
-  const projection = conditionalProjection(r);
+  const targets = analystBand(r);
+  if (targets?.values) {
+    const [bear, base, bull] = targets.values;
+    return { bear, base, bull, source: targets.label, kind: "analyst" };
+  }
+  const projection = review ? null : conditionalProjection(r);
   if (projection) {
     const [bear, base, bull] = projection.cases.map((c) => c.target);
     return {

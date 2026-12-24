@@ -27,7 +27,7 @@ function ordered(
 export function needsTargetBand(r: Research) {
   const c = r.evidence?.consensus;
   if (
-    !c ||
+    !r.evidence ||
     !r.company.symbol ||
     r.company.assetType !== "stock" ||
     r.company.currency !== "USD" ||
@@ -35,6 +35,7 @@ export function needsTargetBand(r: Research) {
     !US_EXCHANGES.some((x) => x === r.company.exchange?.trim().toUpperCase())
   )
     return false;
+  if (!c) return true;
   const time = Date.parse(r.priceObservedAt ?? r.retrievedAt),
     stamp = Date.parse(c.targetAsOf ?? r.evidence?.updatedAt ?? "");
   return !(

@@ -1,5 +1,9 @@
 import { modelCoverage, ttmPeriods } from "./research-depth.ts";
-import { selectPriceReference, settledPriceBars } from "./price-reference.ts";
+import {
+  predatesSplit,
+  selectPriceReference,
+  settledPriceBars,
+} from "./price-reference.ts";
 import type { Research } from "./types";
 import { listingReconciliation } from "./listing-reconciliation.ts";
 import { annualForecastIntegrity } from "./annual-forecast-integrity.ts";
@@ -86,6 +90,7 @@ export function consensusOutlook(r: Research): {
     Number.isFinite(price) &&
     price > 0 &&
     Number.isFinite(stamp) &&
+    !predatesSplit(r, stamp, now) &&
     stamp <= now + 60000 &&
     now - stamp <= 4 * 86400000;
   const low = e?.consensus?.low,
@@ -187,6 +192,13 @@ export function researchOutlook(
     );
   const estimateObservedAt = e.estimateObservation?.observedAt ?? e.updatedAt;
   const updated = Date.parse(estimateObservedAt ?? "");
+  if (
+    predatesSplit(r, updated, now) ||
+    predatesSplit(r, Date.parse(r.quote.asOf ?? ""), now)
+  )
+    return unavailable(
+      "A post-split price and forecast are needed for comparable per-share outcomes.",
+    );
   if (
     !Number.isFinite(updated) ||
     updated > now + 86400000 ||
@@ -337,6 +349,10 @@ export function researchOutlook(
       );
     if (listing.status !== "available")
       return unavailable("Revenue sensitivity unavailable: " + listing.detail);
+    if (predatesSplit(r, Date.parse(listing.sharesAsOf ?? ""), now))
+      return unavailable(
+        "The revenue sensitivity requires a post-split share count.",
+      );
     const shares = listing.shares;
     let multiple = e.multiples?.EnterpriseValueRevenue;
     const balances = r.facts

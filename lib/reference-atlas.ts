@@ -1,3 +1,5 @@
+import { atlasNeedsReview, publishedAtlas } from "./atlas-publication.ts";
+import { analystBand } from "./equity-scenario-display.ts";
 import { conditionalProjection } from "./scenario-projection.ts";
 import { currentPace } from "./current-pace.ts";
 import { scenarioHeadline } from "./scenario-headline.ts";
@@ -65,10 +67,12 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
       ? finite(research.evidence?.ownership?.institutions)
       : null;
   const decision = aurynDecision(research, { now: Date.parse(observedAt) });
-  const model = decision.atlas;
+  const model = publishedAtlas(decision.atlas);
+  const hasBand =
+    !model.cases && !research.company.foreignListing && !!analystBand(research);
   const tones = ["orange", "cyan", "violet"];
   const projection =
-    !model.cases || fiscalEnd
+    (!model.cases && !hasBand && !atlasNeedsReview(decision.atlas)) || fiscalEnd
       ? conditionalProjection(research, fiscalEnd)
       : null;
   const cases = projection
@@ -96,11 +100,9 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
     research.company.currency === research.quote.currency
       ? scenarioHeadline(research)
       : null;
-  const analyst =
-    fallback?.source === "analyst" && !research.company.foreignListing
-      ? consensusOutlook(research)
-      : null;
+  const analyst = !cases.length && hasBand ? consensusOutlook(research) : null;
   const referenceRange =
+    !analyst &&
     fallback?.source === "history" &&
     [fallback.bear, fallback.base, fallback.bull].every(
       (value) => Number.isFinite(value) && value > 0,
@@ -249,6 +251,8 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
   return {
     brief,
     actionLabels: decision.actionLabels,
+    entryReason: decision.entryReason,
+    eligiblePace: decision.pace.eligibleLevel,
     context: decision.context,
     targetComparison:
       decision.context &&

@@ -1,0 +1,52 @@
+Overview 402 {"vw":402,"scroll":402,"clipped":[],"heading":"Atlas fair value Overvalued Vs $270.87 close · Oct 16, 2026 Valuation","cases":["$63.57","$173.89","$276.09"],"logo":[["/logos/APP.svg",34,512]],"pace":"Watch"}
+Pace 402 {"vw":402,"scroll":402,"clipped":[],"cases":[],"logo":[["/logos/APP.svg",34,512]]}
+Forecasts 402 {"vw":402,"scroll":402,"clipped":[],"cases":[],"logo":[["/logos/APP.svg",34,512]]}
+Valuation 402 {"vw":402,"scroll":402,"clipped":[],"heading":"Atlas fair value Overvalued Vs $270.87 close · Oct 16, 2026","cases":["$63.57","$173.89","$276.09"],"logo":[["/logos/APP.svg",34,512]]}
+Cases 402 {"vw":402,"scroll":402,"clipped":[],"heading":"Atlas fair value Overvalued Vs $270.87 close · Oct 16, 2026","cases":["$63.57","$173.89","$276.09"],"logo":[["/logos/APP.svg",34,512]]}
+Visible sources 402 About this metric
+Atlas fair value
+
+Cash-flow proxy · Present-value scenarios
+
+Atlas compares the base case with the dated close. Analyst opinions appear separately in Forecasts.
+
+Cash-flow proxy
+Trai
+Agreement 402 true
+Overview 320 {"vw":320,"scroll":320,"clipped":[],"heading":"Atlas fair value Overvalued Vs $270.87 close · Oct 16, 2026 Valuation","cases":["$63.57","$173.89","$276.09"],"logo":[["/logos/APP.svg",34,512]],"pace":"Watch"}
+Pace 320 {"vw":320,"scroll":320,"clipped":[],"cases":[],"logo":[["/logos/APP.svg",34,512]]}
+Forecasts 320 {"vw":320,"scroll":320,"clipped":[],"cases":[],"logo":[["/logos/APP.svg",34,512]]}
+Valuation 320 {"vw":320,"scroll":320,"clipped":[],"heading":"Atlas fair value Overvalued Vs $270.87 close · Oct 16, 2026","cases":["$63.57","$173.89","$276.09"],"logo":[["/logos/APP.svg",34,512]]}
+Cases 320 {"vw":320,"scroll":320,"clipped":[],"heading":"Atlas fair value Overvalued Vs $270.87 close · Oct 16, 2026","cases":["$63.57","$173.89","$276.09"],"logo":[["/logos/APP.svg",34,512]]}
+Visible sources 320 About this metric
+Atlas fair value
+
+Cash-flow proxy · Present-value scenarios
+
+Atlas compares the base case with the dated close. Analyst opinions appear separately in Forecasts.
+
+Cash-flow proxy
+Trai
+Agreement 320 true
+Overview 1440 {"vw":1440,"scroll":1440,"clipped":[],"heading":"Atlas fair value Overvalued Vs $270.87 close · Oct 16, 2026 Valuation","cases":["$63.57","$173.89","$276.09"],"logo":[["/logos/APP.svg",38,512]],"pace":"Watch"}
+Pace 1440 {"vw":1440,"scroll":1440,"clipped":[],"cases":[],"logo":[["/logos/APP.svg",38,512]]}
+Forecasts 1440 {"vw":1440,"scroll":1440,"clipped":[],"cases":[],"logo":[["/logos/APP.svg",38,512]]}
+Valuation 1440 {"vw":1440,"scroll":1440,"clipped":[],"heading":"Atlas fair value Overvalued Vs $270.87 close · Oct 16, 2026","cases":["$63.57","$173.89","$276.09"],"logo":[["/logos/APP.svg",38,512]]}
+Cases 1440 {"vw":1440,"scroll":1440,"clipped":[],"heading":"Atlas fair value Overvalued Vs $270.87 close · Oct 16, 2026","cases":["$63.57","$173.89","$276.09"],"logo":[["/logos/APP.svg",38,512]]}
+Visible sources 1440 About this metric
+Atlas fair value
+
+Cash-flow proxy · Present-value scenarios
+
+Atlas compares the base case with the dated close. Analyst opinions appear separately in Forecasts.
+
+Cash-flow proxy
+Trai
+Agreement 1440 true
+IREN 320 {"vw":320,"scroll":320,"clipped":[],"heading":"Scenario explorer Valuation","cases":["$38.52","$42.80","$47.08"],"logo":[["/logos/IREN.svg",34,153]],"pace":"Watch"}
+IREN 402 {"vw":402,"scroll":402,"clipped":[],"heading":"Scenario explorer Valuation","cases":["$38.52","$42.80","$47.08"],"logo":[["/logos/IREN.svg",34,153]],"pace":"Watch"}
+IREN 1440 {"vw":1440,"scroll":1440,"clipped":[],"heading":"Scenario explorer Valuation","cases":["$38.52","$42.80","$47.08"],"logo":[["/logos/IREN.svg",38,153]],"pace":"Watch"}
+Holdings 320 {"vw":320,"scroll":320,"clipped":[],"cases":[],"logo":[]}
+Holdings 402 {"vw":402,"scroll":392,"clipped":[],"cases":[],"logo":[]}
+Holdings 1440 {"vw":1440,"scroll":1430,"clipped":[],"cases":[],"logo":[]}
+Browser errors []

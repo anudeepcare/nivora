@@ -1,3 +1,4 @@
+import { atlasNeedsReview } from "./atlas-publication.ts";
 import { currentPace } from "./current-pace.ts";
 import { pacePresentation } from "./pace-presentation.ts";
 import type { Research } from "./types";
@@ -694,16 +695,25 @@ export function aurynDecision(
     !reference ||
     !financialsUsable ||
     (pace.historicalLevel !== null && pace.level === null);
-  const blockers = [
+  const missingChecks = [
     pace.eligibleLevel === 2 && "P3 or P4 confirmation",
     record?.business !== "pass" && "a passing business record",
     !record?.uptrend && "a close above the 200-day average",
     extended && "RSI below 75",
     (value === "expensive" || value === "unassessed") &&
       "a fair or attractive valuation",
-  ]
-    .filter(Boolean)
-    .join(", ");
+  ].filter((s): s is string => typeof s === "string");
+  const blockers = missingChecks.join(", ");
+  const entryReason =
+    assessment.code === "steady" && missingChecks.length
+      ? "Needs " +
+        missingChecks[0] +
+        (missingChecks.length > 1
+          ? " · +" + (missingChecks.length - 1) + " more"
+          : "")
+      : assessment.code === "valuation"
+        ? "Price above Atlas fair value"
+        : null;
   let headline = "The price needs a stronger margin of safety.";
   if (assessment.code === "valuation")
     headline =
@@ -1030,6 +1040,7 @@ export function aurynDecision(
     action,
     actionLabel,
     actionLabels,
+    entryReason,
     tone,
     headline,
     reasons: reasons.slice(0, 4),
@@ -1044,6 +1055,7 @@ export function aurynDecision(
     value,
     reference,
     valuation,
+    publishedValuation: atlasNeedsReview(atlas) ? null : valuation,
     atlas,
     fundingAssessment,
     brief,

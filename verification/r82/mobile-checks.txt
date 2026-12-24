@@ -1,0 +1,14 @@
+Search, Pace, sort and quote timing stay separate at six widths
+Mobile and desktop sorting passed
+Holding cards and both dialogs passed
+Research rail pans without changing the active page
+One range, distinct navigation and keyboard focus return passed
+Pace passed
+Forecasts passed
+Financials passed
+Valuation passed
+Ownership passed
+Activity passed
+Charts passed
+Options passed
+Overview passed

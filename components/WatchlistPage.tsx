@@ -1,4 +1,5 @@
 "use client";
+import { publishedAtlas } from "@/lib/atlas-publication";
 import { atlasV2 } from "@/lib/atlas-value-v2";
 import plaidDiscovery from "./PlaidDiscovery.module.css";
 import DecisionAttention from "./DecisionAttention";
@@ -364,7 +365,7 @@ export function Watchlist() {
                   change = visibleMove(symbol, row?.quote),
                   signal = pace(symbol);
                 const cached = state.research(symbol);
-                const value = cached ? atlasV2(cached) : null;
+                const value = cached ? publishedAtlas(atlasV2(cached)) : null;
                 const condition = notesBySymbol.get(symbol)?.condition;
                 const evidence =
                   condition ||
@@ -402,7 +403,11 @@ export function Watchlist() {
                         href={researchLink(symbol, prefix) + "?tab=Valuation"}
                         title={
                           value?.priceDate
-                            ? "Model reference close " + value.priceDate
+                            ? "Model reference " +
+                              (value.priceBasis === "settled-close"
+                                ? "close "
+                                : "quote ") +
+                              value.priceDate
                             : "Open Atlas to establish dated model evidence"
                         }
                       >

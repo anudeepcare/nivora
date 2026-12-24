@@ -110,3 +110,18 @@ test("visible price card uses the same scenario cases as the Value assumptions v
   for (const scenario of model.cases)
     assert.match(html, new RegExp(format.amount(scenario.target, r.quote.currency).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });
+
+test("a newer quote cannot change the displayed Atlas comparison or its label", () => {
+  const r = structuredClone(demoData.research.MSFT);
+  r.quote = { ...r.quote, price: 350, asOf: r.retrievedAt, stale: false };
+  const m = approvedResearch(r);
+  assert.equal(m.decision.reference.price, 350);
+  assert.equal(m.scenarioReference, 428.6);
+  assert.equal(m.scenarioReferenceBasis, "settled-close");
+  const html = render(r);
+  assert.equal(html.split("vs $428.60").length - 1, 3);
+  assert.doesNotMatch(html, /Dated-year|12% annualized/);
+  r.history = [];
+  r.quote.price = 75;
+  assert.equal(approvedResearch(structuredClone(r)).scenarioReferenceBasis, "quote");
+});

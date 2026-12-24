@@ -3,7 +3,7 @@ import {
   previousUsSession,
   isClosingTime,
 } from "./quote-clock.ts";
-import type { Quote } from "./types";
+import type { Candle, Quote } from "./types";
 import { equityQuoteMove } from "./quote-change.ts";
 import { localTime } from "./market-time.ts";
 
@@ -265,6 +265,12 @@ export function extendedWindow(now = new Date()) {
       : null;
 }
 
+function sessionCloseLabel(pre: boolean, close: number, currency: string) {
+  return (
+    (pre ? "Previous close " : "Regular close ") + priceAmount(close, currency)
+  );
+}
+
 // Include the regular-session basis or explain its absence once in the
 // stock header. This never treats an extended-market window as a trade.
 export function sessionNote(
@@ -291,6 +297,7 @@ export function sessionNote(
     q.price > 0 &&
     Number.isFinite(q.price) &&
     at <= now.getTime() &&
+    extendedWindow(new Date(at)) === phase &&
     usQuoteClock(at).day === clock.day;
   if (!matching)
     return window === "Premarket"
@@ -298,15 +305,18 @@ export function sessionNote(
       : "No after-hours price";
   if (basis === "settled-close")
     return (
-      quoteLabel(symbol, q, now) + " · " + priceAmount(q.price, q.currency)
+      (q.stale && phase === "After-hours"
+        ? "Last after-hours trade"
+        : quoteStatus(symbol, q, now)) +
+      " · " +
+      quoteTime(q.asOf, false, now) +
+      " · " +
+      priceAmount(q.price, q.currency)
     );
   const pre = phase === "Premarket";
   const close = pre ? q.previousClose : q.sessionClose;
   if (close == null || !Number.isFinite(close) || close <= 0) return null;
-  return (
-    (pre ? "Previous close " : "Regular close ") +
-    priceAmount(close, q.currency)
-  );
+  return sessionCloseLabel(pre, close, q.currency);
 }
 
 // Never count a provider's unverified zero as an unchanged stock. Use a
@@ -330,17 +340,63 @@ export function visibleMove(symbol: string, q: Quote | undefined) {
 // movers always use the day move, never this after-hours-only comparison.
 export function sessionMove(symbol: string, q: Quote) {
   if (extendedSession(q) !== "After-hours") return visibleMove(symbol, q);
-  if (
-    q.sessionClose == null ||
-    !Number.isFinite(q.sessionClose) ||
-    q.sessionClose <= 0 ||
-    q.price == null ||
-    !Number.isFinite(q.price) ||
-    q.price <= 0
-  )
-    return null;
-  const change = (q.price / q.sessionClose - 1) * 100;
-  return Number.isFinite(change) ? change : null;
+  return equityQuoteMove(q.price, q.sessionClose, null);
+}
+
+/** Match an extended trade only to the close of the appropriate exchange
+ * session. The latest *settled* chart bar can still be a day behind that close.
+ * This context is for display only. It never changes the price or the chart. */
+export function stockHeaderSession(
+  symbol: string,
+  q: Quote,
+  basis: "settled-close" | "quote" | undefined,
+  latest: Pick<Candle, "time" | "close"> | undefined,
+  now: Date,
+) {
+  const phase =
+    basis === "quote" && !symbol.includes("/") ? extendedSession(q) : null;
+  const at = Date.parse(q.asOf ?? "");
+  const observed =
+    phase && at <= now.getTime() && extendedWindow(new Date(at)) === phase
+      ? usQuoteClock(at)
+      : null;
+  const closeDay = !observed
+    ? null
+    : phase === "After-hours"
+      ? observed.day
+      : previousUsSession(observed.day);
+  const bar = closeDay && latest?.time === closeDay ? latest.close : null;
+  const close = !closeDay
+    ? null
+    : (bar ?? (phase === "After-hours" ? q.sessionClose : q.previousClose));
+  const comparison =
+    phase === "After-hours"
+      ? { ...q, sessionClose: close }
+      : { ...q, previousClose: close, changePct: null };
+  const change = phase ? sessionMove(symbol, comparison) : null;
+  const datedClose = change != null ? closeDay : null;
+  const note = !phase
+    ? sessionNote(symbol, q, basis, now)
+    : datedClose && close != null
+      ? sessionCloseLabel(phase === "Premarket", close, q.currency) +
+        " · " +
+        dateLabel(datedClose)
+      : null;
+  return {
+    phase,
+    change,
+    note,
+    rangeNote:
+      latest &&
+      basis === "quote" &&
+      !symbol.includes("/") &&
+      latest.time !== datedClose
+        ? "Range close " +
+          priceAmount(latest.close, q.currency) +
+          " · " +
+          dateLabel(latest.time)
+        : null,
+  };
 }
 
 // A compact caption for price comparisons. Keep the dated reference and

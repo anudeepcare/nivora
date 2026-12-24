@@ -1,3 +1,4 @@
+import { eodLogoUrl } from "./logo-policy.ts";
 import type { Candle, Company, Fact, Metric, Quote } from "./types";
 import { numeric, normalizeBars } from "./market.ts";
 import { equityQuoteMove } from "./quote-change.ts";
@@ -832,15 +833,7 @@ export function normalizeEodFundamentals(
       country: text(g.CountryName),
       employees: numeric(g.FullTimeEmployees),
       website: safeUrl(g.WebURL),
-      logo:
-        typeof g.LogoURL === "string" &&
-        /^(?:https:\/\/eodhd\.com)?\/img\/logos\/[A-Za-z0-9/_.-]+$/.test(
-          g.LogoURL,
-        )
-          ? g.LogoURL.startsWith("/")
-            ? "https://eodhd.com" + g.LogoURL
-            : g.LogoURL
-          : null,
+      logo: eodLogoUrl(g.LogoURL),
     },
   };
   // No instantaneous dated ordinary shares are documented in this payload.

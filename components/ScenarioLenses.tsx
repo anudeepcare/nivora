@@ -3,7 +3,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import type { Research } from "@/lib/types";
 import { aurynDecision } from "@/lib/auryn-decision";
 import { selectedScenarioProjection } from "@/lib/scenario-projection";
-import { extremeRevenueModel } from "@/lib/scenario-cases";
+import { extremeProjection } from "@/lib/scenario-projection";
 import { scenarioResearchInput } from "@/lib/scenario-reference";
 import { subscribe, selectedEnds } from "@/lib/scenario-period";
 import { scenarioLenses, type ScenarioLensModel } from "@/lib/scenario-lenses";
@@ -39,11 +39,11 @@ export default function ScenarioLenses({
     if (r.company.assetType !== "stock") return null;
     const outlook = selectedScenarioProjection(
       scenarioResearchInput(r),
-      !!d.valuation,
+      !!d.publishedValuation,
       period,
     );
     // Apply the same check as Atlas before including a model in the comparison.
-    if (outlook.available && extremeRevenueModel(outlook, d.reference?.price))
+    if (outlook.available && extremeProjection(outlook, d.reference?.price))
       return null;
     if (outlook.available)
       return {
@@ -60,17 +60,17 @@ export default function ScenarioLenses({
         asOf: outlook.asOf,
         note: outlook.caveat,
       };
-    return d.valuation
+    return d.publishedValuation
       ? {
           label:
-            d.valuation.basis === "cash-flow"
+            d.publishedValuation.basis === "cash-flow"
               ? "AURYN cash-flow model"
               : "AURYN earnings model",
-          bear: d.valuation.bear,
-          base: d.valuation.base,
-          bull: d.valuation.bull,
-          end: d.valuation.end,
-          note: d.valuation.assumptions,
+          bear: d.publishedValuation.bear,
+          base: d.publishedValuation.base,
+          bull: d.publishedValuation.bull,
+          end: d.publishedValuation.end,
+          note: d.publishedValuation.assumptions,
         }
       : null;
   }, [r, d, period]);

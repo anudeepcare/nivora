@@ -6,7 +6,10 @@ import type { Research } from "@/lib/types";
 import { aurynDecision } from "@/lib/auryn-decision";
 import { amount, dateLabel, percent, comparisonScale } from "@/lib/format";
 import { researchOutlook } from "@/lib/outlook";
-import { selectedScenarioProjection } from "@/lib/scenario-projection";
+import {
+  extremeProjection,
+  selectedScenarioProjection,
+} from "@/lib/scenario-projection";
 import { scenarioResearchInput } from "@/lib/scenario-reference";
 import { priceRiskScenarios } from "@/lib/price-risk-scenarios";
 import PriceRiskCases from "./PriceRiskCases";
@@ -50,11 +53,11 @@ export default function SelectedValuation({
     () =>
       selectedScenarioProjection(
         input,
-        !!d.valuation,
+        !!d.publishedValuation,
         selected,
         researchOutlook,
       ),
-    [input, selected, d.valuation],
+    [input, selected, d.publishedValuation],
   );
   const ends = useMemo(
     () =>
@@ -78,17 +81,9 @@ export default function SelectedValuation({
         assumptions:
           projection.caveat ?? "Conditional market-multiple sensitivity.",
       }
-    : d.valuation;
-  // Available conditional cases lead consistently on every research surface.
-  // Historical context is a fallback, never a replacement merely because a caller supplies it.
-  // A revenue model that carries a multiple above 20x forward, or lands above
-  // three times the price, is applying a trailing multiple to a much larger
-  // forecast. It is withheld (same rule as lib/scenario-cases.ts).
+    : d.publishedValuation;
   const extreme =
-    projection.available &&
-    projection.basis === "revenue" &&
-    (projection.cases[1].multiple > 20 ||
-      (!!d.reference && projection.cases[1].target > 3 * d.reference.price));
+    projection.available && extremeProjection(projection, input.quote.price);
   const lead = headline && (!modelled || extreme) ? headline : null;
   const v = lead
     ? {

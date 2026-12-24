@@ -1,3 +1,4 @@
+import { publishedAtlas } from "./atlas-publication.ts";
 import { atlasV2 } from "./atlas-value-v2.ts";
 import type { FinancialPeriod, Research } from "./types";
 import { researchPeriods, type FinancialScope } from "./financial-catalog.ts";
@@ -55,7 +56,7 @@ export function comparisonRows(items: Research[]) {
   );
   const base = periods[0];
   return items.map((r, i) => {
-    const atlas = atlasV2(r);
+    const atlas = publishedAtlas(atlasV2(r));
     return {
       symbol: r.company.symbol,
       name: r.company.name,

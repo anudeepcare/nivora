@@ -1354,6 +1354,57 @@ html[data-theme="dark"]
   &[data-more-after] > [data-rail-edge="after"] {
     visibility: visible;
   }
+  /* At rest each phone page contains complete destinations. Keep both
+     44px slots in flow so the labels stay put as arrows become available. */
+  @media (max-width: 767px) {
+    --slots: 2;
+    --rail-fill: color-mix(in srgb, var(--card) 89%, var(--auryn-violet));
+    @media (min-width: 24em) {
+      --slots: 3;
+    }
+    @media (min-width: 32em) {
+      --slots: 4;
+    }
+    @media (min-width: 40em) {
+      --slots: 5;
+    }
+    gap: 0 !important;
+    scroll-snap-type: x mandatory;
+    padding-inline: 0 !important;
+    & > button[data-section] {
+      flex: 0 0 calc((100% - 88px) / var(--slots)) !important;
+      min-width: max-content !important;
+      box-sizing: border-box;
+      padding-inline: 4px !important;
+      scroll-snap-align: start;
+    }
+    & > [data-rail-edge] {
+      flex: 0 0 44px;
+      width: 44px;
+      background: var(--rail-fill);
+      & > button {
+        inset-inline: 0;
+        width: 44px !important;
+        max-width: 44px !important;
+        background: none !important;
+      }
+    }
+    &:not([data-more-before]) > [data-rail-edge="before"]::after,
+    &:not([data-more-after]) > [data-rail-edge="after"]::after {
+      content: "";
+      visibility: visible;
+      margin: auto;
+      width: 7px;
+      height: 7px;
+      border: solid var(--muted);
+      border-width: 0 2px 2px 0;
+      opacity: 0.4;
+      transform: rotate(-45deg);
+    }
+    & > [data-rail-edge="before"]::after {
+      rotate: 180deg;
+    }
+  }
 }
 
 /* Scrolling ledgers, including model history, account records, earnings

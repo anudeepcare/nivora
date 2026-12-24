@@ -1,7 +1,7 @@
 {
   "product": "AURYN",
   "version": "1.1.0-rc.1",
-  "layoutRelease": "auryn-studio-20261224-r81",
+  "layoutRelease": "auryn-studio-20261224-r82",
   "check": "Check the environment and app identity. Compare the same account and quote time in Research.",
   "contract": 1,
   "iosVersion": "0.22.0",

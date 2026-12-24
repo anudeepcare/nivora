@@ -8,7 +8,7 @@ export function selectedScenarioProjection(
   hasValuation: boolean,
   fiscalEnd?: string,
   calculate: typeof researchOutlook = researchOutlook,
-) {
+): Outlook {
   const ordinary = calculate(input, {
     fiscalEnd: fiscalEnd || undefined,
   });
@@ -20,8 +20,12 @@ export function selectedScenarioProjection(
       });
 }
 
-/** Stated plausibility limits for a revenue-multiple model. */
-export const REVENUE_MODEL_LIMITS = { multiple: 20, priceRatio: 3 } as const;
+/** Publication policy only. Never change the calculated outcome to fit it. */
+const automaticPriceRatio = 3;
+export const REVENUE_MODEL_LIMITS = {
+  multiple: 20,
+  priceRatio: automaticPriceRatio,
+} as const;
 /** A trailing EV/revenue multiple applied to a much larger forecast is not a usable case. */
 export function extremeRevenueModel(
   o: Extract<Outlook, { available: true }>,
@@ -34,6 +38,19 @@ export function extremeRevenueModel(
         price > 0 &&
         o.cases[1].target > REVENUE_MODEL_LIMITS.priceRatio * price))
   );
+}
+
+/** Applying a near-term P/E to distant or rebounding EPS can magnify
+ * a small denominator. Apply the same base-price test as EV/revenue. */
+export function extremeProjection(
+  o: Extract<Outlook, { available: true }>,
+  price: number | null | undefined,
+) {
+  return o.basis === "revenue"
+    ? extremeRevenueModel(o, price)
+    : price != null &&
+        price > 0 &&
+        o.cases[1].target > automaticPriceRatio * price;
 }
 /** Conditional outcomes are display-only. They cannot supply an independent
  * fair value, alter Pace, or be substituted for a different fiscal period. */
@@ -50,7 +67,8 @@ export function conditionalProjection(r: Research, fiscalEnd?: string) {
   if (
     Date.parse(forecast.asOf) > now ||
     forecast.cases.length !== 3 ||
-    extremeRevenueModel(forecast, input.quote.price)
+    (extremeProjection(forecast, input.quote.price) &&
+      (!fiscalEnd || forecast.basis === "revenue"))
   )
     return null;
   const values = forecast.cases.map((c) => c.target);

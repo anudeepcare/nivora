@@ -126,9 +126,8 @@ import {
   percent,
   dateLabel,
   quoteStatus,
-  sessionNote,
+  stockHeaderSession,
   sessionMove,
-  extendedSession,
   extendedWindow,
 } from "@/lib/format";
 import { useProduct, useResource } from "./Session";
@@ -684,14 +683,9 @@ export default function Research({ symbol }: { symbol: string }) {
       </div>
     </section>
   );
-  const headerReference = selectPriceReference(
-    r,
-    demo ? Date.parse(r.retrievedAt) : Date.now(),
-  );
-  const mastBars = settledPriceBars(
-    r,
-    demo ? Date.parse(r.retrievedAt) : Date.now(),
-  );
+  const headerNow = demo ? Date.parse(r.retrievedAt) : Date.now();
+  const headerReference = selectPriceReference(r, headerNow);
+  const mastBars = settledPriceBars(r, headerNow);
   const mastLatest = mastBars.at(-1);
   const mastBoundary = mastLatest
     ? new Date(Date.parse(mastLatest.time) - 364 * 86400000)
@@ -719,23 +713,24 @@ export default function Research({ symbol }: { symbol: string }) {
           last: mastLatest.close,
         }
       : null;
-  const headerMovement = movementContext(r, [], {
-    now: demo ? Date.parse(r.retrievedAt) : Date.now(),
-  });
-  const phase =
-    headerReference?.basis !== "settled-close"
-      ? extendedSession(r.quote)
-      : null;
-  const headerChange =
-    (phase && headerReference) ||
-    (headerReference?.basis !== "settled-close" && headerMovement.change === 0)
-      ? sessionMove(symbol, r.quote)
-      : phase
-        ? null
-        : headerMovement.change;
-  const sessionDetail = demo
+  const headerMovement = movementContext(r, [], { now: headerNow });
+  const session = stockHeaderSession(
+    symbol,
+    r.quote,
+    headerReference?.basis,
+    mastLatest,
+    new Date(headerNow),
+  );
+  const { phase } = session;
+  const headerChange = !headerReference
     ? null
-    : sessionNote(symbol, r.quote, headerReference?.basis);
+    : phase
+      ? session.change
+      : !headerMovement.changeFrom && headerMovement.change === 0
+        ? sessionMove(symbol, r.quote)
+        : headerMovement.change;
+  const sessionDetail = demo ? null : session.note;
+  const rangeNote = mastRange ? session.rangeNote : null;
   const headerContext = headerMarketContext(r);
   const headerPaceNow = demo ? Date.parse(r.retrievedAt) : Date.now();
   const headerPaceState = currentPace(
@@ -949,17 +944,25 @@ export default function Research({ symbol }: { symbol: string }) {
                         : "au-positive"
                   }
                 >
-                  <span className="sr-only">Session change </span>
-                  {percent(headerChange, true)}
+                  {headerChange != null && (
+                    <>
+                      <span className="sr-only">Session change </span>
+                      {percent(headerChange, true)}
+                    </>
+                  )}
                   <Help label="How this price change is calculated">
                     <p>
-                      {headerMovement.priceBasis === "settled-close"
-                        ? `This change compares completed daily closes${headerMovement.changeFrom ? ` against ${dateLabel(headerMovement.changeFrom)}` : ""}. It does not describe a live trading-session move.`
-                        : phase === "After-hours"
-                          ? "After-hours change is measured from the same day’s regular close. The daily move in your lists uses the previous trading day’s close."
-                          : phase === "Premarket"
-                            ? "Premarket change is measured from the previous trading day’s regular close."
-                            : "This change follows the quote source’s session comparison. The quote’s session and timestamp appear below the price; extended-hours and regular-session comparisons can differ."}
+                      {headerChange == null
+                        ? phase === "After-hours"
+                          ? "The same day’s regular close is missing or needs verification. The chart uses the last completed close."
+                          : "No verified comparison is available for this observation."
+                        : headerMovement.priceBasis === "settled-close"
+                          ? `This change compares completed daily closes${headerMovement.changeFrom ? ` against ${dateLabel(headerMovement.changeFrom)}` : ""}. It does not describe a live trading-session move.`
+                          : phase === "After-hours"
+                            ? "After-hours change is measured from the same day’s regular close. The daily move in your lists uses the previous trading day’s close."
+                            : phase === "Premarket"
+                              ? "Premarket change is measured from the previous trading day’s regular close."
+                              : "This change follows the quote source’s session comparison. The quote’s session and timestamp appear below the price; extended-hours and regular-session comparisons can differ."}
                     </p>
                     <p
                       data-source-ref={
@@ -1087,8 +1090,11 @@ export default function Research({ symbol }: { symbol: string }) {
             </span>
           </div>
         )}
-        {sessionDetail && (
-          <p className={headerPaceStyles.sessionNote}>{sessionDetail}</p>
+        {(sessionDetail || rangeNote) && (
+          <p className={headerPaceStyles.sessionNote}>
+            {rangeNote && <span>{rangeNote}</span>}
+            {sessionDetail && <span>{sessionDetail}</span>}
+          </p>
         )}
 
         {expandedCompany === symbol && (
@@ -1650,12 +1656,12 @@ export function DcaCard({
       <div className="au-between au-dca-top">
         <span className="au-eyebrow">Monthly Pace · price only</span>
         <Help label="AURYN Pace zones">
-          P1 means Watch/Hold; P2 starts small, P3 builds gradually and P4 marks
-          a deep price zone. Business checks must qualify before buying. These
-          are accumulation zones, not purchase multiples or a return forecast.
-          Monthly readings compare price with preceding completed history; the
-          current month can change until it closes. P0 pauses new buying and is
-          not a sell order.
+          P1 is the watch zone. P2 starts small, P3 builds gradually and P4
+          marks a deep price zone. Business checks must qualify before buying.
+          These are accumulation zones, not purchase multiples or a return
+          forecast. Monthly readings compare price with preceding completed
+          history; the current month can change until it closes. P0 pauses new
+          buying and is not a sell order.
         </Help>
       </div>
       <div className="au-dca-reading">

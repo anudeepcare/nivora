@@ -1558,3 +1558,21 @@ header.scenarioHead[data-scenario-basis] {
     align-self: end;
   }
 }
+
+.scenarioHead .sourceDate,
+.scenarios .reviewLine,
+.reviewLine {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 5px 0 0;
+}
+.scenarioHead .sourceDate {
+  font-variant-numeric: tabular-nums;
+}
+.scenarioHead .withHelp h2 {
+  text-wrap: balance;
+}
+.caseStrip > div > strong {
+  font-variant-numeric: tabular-nums;
+}

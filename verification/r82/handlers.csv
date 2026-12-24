@@ -1,0 +1,98 @@
+Pattern,Methods,File,R82 vs R81 source,R82 SHA-256
+/api/access,GET,app/api/access/route.ts,Unchanged,6e394ced29f2d0ecbe7827d48b7eeb6519c850497069d938a759f0dd3d78e305
+/api/access/visit,POST,app/api/access/visit/route.ts,Unchanged,baa2f140778332d3ffef9642f91143115cf5d949b1279e849ae317a1801d926c
+/api/account-balances,"GET, POST",app/api/account-balances/route.ts,Unchanged,34506e167ed7caee5f43c1bdeed8b0624b36bc6739070da4d339869dbc5283a0
+/api/account-deletion,"GET, POST",app/api/account-deletion/route.ts,Unchanged,bccfad0fd591e377b48b9fad5fb7be0412fa4de3294a40d34177de1eae3bf946
+/api/account-history/jobs,"POST, GET",app/api/account-history/jobs/route.ts,Unchanged,174bfc4fdebc0b5cc226a3816f680a0859c8aee6dd766acacb0a722d58f7f98a
+/api/account-history,POST,app/api/account-history/route.ts,Unchanged,8c9710fb64f131795a58740032945875db307e03f46f1c98dc6eb5d39a7fcf6f
+/api/alerts,"GET, POST",app/api/alerts/route.ts,Unchanged,0223bb5bfef17911a63724ad95781a2d46e61a838dad0358a9150db67c8ef1f2
+/api/alternative-indexes,GET,app/api/alternative-indexes/route.ts,Unchanged,714bfdad6b139ca0b9086b55cc6044fe1b19bf840dcfffdc79d0819351daaf79
+/api/analyst/[symbol],"GET, POST",app/api/analyst/[symbol]/route.ts,Unchanged,2265c300e13c57780935dec2caf0da959510330681febf6ec51a44464ee36b7b
+/api/analyst-market-activity,GET,app/api/analyst-market-activity/route.ts,Unchanged,bc1066768d63e80df0a8caeabf3ba0586fdd6fb4c22bcc61736361db1f7cc690
+/api/analyst-person,GET,app/api/analyst-person/route.ts,Unchanged,585c7980a052af9028a862aff3cef70edaed3876e116ff8ef4ea6762c47561f0
+/api/ask/[symbol],POST,app/api/ask/[symbol]/route.ts,Unchanged,0e7a586c2fde9ef604d5a2010203507ae9d3f3c3eff9255ded6d152f1b6f359f
+/api/auth/providers,GET,app/api/auth/providers/route.ts,Unchanged,b00edf4c14574425d20cbfdd1463e54885a14bba7bca3bf2d9c13411b0946bb8
+/api/auth/recovery,"GET, POST",app/api/auth/recovery/route.ts,Unchanged,eb227391fb92886cfe44d7a80ba3e32febedb1a95eb1708944f91a9a620f2a46
+/api/billing,"GET, POST",app/api/billing/route.ts,Unchanged,c4802e7ed6a9aace5dc596126c3a0662bf5e127848443e8fa730c26e8ebd1d58
+/api/billing/webhook,POST,app/api/billing/webhook/route.ts,Unchanged,5220e52c9d25ce61aee35f66596564e2d88b07caeed42761a593219dc95554f5
+/api/chart/[symbol],GET,app/api/chart/[symbol]/route.ts,Unchanged,ad55b2a5dd67e90ec93191d9f0b83d4574f935938f81285def601656d6a8aa54
+/api/company-data,GET,app/api/company-data/route.ts,Unchanged,86ae778e194e450227c5485e60f83a0605955de5c3c93cb1950156dc9eba61f6
+/api/company-products,GET,app/api/company-products/route.ts,Unchanged,89c0ab04149f20bb5f3d90b300e17aae6ff78830000c38f2d854da2060c4ab2d
+/api/congress,GET,app/api/congress/route.ts,Unchanged,82f6d89290b0db05b6e65078c96824bf2068339f7e0838f5f4cf1ab5e11c3bcf
+/api/corporate-calendar,GET,app/api/corporate-calendar/route.ts,Unchanged,7bea671acc2d344080b72ccbb4c90f962f1b5ee77f557340b2a19c599cfa16e4
+/api/daily-radar,"GET, POST",app/api/daily-radar/route.ts,Unchanged,eb8e9dd3bf47ab805b82f0f4a04cb41d47fa399b72c61f910ac30d3b76f2a70e
+/api/documents,"GET, POST",app/api/documents/route.ts,Unchanged,4381b05c9b4323f753b840bfeff226a09185e3b9301e7f3e358f085ed02e6a6e
+/api/earnings-analysis,GET,app/api/earnings-analysis/route.ts,Unchanged,63dd418d1d88f533c9024922c1103b5b2bf26a2e28583a7dba537881e471a827
+/api/enrichment/[symbol],GET,app/api/enrichment/[symbol]/route.ts,Unchanged,b817d6b74067815fe3d48f3a15e8349e900a610a5275ea1db519d780004554d9
+/api/entity-metric-breakdown/[symbol],GET,app/api/entity-metric-breakdown/[symbol]/route.ts,Unchanged,f86c08d2c8e85bd4dc9942682a35a71075d5180a7fdccfc97241c574d9d3eb3a
+/api/entity-metric-history/[symbol],GET,app/api/entity-metric-history/[symbol]/route.ts,Unchanged,fbce471b476cdeb5ce0abf2f78003384d221a1a8643aa19573260a4971c7c723
+/api/environment,GET,app/api/environment/route.ts,Unchanged,66924bae9036083478bdfdbb5ba13eddba6c73471239320299eb07a968cbaebf
+/api/etf-aggregate-evidence,GET,app/api/etf-aggregate-evidence/route.ts,Unchanged,9e0fd2e54dfd6af895a5e03a5b45a1f47d3c08cf18fa495c7b2245ae537b26a9
+/api/etf-screener,POST,app/api/etf-screener/route.ts,Unchanged,f8a7f5d7277826970c6488612adadb4efcff5fa0e92ce0bc1fd2a081f40bba04
+/api/filings,GET,app/api/filings/route.ts,Unchanged,5e64e07e3b885d068998b1d38b8a4a261e6cd1830d1df447e8b3a314e8b911c4
+/api/global-earnings,GET,app/api/global-earnings/route.ts,Unchanged,0a0b73de2e99a7b57cdf4ae3015707d1e278f8b881ce716fbdc7221e67ecb036
+/api/home-feed,GET,app/api/home-feed/route.ts,Unchanged,92477db34beeb13d3cdd475fb57c78d855bcb081a6ab887ac7f2e1c70dedb23a
+/api/institution/[cik],GET,app/api/institution/[cik]/route.ts,Unchanged,9492eb963e85711a2aaae8e068ee9181c7616a3fdc70137ceb3dae1460025c22
+/api/institution-directory,GET,app/api/institution-directory/route.ts,Unchanged,f8ebf8c3c222924051534586566f78959570d2aa6c4c517ff16437a887fcc28f
+/api/institution-quarterly,GET,app/api/institution-quarterly/route.ts,Unchanged,d0a054b1200d695f629f4cf0f07e0984311d28ce6785856bacc61cb4c20405cc
+/api/institutional-activists,GET,app/api/institutional-activists/route.ts,Unchanged,abd53465c036d2d2a190802ff47b22bb1abe3eb25cd6f468bf9a094878b12ff6
+/api/institutional-flows,GET,app/api/institutional-flows/route.ts,Unchanged,095871fdd0b200c773f8c4c7163ff79119b1046a8975f055f95baab949c2510f
+/api/intelligence/[symbol],GET,app/api/intelligence/[symbol]/route.ts,Unchanged,c422429d0ab8098ae194723915bf520232a1782ef70a821a315c6d6f364111a6
+/api/jobs/notifications,POST,app/api/jobs/notifications/route.ts,Unchanged,ed34336a619f1c95206a859bf82a5c526ac1ecef4ace9b1107115c6a0415b412
+/api/jobs,GET,app/api/jobs/route.ts,Unchanged,0f0dbd5222f8e849e466f7ddb289063701a9b2b19da21c5c1e6de4716bcc8feb
+/api/jobs/theses,GET,app/api/jobs/theses/route.ts,Unchanged,9dbc6c0ca60ebf1ccb94d319b1dedfdaf0473745ac468f9d5de62ecb833cf6e4
+/api/logos,GET,app/api/logos/route.ts,Changed,fd1580d2ee46c53d04d76074388316d255dedbc4d0fe2b9a492e662ac22f8789
+/api/market-cap/[symbol],GET,app/api/market-cap/[symbol]/route.ts,Unchanged,3ec06df92354713eb6cb92de3a81afce2379523bd1433c59042f3d03d3c9efdb
+/api/market-context,GET,app/api/market-context/route.ts,Unchanged,46dfb645d79c619decc1ddc362f1b8d5364fe2038fec4e3b1378c882ac6f88aa
+/api/market-insider,GET,app/api/market-insider/route.ts,Unchanged,3474b00811f526a08788d74e9d2df9639963c04e93a38be8f6f7aea8c4ad5aa4
+/api/market-insights,GET,app/api/market-insights/route.ts,Unchanged,4e2eaca34ac3878eda7167250d05c45bf2fcc569d27c5efa77115b4610196c6f
+/api/market-mood,GET,app/api/market-mood/route.ts,Unchanged,ad914f8deaf0bc348a6ec1755d0653c2ee9b4138af498f263701a42bc7ad654e
+/api/market-summary,GET,app/api/market-summary/route.ts,Unchanged,e010954ad8b3be676593f76e465e7736141c4f4a666b07b313c676d4674a999f
+/api/market-trackers,GET,app/api/market-trackers/route.ts,Unchanged,dc84a9679312651b7db83c2cbf5efafea68cc06a4196bfa6dec9fc767eef999a
+/api/market-workspace/[symbol],"GET, POST",app/api/market-workspace/[symbol]/route.ts,Unchanged,1c19ad28d8492cd738cdaa708223177733e3749a7505f7bfd9cbc74c418b800b
+/api/news,GET,app/api/news/route.ts,Unchanged,6523518f0083972020c128165da3054e93224086ef0ce171e0f724d9e57228c3
+/api/note-history,GET,app/api/note-history/route.ts,Unchanged,89a6d6e527311f2651cf608959292ea93b02370d5d5e79af949037a99a61c099
+/api/notifications,"GET, POST",app/api/notifications/route.ts,Unchanged,75ddc1d78196c2929dc3d4b62d610f1bc7817f10429592d4b81e9e319ece790f
+/api/observations,"GET, POST",app/api/observations/route.ts,Unchanged,fdd15616e02903b10094a239496711551d09dee92b822d29da145070dd5778fc
+/api/options/[symbol]/flow,GET,app/api/options/[symbol]/flow/route.ts,Unchanged,0bbaf31372c3d9462d38ba2246c6a432db4528a2b43b49b00add7f40f404d3f6
+/api/options/[symbol],GET,app/api/options/[symbol]/route.ts,Unchanged,5a74247e8018b5a0706dd79d7f64c9842fb76488e620bced4a847cae7e90bc56
+/api/options-overview,GET,app/api/options-overview/route.ts,Unchanged,2e3a62c363b71841292b6c5b33b7c41d5a885bfc95ab5b65c8cdb54ca585e04d
+/api/owner/access,"GET, POST",app/api/owner/access/route.ts,Unchanged,9f6a28d1ce4eeeb04228c854c0a7ddce489eff9f174a8da1ec8465c8d9a8c1b5
+/api/owner/accounts,GET,app/api/owner/accounts/route.ts,Unchanged,1cf417a56f3357c5f68ce0012f0dd927f66492342f1408b22e4b7edb953f001f
+/api/owner/handbook,GET,app/api/owner/handbook/route.ts,Unchanged,e13e01a8e2c632237998e258bfd0a7cd76cee90cdd1f4cbb7623f4761ad27768
+/api/owner/validation,"GET, POST",app/api/owner/validation/route.ts,Unchanged,02c85a698652bc3ea907e76b3025efa36154f9d7e31dc2e667a2f00adfa2ed4e
+/api/pace-record,"GET, POST",app/api/pace-record/route.ts,Unchanged,1e8c84f51e5d7819a0c03a249419ce2bfe7e417a9c2039c5e45032776bb6376e
+/api/pace-scan,GET,app/api/pace-scan/route.ts,Unchanged,3f8bd2d690f9cdd6e58e29bc5c151658ef2dcb8c294fe5b0a24a7276d9bded30
+/api/paper-plans,"GET, POST",app/api/paper-plans/route.ts,Unchanged,04adc0fe6e161f5c03f388ce6f5403d381370ebe2ab1bb5a27793197667a004a
+/api/paper-status,GET,app/api/paper-status/route.ts,Unchanged,4e47e1f1f8a864b9e2a517a682a13b8ac9d54a2d8bdb009190830028160f78d8
+/api/politician-activity,GET,app/api/politician-activity/route.ts,Unchanged,b036645334dc9d00718f24f91eabfd09b46f0e4d11e43d447ed9bc995e70ef38
+/api/politician-members,GET,app/api/politician-members/route.ts,Unchanged,b720b7f1e91735995819411dbc122877b5fa9df33f5ec8947e0bff64af04d19b
+/api/portfolio-import,POST,app/api/portfolio-import/route.ts,Unchanged,206b8c4d7d8568985d053bddefdc0d05f3877c5858821c8f4854f642b7a1a270
+/api/price-stream,GET,app/api/price-stream/route.ts,Unchanged,cc190f3e52149855e8252119e3e6ffaa1b795e7551c59c7bc425342faf67f6ba
+/api/product-app-history,GET,app/api/product-app-history/route.ts,Unchanged,5209d8647823510dc1d6893e3741f8ebbe04cec04a180ed3b0030c6a9f78ebb4
+/api/product-entities,GET,app/api/product-entities/route.ts,Unchanged,2e150aea51d12b310ddabc511fa8245110ccc5796ca732ff455f2948141c2c29
+/api/provider-rating,GET,app/api/provider-rating/route.ts,Unchanged,ddd8315a6fc410c16c12da230700e2b98d1da239f0e361199c4badba50d22be9
+/api/provider-status,GET,app/api/provider-status/route.ts,Unchanged,25886a52e647a3603f6dbfebcc72e0845daf90c1b54c2780b5cb511263793241
+/api/publication-search,POST,app/api/publication-search/route.ts,Unchanged,d63dea916a3171207803a36b252b4916a8319c9d9f0cbf8059862819d70bd971
+/api/publications/[symbol],GET,app/api/publications/[symbol]/route.ts,Unchanged,cbdf61ae83e921a72901933a26d7754ba21a2888b567a20e12cc7f9c30dd2a75
+/api/quotes,GET,app/api/quotes/route.ts,Unchanged,d212b899cdc44a6792ddfe258b18bfb116fb5a551e7f9454cb99c943b86ac409
+/api/research/[symbol],GET,app/api/research/[symbol]/route.ts,Unchanged,8413c3e489ca913365ac24b3d7297d22d28fedd476c16e8a20f24f59cc4c3c7f
+/api/research-context/[symbol],GET,app/api/research-context/[symbol]/route.ts,Unchanged,1c6b7f54bb501f1343d38907de01c67915d6ff8796d92f8207fc77fe4cce908d
+/api/research-coverage,GET,app/api/research-coverage/route.ts,Unchanged,b68c76b0059e26916769f088f6fb6106c000c7b4de6d078a8b73a0674df269aa
+/api/research-evidence/[symbol],GET,app/api/research-evidence/[symbol]/route.ts,Unchanged,aa3ef9b464751e4ef2c26a1f5d16b202fa5ae58745868a6d303e07498336e32e
+/api/screener-catalog,GET,app/api/screener-catalog/route.ts,Unchanged,8a305f661eeae91996c49e532bd1a788ebb5b5205c153ad023a9eabf3509e6c4
+/api/search,GET,app/api/search/route.ts,Unchanged,0c1fbdf89676a33a9f1df6654193db30923f776fbb8b1f5ed42c8f18523f2a54
+/api/sector-performance,GET,app/api/sector-performance/route.ts,Unchanged,5cc360adae5c1053058795305bc801f92d904fbaa5bba4ce021ae13a44fe86e9
+/api/stock-insights,GET,app/api/stock-insights/route.ts,Unchanged,386ecd282d4f24a5867ccd58748c48fe095e2761cc9cda044c809b1a5cc42560
+/api/stock-screener,POST,app/api/stock-screener/route.ts,Unchanged,c828a8bac12b6954ec0ec49136261bf408f964a6280581242d41bd3b146998ef
+/api/stock-sentiment/[symbol],GET,app/api/stock-sentiment/[symbol]/route.ts,Unchanged,4df1a07f265073c80e4dcc293f11ff333660e5ea05feac8583d0a36afd93c0c4
+/api/stories/[symbol]/[id],GET,app/api/stories/[symbol]/[id]/route.ts,Unchanged,5b94e0bb912ef0a9baa4bce2bf6e58be5a67f772f34bb49ccc5bcc28cb92c8d7
+/api/support,"POST, GET, PATCH",app/api/support/route.ts,Unchanged,ef18876c4fe0d460c3a0588442dca4f9a4101bff890ff57991c1e42305c2e388
+/api/thesis-monitor,POST,app/api/thesis-monitor/route.ts,Unchanged,12e9bc4aa3a840a9c6a76b535586f0780013afc44b848b145adf84135f787d92
+/api/transactions,"GET, POST",app/api/transactions/route.ts,Unchanged,531200a674471e12f870ad06d5dd1f417a12748dedd63a8fff693c017e7a5831
+/api/us-macro,GET,app/api/us-macro/route.ts,Unchanged,66348835825bda60439b18e6fb96bb014da06e748030c81f9804f9caf0a480cb
+/api/valuation/[symbol],GET,app/api/valuation/[symbol]/route.ts,Unchanged,f33a57674e7a2e843558f410a23f115dbc9472212835786e86956bd18c97c901
+/api/workspace,"GET, POST",app/api/workspace/route.ts,Unchanged,2a1b18dabcbc715969a5b289ac17a88381ec21a8a6a7b96aba509821c639cfa0
+/auth/callback,GET,app/auth/callback/route.ts,Unchanged,bab40c0ecc8aa56abfad4f2ddeabe8387dc998f4420eeb2457f87177bcf96032
+/auth/confirm,GET,app/auth/confirm/route.ts,Unchanged,0d88fa2ace4b1ddfccfd5dff097275053940c5d5c463b2934f73295898f0057e
+/staging.webmanifest,GET,app/staging.webmanifest/route.ts,Unchanged,a9a3d8f7cbca1a71eb608df31e2729a20268db065a03af8db8bc1f82b881c942

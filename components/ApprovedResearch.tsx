@@ -68,12 +68,12 @@ export default function ApprovedResearch({ research: r, onTab, chart }: Props) {
   const m = useMemo(() => approvedResearch(r, owns, now), [r, owns, now]);
   const { decision: d, edge, evidence } = m,
     b = edge.brief,
-    v = d.valuation
+    v = d.publishedValuation
       ? {
-          ...d.valuation,
-          reference: d.reference?.price ?? null,
-          referenceAsOf: d.reference?.asOf ?? null,
-          referenceBasis: d.reference?.basis ?? null,
+          ...d.publishedValuation,
+          reference: m.scenarioReference,
+          referenceAsOf: m.scenarioReferenceDate,
+          referenceBasis: m.scenarioReferenceBasis,
         }
       : null;
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
@@ -189,15 +189,9 @@ export default function ApprovedResearch({ research: r, onTab, chart }: Props) {
                 <div className="section-head">
                   <div>
                     <span className="eyebrow">PRICE IN PERSPECTIVE</span>
-                    <h2>
-                      {v.basis === "cash-flow"
-                        ? "What the cash-flow assumptions imply."
-                        : "A range of earnings outcomes."}
-                    </h2>
+                    <h2>Atlas present value</h2>
                     <p>
-                      {v.basis === "cash-flow"
-                        ? "Present-value sensitivities, not future price targets."
-                        : `${v.years?.toFixed(1) ?? "Dated"}-year sensitivity · to ${dateLabel(v.end)}`}
+                      {d.atlas.primaryMethod} · {dateLabel(v.referenceAsOf)}
                     </p>
                   </div>
                   <button
@@ -236,7 +230,7 @@ export default function ApprovedResearch({ research: r, onTab, chart }: Props) {
                   </summary>
                   <p>{v.assumptions}</p>
                   <p>
-                    Reference: {amount(v.reference, r.quote.currency)} ·{" "}
+                    Reference {amount(v.reference, r.quote.currency)} ·{" "}
                     {dateLabel(v.referenceAsOf)} ·{" "}
                     {v.referenceBasis === "settled-close"
                       ? "completed daily close"
@@ -440,29 +434,20 @@ export default function ApprovedResearch({ research: r, onTab, chart }: Props) {
             </div>
           )}
           <p>
-            Business first: Buy/Add supports gradual accumulation when the
-            business screen passes, the listed funding and deterioration
-            triggers are absent, and confirmed Pace is P2–P4. Price movement
-            does not establish business quality. Valuation and short-term
-            momentum remain separate cautions; keep purchases within your cash
-            budget and position limit.
+            P0 pauses additions. P1 usually means Watch or Hold. A passing
+            business in an uptrend can qualify at P1 with a fair or attractive
+            valuation and no momentum warning.
           </p>
           <p>
-            P1 means Watch for a new purchase or Hold for an existing position.
-            Confirmed P0 pauses additions: Wait for new purchases, Hold for
-            existing positions. Review identifies missing inputs or business
-            checks that need attention. Reduce/Avoid flags operating funding
-            pressure or sustained deterioration. Sell requires negative equity,
-            debt and less than six months of operating runway together. Reported
-            cash runway excludes unreported financing and future changes in
-            spending.
+            P2 to P4 require business and risk checks. An expensive valuation
+            blocks entry. After a decline of 30% or more, recovery also requires
+            P3 or P4, a passing business record, a close above the 200-day
+            average, a fair or attractive valuation and no momentum warning.
           </p>
           <p>
-            Without confirmed Pace, a separate valuation-entry screen can
-            support Buy/Add: a cash-flow model uses a 20% base-value cushion; an
-            earnings model uses at least 12% annualized base return. Both limit
-            modelled bear downside to 35% and require RSI below 75 when
-            available. These are disclosed heuristics, not validated forecasts.
+            Without a confirmed zone, Atlas requires a price at least 20% below
+            the base value and at most 35% downside to the bear value. RSI of 75
+            or higher blocks this entry. These screens cannot predict returns.
           </p>
           {d.risks.map((risk) => (
             <p key={risk}>{risk}</p>

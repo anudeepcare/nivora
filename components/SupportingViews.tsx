@@ -486,7 +486,7 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
     values.map(({ r }) => (r.quote?.price != null ? r.quote.asOf : null)),
   );
   const modelDate = sharedDate(
-    values.map(({ edge }) => edge.decision.valuation?.referenceDate),
+    values.map(({ edge }) => edge.decision.publishedValuation?.referenceDate),
   );
   const reportDate = values.every(
     ({ p }) => p.periodBasis === values[0]?.p.periodBasis,
@@ -739,7 +739,7 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
                   {values.map(({ r, p, edge }) => {
                     const measure = metricValue(p, i);
                     const scale = scales.get(i) ?? 0;
-                    const model = edge.decision.valuation;
+                    const model = edge.decision.publishedValuation;
                     return (
                       <td
                         data-numeric={i < 6 || undefined}

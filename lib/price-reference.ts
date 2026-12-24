@@ -124,6 +124,13 @@ export function settledResearch(r: Research): Research {
   return { ...r, facts, history };
 }
 
+/** A split changes the share basis from its effective trading date.
+ * Older per-share observations cannot support a current comparison. */
+export function predatesSplit(r: Research, observed: number, now: number) {
+  const split = Date.parse(r.evidence?.lastSplitDate ?? "");
+  return split <= now && observed < split;
+}
+
 export function selectPriceReference(
   r: Research,
   now: number,
@@ -142,6 +149,7 @@ export function selectPriceReference(
     Number.isFinite(q.price) &&
     q.price > 0 &&
     q.asOf &&
+    !predatesSplit(r, Date.parse(q.asOf), now) &&
     (!last || quoteAtOrAfterClose(r, q.asOf, last.time))
   ) {
     return {
@@ -151,7 +159,12 @@ export function selectPriceReference(
       currency: q.currency,
     };
   }
-  if (!last || now - Date.parse(last.time) > 4 * DAY) return null;
+  if (
+    !last ||
+    now - Date.parse(last.time) > 4 * DAY ||
+    predatesSplit(r, Date.parse(last.time), now)
+  )
+    return null;
   return {
     price: last.close,
     asOf: last.time,

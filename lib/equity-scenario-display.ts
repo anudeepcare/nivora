@@ -1,3 +1,4 @@
+import { atlasNeedsReview, reviewReason } from "./atlas-publication.ts";
 import { consensusOutlook } from "./outlook.ts";
 import { targetsEstimates } from "./targets-estimates.ts";
 import { atlasV2 } from "./atlas-value-v2.ts";
@@ -18,6 +19,11 @@ export type ScenarioDisplay = {
   date: string | null;
   label: string;
   detail: string;
+  referenceBasis?: "quote" | "settled-close" | null;
+  analystCount?: number | null;
+  observed?: string;
+  fiscalEnd?: string;
+  review?: string;
 };
 function triple(values: number[]): Triple | null {
   return values.length === 3 &&
@@ -30,22 +36,58 @@ function triple(values: number[]): Triple | null {
     : null;
 }
 
+export function analystBand(r: Research): ScenarioDisplay | null {
+  const c = consensusOutlook(r);
+  if (
+    c?.low != null &&
+    c.high != null &&
+    c.low < c.target &&
+    c.target < c.high &&
+    Date.parse(c.asOf) <= Date.parse(r.priceObservedAt ?? r.retrievedAt) &&
+    !(Date.parse(c.asOf) < Date.parse(r.evidence?.lastSplitDate ?? ""))
+  ) {
+    const count = r.evidence?.consensus?.targetAnalysts;
+    return {
+      basis: "analyst-band",
+      referenceBasis: c.referenceBasis,
+      analystCount: count,
+      observed: c.asOf,
+      values: [c.low, c.target, c.high],
+      reference: c.referenceStatus === "current" ? c.referencePrice : null,
+      date: c.referenceAsOf,
+      label: "Analyst price targets",
+      detail:
+        "Low, mean and high analyst targets" +
+        (count ? " · " + count + " analysts" : "") +
+        " · " +
+        c.asOf.slice(0, 10) +
+        ". These reflect analyst opinion. Each percentage uses the same dated price.",
+    };
+  }
+  return null;
+}
+
 /** One presentation contract. A fallback cannot become Atlas fair value or change Pace. */
 export function equityScenarioDisplay(
   r: Research,
   m = atlasV2(r),
 ): ScenarioDisplay {
-  if (m.cases && triple(m.cases)) {
+  const review = atlasNeedsReview(m) ? reviewReason : undefined;
+  if (!review && m.cases && triple(m.cases)) {
     return {
       basis: "atlas",
       values: m.cases,
       reference: m.price,
       date: m.priceDate,
+      referenceBasis: m.priceBasis,
       label: "Present-value scenarios",
       detail: m.primaryMethod ?? "Atlas model",
     };
   }
-  const forecast = conditionalProjection(r);
+  // Present one complete analyst cohort before any price-anchored sensitivity.
+  const targets = analystBand(r);
+  if (targets) return review ? { ...targets, review } : targets;
+  const forecast = review ? null : conditionalProjection(r);
   const proxy =
     !r.evidence?.listingObservations &&
     r.evidence?.reportedShareObservation?.sourceField ===
@@ -67,6 +109,7 @@ export function equityScenarioDisplay(
         values,
         reference: input.quote.price,
         date: input.quote.asOf,
+        fiscalEnd: forecast.end,
         label:
           forecast.basis === "revenue"
             ? "Conditional revenue scenarios"
@@ -87,37 +130,14 @@ export function equityScenarioDisplay(
           " Future price sensitivity, not fair value.",
       };
   }
-  const c = consensusOutlook(r);
-  if (
-    c?.low != null &&
-    c.high != null &&
-    c.low < c.target &&
-    c.target < c.high &&
-    Date.parse(c.asOf) <= Date.parse(r.priceObservedAt ?? r.retrievedAt) &&
-    !(Date.parse(c.asOf) < Date.parse(r.evidence?.lastSplitDate ?? ""))
-  ) {
-    const count = r.evidence?.consensus?.targetAnalysts;
-    return {
-      basis: "analyst-band",
-      values: [c.low, c.target, c.high],
-      reference: c.referenceStatus === "current" ? c.referencePrice : null,
-      date: c.referenceAsOf,
-      label: "Analyst price targets",
-      detail:
-        "Low, mean and high analyst targets" +
-        (count ? " · " + count + " analysts" : "") +
-        " · " +
-        c.asOf.slice(0, 10) +
-        ". These reflect analyst opinion. Atlas fair value is unavailable.",
-    };
-  }
   return {
     basis: "unavailable",
     values: null,
     reference: m.price,
     date: m.priceDate,
     label: "Scenarios unavailable",
-    detail: m.reasons[0] ?? "Model inputs need review.",
+    review,
+    detail: review ?? m.reasons[0] ?? "Model inputs need review.",
   };
 }
 

@@ -112,7 +112,7 @@ export function approvedResearch(
   if (edge.riskReview) add("risk", "wait", 4, edge.risk, "Thesis");
   if (!factors.some((x) => x.side === "wait") && b.counterCase[0])
     add("counter", "wait", 2, b.counterCase[0], "Thesis");
-  const valuation = decision.valuation;
+  const valuation = decision.publishedValuation;
   const price = valuation?.referencePrice ?? decision.reference?.price ?? null;
   const scenario = valuation;
   const cases =
@@ -149,7 +149,7 @@ export function approvedResearch(
     scenarioReferenceDate:
       valuation?.referenceDate ?? decision.reference?.asOf ?? null,
     scenarioReferenceBasis: valuation?.referenceDate
-      ? ("settled-close" as const)
+      ? decision.atlas.priceBasis
       : (decision.reference?.basis ?? null),
     title: `${decision.actionLabel}. ${decision.headline}`,
     metrics: [
