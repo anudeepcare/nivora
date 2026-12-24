@@ -5,6 +5,7 @@ import { metricEvidence } from "./research-integrity.ts";
 import { reportedCashPerShare } from "./research-summary.ts";
 import { settledPriceBars, selectPriceReference } from "./price-reference.ts";
 import { modelCoverage } from "./research-depth.ts";
+import { annualForecastIntegrity } from "./annual-forecast-integrity.ts";
 import { listingReconciliation } from "./listing-reconciliation.ts";
 
 type Triple = [number, number, number];
@@ -100,6 +101,11 @@ export function datedEarningsMultiples(
     multiple: number;
   }[] = [];
   if (!positive(current.weightedShares)) return out;
+  const eligible = new Map<string, FinancialPeriod>();
+  const conflicted = new Set<string>();
+  const chronological = [...history].sort((a, b) =>
+    a.time.localeCompare(b.time),
+  );
   for (const row of rows) {
     if (
       row.currency !== current.currency ||
@@ -115,7 +121,24 @@ export function datedEarningsMultiples(
       continue;
     const eps = comparableEarnings(row);
     if (!positive(eps)) continue;
-    const bar = history.find(
+    const existing = eligible.get(row.end);
+    if (
+      existing &&
+      (existing.start !== row.start ||
+        comparableEarnings(existing) !== eps ||
+        existing.weightedShares !== row.weightedShares)
+    ) {
+      conflicted.add(row.end);
+    }
+    if (!existing || row.filed < existing.filed) eligible.set(row.end, row);
+  }
+  for (const row of [...eligible.values()].sort((a, b) =>
+    a.end.localeCompare(b.end),
+  )) {
+    if (conflicted.has(row.end)) continue;
+    const eps = comparableEarnings(row);
+    if (!positive(eps)) continue;
+    const bar = chronological.find(
       (x) =>
         x.time.slice(0, 10) > row.filed &&
         x.time.slice(0, 10) <= asOf &&
@@ -398,7 +421,9 @@ function computeAtlasV2(r: Research) {
         inputs: `Trailing cash/share ${annualCash.toFixed(2)} (${denominator}); base initial growth ${(growth * 100).toFixed(1)}%; 10-year fade; assumed discount 13% / 10% / 9%; terminal growth 1.5% / 2.5% / 3%; ${observedDilution === null ? "assumed" : "observed"} base dilution ${(dilution * 100).toFixed(1)}%.`,
       });
   }
-  const dated = Date.parse(r.evidence?.updatedAt ?? "");
+  const dated = Date.parse(
+    r.evidence?.estimateObservation?.observedAt ?? r.evidence?.updatedAt ?? "",
+  );
   const history = settledPriceBars(r, now);
   // An observed historic earnings range is independent of today's price. The
   // multiple sample is taken only from same-currency reported statement periods.
@@ -407,8 +432,9 @@ function computeAtlasV2(r: Research) {
     r.evidence?.source === "EODHD"
       ? providerMultiples
       : datedEarningsMultiples(rows, p, history, day);
+  const integrity = annualForecastIntegrity(r.evidence?.estimates ?? []);
   const forecast =
-    (r.evidence?.estimates ?? [])
+    integrity.rows
       .filter(
         (x) =>
           /annual|year/i.test(x.frequency) &&
@@ -463,6 +489,10 @@ function computeAtlasV2(r: Research) {
         inputs: `FY ending ${forecast.date}: EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}; 25th/50th/75th percentiles of ${multiples.length} post-report historical P/E observations (same earnings basis): ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Missing EPS bounds use disclosed ±20% stress, not analyst estimates; discounted at 13% / 10% / 9%.`,
       });
   }
+  if (integrity.conflicts.some((key) => key.endsWith("|" + p.currency)))
+    reasons.push(
+      "Conflicting annual forecast periods were withheld pending source reconciliation.",
+    );
   if (!methods.length)
     reasons.push(
       coverage.family === "infrastructure"

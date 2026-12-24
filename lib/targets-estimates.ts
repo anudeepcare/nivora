@@ -1,6 +1,7 @@
 import type { Research } from "./types";
 import { scenarioResearchInput } from "./scenario-reference.ts";
 import { consensusOutlook, researchOutlook } from "./outlook.ts";
+import { annualForecastIntegrity } from "./annual-forecast-integrity.ts";
 import { priceRiskScenarios } from "./price-risk-scenarios.ts";
 
 const DAY = 86400000;
@@ -49,9 +50,10 @@ export function targetsEstimates(r: Research) {
     Number.isFinite(stamp) &&
     stamp <= now + DAY &&
     now - stamp <= 120 * DAY;
+  const integrity = annualForecastIntegrity(r.evidence?.estimates ?? []);
   const rows =
     fresh && r.company.assetType === "stock"
-      ? (r.evidence?.estimates ?? [])
+      ? integrity.rows
           .filter((x) => {
             const end = Date.parse(x.date);
             const fiscal = /^FY(\d{4})$/i.exec(x.period);
@@ -116,7 +118,9 @@ export function targetsEstimates(r: Research) {
       r.evidence?.estimateObservation?.source ?? r.evidence?.source ?? null,
     estimatesReason: !fresh
       ? "A current, dated estimate dataset is unavailable."
-      : "No annual estimates with valid fiscal dates and a known reporting currency are available.",
+      : integrity.conflicts.length
+        ? "Conflicting same-period analyst estimates require source reconciliation; affected periods withheld."
+        : "No annual estimates with valid fiscal dates and a known reporting currency are available.",
     forecast: researchOutlook(scenarioResearchInput(r)),
     risk: priceRiskScenarios(r),
   };

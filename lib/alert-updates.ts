@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { AlertRule } from "./documents";
 import type { Quote } from "./types";
 import { quoteHealth } from "./quote-health.ts";
+import { equityQuoteMove } from "./quote-change.ts";
 import { marketDay } from "./home-feed.ts";
 
 export type UpdateEvent = {
@@ -28,7 +29,8 @@ export function dayMove(
   const observed = Date.parse(q.asOf ?? "");
   // EODHD indicative crypto has a 20-minute window, enforced below.
   // Preserve explicit stale flags and all session, time and price checks.
-  const delayedCrypto = symbol.endsWith("/USD") &&
+  const delayedCrypto =
+    symbol.endsWith("/USD") &&
     q.session === "Continuous market · indicative" &&
     q.source?.startsWith("EODHD · delayed / indicative");
   if (
@@ -44,18 +46,12 @@ export function dayMove(
     q.price <= 0
   )
     return null;
-  const close = q.previousClose;
-  if (close != null && Number.isFinite(close) && close > 0) {
-    const move = ((q.price - close) * 100) / close;
-    return Number.isFinite(move) && move > -50 && move < 100 ? move : null;
-  }
-  // A rolling crypto 24-hour change does not establish a daily reference.
-  return !symbol.includes("/") &&
-    q.changePct != null &&
-    Number.isFinite(q.changePct) &&
-    close == null && q.changePct > -50 && q.changePct < 100
-    ? q.changePct
-    : null;
+  // Crypto rolling percent is not evidence of a daily reference.
+  return equityQuoteMove(
+    q.price,
+    q.previousClose,
+    symbol.includes("/") ? null : q.changePct,
+  );
 }
 
 // Notifications are generated on the server. Render each instant in the

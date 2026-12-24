@@ -1,6 +1,7 @@
 import type { Position, Quote } from "./types";
 import type { MarketEvent } from "./home-feed";
 import { earningsEventState } from "./home-feed.ts";
+import { equityQuoteMove } from "./quote-change.ts";
 /** Quote-reference impact on current units, not brokerage/account performance. */
 export function homePriceMoves(
   positions: Position[],
@@ -22,7 +23,10 @@ export function homePriceMoves(
   return [...quantities]
     .flatMap(([symbol, quantity]) => {
       const q = quotes[symbol],
-        at = Date.parse(q?.asOf ?? "");
+        at = Date.parse(q?.asOf ?? ""),
+        change = symbol.includes("/")
+          ? q?.changePct
+          : equityQuoteMove(q?.price, q?.previousClose, q?.changePct);
       if (
         !q ||
         q.currency !== "USD" ||
@@ -33,20 +37,20 @@ export function homePriceMoves(
         q.price == null ||
         !Number.isFinite(q.price) ||
         q.price <= 0 ||
-        q.changePct == null ||
-        !Number.isFinite(q.changePct) ||
-        q.changePct <= -100 ||
-        q.changePct === 0
+        change == null ||
+        !Number.isFinite(change) ||
+        change <= -100 ||
+        change === 0
       )
         return [];
-      const impact = (quantity * q.price * q.changePct) / (100 + q.changePct);
+      const impact = (quantity * q.price * change) / (100 + change);
       if (!Number.isFinite(impact)) return [];
       return [
         {
           symbol,
           quantity,
           impact,
-          changePct: q.changePct,
+          changePct: change,
           asOf: q.asOf!,
           older: !!q.stale,
         },

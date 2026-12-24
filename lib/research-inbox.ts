@@ -1,4 +1,5 @@
 import { marketDay } from "./home-feed.ts";
+import { qualifyHistoricalPriceAlert } from "./alert-integrity.ts";
 import type { QuoteRows } from "./portfolio-quotes";
 import { portfolioDay } from "./portfolio-day.ts";
 import { quoteHealth } from "./quote-health.ts";
@@ -181,7 +182,8 @@ export function researchInbox({
         href: `/research/${encodeURIComponent(c.symbol)}`,
       });
     }
-  for (const a of alerts) {
+  for (const raw of alerts) {
+    const a = qualifyHistoricalPriceAlert(raw);
     if (!a.created_at || a.read_at || !allowed.has(a.symbol)) continue;
     const date = marketDay(a.created_at);
     if (recent(date)) {

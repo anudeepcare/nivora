@@ -4,6 +4,7 @@ import {
   isClosingTime,
 } from "./quote-clock.ts";
 import type { Quote } from "./types";
+import { equityQuoteMove } from "./quote-change.ts";
 import { localTime } from "./market-time.ts";
 
 export const amount = (
@@ -315,17 +316,14 @@ export function visibleMove(symbol: string, q: Quote | undefined) {
     return null;
   const explicit =
     q.changePct != null && Number.isFinite(q.changePct) ? q.changePct : null;
-  if (symbol.includes("/") || (explicit !== null && explicit !== 0))
-    return explicit;
+  if (symbol.includes("/")) return explicit;
   if (
-    q.previousClose != null &&
-    Number.isFinite(q.previousClose) &&
-    q.previousClose > 0
-  ) {
-    const calculated = (q.price / q.previousClose - 1) * 100;
-    return Number.isFinite(calculated) ? calculated : null;
-  }
-  return q.stale || extendedSession(q) ? null : explicit;
+    q.previousClose == null &&
+    explicit === 0 &&
+    (q.stale || extendedSession(q))
+  )
+    return null;
+  return equityQuoteMove(q.price, q.previousClose, explicit);
 }
 
 // The stock header can compare a specific session. Aggregates and daily

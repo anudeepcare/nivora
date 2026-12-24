@@ -2,6 +2,8 @@ import { earningsCalendar } from "./earnings-calendar.ts";
 import type { Research } from "./types";
 import { quoteHealth } from "./quote-health.ts";
 import { selectPriceReference, settledPriceBars } from "./price-reference.ts";
+import { previousUsSession, usQuoteClock } from "./quote-clock.ts";
+import { equityQuoteMove } from "./quote-change.ts";
 type Headline = { date: string; title: string; url: string };
 export function movementContext(
   r: Research,
@@ -33,19 +35,42 @@ export function movementContext(
     Number.isFinite(now) &&
     Number.isFinite(at) &&
     at <= now + 60000;
-  const previous = fallback ? settled.at(-2) : null;
+  // Use the preceding actual trading session when its dated bar is present.
+  // Some snapshot feeds roll previousClose ahead or provide a mismatched
+  // percentage after the regular close. A same-currency validated history
+  // bar is stronger evidence than an undated snapshot reference.
+  const clock =
+    Number.isFinite(at) && r.company.assetType === "stock"
+      ? usQuoteClock(at)
+      : null;
+  const priorDay =
+    clock?.known &&
+    clock.scheduled &&
+    /^(NASDAQ|NYSE|NYSE ARCA|NYSEARCA|ARCA|AMEX|NYSE AMERICAN|NYSEAMERICAN|BATS|CBOE|OTC|OTCQX|OTCQB|PINK|US)$/i.test(
+      r.company.exchange,
+    )
+      ? previousUsSession(clock.day)
+      : null;
+  const previous = fallback
+    ? settled.at(-2)
+    : priorDay
+      ? settled.findLast((bar) => bar.time === priorDay)
+      : null;
   const change = fallback
     ? previous
       ? ((price! - previous.close) / previous.close) * 100
       : null
-    : validPrice && Number.isFinite(q.changePct) && q.changePct != null
-      ? q.changePct
-      : validPrice &&
-          q.previousClose != null &&
-          Number.isFinite(q.previousClose) &&
-          q.previousClose > 0
-        ? ((price! - q.previousClose) / q.previousClose) * 100
-        : null;
+    : !validPrice
+      ? null
+      : r.company.assetType === "stock"
+        ? equityQuoteMove(
+            price,
+            previous?.close ?? q.previousClose,
+            q.changePct,
+          )
+        : Number.isFinite(q.changePct) && q.changePct != null
+          ? q.changePct
+          : equityQuoteMove(price, q.previousClose, null);
   const seen = new Set<string>();
   const coverage = headlines
     .filter((n) => {

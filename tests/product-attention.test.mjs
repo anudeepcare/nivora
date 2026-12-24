@@ -30,8 +30,10 @@ test('Home moves change with observed quotes and rank by estimated holding impac
  const qs={AAA:quote(110,10),BBB:quote(20,-20)};
  const rows=homePriceMoves(positions,qs,'2026-10-23T12:00:00Z');
  assert.equal(rows[0].symbol,'AAA');assert.equal(rows[0].quantity,10);assert.ok(Math.abs(rows[0].impact-100)<1e-8);assert.equal(rows[1].impact,-50);assert.equal(rows[0].older,true);
- const revised=homePriceMoves(positions,{...qs,BBB:quote(20,-50)},'2026-10-23T12:00:00Z');
- assert.equal(revised[0].symbol,'BBB');assert.equal(revised[0].impact,-200);
+ const revised=homePriceMoves(positions,{...qs,BBB:quote(20,-49)},'2026-10-23T12:00:00Z');
+ assert.equal(revised[0].symbol,'BBB');assert.ok(Math.abs(revised[0].impact - (200-200/.51))<1e-8);
+ const unverified=homePriceMoves(positions,{...qs,BBB:quote(20,-50)},'2026-10-23T12:00:00Z');
+ assert.deepEqual(unverified.map(x=>x.symbol),['AAA']);
 });
 
 test('Home moves reject missing, future, expired and mismatched observations rather than inventing daily P&L',async()=>{

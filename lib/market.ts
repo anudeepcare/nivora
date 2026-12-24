@@ -1,4 +1,5 @@
 import type { Candle, Quote } from "./types";
+import { equityQuoteMove } from "./quote-change.ts";
 export const numeric = (value: unknown): number | null =>
   (typeof value === "number" ||
     (typeof value === "string" && value.trim() !== "")) &&
@@ -76,17 +77,14 @@ export function normalizeQuote(
   );
   return {
     price: price != null && price > 0 ? price : null,
-    changePct: useExtended
-      ? numeric(raw.previous_close) != null && Number(raw.previous_close) > 0
-        ? (price! / Number(raw.previous_close) - 1) * 100
-        : null
-      : (numeric(raw.percent_change) ??
-        (price != null &&
-        price > 0 &&
-        numeric(raw.previous_close) != null &&
-        Number(raw.previous_close) > 0
-          ? (price / Number(raw.previous_close) - 1) * 100
-          : null)),
+    changePct: continuous
+      ? (numeric(raw.percent_change) ??
+        equityQuoteMove(price, numeric(raw.previous_close), null))
+      : equityQuoteMove(
+          price,
+          numeric(raw.previous_close),
+          useExtended ? null : numeric(raw.percent_change),
+        ),
     previousClose: numeric(raw.previous_close),
     currency,
     asOf,

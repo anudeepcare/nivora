@@ -2438,11 +2438,15 @@ test("adaptive Home keeps missing moves neutral, shares current contributor data
   );
   assert.doesNotMatch(html, /0 up · 0 down|Largest estimated session impact/);
   assert.equal(keys.filter((k) => k?.includes("chart/")).length, 0);
-  quotes.ONE.quote.changePct = 100;
+  quotes.ONE.quote.changePct = 25;
   html = renderToStaticMarkup(React.createElement(Home, { quotes }));
-  assert.match(html, /\$100(?:\.00)?/);
+  assert.match(html, /\$40(?:\.00)?/);
   assert.match(html, /Session contributors/);
   assert.doesNotMatch(html, /Change unavailable/);
+  quotes.ONE.quote.changePct = 100;
+  html = renderToStaticMarkup(React.createElement(Home, { quotes }));
+  assert.match(html, /Change unavailable/);
+  assert.doesNotMatch(html, /Largest estimated session impact/);
 });
 
 test("Overview renders the actual analyst range beside separately labelled AURYN scenarios", async () => {

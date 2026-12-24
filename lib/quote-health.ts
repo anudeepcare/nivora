@@ -1,4 +1,5 @@
 import type { Quote } from "./types";
+import { equityQuoteMove } from "./quote-change.ts";
 const marketClock = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
   weekday: "short",
@@ -30,16 +31,35 @@ export function quoteHealth(
   now = Date.now(),
 ): Quote | undefined {
   if (!q) return q;
-  // Keep the trade, but quarantine an unconfirmed discontinuity in its reference.
-  if (q.price != null && q.previousClose != null &&
-      (!Number.isFinite(q.previousClose) || q.price <= q.previousClose / 2 || q.price >= 2 * q.previousClose))
+  // Normalize cached equity observations too, so older clients/caches cannot
+  // reintroduce mismatched percentage fields. Preserve crypto's rolling basis.
+  const continuous = /continuous/i.test(q.session);
+  if (!continuous) {
+    const move = equityQuoteMove(q.price, q.previousClose, q.changePct);
+    if (q.previousClose != null && move == null) {
+      q = { ...q, previousClose: null, changePct: null };
+    } else if (q.changePct !== move) {
+      q = { ...q, changePct: move };
+    }
+  } else if (
+    q.price != null &&
+    q.previousClose != null &&
+    (!Number.isFinite(q.previousClose) ||
+      q.previousClose <= 0 ||
+      q.price <= q.previousClose / 2 ||
+      q.price >= 2 * q.previousClose)
+  ) {
     q = { ...q, previousClose: null, changePct: null };
-  else if (q.previousClose == null && q.changePct != null && (q.changePct <= -50 || q.changePct >= 100))
+  } else if (
+    q.previousClose == null &&
+    q.changePct != null &&
+    (q.changePct <= -50 || q.changePct >= 100)
+  ) {
     q = { ...q, changePct: null };
+  }
   const stamp = Date.parse(q.asOf || ""),
     regular = regularSession(now);
-  const continuous = /continuous/i.test(q.session),
-    live = /^Live/.test(q.session) || /stream/i.test(q.source),
+  const live = /^Live/.test(q.session) || /stream/i.test(q.source),
     delayed = /delayed|indicative/i.test(q.session + " " + q.source);
   const window = live
     ? 120000

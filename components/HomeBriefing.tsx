@@ -13,7 +13,13 @@ import {
 } from "lucide-react";
 import { useProduct, useResource } from "./Session";
 import { SecurityLogo, Notice } from "./Ui";
-import { amount, percent, quoteTime, dateLabel } from "@/lib/format";
+import {
+  amount,
+  percent,
+  quoteTime,
+  dateLabel,
+  visibleMove,
+} from "@/lib/format";
 import { homeComposition } from "@/lib/home-presentation";
 import { homeDay } from "@/lib/home-day";
 import { homeBrief, dailyPerspective } from "@/lib/home-brief";
@@ -58,7 +64,9 @@ export default function HomeBriefing({
     ]),
   ];
   const q = Object.fromEntries(
-    Object.entries(quotes).flatMap(([s, r]) => (r.quote ? [[s, r.quote]] : [])),
+    Object.entries(quotes).flatMap(([s, r]) =>
+      r.quote ? [[s, { ...r.quote, changePct: visibleMove(s, r.quote) }]] : [],
+    ),
   );
   const names = Object.fromEntries(
     Object.entries(quotes).flatMap(([s, r]) =>

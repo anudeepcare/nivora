@@ -1,4 +1,5 @@
 import type { Position, Quote } from "./types";
+import { equityQuoteMove } from "./quote-change.ts";
 import type { MarketEvent } from "./home-feed";
 const marketDate = (at: number) => {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -51,7 +52,7 @@ export function homeDay(
         price: q.price,
         value: quantity * q.price,
         session: marketDate(at),
-        change: q.changePct,
+        change: equityQuoteMove(q.price, q.previousClose, q.changePct),
         asOf: q.asOf!,
       },
     ];

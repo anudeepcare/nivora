@@ -1,4 +1,5 @@
 import { online } from "@/lib/notification-account";
+import { qualifyHistoricalPriceAlert } from "@/lib/alert-integrity";
 import { accessDb, requestAccess } from "@/lib/access-server";
 import { account, failure, HttpError, privateJson, limit } from "@/lib/server";
 import { checkAlerts } from "@/lib/monitor";
@@ -16,7 +17,9 @@ export async function GET(request: Request) {
         "Alert history is unavailable. Apply the workspace migration.",
         503,
       );
-    return privateJson({ events: r.data });
+    return privateJson({
+      events: (r.data ?? []).map(qualifyHistoricalPriceAlert),
+    });
   } catch (e) {
     return failure(e);
   }

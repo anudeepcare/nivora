@@ -1,5 +1,6 @@
 import type { Candle, Company, Fact, Metric, Quote } from "./types";
 import { numeric, normalizeBars } from "./market.ts";
+import { equityQuoteMove } from "./quote-change.ts";
 import { isClosingTime, usQuoteClock } from "./quote-clock.ts";
 import {
   providerSymbol,
@@ -113,14 +114,14 @@ export function normalizeEodQuote(
   return {
     price: price != null && price > 0 ? price : null,
     previousClose: numeric(raw.previousClose),
-    changePct:
-      numeric(raw.change_p) ??
-      (price != null &&
-      price > 0 &&
-      numeric(raw.previousClose) != null &&
-      Number(raw.previousClose) > 0
-        ? (price / Number(raw.previousClose) - 1) * 100
-        : null),
+    changePct: crypto
+      ? (numeric(raw.change_p) ??
+        equityQuoteMove(price, numeric(raw.previousClose), null))
+      : equityQuoteMove(
+          price,
+          numeric(raw.previousClose),
+          numeric(raw.change_p),
+        ),
     currency: "USD",
     asOf,
     source: "EODHD · delayed / indicative",

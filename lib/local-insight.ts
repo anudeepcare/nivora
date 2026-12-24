@@ -1,4 +1,5 @@
 import type { Research } from "./types";
+import { equityQuoteMove } from "./quote-change.ts";
 export type EvidenceLine = { tag: string; text: string; url?: string };
 export function evidence(r: Research) {
   const items: EvidenceLine[] = [];
@@ -9,7 +10,11 @@ export function evidence(r: Research) {
       url: url?.startsWith("https://") ? url : undefined,
     });
   const q = r.quote,
-    s = r.snapshot;
+    s = r.snapshot,
+    move =
+      r.company.assetType === "crypto"
+        ? q?.changePct
+        : equityQuoteMove(q?.price, q?.previousClose, q?.changePct);
   if (q?.price != null)
     add(
       "Price",
@@ -18,7 +23,7 @@ export function evidence(r: Research) {
         q.currency +
         " " +
         q.price.toLocaleString("en-US", { maximumFractionDigits: 6 }) +
-        (q.changePct != null ? " · " + q.changePct.toFixed(2) + "%" : "") +
+        (move != null ? " · " + move.toFixed(2) + "%" : "") +
         " · " +
         q.session +
         " · " +

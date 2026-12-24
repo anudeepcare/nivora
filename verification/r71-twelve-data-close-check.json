@@ -1,0 +1,50 @@
+{
+  "source": "Twelve Data quote connector; regular session, prepost=false",
+  "scope": "Four screenshot instruments, not a full provider or valuation audit",
+  "rows": [
+    {
+      "symbol": "IREN",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "sessionDate": "2026-12-23",
+      "observedAt": "2026-12-23T20:59:00.000Z",
+      "close": 12.65,
+      "previousClose": 12.34,
+      "providerChangePct": 2.51215,
+      "calculatedChangePct": 2.512155591572127
+    },
+    {
+      "symbol": "NBIS",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "sessionDate": "2026-12-23",
+      "observedAt": "2026-12-23T20:59:00.000Z",
+      "close": 95.31,
+      "previousClose": 93.029999,
+      "providerChangePct": 2.45082,
+      "calculatedChangePct": 2.450823416648643
+    },
+    {
+      "symbol": "FPS",
+      "currency": "USD",
+      "exchange": "NYSE",
+      "sessionDate": "2026-12-23",
+      "observedAt": "2026-12-23T20:59:00.000Z",
+      "close": 24.08,
+      "previousClose": 23.56,
+      "providerChangePct": 2.20713,
+      "calculatedChangePct": 2.207130730050932
+    },
+    {
+      "symbol": "APP",
+      "currency": "USD",
+      "exchange": "NASDAQ",
+      "sessionDate": "2026-12-23",
+      "observedAt": "2026-12-23T20:59:00.000Z",
+      "close": 496.48999,
+      "previousClose": 497.60001,
+      "providerChangePct": -0.22307393,
+      "calculatedChangePct": -0.2230747543594342
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { modelCoverage, ttmPeriods } from "./research-depth.ts";
 import { selectPriceReference, settledPriceBars } from "./price-reference.ts";
 import type { Research } from "./types";
 import { listingReconciliation } from "./listing-reconciliation.ts";
+import { annualForecastIntegrity } from "./annual-forecast-integrity.ts";
 import { compareFinancialFacts } from "./financial-period-selection.ts";
 
 export type OutlookCase = {
@@ -233,7 +234,16 @@ export function researchOutlook(
       x.eps! <= x.epsHigh!
     );
   };
-  const selectedEstimates = (e.estimates ?? []).filter(
+  const integrity = annualForecastIntegrity(e.estimates ?? []);
+  const annualEstimates = integrity.rows;
+  if (
+    assumptions?.fiscalEnd &&
+    integrity.conflicts.includes(assumptions.fiscalEnd + "|" + r.quote.currency)
+  )
+    return unavailable(
+      "Conflicting analyst estimates for this fiscal period; reconcile the source before publishing scenarios.",
+    );
+  const selectedEstimates = annualEstimates.filter(
     (x) => !assumptions?.fiscalEnd || x.date === assumptions.fiscalEnd,
   );
   const usableRevenue = (
@@ -562,7 +572,7 @@ export function researchOutlook(
     return unavailable("Enter a positive P/E assumption no greater than 500×.");
   const anchor =
     userMultiple === undefined && assumptions?.priceAnchored
-      ? (e.estimates ?? [])
+      ? annualEstimates
           .filter((x) => {
             const days = (Date.parse(x.date) - now) / 86400000;
             return (
@@ -591,7 +601,7 @@ export function researchOutlook(
     return unavailable(
       "A positive reported forward earnings multiple is needed.",
     );
-  const annual = (e.estimates ?? [])
+  const annual = annualEstimates
     .filter(usableEps)
     .filter(validFiscal)
     .filter((x) => {
@@ -611,10 +621,7 @@ export function researchOutlook(
   const estimate = assumptions?.fiscalEnd
     ? annual.find((x) => x.date === assumptions.fiscalEnd)
     : annual[0];
-  if (
-    !estimate &&
-    (e.estimates ?? []).some((x) => usableEps(x) && !validFiscal(x))
-  )
+  if (!estimate && annualEstimates.some((x) => usableEps(x) && !validFiscal(x)))
     return unavailable(
       "The supplied fiscal period and forecast date conflict.",
     );
@@ -633,7 +640,7 @@ export function researchOutlook(
   // ForwardPE has no supplied denominator date/accounting basis. A recent dataset
   // timestamp alone cannot validate it. Compare its implied EPS with the nearest
   // positive annual range before using it as a *conditional* reference multiple.
-  const referenceEstimate = (e.estimates ?? [])
+  const referenceEstimate = annualEstimates
     .filter((x) => {
       const days = (Date.parse(x.date) - now) / 86400000;
       return (

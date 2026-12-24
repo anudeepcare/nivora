@@ -1,5 +1,6 @@
 import type { Position } from "./types";
 import type { QuoteRows } from "./portfolio-quotes";
+import { equityQuoteMove } from "./quote-change.ts";
 
 export type DayMover = {
   symbol: string;
@@ -66,15 +67,20 @@ export function portfolioDay(
     // bounded by its own timestamp instead.
     const close = symbol.includes("/") ? null : q.previousClose;
     if (close != null && (!finite(close) || close <= 0)) continue;
-    const change = close == null ? q.changePct : (q.price - close) * 100 / close;
+    const change = symbol.includes("/")
+      ? q.changePct
+      : equityQuoteMove(q.price, close, q.changePct);
     if (
-      !finite(change) || change <= -50 || change >= 100 ||
+      !finite(change) ||
+      change <= -50 ||
+      change >= 100 ||
       !Number.isFinite(at) ||
       at > now + 60000 ||
       now - at > 4 * DAY
     )
       continue;
-    const before = close == null ? worth / (1 + change / 100) : quantity * close;
+    const before =
+      close == null ? worth / (1 + change / 100) : quantity * close;
     if (!finite(before) || before <= 0 || !finite(prior + before)) continue;
     coveredValue += worth;
     prior += before;

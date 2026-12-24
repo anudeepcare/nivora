@@ -1,5 +1,6 @@
 import { eodTicker } from "./eodhd-normalize.ts";
 import { numeric } from "./market.ts";
+import { equityQuoteMove } from "./quote-change.ts";
 import {
   isClosingTime,
   previousUsSession,
@@ -75,11 +76,11 @@ export function normalizeSessionQuote(
     price: latest.price,
     previousClose,
     sessionClose: closeOn(latest.day),
-    changePct: previousClose
-      ? (latest.price / previousClose - 1) * 100
-      : useExtended
-        ? null
-        : numeric(row.changePercent),
+    changePct: equityQuoteMove(
+      latest.price,
+      previousClose,
+      null, // Snapshot percentage has no proven prior-session denominator.
+    ),
     currency: "USD",
     asOf: new Date(latest.ms).toISOString(),
     source: "EODHD · delayed / indicative",

@@ -15,7 +15,7 @@ import type { Candle, Research } from "@/lib/types";
 import type { QuoteRows } from "@/lib/portfolio-quotes";
 import { readResource } from "@/lib/resource-cache";
 import { api } from "@/lib/client";
-import { amount, dateLabel, percent } from "@/lib/format";
+import { amount, dateLabel, percent, visibleMove } from "@/lib/format";
 import { useProduct } from "./Session";
 import { SecurityLogo } from "./Ui";
 import styles from "./HomeMarketCards.module.css";
@@ -408,6 +408,7 @@ export default function HomeMarketCards({
               demo?.research[symbol];
             const company = quotes[symbol]?.company ?? supplied?.company;
             const quote = quotes[symbol]?.quote ?? supplied?.quote;
+            const change = visibleMove(symbol, quote);
             const points =
               state.scope === scope ? (state.rows[symbol] ?? []) : [];
             const pending =
@@ -467,20 +468,18 @@ export default function HomeMarketCards({
                   </span>
                 </div>
                 <div className={styles.change}>
-                  {current &&
-                  quote?.changePct != null &&
-                  Number.isFinite(quote.changePct) ? (
+                  {current && change != null && Number.isFinite(change) ? (
                     <>
                       <span
                         className={styles.changeValue}
-                        data-direction={quoteDirection(quote.changePct)}
+                        data-direction={quoteDirection(change)}
                       >
-                        {quote.changePct < 0 ? (
+                        {change < 0 ? (
                           <ArrowDownRight size={15} aria-hidden="true" />
-                        ) : quote.changePct > 0 ? (
+                        ) : change > 0 ? (
                           <ArrowUpRight size={15} aria-hidden="true" />
                         ) : null}
-                        {percent(quote.changePct, true)}
+                        {percent(change, true)}
                       </span>
                       <span>daily change</span>
                     </>

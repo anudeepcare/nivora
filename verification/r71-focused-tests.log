@@ -1,0 +1,43 @@
+✔ cash-flow value is monotone in starting cash, growth, discount and dilution (0.835817ms)
+✔ qualifying synthetic report produces finite ordered valuations independent of quote price (27.364843ms)
+✔ capital-intensive buildout without funded source inputs cannot display manufactured valuations (54.535745ms)
+✔ missing reports, cash flow, conflicting share counts and currency suppress valuation (28.542655ms)
+✔ historical P/E observation must occur after filing and exclude a suspected 10 for 1 change (9.264823ms)
+✔ IREN filing-derived bridge captures separately disclosed hardware and other equipment capex (0.21931ms)
+✔ 50 actual independent quote observations: unique tickers, usable dated USD prices (0.242174ms)
+✔ independent six-ticker previous closes match the benchmark site to nearest cent (0.142415ms)
+✔ Home price areas use settled dated observations and never create a decorative trend from stale or invalid data (2.253669ms)
+✔ quoted change uses neutral zero and never colors missing values as gains (5.78575ms)
+✔ price card layout targets real quote markup and keeps factual color with readable phone labels (0.587433ms)
+✔ Home stale-price refresh is a visible 44px action without hiding data caveats (0.414112ms)
+✔ home focus combines lots and retains older usable prices with an explicit label (238.424547ms)
+✔ home focus excludes invalid and foreign currency positions and does not turn missing quotes into losses (0.742106ms)
+✔ Home company batches make every holding reachable without requesting all data at once (0.545621ms)
+✔ Home moves change with observed quotes and rank by estimated holding impact, combining lots (3.420904ms)
+✔ Home moves reject missing, future, expired and mismatched observations rather than inventing daily P&L (0.610438ms)
+✔ conflicting same-period analyst forecasts are withheld on Forecasts and in conditional valuations in either order (10.436766ms)
+✔ identical repeated analyst evidence cannot change the case or repeat in Forecasts (7.233248ms)
+✔ the historical sample counts one financial period once and does not depend on price ordering (0.346271ms)
+✔ conflicting EPS in a single same-filing period cannot manufacture more P/E evidence (0.138439ms)
+✔ fresh 50-stock independent quote sample reconciles arithmetic (0.373381ms)
+✔ IREN provider quote uses the same close-based change as screens (3.797261ms)
+✔ IREN research compares the regular session to dated prior bar when provider reference is missing or rolled (4.318334ms)
+✔ IREN home holding impact matches the prior close rather than reported percent (0.286561ms)
+✔ NBIS provider quote uses the same close-based change as screens (0.52504ms)
+✔ NBIS research compares the regular session to dated prior bar when provider reference is missing or rolled (6.144691ms)
+✔ NBIS home holding impact matches the prior close rather than reported percent (0.108903ms)
+✔ same-day settled regular close is selected over discrepant regular close quote (5.913915ms)
+✔ unconfirmed 96.87% discontinuity never creates a normal move or home impact (0.676998ms)
+✔ V2 regular closing quote does not use an undated percentage after the close reference rolls (2.938419ms)
+✔ today and Ask use the same close-based change for a cached quote (10.125187ms)
+✔ old extreme price notification is preserved but presented as verification required (8.578671ms)
+✔ Atlas and selected scenario use identical admissible price/date/currency model inputs (139.14152ms)
+✔ missing price evidence is not manufactured by model input normalization (0.280923ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 644.815579
