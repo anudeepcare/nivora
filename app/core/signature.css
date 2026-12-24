@@ -1,0 +1,618 @@
+/* The workspace uses ink and jade for navigation, citron for the selected
+   Pace level, and red/green exclusively for the direction of numbers. */
+#auryn-app .product[data-auryn-studio="v2"][data-shell][data-edition] {
+  --paper: #f7f8f4;
+  --ink: #142e29;
+  --muted: #50635e;
+  --card: #fff;
+  --line: #dce3dd;
+  --border: var(--line);
+  --forest: #123f34;
+  --signature: #076b52;
+  --signature-soft: #e4f3e9;
+  --signature-deep: #102e28;
+  --accent: var(--signature);
+  --accent-text: var(--signature);
+  --journal-accent: var(--signature);
+  --accent-solid: #08654f;
+  --blue: #076955;
+  --blue-soft: var(--signature-soft);
+  --studio-violet: var(--signature);
+  --studio-teal: #128263;
+  --studio-gold: #ba7f22;
+  --tint: var(--signature-soft);
+  --observed-price: #146e96;
+  --analyst-mean: #966419;
+  --workspace-gap: 16px;
+  --workspace-panel-padding: 18px;
+  background: var(--paper);
+  color: var(--ink);
+}
+html[data-theme="dark"]
+  #auryn-app
+  .product[data-auryn-studio="v2"][data-shell][data-edition] {
+  --paper: #0e1919;
+  --ink: #edf6f0;
+  --muted: #b3c5bf;
+  --card: #172725;
+  --line: #344843;
+  --signature: #98e7bb;
+  --signature-soft: #23433b;
+  --forest: #c9efdd;
+  --observed-price: #85d8f7;
+  --analyst-mean: #edcb7b;
+  --blue: #9ce6cd;
+}
+#auryn-app
+  .product[data-rail]
+  aside[aria-label="Workspace shortcuts"]
+  a[aria-current="page"] {
+  background: var(--signature-deep) !important;
+  color: #f6fff5 !important;
+  font-weight: 700;
+}
+#auryn-app
+  .product[data-rail]
+  aside[aria-label="Workspace shortcuts"]
+  a[aria-current="page"]
+  svg {
+  color: #dafa82 !important;
+}
+#auryn-app
+  .product[data-rail]
+  aside[aria-label="Workspace shortcuts"]
+  :is(a, button):not([aria-current="page"]):is(:focus-visible) {
+  color: var(--ink) !important;
+  background: var(--signature-soft) !important;
+}
+@media (hover: hover) {
+  #auryn-app
+    .product[data-rail]
+    aside[aria-label="Workspace shortcuts"]
+    :is(a, button):not([aria-current="page"]):hover {
+    color: var(--ink) !important;
+    background: var(--signature-soft) !important;
+  }
+}
+#auryn-app .product[data-rail] aside[aria-label="Workspace shortcuts"] small {
+  font-weight: 720;
+  letter-spacing: 0.12em;
+}
+#auryn-app
+  .product[data-rail]
+  button[aria-label="Search companies and crypto"]:is(:focus-visible) {
+  background: var(--card) !important;
+  border-color: var(--signature) !important;
+  color: var(--ink) !important;
+}
+@media (hover: hover) {
+  #auryn-app
+    .product[data-rail]
+    button[aria-label="Search companies and crypto"]:hover {
+    background: var(--card) !important;
+    border-color: var(--signature) !important;
+    color: var(--ink) !important;
+  }
+}
+#auryn-app .product :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot) button {
+  background: #103c32 !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+#auryn-app
+  .product
+  :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot)
+  button:is(:focus-visible, :active) {
+  background: #07503d !important;
+  color: #fff !important;
+}
+@media (hover: hover) {
+  #auryn-app
+    .product
+    :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot)
+    button:hover {
+    background: #07503d !important;
+    color: #fff !important;
+  }
+}
+#auryn-app
+  .product
+  :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot)
+  button
+  span {
+  color: #fff !important;
+}
+#auryn-app
+  .product
+  :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot)
+  button
+  svg {
+  color: #dafa82 !important;
+}
+#auryn-app .product main#content [data-research-nav="primary"] {
+  align-items: center;
+  gap: clamp(3px, 0.85vw, 16px);
+  margin-block: 0 16px !important;
+}
+#auryn-app
+  .product
+  main#content
+  nav[data-research-nav="primary"]
+  button[data-section] {
+  color: var(--muted) !important;
+  border-bottom-color: transparent !important;
+  font-weight: 600;
+}
+#auryn-app
+  .product
+  main#content
+  nav[data-research-nav="primary"]
+  button[data-section]:is(:focus-visible) {
+  background: var(--signature-soft) !important;
+  color: var(--ink) !important;
+  border-bottom-color: transparent !important;
+}
+@media (hover: hover) {
+  #auryn-app
+    .product
+    main#content
+    nav[data-research-nav="primary"]
+    button[data-section]:hover {
+    background: var(--signature-soft) !important;
+    color: var(--ink) !important;
+    border-bottom-color: transparent !important;
+  }
+}
+#auryn-app
+  .product
+  main#content
+  nav[data-research-nav="primary"]
+  button[data-section][aria-current] {
+  color: var(--signature) !important;
+  border-bottom-color: var(--signature) !important;
+  font-weight: 750 !important;
+}
+#auryn-app
+  .product
+  main#content
+  nav[data-research-nav="primary"]
+  button[data-section="Pace"] {
+  background: var(--signature-soft) !important;
+  color: var(--signature) !important;
+  border-radius: 10px;
+  padding: 6px 13px !important;
+  min-height: 36px !important;
+  font-weight: 760 !important;
+}
+#auryn-app
+  .product
+  main#content
+  nav[data-research-nav="primary"]
+  button[data-section="Pace"]
+  svg {
+  display: inline-block;
+  color: currentColor !important;
+  stroke-width: 2.2;
+}
+#auryn-app
+  .product
+  main#content
+  nav[data-research-nav="primary"]
+  button[data-section="Pace"]:is([aria-current], :focus-visible) {
+  background: #123e34 !important;
+  color: #e1ff90 !important;
+  border-color: transparent !important;
+}
+@media (hover: hover) {
+  #auryn-app
+    .product
+    main#content
+    nav[data-research-nav="primary"]
+    button[data-section="Pace"]:hover {
+    background: #123e34 !important;
+    color: #e1ff90 !important;
+    border-color: transparent !important;
+  }
+}
+#auryn-app
+  .product
+  main#content
+  :is(.ranges, .segments)
+  button[aria-pressed="true"] {
+  color: var(--signature) !important;
+  background: var(--card) !important;
+  font-weight: 750;
+}
+#auryn-app .product main#content .chart-head .ranges {
+  background: color-mix(in srgb, var(--signature) 7%, var(--card)) !important;
+}
+#auryn-app
+  .product
+  main#content
+  :is(.brief-switch button, .studio-tabs button)[aria-pressed="true"],
+#auryn-app .product main#content :is(.button, .btn).primary {
+  background: #125141 !important;
+  color: white !important;
+  border-color: transparent !important;
+}
+#auryn-app
+  .product
+  main#content
+  [data-auryn-banner="portfolio"]
+  > div:first-child {
+  background:
+    url("/pace-contours.svg") right center/cover no-repeat,
+    linear-gradient(122deg, #12322c 30%, #106147) !important;
+  color: white !important;
+}
+#auryn-app
+  .product
+  main#content
+  [data-auryn-banner="portfolio"]
+  > div:first-child
+  :is(span, strong, small, button, svg) {
+  color: #f6fff8 !important;
+}
+#auryn-app
+  .product
+  main#content
+  [data-auryn-banner="portfolio"]
+  > div:first-child
+  > strong {
+  color: #e2ff9a !important;
+  letter-spacing: -0.035em;
+}
+#auryn-app .product main#content [data-briefing] .brief-title {
+  background: linear-gradient(
+    109deg,
+    #132e29 14%,
+    #10563e 73%,
+    #396b40
+  ) !important;
+  color: #fff !important;
+  border-radius: 16px !important;
+  padding: 16px 20px !important;
+}
+#auryn-app .product main#content [data-briefing] .brief-title :is(h1, span) {
+  color: white !important;
+}
+#auryn-app .product main#content [data-briefing] .brief-title::before {
+  display: none !important;
+}
+@media (max-width: 700px) {
+  #auryn-app .product main#content nav[data-research-nav="primary"] {
+    gap: 2px !important;
+  }
+  #auryn-app
+    .product
+    main#content
+    nav[data-research-nav="primary"]
+    button[data-section="Pace"] {
+    padding-inline: 2px !important;
+  }
+}
+#auryn-app
+  .product[data-shell][data-rail]
+  nav[aria-label="Mobile navigation"]
+  a[aria-current="page"] {
+  color: var(--signature) !important;
+  background: var(--signature-soft) !important;
+}
+#auryn-app
+  .product[data-shell][data-rail]
+  nav[aria-label="Mobile navigation"]
+  a[aria-current="page"]
+  :is(svg, span) {
+  color: inherit !important;
+}
+#auryn-app .product[data-rail] main#content [data-asset-mix] i {
+  background: #10765b;
+}
+#auryn-app
+  .product[data-rail]
+  main#content
+  [data-asset-mix]
+  > span:first-child::before {
+  background: #10765b;
+}
+#auryn-app .product[data-rail] main#content [data-asset-mix] > div,
+#auryn-app
+  .product[data-rail]
+  main#content
+  [data-asset-mix]
+  > span
+  + span::before {
+  background: #d29b32;
+}
+#auryn-app
+  .product[data-rail]
+  main#content
+  nav[data-research-nav="primary"]
+  button[data-section="Pace"] {
+  border-radius: 10px !important;
+}
+#auryn-app
+  .product[data-rail]
+  main#content
+  [data-research-section]
+  > #research-content[data-desk] {
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+  gap: 16px;
+}
+#auryn-app
+  .product[data-rail]
+  main#content
+  [data-research-section]
+  > #research-content[data-desk]
+  > :first-child {
+  margin-top: 0 !important;
+}
+#auryn-app
+  .product
+  main#content
+  [data-briefing]
+  [data-atlas="moves"]
+  > [data-session-brief] {
+  background: linear-gradient(125deg, #f9efd6, #eef6cd) !important;
+  color: #18382a !important;
+}
+#auryn-app
+  .product
+  main#content
+  [data-briefing]
+  [data-atlas="moves"]
+  > [data-session-brief]
+  :is(strong, span, small, em) {
+  color: inherit !important;
+}
+#auryn-app .product main#content [data-briefing] .brief-title {
+  background:
+    url("/pace-contours.svg") right center / min(90%, 580px) 210% no-repeat,
+    linear-gradient(109deg, #122c27, #135839 76%, #405f2a) !important;
+}
+#auryn-app .product main#content [data-briefing] .brief-title > span {
+  color: #e1ff9d !important;
+}
+#auryn-app
+  .product[data-rail]
+  main#content
+  .brief-switch
+  button[aria-pressed="true"] {
+  background: var(--signature-soft) !important;
+  color: var(--signature) !important;
+  border-color: var(--signature) !important;
+}
+#auryn-app
+  .product
+  main#content
+  [data-research-section="Analysts"]
+  .analyst-target-fallback {
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+#auryn-app
+  .product
+  main#content
+  [data-research-section="Analysts"]
+  .analyst-target-kicker {
+  font-size: 16px;
+  font-weight: 730;
+  letter-spacing: -0.015em;
+  margin-bottom: 12px;
+}
+#auryn-app
+  .product
+  main#content
+  [data-research-section="Analysts"]
+  .analyst-target-range
+  [data-target] {
+  padding: clamp(8px, 1vw, 14px);
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--target-color) 10%, var(--card));
+}
+#auryn-app
+  .product
+  main#content
+  [data-research-section="Analysts"]
+  .analyst-target-range
+  [data-target]
+  strong {
+  font-size: clamp(16px, 1.8vw, 26px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+#auryn-app
+  .product
+  main#content
+  [data-research-section="Analysts"]
+  :is(.analyst-target-range, .analyst-summary)
+  :is(span, small) {
+  font-size: 13px;
+  line-height: 1.4;
+}
+#auryn-app
+  .product
+  main#content
+  [data-research-section="Analysts"]
+  .analyst-summary
+  strong {
+  color: var(--signature);
+  font-size: 25px;
+}
+#auryn-app
+  .product
+  main#content
+  [data-research-section="Analysts"]
+  .analyst-summary
+  > div {
+  background: color-mix(in srgb, var(--signature) 7%, var(--card));
+  padding: 14px;
+}
+#auryn-app
+  .product
+  main#content
+  [data-research-section="Analysts"]
+  .analyst-opinions
+  header
+  h3 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 520px) {
+  #auryn-app
+    .product
+    main#content
+    [data-research-section="Analysts"]
+    .analyst-target-range
+    > div {
+    gap: 4px;
+  }
+  #auryn-app
+    .product
+    main#content
+    [data-research-section="Analysts"]
+    .analyst-target-range
+    [data-target] {
+    padding: 9px 5px;
+    gap: 4px;
+  }
+  #auryn-app
+    .product
+    main#content
+    [data-research-section="Analysts"]
+    .analyst-target-range
+    [data-target]
+    :is(span, small) {
+    font-size: 12px;
+  }
+}
+#auryn-app
+  .product[data-auryn-studio]
+  main#content
+  .research-page[data-auryn-studio="research"]
+  > nav[data-research-nav="primary"][data-selection-navigation] {
+  margin-bottom: 10px !important;
+}
+#auryn-app
+  .product
+  main#content
+  #research-content
+  [aria-label="Accumulation time horizon"].auryn-detail-tabs {
+  background: #0a231d !important;
+  color: #edfce9 !important;
+}
+#auryn-app
+  .product
+  main#content
+  #research-content
+  [aria-label="Accumulation time horizon"].auryn-detail-tabs
+  button[aria-pressed] {
+  background: transparent !important;
+  color: #e0f2e5 !important;
+}
+#auryn-app
+  .product
+  main#content
+  #research-content
+  [aria-label="Accumulation time horizon"].auryn-detail-tabs
+  button[aria-pressed="true"] {
+  background: #dafa82 !important;
+  color: #102b27 !important;
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  nav[data-research-nav="primary"]
+  button[data-section="Pace"]:not([aria-current]) {
+  border-bottom: 2px solid transparent !important;
+}
+
+/* Keep selected research tools distinct from hover and keyboard focus. */
+#auryn-app .product[data-rail] main#content .studio-head .studio-tabs button {
+  border-radius: 8px !important;
+}
+#auryn-app
+  .product[data-rail]
+  main#content
+  .studio-library
+  nav.studio-tabs
+  > a[aria-current="page"],
+#auryn-app
+  .product[data-rail]
+  main#content
+  .studio-library
+  :is([aria-label="Market heatmap"], [aria-label="Filing type"], .studio-tabs)
+  button[aria-pressed="true"],
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-briefing]
+  .brief-switch
+  button[aria-pressed="true"] {
+  color: white !important;
+  background: #125141 !important;
+  border-color: transparent !important;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  #auryn-app
+    .product[data-rail]
+    main#content
+    .studio-library
+    nav.studio-tabs
+    > a:not([aria-current="page"]):hover,
+  #auryn-app
+    .product[data-rail]
+    main#content
+    .studio-library
+    :is([aria-label="Market heatmap"], [aria-label="Filing type"], .studio-tabs)
+    button:not([aria-pressed="true"]):hover,
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [data-briefing]
+    .brief-switch
+    button:not([aria-pressed="true"]):hover {
+    color: #10372b !important;
+    background: #deefdc !important;
+  }
+}
+
+/* Shared selection states for Charts, Options and research workspaces. */
+#auryn-app
+  .product[data-auryn-studio]
+  main#content
+  .research-page
+  :is(
+    [data-research-nav="secondary"],
+    [data-research-nav="detail"]
+  )[data-selection-navigation]
+  > button[aria-pressed="true"] {
+  background: var(--signature-soft) !important;
+  color: var(--signature) !important;
+  font-weight: 700;
+  box-shadow: none !important;
+}
+@media (hover: hover) {
+  #auryn-app
+    .product[data-auryn-studio]
+    main#content
+    .research-page
+    :is(
+      [data-research-nav="secondary"],
+      [data-research-nav="detail"]
+    )[data-selection-navigation]
+    > button[aria-pressed]:hover {
+    background: #123e34 !important;
+    color: #f5ffe4 !important;
+  }
+}

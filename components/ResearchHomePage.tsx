@@ -95,11 +95,7 @@ export function ResearchHome() {
         demo ? (
           <p>Reported manager research requires a connected account.</p>
         ) : (
-          <section className="studio-panel">
-            <h2>Super Investors</h2>
-            <p>Quarterly reported holdings, not live trade activity.</p>
-            <InstitutionalActivists directoryOpen />
-          </section>
+          <InstitutionalActivists directoryOpen />
         )
       ) : (
         <>

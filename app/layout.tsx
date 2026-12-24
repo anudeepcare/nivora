@@ -30,6 +30,7 @@ import "./core/studio.css";
 import "./core/interaction.css";
 import "./core/structure.css";
 import "./core/studio-v2.css";
+import "./core/signature.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   verification: {

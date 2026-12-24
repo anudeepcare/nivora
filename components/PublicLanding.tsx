@@ -653,9 +653,9 @@ function ReferenceProductTour() {
   const lenses = [
     [
       "Decision Atlas",
-      "THE ANSWER",
+      "BUSINESS MODEL",
       "How does the company make money?",
-      "Bring business evidence, valuation and your investment case into one connected view.",
+      "Trace revenue through margins, debt and cash flow. See whether growth is financing itself.",
       "Snapshot",
     ],
     [
@@ -669,21 +669,21 @@ function ReferenceProductTour() {
       "Catalyst calendar",
       "WHAT CHANGED",
       "What changed since I last checked?",
-      "Review dated company news and events alongside your research, with sources and coverage visible.",
+      "Read results, filings and company announcements in order. Open a source to verify what changed.",
       "News",
     ],
     [
       "Ownership network",
-      "WHO IS ACTING",
+      "OWNERSHIP",
       "Who owns the company?",
-      "Inspect available ownership and insider evidence with reporting dates and filing delays in view.",
+      "Compare reported holdings with insider activity. Check the filing date before interpreting a change.",
       "Thesis",
     ],
     [
       "Pace simulator",
       "YOUR NEXT CONTRIBUTION",
       "Where does the price sit today?",
-      "Explore accumulation conditions after business checks, within your cash and position limits.",
+      "Separate the last completed month from the current reading, then check cash and position limits.",
       "Pace",
     ],
   ];
@@ -747,7 +747,7 @@ function ReferenceProductTour() {
               research.
             </small>
             <Link href={`/research/APP?tab=${tab}`}>
-              Open the live workspace <ArrowRight size={16} />
+              Open {title} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
           <div className="public-tour-visual">
@@ -869,22 +869,20 @@ export default function PublicLanding({
           PRODUCT TOUR
         </span>
         <h2 id="reference-story-title">Five ways to research a company.</h2>
-        <p>Start with a question, then explore the evidence.</p>
+        <p>Choose a question to see where the answer comes from.</p>
         <div id="market-preview">
           {sampleOnly ? <InvestmentDemo /> : <ReferenceProductTour />}
         </div>
       </section>
 
       <section
-        className="public-pace"
+        className={`public-pace ${landing.paceGuide}`}
         id="pace-public"
         aria-labelledby="reference-pace-title"
       >
         <div className="public-section-intro">
           <span className={landing.eyebrow}>AURYN ACCUMULATION PACE</span>
-          <h2 id="reference-pace-title">
-            Five stages. One decision at a time.
-          </h2>
+          <h2 id="reference-pace-title">What to check at each stage.</h2>
           <p>
             Check the business first, then read the price conditions against
             your cash and position limits.
@@ -892,11 +890,15 @@ export default function PublicLanding({
         </div>
         <ol className="public-pace-path" aria-label="Pace stages">
           {[
-            ["P0", "Pause", "Extended price or unsupported conditions"],
-            ["P1", "Watch", "No accumulation zone established"],
-            ["P2", "Start small", "Initial qualifying price zone"],
-            ["P3", "Build", "Deeper qualifying price zone"],
-            ["P4", "Deep zone", "Strongest planned accumulation zone"],
+            ["P0", "Pause", "Has the share price run ahead of the business?"],
+            ["P1", "Watch", "What would make the stock worth a closer look?"],
+            ["P2", "Start small", "Can the company fund its growth?"],
+            ["P3", "Build", "Do the latest results support the original case?"],
+            [
+              "P4",
+              "Deep zone",
+              "Would adding more make this position too large?",
+            ],
           ].map(([level, label, description]) => (
             <li key={level} data-stage={level}>
               <span>{level}</span>
@@ -907,8 +909,8 @@ export default function PublicLanding({
         </ol>
         <div className="public-pace-note">
           <p>
-            Your stage describes current price conditions. The current month
-            remains provisional.
+            Pace uses monthly prices. The latest reading can change until the
+            month closes.
           </p>
           <Link href="/pace">
             AURYN Accumulation Pace <ArrowRight size={16} aria-hidden="true" />

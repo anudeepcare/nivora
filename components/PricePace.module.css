@@ -2,7 +2,13 @@
 .empty {
   min-width: 0;
   color: var(--ink);
-  --axis: 85px;
+  --axis: 80px;
+  --price-teal: #117961;
+  --price-grid: color-mix(in srgb, var(--ink) 14%, transparent);
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   container-type: inline-size;
   font-variant-numeric: tabular-nums;
 }
@@ -43,9 +49,8 @@
   cursor: pointer;
 }
 :global(#auryn-app) .plot .top button[aria-pressed="true"] {
-  background: var(--rail);
-  color: var(--plaid-focus);
-  box-shadow: inset 0 -2px #9982ea;
+  background: #102b27;
+  color: #dafa82;
 }
 @media (hover: hover) and (pointer: fine) {
   :global(#auryn-app)
@@ -62,12 +67,17 @@
   font: 480 0.825rem/1.5 var(--font-ui);
 }
 .readout {
-  margin: 7px 0 14px;
+  margin: 12px 0 14px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 13px;
   min-height: 1.5em;
 }
 .field {
   position: relative;
-  height: clamp(156px, 13vw, 302px);
+  height: clamp(180px, 15vw, 306px);
+  flex: 1 0 auto;
   margin-right: var(--axis);
   margin-bottom: 39px;
   cursor: crosshair;
@@ -140,16 +150,17 @@
   color: #102d32;
 }
 .track [data-zone="3"] {
-  background: #385f9d;
+  background: #197465;
 }
 .track [data-zone="4"] {
-  background: #56438e;
+  background: #dafa82;
+  color: #102b27;
 }
 .dates {
   margin-right: var(--axis);
 }
 .behind {
-  padding: 16px 0 0;
+  padding: 0;
   min-width: 0;
 }
 .behind h3 {
@@ -160,8 +171,8 @@
 }
 .behind > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-block: 1px solid var(--line);
+  grid-template-columns: minmax(0, 30fr) minmax(0, 21fr) minmax(0, 49fr);
+  border-bottom: 1px solid var(--line);
 }
 .behind article {
   padding: 17px 20px;
@@ -195,7 +206,7 @@
   right: 6%;
   top: 42%;
   width: 35%;
-  color: var(--plaid-focus);
+  color: var(--price-teal, var(--green));
 }
 @media (max-width: 900px) {
   .behind article svg {
@@ -278,8 +289,8 @@
     font-size: 0.875rem;
   }
   :global(#auryn-app) .plot .top button[aria-pressed="true"] {
-    background: var(--card);
-    box-shadow: inset 0 0 0 1px var(--hover-line);
+    background: #102b27;
+    color: #dafa82;
   }
   .readout {
     margin: 9px 0 14px;
@@ -296,5 +307,33 @@
   }
   .dates {
     margin-right: 0;
+  }
+}
+
+.readout strong {
+  font-size: 1.48rem;
+  line-height: 1.25;
+  color: var(--ink);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+:global(#auryn-app) :global(#content) .plot .caption {
+  color: var(--muted);
+  font-size: 0.855rem;
+  line-height: 1.44;
+  margin: 12px 0 0;
+}
+:global([data-theme="dark"]) .plot {
+  --price-teal: #53d8bb;
+}
+:global([data-theme="dark"]) .plot .top button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #dafa82;
+}
+.behind article svg {
+  max-height: 54px;
+}
+@media (max-width: 1130px) {
+  .behind article svg {
+    display: none;
   }
 }

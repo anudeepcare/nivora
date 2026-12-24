@@ -1060,3 +1060,225 @@
     background: linear-gradient(116deg, #504395, #6654ac);
   }
 }
+
+/* The action always follows the monthly assessment. The dial changes cadence. */
+:global(#auryn-app) :global(#content) .desk.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  gap: 16px;
+  box-shadow: none;
+  background: none;
+  border: 0;
+  container-type: inline-size;
+}
+.desk .compass {
+  display: grid;
+  grid-template-columns: minmax(405px, 40fr) minmax(0, 60fr);
+  gap: clamp(18px, 2.1vw, 36px);
+  align-items: stretch;
+  min-width: 0;
+}
+:global(#auryn-app) :global(#content) .desk.desk .signal {
+  background:
+    radial-gradient(90% 95% at 10% 113%, #20574e 0%, transparent 97%),
+    linear-gradient(120deg, #102b27, #143933);
+  color: #f7f9ed;
+  border-radius: 19px;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 1.65vw, 28px);
+  gap: 16px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.mast,
+.constraint,
+.checkpoint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+}
+:global(#auryn-app) :global(#content) .desk .signal .mast h2 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font: 680 1.06rem/1.25 var(--font-ui);
+  color: #fffff8 !important;
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+:global(#auryn-app) :global(#content) .desk.desk .signal .mast > div {
+  display: inline-flex;
+  width: auto;
+  background: #081f1bc9;
+  border: 0;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+  margin: 0;
+}
+:global(#auryn-app) :global(#content) .desk.desk .signal .mast button {
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  box-shadow: none;
+  min-height: 35px;
+  padding: 0 11px;
+  color: #d0e5da;
+  cursor: pointer;
+  font: 570 0.855rem/1.2 var(--font-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(#auryn-app) :global(#content) .desk.desk .signal .mast button:hover {
+    background: #2b554d;
+  }
+}
+:global(#auryn-app)
+  :global(#content)
+  .desk.desk
+  .signal
+  .mast
+  button[aria-pressed="true"] {
+  background: #dafa82;
+  color: #102b27;
+}
+:global(#auryn-app)
+  :global(#content)
+  .desk.desk
+  .signal
+  .mast
+  button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+:global(#auryn-app) :global(#content) .desk.desk .signal dl {
+  margin: 5px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.signal dl > [data-same] {
+  grid-column: 1/-1;
+}
+:global(#auryn-app) :global(#content) .desk .signal dt,
+:global(#auryn-app) :global(#content) .desk .signal [data-monthly-guidance] {
+  font: 530 0.89rem/1.4 var(--font-ui);
+  color: #c4ded5;
+}
+:global(#auryn-app) :global(#content) .desk .signal dd {
+  color: #fcfff8;
+  font: 650 clamp(1.39rem, 6.25cqi, 2.3rem) / 1.08 var(--font-ui);
+  letter-spacing: -0.042em;
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+:global(#auryn-app) :global(#content) .desk .signal dl > div:first-child dd {
+  color: #dafa82;
+}
+:global(#auryn-app) :global(#content) .desk .signal [data-same] dd {
+  font-size: clamp(1.68rem, 8cqi, 2.75rem);
+}
+:global(#auryn-app) :global(#content) .desk .signal p {
+  color: #e7f2ed;
+  margin: 0;
+  font: 460 0.96rem/1.48 var(--font-ui);
+  text-wrap: pretty;
+}
+.instrument {
+  margin-top: auto;
+  border-top: 1px solid #c1ffe030;
+  padding-top: 19px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(142px, 1fr);
+  gap: 17px;
+  align-items: center;
+}
+.instrument svg {
+  width: 100%;
+  max-width: 290px;
+  height: auto;
+  justify-self: center;
+}
+.readings {
+  display: grid;
+  gap: 13px;
+}
+.readings > div {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 6px;
+  align-items: baseline;
+  justify-content: space-between;
+  font: 520 0.88rem/1.28 var(--font-ui);
+}
+.readings b {
+  font-size: 1.04rem;
+  font-weight: 660;
+  color: #dafa82;
+}
+.readings time {
+  color: #bdd8ce;
+  font-size: 0.81rem;
+  grid-column: 1/-1;
+}
+.constraint {
+  border-top: 1px solid #c1ffe030;
+  padding-top: 14px;
+  color: #d4eae0;
+  font-size: 0.84rem;
+  line-height: 1.42;
+}
+.constraint strong {
+  color: #ffe1a1;
+  font-weight: 620;
+}
+.checkpoint {
+  padding: 15px 0;
+  border-block: 1px solid var(--line);
+  gap: 10px 30px;
+}
+:global(#auryn-app) :global(#content) .desk .checkpoint p {
+  font: 460 0.96rem/1.54 var(--font-ui);
+  flex: 1 1 450px;
+  color: var(--ink);
+  margin: 0;
+}
+.checkpoint p strong {
+  font-weight: 680;
+  margin-right: 9px;
+}
+@container (max-width:850px) {
+  .desk .compass {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:342px) {
+  .instrument {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .instrument svg {
+    max-width: 230px;
+  }
+  .readings {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  }
+  .readings > p {
+    grid-column: 1/-1;
+  }
+  :global(#auryn-app) :global(#content) .desk.desk .signal .mast > div {
+    width: 100%;
+  }
+  :global(#auryn-app) :global(#content) .desk.desk .signal .mast button {
+    flex: 1;
+    min-height: 42px;
+  }
+}
+@container (max-width:275px) {
+  :global(#auryn-app) :global(#content) .desk.desk .signal dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

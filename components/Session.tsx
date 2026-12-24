@@ -791,35 +791,44 @@ function Login({ initialError }: { initialError: string }) {
       <section className={experience.main} aria-label="Account access">
         <div data-access-art="">
           <div className="studio-access-copy">
-            <h2>Find clarity in every investment.</h2>
-            <p>From company research to your next portfolio decision.</p>
+            <h2>Bring your research together.</h2>
+            <p>See how each company fits your portfolio.</p>
             <div className="studio-access-pillars">
               <div>
                 <Layers3 aria-hidden="true" />
                 <span>
                   <b>Atlas</b>
-                  <small>Understand what a business is worth.</small>
+                  <small>Compare bear, base and bull valuations.</small>
                 </span>
               </div>
               <div>
                 <ChartNoAxesCombined aria-hidden="true" />
                 <span>
                   <b>Pace</b>
-                  <small>Put the current price in context.</small>
+                  <small>Check price zones against the business.</small>
                 </span>
               </div>
               <div>
                 <PieChart aria-hidden="true" />
                 <span>
                   <b>Portfolio</b>
-                  <small>See your investments together.</small>
+                  <small>Track returns and concentration.</small>
                 </span>
               </div>
             </div>
           </div>
-          <div className="studio-access-artwork" aria-hidden="true">
-            <img src="/auryn-layers.svg" width="600" height="474" alt="" />
-          </div>
+          <svg
+            viewBox="0 0 540 226"
+            aria-hidden="true"
+            className={experience.accessRidges}
+          >
+            {Array.from({ length: 27 }, (_, i) => (
+              <path
+                key={i}
+                d={`M-14 ${190 + i * 3} C130 ${274 - i * 3}, 160 ${92 + i * 5}, 322 ${120 - i * 3} S425 ${15 + i * 7}, 555 ${21 + i * 3}`}
+              />
+            ))}
+          </svg>
         </div>
         <div
           className={`mp-auth-panel ${mode === "reset" ? "mp-reset-panel" : ""}`}

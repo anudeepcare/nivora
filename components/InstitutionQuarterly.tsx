@@ -101,14 +101,14 @@ export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
       <details>
         <summary>Source and coverage</summary>
         <p>
-          SentiSense SEC 13F records. The latest non-pending quarter actually
-          returned by the source is selected. The dataset does not echo its
-          quarter; the displayed date is the validated request date. Source
-          pages are not supported: these controls page only the returned
-          dataset, not an exhaustive ownership census. Retrieved {d.retrievedAt}
-          . Loaded results may be older. Reported share/unit changes are
-          quarterly differences, not cash flows or contract counts; no
-          directional interpretation is inferred.
+          SEC 13F records. The latest non-pending quarter actually returned by
+          the source is selected. The dataset does not echo its quarter; the
+          displayed date is the validated request date. Source pages are not
+          supported: these controls page only the returned dataset, not an
+          exhaustive ownership census. Retrieved {d.retrievedAt}. Loaded results
+          may be older. Reported share/unit changes are quarterly differences,
+          not cash flows or contract counts; no directional interpretation is
+          inferred.
         </p>
       </details>
     </section>

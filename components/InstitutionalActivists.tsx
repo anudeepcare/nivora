@@ -1,4 +1,5 @@
 "use client";
+import styles from "./InstitutionFinder.module.css";
 import InstitutionDetail from "./InstitutionDetail";
 import InstitutionFinder from "./InstitutionFinder";
 import InstitutionQuarterly, { QuarterlyData } from "./InstitutionQuarterly";
@@ -26,22 +27,28 @@ export default function InstitutionalActivists({
     ? (r.data.data as Record<string, unknown>[])
     : [];
   return (
-    <>
+    <div className={directoryOpen ? styles.directory : undefined}>
       {directoryOpen && (
-        <div className="studio-tabs" role="group" aria-label="Filing type">
-          {["Managers", "Activists", "Convertible bonds", "Calls & puts"].map(
-            (x) => (
-              <button
-                type="button"
-                key={x}
-                aria-pressed={mode === x}
-                onClick={() => setMode(x)}
-              >
-                {x}
-              </button>
-            ),
-          )}
-        </div>
+        <header className={styles.heading}>
+          <div>
+            <h2>Super Investors</h2>
+            <p>Quarterly 13F holdings · filings can lag trades</p>
+          </div>
+          <div className={styles.modes} role="group" aria-label="Filing type">
+            {["Managers", "Activists", "Convertible bonds", "Calls & puts"].map(
+              (x) => (
+                <button
+                  type="button"
+                  key={x}
+                  aria-pressed={mode === x}
+                  onClick={() => setMode(x)}
+                >
+                  {x}
+                </button>
+              ),
+            )}
+          </div>
+        </header>
       )}
       {(!directoryOpen || mode === "Managers") && (
         <InstitutionFinder defaultOpen={directoryOpen} />
@@ -67,9 +74,9 @@ export default function InstitutionalActivists({
         {open && (
           <>
             <p>
-              New or increased reported positions, not proof of a campaign or a
-              trade recommendation. The latest non-pending filing quarter is
-              selected from the source’s available quarters.
+              Newly reported or increased positions in the latest completed
+              filing quarter. A change alone does not establish an activist
+              campaign.
             </p>
             {r.loading ? (
               <p role="status">Checking filing quarter and positions…</p>
@@ -164,11 +171,9 @@ export default function InstitutionalActivists({
                 <details>
                   <summary>Source and dates</summary>
                   <p>
-                    Source: SentiSense institutional 13F filings. Table dates
-                    are filing dates; the quarter end is the holdings
-                    observation date. Retrieved {r.data?.retrievedAt}. The first
-                    fifty returned positions are displayed; this is not a
-                    market-wide ownership census.
+                    Table dates refer to 13F filings. Holdings are measured at
+                    quarter end. Retrieved {r.data?.retrievedAt}. Coverage is
+                    limited to the first fifty positions.
                   </p>
                 </details>
               </>
@@ -176,6 +181,6 @@ export default function InstitutionalActivists({
           </>
         )}
       </details>
-    </>
+    </div>
   );
 }

@@ -139,11 +139,10 @@ export default function AccumulationDesk({
     <section
       className={`accumulation-desk ${styles.paceChartFirst} ${detail.desk}`}
     >
-      <div data-atlas="pace">
-        <header className="accumulation-desk-head">
-          <div className="zone-panel">
+      <div className={detail.compass}>
+        <div className={detail.signal}>
+          <div className={detail.mast}>
             <h2
-              className={detail.brand}
               title={
                 weekly
                   ? "Weekly conditions"
@@ -153,52 +152,6 @@ export default function AccumulationDesk({
               <img src="/pace-diamond.svg" width="24" height="24" alt="" />{" "}
               AURYN Pace
             </h2>
-            {weekly && (
-              <small data-monthly-guidance="">Monthly model actions</small>
-            )}
-            <dl data-model-actions="" aria-label="Company model stance">
-              {stance.entry === stance.holding ? (
-                <div data-same="">
-                  <dt>New purchase &amp; existing holding</dt>
-                  <dd>{describe(stance.entry)}</dd>
-                </div>
-              ) : (
-                <>
-                  <div>
-                    <dt>New purchase</dt>
-                    <dd>{describe(stance.entry)}</dd>
-                  </div>
-                  <div>
-                    <dt>Existing holding</dt>
-                    <dd>{describe(stance.holding)}</dd>
-                  </div>
-                </>
-              )}
-            </dl>
-            {market !== "crypto" &&
-              [
-                "record",
-                "funding",
-                "deterioration",
-                "insolvency",
-                "growthReview",
-                "steady",
-              ].includes(decision.explanation.code) && (
-                <p className={detail.noHistory}>
-                  {decision.explanation.code === "record"
-                    ? (decision.context?.why ?? decision.headline)
-                    : decision.explanation.code === "steady"
-                      ? decision.headline
-                      : decision.explanation.detail}
-                </p>
-              )}
-            {activeLevel == null && (
-              <p className={detail.noHistory}>
-                {chosen.reason ||
-                  "There is not enough settled price history to assign a zone."}
-              </p>
-            )}
-
             <div
               className="auryn-detail-tabs auryn-tab-inline"
               aria-label="Accumulation time horizon"
@@ -217,63 +170,100 @@ export default function AccumulationDesk({
                 </button>
               ))}
             </div>
-            {activeLevel != null && (
-              <div
-                className="zone-reading"
-                aria-label="Pace level"
-                aria-live="polite"
-              >
-                <PaceDial level={activeLevel} />
-                <div data-zone-dates="">
-                  {nowLevel != null && (
-                    <span>
-                      <b>Provisional</b>
-                      {dateLabel(chosen.forming?.date)}
-                    </span>
-                  )}
-                  {closedLevel != null && (
-                    <span>
-                      <b>
-                        Last completed
-                        {nowLevel != null ? " · " + paceCode(closedLevel) : ""}
-                      </b>
-                      {dateLabel(confirmed?.date)}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
-          <PricePace
-            key={r.company.symbol + cadence}
-            r={r}
-            weekly={weekly}
-            history={chosen.history}
-            forming={chosen.forming}
-          />
-        </header>
-        <BehindReading r={r} />
-      </div>
-      <div className={detail.interpretation} data-pace-context="">
-        <>
-          {activeLevel != null && decision.context && (
-            <div className={detail.reason}>
-              <strong>{decision.context.title}</strong>
+          {weekly && (
+            <small data-monthly-guidance="">Monthly model actions</small>
+          )}
+          <dl data-model-actions="" aria-label="Company model stance">
+            {stance.entry === stance.holding ? (
+              <div data-same="">
+                <dt>New purchase &amp; existing holding</dt>
+                <dd>{describe(stance.entry)}</dd>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <dt>New purchase</dt>
+                  <dd>{describe(stance.entry)}</dd>
+                </div>
+                <div>
+                  <dt>Existing holding</dt>
+                  <dd>{describe(stance.holding)}</dd>
+                </div>
+              </>
+            )}
+          </dl>
+
+          <p>
+            {market === "crypto"
+              ? decision.headline
+              : (decision.context?.why ??
+                decision.explanation.detail ??
+                decision.headline)}
+          </p>
+          <div className={detail.instrument} aria-live="polite">
+            <PaceDial level={activeLevel} />
+            <div className={detail.readings}>
+              {nowLevel != null && (
+                <div>
+                  <span>Provisional</span>
+                  <b>{paceCode(nowLevel)}</b>
+                  <time>{dateLabel(chosen.forming?.date)}</time>
+                </div>
+              )}
+              {closedLevel != null && (
+                <div>
+                  <span>Last completed</span>
+                  <b>{paceCode(closedLevel)}</b>
+                  <time>{dateLabel(confirmed?.date)}</time>
+                </div>
+              )}
+              {activeLevel == null && (
+                <p>
+                  {chosen.reason ||
+                    "More settled prices are needed to assign a zone."}
+                </p>
+              )}
             </div>
-          )}
-          {decision.context && (
-            <details className={detail.model} data-fold="">
-              <summary>Why these actions?</summary>
-              <p>{decision.context.why}</p>
-              <p>{decision.context.next}</p>
-            </details>
-          )}
-        </>
+          </div>
+          <div className={detail.constraint}>
+            <strong>
+              Monthly input · {paceCode(decision.pace.eligibleLevel)}
+            </strong>
+            <span>
+              {weekly
+                ? "Weekly readings are for context."
+                : decision.pace.awaitingClose
+                  ? "The deeper zone needs a monthly close."
+                  : decision.pace.eligibleLevel == null
+                    ? "A recent reading is required."
+                    : decision.pace.changed
+                      ? "The shallower zone applies immediately."
+                      : "Risk checks still apply."}
+            </span>
+          </div>
+        </div>
+        <PricePace
+          key={r.company.symbol + cadence}
+          r={r}
+          weekly={weekly}
+          history={chosen.history}
+          forming={chosen.forming}
+        />
+      </div>
+      <div className={detail.checkpoint}>
+        <p>
+          <strong>What to watch</strong>{" "}
+          {decision.context?.next ?? decision.changeConditions[0]}
+        </p>
         <div className={styles.paceMeta}>
-          <small>Settled prices</small>
-          <PaceHelp trigger="What does P mean?" />
+          <PaceHelp
+            trigger="How Pace works"
+            research={weekly || levels.length > 0 ? undefined : r}
+          />
         </div>
       </div>
+      <BehindReading r={r} decision={decision} />
       <details className={detail.advanced} data-fold="">
         <summary>Advanced chart</summary>
 
@@ -507,7 +497,9 @@ export default function AccumulationDesk({
           </span>
         </div>
       )}
-      {!weekly && <PaceMonthHistory key={r.company.symbol} research={r} />}
+      {!weekly && chosen.history.length > 0 && (
+        <PaceMonthHistory key={r.company.symbol} research={r} />
+      )}
       {r.company.assetType === "stock" && (
         <details
           className={detail.businessEvidence}
@@ -520,7 +512,9 @@ export default function AccumulationDesk({
           {evidenceOpened && <PaceEvidenceJourney research={r} />}
         </details>
       )}
-      {!weekly && <PaceHistoryInsights research={r} key={insightsKey} />}
+      {!weekly && chosen.history.length > 0 && (
+        <PaceHistoryInsights research={r} key={insightsKey} />
+      )}
       <details data-quiet="" className="policy-rules" data-research-disclosure>
         <summary>Pace assumptions</summary>
         <div data-policy-notes="">
@@ -676,79 +670,86 @@ export default function AccumulationDesk({
 }
 
 // Five equal sectors encode categories, not a continuous investment score.
-const dialInk = ["#da922a", "#8192ad", "#269d88", "#427ad6", "#7355cf"];
-export function PaceDial({ level }: { level: number }) {
+const dialInk = ["#ffbd60", "#c1d4c7", "#70edd0", "#2ecabd", "#dafa82"];
+export function PaceDial({ level }: { level: number | null | undefined }) {
   return (
     <svg
-      className="zone-dial"
       role="img"
-      aria-label={paceCode(level) + " · " + PACE_LEVELS[level]}
-      viewBox="-12 -24 364 202"
+      aria-label={
+        level == null
+          ? "Price zone pending"
+          : paceCode(level) + " · " + PACE_LEVELS[level]
+      }
+      viewBox="-22 -34 384 205"
     >
       {PACE_LEVELS.map((label, i) => (
         <g key={label} data-active={i === level}>
-          <path
-            d={Array.from({ length: 21 }, (_, tick) => {
-              const angle = ((tick + 0.5) * Math.PI) / 105;
-              const point = (radius: number) =>
-                [
-                  (170 - radius * Math.cos(angle)).toFixed(2),
-                  (161 - radius * Math.sin(angle)).toFixed(2),
-                ].join(",");
-              return "M" + point(120) + "L" + point(156);
-            }).join(" ")}
-            stroke={dialInk[i]}
-            strokeWidth="2.45"
-            strokeLinecap="butt"
-            fill="none"
-            strokeOpacity={i === level ? 1 : 0.46}
-            transform={"rotate(" + i * 36 + " 170 161)"}
-          />
+          <g transform={"rotate(" + i * 36 + " 170 161)"}>
+            <path
+              d="M33 157.4 A137 137 0 0 1 57.1 83.4"
+              stroke={dialInk[i]}
+              strokeWidth="36"
+              fill="none"
+              strokeOpacity={i === level ? 1 : 0.38}
+            />
+            {Array.from({ length: 7 }, (_, j) => (
+              <path
+                key={j}
+                d={j === 3 ? "M58 161H69" : "M58 161H64"}
+                transform={"rotate(" + (j * 5 + 3) + " 170 161)"}
+                stroke="#ddf8ec"
+                strokeOpacity={i === level ? 1 : 0.48}
+                strokeWidth="1.8"
+              />
+            ))}
+          </g>
+          <text
+            x={170 - 174 * Math.cos(((i + 0.5) * Math.PI) / 5)}
+            y={169 - 175 * Math.sin(((i + 0.5) * Math.PI) / 5)}
+            fontWeight={i === level ? 760 : 550}
+            fontSize="23"
+            textAnchor="middle"
+            fill={i === level ? dialInk[i] : "#d5e7df"}
+          >
+            {paceCode(i)}
+          </text>
         </g>
       ))}
-      <g transform={"rotate(" + (level * 36 + 18) + " 170 161)"}>
-        <rect
-          x="23"
-          y="152"
-          width="18"
-          height="18"
-          rx="4"
-          fill={dialInk[level]}
-          stroke="var(--card)"
-          strokeWidth="3"
-          transform="rotate(45 32 161)"
-        />
-      </g>
-      {PACE_LEVELS.map((label, i) => (
-        <text
-          key={label}
-          x={(170 - 169 * Math.cos(((i + 0.5) * Math.PI) / 5)).toFixed(2)}
-          y={(166 - 170 * Math.sin(((i + 0.5) * Math.PI) / 5)).toFixed(2)}
-          fill="var(--ink)"
-          textAnchor="middle"
-          fontSize="19"
-          fontWeight="650"
-        >{`P${i}`}</text>
-      ))}
+      {level != null && (
+        <g transform={"rotate(" + (level * 36 + 18) + " 170 161)"}>
+          <rect
+            x="20"
+            y="148"
+            width="26"
+            height="26"
+            rx="4"
+            transform="rotate(45 33 161)"
+            fill="#102b27"
+            stroke="#fff"
+            strokeWidth="3.5"
+          />
+          <path d="M26 161L33 154L40 161L33 168Z" fill={dialInk[level]} />
+        </g>
+      )}
       <text
         x="170"
-        y="130"
+        y="123"
+        fontSize="21"
+        fontWeight="500"
         textAnchor="middle"
-        fontSize="51"
-        fontWeight="700"
-        fill="var(--journal-accent)"
+        fill="#cde1d9"
       >
-        {paceCode(level)}
+        Price zone
       </text>
       <text
         x="170"
-        y="158"
+        y="159"
+        fontSize="27"
+        fontWeight="680"
         textAnchor="middle"
-        fontWeight="620"
-        fontSize="23"
-        fill="var(--ink)"
+        fill="#fff"
       >
-        {PACE_LEVELS[level]}
+        {level == null ? "Pending" : PACE_LEVELS[level]}
       </text>
     </svg>
   );

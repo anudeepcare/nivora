@@ -918,40 +918,6 @@ export default function Research({ symbol }: { symbol: string }) {
                 </button>
               </Help>
             </div>
-            {mastRange && (
-              <div
-                className={headerPaceStyles.mastRange}
-                aria-label={
-                  fullMastYear
-                    ? "52-week closing price range"
-                    : "Available closing price range"
-                }
-                title={`Settled closes through ${mastLatest?.time}; ${mastYear.length} observations`}
-              >
-                <span>
-                  {fullMastYear
-                    ? "52-week closing range"
-                    : "Available closing range"}
-                </span>
-                <strong>
-                  {amount(mastRange.low, r.quote.currency)} –{" "}
-                  {amount(mastRange.high, r.quote.currency)}
-                </strong>
-                <i>
-                  <b
-                    style={{
-                      left: `${(100 * (mastRange.last - mastRange.low)) / (mastRange.high - mastRange.low || 1)}%`,
-                    }}
-                  />
-                </i>
-                {mastRange.high > mastRange.low && (
-                  <span className={clean.fromHigh}>
-                    {((1 - mastRange.last / mastRange.high) * 100).toFixed(1)}%
-                    below high
-                  </span>
-                )}
-              </div>
-            )}
             {tab !== "Snapshot" && tab !== "Pace" && (
               <div className={headerPaceStyles.paceDesktop}>{paceReading}</div>
             )}
@@ -1046,6 +1012,46 @@ export default function Research({ symbol }: { symbol: string }) {
         </button>
       </header>
       {expandedCompany === symbol && <QuoteContext research={r} />}
+      {mastRange && (
+        <div
+          className={headerPaceStyles.mastRange}
+          data-closing-range=""
+          aria-label={
+            fullMastYear
+              ? "52-week closing price range"
+              : "Available closing price range"
+          }
+          title={`Settled closes through ${mastLatest?.time} · ${mastYear.length} observations`}
+        >
+          <span>
+            {fullMastYear ? "52-week closing range" : "Available closing range"}
+          </span>
+          <div>
+            <span className="sr-only">
+              Last close {amount(mastRange.last, r.quote.currency)} on{" "}
+              {dateLabel(mastLatest!.time)}.{" "}
+            </span>
+            <strong>{amount(mastRange.low, r.quote.currency)}</strong>
+            <i aria-hidden="true">
+              <b
+                style={{
+                  left: `${mastRange.high > mastRange.low ? (100 * (mastRange.last - mastRange.low)) / (mastRange.high - mastRange.low) : 50}%`,
+                }}
+              />
+            </i>
+            {mastRange.high > mastRange.low && (
+              <strong>{amount(mastRange.high, r.quote.currency)}</strong>
+            )}
+          </div>
+          <span className={clean.fromHigh}>
+            {mastRange.high === mastRange.low
+              ? "Flat range"
+              : mastRange.last === mastRange.high
+                ? "At closing high"
+                : `${((1 - mastRange.last / mastRange.high) * 100).toFixed(1)}% below high`}
+          </span>
+        </div>
+      )}
       {sessionDetail && (
         <p className={headerPaceStyles.sessionNote}>{sessionDetail}</p>
       )}

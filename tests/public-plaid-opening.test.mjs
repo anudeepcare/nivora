@@ -88,11 +88,13 @@ test("Explore opens, switches real destinations and closes on Escape/outside poi
   const refs = [
     { current: { contains: (t) => t === "inside" } },
     { current: { focus: () => focused++ } },
+    { current: { opened: false } },
   ];
   let refIndex = 0;
   const effects = [];
   const hooks = {
     ...React,
+    useCallback: (callback) => callback,
     useState: (initial) => {
       const i = index++;
       return [state[i], (v) => (state[i] = v)];
@@ -160,4 +162,119 @@ test("Pace method card shows the five-stage dial without a fake selected signal"
   assert.match(s, /function PaceMethodDial/);
   assert.match(s, /aria-label="Pace stages P0 through P4, no stock selected"/);
   assert.match(s, /<PaceMethodDial\s*\/>/);
+});
+
+test("desktop Explore remains available across the trigger gap, closes after leaving and supports tap independently", async () => {
+  const state = [false, 0],
+    refs = [
+      { current: null },
+      { current: null },
+      { current: { opened: false } },
+    ];
+  let hook = 0,
+    ref = 0;
+  const Opening = load({
+    ...React,
+    useState: () => {
+      const i = hook++;
+      return [state[i], (value) => (state[i] = value)];
+    },
+    useEffect: () => {},
+    useCallback: (callback) => callback,
+    useRef: () => refs[ref++],
+  });
+  const find = (element, predicate) => {
+    if (!element || typeof element !== "object") return;
+    if (predicate(element)) return element;
+    for (const child of React.Children.toArray(element.props?.children)) {
+      const match = find(child, predicate);
+      if (match) return match;
+    }
+  };
+  const read = (predicate) => {
+    hook = ref = 0;
+    return find(Opening({ brand: "AURYN" }), predicate)?.props;
+  };
+  const trigger = () =>
+    read((n) => n.props?.["aria-controls"] === "public-explore");
+  const leave = (focus = false) =>
+    read((n) => n.props?.onPointerLeave).onPointerLeave({
+      pointerType: "mouse",
+      currentTarget: { querySelector: () => focus },
+    });
+  const prev = globalThis.window;
+  globalThis.window = { matchMedia: () => ({ matches: true }) };
+  try {
+    trigger().onPointerEnter({ pointerType: "touch" });
+    assert.equal(trigger()["aria-expanded"], false);
+    trigger().onClick();
+    assert.equal(trigger()["aria-expanded"], true);
+    trigger().onClick();
+    assert.equal(trigger()["aria-expanded"], false);
+    trigger().onPointerEnter({ pointerType: "mouse" });
+    assert.equal(trigger()["aria-expanded"], true);
+    trigger().onClick();
+    assert.equal(
+      trigger()["aria-expanded"],
+      true,
+      "first click should not instantly close the hovered menu",
+    );
+    leave();
+    read((n) => n.props?.id === "public-explore").onPointerEnter();
+    await new Promise((resolve) => setTimeout(resolve, 190));
+    assert.equal(trigger()["aria-expanded"], true);
+    leave(true);
+    await new Promise((resolve) => setTimeout(resolve, 190));
+    assert.equal(
+      trigger()["aria-expanded"],
+      true,
+      "keyboard focus retains the menu",
+    );
+    leave();
+    await new Promise((resolve) => setTimeout(resolve, 190));
+    assert.equal(trigger()["aria-expanded"], false);
+  } finally {
+    globalThis.window = prev;
+  }
+});
+test("the Pace guide teaches all five stages without a fictional price or recommendation", () => {
+  let choice;
+  const Public = load({
+    ...React,
+    useEffect: () => {},
+    useCallback: (callback) => callback,
+    useRef: (value) => ({ current: value }),
+    useState: (initial) => [
+      initial === 2 ? (choice ?? initial) : initial,
+      (value) => (choice = value),
+    ],
+  });
+  const view = () => {
+    const resolve = (n) => {
+      if (!n || typeof n !== "object") return [];
+      if (
+        typeof n.type === "function" &&
+        ["ResearchSnapshot", "PaceMethodDial"].includes(n.type.name)
+      )
+        return resolve(n.type(n.props));
+      return [n, ...React.Children.toArray(n.props?.children).flatMap(resolve)];
+    };
+    return resolve(Public({ brand: "AURYN" }));
+  };
+  const labels = ["Pause", "Watch", "Start small", "Build", "Deep zone"];
+  for (const [i, label] of labels.entries()) {
+    const button = view().find(
+      (n) => n.props?.["aria-label"] === "P" + i + " · " + label,
+    );
+    button.props.onClick();
+    const result = view();
+    assert.equal(
+      result.filter((n) => n.props?.["aria-pressed"] === true).length,
+      1,
+    );
+    const message = result.find((n) => n.props?.["aria-live"] === "polite");
+    const html = renderToStaticMarkup(message);
+    assert.ok(html.includes(label));
+    assert.doesNotMatch(html, /\$\d|\d+%/);
+  }
 });

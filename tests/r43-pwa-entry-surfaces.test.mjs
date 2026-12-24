@@ -20,7 +20,7 @@ function phoneStyles(file, selector) {
   return declarations;
 }
 
-test("phone public entry uses one opaque status and navigation plane, with contour artwork only on the navy hero", () => {
+test("phone public entry uses one opaque status and navigation plane, with contour artwork only on the forest hero", () => {
   const file = "components/PublicPlaidOpening.module.css";
   const opening = phoneStyles(file, ".opening.opening");
   const hero = phoneStyles(file, ".hero");
@@ -29,7 +29,7 @@ test("phone public entry uses one opaque status and navigation plane, with conto
   assert.equal(hero.position, "relative");
   assert.equal(hero.isolation, "isolate");
   assert.equal(hero.background, "var(--opening-art)");
-  assert.match(read(file), /--opening-art:[^;]*#222c3c/);
+  assert.match(read(file), /--opening-art:[^;]*#102b27/);
   assert.equal(phoneStyles(file, ".contours")["mask-image"], undefined);
   const page = read("components/PublicPlaidOpening.tsx");
   assert.match(

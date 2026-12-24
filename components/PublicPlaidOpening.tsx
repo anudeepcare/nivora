@@ -1,5 +1,11 @@
 "use client";
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -20,8 +26,8 @@ function Contours() {
     >
       <defs>
         <linearGradient id="public-contour" x2="1" y2="1">
-          <stop stopColor="#9e9aff" />
-          <stop offset="1" stopColor="#72dae1" />
+          <stop stopColor="#02755a" />
+          <stop offset="1" stopColor="#dafa82" />
         </linearGradient>
       </defs>
       {Array.from({ length: 28 }, (_, i) => (
@@ -38,50 +44,93 @@ function Contours() {
   );
 }
 function PaceMethodDial() {
+  const stages = [
+    [
+      "Pause",
+      "The price is extended. A pause in additions says nothing about selling an existing holding.",
+    ],
+    ["Watch", "Follow the business while the price is outside an entry zone."],
+    [
+      "Start small",
+      "The price is in the first qualifying zone. Check cash and position limits before adding.",
+    ],
+    [
+      "Build",
+      "A deeper price zone calls for another look at earnings and cash flow.",
+    ],
+    [
+      "Deep zone",
+      "The deepest zone still needs a sound business and room in your allocation.",
+    ],
+  ];
+  const [stage, setStage] = useState(2);
   return (
     <div
       className={s.dial}
-      role="img"
+      role="group"
       aria-label="Pace stages P0 through P4, no stock selected"
     >
-      {["Pause", "Watch", "Start small", "Build", "Deep zone"].map(
-        (name, index) => (
-          <div key={name}>
+      <div className={s.steps}>
+        {stages.map(([name], index) => (
+          <button
+            type="button"
+            key={name}
+            aria-pressed={index === stage}
+            aria-label={`P${index} · ${name}`}
+            onClick={() => setStage(index)}
+          >
             <b>P{index}</b>
-            <i />
             <small>{name}</small>
-          </div>
-        ),
-      )}
+          </button>
+        ))}
+      </div>
+      <div className={s.explain} aria-live="polite" aria-atomic="true">
+        <strong>{stages[stage][0]}</strong>
+        <p>{stages[stage][1]}</p>
+      </div>
     </div>
   );
 }
 function ResearchSnapshot() {
   return (
     <div className={s.method} id="product">
+      <svg
+        viewBox="0 0 520 220"
+        preserveAspectRatio="xMaxYMin slice"
+        aria-hidden="true"
+        className={s.ridges}
+      >
+        {Array.from({ length: 30 }, (_, i) => (
+          <path
+            key={i}
+            d={`M${270 + i * 8} -10 C${460 + i * 3} 38 ${262 + i * 8} ${140 - i} 570 ${148 - i * 4}`}
+          />
+        ))}
+      </svg>
       <div className={s.methodTop}>
         <div>
-          <small>Research overview</small>
-          <h2>Inside AURYN</h2>
+          <small>Interactive guide</small>
+          <h2>
+            <Link href="/pace" aria-label="Auryn Pace guide">
+              Auryn Pace <ArrowRight size={21} aria-hidden="true" />
+            </Link>
+          </h2>
         </div>
         <img alt="" src="/auryn-layers.svg" width="120" height="95" />
       </div>
-      <Link href="/pace" className={s.methodRow}>
+      <div className={s.methodRow}>
         <div className={s.methodTitle}>
           <Gauge size={20} aria-hidden="true" />
-          Auryn Pace
-          <ArrowRight size={18} aria-hidden="true" />
+          Explore the five price zones
         </div>
-        <p>Check business strength before reading the price zone.</p>
         <PaceMethodDial />
-      </Link>
+      </div>
       <Link href="/sample#research-preview" className={s.methodRow}>
         <div className={s.methodTitle}>
           <Layers3 size={20} aria-hidden="true" />
           Decision Atlas
           <ArrowRight size={18} aria-hidden="true" />
         </div>
-        <p>See how growth and margins change the valuation.</p>
         <div className={s.three}>
           {["Bear", "Base", "Bull"].map((label, i) => (
             <div key={label}>
@@ -141,28 +190,43 @@ const sections = [
 export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState(0);
-  const header = useRef<HTMLElement>(null),
+  const disclosure = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
+  const hover = useRef<{
+    opened: boolean;
+    timer?: ReturnType<typeof setTimeout>;
+  }>({ opened: false });
+  const cancelClose = useCallback(() => clearTimeout(hover.current.timer), []);
+  const close = useCallback(() => {
+    cancelClose();
+    hover.current.opened = false;
+    setOpen(false);
+  }, [cancelClose]);
   useEffect(() => {
     if (!open) return;
     function dismiss(e: Event) {
-      if (!header.current?.contains(e.target as Node)) setOpen(false);
+      if (!disclosure.current?.contains(e.target as Node)) close();
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape" && !disclosure.current?.contains(e.target as Node))
+        close();
     }
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
     return () => {
+      cancelClose();
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
     };
-  }, [open]);
-  const close = () => setOpen(false);
+  }, [open, close, cancelClose]);
   return (
     <div className={s.opening} data-entry="home">
       <header
         data-public-menu=""
         data-phone-header="home"
         className={s.header}
-        ref={header}
         onKeyDown={(e) => {
           if (open && e.key === "Escape") {
             close();
@@ -186,17 +250,110 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
               Pricing
             </Link>
           </nav>
-          <button
-            type="button"
-            className={s.explore}
-            aria-expanded={open}
-            aria-controls="public-explore"
-            onClick={() => setOpen(!open)}
-            ref={trigger}
+          <div
+            className={s.disclosure}
+            ref={disclosure}
+            onPointerEnter={cancelClose}
+            onBlur={(event) => {
+              if (
+                event.relatedTarget &&
+                !event.currentTarget.contains(event.relatedTarget as Node)
+              )
+                close();
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType !== "mouse" || !open) return;
+              const group = event.currentTarget;
+              cancelClose();
+              hover.current.timer = setTimeout(() => {
+                if (!group.querySelector(":focus-visible")) close();
+              }, 160);
+            }}
           >
-            Explore
-            <ChevronDown size={15} aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              className={s.explore}
+              aria-expanded={open}
+              aria-controls="public-explore"
+              onPointerEnter={(event) => {
+                if (
+                  event.pointerType !== "mouse" ||
+                  event.buttons ||
+                  !window.matchMedia("(hover: hover)").matches
+                )
+                  return;
+                cancelClose();
+                if (!open) {
+                  hover.current.opened = true;
+                  setOpen(true);
+                }
+              }}
+              onClick={() => {
+                cancelClose();
+                if (hover.current.opened) {
+                  hover.current.opened = false;
+                  return;
+                }
+                if (open) close();
+                else setOpen(true);
+              }}
+              ref={trigger}
+            >
+              Explore
+              <ChevronDown size={15} aria-hidden="true" />
+            </button>
+            {open && (
+              <div
+                className={s.mega}
+                id="public-explore"
+                onPointerEnter={cancelClose}
+              >
+                <div
+                  className={s.categories}
+                  role="group"
+                  aria-label="Explore by topic"
+                >
+                  {sections.map(({ name }, index) => (
+                    <button
+                      type="button"
+                      key={name}
+                      aria-pressed={category === index}
+                      onClick={() => setCategory(index)}
+                    >
+                      {name}
+                      <ChevronRight size={15} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+                <nav
+                  className={s.links}
+                  aria-label={sections[category].name + " destinations"}
+                >
+                  {sections[category].links.map(([name, href]) => (
+                    <Link href={href} key={href} onClick={close}>
+                      {name}
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  ))}
+                </nav>
+                <div className={s.featured}>
+                  <small>Method preview · not live data</small>
+                  <Link href="/#pace-public" onClick={close}>
+                    Pace stages
+                  </Link>
+                  <Link href="/#use-cases" onClick={close}>
+                    Research guide
+                  </Link>
+                  <Link href="/methodology" onClick={close}>
+                    Methodology
+                  </Link>
+                  <Link href="/pricing" onClick={close}>
+                    Pricing
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
           <div className={s.navActions}>
             <Link href="/login" onClick={close}>
               Sign in
@@ -206,53 +363,6 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
             </a>
           </div>
         </div>
-        {open && (
-          <div className={s.mega} id="public-explore">
-            <div
-              className={s.categories}
-              role="group"
-              aria-label="Explore by topic"
-            >
-              {sections.map(({ name }, index) => (
-                <button
-                  type="button"
-                  key={name}
-                  aria-pressed={category === index}
-                  onClick={() => setCategory(index)}
-                >
-                  {name}
-                  <ChevronRight size={15} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-            <nav
-              className={s.links}
-              aria-label={sections[category].name + " destinations"}
-            >
-              {sections[category].links.map(([name, href]) => (
-                <Link href={href} key={href} onClick={close}>
-                  {name}
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              ))}
-            </nav>
-            <div className={s.featured}>
-              <small>Method preview · not live data</small>
-              <Link href="/#pace-public" onClick={close}>
-                Pace stages
-              </Link>
-              <Link href="/#use-cases" onClick={close}>
-                Research guide
-              </Link>
-              <Link href="/methodology" onClick={close}>
-                Methodology
-              </Link>
-              <Link href="/pricing" onClick={close}>
-                Pricing
-              </Link>
-            </div>
-          </div>
-        )}
       </header>
       <section
         id="ap-main"
@@ -267,9 +377,8 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
             you own. <em>Find your pace.</em>
           </h1>
           <p>
-            Compare bear, base and bull valuations with Atlas. See how the
-            current price fits your plan with Pace, then track your holdings in
-            one place.
+            See what drives a business, compare three valuations with Atlas, and
+            use Pace to put the share price in context.
           </p>
           <div className={s.actions} data-start-actions="">
             <Link href="/login?mode=signup">

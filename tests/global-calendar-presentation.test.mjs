@@ -92,3 +92,26 @@ test("preview limitation remains visible outside collapsed details", () => {
   const html = render();
   assert.match(html, /<p class="notice"[^>]*>Limited provider preview/);
 });
+
+test("daily schedule keeps only populated days and exposes issuer, session and status directly", () => {
+  const saved = data;
+  try {
+    data = {
+      ...saved,
+      preview: false,
+      windowEnd: calendar.earningsWindow(7).to,
+    };
+    const html = render();
+    assert.equal((html.match(/class="dayTile"/g) || []).length, 1);
+    const row = html.match(
+      /<a [^>]*href="\/research\/ABC[^"]*"[^>]*>[\s\S]*?<\/a>/,
+    )?.[0];
+    assert.ok(row);
+    assert.match(row, />Example</);
+    assert.match(row, />Before open</);
+    assert.match(row, />Confirmed · Q1</);
+    assert.doesNotMatch(row, /title=/);
+  } finally {
+    data = saved;
+  }
+});

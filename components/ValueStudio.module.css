@@ -180,16 +180,16 @@
 }
 
 .studio .valuationLead {
-  padding: clamp(16px, 2vw, 26px);
+  padding: clamp(14px, 1.55vw, 23px);
   background: linear-gradient(
     118deg,
-    color-mix(in srgb, #7863da 8%, var(--card)),
+    color-mix(in srgb, var(--signature) 6%, var(--card)),
     var(--card) 61%
   );
 }
 .studio .valuationLead > header {
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 .valuationBody {
   display: grid;
@@ -253,7 +253,7 @@
   background: color-mix(in srgb, #e56373 10%, var(--card));
 }
 .studio .scroll [data-case="base"] {
-  background: color-mix(in srgb, #8c67e0 10%, var(--card));
+  background: color-mix(in srgb, #d0ad50 14%, var(--card));
 }
 .studio .scroll [data-case="bull"] {
   background: color-mix(in srgb, #14a78d 10%, var(--card));
@@ -275,4 +275,25 @@
     padding-inline: 4px;
     white-space: normal;
   }
+}
+
+.studio .valuationLead > header h2 {
+  font-size: 22px;
+  font-weight: 720;
+  letter-spacing: -0.035em;
+}
+.studio .valuationLead > header b {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 15px;
+}
+.studio .valuationBody .modelEvidence p {
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+.studio .valuationBody .scenarios h3,
+.studio .valuationBody .modelEvidence h3 {
+  font-weight: 720;
+  letter-spacing: -0.016em;
 }

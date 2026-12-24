@@ -2,7 +2,7 @@
 import { useState, useMemo, useId } from "react";
 import { pricePace, formingAtClose } from "@/lib/price-pace";
 import { adaptiveSettledBars } from "@/lib/accumulation-policy-v7";
-import { referenceAtlas } from "@/lib/reference-atlas";
+import type { aurynDecision } from "@/lib/auryn-decision";
 import { atlasTrends } from "@/lib/atlas-trends";
 import { dateLabel, amount, percent } from "@/lib/format";
 import type { Research } from "@/lib/types";
@@ -89,16 +89,17 @@ export function PricePace({
     if (next !== cursor) setCursor(next);
   };
   const developing = formingAtClose(forming, selected.time, points[last].time);
-  const status =
-    dateLabel(selected.time) +
-    " · " +
-    money(selected.close) +
-    " · " +
-    (developing !== null
+  const zoneStatus =
+    developing !== null
       ? "P" + developing + " provisional"
       : selected.level === null
         ? "No confirmed zone"
-        : "P" + selected.level + " confirmed " + dateLabel(selected.asOf));
+        : "P" + selected.level + " confirmed " + dateLabel(selected.asOf);
+  const status = [
+    dateLabel(selected.time),
+    money(selected.close),
+    zoneStatus,
+  ].join(" · ");
   return (
     <section className={s.plot} aria-label="Price and confirmed Pace history">
       <div className={s.top}>
@@ -122,7 +123,11 @@ export function PricePace({
           ))}
         </div>
       </div>
-      <div className={s.readout}>{status}</div>
+      <div className={s.readout}>
+        <strong>{money(selected.close)}</strong>
+        <span>{dateLabel(selected.time)}</span>
+        <span>{zoneStatus}</span>
+      </div>
       <div
         className={s.field}
         role="slider"
@@ -167,10 +172,10 @@ export function PricePace({
               />
             </linearGradient>
           </defs>
-          {[0, 50, 100, 150, 200].map((v) => (
+          {(max === min ? [max] : [max, (min + max) / 2, min]).map((v) => (
             <path
               key={v}
-              d={"M0 " + v + "H1000"}
+              d={"M0 " + y(v) + "H1000"}
               stroke="var(--price-grid)"
               vectorEffect="non-scaling-stroke"
             />
@@ -210,7 +215,7 @@ export function PricePace({
                 data-zone={run.level ?? "none"}
                 style={{ width: right - left + "%" }}
               >
-                {right - left >= 10 && run.level !== null
+                {right - left >= 15 && run.level !== null
                   ? "P" + run.level
                   : ""}
               </span>
@@ -222,21 +227,28 @@ export function PricePace({
         <span>{dateLabel(points[0].time)}</span>
         <span>{dateLabel(points[last].time)}</span>
       </div>
+      <p className={s.caption}>
+        {weekly ? "Weekly" : "Monthly"} zones update after the period closes.
+        {runs.some((run) => run.level == null)
+          ? " Stripes mark missing readings."
+          : ""}
+      </p>
     </section>
   );
 }
 
-export function BehindReading({ r }: { r: Research }) {
-  const m = useMemo(() => referenceAtlas(r), [r]);
+export function BehindReading({
+  r,
+  decision,
+}: {
+  r: Research;
+  decision: ReturnType<typeof aurynDecision>;
+}) {
   const trend = useMemo(() => atlasTrends(r).Revenue, [r]);
-  const target = m.targetComparison;
-  const b = m.brief;
+  const b = decision.brief;
   const crypto = r.company.assetType === "crypto";
-  const price =
-    target && target.referenceStatus === "current" ? target.change : null;
   return (
     <section className={s.behind} aria-label="Behind the reading">
-      <h3>Behind the reading</h3>
       <div>
         <article>
           <span>{crypto ? "Momentum" : "Revenue growth"}</span>
@@ -265,19 +277,12 @@ export function BehindReading({ r }: { r: Research }) {
           )}
         </article>
         <article>
-          <span>{target ? "Analyst target" : "Drawdown"}</span>
-          <strong>
-            {target
-              ? amount(target.target, r.quote.currency)
-              : percent(b.accumulation.drawdown)}
-          </strong>
+          <span>Drawdown</span>
+          <strong>{percent(b.accumulation.drawdown)}</strong>
           <small>
-            {target
-              ? (price == null
-                  ? ""
-                  : percent(price, true) + " vs reference · ") +
-                dateLabel(target.asOf)
-              : "Last completed month"}
+            {b.accumulation.date
+              ? dateLabel(b.accumulation.date)
+              : "No completed monthly reading"}
           </small>
         </article>
         <article>

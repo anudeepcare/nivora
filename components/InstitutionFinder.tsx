@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useResource } from "./Session";
 import InstitutionDetail from "./InstitutionDetail";
 import type { InstitutionPage } from "@/lib/institution-directory";
@@ -45,6 +45,15 @@ export default function InstitutionFinder({
     key(unique.displayName) === key(query.q)
       ? unique.cik
       : "");
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (active) panel.current?.focus();
+  }, [active]);
+  function search(name: string) {
+    setDraft(name);
+    setQuery({ q: name, offset: 0, quarter: "" });
+    setSelected("");
+  }
   return (
     <details
       className={styles.finder}
@@ -56,9 +65,14 @@ export default function InstitutionFinder({
       </summary>
       {open && (
         <>
-          <p>
-            Ranked by the value of reported equities in quarterly 13F filings.
-          </p>
+          <div className={styles.kicker}>
+            <h3>Featured managers</h3>
+            {(query.q || selected) && (
+              <button type="button" onClick={() => search("")}>
+                View all institutions
+              </button>
+            )}
+          </div>
           <div
             className={styles.featured}
             aria-label="Featured manager searches"
@@ -74,14 +88,14 @@ export default function InstitutionFinder({
               <button
                 key={firm}
                 type="button"
-                onClick={() => {
-                  setDraft(firm);
-                  setQuery({ q: firm, offset: 0, quarter: "" });
-                  setSelected("");
-                }}
+                onClick={() => search(firm)}
                 aria-pressed={query.q === firm}
               >
-                <span className={styles.initials} data-color={i % 3}>
+                <span
+                  className={styles.initials}
+                  data-color={i}
+                  aria-hidden="true"
+                >
                   {manager
                     .split(" ")
                     .slice(0, 2)
@@ -90,48 +104,60 @@ export default function InstitutionFinder({
                 </span>
                 <span>
                   <strong>{manager}</strong>
-                  {firm !== manager && <small>{firm}</small>}
+                  <small>{firm === manager ? "Holding company" : firm}</small>
                 </span>
                 <span aria-hidden="true">↗</span>
               </button>
             ))}
           </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setQuery({ q: draft.trim(), offset: 0, quarter: "" });
-              setSelected("");
-            }}
-          >
-            <label>
-              Institution name
-              <input
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                maxLength={100}
-                placeholder="Search institutions"
-              />
-            </label>
-            <button className="btn" type="submit">
-              Search
-            </button>
-          </form>
+          <div className={styles.directoryBar}>
+            <div>
+              <h3>{active ? "Selected filings" : "Institution directory"}</h3>
+              <p>
+                {active
+                  ? "Reported positions and history"
+                  : "Ranked by reported equity value"}
+              </p>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                search(draft.trim());
+              }}
+            >
+              <label>
+                <span className="sr-only">Institution name</span>
+                <input
+                  type="search"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  maxLength={100}
+                  placeholder="Search institutions"
+                />
+              </label>
+              <button className="btn" type="submit">
+                Search
+              </button>
+            </form>
+          </div>
           {active && (
             <section
               className={styles.detail}
               aria-label="Selected institution"
+              key={active}
+              tabIndex={-1}
+              ref={panel}
             >
               <div className={styles.detailHead}>
                 <strong>Institution holdings</strong>
                 <button
                   className="btn"
                   onClick={() => {
-                    setSelected("");
-                    setDraft("");
-                    setQuery({ q: "", offset: 0, quarter: "" });
+                    if (selected) setSelected("");
+                    else search("");
                   }}
                 >
-                  Close
+                  {selected ? "Back to results" : "Close"}
                 </button>
               </div>
               <InstitutionDetail key={active} cik={active} />
@@ -145,10 +171,10 @@ export default function InstitutionFinder({
             </p>
           ) : (
             r.data &&
-            (!active || r.data.institutions.length > 1) && (
+            !active && (
               <>
                 {r.data.returnedCount > 0 && (
-                  <p>
+                  <p className={styles.metadata}>
                     {r.data.quarter} · {r.data.offset + 1}–
                     {r.data.offset + r.data.returnedCount} of{" "}
                     {r.data.totalCount?.toLocaleString() ?? "unknown"}{" "}
@@ -156,7 +182,9 @@ export default function InstitutionFinder({
                   </p>
                 )}
                 {r.data.institutions.length === 0 ? (
-                  <p>No matching institutions returned.</p>
+                  <p role="status">
+                    No match for this institution. Try part of the firm name.
+                  </p>
                 ) : (
                   <div
                     className={styles.results}
@@ -176,7 +204,7 @@ export default function InstitutionFinder({
                         </tr>
                       </thead>
                       <tbody>
-                        {r.data.institutions.map((i) => (
+                        {r.data.institutions.map((i, index) => (
                           <tr key={i.cik} data-selected={selected === i.cik}>
                             <th scope="row">
                               <button
@@ -184,7 +212,13 @@ export default function InstitutionFinder({
                                 onClick={() => setSelected(i.cik)}
                                 aria-pressed={selected === i.cik}
                               >
-                                {i.displayName}
+                                <span
+                                  className={styles.ordinal}
+                                  aria-hidden="true"
+                                >
+                                  {query.offset + index + 1}
+                                </span>
+                                <span>{i.displayName}</span>
                               </button>
                             </th>
                             <td>
@@ -195,11 +229,11 @@ export default function InstitutionFinder({
                             <td>{i.holdingsCount?.toLocaleString() ?? "—"}</td>
                             <td>
                               <button
-                                className={styles.name}
+                                className={styles.open}
                                 aria-label={"View holdings: " + i.displayName}
                                 onClick={() => setSelected(i.cik)}
                               >
-                                ↗
+                                <span>Holdings</span> ↗
                               </button>
                             </td>
                           </tr>

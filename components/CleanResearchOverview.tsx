@@ -407,13 +407,15 @@ export default function CleanResearchOverview({
           <button
             type="button"
             className={s.pace}
+            data-pace-hero=""
             onClick={() => onTab("Pace")}
           >
             <span className={s.eyebrow}>
-              <img src="/pace-diamond.svg" width="17" height="17" alt="" /> Pace
-              · entry timing
+              <i aria-hidden="true" />
+              Pace · entry timing
             </span>
             <strong>{a.actionLabels.entry}</strong>
+            <small>{a.brief.business.title}</small>
             <span
               className={s.paceTrack}
               aria-label={
@@ -433,18 +435,19 @@ export default function CleanResearchOverview({
               ))}
             </span>
             <span className={s.paceMeta}>
-              {a.paceState === "forming" ? "Provisional · " : ""}
-              {a.pace == null
-                ? "No zone"
-                : `Technical zone P${a.pace} · ${PACE_LEVELS[a.pace]}`}
+              <b>
+                {a.pace == null
+                  ? "No zone"
+                  : `Technical zone P${a.pace} · ${PACE_LEVELS[a.pace]}`}
+              </b>
+              {a.paceState === "forming" ? " · Provisional" : ""}
               {a.actionLabels.holding !== a.actionLabels.entry &&
                 " · Holder: " + a.actionLabels.holding}
             </span>
-            <small>
-              {a.brief.business.title}
-              {a.paceDate ? " · " + dateLabel(a.paceDate) : ""}
-            </small>
-            <ChevronRight size={15} className={s.chevron} />
+            <span className={s.paceDate}>
+              {a.paceDate && dateLabel(a.paceDate)}
+              <ArrowUpRight size={19} aria-hidden="true" />
+            </span>
           </button>
           {!crypto && (
             <>

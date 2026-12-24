@@ -118,11 +118,10 @@ export default function InstitutionDetail({ cik }: { cik: string }) {
           <details>
             <summary>Source & comparison basis</summary>
             <p>
-              Source: SentiSense institutional 13F records. Quarter-over-quarter
-              changes are shown only for comparable filings. Estimated flow uses
-              quarter-end snapshots, not reported cash transactions; changes in
-              equity value also include price moves. Retrieved{" "}
-              {r.data?.retrievedAt}.
+              Institutional 13F records. Quarter-over-quarter changes are shown
+              only for comparable filings. Estimated flow uses quarter-end
+              snapshots, not reported cash transactions; changes in equity value
+              also include price moves. Retrieved {r.data?.retrievedAt}.
             </p>
           </details>
         </>

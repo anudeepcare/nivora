@@ -266,6 +266,7 @@ test("public navigation opens accessibly, closes on Escape, and closes after a d
   let cursor = 0;
   const PublicOpening = loadPlaid({
     ...React,
+    useCallback: (callback) => callback,
     useEffect: () => {},
     useRef: () => ({ current: { focus() {} } }),
     useState: () => {

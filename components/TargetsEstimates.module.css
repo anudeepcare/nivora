@@ -803,11 +803,12 @@
   max-height: 220px;
 }
 .forecastGrid {
-  align-items: start;
-  gap: 12px;
+  align-items: stretch;
+  gap: 16px;
 }
 .forecastDesk {
   gap: 12px;
+  margin-top: 0;
 }
 .forecastPane,
 .forecastDetails {

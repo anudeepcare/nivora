@@ -66,7 +66,9 @@ export function PriceChart({
       palette.getPropertyValue("--muted").trim() ||
       (theme === "dark" ? "#a8b9c5" : "#5e6e79");
     // Blue identifies observed price, not a bullish/bearish judgment.
-    const accent = theme === "dark" ? "#75a7ff" : "#3268c8";
+    const accent =
+      palette.getPropertyValue("--observed-price").trim() ||
+      (theme === "dark" ? "#75a7ff" : "#3268c8");
     const grid =
       palette.getPropertyValue("--line").trim() ||
       (theme === "dark" ? "#2a3b47" : "#e2e7ec");

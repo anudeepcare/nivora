@@ -96,6 +96,18 @@ test("real R65 Overview renders decision, model eligibility, analyst target and 
     ])
       assert.ok(html.includes(key), key);
     assert.doesNotMatch(html, /NaN|Infinity|undefined/);
+    const hero = html.match(/<button[^>]*data-pace-hero=""[\s\S]*?<\/button>/)?.[0] ?? "";
+    assert.deepEqual(
+      [...hero.matchAll(/data-level="([0-4])"/g)].map((m) => m[1]),
+      ["0", "1", "2", "3", "4"],
+    );
+    const selected = [...hero.matchAll(/data-active="true" data-level="([0-4])"/g)];
+    if (hero.includes("Pace zone unavailable")) {
+      assert.equal(selected.length, 0);
+    } else {
+      assert.equal(selected.length, 1);
+      assert.ok(hero.includes("Current technical zone P" + selected[0][1]));
+    }
     assert.equal(
       (html.match(/aria-label="Financial reporting period"/g) || []).length,
       1,
@@ -113,6 +125,9 @@ test("real public opening displays original brand and actionable sign-in/signup/
   assert.match(html, /\/login\?mode=signup/);
   assert.match(html, /href="\/login"/);
   assert.match(html, /Pace stages P0 through P4, no stock selected/);
+  const stages = [...html.matchAll(/<button[^>]*aria-label="P[0-4] · [^"]*"[^>]*>/g)];
+  assert.equal(stages.length, 5);
+  assert.equal(stages.filter(([tag]) => tag.includes('aria-pressed="true"')).length, 1);
   assert.doesNotMatch(html,/\$\d|\+\d+%/);
   assert.match(html, /href="\/sample#research-preview"/);
   for (const label of [
