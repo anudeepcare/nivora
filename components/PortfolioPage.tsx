@@ -224,40 +224,49 @@ export function Portfolio() {
       </div>
       <Coverage state={state} />
       {focus === "Holdings" && model.allocations.length > 0 && (
-        <section className="studio-allocation">
-          <header>
-            <h2>Largest allocations</h2>
-            <button
-              className="text-link"
-              onClick={() => setFocus("Allocation")}
-            >
-              Full allocation <ArrowUpRight size={14} />
-            </button>
-          </header>
-          <div className="studio-allocation-bars">
-            {model.allocations.slice(0, 5).map((a, i) => (
-              <Link key={a.symbol} href={researchLink(a.symbol, prefix)}>
-                <div>
-                  <b>{a.symbol}</b>
-                  <span>{percent(a.weight)}</span>
-                </div>
-                <i
-                  style={{
-                    width: a.weight + "%",
-                    background: [
-                      "#7161c5",
-                      "#2d998f",
-                      "#b98b45",
-                      "#507da8",
-                      "#897bb5",
-                    ][i],
-                  }}
-                />
-              </Link>
-            ))}
-          </div>
-          <small>Priced investments only, excluding cash.</small>
-        </section>
+        <div className="studio-portfolio-first">
+          <section
+            className="studio-portfolio-performance"
+            aria-label="Current holdings price performance"
+          >
+            <header className="studio-head">
+              <div>
+                <h2>Performance</h2>
+                <small>Current holdings at historical prices</small>
+              </div>
+              <button
+                className="text-link"
+                onClick={() => {
+                  setHistoryOpened(true);
+                  setFocus("Performance");
+                }}
+              >
+                Account history <ArrowUpRight size={14} />
+              </button>
+            </header>
+            <ApprovedPortfolioChart
+              positions={positions}
+              quotes={quotes.data}
+              compact
+            />
+          </section>
+          <section
+            className="studio-allocation"
+            aria-label="Largest investment allocations"
+          >
+            <header>
+              <h2>Allocation</h2>
+              <button
+                className="text-link"
+                onClick={() => setFocus("Allocation")}
+              >
+                Full allocation <ArrowUpRight size={14} />
+              </button>
+            </header>
+            <AllocationDial items={model.allocations} />
+            <small>Priced investments only, excluding cash.</small>
+          </section>
+        </div>
       )}
       <div className={reference.grid} data-portfolio-layout="reference">
         <section

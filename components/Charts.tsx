@@ -398,11 +398,13 @@ export function MiniChart({
   color = "blue",
   bars = false,
   labels = [],
+  ariaLabel = "Reported financial trend; exact values in the statements view",
 }: {
   values: (number | null)[];
   color?: string;
   bars?: boolean;
   labels?: string[];
+  ariaLabel?: string;
 }) {
   const valid = values.filter(
     (v): v is number => typeof v === "number" && Number.isFinite(v),
@@ -417,11 +419,7 @@ export function MiniChart({
     step = 260 / Math.max(1, values.length - 1);
   return (
     <div className={`mini-chart ${color}`}>
-      <svg
-        viewBox="0 0 280 96"
-        role="img"
-        aria-label="Reported financial trend; exact values in the statements view"
-      >
+      <svg viewBox="0 0 280 96" role="img" aria-label={ariaLabel}>
         {bars
           ? values.map((v, i) =>
               v == null ? null : (

@@ -41,7 +41,9 @@ export function orderedEstimateRange(
 }
 export function targetsEstimates(r: Research) {
   const now = Date.parse(r.priceObservedAt ?? r.retrievedAt);
-  const stamp = Date.parse(r.evidence?.updatedAt ?? "");
+  const estimateObservedAt =
+    r.evidence?.estimateObservation?.observedAt ?? r.evidence?.updatedAt;
+  const stamp = Date.parse(estimateObservedAt ?? "");
   const fresh =
     Number.isFinite(now) &&
     Number.isFinite(stamp) &&
@@ -109,7 +111,9 @@ export function targetsEstimates(r: Research) {
     consensus: consensusOutlook(r),
     targetAnalysts: null,
     estimates: rows,
-    asOf: fresh ? r.evidence!.updatedAt : null,
+    asOf: fresh ? (estimateObservedAt ?? null) : null,
+    source:
+      r.evidence?.estimateObservation?.source ?? r.evidence?.source ?? null,
     estimatesReason: !fresh
       ? "A current, dated estimate dataset is unavailable."
       : "No annual estimates with valid fiscal dates and a known reporting currency are available.",

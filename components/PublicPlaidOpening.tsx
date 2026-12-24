@@ -1,7 +1,7 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, Layers3, Gauge, ChartNoAxesCombined } from "lucide-react";
 import s from "./PublicPlaidOpening.module.css";
 function Contours() {
   return (
@@ -30,126 +30,77 @@ function Contours() {
     </svg>
   );
 }
-function PaceMethodDial() {
-  const shades = ["#d2c7ee", "#b9c7fa", "#a5cdfa", "#9bdceb", "#8ee6db"];
-  const polar = (radius: number, degrees: number) => {
-    const a = (degrees * Math.PI) / 180;
-    return [180 + radius * Math.cos(a), 151 + radius * Math.sin(a)];
-  };
+function ResearchSnapshot() {
   return (
-    <svg
-      className={s.paceDial}
-      viewBox="0 0 360 264"
-      role="img"
-      aria-label="Pace stages P0 through P4, no stock selected"
-    >
-      <circle className={s.dialFace} cx="180" cy="151" r="93" />
-      {shades.map((color, index) => {
-        const start = 142 + index * 54;
-        const [x1, y1] = polar(117, start);
-        const [x2, y2] = polar(117, start + 43);
-        const [tx, ty] = polar(117, start + 21.5);
-        return (
-          <g key={color}>
-            <path
-              d={`M ${x1} ${y1} A 117 117 0 0 1 ${x2} ${y2}`}
-              fill="none"
-              stroke={color}
-              strokeWidth="29"
-              strokeLinecap="round"
-            />
-            <text x={tx} y={ty + 5} textAnchor="middle" className={s.dialStage}>
-              P{index}
-            </text>
-          </g>
-        );
-      })}
-      <text x="180" y="147" textAnchor="middle" className={s.dialWord}>
-        Pace
-      </text>
-      <text x="180" y="173" textAnchor="middle" className={s.dialCaption}>
-        FIVE PRICE ZONES
-      </text>
-    </svg>
-  );
-}
-function MethodPreview({ kind }: { kind: string }) {
-  return (
-    <div className={s.preview}>
-      <small>Method preview · not live data</small>
-      {kind === "Atlas" ? (
-        <>
-          <strong>Understand value at a glance.</strong>
-          <div className={s.heroExampleQuote}>
-            <span>Illustrative reference price</span>
-            <b>$100.00</b>
-            <span>Atlas model relative</span>
-            <b>+26%</b>
+    <div className={s.snapshot}>
+      <div className={s.snapshotTop}>
+        <div>
+          <small>Illustrative company · not market data</small>
+          <strong>Research overview</strong>
+        </div>
+        <div>
+          <small>Reference price</small>
+          <b>$100.00</b>
+        </div>
+      </div>
+      <div className={s.snapshotRead}>
+        <div className={s.atlasRead}>
+          <Layers3 size={18} aria-hidden="true" />
+          <div>
+            <small>Atlas model</small>
+            <strong>Undervalued</strong>
           </div>
-          <div className={s.range}>
-            {[
-              ["Bear", "$78"],
-              ["Base", "$126"],
-              ["Bull", "$164"],
-            ].map(([label, value]) => (
-              <span key={label}>
-                <i />
-                {label}
-                <b>{value}</b>
-              </span>
-            ))}
+          <b>+26%</b>
+        </div>
+        <div className={s.paceRead}>
+          <Gauge size={18} aria-hidden="true" />
+          <div>
+            <small>Pace</small>
+            <strong>Start small</strong>
           </div>
-          <p>
-            Fictional values illustrate the model display; not investment data.
-          </p>
-        </>
-      ) : kind === "Pace" ? (
-        <>
-          <PaceMethodDial />
-          <p>Pause → watch → accumulate</p>
-          <small>Price zones depend on business checks</small>
-        </>
-      ) : kind === "Portfolio" ? (
-        <>
-          <strong>Your account, in context</strong>
-          <div className={s.compare}>
-            {["Portfolio", "S&P 500", "Nasdaq 100"].map((v) => (
-              <span key={v}>{v}</span>
-            ))}
+          <b>P2</b>
+        </div>
+      </div>
+      <div className={s.snapshotCases}>
+        {[
+          ["Bear", "$78", "−22%", "bear"],
+          ["Base", "$126", "+26%", "base"],
+          ["Bull", "$164", "+64%", "bull"],
+        ].map(([label, value, move, tone]) => (
+          <div key={label} data-tone={tone}>
+            <span>{label}</span>
+            <b>{value}</b>
+            <small>{move}</small>
           </div>
-          <p>Compare returns over the same dates.</p>
-        </>
-      ) : kind === "Radar" ? (
-        <>
-          <strong>What deserves a closer look?</strong>
-          {["Price conditions", "Business evidence", "Upcoming events"].map(
-            (v) => (
-              <div className={s.row} key={v}>
-                <span>{v}</span>
-                <ArrowRight size={16} />
-              </div>
-            ),
-          )}
-        </>
-      ) : (
-        <>
-          <strong>Start with your criteria</strong>
-          <div className={s.filters}>
-            {["Sector", "Market cap", "Valuation"].map((v) => (
-              <span key={v}>
-                {v}
-                <ChevronDown size={13} />
-              </span>
-            ))}
-          </div>
-          <p>Filter available records. Inspect the evidence.</p>
-        </>
-      )}
+        ))}
+      </div>
+      <div className={s.snapshotMetrics}>
+        <div>
+          <span>Revenue growth</span>
+          <b>+14.8%</b>
+        </div>
+        <div>
+          <span>Operating margin</span>
+          <b>24.6%</b>
+        </div>
+        <div>
+          <span>Free cash flow</span>
+          <b>$2.1B</b>
+        </div>
+      </div>
+      <div className={s.snapshotConsensus}>
+        <ChartNoAxesCombined size={17} aria-hidden="true" />
+        <span>Separate analyst target</span>
+        <b>$132</b>
+      </div>
+      <Link className={s.snapshotLink} href="/sample#research-preview">
+        Explore the full research walkthrough{" "}
+        <ArrowRight size={16} aria-hidden="true" />
+      </Link>
     </div>
   );
 }
 export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
-  const [heroView, setHeroView] = useState("Atlas");
   return (
     <>
       <div className={s.opening} data-entry="home">
@@ -179,11 +130,12 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
           <Contours />
           <div data-studio-hero-copy="">
             <h1 id="ap-hero-heading">
-              Stock research, <em>without the noise.</em>
+              Know the business. <em>Know the value.</em>
             </h1>
             <p className={s.heroDescription}>
-              Check company financials, fair-value assumptions, entry timing and
-              your portfolio in one clear workspace.
+              Research stocks, estimate fair value with Atlas, and evaluate
+              entry timing with Pace. Connect the evidence to your portfolio in
+              one workspace.
             </p>
             <div data-start-actions="">
               <Link href="/login?mode=signup">
@@ -205,25 +157,9 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
             <div className={s.showcaseHeader}>
               <img src="/icon.svg" width="28" height="28" alt="" />
               <b>AURYN</b>
-              <small className={s.showcaseTag}>Interactive product tour</small>
+              <small className={s.showcaseTag}>Sample workspace</small>
             </div>
-            <div
-              className={s.showcaseTabs}
-              role="group"
-              aria-label="Explore AURYN capabilities"
-            >
-              {["Atlas", "Pace", "Portfolio", "Radar"].map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={heroView === name}
-                  onClick={() => setHeroView(name)}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-            <MethodPreview kind={heroView} />
+            <ResearchSnapshot />
             <div className={s.showcaseFooter}>
               <img src="/auryn-prism-01.svg" width="54" height="34" alt="" />
               <span>Business · Value · Timing</span>

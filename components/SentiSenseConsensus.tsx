@@ -52,6 +52,7 @@ export default function SentiSenseConsensus({
             ? "Checking instrument type…"
             : "Instrument type is not confirmed. Analyst evidence is withheld rather than treating a fund as a company."}
         </p>
+        {!profile.loading && fallback && <div>{fallback}</div>}
         {!profile.loading && (
           <button type="button" className="button" onClick={profile.refresh}>
             Retry instrument check
@@ -158,8 +159,8 @@ export default function SentiSenseConsensus({
       className={`${s.workspace} ${layout.container}`}
       aria-label="Analyst consensus"
     >
-      <h3>Analyst target range</h3>
-      <p className={s.caption}>Analyst estimates exclude AURYN scenarios.</p>
+      <h3>Analyst targets</h3>
+      <p className={s.caption}>SentiSense · independent of Atlas</p>
       {r.loading ? (
         <p role="status">Loading analyst coverage…</p>
       ) : r.error && !fallback ? (
@@ -180,15 +181,6 @@ export default function SentiSenseConsensus({
         </p>
       ) : (
         <>
-          {typeof data.targetMean === "number" && (
-            <details>
-              <summary>How to read the range</summary>
-              <p className={s.caption}>
-                A recent price drop can widen the gap to a target. Check the
-                estimate date and the earnings needed to support it.
-              </p>
-            </details>
-          )}
           {result?.isPreview && (
             <p>
               Limited provider preview. This is not complete analyst coverage.
@@ -284,8 +276,10 @@ export default function SentiSenseConsensus({
             ))}
           </div>
           <p className={s.caption}>
-            Target publishers: {value(data.numberOfAnalysts)}. Targets are
-            opinions, not live prices. Evidence date:{" "}
+            Target publishers: {value(data.numberOfAnalysts)}.{" "}
+            {typeof data.currency !== "string" &&
+              "Target currency not supplied. "}{" "}
+            Evidence date:{" "}
             {result?.asOf ? dateLabel(result.asOf) : "not supplied"}. Retrieved{" "}
             {dateLabel(result?.retrievedAt)}.
             <Help label="Analyst range source and comparability">

@@ -622,3 +622,202 @@
     align-items: center;
   }
 }
+
+/* Forecasts: one coherent reading surface instead of nested tabs and duplicate estimates. */
+.forecastDesk {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 14px 0;
+}
+.forecastGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.forecastPane,
+.forecastDetails {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.forecastPane :global(.analyst-workspace) {
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  margin: 0 !important;
+}
+.forecastPane :global(.analyst-opinions) {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 8px !important;
+}
+.forecastPane :global(.analyst-opinions header p) {
+  display: none;
+}
+.forecastPane :global(.analyst-summary) {
+  gap: 8px !important;
+}
+.forecastPane :global(.analyst-workspace p) {
+  line-height: 1.45;
+}
+.forecastDetails summary {
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 32px;
+}
+.forecastPane .tableWrap th,
+.forecastPane .tableWrap td {
+  padding: 10px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.forecastPane .tableWrap td {
+  text-align: right;
+}
+.forecastPane .tableWrap thead th:not(:first-child) {
+  text-align: right;
+}
+@media (max-width: 840px) {
+  .forecastGrid {
+    grid-template-columns: 1fr;
+  }
+  .forecastPane,
+  .forecastDetails {
+    padding: 12px;
+  }
+  .forecastDesk {
+    gap: 10px;
+  }
+}
+
+.historyPlot {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.historyPlot .subhead {
+  margin-bottom: 3px;
+}
+.historyPlot :global(.mini-chart) {
+  max-height: 170px;
+  min-height: 100px;
+}
+.historyPlot :global(svg) {
+  width: 100%;
+  height: 150px;
+}
+.plotEndpoints {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.estimatesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 15px;
+}
+.estimateChart {
+  min-width: 0;
+  background: color-mix(in srgb, var(--card) 94%, #7562bd);
+  border-radius: 10px;
+  padding: 12px;
+}
+.estimateChart h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.estimateChart strong {
+  display: block;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.estimateChart small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.estimateChart :global(svg) {
+  height: 120px;
+  width: 100%;
+}
+@media (max-width: 560px) {
+  .estimatesGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* A shared-price-axis target view, not a forecast curve. */
+.forecastGrid {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+.forecastPane .historyPlot .targetChart {
+  width: 100%;
+  height: auto;
+  max-height: 270px;
+  color: var(--muted);
+  overflow: visible;
+}
+.chartLegend {
+  display: flex;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding-block: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.chartLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chartLegend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.chartFootnote {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+@media (max-width: 840px) {
+  .forecastGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.forecastGrid[data-ratings-available="false"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.forecastGrid[data-ratings-available="false"] .forecastPane .targetChart {
+  max-height: 220px;
+}
+.forecastGrid {
+  align-items: start;
+  gap: 12px;
+}
+.forecastDesk {
+  gap: 12px;
+}
+.forecastPane,
+.forecastDetails {
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+.estimateChart {
+  padding: 10px;
+  background: color-mix(in srgb, var(--card) 97%, #7562bd);
+}
+.estimateChart :global(svg) {
+  height: 100px;
+}

@@ -22,8 +22,8 @@ export default function AnalystTargets({
           No current, usable analyst target is available in the supplied data.
         </p>
         <small>
-          AURYN scenarios below are a separate calculation; they do not fill
-          missing analyst coverage.
+          Atlas valuation is calculated separately; it does not fill missing
+          analyst coverage.
         </small>
       </section>
     ) : null;

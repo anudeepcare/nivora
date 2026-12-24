@@ -143,3 +143,28 @@
     padding: 12px;
   }
 }
+.studio .panel {
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+.studio .panel header {
+  margin-bottom: 10px;
+}
+.studio .panel header h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.studio .panel h3 {
+  font-size: 14px;
+  margin: 10px 0 7px;
+}
+.studio .ratios {
+  gap: 4px 14px;
+}
+.studio .ratios > div {
+  padding: 8px 0;
+}
+.studio .ratios .metricNote {
+  font-size: 11px;
+  line-height: 1.35;
+}

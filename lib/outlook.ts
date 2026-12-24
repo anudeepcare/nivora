@@ -182,7 +182,8 @@ export function researchOutlook(
       "The listing needs matching reporting currency and reconciled market-cap/share/price evidence before constructing per-share scenarios. " +
         listing.detail,
     );
-  const updated = Date.parse(e.updatedAt ?? "");
+  const estimateObservedAt = e.estimateObservation?.observedAt ?? e.updatedAt;
+  const updated = Date.parse(estimateObservedAt ?? "");
   if (
     !Number.isFinite(updated) ||
     updated > now + 86400000 ||
@@ -536,7 +537,7 @@ export function researchOutlook(
         ? estimate.period.toUpperCase()
         : `FY${estimate.date.slice(0, 4)}`,
       end: estimate.date,
-      asOf: e.updatedAt!,
+      asOf: estimateObservedAt!,
       currency: r.quote.currency,
       analysts: estimate.analysts,
       forwardPE: 0,
@@ -720,7 +721,7 @@ export function researchOutlook(
       ? estimate.period.toUpperCase()
       : `FY${estimate.date.slice(0, 4)}`,
     end: estimate.date,
-    asOf: e.updatedAt!,
+    asOf: estimateObservedAt!,
     currency: r.quote.currency,
     analysts: estimate.analysts,
     forwardPE,

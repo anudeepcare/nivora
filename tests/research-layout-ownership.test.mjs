@@ -14,7 +14,7 @@ test("research disclosures retain facts without a repeated top-level metric stri
 test("Events uses the same direct child grid owner as its source and earnings layout", () => {
   const news = source.slice(
     source.indexOf('{tab === "News"'),
-    source.indexOf('{tab === "Advanced"'),
+    source.indexOf('{tab === "Advanced" && (', source.indexOf('{tab === "News" && (')),
   );
   assert.match(news, /<EventsLens/);
   const direct = fs.readFileSync("components/DirectResearchLenses.tsx", "utf8");
@@ -81,7 +81,14 @@ test("Technical chart precedes interpretation and supplementary facts", () => {
   assert.doesNotMatch(source, /<details className=\{cockpit.facts\}>/);
   const navigation = source.slice(source.indexOf('data-research-nav="primary"'), source.indexOf('</nav>', source.indexOf('data-research-nav="primary"')));
   assert.doesNotMatch(navigation, /<select|Research tools/);
-  for (const section of ["Snapshot", "Analysts", "Financials", "Valuation", "Pace", "Thesis", "News", "Technicals", "Advanced", "Options"]) {
+  for (const section of ["Snapshot", "Analysts", "Financials", "Valuation", "Pace", "Thesis", "News", "Technicals", "Options"]) {
     assert.ok(navigation.includes('["' + section + '",'), section);
   }
+  // The explicit indicator view still has its original destination, but it
+  // now shares the Charts & indicators primary item instead of taking a tab.
+  assert.ok(navigation.includes('["Technicals", "Charts & indicators"]'));
+  assert.doesNotMatch(navigation, /\["Advanced",/);
+  assert.match(source, /aria-label="Chart and indicator views"/);
+  assert.match(source, /onClick=\{\(\) => switchTab\("Advanced"\)\}/);
+  assert.match(source, /<IndicatorsLens/);
 });

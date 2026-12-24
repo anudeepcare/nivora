@@ -27,7 +27,14 @@ import type { Research, Workspace } from "@/lib/types";
 import { Logo } from "./Ui";
 import LaunchScreen, { LaunchSequence } from "./LaunchScreen";
 import experience from "./Session.module.css";
-import { Sun, Moon, Check } from "lucide-react";
+import {
+  Sun,
+  Moon,
+  Check,
+  ChartNoAxesCombined,
+  Layers3,
+  PieChart,
+} from "lucide-react";
 import { readResource, resourceSnapshot } from "@/lib/resource-cache";
 import { accountCache, clearAccountCache } from "@/lib/account-cache";
 export type DemoData = {
@@ -784,25 +791,35 @@ function Login({ initialError }: { initialError: string }) {
       <section className={experience.main} aria-label="Account access">
         <div data-access-art="">
           <div className="studio-access-copy">
-            <img src="/auryn-prism-01.svg" width="96" height="58" alt="" />
-            <h2>Make room for better decisions.</h2>
-            <p>
-              Keep your company research, Atlas valuation, Pace and portfolio
-              together.
-            </p>
+            <h2>Find clarity in every investment.</h2>
+            <p>From company research to your next portfolio decision.</p>
             <div className="studio-access-pillars">
-              <span>Atlas · Business & value</span>
-              <span>Pace · Entry conditions</span>
-              <span>Portfolio · Your holdings</span>
+              <div>
+                <Layers3 aria-hidden="true" />
+                <span>
+                  <b>Atlas</b>
+                  <small>Understand what a business is worth.</small>
+                </span>
+              </div>
+              <div>
+                <ChartNoAxesCombined aria-hidden="true" />
+                <span>
+                  <b>Pace</b>
+                  <small>Put the current price in context.</small>
+                </span>
+              </div>
+              <div>
+                <PieChart aria-hidden="true" />
+                <span>
+                  <b>Portfolio</b>
+                  <small>See your investments together.</small>
+                </span>
+              </div>
             </div>
           </div>
-          <img
-            className="studio-access-art"
-            src="/auryn-layers.svg"
-            width="600"
-            height="474"
-            alt=""
-          />
+          <div className="studio-access-artwork" aria-hidden="true">
+            <img src="/auryn-layers.svg" width="600" height="474" alt="" />
+          </div>
         </div>
         <div
           className={`mp-auth-panel ${mode === "reset" ? "mp-reset-panel" : ""}`}

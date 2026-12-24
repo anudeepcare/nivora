@@ -4,6 +4,10 @@ import { useMemo, useState, type ReactNode } from "react";
 import { ArrowUpRight, ChevronRight, Info } from "lucide-react";
 import { researchAccuracy } from "@/lib/research-accuracy";
 import { atlasV2 } from "@/lib/atlas-value-v2";
+import {
+  equityScenarioDisplay,
+  type ScenarioDisplay,
+} from "@/lib/equity-scenario-display";
 import { settledPriceBars } from "@/lib/price-reference";
 import { financialPeriods } from "@/lib/engine";
 import { quarterFacts, ttmPeriods } from "@/lib/research-depth";
@@ -77,36 +81,68 @@ export function AtlasSummary({
 }
 export function ScenarioStrip({
   model,
+  display,
   currency,
   onOpen,
 }: {
   model: ReturnType<typeof atlasV2>;
+  display?: ScenarioDisplay;
   currency: string;
   onOpen?: () => void;
 }) {
-  if (!model.cases)
-    return (
-      <div className={s.modelMissing}>
-        <span>{model.reasons[0] ?? "Model inputs need review."}</span>
-        {onOpen && (
-          <button onClick={onOpen} type="button">
-            Explore assumptions <ChevronRight size={14} />
-          </button>
-        )}
-      </div>
-    );
+  const values = display ? display.values : model.cases;
+  const reference = display ? display.reference : model.price;
+  const historical = display?.basis === "historical-risk";
   return (
-    <div className={s.caseStrip}>
-      {model.cases.map((value, i) => (
-        <div key={i} data-tone={i === 0 ? "down" : i === 2 ? "up" : "neutral"}>
-          <span>{["Bear", "Base", "Bull"][i]}</span>
-          <strong>{amount(value, currency)}</strong>
-          <small>
-            {model.price ? percent((value / model.price - 1) * 100, true) : "—"}
-          </small>
+    <>
+      <div
+        className={s.caseStrip}
+        aria-label={display?.label ?? "Atlas valuation scenarios"}
+      >
+        {["Bear", "Base", "Bull"].map((label, i) => {
+          const value = values?.[i];
+          const move =
+            value != null && reference && reference > 0
+              ? (value / reference - 1) * 100
+              : null;
+          return (
+            <div
+              key={label}
+              data-tone={i === 0 ? "down" : i === 2 ? "up" : "neutral"}
+            >
+              <span>{label}</span>
+              <strong>{amount(value, currency)}</strong>
+              <small
+                data-tone={
+                  move == null || move === 0
+                    ? "neutral"
+                    : move > 0
+                      ? "up"
+                      : "down"
+                }
+              >
+                {move != null ? percent(move, true) : "Not established"}
+              </small>
+              {historical && (
+                <span className={s.percentile}>{[10, 50, 90][i]}th pct.</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {!values && (
+        <div className={s.modelMissing}>
+          <span>
+            {display?.detail ?? model.reasons[0] ?? "Model inputs need review."}
+          </span>
+          {onOpen && (
+            <button onClick={onOpen} type="button">
+              Explore assumptions <ChevronRight size={14} />
+            </button>
+          )}
         </div>
-      ))}
-    </div>
+      )}
+    </>
   );
 }
 const metrics: {
@@ -154,6 +190,7 @@ export default function CleanResearchOverview({
 }) {
   const quality = useMemo(() => researchAccuracy(r, asOf), [r, asOf]);
   const model = useMemo(() => atlasV2(r), [r]);
+  const display = useMemo(() => equityScenarioDisplay(r, model), [r, model]);
   const a = quality.atlas,
     p = quality.period,
     e = r.evidence;
@@ -206,12 +243,6 @@ export default function CleanResearchOverview({
       quality.cap == null ? "Market cap · provider" : "Market cap",
       amount(cap, currency, true),
     ],
-    [
-      "52-week closing range",
-      closingRange
-        ? closingRange.map((n) => amount(n, currency)).join(" – ")
-        : "—",
-    ],
     ["Revenue growth", percent(growth, true)],
     [
       "P/E",
@@ -248,22 +279,6 @@ export default function CleanResearchOverview({
         ? multiples.EnterpriseValueEbitda.toFixed(1) + "×"
         : "—",
     ],
-    [
-      "Operating margin",
-      percent(quality.metrics.find((x) => x.key === "operatingMargin")?.value),
-    ],
-    [
-      "Net income",
-      amount(
-        quality.metrics.find((x) => x.key === "netIncome")?.value,
-        p?.currency ?? currency,
-        true,
-      ),
-    ],
-    [
-      model.family === "infrastructure" ? "Reported FCF*" : "Free cash flow",
-      amount(fcf, p?.currency ?? currency, true),
-    ],
   ];
   const analyst = quality.analyst;
   const fmt = (v: unknown, m: (typeof metrics)[number]) =>
@@ -279,104 +294,183 @@ export default function CleanResearchOverview({
           : amount(v, p?.currency ?? currency, true);
   return (
     <div className={s.root}>
-      <section className={s.decisionBar} aria-label="AURYN decision summary">
-        <button type="button" className={s.pace} onClick={() => onTab("Pace")}>
-          <span className={s.eyebrow}>
-            <img src="/pace-diamond.svg" width="17" height="17" alt="" /> PACE ·
-            ENTRY TIMING
-          </span>
-          <strong>{a.actionLabels.entry}</strong>
-          {a.actionLabels.holding !== a.actionLabels.entry && (
-            <small>Existing holder: {a.actionLabels.holding}</small>
-          )}
-          <small>
-            {a.paceState === "forming" ? "Provisional · " : ""}
-            {a.pace == null ? "No zone" : `P${a.pace} · ${PACE_LEVELS[a.pace]}`}
-            {a.paceDate ? " · " + dateLabel(a.paceDate) : ""}
-          </small>
-          {model.upside !== null &&
-            model.upside > 10 &&
-            !/^(Buy|Add|Start)\b/i.test(a.actionLabels.entry) && (
-              <small title={a.brief.business.reason}>
-                Value and timing differ · Pace checks business and entry
-                conditions.
-              </small>
-            )}
-          <ChevronRight size={16} className={s.chevron} />
-        </button>
-        {!crypto && (
-          <AtlasSummary
-            research={r}
-            model={model}
-            onOpen={() => onTab("Valuation")}
-            compact
-          />
-        )}
-        {!crypto && (
-          <button
-            type="button"
-            className={s.consensusLead}
-            onClick={() => onTab("Analysts")}
-          >
-            <span className={s.eyebrow}>ANALYST CONSENSUS</span>
-            <strong>{amount(analyst?.target, currency)}</strong>
-            <small>
-              {analyst?.change != null
-                ? percent(analyst.change, true) + " vs close"
-                : "No qualified target"}
-              {analyst?.asOf ? " · " + dateLabel(analyst.asOf) : ""}
-            </small>
-            {analyst?.low != null && analyst.high != null && (
-              <small>
-                Low–high {amount(analyst.low, currency)} –{" "}
-                {amount(analyst.high, currency)}
-              </small>
-            )}
-            <ChevronRight size={16} className={s.chevron} />
-          </button>
-        )}
-      </section>
-      {!crypto && (
-        <section
-          className={s.valuationPanel}
-          aria-label="Model valuation range"
-        >
-          <header>
-            <div>
-              <h2>Valuation range</h2>
-              <small>
-                {model.methods.length
-                  ? model.methods.map((m) => m.name).join(" + ")
-                  : "Separate company value from analyst expectations"}{" "}
-                ·{" "}
-                {model.priceDate
-                  ? dateLabel(model.priceDate)
-                  : "No reference close"}
-              </small>
-            </div>
-            <button
-              type="button"
-              className={s.action}
-              onClick={() => onTab("Valuation")}
-            >
-              Valuation <ArrowUpRight size={15} />
-            </button>
-          </header>
-          <ScenarioStrip
-            model={model}
-            currency={currency}
-            onOpen={() => onTab("Valuation")}
-          />
-        </section>
-      )}
       <div className={s.mainGrid}>
         <section className={s.chartPanel} aria-label="Price history">
           {chart}
+          <div className={s.underChart}>
+            <span>52-week closing range</span>
+            <strong>
+              {closingRange
+                ? closingRange.map((n) => amount(n, currency)).join(" – ")
+                : "—"}
+            </strong>
+            {closingRange && price != null && (
+              <div
+                className={s.rangeTrack}
+                title="Reference price inside closing range"
+              >
+                <i
+                  style={{
+                    left:
+                      Math.max(
+                        0,
+                        Math.min(
+                          100,
+                          ((price - closingRange[0]) /
+                            (closingRange[1] - closingRange[0] || 1)) *
+                            100,
+                        ),
+                      ) + "%",
+                  }}
+                />
+              </div>
+            )}
+          </div>
         </section>
+        <aside className={s.insightPanel} aria-label="AURYN decision summary">
+          {!crypto && (
+            <>
+              <section
+                className={s.valueLead}
+                aria-label="Atlas model valuation"
+              >
+                <header>
+                  <span className={s.eyebrow}>
+                    <img
+                      src="/pace-diamond.svg"
+                      width="16"
+                      height="16"
+                      alt=""
+                    />{" "}
+                    Atlas valuation
+                  </span>
+                  <button
+                    type="button"
+                    className={s.action}
+                    onClick={() => onTab("Valuation")}
+                  >
+                    Model <ArrowUpRight size={14} />
+                  </button>
+                </header>
+                <div
+                  className={s.verdict}
+                  data-tone={
+                    model.cases && model.upside != null && model.upside > 10
+                      ? "up"
+                      : model.cases &&
+                          model.upside != null &&
+                          model.upside < -10
+                        ? "down"
+                        : "neutral"
+                  }
+                >
+                  <strong>
+                    {model.cases ? model.status : "Fair value unavailable"}
+                  </strong>
+                  {model.upside != null && (
+                    <b>
+                      {percent(model.upside, true)} <small>to fair value</small>
+                    </b>
+                  )}
+                </div>
+                <small className={s.note}>
+                  {model.priceBasis === "quote" ? "Quote" : "Close"}{" "}
+                  {amount(price, currency)} ·{" "}
+                  {model.priceDate
+                    ? dateLabel(model.priceDate)
+                    : "No dated reference"}{" "}
+                  · {model.primaryMethod ?? "Inputs need review"}
+                </small>
+              </section>
+              <section className={s.scenarios} aria-label="Bear base bull">
+                <header>
+                  <h2>
+                    {display.basis === "atlas"
+                      ? "Atlas fair-value range"
+                      : display.label}
+                  </h2>
+                </header>
+                <ScenarioStrip
+                  model={model}
+                  display={display}
+                  currency={currency}
+                  onOpen={() => onTab("Valuation")}
+                />
+                {display.values && display.basis !== "atlas" && (
+                  <small className={s.note}>
+                    {display.detail}
+                    {display.reference != null &&
+                    display.date &&
+                    (display.reference !== model.price ||
+                      display.date !== model.priceDate)
+                      ? ` Comparison: ${amount(display.reference, currency)} · ${dateLabel(display.date)}.`
+                      : ""}
+                  </small>
+                )}
+              </section>
+              <button
+                type="button"
+                className={s.consensusLead}
+                onClick={() => onTab("Analysts")}
+              >
+                <span>
+                  <span className={s.eyebrow}>Analyst consensus</span>
+                  <small>
+                    {analyst?.asOf
+                      ? dateLabel(analyst.asOf)
+                      : "No dated target"}{" "}
+                    · {r.evidence?.source ?? "Provider"}
+                  </small>
+                </span>
+                <span className={s.inlineNumber}>
+                  <strong>{amount(analyst?.target, currency)}</strong>
+                  <small
+                    data-tone={
+                      analyst?.change != null && analyst.change > 0
+                        ? "up"
+                        : "neutral"
+                    }
+                  >
+                    {analyst?.change != null
+                      ? percent(analyst.change, true)
+                      : "—"}
+                  </small>
+                </span>
+                <ChevronRight size={15} />
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            className={s.pace}
+            onClick={() => onTab("Pace")}
+          >
+            <span className={s.eyebrow}>
+              <img src="/pace-diamond.svg" width="17" height="17" alt="" /> Pace
+              · entry timing
+            </span>
+            <strong>{a.actionLabels.entry}</strong>
+            <span className={s.paceMeta}>
+              {a.paceState === "forming" ? "Provisional · " : ""}
+              {a.pace == null
+                ? "No zone"
+                : `P${a.pace} · ${PACE_LEVELS[a.pace]}`}
+              {a.actionLabels.holding !== a.actionLabels.entry &&
+                " · Holder: " + a.actionLabels.holding}
+            </span>
+            <small>
+              {a.brief.business.title}
+              {a.paceDate ? " · " + dateLabel(a.paceDate) : ""}
+            </small>
+            <ChevronRight size={15} className={s.chevron} />
+          </button>
+        </aside>
+      </div>
+      <div className={s.metricArea}>
         <section className={s.factsPanel} aria-label="Key metrics">
           <header>
             <div>
-              <h2>Key metrics</h2>
+              <h2>Market & value metrics</h2>
               <small>
                 {p
                   ? `${quality.periodBasis} · ${dateLabel(p.end)}`
@@ -420,7 +514,7 @@ export default function CleanResearchOverview({
           {!crypto && (
             <small className={s.note}>
               {model.family === "infrastructure"
-                ? "* Capital expenditure component coverage needs filing reconciliation. "
+                ? "Capital expenditure coverage needs filing reconciliation. "
                 : ""}
               Multiples may be separately dated provider figures.{" "}
               {quality.listing.status === "conflicting"
@@ -496,77 +590,56 @@ export default function CleanResearchOverview({
                         : x.end.slice(2, 7),
                     )}
                   />
-                  <small>
-                    {affected
-                      ? "Conflicting statements"
-                      : latest
-                        ? dateLabel(latest.end)
-                        : "No data"}
-                  </small>
+                  {affected ? (
+                    <small>Conflicting statements</small>
+                  ) : last == null ? (
+                    <small>No data</small>
+                  ) : null}
                 </button>
               );
             })}
           </div>
         </section>
       )}
-      <div className={s.bottomGrid}>
-        <section className={s.factsPanel}>
-          <header>
-            <h2>Investment context</h2>
-          </header>
+      <section className={s.contextPanel}>
+        <header>
+          <h2>Business & risk</h2>
+          {onPeers && !crypto && (
+            <button type="button" className={s.action} onClick={onPeers}>
+              Compare peers <ArrowUpRight size={14} />
+            </button>
+          )}
+        </header>
+        <dl className={s.context}>
+          <div>
+            <dt>Business</dt>
+            <dd>{a.brief.business.title}</dd>
+          </div>
+          <div>
+            <dt>Primary risk</dt>
+            <dd>{a.brief.risk}</dd>
+          </div>
+          <div>
+            <dt>Funding & quality</dt>
+            <dd>{a.brief.business.reason}</dd>
+          </div>
+        </dl>
+        <details className={s.sourceDetails}>
+          <summary>
+            <Info size={15} /> Evidence & sources
+          </summary>
           <dl className={s.context}>
-            <div>
-              <dt>Business</dt>
-              <dd>{a.brief.business.title}</dd>
-            </div>
-            <div>
-              <dt>Primary risk</dt>
-              <dd>{a.brief.risk}</dd>
-            </div>
-            <div>
-              <dt>Funding & quality</dt>
-              <dd>{a.brief.business.reason}</dd>
-            </div>
+            {quality.checks.map((c) => (
+              <div key={c.label}>
+                <dt>
+                  {c.label} · {c.status}
+                </dt>
+                <dd>{c.detail}</dd>
+              </div>
+            ))}
           </dl>
-          <button
-            type="button"
-            className={s.action}
-            onClick={() => onTab("Pace")}
-          >
-            Review accumulation conditions <ChevronRight size={15} />
-          </button>
-        </section>
-        <section className={s.factsPanel}>
-          <header>
-            <h2>Evidence & sources</h2>
-            {onPeers && !crypto && (
-              <button type="button" className={s.action} onClick={onPeers}>
-                Compare peers <ArrowUpRight size={15} />
-              </button>
-            )}
-          </header>
-          <p className={s.note}>
-            {quality.checks.filter((x) => x.status === "conflicting").length
-              ? "Discrepancies detected."
-              : "Available evidence is dated, not independently audited."}
-          </p>
-          <details>
-            <summary>
-              <Info size={14} /> Data and methodology
-            </summary>
-            <dl className={s.context}>
-              {quality.checks.map((c, i) => (
-                <div key={i}>
-                  <dt>
-                    {c.label} · {c.status}
-                  </dt>
-                  <dd>{c.detail}</dd>
-                </div>
-              ))}
-            </dl>
-          </details>
-        </section>
-      </div>
+        </details>
+      </section>
     </div>
   );
 }

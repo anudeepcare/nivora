@@ -141,6 +141,7 @@ export function assessDecision(x: DecisionInput): {
     | "funding"
     | "deterioration"
     | "price"
+    | "valuation"
     | "accumulation"
     | "history"
     | "pace"
@@ -200,6 +201,13 @@ export function assessDecision(x: DecisionInput): {
     return { action: x.ownsPosition ? "Add" : "Buy", code: "trend" };
   if (x.confirmedPace === 1)
     return { action: x.ownsPosition ? "Hold" : "Watch", code: "zone" };
+  // A verified expensive Atlas result overrides the technical contribution zone.
+  if (
+    x.value === "expensive" &&
+    x.confirmedPace != null &&
+    x.confirmedPace >= 2
+  )
+    return { action: x.ownsPosition ? "Hold" : "Wait", code: "valuation" };
   // Review policy: a recovered trend can clear a deep drawdown only in
   // completed P3/P4 with affirmative valuation and business evidence.
   if (
@@ -609,6 +617,11 @@ export function aurynDecision(
         `The dated model reference price is above the conservative Atlas entry screen of ${amount(valuation.entryPrice, atlas.currency)}. This is a separate margin-of-safety screen, not a price forecast.`,
       );
   }
+  if (!atlas.cases)
+    risks.push(
+      "Atlas model unavailable: " +
+        (atlas.reasons[0] ?? "Review valuation inputs."),
+    );
   if (atlas.status === "High sensitivity")
     risks.push(
       "The model is unusually sensitive to assumptions; review the inputs before treating it as a fair-value or entry signal.",
@@ -688,7 +701,10 @@ export function aurynDecision(
     .filter(Boolean)
     .join(", ");
   let headline = "The price needs a stronger margin of safety.";
-  if (assessment.code === "trend")
+  if (assessment.code === "valuation")
+    headline =
+      "Atlas indicates the price is above fair value. Wait for a better entry.";
+  else if (assessment.code === "trend")
     headline = "Business supported and the price trend is positive.";
   else if (assessment.code === "steady")
     headline = `Deep fall of 30% or more. Still needed: ${blockers}.`;
@@ -897,6 +913,11 @@ export function aurynDecision(
       detail: odds
         ? `The price is ${odds.offHigh.toFixed(0)}% below its one-year high. ${odds.detail} Recovery needs ${blockers}.`
         : "The price has fallen deeply from its one-year high. Wait for it to steady before adding.",
+    },
+    valuation: {
+      label: "Atlas valuation · wait",
+      detail:
+        "The business qualifies but the independent model estimates a value below the current reference price. A deep price zone alone does not authorize additional contributions.",
     },
     accumulation: {
       label: `${actionLabel} · P${pace.eligibleLevel}`,

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Search from "./Search";
 import { useProduct } from "./Session";
@@ -20,7 +21,13 @@ const InstitutionalActivists = dynamic(
 export function ResearchHome() {
   const { workspace, workspaceError, demo } = useProduct(),
     quotes = useWorkspaceQuotes();
-  const [view, setView] = useState("companies");
+  const params = useSearchParams();
+  const requestedView = params.get("view");
+  const view = ["charts", "heatmap", "earnings", "investors"].includes(
+    requestedView ?? "",
+  )
+    ? requestedView!
+    : "companies";
   const [search, setSearch] = useState("");
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   const symbols = [
@@ -40,20 +47,18 @@ export function ResearchHome() {
     <section className="approved-workspace studio-library">
       <Heading
         title="Research"
-        subtitle="Find a business and put its price in perspective."
+        subtitle=""
         actions={
           <Link className="btn" href={prefix + "/compare"}>
             Compare companies
           </Link>
         }
       />
-      <div className="studio-search-lead">
-        <div>
-          <h2>Explore a company</h2>
-          <p>Company fundamentals, forecasts, Atlas and Pace in one place.</p>
+      {view === "companies" ? (
+        <div className="studio-search-lead">
+          <Search large />
         </div>
-        <Search large />
-      </div>
+      ) : null}
       <nav className="studio-tabs" aria-label="Research library views">
         {[
           ["companies", "Your companies"],
@@ -62,13 +67,16 @@ export function ResearchHome() {
           ["earnings", "Earnings calendar"],
           ["investors", "Super Investors"],
         ].map(([key, label]) => (
-          <button
+          <Link
             key={key}
-            aria-pressed={view === key}
-            onClick={() => setView(key)}
+            aria-current={view === key ? "page" : undefined}
+            scroll={false}
+            href={
+              prefix + "/research" + (key === "companies" ? "" : "?view=" + key)
+            }
           >
             {label}
-          </button>
+          </Link>
         ))}
       </nav>
       {workspaceError && <Notice error>{workspaceError}</Notice>}
@@ -116,7 +124,7 @@ export function ResearchHome() {
                     <th>Latest price</th>
                     <th>Day change</th>
                     <th>Quote status</th>
-                    <th>Open</th>
+                    <th>Timing</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -63,8 +63,8 @@ function color(move: number | null) {
   if (move === 0) return "#526978";
   const strength = Math.min(1, Math.abs(move) / 4);
   return move > 0
-    ? `hsl(162 57% ${32 + strength * 13}%)`
-    : `hsl(349 57% ${33 + strength * 10}%)`;
+    ? `hsl(162 57% ${37 - strength * 9}%)`
+    : `hsl(349 57% ${40 - strength * 9}%)`;
 }
 export default function StudioHeatmap() {
   const { workspace, demo } = useProduct();
@@ -109,7 +109,7 @@ export default function StudioHeatmap() {
             .filter((p) => p.assetType !== "cash" && p.quantity > 0)
             .map((p) => p.symbol)
         : workspace?.watchlist.map((w) => w.symbol);
-    return [...new Set(source ?? [])].map((symbol) => ({
+    return Array.from(new Set(source ?? [])).map((symbol) => ({
       symbol,
       move: visibleMove(symbol, quotes.data[symbol]?.quote) ?? null,
       size: 1,
@@ -118,7 +118,13 @@ export default function StudioHeatmap() {
     }));
   }, [scope, period, size, result, workspace, quotes.data]);
   const valid = tiles.filter((t) => t.size != null && t.size > 0);
-  const groups = [...new Set(valid.map((t) => t.sector))].sort();
+  const groups = Array.from(new Set(valid.map((t) => t.sector))).sort();
+  const observed = tiles.filter(
+    (t) => t.move != null && Number.isFinite(t.move),
+  );
+  const advancing = observed.filter((t) => t.move! > 0).length;
+  const declining = observed.filter((t) => t.move! < 0).length;
+  const unchanged = observed.length - advancing - declining;
   return (
     <section className={styles.panel} aria-label="Market heatmap">
       <header>
@@ -126,38 +132,71 @@ export default function StudioHeatmap() {
           <h2>Heatmap</h2>
           <p>Compare observed price changes across a defined universe.</p>
         </div>
-        <div className={styles.controls}>
-          <label>
-            Universe
-            <select
-              value={scope}
-              onChange={(e) => {
-                setScope(e.target.value);
+      </header>
+      <div className={styles.toolbar}>
+        <div className={styles.controlGroup} role="group" aria-label="Universe">
+          {[
+            ["watchlist", "Watchlist"],
+            ["portfolio", "Portfolio"],
+            ["market", "Large-cap market"],
+          ].map(([value, label]) => (
+            <button
+              type="button"
+              key={value}
+              aria-pressed={scope === value}
+              onClick={() => {
+                setScope(value);
                 setPeriod("day");
-                setSize("equal");
+                setSize(value === "market" ? "cap" : "equal");
               }}
             >
-              <option value="watchlist">Watchlist</option>
-              <option value="portfolio">Portfolio holdings</option>
-              <option value="market">Large-cap market screen</option>
-            </select>
-          </label>
-          <label>
-            Period
-            <select value={period} onChange={(e) => setPeriod(e.target.value)}>
-              <option value="day">Day change</option>
-              {scope === "market" && <option value="year">1 year</option>}
-            </select>
-          </label>
-          <label>
-            Size
-            <select value={size} onChange={(e) => setSize(e.target.value)}>
-              <option value="equal">Equal weight</option>
-              {scope === "market" && <option value="cap">Market cap</option>}
-            </select>
-          </label>
+              {label}
+            </button>
+          ))}
         </div>
-      </header>
+        {scope === "market" && (
+          <div className={styles.controls}>
+            <div
+              className={styles.controlGroup}
+              role="group"
+              aria-label="Period"
+            >
+              {[
+                ["day", "Day"],
+                ["year", "1 year"],
+              ].map(([value, label]) => (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={period === value}
+                  onClick={() => setPeriod(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div
+              className={styles.controlGroup}
+              role="group"
+              aria-label="Tile size"
+            >
+              {[
+                ["cap", "Market cap"],
+                ["equal", "Equal size"],
+              ].map(([value, label]) => (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={size === value}
+                  onClick={() => setSize(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
       {scope === "market" && (
         <div className={styles.meta}>
           <button
@@ -179,6 +218,42 @@ export default function StudioHeatmap() {
         </div>
       )}
       {error && <p role="alert">{error}</p>}
+      {observed.length > 0 && (
+        <div
+          className={styles.breadth}
+          aria-label="Breadth of returned observations"
+        >
+          <div className={styles.breadthNumbers}>
+            <span>
+              <strong>{advancing}</strong> advancing
+            </span>
+            <span>
+              <strong>{unchanged}</strong> unchanged
+            </span>
+            <span>
+              <strong>{declining}</strong> declining
+            </span>
+          </div>
+          <div className={styles.breadthBar} aria-hidden="true">
+            {[
+              [advancing, "#18846b"],
+              [unchanged, "#526978"],
+              [declining, "#b74458"],
+            ].map(
+              ([count, fill]) =>
+                Number(count) > 0 && (
+                  <i
+                    key={String(fill)}
+                    style={{
+                      width: (Number(count) / observed.length) * 100 + "%",
+                      background: String(fill),
+                    }}
+                  />
+                ),
+            )}
+          </div>
+        </div>
+      )}
       <div className={styles.meta}>
         <span>
           {tiles.filter((t) => t.move != null).length} of {tiles.length} with

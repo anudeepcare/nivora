@@ -13,6 +13,7 @@ import {
   normalizeEodQuote,
   normalizeEodSearch,
   normalizeEodFundamentals,
+  normalizeEodCalendarTrends,
   type EodEvidence,
 } from "./eodhd-normalize";
 import { normalizeSessionQuote } from "./eodhd-session";
@@ -335,7 +336,49 @@ export async function eodHistory(symbol: string, range: ChartRange) {
 }
 export async function eodFundamentals(symbol: string) {
   const raw = await fundamentalPayload(symbol);
-  return normalizeEodFundamentals(symbol, raw, new Date().toISOString());
+  const normalized = normalizeEodFundamentals(
+    symbol,
+    raw,
+    new Date().toISOString(),
+  );
+  // The new fundamentals endpoint may omit Earnings.Trend. Recover only from
+  // the documented separate provider dataset; never substitute analyst targets
+  // for fiscal estimates or mix partially populated cohorts.
+  if (
+    normalized.evidence.reportingCurrency &&
+    normalized.company.assetType === "stock" &&
+    !normalized.evidence.estimates.some((row) =>
+      /^annual$/i.test(row.frequency),
+    )
+  ) {
+    try {
+      const trends = await eodRequest(
+        "calendar/trends",
+        { symbols: eodTicker(symbol) },
+        21600000,
+      );
+      const observedAt = new Date().toISOString();
+      const estimates = normalizeEodCalendarTrends(
+        symbol,
+        trends,
+        normalized.evidence.reportingCurrency,
+        observedAt,
+      );
+      if (estimates.length) {
+        normalized.evidence.estimates = [
+          ...normalized.evidence.estimates,
+          ...estimates,
+        ];
+        normalized.evidence.estimateObservation = {
+          source: "EODHD calendar/trends",
+          observedAt,
+        };
+      }
+    } catch {
+      // An unavailable optional endpoint must not suppress statements or prices.
+    }
+  }
+  return normalized;
 }
 export async function eodSearch(query: string) {
   const crypto = cryptoSearchSymbol(query);

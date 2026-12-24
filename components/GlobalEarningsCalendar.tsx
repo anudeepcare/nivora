@@ -8,6 +8,7 @@ import { useResource } from "./Session";
 import {
   type GlobalCalendar,
   earningsSessions,
+  calendarDayGroups,
   earningsWindow,
 } from "@/lib/global-earnings";
 import { dateLabel } from "@/lib/format";
@@ -105,7 +106,8 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
   const [status, setStatus] = useState("all"),
     [session, setSession] = useState("all"),
     [search, setSearch] = useState(""),
-    [page, setPage] = useState(0);
+    [page, setPage] = useState(0),
+    [layout, setLayout] = useState<"tiles" | "table">("tiles");
   const data = result.data;
   const today = earningsWindow(7)?.from ?? "";
   const upcoming =
@@ -232,7 +234,64 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
               This is not complete global coverage.
             </p>
           )}
-          {shown.length ? (
+          <div
+            className={s.layoutSwitch}
+            role="group"
+            aria-label="Calendar layout"
+          >
+            {(["tiles", "table"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={layout === v}
+                onClick={() => setLayout(v)}
+              >
+                {v === "tiles" ? "Calendar" : "List"}
+              </button>
+            ))}
+          </div>
+          {layout === "tiles" ? (
+            <div
+              className={s.calendarGrid}
+              aria-label="Reports by calendar date"
+            >
+              {calendarDayGroups(
+                filtered,
+                data.windowStart,
+                data.windowEnd,
+              ).map((group) => (
+                <section className={s.dayTile} key={group.date}>
+                  <header>
+                    <strong>
+                      {new Intl.DateTimeFormat("en-US", {
+                        weekday: "short",
+                        month: "short",
+                        day: "numeric",
+                        timeZone: "UTC",
+                      }).format(new Date(group.date))}
+                    </strong>
+                    <small>{group.events.length} loaded</small>
+                  </header>
+                  {group.events.length ? (
+                    <div className={s.symbolGrid}>
+                      {group.events.map((e) => (
+                        <Link
+                          key={e.ticker + e.date}
+                          href={`/research/${encodeURIComponent(e.ticker)}?tab=News`}
+                          title={e.company + " · " + sessions[e.session]}
+                        >
+                          <b>{e.ticker}</b>
+                          <small>{sessions[e.session]}</small>
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <small>No loaded reports</small>
+                  )}
+                </section>
+              ))}
+            </div>
+          ) : shown.length ? (
             <div
               className={s.scroll}
               tabIndex={0}
@@ -318,7 +377,7 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
               This does not establish that no companies report in the window.
             </p>
           )}
-          {filtered.length > 25 && (
+          {layout === "table" && filtered.length > 25 && (
             <div className={s.controls}>
               <button
                 disabled={page === 0}

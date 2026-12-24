@@ -16,9 +16,9 @@ const supported = {
   insolvency: false,
   confirmedPace: 2,
 };
-test("confirmed Pace supports gradual buying after business checks across valuation sensitivities", () => {
+test("confirmed Pace supports gradual buying after business checks when the model does not find the price expensive", () => {
   for (const confirmedPace of [2, 3, 4]) {
-    for (const value of ["attractive", "fair", "expensive", "unassessed"]) {
+    for (const value of ["attractive", "fair", "unassessed"]) {
       for (const ownsPosition of [false, true]) {
         assert.deepEqual(
           assessDecision({ ...supported, confirmedPace, value, ownsPosition }),
@@ -180,4 +180,11 @@ test("a recovered price zone cannot retain an old P4 buying instruction", () => 
   assert.equal(d.action,'Watch');
   assert.equal(d.actions.holding,'Hold');
   assert.equal(d.actionLabel,'Watch');
+});
+
+test("An expensive independent model prevents new contributions in every accumulation zone", () => {
+  for (const confirmedPace of [2,3,4]) {
+    assert.equal(assessDecision({...supported, confirmedPace, value:"expensive"}).action,"Wait");
+    assert.equal(assessDecision({...supported, confirmedPace, value:"expensive", ownsPosition:true}).action,"Hold");
+  }
 });

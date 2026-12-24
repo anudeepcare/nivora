@@ -107,3 +107,32 @@
     margin-left: auto;
   }
 }
+.root.root.root {
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--card) 95%, #7963c6);
+}
+.root.root.root :global(.analyst-target-kicker) {
+  margin-bottom: 7px;
+}
+.root.root.root :global(.analyst-target-main strong) {
+  font-size: 25px;
+  margin-top: 3px;
+}
+.root.root.root :global(.analyst-target-main span) {
+  font-size: 11px;
+}
+.root.root.root :global(.analyst-target-range section) {
+  padding: 8px;
+}
+.root.root.root :global(.analyst-target-range strong) {
+  font-size: 21px;
+}
+.root.root.root p {
+  font-size: 11px;
+  line-height: 1.4;
+  margin: 6px 0;
+}
+.root.root.root > small {
+  font-size: 11px;
+}

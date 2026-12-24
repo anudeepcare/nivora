@@ -1,139 +1,33 @@
+/* A single research reading surface: chart + decision, then evidence. */
 .root {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
   font-variant-numeric: tabular-nums;
 }
 .root *,
-.decisionBar * {
+.root *::before,
+.root *::after {
   box-sizing: border-box;
-}
-.decisionBar {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr 1fr;
-  border-radius: 14px;
-  background: var(--card);
-  box-shadow: 0 2px 10px #13243806;
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-.decisionBar > * {
-  min-width: 0;
-  padding: 13px 18px;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  border: 0;
-  position: relative;
-}
-.decisionBar > * + * {
-  border-left: 1px solid var(--line);
-}
-.pace,
-.consensusLead {
-  display: grid;
-  gap: 5px;
-  align-content: center;
-  cursor: pointer;
-}
-.pace {
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, #2ca598 10%, var(--card)),
-    var(--card)
-  );
-}
-.eyebrow {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.075em;
-  color: var(--muted);
-}
-.decisionBar strong,
-.heroNumber {
-  font-size: clamp(17px, 1.7vw, 24px);
-  letter-spacing: -0.035em;
-  font-weight: 680;
-  line-height: 1.2;
-  display: block;
-  margin: 3px 0;
-}
-.decisionBar small,
-.note,
-.root header small {
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--muted);
-}
-.atlasValue {
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, #7d64c7 8%, var(--card)),
-    var(--card)
-  );
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-.consensusLead {
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, #4278b8 6%, var(--card)),
-    var(--card)
-  );
-}
-.atlasStatus {
-  display: grid;
-  gap: 3px;
-  font-size: 12px;
-}
-.atlasStatus b {
-  font-size: 15px;
-}
-.chevron {
-  position: absolute;
-  top: 15px;
-  right: 12px;
-  color: var(--muted);
-}
-.iconLink,
-.action,
-.modelMissing button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 650;
-  cursor: pointer;
-  padding: 4px;
 }
 .mainGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(270px, 1fr);
-  gap: 14px;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  gap: 12px;
+  align-items: start;
 }
 .chartPanel,
+.insightPanel,
 .factsPanel,
-.valuationPanel,
-.financialPanel {
+.financialPanel,
+.contextPanel {
   min-width: 0;
-  padding: 14px 16px;
   background: var(--card);
-  border-radius: 14px;
   border: 1px solid var(--line);
+  border-radius: 13px;
 }
 .chartPanel {
-  padding: 10px 12px;
+  padding: 15px 16px 12px;
   overflow: hidden;
 }
 .chartPanel :global(.plot-section) {
@@ -148,19 +42,23 @@
 .chartPanel :global(.chart-head) {
   flex-wrap: wrap;
   gap: 6px !important;
-  margin: 0 0 6px !important;
+  margin: 0 0 4px !important;
   padding: 0 !important;
 }
+.chartPanel :global(.chart-head h3) {
+  font-size: 15px !important;
+  font-weight: 650 !important;
+}
 .chartPanel :global(.price-chart) {
-  height: 210px !important;
-  min-height: 210px !important;
+  height: 246px !important;
+  min-height: 246px !important;
 }
 .chartPanel :global(.chart-wrap) {
   margin: 0 !important;
   padding: 0 !important;
 }
 .chartPanel :global(.chart-note) {
-  padding: 6px 0 0 !important;
+  padding: 4px 0 0 !important;
   margin: 0 !important;
   min-height: 0 !important;
 }
@@ -186,205 +84,481 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 0 0 9px;
+  margin: 0 0 8px;
 }
 .root h2 {
-  font-size: 16px !important;
+  font-size: 15px !important;
   font-weight: 680;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
   margin: 0 !important;
+}
+.note,
+.root header small {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
 }
 .root header small {
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
+}
+.underChart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 8px;
+  color: var(--muted);
+}
+.underChart strong {
+  font-size: 13px;
+  text-align: right;
+  color: var(--ink);
+  font-weight: 650;
+}
+.rangeTrack {
+  grid-column: 1/-1;
+  position: relative;
+  height: 4px;
+  background: linear-gradient(90deg, #4aa49d, #8d77ce);
+  border-radius: 10px;
+  margin: 3px 5px;
+}
+.rangeTrack i {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--ink);
+  border: 2px solid var(--card);
+  border-radius: 3px;
+}
+.insightPanel {
+  overflow: hidden;
+}
+.valueLead {
+  padding: 14px 16px 12px;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, #8170cd 10%, var(--card)),
+    var(--card) 83%
+  );
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 680;
+  color: var(--muted);
+  letter-spacing: 0.005em;
+}
+.valueLead .eyebrow {
+  color: var(--ink);
+}
+.verdict {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 3px 0 10px;
+}
+.verdict strong {
+  font-size: 22px;
+  font-weight: 720;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.verdict b {
+  font-size: 20px;
+  font-weight: 680;
+  white-space: nowrap;
+  letter-spacing: -0.035em;
+}
+.valuePair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.valuePair > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.valuePair > div + div {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.valuePair span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.valuePair strong {
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.action,
+.iconLink,
+.modelMissing button {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 630;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 4px;
+  white-space: nowrap;
+}
+.scenarios {
+  padding: 11px 16px 12px;
+}
+.scenarios .note {
+  display: block;
+  margin-top: 7px;
+}
+.caseStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.caseStrip > div {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  min-width: 0;
+  padding: 9px 10px;
+  background: color-mix(in srgb, var(--line) 20%, var(--card));
+}
+.caseStrip > div[data-tone="down"] {
+  background: color-mix(in srgb, #c65469 10%, var(--card));
+}
+.caseStrip > div[data-tone="neutral"] {
+  background: color-mix(in srgb, #8270c7 11%, var(--card));
+}
+.caseStrip > div[data-tone="up"] {
+  background: color-mix(in srgb, #3da899 12%, var(--card));
+}
+.caseStrip span {
+  font-size: 12px;
+  font-weight: 600;
+}
+.caseStrip strong {
+  font-size: clamp(18px, 1.6vw, 23px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.caseStrip small {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.caseStrip .percentile {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.caseStrip [data-tone="up"] strong,
+.root [data-tone="up"],
+.caseStrip small[data-tone="up"] {
+  color: var(--positive, var(--green, #187b68));
+}
+.caseStrip [data-tone="down"] strong,
+.root [data-tone="down"],
+.caseStrip small[data-tone="down"] {
+  color: var(--negative, var(--red, #b54454));
+}
+.caseStrip small[data-tone="neutral"] {
+  color: var(--muted);
+}
+.modelMissing {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.modelMissing button {
+  justify-self: start;
+  white-space: normal;
+  padding: 0;
+}
+.pace,
+.consensusLead {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  padding: 10px 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.pace {
+  display: grid;
+  gap: 3px;
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, #4da99d 10%, var(--card)),
+    var(--card) 75%
+  );
+  padding-right: 34px;
+}
+.pace > strong {
+  font-size: 17px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.paceMeta,
+.pace small,
+.consensusLead small {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.consensusLead {
+  display: grid;
+  grid-template-columns: 1fr auto 15px;
+  gap: 8px;
+  align-items: center;
+}
+.consensusLead > span:first-child {
+  display: grid;
+  gap: 3px;
+}
+.inlineNumber {
+  text-align: right;
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.inlineNumber strong {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+}
+.pace:hover,
+.consensusLead:hover {
+  background: color-mix(in srgb, var(--accent) 6%, var(--card));
+}
+.factsPanel,
+.financialPanel,
+.contextPanel {
+  padding: 12px 16px;
+}
+.metricArea {
+  min-width: 0;
 }
 .metricTable {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 15px;
+  gap: 0 16px;
   margin: 0;
 }
 .metricTable > div {
   display: flex;
   justify-content: space-between;
-  gap: 5px;
+  gap: 6px;
   align-items: baseline;
-  padding: 10px 0 8px;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
   min-width: 0;
 }
 .metricTable dt {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 .metricTable dd {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 650;
   text-align: right;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
-.factsPanel > small {
+.metricArea .metricTable {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0 10px;
+}
+.metricArea .metricTable > div {
+  display: grid;
+  gap: 4px;
+  padding: 5px 9px 5px 0;
+  border-bottom: 0;
+  border-right: 1px solid var(--line);
+  align-content: start;
+}
+.metricArea .metricTable > div:last-child {
+  border: 0;
+}
+.metricArea .metricTable dd {
+  font-size: 18px;
+  text-align: left;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.metricArea .note {
   display: block;
   margin-top: 8px;
-}
-.caseStrip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  background: color-mix(in srgb, var(--line) 22%, var(--card));
-  border-radius: 9px;
-  padding: 9px 0;
-}
-.caseStrip > div {
-  padding: 0 15px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 8px;
-  align-items: center;
-}
-.caseStrip > div + div {
-  border-left: 1px solid var(--line);
-}
-.caseStrip span {
-  font-size: 12px;
-  font-weight: 650;
-}
-.caseStrip strong {
-  font-size: 21px;
-  letter-spacing: -0.04em;
-}
-.caseStrip small {
-  grid-column: 1/-1;
-  font-size: 12px;
-  color: var(--muted);
-}
-.caseStrip [data-tone="down"] strong,
-.root [data-tone="down"] {
-  color: var(--negative, #b54454);
-}
-.caseStrip [data-tone="up"] strong,
-.root [data-tone="up"] {
-  color: var(--positive, #187b68);
-}
-.modelMissing {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: color-mix(in srgb, var(--line) 22%, var(--card));
-  border-radius: 8px;
-  padding: 11px;
-  font-size: 12px;
-}
-.targets {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: space-between;
-  font-size: 12px;
-  margin-top: 9px;
-  color: var(--muted);
-}
-.targets strong {
-  color: var(--ink);
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  font-size: 13px;
-}
-.targets i {
-  width: 14px;
-  height: 2px;
-  background: var(--line);
 }
 .periods {
   display: flex;
   align-items: center;
-  gap: 3px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--line) 35%, var(--card));
-  padding: 3px;
+  gap: 2px;
+  padding: 2px;
+  background: color-mix(in srgb, var(--line) 32%, var(--card));
+  border-radius: 7px;
 }
 .periods button {
   border: 0;
   background: transparent;
-  padding: 6px 10px;
+  padding: 6px 9px;
   font-size: 12px;
-  border-radius: 5px;
   color: var(--muted);
   cursor: pointer;
+  border-radius: 5px;
 }
 .periods button[aria-pressed="true"] {
   background: var(--card);
   color: var(--ink);
-  box-shadow: 0 1px 4px #0001;
   font-weight: 650;
+  box-shadow: 0 1px 3px #0001;
 }
 .trendGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px 14px;
+  gap: 0 12px;
 }
 .trend {
-  min-width: 0;
-  padding: 9px 10px;
   display: grid;
   gap: 3px;
-  color: inherit;
-  text-align: left;
-  background: color-mix(in srgb, var(--line) 14%, var(--card));
+  min-width: 0;
+  padding: 10px 6px 7px;
+  background: transparent;
   border: 0;
-  border-radius: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: inherit;
   cursor: pointer;
+}
+.trend:hover {
+  background: color-mix(in srgb, var(--accent) 4%, var(--card));
 }
 .trend span {
   font-size: 12px;
   color: var(--muted);
 }
 .trend b {
-  font-size: 20px;
+  font-size: 21px;
+  font-weight: 670;
   letter-spacing: -0.04em;
 }
 .trend :global(svg) {
   width: 100%;
-  height: 65px;
+  height: 60px;
 }
 .trend small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .bottomGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 12px;
+  align-items: start;
 }
 .context {
   display: grid;
-  gap: 9px;
-  margin: 0 0 8px;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 14px;
+  margin: 0;
 }
 .context div {
+  min-width: 0;
   display: grid;
-  gap: 4px;
+  gap: 3px;
+  align-content: start;
 }
 .context dt {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .context dd {
   font-size: 13px;
-  margin: 0;
   line-height: 1.45;
+  margin: 0;
 }
-.factsPanel details summary {
+.sourceDetails {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 8px;
+}
+.sourceDetails summary {
   display: flex;
-  gap: 6px;
   align-items: center;
+  gap: 5px;
   cursor: pointer;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 620;
+  color: var(--muted);
+}
+.sourceDetails[open] .context {
+  margin-top: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.atlasValue {
+  display: grid;
+  gap: 4px;
+  position: relative;
+  align-content: start;
+}
+.atlasStatus {
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
+.atlasStatus strong {
+  font-size: 25px;
+  letter-spacing: -0.035em;
+}
+.atlasStatus b {
+  font-size: 15px;
+}
+.atlasStatus small,
+.atlasValue > small {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.atlasValue .iconLink {
+  position: absolute;
+  right: 0;
+  top: 0;
 }
 .nav {
   display: flex;
@@ -404,8 +578,8 @@
   border: 0;
   background: transparent;
   color: var(--muted);
-  padding: 10px 9px;
-  line-height: 1.45;
+  padding: 10px 12px;
+  line-height: 1.4;
   cursor: pointer;
   border-bottom: 2px solid transparent;
   border-radius: 0;
@@ -415,249 +589,189 @@
   font-weight: 700;
   border-bottom-color: var(--accent);
 }
-@media (max-width: 1180px) {
-  .metricTable > div {
-    padding: 5px 0;
+@media (max-width: 1080px) {
+  .metricArea .metricTable {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 9px;
+  }
+  .metricArea .metricTable > div:nth-child(4) {
+    border: 0;
+  }
+  .mainGrid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 760px) {
   .mainGrid,
   .bottomGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .decisionBar {
-    grid-template-columns: 1fr 1fr;
+  .insightPanel {
+    grid-row: 1;
   }
-  .decisionBar > :first-child {
-    grid-column: 1/-1;
-    border-bottom: 1px solid var(--line);
+  .root {
+    gap: 9px;
   }
-  .decisionBar > :nth-child(2) {
-    border-left: 0;
+  .valueLead,
+  .scenarios,
+  .pace,
+  .consensusLead {
+    padding-inline: 12px;
   }
-  .decisionBar > * {
-    padding: 10px 12px;
+  .chartPanel,
+  .factsPanel,
+  .financialPanel,
+  .contextPanel {
+    padding: 12px;
   }
-  .metricTable {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .chartPanel :global(.price-chart) {
+    height: 210px !important;
+    min-height: 210px !important;
   }
-  .metricTable > div {
-    display: grid;
-    gap: 4px;
-    padding: 7px 0;
+  .valueLead {
+    padding-block: 10px;
   }
-  .metricTable dd {
-    text-align: left;
+  .verdict {
+    margin-bottom: 8px;
+  }
+  .verdict strong {
+    font-size: 20px;
+  }
+  .valuePair strong {
+    font-size: 20px;
+  }
+  .caseStrip strong {
+    font-size: 20px;
+  }
+  .scenarios {
+    padding-block: 9px;
+  }
+  .pace,
+  .consensusLead {
+    padding-block: 9px;
+  }
+  .pace {
+    padding-right: 32px;
   }
   .trendGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 8px;
+  }
+  .metricArea .metricTable {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  .metricArea .metricTable > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 7px 0;
+  }
+  .metricArea .metricTable dd {
+    font-size: 16px;
+  }
+  .context,
+  .sourceDetails[open] .context {
+    grid-template-columns: 1fr;
     gap: 8px;
   }
-  .caseStrip > div {
-    display: block;
-    padding: 0 9px;
+  .nav button {
+    min-height: 44px;
+    padding: 10px;
   }
-  .caseStrip span,
-  .caseStrip small,
-  .caseStrip strong {
-    display: block;
+  .chartPanel :global(.chart-head .mobile-period) {
+    display: none !important;
+  }
+  .chartPanel :global(.chart-head .ranges) {
+    display: flex !important;
+    flex-wrap: nowrap;
+    overflow: auto;
+    max-width: 100%;
+    gap: 0 !important;
+  }
+}
+@media (max-width: 390px) {
+  .caseStrip > div {
+    padding: 8px 7px;
   }
   .caseStrip strong {
     font-size: 18px;
   }
-  .targets,
-  .modelMissing {
-    flex-wrap: wrap;
+  .caseStrip small {
+    font-size: 11px;
   }
-  .nav button {
-    padding: 12px 10px;
+  .inlineNumber strong {
+    font-size: 17px;
+  }
+  .inlineNumber {
+    gap: 3px;
+  }
+  .valuePair strong {
+    font-size: 19px;
+  }
+}
+.sectionSwitch {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 3px;
+  background: color-mix(in srgb, var(--line) 30%, var(--card));
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.sectionSwitch button {
+  font: inherit;
+  font-size: 12px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+.sectionSwitch button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: 0 1px 3px #0001;
+}
+@media (max-width: 700px) {
+  .sectionSwitch button {
     min-height: 44px;
   }
 }
-
-/* Equal reading baselines and predictable metric cells on all widths. */
-.metricTable {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 12px;
-}
-.metricTable > div {
+.verdict b {
   display: grid;
-  align-content: start;
-  gap: 3px;
-  min-width: 0;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line);
+  text-align: right;
+  gap: 1px;
+  line-height: 1;
 }
-.metricTable dt {
-  font-size: 11px;
-  line-height: 1.25;
+.verdict b small {
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: 0;
+  color: var(--muted);
 }
-.metricTable dd {
-  text-align: left;
-  font-weight: 650;
-  font-size: 15px;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.decisionBar .atlasStatus span {
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.15;
-}
-.decisionBar .atlasValue {
-  align-items: center;
-}
-.valuationPanel {
-  padding: 10px 16px !important;
-}
-.valuationPanel header {
+.verdict {
   margin-bottom: 5px;
 }
-.caseStrip {
-  align-items: stretch;
+.valueLead {
+  padding-block: 12px;
 }
-.caseStrip > div {
-  min-width: 0;
-}
-@media (max-width: 800px) {
-  .valuationPanel {
-    padding: 10px !important;
+@media (min-width: 761px) {
+  .mainGrid {
+    align-items: stretch;
   }
-}
-
-/* Shared numeric baseline for price, valuation and portfolio-style metrics. */
-.decisionBar {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-}
-.decisionBar > * {
-  padding: 12px 16px;
-  align-content: start;
-  gap: 4px;
-}
-.decisionBar .eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.045em;
-  min-height: 16px;
-}
-.atlasValue {
-  display: grid;
-  align-content: start;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-  position: relative;
-}
-.atlasValue .iconLink {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-}
-.atlasStatus {
-  display: grid;
-  gap: 4px;
-  align-items: baseline;
-}
-.atlasStatus strong {
-  margin-block: 1px;
-  font-size: clamp(17px, 1.7vw, 24px);
-}
-.atlasStatus b {
-  font-size: 14px;
-}
-.atlasStatus b small {
-  font-weight: 450;
-}
-.caseStrip > div {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-.caseStrip small {
-  grid-column: 2;
-  text-align: right;
-  justify-self: end;
-}
-.metricTable dt {
-  font-size: 12.5px;
-  line-height: 1.35;
-}
-.metricTable dd {
-  font-size: 15px;
-  line-height: 1.35;
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 700px) {
-  .root {
-    gap: 10px;
+  .chartPanel {
+    display: flex;
+    flex-direction: column;
   }
-  .decisionBar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .chartPanel :global(.plot-section) {
+    flex: 1;
   }
-  .decisionBar > * {
-    padding: 9px 10px;
-  }
-  .decisionBar > :first-child {
-    grid-column: auto;
-    border-bottom: 0;
-  }
-  .decisionBar > :nth-child(2) {
-    border-left: 1px solid var(--line);
-  }
-  .decisionBar > :only-child {
-    grid-column: 1 / -1;
-  }
-  .decisionBar .eyebrow {
-    font-size: 10px;
-    letter-spacing: 0.015em;
-    min-height: 14px;
-    padding-right: 0;
-  }
-  .decisionBar strong, .decisionBar .atlasStatus strong {
-    font-size: 17px;
-    margin: 1px 0;
-    overflow-wrap: anywhere;
-  }
-  .decisionBar .atlasValue {
-    padding-right: 9px;
-  }
-  .decisionBar .atlasStatus {
-    padding-right: 0;
-  }
-  .decisionBar .atlasValue .iconLink {
-    position: static;
-    justify-self: end;
-    min-width: 32px;
-    min-height: 32px;
-    margin: -8px 0 0;
-  }
-  .decisionBar .pace .chevron {
-    top: auto;
-    bottom: 8px;
-    right: 6px;
-  }
-  .decisionBar .consensusLead {
-    grid-column: 1 / -1;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    padding-right: 30px;
-    gap: 2px 8px;
-  }
-  .decisionBar .consensusLead strong {
-    text-align: right;
-  }
-  .decisionBar .consensusLead small {
-    grid-column: 1 / -1;
-  }
-  .caseStrip > div {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 5px 8px;
-  }
-  .caseStrip small {
-    grid-column: 1;
-    text-align: start;
-    justify-self: start;
-  }
-  .metricTable dd {
-    font-size: 14px;
+  .underChart {
+    margin-top: auto;
   }
 }

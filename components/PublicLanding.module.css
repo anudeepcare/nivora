@@ -2307,8 +2307,10 @@
   font-size: 14px;
   border: 1px solid var(--line, #e3e7eb);
 }
-.publicDirectLinks a:hover {
-  border-color: #7462c8;
+@media (hover: hover) and (pointer: fine) {
+  .publicDirectLinks a:hover {
+    border-color: #7462c8;
+  }
 }
 @media (max-width: 900px) {
   .publicDirectLinks {

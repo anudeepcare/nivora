@@ -50,7 +50,7 @@ export function Heading({
     <div className={visual.heading} data-workspace-heading="">
       <div>
         <h1>{title}</h1>
-        <p>{subtitle}</p>
+        {subtitle && <p>{subtitle}</p>}
       </div>
       {actions && <div className="heading-actions">{actions}</div>}
     </div>
@@ -245,7 +245,8 @@ export function WealthStrip({
     <>
       <section
         className={className ?? `wealth-strip${portfolio ? " four" : ""}`}
-        data-auryn-banner="portfolio" aria-label="Portfolio summary"
+        data-auryn-banner="portfolio"
+        aria-label="Portfolio summary"
       >
         <Metric
           label={

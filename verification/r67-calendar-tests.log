@@ -1,0 +1,16 @@
+✔ Eastern day boundaries and valid ISO dates are explicit, including legitimate weekends (30.041496ms)
+✔ confirmation, offset call times, URLs and report status never inferred from schedule (2.615417ms)
+✔ schema/window/count inconsistencies reject; malformed rows counted; no arbitrary fields exposed (0.61823ms)
+✔ route gates before fetch and rejects duplicate/unsupported parameters (170.674987ms)
+✔ UI distinguishes scope, preview and no-results, filters local rows, preserves safe links (3.241177ms)
+✔ server uses fixed bounded authenticated request, preserves cache receipt time and neutralizes failures (69.212565ms)
+✔ Eastern day cache key rolls over and stale client day is rejected before provider work (18.676701ms)
+✔ calendar tiles group loaded reports by actual date and retain empty dates (2.699956ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1220.444459

@@ -186,6 +186,7 @@ export function normalizeEodBars(
 }
 export type EodEvidence = {
   updatedAt: string | null;
+  estimateObservation?: { source: "EODHD calendar/trends"; observedAt: string };
   /** Latest provider-reported split date; historical EPS basis must be checked. */
   lastSplitDate?: string | null;
   /** Optional field observations supplied explicitly by a source. A dataset
@@ -278,6 +279,75 @@ export type EodEvidence = {
     logo: string | null;
   };
 };
+/** Calendar/trends is a separate dataset, not a newer company fundamental
+ * revision. Use the documented period label and exact requested listing.
+ * Ambiguous duplicates are excluded rather than selecting arbitrary values. */
+export function normalizeEodCalendarTrends(
+  symbol: string,
+  raw: unknown,
+  currency: string | null,
+  observedAt: string,
+): EodEvidence["estimates"] {
+  const now = Date.parse(observedAt),
+    ticker = eodTicker(symbol);
+  if (
+    !currency ||
+    !/^[A-Z]{3}$/.test(currency) ||
+    !Number.isFinite(now) ||
+    !raw ||
+    typeof raw !== "object"
+  )
+    return [];
+  const data = raw as { symbols?: unknown; trends?: unknown };
+  if (
+    data.symbols !== ticker ||
+    !Array.isArray(data.trends) ||
+    data.trends.length !== 1 ||
+    !Array.isArray(data.trends[0])
+  )
+    return [];
+  const rows = new Map<string, EodEvidence["estimates"][number]>();
+  const conflicts = new Set<string>();
+  for (const row of data.trends[0]) {
+    if (!row || row.code !== ticker || !/^[+-]?\d+y$/i.test(text(row.period)))
+      continue;
+    const end = date(row.date),
+      stamp = Date.parse(end ?? "");
+    if (
+      !end ||
+      row.date !== end ||
+      new Date(stamp).toISOString().slice(0, 10) !== end ||
+      stamp < now - 120 * 86400000 ||
+      stamp > now + 1461 * 86400000 ||
+      (row.currency && row.currency !== currency)
+    )
+      continue;
+    const eps = numeric(row.earningsEstimateAvg),
+      revenue = numeric(row.revenueEstimateAvg);
+    if (eps === null && (revenue === null || revenue < 0)) continue;
+    const value = {
+      date: end,
+      period: row.period,
+      frequency: "Annual",
+      currency,
+      revenue: revenue != null && revenue >= 0 ? revenue : null,
+      revenueLow: numeric(row.revenueEstimateLow),
+      revenueHigh: numeric(row.revenueEstimateHigh),
+      eps,
+      epsLow: numeric(row.earningsEstimateLow),
+      epsHigh: numeric(row.earningsEstimateHigh),
+      analysts: numeric(row.earningsEstimateNumberOfAnalysts),
+    };
+    const prev = rows.get(end);
+    if (prev && JSON.stringify(prev) !== JSON.stringify(value))
+      conflicts.add(end);
+    else rows.set(end, value);
+  }
+  return [...rows.values()]
+    .filter((row) => !conflicts.has(row.date))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /** Documented EOD balance-sheet identities, confined to one row/currency.
  * https://eodhd.com/financial-academy/financial-faq/fundamentals-glossary-common-stock
  * Never add shortLongTermDebt separately: its inclusion varies by issuer.

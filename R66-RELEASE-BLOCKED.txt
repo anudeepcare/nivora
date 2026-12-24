@@ -1,1 +1,0 @@
-PRIVATE WORK RECOVERY ONLY. NOT READY FOR DEPLOYMENT. Check AURYN-50-Stock-Verification.md for blockers. 47 regression failures before final guard and unverified layout patch. QA-only preview overlay intentionally excluded.

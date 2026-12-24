@@ -1,0 +1,127 @@
+Full suite failing names (initial R69 run):
+separate target model evidence retains source note without a standalone prose row
+analyst metric icons remain decorative while values and cohort caveat stay explicit
+public home leads with the benefit and an account action without fabricated investment claims
+public navigation opens accessibly, closes on Escape, and closes after a destination is chosen
+Outcome evidence keeps missing status visible and diagnostics accessible without tall prose rows
+lower prices preserve a supported earnings entry when business inputs do not change
+rapid revenue growth does not inherit a mature cash-flow headline model
+conflicting outstanding shares preserve the EPS fallback without an order-dependent Buy
+without confirmed Pace the independent valuation screen can support entry or require Review
+share-class ownership aliases produce Add on the same supported research case
+interior headers and public navigation do not reuse the decorative edition graphic
+EOD financials preserve zero, compatible currency and positive spending
+Rebuild the case without a stored snapshot
+calendar highlights real numeric values without adding currency or positive sentiment
+public Product navigation targets the actual connected tour, without repeating the same three questions
+Research chart pages keep every saved company reachable with four bounded charts and clamp after deletions
+Hover styles are scoped by device capability in workspace, research and public controls
+phone market navigation exposes every view through a labeled selector, desktop row preserved
+Research owns a scoped layered surface without altering compact mobile identity
+public lower page uses a reading layout and one public menu, retaining all destinations
+public opening links real routes and illustrates the product without fabricated prices
+accessible Explore menu and responsive artwork have scoped classes
+Explore opens, switches real destinations and closes on Escape/outside pointer
+Pace method card shows the five-stage dial without a fake selected signal
+public method and utility paths do not depend on opening repetitive question cards
+product and lower content share one gutter and support stays a short visible link
+public menu uses normal-flow positioning so it scrolls away
+provider mode and all four model views share one tablist; only selected content renders
+both public demo CTAs document-navigate directly to the account-free walkthrough
+Research separates major destinations from evidence rails without changing names or entry points
+dated provider share counts bridge independent current price without inventing a market-cap observation
+share units in millions are explicit and conflicting whole-share units are withheld
+a complete balance-sheet share fact carries its actual end date and filing knowledge
+synthetic IREN HIMS CIFR NBIS normalize dated shares into automatic revenue scenarios without injected listing dates
+primary research lenses use flat icon and text tabs with selection and keyboard focus
+Research secondary view controls share the style without changing the main lens navigation
+inner rails have isolated styling hooks, preserving selection keyboard handling
+Events uses the same direct child grid owner as its source and earnings layout
+Technical chart precedes interpretation and supplementary facts
+remaining active Research tool selectors share nested controls without changing lazy mounting or keyboard tabs
+scenario consensus and indicator cards align without nested borders
+all eight shipped research controls SSR with a unique active section and matching destination
+populated Research routes open their actual top-level evidence branch
+Scenarios and Events do not wrap concise status or a closed disclosure in empty panels
+primary lenses remain flat icon and text tabs with a restrained selected underline
+Research view-level navigation adopts flat underline contract without changing state semantics
+Options, analyst sources and Business retain default evidence and unique secondary tools
+Scenarios uses one live analyst source without an EOD duplicate or analyst-derived fallback headline
+Scenarios removes Test assumptions and all personal calculator mounts per latest instruction
+Atlas exposes the same real conditional cases, without treating them as independent Value evidence
+the selected fiscal period carries through to Atlas and does not replace the default
+malformed qualified values never displace an eligible outlook
+editable scenarios preserve semantic bear base bull names and source period
+shared workspace and nested navigation opt into selection treatment
+The same P4 price zone explains distinct risk checks even with a high analyst target
+An eligible entry keeps the positive assessment
+SVG titles have one meaningful child so SSR text matches hydration
+shared scenario surface keeps conditional horizons visible and all views use it
+reported multiples never acquire a positive color from their array position
+yield numbers carry their percent unit
+ordinary stock footnotes never claim they are crypto
+
+Reproduced on R67 baseline:
+separate target model evidence retains source note without a standalone prose row
+analyst metric icons remain decorative while values and cohort caveat stay explicit
+public home leads with the benefit and an account action without fabricated investment claims
+public navigation opens accessibly, closes on Escape, and closes after a destination is chosen
+Outcome evidence keeps missing status visible and diagnostics accessible without tall prose rows
+lower prices preserve a supported earnings entry when business inputs do not change
+rapid revenue growth does not inherit a mature cash-flow headline model
+conflicting outstanding shares preserve the EPS fallback without an order-dependent Buy
+without confirmed Pace the independent valuation screen can support entry or require Review
+share-class ownership aliases produce Add on the same supported research case
+interior headers and public navigation do not reuse the decorative edition graphic
+EOD financials preserve zero, compatible currency and positive spending
+Rebuild the case without a stored snapshot
+calendar highlights real numeric values without adding currency or positive sentiment
+public Product navigation targets the actual connected tour, without repeating the same three questions
+Research chart pages keep every saved company reachable with four bounded charts and clamp after deletions
+Hover styles are scoped by device capability in workspace, research and public controls
+phone market navigation exposes every view through a labeled selector, desktop row preserved
+Research owns a scoped layered surface without altering compact mobile identity
+public lower page uses a reading layout and one public menu, retaining all destinations
+public opening links real routes and illustrates the product without fabricated prices
+accessible Explore menu and responsive artwork have scoped classes
+Explore opens, switches real destinations and closes on Escape/outside pointer
+Pace method card shows the five-stage dial without a fake selected signal
+public method and utility paths do not depend on opening repetitive question cards
+product and lower content share one gutter and support stays a short visible link
+public menu uses normal-flow positioning so it scrolls away
+provider mode and all four model views share one tablist; only selected content renders
+both public demo CTAs document-navigate directly to the account-free walkthrough
+Research separates major destinations from evidence rails without changing names or entry points
+dated provider share counts bridge independent current price without inventing a market-cap observation
+share units in millions are explicit and conflicting whole-share units are withheld
+a complete balance-sheet share fact carries its actual end date and filing knowledge
+synthetic IREN HIMS CIFR NBIS normalize dated shares into automatic revenue scenarios without injected listing dates
+primary research lenses use flat icon and text tabs with selection and keyboard focus
+Research secondary view controls share the style without changing the main lens navigation
+inner rails have isolated styling hooks, preserving selection keyboard handling
+remaining active Research tool selectors share nested controls without changing lazy mounting or keyboard tabs
+scenario consensus and indicator cards align without nested borders
+all eight shipped research controls SSR with a unique active section and matching destination
+populated Research routes open their actual top-level evidence branch
+Scenarios and Events do not wrap concise status or a closed disclosure in empty panels
+primary lenses remain flat icon and text tabs with a restrained selected underline
+Research view-level navigation adopts flat underline contract without changing state semantics
+Options, analyst sources and Business retain default evidence and unique secondary tools
+Scenarios uses one live analyst source without an EOD duplicate or analyst-derived fallback headline
+Scenarios removes Test assumptions and all personal calculator mounts per latest instruction
+Atlas exposes the same real conditional cases, without treating them as independent Value evidence
+the selected fiscal period carries through to Atlas and does not replace the default
+malformed qualified values never displace an eligible outlook
+editable scenarios preserve semantic bear base bull names and source period
+shared workspace and nested navigation opt into selection treatment
+The same P4 price zone explains distinct risk checks even with a high analyst target
+An eligible entry keeps the positive assessment
+SVG titles have one meaningful child so SSR text matches hydration
+shared scenario surface keeps conditional horizons visible and all views use it
+reported multiples never acquire a positive color from their array position
+yield numbers carry their percent unit
+ordinary stock footnotes never claim they are crypto
+
+New static assertions since updated/retested:
+Events uses the same direct child grid owner as its source and earnings layout
+Technical chart precedes interpretation and supplementary facts

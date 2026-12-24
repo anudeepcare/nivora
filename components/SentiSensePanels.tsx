@@ -77,12 +77,14 @@ export default function SentiSensePanels({
   preview = false,
   supplementalOwnership,
   compactPresentation = false,
+  excludeDatasets = [],
 }: {
   symbol: string;
   group: SentiSenseGroupName;
   preview?: boolean;
   supplementalOwnership?: Research;
   compactPresentation?: boolean;
+  excludeDatasets?: readonly string[];
 }) {
   const compact =
     compactPresentation || group === "options" || group === "ownership";
@@ -98,7 +100,9 @@ export default function SentiSensePanels({
     optionsIntraday: "options",
   };
   const choices = groups[group].filter(
-    ([id]) => !hidden.includes(categories[id as SentiSenseDataset] ?? ""),
+    ([id]) =>
+      !excludeDatasets.includes(id) &&
+      !hidden.includes(categories[id as SentiSenseDataset] ?? ""),
   );
   const [selection, setSelection] = useState<string>(groups[group][0][0]);
   const dataset = (

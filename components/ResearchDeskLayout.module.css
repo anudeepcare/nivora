@@ -611,3 +611,47 @@
   align-items: center;
   gap: 6px;
 }
+/* Shared detail reading rhythm: avoid oversized panels and repeated headings. */
+.content.content.content {
+  gap: 12px;
+}
+.content.content.content :global(.section-head) {
+  margin-bottom: 9px;
+}
+.content.content.content
+  :is(:global(.section-head h2), :global(.depth-heading h2)) {
+  font-size: 19px;
+}
+.content.content.content
+  :is(
+    :global(.business-history),
+    :global(.financing-context),
+    :global(.depth-business),
+    :global(.earnings-review),
+    :global(.analyst-workspace),
+    :global(.company-updates)
+  ) {
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+.content.content.content
+  :global([data-research-workspace] .research-compact-tabs) {
+  margin-block: 0 10px;
+  gap: 3px;
+  padding: 3px;
+}
+.content.content.content
+  :global([data-research-workspace] .research-compact-tabs button) {
+  min-height: 34px;
+  padding-block: 7px;
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .content.content.content {
+    gap: 9px;
+  }
+  .content.content.content
+    :global([data-research-workspace] .research-compact-tabs button) {
+    min-height: 44px;
+  }
+}

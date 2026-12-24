@@ -42,3 +42,15 @@ test('Eastern day cache key rolls over and stale client day is rejected before p
  const s=fs.readFileSync('components/GlobalEarningsCalendar.tsx','utf8');assert.match(s,/days=\$\{days\}&day=/);assert.match(s,/key=\{`\$\{days\}:\$\{day\}`\}/);assert.match(s,/window.setInterval\(update, 60000\)/);assert.match(s,/300000/);assert.match(s,/loaded\s+view\s+can\s+be\s+older/);
  const h=route();assert.equal((await h.get(new Request('https://app.test/api/global-earnings?days=14&day=2000-01-01'))).status,400);assert.ok(!h.calls.includes('provider'));
 });
+
+test("calendar tiles group loaded reports by actual date and retain empty dates", async () => {
+  const { calendarDayGroups } = await import("../lib/global-earnings.ts");
+  const events = [
+    {ticker:"B",date:"2026-12-24"}, {ticker:"A",date:"2026-12-24"},
+    {ticker:"C",date:"2026-12-26"}, {ticker:"X",date:"2026-12-31"}
+  ];
+  const groups=calendarDayGroups(events,"2026-12-23","2026-12-26");
+  assert.deepEqual(groups.map(g=>[g.date,g.events.map(e=>e.ticker)]),[
+    ["2026-12-23",[]],["2026-12-24",["A","B"]],["2026-12-25",[]],["2026-12-26",["C"]]
+  ]);
+});

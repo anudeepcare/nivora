@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useResource } from "./Session";
 import InstitutionDetail from "./InstitutionDetail";
 import type { InstitutionPage } from "@/lib/institution-directory";
-import { amount } from "@/lib/format";
+import { amount, dateLabel } from "@/lib/format";
 import styles from "./InstitutionFinder.module.css";
 export default function InstitutionFinder({
   defaultOpen = false,
@@ -29,10 +29,46 @@ export default function InstitutionFinder({
       {open && (
         <>
           <p>
-            Search reported 13F filers by name. Reported equity value is not
-            total firm assets or investment performance. Pages are ranked by
-            reported equity value.
+            Quarterly 13F filings ranked by reported equity value, not fund
+            performance.
           </p>
+          <div
+            className={styles.featured}
+            aria-label="Featured manager searches"
+          >
+            {[
+              ["Berkshire Hathaway", "Berkshire Hathaway"],
+              ["Bill Ackman", "Pershing Square"],
+              ["Stanley Druckenmiller", "Duquesne"],
+              ["David Tepper", "Appaloosa"],
+              ["Li Lu", "Himalaya Capital"],
+              ["Philippe Laffont", "Coatue"],
+            ].map(([manager, firm], i) => (
+              <button
+                key={firm}
+                type="button"
+                onClick={() => {
+                  setDraft(firm);
+                  setQuery({ q: firm, offset: 0, quarter: "" });
+                  setSelected("");
+                }}
+                aria-pressed={query.q === firm}
+              >
+                <span className={styles.initials} data-color={i % 3}>
+                  {manager
+                    .split(" ")
+                    .slice(0, 2)
+                    .map((x) => x[0])
+                    .join("")}
+                </span>
+                <span>
+                  <strong>{manager}</strong>
+                  <small>{firm}</small>
+                </span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            ))}
+          </div>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -50,9 +86,23 @@ export default function InstitutionFinder({
               />
             </label>
             <button className="btn" type="submit">
-              Search institutions
+              Search
             </button>
           </form>
+          {selected && (
+            <section
+              className={styles.detail}
+              aria-label="Selected institution"
+            >
+              <div className={styles.detailHead}>
+                <strong>Institution holdings</strong>
+                <button className="btn" onClick={() => setSelected("")}>
+                  Close
+                </button>
+              </div>
+              <InstitutionDetail key={selected} cik={selected} />
+            </section>
+          )}
           {r.loading ? (
             <p role="status">Loading institutions…</p>
           ) : r.error ? (
@@ -63,38 +113,63 @@ export default function InstitutionFinder({
             r.data && (
               <>
                 <p>
-                  Snapshot {r.data.quarter}. {r.data.returnedCount} shown from
-                  row {r.data.offset + 1}; {r.data.totalCount ?? "unknown"}{" "}
-                  matching institutions. Retrieved {r.data.retrievedAt}.
+                  {r.data.quarter} · {r.data.offset + 1}–
+                  {r.data.offset + r.data.returnedCount} of{" "}
+                  {r.data.totalCount?.toLocaleString() ?? "unknown"}{" "}
+                  institutions · Updated {dateLabel(r.data.retrievedAt)}
                 </p>
                 {r.data.institutions.length === 0 ? (
                   <p>No matching institutions returned.</p>
                 ) : (
-                  <ul
+                  <div
                     className={styles.results}
                     tabIndex={0}
-                    aria-label="Institution search results, scroll for more"
+                    role="region"
+                    aria-label="Institution search results"
                   >
-                    {r.data.institutions.map((i) => (
-                      <li key={i.cik}>
-                        <button
-                          className="btn"
-                          onClick={() => setSelected(i.cik)}
-                          aria-pressed={selected === i.cik}
-                        >
-                          {i.displayName}
-                        </button>{" "}
-                        <span>
-                          CIK {i.cik} ·{" "}
-                          {i.totalValueUsd === null
-                            ? "Value unavailable"
-                            : amount(i.totalValueUsd, "USD", true)}{" "}
-                          reported equity · {i.holdingsCount ?? "Unknown"}{" "}
-                          holdings
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Institution</th>
+                          <th>Reported equity</th>
+                          <th>Holdings</th>
+                          <th>
+                            <span className="sr-only">Open</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {r.data.institutions.map((i) => (
+                          <tr key={i.cik} data-selected={selected === i.cik}>
+                            <th scope="row">
+                              <button
+                                className={styles.name}
+                                onClick={() => setSelected(i.cik)}
+                                aria-pressed={selected === i.cik}
+                              >
+                                {i.displayName}
+                              </button>
+                            </th>
+                            <td>
+                              {i.totalValueUsd === null
+                                ? "—"
+                                : amount(i.totalValueUsd, "USD", true)}
+                            </td>
+                            <td>{i.holdingsCount?.toLocaleString() ?? "—"}</td>
+                            <td>
+                              <button
+                                className={styles.name}
+                                aria-label={"View holdings: " + i.displayName}
+                                onClick={() => setSelected(i.cik)}
+                              >
+                                ↗
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
                 <nav aria-label="Institution finder pages">
                   <button
@@ -133,7 +208,6 @@ export default function InstitutionFinder({
               </>
             )
           )}
-          {selected && <InstitutionDetail key={selected} cik={selected} />}
         </>
       )}
     </details>

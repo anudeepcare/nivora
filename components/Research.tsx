@@ -54,6 +54,7 @@ const IndicatorsLens = dynamic(
     loading: () => <PanelProgress label="Opening indicators" />,
   },
 );
+const HistoricalRisk = dynamic(() => import("./HistoricalRisk"));
 const ValueStudio = dynamic(() => import("./ValueStudio"), {
   loading: () => <PanelProgress label="Opening valuation" />,
 });
@@ -982,24 +983,62 @@ export default function Research({ symbol }: { symbol: string }) {
             ["Pace", "Pace"],
             ["Thesis", "Ownership"],
             ["News", "Activity"],
-            ["Technicals", "Technicals"],
-            ["Advanced", "Indicators"],
+            ["Technicals", "Charts & indicators"],
             ["Options", "Options"],
           ] as const
         )
-          .filter(([section]) => visible.includes(section))
+          .filter(
+            ([section]) =>
+              visible.includes(section) ||
+              (section === "Technicals" && visible.includes("Advanced")),
+          )
           .map(([section, label]) => (
             <button
               key={section}
               type="button"
               data-section={section}
-              aria-current={tab === section ? "page" : undefined}
-              onClick={() => switchTab(section)}
+              aria-current={
+                tab === section ||
+                (section === "Technicals" && tab === "Advanced")
+                  ? "page"
+                  : undefined
+              }
+              onClick={() =>
+                switchTab(
+                  section === "Technicals" && !visible.includes("Technicals")
+                    ? "Advanced"
+                    : section,
+                )
+              }
             >
               {label}
             </button>
           ))}
       </nav>
+      {(tab === "Technicals" || tab === "Advanced") &&
+        visible.includes("Technicals") &&
+        visible.includes("Advanced") && (
+          <div
+            className={clean.sectionSwitch}
+            role="group"
+            aria-label="Chart and indicator views"
+          >
+            <button
+              type="button"
+              aria-pressed={tab === "Technicals"}
+              onClick={() => switchTab("Technicals")}
+            >
+              Price chart & trend
+            </button>
+            <button
+              type="button"
+              aria-pressed={tab === "Advanced"}
+              onClick={() => switchTab("Advanced")}
+            >
+              Indicators & studies
+            </button>
+          </div>
+        )}
       <div id="research-overview" hidden={tab !== "Snapshot"}>
         {(tab === "Snapshot" || retainedCharts.includes("Snapshot")) && (
           <FeatureGate
@@ -1143,6 +1182,7 @@ export default function Research({ symbol }: { symbol: string }) {
                       <SentiSensePanels
                         group="analysts"
                         symbol={r.company.symbol}
+                        excludeDatasets={["consensus"]}
                         compactPresentation
                       />
                     ) : undefined
@@ -1230,6 +1270,7 @@ export default function Research({ symbol }: { symbol: string }) {
                           </>
                         }
                       />
+                      <HistoricalRisk research={r} />
                     </Suspense>
                   </section>
                 )}

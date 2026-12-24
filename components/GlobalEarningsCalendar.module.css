@@ -376,3 +376,77 @@
     }
   }
 }
+
+.layoutSwitch {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 8px 0;
+}
+.layoutSwitch button {
+  border: 0;
+  padding: 7px 14px;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.layoutSwitch button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--card) 82%, #7562bd);
+  font-weight: 650;
+}
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+  align-items: stretch;
+}
+.dayTile {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 106px;
+  padding: 9px;
+}
+.dayTile header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  padding: 0 0 7px;
+  margin: 0;
+}
+.dayTile small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.symbolGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  gap: 5px;
+}
+.symbolGrid a {
+  display: grid;
+  gap: 2px;
+  padding: 8px 6px;
+  text-decoration: none;
+  border-radius: 6px;
+  background: color-mix(in srgb, #50a99f 8%, var(--card));
+  color: var(--ink);
+  overflow: hidden;
+}
+.symbolGrid a:hover,
+.symbolGrid a:focus-visible {
+  background: color-mix(in srgb, #7562bd 15%, var(--card));
+}
+@media (max-width: 1050px) {
+  .calendarGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .calendarGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

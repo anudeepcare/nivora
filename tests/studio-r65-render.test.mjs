@@ -9,12 +9,13 @@ import * as icons from "lucide-react";
 import * as accuracy from "../lib/research-accuracy.ts";
 import * as prices from "../lib/price-reference.ts";
 import * as atlas from "../lib/atlas-value-v2.ts";
+import * as scenarioDisplay from "../lib/equity-scenario-display.ts";
 import * as engine from "../lib/engine.ts";
 import * as depth from "../lib/research-depth.ts";
 import * as pace from "../lib/pace-presentation.ts";
 import * as format from "../lib/format.ts";
 import {demoData} from "./fixtures/demo.ts";
-const modules={"react":React,"react/jsx-runtime":jsx,"lucide-react":icons,"@/lib/research-accuracy":accuracy,"@/lib/atlas-value-v2":atlas,"@/lib/price-reference":prices,"@/lib/engine":engine,"@/lib/research-depth":depth,"@/lib/pace-presentation":pace,"@/lib/format":format,"next/link":{__esModule:true,default:({children,...props})=>React.createElement("a",props,children)},"./Charts":{MiniChart:()=>React.createElement("div",{"aria-label":"Trend"})},"@/lib/client":{},"@/lib/approved-workspace":{},"./Session":{},"./useWorkspaceQuotes":{}};
+const modules={"react":React,"react/jsx-runtime":jsx,"lucide-react":icons,"@/lib/research-accuracy":accuracy,"@/lib/atlas-value-v2":atlas,"@/lib/equity-scenario-display":scenarioDisplay,"@/lib/price-reference":prices,"@/lib/engine":engine,"@/lib/research-depth":depth,"@/lib/pace-presentation":pace,"@/lib/format":format,"next/link":{__esModule:true,default:({children,...props})=>React.createElement("a",props,children)},"./Charts":{MiniChart:()=>React.createElement("div",{"aria-label":"Trend"})},"@/lib/client":{},"@/lib/approved-workspace":{},"./Session":{},"./useWorkspaceQuotes":{}};
 function load(name,extra={}){
   const code=ts.transpileModule(fs.readFileSync("components/"+name+".tsx","utf8"),{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS}}).outputText;
   const mod={exports:{}};
@@ -30,7 +31,7 @@ test("real R65 Overview renders decision, model eligibility, analyst target and 
   const {default:Overview}=load("CleanResearchOverview");
   for(const r of [demoData.research.MSFT,demoData.research.IREN,{...demoData.research.MSFT,facts:[],evidence:undefined}]){
     const html=renderToStaticMarkup(React.createElement(Overview,{research:r,chart:React.createElement("div",null,"Price chart"),asOf:Date.parse(r.retrievedAt),onTab:()=>{}}));
-    for(const key of ["PACE · ENTRY TIMING","ATLAS · MODEL VALUE","ANALYST CONSENSUS","Valuation range","Key metrics","Business performance","Evidence &amp; sources"])assert.ok(html.includes(key),key);
+    for(const key of ["Pace · entry timing","Atlas valuation","Analyst consensus","Bear","Base","Bull","Market &amp; value metrics","Business performance","Evidence &amp; sources"])assert.ok(html.includes(key),key);
     assert.doesNotMatch(html,/NaN|Infinity|undefined/);
     assert.equal((html.match(/aria-label="Financial reporting period"/g)||[]).length,1);
   }
@@ -38,11 +39,13 @@ test("real R65 Overview renders decision, model eligibility, analyst target and 
 test("real public opening displays original brand and actionable sign-in/signup/product preview links",()=>{
   const {default:Public}=load("PublicPlaidOpening");
   const html=renderToStaticMarkup(React.createElement(Public,{brand:React.createElement("a",{href:"/"},"AURYN")}));
-  assert.match(html,/Invest with <em>clarity/);
+  assert.match(html,/Know the business\. <em>Know the value\./);
   assert.match(html,/\/login\?mode=signup/);
   assert.match(html,/href="\/login"/);
-  assert.match(html,/Method preview · not live data/);
-  assert.match(html,/aria-label="Explore AURYN capabilities"/);
+  assert.match(html,/Illustrative company · not market data/);
+  assert.match(html,/href="\/sample#research-preview"/);
+  for(const label of ["Atlas model","Pace","Bear","Base","Bull","Separate analyst target"]) assert.ok(html.includes(label),label);
+  assert.doesNotMatch(html,/aria-label="Explore AURYN capabilities"/);
 });
 test("market-cap layout covers the complete area proportionally and never overlaps",()=>{
   const {tileLayout}=load("StudioHeatmap");
@@ -61,4 +64,29 @@ test("market-cap layout covers the complete area proportionally and never overla
     }
   }
   assert.ok(Math.abs(area-10000)<1e-7);
+});
+
+test("Overview makes each scenario visible even if the inputs do not qualify",()=>{
+  const {ScenarioStrip}=load("CleanResearchOverview");
+  const r={...demoData.research.MSFT,facts:[],evidence:undefined};
+  const m=atlas.atlasV2(r);
+  assert.equal(m.cases,null);
+  const html=renderToStaticMarkup(React.createElement(ScenarioStrip,{model:m,currency:"USD",onOpen:()=>{}}));
+  for(const label of ["Bear","Base","Bull"]) assert.match(html,new RegExp(">"+label+"<"));
+  assert.equal((html.match(/Not established/g)||[]).length,3);
+  assert.doesNotMatch(html,/NaN|Infinity|\$0/);
+});
+
+
+test("heatmap renders direct universe controls and breadth only from known observations",()=>{
+  const {default:Heatmap}=load("StudioHeatmap",{
+    "./Session":{useProduct:()=>({workspace:{watchlist:[{symbol:"MSFT"},{symbol:"IREN"}],positions:[]},demo:null})},
+    "./useWorkspaceQuotes":{useWorkspaceQuotes:()=>({data:{MSFT:{quote:demoData.research.MSFT.quote}}})},
+    "@/lib/approved-workspace":{researchLink:s=>"/research/"+s},
+  });
+  const html=renderToStaticMarkup(React.createElement(Heatmap));
+  for(const label of ["Watchlist","Portfolio","Large-cap market","MSFT","IREN","price changes"]) assert.ok(html.includes(label),label);
+  assert.match(html,/role="group" aria-label="Universe"/);
+  assert.doesNotMatch(html,/<select|NaN|Infinity|undefined/);
+  assert.match(html,/href="\/research\/MSFT"/);
 });

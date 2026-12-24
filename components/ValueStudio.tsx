@@ -9,6 +9,7 @@ import {
 import { latestFinancialEvidence } from "@/lib/analysis";
 import { settledPriceBars } from "@/lib/price-reference";
 import { earningsScenario, reportedCashPerShare } from "@/lib/research-summary";
+import { equityScenarioDisplay } from "@/lib/equity-scenario-display";
 import { amount, percent, dateLabel } from "@/lib/format";
 import { valueDesk } from "@/lib/research-desks";
 import { modelAssessment } from "@/lib/model-assessment";
@@ -27,6 +28,7 @@ export default function ValueStudio({
   preview?: boolean;
 }) {
   const m = useMemo(() => atlasV2(r), [r]);
+  const display = useMemo(() => equityScenarioDisplay(r, m), [r, m]);
   const desk = useMemo(() => valueDesk(r), [r]);
   const financial = useMemo(() => latestFinancialEvidence(r), [r]);
   const fit = useMemo(() => modelAssessment(r), [r]);
@@ -64,8 +66,19 @@ export default function ValueStudio({
           </div>
           <AtlasSummary research={r} model={m} />
         </header>
-        <ScenarioStrip model={m} currency={currency} />
-        {m.methods.length > 0 && (
+        <h3>{display.label}</h3>
+        <ScenarioStrip model={m} display={display} currency={currency} />
+        {display.values && display.basis !== "atlas" && (
+          <p>
+            {display.detail}
+            {display.reference != null &&
+            display.date &&
+            (display.reference !== m.price || display.date !== m.priceDate)
+              ? ` Comparison: ${amount(display.reference, currency)} · ${dateLabel(display.date)}.`
+              : ""}
+          </p>
+        )}
+        {m.methods.length > 1 && (
           <div className={layout.scroll}>
             <table>
               <thead>
@@ -89,7 +102,7 @@ export default function ValueStudio({
             </table>
           </div>
         )}
-        <details open={!m.cases}>
+        <details>
           <summary>Model inputs and limitations</summary>
           <p>
             Model values are conditional estimates, not price forecasts. Analyst
@@ -127,7 +140,7 @@ export default function ValueStudio({
                     ? metric.value.toFixed(1) + "×"
                     : percent(metric.value)}
               </b>
-              <small>{metric.note}</small>
+              <small className={layout.metricNote}>{metric.note}</small>
             </div>
           ))}
         </div>
@@ -172,7 +185,12 @@ export default function ValueStudio({
           </>
         )}
       </section>
-      <ProjectionCalculator research={r} />
+      <section className={layout.panel}>
+        <details>
+          <summary>Explore your own valuation assumptions</summary>
+          <ProjectionCalculator research={r} />
+        </details>
+      </section>
       <section className={layout.panel}>
         <details onToggle={(e) => setFunding(e.currentTarget.open)}>
           <summary>Funding, capital expenditure and dilution scenarios</summary>

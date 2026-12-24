@@ -168,3 +168,28 @@ export function globalEarnings(
         : null,
   };
 }
+
+/** Calendar uses exactly the provider's loaded coverage window, including
+ * empty dates; an empty tile is not proof no companies report. */
+export function calendarDayGroups<
+  T extends Pick<GlobalEarning, "date" | "ticker">,
+>(events: T[], from: string, to: string) {
+  if (
+    !calendarDate(from) ||
+    !calendarDate(to) ||
+    from > to ||
+    Date.parse(to) - Date.parse(from) > 30 * 86400000
+  )
+    return [];
+  const days: { date: string; events: T[] }[] = [];
+  for (let day = Date.parse(from); day <= Date.parse(to); day += 86400000) {
+    const date = new Date(day).toISOString().slice(0, 10);
+    days.push({
+      date,
+      events: events
+        .filter((e) => e.date === date)
+        .sort((a, b) => a.ticker.localeCompare(b.ticker)),
+    });
+  }
+  return days;
+}
