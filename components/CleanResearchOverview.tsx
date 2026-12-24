@@ -130,6 +130,18 @@ export function ScenarioStrip({
       : operating?.values);
   const reference =
     stress?.price ?? (display ? display.reference : model.price);
+  const cases = values?.map((v) => ({
+    value: v,
+    formatted: amount(
+      v,
+      operating?.currency ?? currency,
+      operating?.metric === "Revenue",
+    ),
+    change:
+      !operating && reference && reference > 0
+        ? percent((v / reference - 1) * 100, true)
+        : null,
+  }));
   return (
     <>
       {stress && (
@@ -159,9 +171,13 @@ export function ScenarioStrip({
           {operating.currency}
         </p>
       )}
-      {values && (
+      {cases && (
         <div
           className={s.caseStrip}
+          data-wide-values={cases.some(
+            ({ formatted, change }) =>
+              formatted.length > 9 || (change?.length ?? 0) > 9,
+          )}
           aria-label={
             stress
               ? "Illustrative price sensitivity"
@@ -170,19 +186,13 @@ export function ScenarioStrip({
                 : (display?.label ?? "Atlas valuation scenarios")
           }
         >
-          {values.map((v, i) => (
+          {cases.map(({ value: v, formatted, change }, i) => (
             <div key={i} data-tone={["down", "neutral", "up"][i]}>
               <span>
                 {["Bear", "Base", "Bull"][i]}
                 {analystBand && <small> · {["Low", "Mean", "High"][i]}</small>}
               </span>
-              <strong>
-                {amount(
-                  v,
-                  operating?.currency ?? currency,
-                  operating?.metric === "Revenue",
-                )}
-              </strong>
+              <strong>{formatted}</strong>
               {operating ? (
                 <small>{["Analyst low", "Consensus", "Analyst high"][i]}</small>
               ) : reference && reference > 0 ? (
@@ -191,7 +201,7 @@ export function ScenarioStrip({
                     v < reference ? "down" : v > reference ? "up" : "neutral"
                   }
                 >
-                  {percent((v / reference - 1) * 100, true)}
+                  {change}
                 </small>
               ) : null}
             </div>
@@ -440,9 +450,10 @@ export default function CleanResearchOverview({
                   ? "No zone"
                   : `Technical zone P${a.pace} · ${PACE_LEVELS[a.pace]}`}
               </b>
-              {a.paceState === "forming" ? " · Provisional" : ""}
-              {a.actionLabels.holding !== a.actionLabels.entry &&
-                " · Holder: " + a.actionLabels.holding}
+              {a.paceState === "forming" && <span>Provisional</span>}
+              {a.actionLabels.holding !== a.actionLabels.entry && (
+                <span>Holder · {a.actionLabels.holding}</span>
+              )}
             </span>
             <span className={s.paceDate}>
               {a.paceDate && dateLabel(a.paceDate)}
@@ -665,21 +676,27 @@ export default function CleanResearchOverview({
                   >
                     <span>{m.label}</span>
                     <b>{fmt(last, m)}</b>
-                    <MiniChart
-                      values={affected ? [] : vals}
-                      color={m.tone}
-                      bars={m.unit !== "pct"}
-                      labels={history.map((x) =>
-                        period === "Annual"
-                          ? x.end.slice(0, 4)
-                          : x.end.slice(2, 7),
-                      )}
-                    />
                     {affected ? (
                       <small>Conflicting statements</small>
-                    ) : last == null ? (
-                      <small>No data</small>
-                    ) : null}
+                    ) : vals.some(finite) ? (
+                      <>
+                        <MiniChart
+                          values={vals}
+                          color={m.tone}
+                          bars={m.unit !== "pct"}
+                          labels={history.map((x) =>
+                            period === "Annual"
+                              ? x.end.slice(0, 4)
+                              : x.end.slice(2, 7),
+                          )}
+                        />
+                        {last == null && (
+                          <small>Latest period unavailable</small>
+                        )}
+                      </>
+                    ) : (
+                      <small>Not reported for this period</small>
+                    )}
                   </button>
                 );
               })}

@@ -43,6 +43,7 @@ test("active picker renders alternate filing source only for public officials an
     hidden = [];
   const bindings = {
     React,
+    observeResearchRail: () => {},
     useState: (i) => [selection, () => {}],
     useWorkspacePreferences: () => ({ preferences: { hiddenSignals: hidden } }),
     s: new Proxy({}, { get: (_, k) => k }),

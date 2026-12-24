@@ -29,6 +29,18 @@ export default function AnalystTargets({
     c.low != null && c.high != null && c.referenceStatus !== "current"
       ? null
       : c.referencePrice;
+  const targets =
+    c.low != null && c.high != null
+      ? [c.low, c.target, c.high].map((price, i) => ({
+          label: ["Low", "Consensus", "High"][i],
+          price,
+          formatted: amount(price, r.quote.currency),
+          change:
+            reference == null
+              ? null
+              : percent((price / reference - 1) * 100, true),
+        }))
+      : null;
   const minimum = Math.min(c.low ?? c.target, reference ?? c.target) * 0.95;
   const maximum = Math.max(c.high ?? c.target, reference ?? c.target) * 1.05;
   const position = (n: number) =>
@@ -40,30 +52,31 @@ export default function AnalystTargets({
       aria-label="Analyst price targets"
     >
       <span className="analyst-target-kicker">Wall Street consensus</span>
-      {c.low != null && c.high != null ? (
+      {targets ? (
         <div className="analyst-target-range">
-          <div>
-            {[
-              ["Low", c.low],
-              ["Consensus", c.target],
-              ["High", c.high],
-            ].map(([label, value]) => (
+          <div
+            data-wide-values={targets.some(
+              ({ formatted, change }) =>
+                formatted.length > 9 || (change?.length ?? 0) > 9,
+            )}
+          >
+            {targets.map(({ label, price, formatted, change }) => (
               <section key={label} data-target={label}>
                 <span>{label}</span>
-                <strong>{amount(Number(value), r.quote.currency)}</strong>
-                <small
-                  className={
-                    reference == null
-                      ? "muted"
-                      : Number(value) < reference
+                <strong>{formatted}</strong>
+                {reference != null && (
+                  <small
+                    className={
+                      price < reference
                         ? "negative"
-                        : "positive"
-                  }
-                >
-                  {reference != null
-                    ? percent((Number(value) / reference - 1) * 100, true)
-                    : "Comparison unavailable"}
-                </small>
+                        : price > reference
+                          ? "positive"
+                          : "muted"
+                    }
+                  >
+                    {change}
+                  </small>
+                )}
               </section>
             ))}
           </div>
@@ -81,9 +94,9 @@ export default function AnalystTargets({
               strokeWidth="2"
             />
             {[
-              [c.low, "#b74b63"],
+              [targets[0].price, "#b74b63"],
               [c.target, "var(--analyst-mean, #3465b0)"],
-              [c.high, "#118474"],
+              [targets[2].price, "#118474"],
             ].map(([value, color]) => (
               <circle
                 key={String(color)}
@@ -103,7 +116,10 @@ export default function AnalystTargets({
               />
             )}
           </svg>
-          <small>Analyst low · consensus · high</small>
+          <small>
+            Analyst low · consensus · high
+            {reference == null ? " · Comparison unavailable" : ""}
+          </small>
         </div>
       ) : (
         <div className="analyst-target-main">

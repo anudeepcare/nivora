@@ -52,10 +52,9 @@ export default function OwnershipPicture({
             <dd>{percent(e.ownership.insiders)}</dd>
           </div>
         </dl>
-        <p className="small muted">
-          {e.source || "Source unavailable"} · Aggregate reporting date not
-          supplied. Retrieval time is not the reporting date. Dates and share
-          bases can differ across sources.
+        <p className="small muted" data-source-ref={e.source || undefined}>
+          Aggregate reporting date not supplied. Retrieval time is not the
+          reporting date. Dates and share bases can differ by filing.
         </p>
         {e.holders.length > 0 && (
           <div

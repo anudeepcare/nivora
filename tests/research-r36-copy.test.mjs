@@ -46,7 +46,7 @@ test("Technical metrics retain methodological help without repeating group notes
 test("ownership source caveats are consolidated without losing date or share-basis boundaries", () => {
   const ownership = read("OwnershipPicture");
   assert.match(ownership, /Aggregate reporting date not\s+supplied/);
-  assert.match(ownership, /Retrieval time is not the reporting date/);
+  assert.match(ownership, /Retrieval time is not the\s+reporting date/);
   assert.match(ownership, /share\s+bases can differ/);
   assert.match(ownership, /delayed disclosures, not live/);
 });

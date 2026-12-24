@@ -14,7 +14,10 @@ import {
 import ResearchOpening, { openResearch } from "./ResearchOpening";
 import headerPaceStyles from "./ResearchHeaderPace.module.css";
 import workspacePaceStyles from "./WorkspacePace.module.css";
-import { navigateSelection } from "@/lib/selection-navigation";
+import {
+  navigateSelection,
+  observeResearchRail,
+} from "@/lib/selection-navigation";
 import { currentPace } from "@/lib/current-pace";
 import {
   lensForSection,
@@ -101,7 +104,6 @@ import {
   useMemo,
   useState,
   useRef,
-  useLayoutEffect,
   useCallback,
   useEffect,
   useSyncExternalStore,
@@ -406,46 +408,15 @@ export default function Research({ symbol }: { symbol: string }) {
         setChoices((previous) => ({ ...previous, [id]: index })),
     };
   }
-  const researchNavigation = useRef<HTMLElement>(null);
-  const revealSelection = useCallback(() => {
-    const navigation = researchNavigation.current;
-    if (!navigation) return;
-    const secondary = navigation.parentElement?.querySelector(
-      '[data-research-nav="secondary"]',
-    );
-    const reveal = (navigation: HTMLElement) => {
-      if (navigation.scrollWidth <= navigation.clientWidth) return;
-      const selected = navigation.querySelector<HTMLElement>(
-        '[aria-current="page"]',
-      );
-      if (!selected?.getClientRects().length) return;
-      const frame = navigation.getBoundingClientRect();
-      const item = selected.getBoundingClientRect();
-      const picker = navigation.querySelector<HTMLElement>(".lens-picker");
-      const end = picker?.offsetWidth
-        ? picker.getBoundingClientRect().left
-        : frame.right;
-      if (item.left < frame.left || item.right > end)
-        navigation.scrollLeft +=
-          item.left - frame.left - (end - frame.left - item.width) / 2;
+  const primaryRail = useRef<HTMLElement | null>(null);
+  const researchNavigation = useCallback((rail: HTMLElement | null) => {
+    primaryRail.current = rail;
+    const release = observeResearchRail(rail);
+    return () => {
+      primaryRail.current = null;
+      release?.();
     };
-    reveal(navigation);
-    if (
-      secondary instanceof HTMLElement &&
-      secondary.dataset.researchNav === "secondary"
-    )
-      reveal(secondary);
   }, []);
-  useLayoutEffect(revealSelection, [revealSelection, tab, r?.company.symbol]);
-  // Changing sections does not change the lifetime of the primary rail.
-  useEffect(() => {
-    const navigation = researchNavigation.current;
-    if (!navigation) return;
-    const observer = new ResizeObserver(revealSelection);
-    observer.observe(navigation);
-    for (const child of navigation.children) observer.observe(child);
-    return () => observer.disconnect();
-  }, [revealSelection, r?.company.symbol]);
   // Keep chart instances and their zoom intact. Only the latest selection can
   // reposition the desk, even on rapid taps.
   const scrollFrame = useRef<number | undefined>(undefined);
@@ -488,7 +459,7 @@ export default function Research({ symbol }: { symbol: string }) {
         });
         return;
       }
-      const navigation = researchNavigation.current;
+      const navigation = primaryRail.current;
       const content = document.getElementById("content");
       if (!navigation || !content) return;
       // A pinned rail's rendered top stays constant as the pane scrolls.
@@ -953,11 +924,19 @@ export default function Research({ symbol }: { symbol: string }) {
                           ? "Premarket change is measured from the previous trading day’s regular close."
                           : "This change follows the quote source’s session comparison. The quote’s session and timestamp appear below the price; extended-hours and regular-session comparisons can differ."}
                   </p>
-                  <p>
+                  <p
+                    data-source-ref={
+                      (headerReference?.basis === "settled-close"
+                        ? r.historySource
+                        : r.quote.source) || undefined
+                    }
+                  >
                     Displayed price source:{" "}
-                    {(headerReference?.basis === "settled-close"
-                      ? r.historySource
-                      : r.quote.source) || "not supplied"}
+                    {customerText(
+                      headerReference?.basis === "settled-close"
+                        ? r.historySource
+                        : r.quote.source,
+                    ) || "not supplied"}
                     .
                     {headerReference?.basis === "settled-close" &&
                       " This is a completed daily close; its date is not an intraday timestamp."}
@@ -1120,6 +1099,7 @@ export default function Research({ symbol }: { symbol: string }) {
           <div
             className={`${clean.sectionSwitch} auryn-view-tabs research-compact-tabs`}
             data-research-nav="secondary"
+            ref={observeResearchRail}
             data-selection-navigation=""
             onKeyDown={(event) => navigateSelection(event)}
             role="group"
@@ -1127,17 +1107,25 @@ export default function Research({ symbol }: { symbol: string }) {
           >
             <button
               type="button"
+              aria-label="Price chart & trend"
               aria-pressed={tab === "Technicals"}
               onClick={() => switchTab("Technicals")}
             >
-              Price chart & trend
+              <span>
+                Price <span className="chart-tab-context">chart </span>&amp;
+                trend
+              </span>
             </button>
             <button
               type="button"
+              aria-label="Indicators & studies"
               aria-pressed={tab === "Advanced"}
               onClick={() => switchTab("Advanced")}
             >
-              Indicators & studies
+              <span>
+                Indicators
+                <span className="chart-tab-context"> &amp; studies</span>
+              </span>
             </button>
           </div>
         )}

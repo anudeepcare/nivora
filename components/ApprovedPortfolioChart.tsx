@@ -50,6 +50,11 @@ export default function ApprovedPortfolioChart({
     [fetching, setLoading] = useState(false),
     [loadedBasket, setLoadedBasket] = useState(""),
     [revision, setRevision] = useState(0);
+  const [progress, setProgress] = useState<{
+    scope: string;
+    checked: number;
+    total: number;
+  } | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const attempted = useRef<{ scope: string; symbols: Set<string> }>({
     scope: "",
@@ -139,6 +144,8 @@ export default function ApprovedPortfolioChart({
       };
     }
     setLoading(true);
+    let checked = selected.length - missing.length;
+    setProgress({ scope, checked, total: selected.length });
     void (async () => {
       // Two concurrent reads at most. Stop dispatching as soon as the account
       // is limited. Do not display a one-stock return while the others load.
@@ -160,7 +167,14 @@ export default function ApprovedPortfolioChart({
               [401, 403, 429].includes(error.status)
             )
               stop = true;
-            /* Keep the valid partial series; coverage below names exclusions. */
+            /* Coverage below names exclusions. Count finished checks, including misses. */
+          } finally {
+            if (active)
+              setProgress({
+                scope,
+                checked: ++checked,
+                total: selected.length,
+              });
           }
         }
       };
@@ -175,6 +189,12 @@ export default function ApprovedPortfolioChart({
       active = false;
     };
   }, [key, cache, demo, owner, revision, historyRange, basket]);
+  const currentProgress =
+    !awaitingQuotes &&
+    fetching &&
+    progress?.scope === `${owner}:${key}:${historyRange}`
+      ? progress
+      : null;
   const fullHistory = useMemo(
     () =>
       portfolioHistory(
@@ -807,15 +827,33 @@ export default function ApprovedPortfolioChart({
           </text>
         </svg>
       ) : (
-        <div className={`approved-chart-empty ${styles.empty}`} role="status">
-          {loading && <progress aria-label="Retrieving price history" />}
+        <div
+          className={`approved-chart-empty ${styles.empty}`}
+          role="status"
+          data-loading={loading || undefined}
+        >
+          {loading && (
+            <progress
+              aria-label="Retrieving price history"
+              max={currentProgress?.total}
+              value={currentProgress?.checked}
+            />
+          )}
           <strong>
             {loading
-              ? "Loading your holdings’ price history…"
+              ? awaitingQuotes
+                ? "Checking quotes…"
+                : "Loading price history…"
               : positions.some((p) => p.assetType !== "cash")
                 ? "Price history is not available yet."
                 : "Your portfolio takes shape here."}
           </strong>
+          {currentProgress && (
+            <small>
+              {currentProgress.checked} of {currentProgress.total} price series
+              checked
+            </small>
+          )}
           {!loading && (
             <p>
               {positions.some((p) => p.assetType !== "cash")

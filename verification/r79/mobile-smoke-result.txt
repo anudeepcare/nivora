@@ -1,0 +1,10 @@
+Holding cards and both dialogs passed
+Pace passed
+Forecasts passed
+Financials passed
+Valuation passed
+Ownership passed
+Activity passed
+Charts passed
+Options passed
+Overview passed

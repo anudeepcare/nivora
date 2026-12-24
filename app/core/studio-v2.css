@@ -413,41 +413,6 @@
   }
 }
 
-/* R66: every research section is directly accessible at phone widths. The
- * legacy lens-picker rules assumed a dropdown that no longer exists. */
-@media (max-width: 800px) {
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page
-    nav[data-research-nav="primary"] {
-    display: flex !important;
-    grid-template-columns: none !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    justify-content: flex-start !important;
-    gap: 12px !important;
-    overflow-x: auto !important;
-    scrollbar-width: thin !important;
-    white-space: nowrap;
-    overscroll-behavior-x: contain;
-    padding-inline: 0 !important;
-  }
-  #auryn-app
-    .product[data-edition]
-    main#content
-    .approved-research-page
-    nav[data-research-nav="primary"]
-    > button[data-section] {
-    display: inline-flex !important;
-    flex: 0 0 auto !important;
-    width: auto !important;
-    min-width: max-content;
-    min-height: 44px;
-    padding: 10px 6px !important;
-  }
-}
 /* Research library: search is a compact utility, not a second hero on every tab. */
 .studio-library .studio-search-lead {
   padding: 10px 14px;
@@ -759,27 +724,6 @@
   background: var(--card);
   border-radius: 14px;
 }
-@media (max-width: 700px) {
-  #auryn-app
-    .product[data-auryn-studio="v2"]
-    main#content
-    .research-page[data-auryn-studio="research"]
-    nav[data-research-nav="primary"][data-selection-navigation] {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 2px !important;
-  }
-  #auryn-app
-    .product[data-auryn-studio="v2"]
-    main#content
-    .research-page[data-auryn-studio="research"]
-    nav[data-research-nav="primary"][data-selection-navigation]
-    button {
-    width: 100% !important;
-    min-width: 0 !important;
-    font-size: 13px !important;
-  }
-}
 #auryn-app main#content [aria-label="Filing type"] {
   display: flex;
   gap: 8px;
@@ -800,29 +744,6 @@
 }
 
 @media (max-width: 760px) {
-  #auryn-app main#content .studio-library nav.studio-tabs {
-    display: grid !important;
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-    gap: 5px !important;
-    overflow: visible !important;
-    padding-bottom: 10px;
-  }
-  #auryn-app main#content .studio-library nav.studio-tabs > a {
-    grid-column: span 2;
-    white-space: normal;
-    justify-content: center;
-    text-align: center;
-    padding: 6px 3px;
-    border: 0;
-    border-radius: 9px;
-    background: var(--card);
-    font-size: 13px;
-    line-height: 1.25;
-    min-width: 0;
-  }
-  #auryn-app main#content .studio-library nav.studio-tabs > a:nth-child(n + 4) {
-    grid-column: span 3;
-  }
   #auryn-app
     main#content
     .studio-library

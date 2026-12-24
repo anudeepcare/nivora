@@ -297,3 +297,52 @@
   font-weight: 720;
   letter-spacing: -0.016em;
 }
+
+@media (max-width: 767px) {
+  :global(#auryn-app main#content #research-content) .studio .panel {
+    border-radius: 16px;
+    background: var(--card);
+    padding: 12px;
+  }
+  .studio .valuationLead > header {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .studio .valuationLead > header b {
+    display: inline-flex;
+    border-radius: 8px;
+    font-size: 13px;
+    padding: 5px 9px;
+    color: var(--signature-deep);
+    background: var(--signature-selection);
+  }
+  .studio .valuationBody {
+    gap: 14px;
+  }
+  .studio .valuationBody .modelEvidence p {
+    line-height: 1.5;
+    font-size: 13px;
+    text-wrap: pretty;
+  }
+  .studio .valuationBody .scenarios h3,
+  .studio .valuationBody .modelEvidence h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+  }
+  .studio .scroll td {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .studio .ratios > div {
+    border: 0;
+    border-radius: 10px;
+    padding: 9px;
+    background: color-mix(in srgb, var(--auryn-violet) 6%, var(--card));
+  }
+  .studio .ratios span {
+    font-size: 13px;
+  }
+  .studio .ratios b {
+    font-size: 18px;
+  }
+}

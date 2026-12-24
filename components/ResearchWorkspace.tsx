@@ -1,5 +1,8 @@
 "use client";
-import { navigateSelection } from "@/lib/selection-navigation";
+import {
+  navigateSelection,
+  observeResearchRail,
+} from "@/lib/selection-navigation";
 import { useId, useState, type ReactNode } from "react";
 /** One visible evidence workspace, with every capability reachable in a labelled control. */
 export default function ResearchWorkspace({
@@ -55,6 +58,7 @@ export default function ResearchWorkspace({
         data-selection-navigation
         data-nested-navigation
         data-research-nav="detail"
+        ref={observeResearchRail}
         onKeyDown={(event) => navigateSelection(event)}
         role="group"
         aria-label={`${label} views`}

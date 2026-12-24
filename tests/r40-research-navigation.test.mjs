@@ -85,7 +85,11 @@ test("narrow Research primary rail is a scrollable 44px-target row with visible 
   assert.equal(buttons["min-width"], "44px");
   assert.equal(buttons["white-space"], "nowrap");
   const page = read("components/Research.tsx");
-  assert.match(page, /navigation\.scrollLeft \+=/);
+  assert.match(page, /observeResearchRail\(rail\)/);
+  assert.match(
+    read("lib/selection-navigation.ts"),
+    /navigation\.scrollLeft \+=/,
+  );
   assert.match(
     page,
     /ref=\{researchNavigation\}[\s\S]{0,180}navigateSelection\(event\)/,

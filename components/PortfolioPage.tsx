@@ -920,6 +920,15 @@ function HoldingsTable({
           const cash = p.assetType === "cash";
           const quote = quotes.data[p.symbol]?.quote;
           const companyName = quotes.data[p.symbol]?.company?.name;
+          const quoteStamp =
+            !cash && quote?.asOf
+              ? quoteLabel(p.symbol, quote).replace(/ (AM|PM)\b/g, "\u00a0$1")
+              : "";
+          const showNote =
+            row.note &&
+            !(
+              row.note === "Older price" && quoteStamp.startsWith("Older quote")
+            );
           const quantity = row.quantity?.toLocaleString(undefined, {
             maximumFractionDigits: 8,
           });
@@ -971,22 +980,32 @@ function HoldingsTable({
                       }
                     >
                       <span className="sr-only">Unrealized return: </span>
-                      {row.pnl == null
-                        ? "Return unavailable"
-                        : `${row.pnl > 0 ? "+" : ""}${amount(row.pnl)}${row.returnPct == null ? "" : ` · ${percent(row.returnPct, true)}`}`}
+                      {row.pnl == null ? (
+                        "Return unavailable"
+                      ) : (
+                        <>
+                          <span>
+                            {row.pnl > 0 ? "+" : ""}
+                            {amount(row.pnl)}
+                          </span>
+                          {row.returnPct != null && (
+                            <span>{percent(row.returnPct, true)}</span>
+                          )}
+                        </>
+                      )}
                     </small>
                   )}
                 </div>
               </div>
-              {row.note && <p className={composition.phoneNote}>{row.note}</p>}
+              {showNote && <p className={composition.phoneNote}>{row.note}</p>}
               <div data-position-detail="">
                 {!cash && (
                   <>
                     <dl
                       className={composition.phoneFacts}
                       data-long={
-                        String(quantity ?? "").length > 10 ||
-                        String(cost).length > 11
+                        String(quantity ?? "").length > 7 ||
+                        String(cost).length > 9
                       }
                       aria-label="Position metrics"
                     >
@@ -1022,9 +1041,7 @@ function HoldingsTable({
                           {quote?.price == null
                             ? "Unavailable"
                             : amount(quote.price, quote.currency)}
-                          {quote?.asOf && (
-                            <small>{quoteLabel(p.symbol, quote)}</small>
-                          )}
+                          {quoteStamp && <small>{quoteStamp}</small>}
                         </dd>
                       </div>
                       {p.assetType !== "crypto" && (

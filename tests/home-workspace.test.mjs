@@ -60,6 +60,7 @@ function load(name, bindings) {
     SlidersHorizontal: empty,
     Radar: empty,
     Layers3: empty,
+    observeResearchRail: () => {},
     cockpit: { library: "library" },
     styles: new Proxy({}, { get: (_, k) => k }),
     Link,
@@ -481,10 +482,12 @@ test("expanded Home headlines retain the same logo, timestamp and article layout
   if (process.env.AURYN_HOME_NEWS_FIXTURE)
     fs.writeFileSync(process.env.AURYN_HOME_NEWS_FIXTURE, html);
   const expanded =
-    html.match(/<div id="additional-news"[^>]*>[\s\S]*?<\/article><\/div>/)?.[0] ?? "";
-  assert.match(html,/aria-expanded="false" aria-controls="additional-news"/);
-  assert.match(expanded,/hidden=""/);
-  assert.doesNotMatch(html,/Show fewer updates/);
+    html.match(
+      /<div id="additional-news"[^>]*>[\s\S]*?<\/article><\/div>/,
+    )?.[0] ?? "";
+  assert.match(html, /aria-expanded="false" aria-controls="additional-news"/);
+  assert.match(expanded, /hidden=""/);
+  assert.doesNotMatch(html, /Show fewer updates/);
   assert.match(expanded, /class="newsList"/);
   assert.equal((expanded.match(/class="newsMeta"/g) || []).length, 5);
   assert.equal((expanded.match(/class="newsLink"/g) || []).length, 5);
@@ -778,13 +781,24 @@ test("Today puts benchmarks and a real held catalyst ahead of any story, without
 });
 
 test("a dense Today feed retains every source URL and all company choices in one filter and four visible stories", () => {
-  const symbols = Array.from({length:20},(_,i)=> "Q"+String.fromCharCode(65+i));
-  const news = Array.from({length:41},(_,i)=>({symbol:symbols[i%20],title:"Company headline "+i,date:new Date(Date.now()-3600000-i*1000).toISOString(),url:"https://example.com/dense/"+i}));
+  const symbols = Array.from(
+    { length: 20 },
+    (_, i) => "Q" + String.fromCharCode(65 + i),
+  );
+  const news = Array.from({ length: 41 }, (_, i) => ({
+    symbol: symbols[i % 20],
+    title: "Company headline " + i,
+    date: new Date(Date.now() - 3600000 - i * 1000).toISOString(),
+    url: "https://example.com/dense/" + i,
+  }));
   const Home = load("HomeOverview", {
     todayNarrative: () => null,
     useWorkspaceData: () => ({
       research: () => undefined,
-      workspace: { positions: [], watchlist: symbols.map((symbol) => ({ symbol })) },
+      workspace: {
+        positions: [],
+        watchlist: symbols.map((symbol) => ({ symbol })),
+      },
       quotes: { data: {} },
       model: { allocations: [] },
       prefix: "",
@@ -829,11 +843,25 @@ test("a dense Today feed retains every source URL and all company choices in one
     Bookmark: empty,
   });
   const html = renderToStaticMarkup(React.createElement(Home));
-  assert.equal((html.match(/aria-label="Filter news by company"/g) || []).length, 1);
+  assert.equal(
+    (html.match(/aria-label="Filter news by company"/g) || []).length,
+    1,
+  );
   assert.equal((html.match(/<option value="Q[A-T]"/g) || []).length, 20);
-  assert.match(html,/41 company stories/);
-  assert.doesNotMatch(html, /id="edition-lead"/, "No automatic spotlight for ordinary news");
-  assert.equal((html.split("Show 37 more updates")[0].match(/class="edition-story"/g) || []).length, 4);
-  assert.match(html,/Show 37 more updates/);
-  for (const item of news) assert.equal(html.split('href="'+item.url+'"').length-1,1,item.url);
+  assert.match(html, /41 company stories/);
+  assert.doesNotMatch(
+    html,
+    /id="edition-lead"/,
+    "No automatic spotlight for ordinary news",
+  );
+  assert.equal(
+    (
+      html.split("Show 37 more updates")[0].match(/class="edition-story"/g) ||
+      []
+    ).length,
+    4,
+  );
+  assert.match(html, /Show 37 more updates/);
+  for (const item of news)
+    assert.equal(html.split('href="' + item.url + '"').length - 1, 1, item.url);
 });

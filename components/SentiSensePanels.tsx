@@ -12,7 +12,10 @@ import StockInsights from "./StockInsights";
 import NamedAnalystProfiles from "./NamedAnalystProfiles";
 import PublicationFeeds from "./PublicationFeeds";
 import InsiderAnalystEvidence from "./InsiderAnalystEvidence";
-import { navigateSelection } from "@/lib/selection-navigation";
+import {
+  navigateSelection,
+  observeResearchRail,
+} from "@/lib/selection-navigation";
 import IntelligenceTable from "./IntelligenceTable";
 import OwnershipEvidenceMap from "./OwnershipEvidenceMap";
 import OptionsPositioningOverview from "./OptionsPositioningOverview";
@@ -161,7 +164,9 @@ export default function SentiSensePanels({
             </h2>
           </div>
           <details className={s.provider} data-info-disclosure>
-            <summary aria-label="Data source details">ⓘ Source</summary>
+            <summary aria-label="Data source details">
+              ⓘ<span className={s.sourceLabel}> Source</span>
+            </summary>
             <p
               data-source-ref={
                 dataset === "politicians"
@@ -186,6 +191,7 @@ export default function SentiSensePanels({
           data-selection-navigation
           data-nested-navigation
           data-research-nav="detail"
+          ref={observeResearchRail}
           onKeyDown={(event) => navigateSelection(event)}
           aria-label={`${group} intelligence datasets`}
         >
@@ -203,7 +209,9 @@ export default function SentiSensePanels({
         </nav>
         {compact && (
           <details className={s.provider} data-info-disclosure>
-            <summary aria-label="Data source details">ⓘ Source</summary>
+            <summary aria-label="Data source details">
+              ⓘ<span className={s.sourceLabel}> Source</span>
+            </summary>
             <p
               data-source-ref={
                 dataset === "politicians"

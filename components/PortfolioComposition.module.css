@@ -112,144 +112,242 @@
 .root .concentration strong {
   font-size: 17px;
 }
+/* Keep the price, Pace and actions in independent rows. These are the
+   same grouped positions as the desktop ledger, in a touch layout. */
 .phoneHoldings {
   display: none;
 }
-
-@media (max-width: 600px) {
+@media (max-width: 860px) {
   .root.root.root.root .desktopHoldings {
     display: none;
   }
   .phoneHoldings {
-    display: block;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 12px;
     list-style: none;
     margin: 0;
     padding: 0;
     min-width: 0;
   }
   .phoneHoldings > li {
-    padding: 10px 0 2px;
-    border-bottom: 1px solid var(--line);
+    container: position / inline-size;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 16px;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 264px;
+    font-variant-numeric: tabular-nums;
   }
   .phoneLead {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 10px;
-  }
-  .phoneIdentity,
-  .phoneValue {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px 10px;
   }
   .phoneIdentity {
     display: block;
+    flex: 1 0 6.25rem;
+    min-width: 0;
     min-height: 44px;
-    color: var(--plaid-ink, var(--ink));
+    color: var(--ink);
     text-decoration: none;
+  }
+  a.phoneIdentity {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  a.phoneIdentity > span:last-child {
+    min-width: 0;
+  }
+  a.phoneIdentity small {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
   }
   .phoneIdentity strong,
   .phoneValue strong {
     display: block;
     font-size: 16px;
     line-height: 1.3;
+    color: var(--ink);
+  }
+  .phoneValue {
+    text-align: right;
+    max-width: 100%;
+    margin-inline-start: auto;
   }
   .phoneIdentity small,
   .phoneValue small {
     display: block;
-    margin-top: 4px;
+    margin-top: 3px;
     font-size: 12px;
     line-height: 1.4;
-    color: var(--plaid-muted, var(--muted));
+    color: var(--muted);
   }
-  .phoneValue {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
+  .phoneValue small {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1px 6px;
+    flex-wrap: wrap;
+    font-weight: 550;
   }
-  .phoneValue small[data-direction="loss"] {
-    color: var(--red, #b33c51);
+  .phoneValue small > span {
+    white-space: nowrap;
   }
-  .phoneValue small[data-direction="gain"] {
-    color: var(--green);
+  .phoneNote {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
   }
-  .phoneValue strong {
-    color: var(--plaid-ink, var(--ink));
+  .phoneHoldings [data-position-detail] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1;
+    grid-template-rows: auto 1fr auto;
+    min-width: 0;
   }
   .phoneFacts,
   .phoneEvidence {
     display: grid;
     min-width: 0;
+    gap: 8px;
     margin: 0;
-    gap: 5px 9px;
+    padding-block: 10px;
+    align-content: start;
   }
   .phoneFacts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.8fr);
+    margin-top: 8px;
+    border-block: 1px solid var(--line);
+  }
+  .phoneFacts > div:nth-child(2) {
+    text-align: center;
+  }
+  .phoneFacts > div:last-child {
+    text-align: end;
+  }
+  .phoneFacts :global(.weight-line) {
+    max-width: 58px;
+    margin-inline-start: auto;
+  }
+  .phoneFacts[data-long="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .phoneFacts[data-long="true"] > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+  }
+  .phoneFacts[data-long="true"] dd {
+    margin-inline-start: auto;
+    text-align: end;
   }
   .phoneEvidence {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    margin-top: 6px;
+    column-gap: 12px;
   }
-  .phoneFacts > div,
-  .phoneEvidence > div {
-    min-width: 0;
-    overflow-wrap: anywhere;
+  .phoneEvidence > div:only-child {
+    grid-column: 1 / -1;
   }
   .phoneFacts dt,
-  .phoneEvidence dt,
-  .phoneEvidence small,
-  .phoneNote {
-    color: var(--plaid-muted, var(--muted));
-    font-size: 12px;
-    line-height: 1.4;
+  .phoneEvidence dt {
+    color: var(--muted);
+    font: 500 12px/1.35 var(--font-ui);
   }
   .phoneFacts dd,
   .phoneEvidence dd {
-    margin: 1px 0 0;
-    color: var(--plaid-ink, var(--ink));
-    font-size: 13px;
-    line-height: 1.4;
-    font-weight: 550;
+    margin: 3px 0 0;
+    color: var(--ink);
+    font: 625 14px/1.4 var(--font-ui);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: normal;
+    word-break: normal;
   }
   .phoneEvidence small {
     display: block;
-    font-weight: 400;
+    margin-top: 2px;
+    font: 400 12px/1.35 var(--font-ui);
+    color: var(--muted);
+    text-wrap: pretty;
   }
-  .phoneNote {
-    margin: 4px 0 0;
+  .phoneEvidence b {
+    flex: none;
+    white-space: nowrap;
+  }
+  .phoneEvidence dd > span > span {
+    color: var(--ink);
+    font-size: 13px;
+    text-wrap: balance;
   }
   .phoneActions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0 8px;
-    margin-top: 2px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr));
+    grid-row: 3;
+    gap: 8px;
+    padding-top: 2px;
   }
   .phoneActions button {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
     min-height: 44px;
-    max-width: 100%;
-    padding: 2px 7px;
+    min-width: 0;
+    padding: 6px 4px;
     border: 0;
-    border-radius: 8px;
-    color: var(--plaid-ink, var(--ink));
-    background: transparent;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: normal;
+    border-radius: 10px;
+    color: var(--signature-deep);
+    background: var(--paper);
+    font: 620 13px/1.3 var(--font-ui);
     cursor: pointer;
+    white-space: normal;
+  }
+  .phoneActions button:first-child {
+    background: var(--signature-selection);
   }
   @media (hover: hover) and (pointer: fine) {
     .phoneActions button:hover {
-      background: var(--plaid-ice, var(--surface-2));
+      background: var(--signature-hover);
     }
+  }
+  .phoneActions button:active {
+    background: var(--signature-hover);
   }
   .phoneHoldings :focus-visible {
     outline: 2px solid var(--plaid-focus, var(--blue));
     outline-offset: 2px;
+  }
+  @container position (max-width: 18rem) {
+    .phoneValue small {
+      max-width: 8.5rem;
+      margin-inline-start: auto;
+    }
+    .phoneIdentity strong,
+    .phoneValue strong {
+      font-size: 15px;
+    }
+  }
+  @container position (max-width: 15rem) {
+    .phoneFacts,
+    .phoneEvidence {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .phoneFacts > div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0 8px;
+      flex-wrap: wrap;
+    }
   }
 }
 .allocationList a.weightRow {
@@ -281,71 +379,6 @@
   background: transparent;
 }
 
-@media (max-width: 600px) {
-  .root .phoneHoldings > li {
-    padding: 16px 0 10px;
-  }
-  .root a.phoneIdentity {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .root a.phoneIdentity > span:last-child {
-    min-width: 0;
-  }
-  .root a.phoneIdentity small {
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-  }
-  .root .phoneActions {
-    gap: 8px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .root .phoneActions button {
-    min-height: 44px;
-    background: var(--paper);
-    border-radius: 9px;
-    justify-content: center;
-    font-size: 13px;
-    padding: 4px;
-  }
-  .root .phoneNote {
-    margin: 6px 0;
-    color: var(--muted);
-  }
-  .root .phoneFacts,
-  .root .phoneEvidence {
-    padding-block: 8px;
-    gap: 10px;
-  }
-}
-
-@media (max-width: 760px) {
-  .root .phoneFacts[data-long="true"] {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-  }
-  .root .phoneFacts[data-long="true"] > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: baseline;
-  }
-  .root .phoneFacts[data-long="true"] dd {
-    margin-inline-start: auto;
-    text-align: end;
-  }
-  .root .phoneFacts:not([data-long="true"]) > div:last-child {
-    text-align: end;
-  }
-  .root .phoneHoldings > li {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 245px;
-  }
-}
 @media (max-width: 760px) {
   :global(#auryn-app)
     :global(main#content)
@@ -424,7 +457,7 @@
   font-size: 0.83rem;
   font-weight: 560;
 }
-@media (max-width: 767px) {
+@media (max-width: 860px) {
   :global(#auryn-app main#content)
     .phoneHoldings
     .phoneValue
@@ -436,11 +469,5 @@
     .phoneValue
     small[data-direction="gain"] {
     color: var(--green) !important;
-  }
-  :global(#auryn-app main#content)
-    .phoneHoldings
-    :is(.phoneEvidence, .phoneFacts)
-    > div {
-    padding-block: 7px;
   }
 }

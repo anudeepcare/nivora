@@ -20,7 +20,7 @@ test("phone composition hides the desktop ledger independent of import order", (
   current.walkRules((r) => {
     if (r.selector === ".phoneHoldings" && r.parent.type === "root")
       defaultPhone = r;
-    if (r.parent.type !== "atrule" || r.parent.params !== "(max-width: 600px)")
+    if (r.parent.type !== "atrule" || r.parent.params !== "(max-width: 860px)")
       return;
     if (r.selector.endsWith(" .desktopHoldings")) chosen = r;
     if (r.selector === ".phoneHoldings") narrowPhone = r;
@@ -30,7 +30,7 @@ test("phone composition hides the desktop ledger independent of import order", (
     rule?.nodes.find((d) => d.prop === "display")?.value;
   assert.equal(display(chosen), "none");
   assert.equal(display(defaultPhone), "none");
-  assert.equal(display(narrowPhone), "block");
+  assert.equal(display(narrowPhone), "grid");
   legacy.walkRules((r) => {
     for (const selector of r.selector.split(",")) {
       if (selector.trim().endsWith(".ledger") && display(r))
@@ -40,4 +40,16 @@ test("phone composition hides the desktop ledger independent of import order", (
         );
     }
   });
+});
+
+test("legacy rules cannot turn the entire details wrapper into one action row", () => {
+  const legacy = postcss.parse(fs.readFileSync("app/core/reading.css", "utf8"));
+  legacy.walkRules((r) => {
+    assert.doesNotMatch(r.selector, /\[aria-label="Portfolio holdings"\]/);
+  });
+  const page = fs.readFileSync("components/PortfolioPage.tsx", "utf8");
+  assert.match(
+    page,
+    /data-position-detail=""[\s\S]*?aria-label="Position metrics"[\s\S]*?aria-label="Position evidence"[\s\S]*?data-holding-actions=""/,
+  );
 });

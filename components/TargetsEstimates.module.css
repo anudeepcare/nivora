@@ -856,3 +856,33 @@
 .forecastPane .tableWrap tbody tr:nth-child(even) {
   background: color-mix(in srgb, var(--accent) 4%, var(--card));
 }
+
+@media (max-width: 767px) {
+  .forecastDesk .deskTitle {
+    gap: 4px 10px;
+  }
+  .forecastDesk .forecastGrid {
+    gap: 12px;
+  }
+  :global(#auryn-app main#content #research-content)
+    .forecastDesk
+    .forecastPane {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .forecastDesk .historyPlot .subhead {
+    gap: 2px 12px;
+  }
+  .forecastDesk .historyPlot .targetChart text {
+    font-size: 16px;
+  }
+  .forecastDesk .historyPlot .targetChart g text {
+    font-size: 14px;
+    transform: translateX(-4px);
+  }
+  .plotEndpoints {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+}

@@ -9,6 +9,7 @@ import Search from "./Search";
 import { useProduct } from "./Session";
 import { Empty, Notice, SecurityLogo } from "./Ui";
 import { useWorkspaceQuotes } from "./useWorkspaceQuotes";
+import { observeResearchRail } from "@/lib/selection-navigation";
 import { researchLink } from "@/lib/approved-workspace";
 import { amount, percent, visibleMove, quoteLabel } from "@/lib/format";
 import { Heading } from "./WorkspaceShared";
@@ -64,7 +65,13 @@ export function ResearchHome() {
           <Search large />
         </div>
       ) : null}
-      <nav className="studio-tabs" aria-label="Research library views">
+      <nav
+        ref={observeResearchRail}
+        data-research-nav="library"
+        data-selection-navigation=""
+        className="studio-tabs"
+        aria-label="Research library views"
+      >
         {[
           ["companies", "Your companies"],
           ["charts", "Chart lab"],

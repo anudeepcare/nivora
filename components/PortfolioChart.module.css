@@ -700,3 +700,32 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+@media (max-width: 767px) {
+  .chart.chart .empty[data-loading] {
+    min-height: 92px;
+    padding: 16px 12px;
+    gap: 6px;
+    text-align: center;
+    color: var(--ink);
+    background: var(--signature-hover, var(--surface));
+  }
+  .empty[data-loading] progress {
+    width: min(90%, 240px);
+  }
+  .empty[data-loading] small {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .chart[data-compact] .chartToolbar > div:first-child:has(span:empty) {
+    display: none;
+  }
+  .chart[data-compact] .periods {
+    width: 100%;
+  }
+  .chart[data-compact] .periods button[aria-pressed="true"] {
+    background: var(--signature-selection);
+    color: var(--signature-deep);
+    box-shadow: none;
+  }
+}

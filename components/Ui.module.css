@@ -127,3 +127,10 @@
   line-height: 1.3;
   white-space: nowrap;
 }
+
+/* Keep the full time together when a session status runs long. */
+.stampDate {
+  display: inline-block;
+  max-width: 100%;
+  text-wrap: balance;
+}

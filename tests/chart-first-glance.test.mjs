@@ -162,3 +162,49 @@ test("Atlas center displays a labeled evidence reading, not a duplicated Pace ba
   assert.match(s, /reading\(signal, b.businessNumbers.currency\)/);
   assert.doesNotMatch(s, /AURYN VIEW/);
 });
+
+test("mobile forecast comparisons group a target with its own move and retain precise long amounts", () => {
+  const render = (high, referenceStatus = "current") => {
+    const View = load("components/AnalystTargets.tsx", "AnalystTargets", {
+      React,
+      consensusOutlook: () => ({
+        low: 60,
+        target: 80,
+        high,
+        referencePrice: 80,
+        referenceStatus,
+      }),
+      amount: (price) =>
+        new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+        }).format(price),
+      percent: (value) => value.toFixed(1) + "%",
+      dateLabel: String,
+      styles: { root: "targets" },
+    });
+    return renderToStaticMarkup(
+      React.createElement(View, { research: { quote: { currency: "USD" } } }),
+    );
+  };
+  const compact = render(100);
+  assert.match(compact, /data-wide-values="false"/);
+  assert.match(
+    compact,
+    /data-target="Low"><span>Low<\/span><strong>\$60\.00<\/strong><small class="negative">-25\.0%/,
+  );
+  assert.match(
+    compact,
+    /data-target="Consensus"><span>Consensus<\/span><strong>\$80\.00<\/strong><small class="muted">0\.0%/,
+  );
+  assert.match(
+    compact,
+    /data-target="High"><span>High<\/span><strong>\$100\.00<\/strong><small class="positive">25\.0%/,
+  );
+  const wide = render(15432.18);
+  assert.match(wide, /data-wide-values="true"/);
+  assert.match(wide, /\$15,432\.18/);
+  const missing = render(100, "older");
+  assert.equal(missing.split("Comparison unavailable").length - 1, 1);
+  assert.doesNotMatch(missing, /%/);
+});

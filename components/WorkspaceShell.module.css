@@ -1291,7 +1291,7 @@
   }
 }
 
-/* Use the same five targets and reserved safe area in browser and standalone. */
+/* Keep all five destinations and the optional Ask action inside the same dock. */
 @media (max-width: 767px) {
   :global(#auryn-app)
     .shell[data-appearance="plaid"][data-edition]
@@ -1299,6 +1299,9 @@
     background: var(--nav-solid);
     border: 0;
     box-shadow: none;
+    padding-inline: max(10px, env(safe-area-inset-left, 0px))
+      max(10px, env(safe-area-inset-right, 0px));
+    grid-template-rows: 54px;
     isolation: isolate;
     overflow: visible;
   }
@@ -1310,7 +1313,7 @@
     pointer-events: none;
     inset: 0 max(6px, env(safe-area-inset-right, 0px))
       env(safe-area-inset-bottom, 0px) max(6px, env(safe-area-inset-left, 0px));
-    border-radius: 30px;
+    border-radius: 22px;
     background: var(--plaid-surface);
     border: 1px solid var(--plaid-line);
     box-shadow: 0 -3px 16px #1823430d;
@@ -1326,7 +1329,8 @@
     letter-spacing: -0.015em;
     gap: 3px;
     padding: 2px 0 4px;
-    border-radius: 27px;
+    height: 54px;
+    border-radius: 16px;
     isolation: isolate;
   }
   :global(#auryn-app)
@@ -1362,6 +1366,17 @@
 }
 
 @media (max-width: 767px) {
+  :global(#auryn-app)
+    .shell[data-edition]
+    > nav.dock
+    :global(#auryn-ask-mobile-slot)
+    > button {
+    height: 54px;
+    padding: 2px 0 4px;
+    font-size: clamp(10px, 2.78vw, 12px);
+    gap: 3px;
+    border-radius: 16px;
+  }
   .shell .dock:has(:global(#auryn-ask-mobile-slot) > button) {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }

@@ -397,7 +397,11 @@ test("source provenance is reachable only in the actual opened info dialog", () 
   const opened = researchMarkup([], { openHelp: true });
   assert.match(
     opened,
-    /<dialog[^>]*>[\s\S]*Displayed price source:[\s\S]*EODHD[\s\S]*<\/dialog>/,
+    /<dialog[^>]*>[\s\S]*data-source-ref="EODHD · delayed \/ indicative · fallback">Displayed price source:\s*market data · delayed \/ indicative · fallback[\s\S]*<\/dialog>/,
+  );
+  assert.doesNotMatch(
+    opened.replace(/<[^>]+>/g, ""),
+    /EODHD|Twelve Data|SentiSense/i,
   );
   const outsideDialogs = opened.replace(/<dialog\b[\s\S]*?<\/dialog>/g, "");
   assert.doesNotMatch(outsideDialogs, /EODHD|Twelve Data/);

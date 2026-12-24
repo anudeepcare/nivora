@@ -64,6 +64,7 @@ function harness(hiddenSignals = [], customResult) {
   const requests = [];
   const bindings = {
     React,
+    observeResearchRail: () => {},
     useWorkspacePreferences: () => ({ preferences: { hiddenSignals } }),
     Link: ({ children, ...props }) => React.createElement("a", props, children),
     useState: (initial) => [
@@ -160,7 +161,10 @@ test("intelligence picker rerenders selected dataset, preserves labels and lazil
   assert.match(h.requests[1], /dataset=insiders/);
   assert.doesNotMatch(next, /<select/);
   assert.equal((next.match(/aria-pressed="true"/g) || []).length, 1);
-  assert.match(next, /<button[^>]+aria-pressed="true"><span[^>]*><\/span><span>Insiders<\/span><\/button>/);
+  assert.match(
+    next,
+    /<button[^>]+aria-pressed="true"><span[^>]*><\/span><span>Insiders<\/span><\/button>/,
+  );
 });
 test("demo does not make paid provider calls", () => {
   const h = harness();
@@ -215,7 +219,7 @@ test("provider identity stays in metadata while visible source details describe 
   const html = h.render({ symbol: "AAPL", group: "ownership" });
   assert.match(
     html,
-    /<details[^>]*><summary aria-label="Data source details">ⓘ(?: Source)?<\/summary><p data-source-ref="SentiSense">Company research feed/,
+    /<details[^>]*><summary aria-label="Data source details">ⓘ<span class="sourceLabel"> Source<\/span><\/summary><p data-source-ref="SentiSense">Company research feed/,
   );
   assert.doesNotMatch(html, /<details[^>]*open/);
   assert.doesNotMatch(

@@ -60,7 +60,8 @@ function render() {
 test("supplemental ownership preserves dated distinct records but no competing current summary", () => {
   const html = render();
   assert.match(html, /Additional source records/);
-  assert.match(html, /EODHD/);
+  assert.match(html, /data-source-ref="EODHD"/);
+  assert.doesNotMatch(html.replace(/<[^>]*>/g, ""), /EODHD|SentiSense/i);
   assert.match(html, /Fund X/);
   assert.match(html, /1,234/);
   assert.match(html, /2026/);

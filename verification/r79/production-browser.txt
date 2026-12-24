@@ -1,0 +1,6 @@
+Prior worker controlling local production page
+Upgrade prompt available { x: 33, y: 679, width: 129.140625, height: 44 }
+Accepted update and confirmed R79 marker
+Explore opens and closes on tap
+Offline fallback OK
+Page errors []

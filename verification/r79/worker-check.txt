@@ -1,0 +1,5 @@
+R78 controls client
+R79 waits for user
+Activated on request
+[ '/icon.svg', '/offline.html' ] AURYN · Offline
+worker upgrade, cache scope and offline fallback passed in Chromium 158.0.8127.0

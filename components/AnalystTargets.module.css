@@ -12,11 +12,6 @@
 .root :global(.analyst-target-range) [data-target="High"] {
   --target-color: #00866b;
 }
-@media (max-width: 540px) {
-  .root :global(.analyst-target-range > div) {
-    grid-template-columns: 1fr;
-  }
-}
 .root.root.root {
   min-width: 0;
   margin: 0;
@@ -90,23 +85,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 540px) {
-  .root.root.root {
-    padding: 16px;
-  }
-  .root.root.root :global(.analyst-target-range > div) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .root.root.root :global(.analyst-target-range section) {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-  }
-  .root.root.root :global(.analyst-target-range strong) {
-    font-size: 23px;
-    margin-left: auto;
-  }
-}
 .root.root.root {
   padding: 11px 12px;
   border-radius: 9px;
@@ -135,4 +113,100 @@
 }
 .root.root.root > small {
   font-size: 11px;
+}
+
+/* Group price with its own percentage. In a narrow pane, switch the
+   entire comparison to rows so no figure is split to fit a column. */
+@media (max-width: 767px) {
+  .root :global(.analyst-target-range) {
+    container: target-range / inline-size;
+  }
+  :global(#auryn-app main#content #research-content)
+    .root
+    :global(.analyst-target-range)
+    > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+  }
+  :global(#auryn-app main#content #research-content)
+    .root
+    :global(.analyst-target-range)
+    [data-target] {
+    display: grid;
+    gap: 4px;
+    padding: 10px 6px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--target-color) 11%, var(--card));
+    text-align: center;
+  }
+  :global(#auryn-app main#content #research-content)
+    .root
+    :global(.analyst-target-range)
+    [data-target]
+    span {
+    color: var(--ink);
+    font-weight: 610;
+  }
+  :global(#auryn-app main#content #research-content)
+    .root
+    :global(.analyst-target-range)
+    [data-target]
+    strong {
+    margin: 0;
+    font-size: clamp(14px, 4.8cqi, 19px);
+    color: var(--ink);
+  }
+  :global(#auryn-app main#content #research-content)
+    .root
+    :global(.analyst-target-range)
+    [data-target]
+    small {
+    font-weight: 600;
+  }
+  .root :global(.analyst-target-range) > svg {
+    height: 36px;
+  }
+  .root :global(.analyst-target-main) {
+    gap: 10px;
+  }
+  :global(#auryn-app main#content) .root :global(.analyst-target-main strong) {
+    font-size: clamp(16px, 4.8vw, 22px);
+  }
+  :global(#auryn-app main#content) .root :global(.analyst-target-range) > small,
+  :global(#auryn-app main#content) .root > small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @container target-range (width < 292px) {
+    .root [data-target] {
+      grid-column: 1/-1;
+      grid-template-columns: minmax(0, 1fr) auto 64px;
+      align-items: baseline;
+    }
+    .root [data-target] > span {
+      text-align: left;
+    }
+    .root [data-target] > small {
+      text-align: right;
+    }
+    .root [data-target] > strong:last-child {
+      grid-column: 2/-1;
+      text-align: right;
+    }
+  }
+  .root [data-wide-values="true"] [data-target] {
+    grid-column: 1/-1;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .root [data-wide-values="true"] [data-target] > span {
+    text-align: left;
+  }
+  .root [data-wide-values="true"] [data-target] > :is(strong, small) {
+    grid-column: 2;
+    text-align: right;
+  }
 }

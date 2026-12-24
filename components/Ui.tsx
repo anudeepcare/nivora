@@ -23,7 +23,9 @@ export function DataStamp({
     <span className="data-stamp">
       <span>
         {status ? `${customerText(status)} · ` : ""}
-        {asOf?.includes("T") ? quoteTime(asOf) : dateLabel(asOf)}
+        <span className={styles.stampDate}>
+          {asOf?.includes("T") ? quoteTime(asOf) : dateLabel(asOf)}
+        </span>
         {source && /fallback/i.test(source) && (
           <small
             className={styles.backupBadge}

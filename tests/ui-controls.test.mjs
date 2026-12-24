@@ -460,6 +460,7 @@ test("outlook displays the selected forecast end and horizon beside its cases", 
 
 test("data details retain observation time without displaying infrastructure vendor names", () => {
   const Stamp = loadComponent("components/Ui.tsx", "DataStamp", {
+    styles: { stampDate: "stampDate" },
     React,
     ...format,
     Help: ({ children }) => React.createElement("section", null, children),
