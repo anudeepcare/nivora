@@ -1,4 +1,11 @@
 .search {
+  --picker-focus: var(--signature, var(--plaid-focus));
+  --picker-teal: var(--signature-context, var(--plaid-link));
+  --picker-wash: linear-gradient(
+    108deg,
+    color-mix(in srgb, var(--picker-focus) 8%, var(--card)),
+    color-mix(in srgb, var(--picker-teal) 7%, var(--card))
+  );
   width: 100%;
   min-width: 0;
   max-width: none;
@@ -16,32 +23,37 @@
   min-height: 48px;
   padding: 0 4px 0 12px;
   gap: 8px;
-  border: 1px solid var(--plaid-line, var(--line));
-  border-radius: 12px;
-  background: var(--plaid-surface, var(--card));
-  color: var(--plaid-muted, var(--muted));
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--muted);
   box-shadow: none;
+  outline: none;
+  cursor: text;
 }
 
-/* The text field uses the composite control's one visible focus boundary.
-   A focused clear action instead gets its own ring, never both outlines. */
+/* Paint inside the reserved border so the dialog header cannot clip the
+   upper edge. The input and the frame must never draw separate outlines. */
 :global(#auryn-app) .search > :global(form.search-box):focus-within {
   border-color: transparent;
-  outline: 2px solid var(--plaid-focus, var(--blue));
-  outline-offset: -1px;
-  box-shadow: none;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(105deg, var(--picker-focus), var(--picker-teal)) border-box;
+  color: var(--picker-focus);
 }
 :global(#auryn-app)
   .search
   > :global(form.search-box):focus-within:has(> button:focus-visible) {
-  border-color: var(--plaid-line, var(--line));
-  outline: none;
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--muted);
 }
 :global(#auryn-app) .search > :global(form.search-box) input,
 :global(#auryn-app)
   .search
   > :global(form.search-box)
   input:is(:focus, :focus-visible) {
+  appearance: none;
   display: block;
   width: 100%;
   min-width: 0;
@@ -50,16 +62,18 @@
   margin: 0;
   padding: 0;
   border: 0;
+  border-radius: 0;
   outline: none;
   box-shadow: none;
   background: transparent;
-  color: var(--plaid-ink, var(--ink));
+  color: var(--ink);
+  caret-color: var(--picker-focus);
   font-size: 16px;
   line-height: 1.4;
 }
 .search input::placeholder {
   opacity: 1;
-  color: var(--plaid-muted, var(--muted));
+  color: var(--muted);
 }
 .search input::-webkit-search-cancel-button {
   -webkit-appearance: none;
@@ -73,32 +87,154 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
-  color: var(--plaid-muted, var(--muted));
-}
-@media (hover: hover) and (pointer: fine) {
-  .search > :global(form.search-box) > button:hover {
-    background: var(--plaid-ice, var(--surface-2));
-  }
+  color: var(--muted);
 }
 :global(#auryn-app) .search > :global(form.search-box) > button:focus-visible {
-  outline: 2px solid var(--plaid-focus, var(--blue));
+  outline: 2px solid var(--picker-focus);
   outline-offset: -3px;
 }
-
 .search > :global(form.search-box) > kbd {
   justify-self: center;
   margin: 0;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--muted);
+  font: 550 12px/1.4 var(--font-ui);
   white-space: nowrap;
-  color: var(--plaid-muted, var(--muted));
 }
 
+:global(#auryn-app dialog.search-dialog[open]):has(> .search) {
+  background: var(--card);
+  color: var(--ink);
+  scrollbar-gutter: auto;
+  overflow-y: auto;
+}
+:global(#auryn-app dialog.search-dialog[open]):has(> .search)
+  > :global(.dialog-head) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  padding: 0;
+  background: var(--card);
+  border: 0;
+}
+:global(#auryn-app dialog.search-dialog[open]):has(> .search)
+  > :global(.dialog-head)
+  h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 680 clamp(18px, 4vw, 21px) / 1.25 var(--font-ui);
+  letter-spacing: -0.025em;
+}
+:global(#auryn-app dialog.search-dialog[open]) > .search {
+  padding: 0;
+  min-height: 0;
+}
+
+/* Pin the field as the number of matches changes. Phones follow the
+   keyboard-aware viewport offsets supplied by the workspace shell. */
+@media (min-width: 768px) {
+  :global(#auryn-app dialog.search-dialog[open]):has(> .search) {
+    --picker-top: clamp(14px, 13dvh, 136px);
+    inset: 0;
+    margin: var(--picker-top) auto 0;
+    max-height: calc(100dvh - var(--picker-top) - 16px);
+    padding: 16px 22px 18px;
+  }
+}
 .search :global(.search-results) {
   max-height: min(440px, 55dvh);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
-
+:global(#auryn-app dialog.search-dialog[open])
+  > .search
+  > :global(:is(.search-suggestions, .search-results)) {
+  margin: 10px 0 0;
+  padding: 0;
+  max-height: min(440px, 52dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:global(#auryn-app) .search :global(.search-suggestions) > h3 {
+  margin: 0;
+  padding: 10px 8px 6px;
+  color: var(--muted);
+  font: 650 13px/1.4 var(--font-ui);
+}
+:global(#auryn-app)
+  .search
+  > :global(:is(.search-suggestions, .search-results))
+  > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 9px 8px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  box-shadow: none;
+}
+.search
+  > :global(:is(.search-suggestions, .search-results))
+  > button
+  > :global(span:not(.security-logo)) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.search
+  > :global(:is(.search-suggestions, .search-results))
+  > button
+  > svg:last-child {
+  flex: none;
+  color: var(--picker-teal);
+}
+:global(#auryn-app)
+  .search
+  > :global(:is(.search-suggestions, .search-results))
+  > button:is(:focus-visible, [aria-selected="true"]) {
+  background: var(--picker-wash);
+  outline: 2px solid var(--picker-focus);
+  outline-offset: -2px;
+}
+:global(#auryn-app) .search + :global(.command-shortcuts) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+:global(#auryn-app) .search + :global(.command-shortcuts) a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  min-height: 38px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 580;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(#auryn-app) .search > :global(form.search-box) > button:hover,
+  :global(#auryn-app)
+    .search
+    > :global(:is(.search-suggestions, .search-results))
+    > button:hover {
+    background: var(--picker-wash);
+  }
+}
 @media (max-width: 767px) {
   :global(#auryn-app) .search > :global(form.search-box):not(:has(> button)) {
     grid-template-columns: 19px minmax(0, 1fr);
@@ -107,11 +243,9 @@
   .search > :global(form.search-box) > kbd {
     display: none;
   }
-  .search :global(.search-suggestions) > button {
-    padding: 12px 0;
-    min-height: 64px;
-  }
-  .search :global(.search-suggestions) h3 {
-    font-size: 15px;
+}
+@media (forced-colors: active) {
+  :global(#auryn-app) .search > :global(form.search-box):focus-within {
+    border-color: Highlight;
   }
 }

@@ -26,7 +26,7 @@
 #auryn-app .auryn-view-tabs {
   align-items: stretch;
   column-gap: clamp(8px, 1.25vw, 20px);
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 76%, transparent);
+  border: 0;
 }
 #auryn-app .auryn-detail-tabs {
   border: 0;
@@ -85,10 +85,11 @@
     [aria-selected="true"],
     [aria-current="page"]
   ) {
-  background: transparent;
+  background: var(--signature-selection, var(--view-tab-quiet));
   color: var(--ink);
   font-weight: 650;
-  box-shadow: inset 0 -2px 0 var(--view-tab-accent);
+  box-shadow: none;
+  border-radius: 10px;
 }
 #auryn-app
   .auryn-detail-tabs
@@ -402,10 +403,12 @@
   [data-research-view]
   nav[data-research-nav="detail"]
   > button[aria-pressed="true"] {
-  background: transparent;
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 0.35em;
+  border: 0;
+  border-radius: 10px;
+  background: var(--signature-selection, var(--tint));
+  box-shadow: none;
+  text-decoration: none;
 }
 
 #auryn-app .approved-research-page > [data-research-nav="primary"] {

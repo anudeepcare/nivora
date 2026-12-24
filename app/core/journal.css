@@ -153,7 +153,6 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
   > button[data-section] {
   color: var(--muted);
   border: 0;
-  border-bottom: 2px solid transparent;
   background: transparent;
   box-shadow: none;
   border-radius: 0;
@@ -174,7 +173,6 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
   [data-research-nav="primary"]
   > button[aria-current="page"] {
   color: var(--journal-accent);
-  border-color: currentColor;
 }
 #auryn-app
   .product[data-edition]
@@ -185,8 +183,8 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
 }
 #auryn-app .product[data-edition] main#content [data-research-nav="primary"] {
   background: var(--paper);
-  gap: 15px;
-  border-bottom: 1px solid var(--line);
+  gap: 8px;
+  border: none;
 }
 #auryn-app
   .product[data-edition]
@@ -802,7 +800,8 @@ html:not([data-theme="dark"]) #auryn-app .product[data-edition] {
     > div
     .lens-picker[data-other="true"] {
     color: var(--journal-accent);
-    border-bottom: 2px solid;
+    background: var(--signature-selection);
+    border-radius: 10px;
   }
   .lens-picker span {
     display: flex;

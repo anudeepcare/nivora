@@ -4,12 +4,13 @@ import fs from "node:fs";
 
 const css = fs.readFileSync("app/core/reference-tabs.css", "utf8");
 
-test("section tabs show a slim active underline without a filled box", () => {
-  assert.match(css, /\.auryn-view-tabs\s*\{[^}]*border-bottom:/s);
+test("section tabs indicate selection with a fill and keep their edges clear", () => {
+  assert.match(css, /\.auryn-view-tabs\s*\{[^}]*border: 0;/s);
   assert.match(
     css,
-    /\.auryn-view-tabs[^{}]*\[aria-pressed="true"\][^{}]*\{[^}]*inset 0 -2px 0 var\(--view-tab-accent\)/s,
+    /\.auryn-view-tabs[^{}]*\[aria-pressed="true"\][^{}]*\{[^}]*background: var\(--signature-selection,[^}]*box-shadow: none;/s,
   );
+  assert.doesNotMatch(css, /box-shadow:\s*inset 0 -/);
 });
 
 test("detail tabs use a quiet pill with no enclosing box or raised shadow", () => {

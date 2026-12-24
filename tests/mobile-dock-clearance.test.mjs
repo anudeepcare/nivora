@@ -30,15 +30,16 @@ test("dock has one border-box height and safe area allocation with fixed equal t
     "0",
   );
 });
-test("dock targets fit track and centered active marker without oversized underline", () => {
+test("dock targets fit each track with no animated line on the active destination", () => {
   assert.equal(final(".shell .dock :is(a, button)", "min-width"), "0");
   assert.equal(final(".shell .dock :is(a, button)", "height"), "56px");
   assert.equal(
-    final('.shell .dock a[aria-current="page"]::after', "left"),
-    "50%",
+    final('.shell .dock a[aria-current="page"]::after', "content"),
+    undefined,
   );
   assert.equal(
-    final('.shell .dock a[aria-current="page"]::after', "transform"),
-    "translateX(-50%)",
+    final(".routePending", "width"),
+    final(".routePending", "height"),
   );
+  assert.equal(final(".routePending", "position"), "absolute");
 });

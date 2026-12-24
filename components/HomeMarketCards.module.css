@@ -1,356 +1,147 @@
 .section {
-  margin: 22px 0 24px;
+  min-width: 0;
+  margin-block: 0 16px;
+  color: var(--ink);
 }
 .heading {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 18px;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 10px;
 }
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted, #65716b);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.13em;
-  margin-bottom: 7px;
-}
-.heading h2 {
+.heading h2,
+.empty h3 {
   margin: 0;
-  font-size: 21px;
-  letter-spacing: -0.8px;
-  line-height: 1.2;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
-.heading p {
-  margin: 7px 0 0;
-  color: var(--muted, #65716b);
-  font-size: 12px;
+.heading p,
+.empty p {
+  color: var(--muted);
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
 }
-.explore {
-  display: flex;
+.section :is(.open, .explore, .unavailable a, .empty a) {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: inherit;
-  font-size: 12px;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.8125rem;
   font-weight: 650;
   text-decoration: none;
-  white-space: nowrap;
-  padding: 8px 0;
+  border-radius: 10px;
+  color: var(--signature);
 }
-@media (hover: hover) and (pointer: fine) {
-  .explore:hover {
-    text-decoration: underline;
-  }
+.section .explore {
+  white-space: nowrap;
+  padding: 8px;
+  min-height: 40px;
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
 }
 .card {
-  position: relative;
   min-width: 0;
-  border: 1px solid rgba(25, 56, 39, 0.1);
-  border-radius: 14px;
-  padding: 17px 16px 14px;
-  overflow: hidden;
-  box-shadow: 0 7px 20px #18332208;
+  position: relative;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+:global(html[data-theme="dark"]) .card {
+  background: var(--card);
 }
 .company {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
+  min-width: 0;
+  position: relative;
+}
+.company :global(.security-logo) {
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1px
+    color-mix(in srgb, var(--company-accent) 21%, var(--line));
 }
 .company > div {
   min-width: 0;
 }
-.company :global(.security-logo) {
-  background: #fff;
-  border: 1px solid #ffffff75;
-  box-shadow: 0 3px 10px #1833220c;
-  border-radius: 13px;
-}
 .symbol {
   display: block;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: 0.96875rem;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: 0.012em;
+  overflow-wrap: anywhere;
 }
 .company h3 {
-  font-size: 11px;
-  font-weight: 500;
-  margin: 4px 0 0;
+  color: var(--muted);
+  font: 500 0.8125rem/1.38 var(--font-ui);
+  margin: 2px 0 0;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
-  opacity: 0.8;
+  text-overflow: ellipsis;
 }
-.open {
-  display: grid;
-  place-items: center;
-  color: inherit;
-  min-width: 30px;
-  height: 30px;
+.section .open {
   margin-left: auto;
-  border-radius: 50%;
-  background: #ffffff30;
+  min-width: 36px;
+  height: 36px;
+  color: var(--muted);
 }
-@media (hover: hover) and (pointer: fine) {
-  .open:hover {
-    background: #ffffff60;
-  }
+.open::before {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 .quote {
   display: flex;
+  min-width: 0;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 18px;
+  gap: 3px 5px;
 }
 .quote strong {
-  font-size: clamp(23px, 2vw, 29px);
-  line-height: 1.1;
-  font-weight: 650;
-  letter-spacing: -1.3px;
-  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  font-weight: 660;
+  line-height: 1.18;
+  letter-spacing: -0.038em;
+  overflow-wrap: anywhere;
 }
 .currency {
-  font-size: 10px;
-  font-weight: 650;
-  opacity: 0.7;
+  font-size: 0.6875rem;
+  font-weight: 550;
+  color: var(--muted);
 }
 .change {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 10px;
-  margin-top: 10px;
-  min-height: 22px;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 .changeValue {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  border-radius: 14px;
-  padding: 3px 7px;
-  background: #ffffff65;
-  font-size: 11px;
-  font-weight: 750;
-}
-.asOf {
-  font-size: 10px;
-  margin: 7px 0 0;
-  opacity: 0.75;
-}
-.history {
-  margin-top: 15px;
-}
-.history svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-.window {
-  display: flex;
-  justify-content: space-between;
-  font-size: 9px;
-  font-weight: 550;
-  gap: 8px;
-  margin-top: 5px;
-  opacity: 0.85;
-}
-.historyLabel {
-  display: block;
-  margin-top: 7px;
-  font-size: 9px;
-  opacity: 0.7;
-}
-.unavailable {
-  height: 143px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 11px;
-}
-.unavailable > svg {
-  opacity: 0.5;
-}
-.unavailable a {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: inherit;
-  text-decoration: none;
-  font-size: 10px;
-  opacity: 0.8;
-}
-@media (hover: hover) and (pointer: fine) {
-  .unavailable a:hover {
-    text-decoration: underline;
-  }
-}
-.empty {
-  display: flex;
-  align-items: center;
-  gap: 25px;
-  border-radius: 22px;
-  padding: 36px;
-  color: #1a3826;
-  background:
-    radial-gradient(ellipse at 100% 0%, #c5ea79, transparent 65%),
-    linear-gradient(120deg, #e9f0d9, #cae7b5);
-}
-.emptyIcon {
-  display: grid;
-  place-items: center;
-  width: 70px;
-  height: 70px;
-  flex-shrink: 0;
-  border: 1px solid #173c2520;
-  border-radius: 22px;
-  background: #ffffff50;
-}
-.empty h3 {
-  margin: 0;
-  font-size: 20px;
-  letter-spacing: -0.5px;
-}
-.empty p {
-  margin: 9px 0 16px;
-  max-width: 500px;
-  font-size: 13px;
-  line-height: 1.6;
-  opacity: 0.8;
-}
-.empty a {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  border-radius: 10px;
-  padding: 10px 14px;
-  background: #213e2c;
-  color: white;
-  font-size: 12px;
-  font-weight: 650;
-  text-decoration: none;
-}
-.section a:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 4px;
-}
-@media (max-width: 1150px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .quote strong {
-    font-size: 30px;
-  }
-}
-@media (max-width: 600px) {
-  .heading {
-    align-items: flex-start;
-  }
-  .heading h2 {
-    font-size: 23px;
-  }
-  .explore {
-    font-size: 0;
-  }
-  .explore svg {
-    width: 22px;
-    height: 22px;
-  }
-  .grid {
-    gap: 10px;
-  }
-  .card {
-    padding: 16px 12px 14px;
-    border-radius: 16px;
-  }
-  .company {
-    gap: 7px;
-  }
-  .company :global(.security-logo) {
-    width: 35px !important;
-    height: 35px !important;
-    min-width: 35px !important;
-    border-radius: 10px;
-  }
-  .open {
-    min-width: 23px;
-    height: 25px;
-  }
-  .quote strong {
-    font-size: 21px;
-  }
-  .window {
-    font-size: 8px;
-  }
-  .empty {
-    padding: 25px 22px;
-    align-items: flex-start;
-    gap: 16px;
-  }
-  .emptyIcon {
-    width: 43px;
-    height: 43px;
-    border-radius: 13px;
-  }
-}
-@media (max-width: 370px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.changeValue[data-direction="down"] {
-  color: #8b302d;
-  background: #fff9;
-}
-.history[data-direction="down"] {
-  color: #9a493c;
-}
-.research .company h3 {
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  min-height: 29px;
+  gap: 3px;
+  border-radius: 8px;
+  padding: 4px 7px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.8125rem;
   line-height: 1.35;
 }
-
-.card {
-  background: var(--card);
-  --muted: color-mix(in srgb, var(--ink) 80%, var(--card));
-  color: var(--ink);
-  border: 0;
-  box-shadow: 0 5px 22px #18251b0b;
-}
-.open {
+.changeValue[data-direction="flat"] {
+  color: var(--muted);
   background: var(--surface);
-  color: var(--muted);
-}
-@media (hover: hover) and (pointer: fine) {
-  .open:hover {
-    background: var(--surface-2);
-    color: var(--ink);
-  }
-}
-.history {
-  color: var(--muted);
-}
-.history[data-direction="up"] {
-  color: var(--green);
-}
-.history[data-direction="down"] {
-  color: var(--red);
 }
 .changeValue[data-direction="up"] {
   color: var(--green);
@@ -360,275 +151,88 @@
   color: var(--red);
   background: var(--red-soft);
 }
-.asOf,
-.window,
-.historyLabel {
-  color: var(--muted);
-  opacity: 1;
-}
-.card .window,
-.card .historyLabel {
-  font-size: 10px;
-}
-
-.empty {
-  background: var(--card);
-  color: var(--ink);
-  border: 1px solid var(--line);
-}
-.emptyIcon {
-  background: var(--surface);
-  border-color: var(--line);
-}
-.empty a {
-  background: var(--ink);
-  color: var(--card);
-}
-
-.company h3 {
-  opacity: 1;
-}
-:global(html[data-theme="dark"]) .card {
-  background: var(--card);
-}
-.historyLabel {
-  min-height: 38px;
-  font-variant-numeric: tabular-nums;
-}
-.history svg:focus-visible {
-  outline: 2px solid var(--accent-solid);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-.card {
-  border: 0;
-  border-radius: 16px;
-  box-shadow: 0 8px 28px #18332208;
-}
-.grid {
-  gap: 18px;
-}
-.card .unavailable {
-  height: auto;
-  min-height: 74px;
-  gap: 7px;
-  padding-top: 14px;
-}
-.card .unavailable > svg {
-  display: none;
-}
-.section {
-  margin: 18px 0;
-}
-.heading {
-  margin-bottom: 14px;
-}
-.grid {
-  gap: 14px;
-}
-.card {
-  padding: 16px;
-}
-.quote {
-  margin-top: 12px;
-}
-.history {
-  margin-top: 10px;
-}
-.history svg {
-  max-height: 90px;
-}
-.historyLabel {
-  min-height: 0;
-  margin-top: 4px;
-}
-@media (min-width: 1000px) {
-  .card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 8px;
-  }
-  .company,
-  .history {
-    grid-column: 1/-1;
-  }
-  .quote {
-    grid-column: 1;
-  }
-  .change {
-    grid-column: 2;
-    align-self: center;
-    margin-top: 12px;
-  }
-  .asOf {
-    grid-column: 1/-1;
-    margin-top: 6px;
-  }
-}
-
-/* Keep chart labels, quotes and touch targets legible on all phone widths. */
-@media (max-width: 430px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .card {
-    padding: 16px;
-  }
-  .company h3 {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .open {
-    min-width: 44px;
-    height: 44px;
-  }
-}
-
-/* Price cards: restrained hierarchy, factual signed accents, no decorative rails. */
-.grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-}
-.card {
-  border: 1px solid var(--line);
-  box-shadow: none;
-  padding: 18px;
-}
-.heading h2 {
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.4px;
-}
-.eyebrow {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-}
-.symbol {
-  font-size: 13px;
-  font-weight: 600;
-}
-.company h3 {
-  font-size: 12px;
-  line-height: 1.4;
-}
-.quote strong {
-  font-size: clamp(24px, 2vw, 30px);
-  font-weight: 500;
-  letter-spacing: -0.7px;
-}
-.currency {
-  font-size: 11px;
-  font-weight: 500;
-  opacity: 1;
-  color: var(--muted);
-}
-.change {
-  flex-wrap: wrap;
-  font-size: 11px;
-}
-.changeValue {
-  font-size: 12px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  padding: 4px 8px;
-}
-.changeValue[data-direction="flat"] {
-  color: var(--muted);
-  background: var(--surface);
-}
 .asOf {
-  font-size: 11px;
-  line-height: 1.5;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78125rem;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.card .window,
-.card .historyLabel {
-  font-size: 11px;
-  line-height: 1.5;
+.history {
+  color: var(--muted);
+  min-width: 0;
 }
-.open {
-  min-width: 44px;
-  height: 44px;
+.history[data-direction="up"] {
+  color: var(--green);
 }
-@media (min-width: 1000px) {
-  .card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .company,
-  .quote,
-  .change,
-  .asOf,
-  .history,
-  .unavailable {
-    grid-column: 1 / -1;
-  }
-  .change {
-    margin-top: 8px;
-  }
+.history[data-direction="down"] {
+  color: var(--red);
 }
-@media (max-width: 540px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .company h3 {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .heading {
-    align-items: flex-start;
-    gap: 12px;
-  }
+.history svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
-
-/* A useful miniature market view, never a decorative synthetic sparkline. */
-.section {
-  color: var(--plaid-ink, var(--ink));
-  margin: 20px 0;
+.history svg path {
+  vector-effect: non-scaling-stroke;
 }
-.heading h2 {
-  font-size: clamp(22px, 2vw, 28px);
-  letter-spacing: -0.035em;
+.historyLabel {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font: 500 0.75rem/1.4 var(--font-ui);
 }
-.card.card {
-  border: 1px solid var(--plaid-line, var(--line));
-  border-radius: 22px;
-  background: linear-gradient(
-    135deg,
-    var(--plaid-card-blue, var(--card)),
-    var(--plaid-surface, var(--card))
-  );
-  padding: 20px;
-  box-shadow: none;
+.historyLabel b {
+  color: var(--ink);
+  font-weight: 650;
 }
-.card.card:nth-child(2n) {
-  background: linear-gradient(
-    135deg,
-    var(--plaid-card-purple, var(--card)),
-    var(--plaid-surface, var(--card))
-  );
+.unavailable {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
-.card.card:nth-child(3n) {
-  background: linear-gradient(
-    135deg,
-    var(--plaid-card-teal, var(--card)),
-    var(--plaid-surface, var(--card))
-  );
+.unavailable a {
+  min-height: 40px;
 }
-.company h3 {
-  font-size: 13px;
-  color: var(--plaid-muted, var(--muted));
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
 }
-.symbol {
-  font-size: 14px;
-  color: var(--plaid-ink, var(--ink));
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 16px;
+  background: var(--signature-selection);
+  color: var(--signature);
 }
-@media (max-width: 700px) {
-  .card.card {
-    padding: 16px;
-    border-radius: 18px;
+.empty a {
+  margin-top: 10px;
+  min-height: 44px;
+}
+.section :is(a, .history svg):focus-visible {
+  outline: 2px solid var(--signature);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .section :is(.open, .explore, .unavailable a, .empty a):hover {
+    background: var(--signature-selection);
+    color: var(--signature-deep);
+    text-decoration: none;
   }
 }
-
 .quoteContext:empty {
   display: none;
 }
@@ -641,19 +245,260 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--plaid-muted, var(--muted));
+  color: var(--muted);
   font-size: 13px;
 }
 .quoteContext button {
   min-height: 44px;
-  padding: 2px 4px;
-  color: var(--plaid-ink, var(--ink));
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--signature-soft);
+  color: var(--signature);
+  font-weight: 650;
+  text-decoration: none;
 }
 .quoteContext button:focus-visible {
-  outline: 2px solid var(--plaid-focus, var(--blue));
+  outline: 2px solid var(--signature);
   outline-offset: 2px;
+}
+
+/* One shared set of rows for names, quotes, dates and closing history. */
+.research {
+  container: saved / inline-size;
+}
+.research .card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 6px;
+}
+.research .card :is(.company, .asOf, .history, .unavailable) {
+  grid-column: 1/-1;
+}
+.research .company {
+  align-self: start;
+  margin-bottom: 6px;
+}
+.research .company h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.research .quote,
+.research .change {
+  align-self: start;
+}
+.research .change {
+  justify-content: end;
+  text-align: right;
+}
+.research .changeValue {
+  margin-top: 2px;
+}
+.research .period {
+  font-size: 0.6875rem;
+  margin-left: 2px;
+  font-weight: 550;
+}
+.research .day {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.research .unknown {
+  max-width: 12ch;
+  line-height: 1.3;
+}
+.research .history svg {
+  height: clamp(80px, 33cqi, 140px);
+}
+.research .historyLabel {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-top: 6px;
+}
+.research .historyLabel > span {
+  white-space: nowrap;
+}
+.research .unavailable {
+  min-height: 106px;
+}
+/* Inline containment belongs to the fields. On the card it would break its row subgrid. */
+.research .history {
+  container: company / inline-size;
+}
+.research .quote {
+  container-type: inline-size;
+}
+@container company (max-width:270px) {
+  .research .card .historyLabel {
+    font-size: 11px;
+  }
+}
+.research .quote strong {
+  font-size: clamp(1.3125rem, 16cqi, 1.875rem);
+}
+.research .quote strong[data-wide="true"] {
+  font-size: clamp(1.0625rem, 12cqi, 1.75rem);
+}
+@media (min-width: 768px) {
+  @supports (grid-template-rows: subgrid) {
+    .research .card {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+  }
+  @container saved (max-width:1040px) {
+    .research .grid:has(> .card:nth-child(4)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .research .card:only-child {
+    width: min(100%, 540px);
+  }
+}
+
+/* Keep chart labels, quotes and touch targets legible on all phone widths. */
+@media (max-width: 767px) {
+  :global(#auryn-app main#content) .research.section .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  :global(#auryn-app main#content) .research.section .card[data-trend-symbol] {
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 38%);
+    grid-template-areas: "company quote" "company change" "date history";
+    gap: 3px 10px;
+    padding-inline: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .research .card .company {
+    grid-area: company;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px;
+    align-self: center;
+    margin: 0;
+    min-height: 44px;
+  }
+  .research .company :global(.security-logo) {
+    min-width: 0 !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .research .company .open {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: none;
+  }
+  .research .company .open svg {
+    display: none;
+  }
+  .research .card .quote {
+    grid-area: quote;
+    justify-content: end;
+  }
+  .research .card .quote strong {
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+  .research .card .change {
+    grid-area: change;
+  }
+  .research .card .asOf {
+    grid-area: date;
+  }
+  .research .card :is(.history, .unavailable) {
+    grid-area: history;
+    position: relative;
+    justify-self: end;
+    width: 100%;
+    min-height: 0;
+    max-width: 145px;
+  }
+  .research .card .history svg {
+    height: 38px;
+  }
+  .research .card .historyLabel[data-active="false"] {
+    display: none;
+  }
+  .research .card .historyLabel[data-active="true"] {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    color: var(--ink);
+    background: var(--card);
+    padding: 4px 6px;
+    border-radius: 6px;
+    width: max-content;
+    max-width: calc(100vw - 64px);
+    pointer-events: none;
+  }
+  .research .card .unavailable {
+    grid-area: auto;
+    grid-column: 1/-1;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    max-width: none;
+  }
+  .research .unavailable svg {
+    display: none;
+  }
+  .research .card:has(.unavailable) .asOf {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 540px) {
+  .research .heading {
+    margin-bottom: 6px;
+  }
+  .research .company h3 {
+    font-size: 0.78125rem;
+  }
+  .research .card .asOf {
+    font-size: 0.75rem;
+  }
+  .research .card .quote strong[data-wide="true"] {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 430px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .section .open {
+    min-width: 44px;
+    height: 44px;
+  }
+  .research .company .open {
+    height: 100%;
+  }
+  .research .explore {
+    font-size: 0.75rem;
+    padding-inline: 2px;
+  }
+  .research .card .currency {
+    font-size: 0.625rem;
+  }
+  .empty {
+    padding: 14px;
+    align-items: start;
+  }
+  .emptyIcon {
+    width: 38px;
+    height: 38px;
+  }
 }
 
 .section[data-trend-layout="rail"] {
@@ -837,178 +682,6 @@
 .section[data-trend-layout="rail"] .history:focus-within {
   color: var(--auryn-teal);
 }
-@media (min-width: 1450px) {
-  .research .history svg {
-    height: clamp(110px, 7vw, 170px);
-    max-height: none;
-  }
-  .research .history svg path {
-    vector-effect: non-scaling-stroke;
-  }
-  .research .card .company h3,
-  .research .card .asOf,
-  .research .card .historyLabel {
-    font-size: 0.86rem;
-  }
-}
-
-@media (max-width: 760px) {
-  :global(#auryn-app) .research.section .grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--card);
-  }
-  :global(#auryn-app) .research.section .card[data-trend-symbol] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "company quote" "company change" "date history";
-    align-items: center;
-    min-height: 0;
-    gap: 2px 6px;
-    padding: 12px;
-    box-shadow: none;
-    background: none;
-    border: none;
-    border-radius: 0;
-  }
-  :global(#auryn-app) .research.section .card[data-trend-symbol] + .card {
-    border-top: 1px solid var(--line);
-  }
-  .research.section .card .company {
-    grid-area: company;
-    position: relative;
-    gap: 8px;
-    min-width: 0;
-  }
-  .research.section .card .company :global(.security-logo) {
-    width: 34px !important;
-    height: 34px !important;
-    flex: none;
-  }
-  .research.section .card .company h3 {
-    font: 500 13px/1.35 var(--font-ui);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin: 1px 0 0;
-    color: var(--muted);
-  }
-  .research.section .card .symbol {
-    font-size: 15px;
-    letter-spacing: 0;
-  }
-  .research.section .card .open {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    background: none;
-  }
-  .research.section .card .open svg {
-    display: none;
-  }
-  .research.section .card .quote {
-    grid-area: quote;
-    margin: 0;
-    justify-content: end;
-  }
-  .research.section .card .quote strong {
-    font-size: 18px;
-    letter-spacing: -0.025em;
-  }
-  .research.section .card .quote .currency {
-    font-size: 10px;
-    max-width: 66px;
-  }
-  .research.section .card .change {
-    grid-area: change;
-    margin: 0;
-    justify-content: end;
-  }
-  .research.section .changeValue + span {
-    display: none;
-  }
-  .research.section .card .asOf {
-    grid-area: date;
-    font-size: 11px;
-    margin: 0;
-  }
-  .research.section .card :is(.history, .unavailable) {
-    grid-area: history;
-    width: 100px;
-    justify-self: end;
-    margin: 0;
-    min-height: 0;
-    padding: 0;
-    position: relative;
-  }
-  .research.section .card .history svg {
-    height: 42px;
-    width: 100%;
-    min-height: 0;
-  }
-  .research.section .historyLabel[data-active="false"] {
-    display: none;
-  }
-  .research.section .historyLabel[data-active="true"] {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    background: var(--card);
-    width: max-content;
-    font-size: 12px;
-    pointer-events: none;
-  }
-  .research.section .heading {
-    align-items: center;
-    margin: 0 0 10px;
-  }
-  .research.section .heading h2 {
-    font-size: 18px;
-  }
-  .research.section .heading p {
-    font-size: 12px;
-    margin: 3px 0 0;
-  }
-  .research.section .heading .explore {
-    min-width: 44px;
-    min-height: 44px;
-    justify-content: center;
-    border-radius: 50%;
-    background: var(--reading-soft);
-  }
-}
-@media (max-width: 760px) {
-  :global(#auryn-app) .research.section .grid .card[data-trend-symbol] {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "company quote" "company change" "date history";
-    gap: 2px 10px;
-    padding: 12px 0 8px;
-  }
-  .research.section .card .company {
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
-    align-items: center;
-  }
-  .research.section .card .company > div {
-    min-width: 0;
-  }
-  .research.section .card .company :global(.security-logo) {
-    min-width: 0 !important;
-    width: 32px !important;
-    height: 32px !important;
-  }
-  .research.section .card .history svg {
-    height: 32px;
-  }
-  .research.section .card .asOf {
-    font-size: 12px;
-  }
-}
-
 /* Compact the quote independently from the trend and its availability message. */
 @media (max-width: 480px) {
   :global(#auryn-app)

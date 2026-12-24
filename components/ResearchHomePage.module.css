@@ -1,0 +1,150 @@
+/* Controls and the first row share one alignment on desktop and phones. */
+:global(#auryn-app main#content .studio-library) .toolbar {
+  gap: 10px;
+  margin-block: 0;
+}
+.toolbar :global(.inline-actions) {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.toolbar :global(.inline-actions) button {
+  font-size: 0.8125rem;
+  min-height: 40px;
+  padding: 6px 12px;
+}
+.list {
+  min-width: 0;
+}
+.list header {
+  gap: 12px;
+  padding-block: 4px;
+}
+.list header input {
+  min-width: 0;
+  width: min(100%, 300px);
+}
+.list table {
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.list table thead th {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--auryn-teal) 7%, var(--card));
+}
+.list table tbody :is(th, td) {
+  padding-block: 10px;
+  vertical-align: middle;
+}
+.list table tbody tr:last-child :is(th, td) {
+  border-bottom: none;
+}
+.list table tbody th a {
+  gap: 10px;
+  min-width: 180px;
+  text-decoration: none;
+}
+.list table tbody th a > span {
+  min-width: 0;
+}
+.list table tbody th a small,
+.list table td.status {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 32ch;
+}
+.list .price,
+.list [data-move] {
+  font-weight: 650;
+}
+.list .pace {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px;
+  min-width: 68px;
+  border-radius: 10px;
+  color: var(--signature-context);
+  background: color-mix(in srgb, var(--auryn-teal) 12%, var(--card));
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .list table tbody th a:hover,
+  .list .pace:hover {
+    color: var(--signature-deep);
+    text-decoration: none;
+  }
+  .list .pace:hover {
+    background: var(--signature-selection);
+  }
+}
+@media (max-width: 767px) {
+  .list header input {
+    width: 100%;
+    font-size: 16px;
+  }
+  .list table {
+    display: block;
+    width: 100%;
+  }
+  .list table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .list table tbody {
+    display: block;
+  }
+  .list table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(94px, 40%);
+    grid-template-areas: "identity price" "identity change" "details pace";
+    gap: 4px 8px;
+    align-items: center;
+    row-gap: 3px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .list table tbody tr :is(th, td) {
+    display: block;
+    padding: 0;
+    border: none;
+    background: transparent;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .list table tbody tr th {
+    grid-area: identity;
+  }
+  .list table tbody tr th a {
+    min-width: 0;
+    min-height: 44px;
+    gap: 6px;
+  }
+  .list table tbody tr .price {
+    grid-area: price;
+  }
+  .list table tbody tr [data-move] {
+    grid-area: change;
+  }
+  .list table tbody tr .status {
+    grid-area: details;
+    text-align: left;
+  }
+  .list table tbody tr td:last-child {
+    grid-area: pace;
+  }
+  .list .pace {
+    min-height: 44px;
+  }
+}

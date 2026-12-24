@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 116" preserveAspectRatio="xMaxYMid slice">
   <defs>
     <linearGradient id="sky" x2="1" y2=".1">
-      <stop stop-color="#5131af"/><stop offset=".36" stop-color="#7353d8"/><stop offset=".84" stop-color="#ad88ff"/><stop offset="1" stop-color="#7758d9"/>
+      <stop stop-color="#4c46ae"/><stop offset=".36" stop-color="#4c70be"/><stop offset=".84" stop-color="#71c7d2"/><stop offset="1" stop-color="#56a1ba"/>
     </linearGradient>
     <radialGradient id="halo">
       <stop stop-color="#fff5bc"/><stop offset=".2" stop-color="#ffd295" stop-opacity=".99"/>
-      <stop offset=".56" stop-color="#ffabc9" stop-opacity=".61"/><stop offset="1" stop-color="#d892f3" stop-opacity="0"/>
+      <stop offset=".56" stop-color="#ffad9f" stop-opacity=".61"/><stop offset="1" stop-color="#f8aab7" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="sun" x1="0" x2="0" y2="1">
       <stop stop-color="#fffee6"/><stop offset="1" stop-color="#ffbf78"/>
     </linearGradient>
     <linearGradient id="peaks" x2="0" y2="1">
-      <stop stop-color="#cbb6ff"/><stop offset="1" stop-color="#8463e5"/>
+      <stop stop-color="#c1e4ef"/><stop offset="1" stop-color="#7296d6"/>
     </linearGradient>
     <linearGradient id="ridge" x2=".5" y2="1">
-      <stop stop-color="#9167f4"/><stop offset="1" stop-color="#5336b3"/>
+      <stop stop-color="#738cda"/><stop offset="1" stop-color="#394b9c"/>
     </linearGradient>
     <linearGradient id="valley" x2="1" y2=".2">
-      <stop stop-color="#432689"/><stop offset=".54" stop-color="#7553df"/><stop offset="1" stop-color="#301e7b"/>
+      <stop stop-color="#302e71"/><stop offset=".54" stop-color="#4655a2"/><stop offset="1" stop-color="#193b5d"/>
     </linearGradient>
     <linearGradient id="light" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#ffdfa0"/><stop offset="1" stop-color="#cea7ff" stop-opacity=".34"/>
+      <stop stop-color="#ffdfa0"/><stop offset="1" stop-color="#ffd8ac" stop-opacity=".34"/>
     </linearGradient>
     <path id="star" d="M0 -5 1 -1 4 0 1 1 0 5 -1 1 -4 0 -1 -1Z"/>
   </defs>
@@ -40,13 +40,13 @@
     <circle cx="866" cy="40" r="1.2"/><circle cx="946" cy="13" r="1.45"/>
   </g>
   <path fill="url(#peaks)" d="M205 116 480 56 515 60 562 49 662 72 704 57 751 74 793 80 837 67 856 69 944 36 1000 61V116Z"/>
-  <path fill="#ebcfff" opacity=".55" d="m562 49 100 23-67-8-29 2-26 9ZM704 57 751 74 718 68 692 70ZM944 36 902 63 852 82 856 69Z"/>
+  <path fill="#fff3d8" opacity=".55" d="m562 49 100 23-67-8-29 2-26 9ZM704 57 751 74 718 68 692 70ZM944 36 902 63 852 82 856 69Z"/>
   <path fill="url(#ridge)" d="M100 116 359 72 428 78 501 64 554 75 618 44 666 61 694 76 790 91 852 74 879 76 963 27 1000 38V116Z"/>
-  <path fill="#d9bbff" opacity=".5" d="m618 44 48 17 28 15 96 15-106-7-38-14-50-2ZM963 27l-34 34-37 11-13 4Z"/>
+  <path fill="#f7d9f3" opacity=".5" d="m618 44 48 17 28 15 96 15-106-7-38-14-50-2ZM963 27l-34 34-37 11-13 4Z"/>
   <path fill="url(#light)" d="M707 88H883L758 116H585Z"/>
   <path fill="url(#valley)" d="M0 116 322 88 442 95 549 70 604 76 670 93 731 100 794 103 857 91 907 72 980 48 1000 56V116Z"/>
   <path fill="url(#light)" d="M768 89h80l-52 6h-30l65 5-96 8 43 8H665l114-15-41-6 54-3Z"/>
-  <path fill="#301969" d="M0 116 389 104 460 96 487 98 535 89 641 104 696 116ZM790 116 876 92 912 90 1000 64V116Z"/>
-  <path fill="#4b39a1" d="m790 116 86-24 36-2 88-26-52 27-55 8-29 17Z"/>
+  <path fill="#192949" d="M0 116 389 104 460 96 487 98 535 89 641 104 696 116ZM790 116 876 92 912 90 1000 64V116Z"/>
+  <path fill="#244f72" d="m790 116 86-24 36-2 88-26-52 27-55 8-29 17Z"/>
   <path stroke="#ffd4a0" fill="none" d="m791 115 85-23 36-2 88-26M555 75l63-31 48 17" opacity=".64"/>
 </svg>

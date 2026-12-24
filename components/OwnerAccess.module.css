@@ -104,8 +104,7 @@
   min-height: 44px;
   padding: 8px 2px;
   border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 10px;
   background: none;
   box-shadow: none;
   color: var(--muted);
@@ -114,7 +113,7 @@
 }
 .root :global(.admin-section-nav) button[aria-pressed="true"] {
   color: var(--ink);
-  border-bottom-color: var(--ink);
+  background: var(--signature-selection);
   font-weight: 650;
 }
 .root :global(.membership-panel),

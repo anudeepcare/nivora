@@ -661,7 +661,7 @@
   font: 550 0.8rem/1.3 var(--font-ui);
   padding: 8px 0;
   background: color-mix(in srgb, var(--card) 91%, var(--level));
-  box-shadow: inset 0 -4px color-mix(in srgb, var(--level) 70%, var(--card));
+  box-shadow: none;
 }
 .ladder b {
   font-size: 1rem;
@@ -743,10 +743,8 @@
   color: var(--plaid-focus);
 }
 .desk .ladder li[aria-current="step"] {
-  background: linear-gradient(116deg, #5331b7, #482396);
-  box-shadow:
-    inset 0 -4px #f6bf68,
-    0 3px 10px #34227325;
+  background: var(--signature-action);
+  box-shadow: 0 3px 10px #34227325;
 }
 .desk .readingDates summary,
 .desk .legendDisclosure summary {
@@ -799,7 +797,7 @@
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: inset 4px 0 #5c47c9;
+  box-shadow: 0 4px 16px #23325808;
 }
 .desk .ladder ol {
   align-items: end;
@@ -824,9 +822,9 @@
   min-height: 80px;
 }
 .desk .ladder li[aria-current="step"] {
-  background: #302571;
+  background: var(--signature-action);
   color: white;
-  box-shadow: inset 0 -5px #f6bf68;
+  box-shadow: none;
 }
 :global(#auryn-app) .desk.desk > :global(.accumulation-desk-head) {
   display: grid;
@@ -1080,9 +1078,7 @@
   min-width: 0;
 }
 :global(#auryn-app) :global(#content) .desk.desk .signal {
-  background:
-    radial-gradient(ellipse at 95% 6%, #6542d5, transparent 55%),
-    linear-gradient(152deg, #472595, #301765 52%, #26154c);
+  background: var(--signature-panel);
   box-shadow:
     inset 0 1px 0 #ffffff24,
     0 5px 16px #41217720;

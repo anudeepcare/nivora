@@ -51,7 +51,9 @@
 }
 .tabs button[aria-pressed="true"] {
   color: var(--ink);
-  box-shadow: inset 0 -3px #b6ce58;
+  background: var(--signature-selection);
+  border-radius: 10px;
+  box-shadow: none;
   font-weight: 650;
 }
 .root button:focus-visible,

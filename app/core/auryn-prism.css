@@ -54,7 +54,7 @@
     nav[aria-label="Main navigation"]
     a[aria-current="page"] {
     color: var(--accent-text);
-    box-shadow: inset 0 -3px currentColor;
+    box-shadow: none;
     background: none;
     border-radius: 0;
     font-weight: 550;
@@ -142,7 +142,7 @@
   > button[aria-current="page"] {
   color: var(--accent-text);
   background: var(--reading-soft);
-  box-shadow: inset 0 -2px currentColor;
+  box-shadow: none;
   border-radius: 0;
 }
 #auryn-app

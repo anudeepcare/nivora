@@ -27,6 +27,12 @@ type HistoryState = {
   pending: string[];
 };
 const DAY = 86400000;
+const closingWindow = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
 function quoteDirection(value: number | null | undefined) {
   return value == null || !Number.isFinite(value) || value === 0
     ? "flat"
@@ -217,9 +223,17 @@ function PriceArea({
         title={`Daily closes · ${dateLabel(points[0].time)}–${dateLabel(points.at(-1)!.time)}`}
         aria-live="polite"
       >
-        {point
-          ? `${dateLabel(point.time)} · Close ${amount(point.close, currency)}`
-          : `Daily closes · ${dateLabel(points[0].time)}–${dateLabel(points.at(-1)!.time)}`}
+        {point ? (
+          <>
+            <span>{dateLabel(point.time)}</span>{" "}
+            <b>Close {amount(point.close, currency)}</b>
+          </>
+        ) : (
+          <>
+            <span>Daily closes</span>{" "}
+            <span>{closingWindow.formatRange(first, last)}</span>
+          </>
+        )}
       </span>
     </div>
   );
@@ -368,17 +382,25 @@ export default function HomeMarketCards({
           >
             {context === "research" ? "Saved companies" : "Following"}
           </h2>
-          <p>
-            {selected.length
-              ? `${selected.length} of ${total ?? allSymbols.length} ${context === "research" ? "saved" : "followed"} companies · ${ready} quotes available`
-              : "Follow a company to see its reported price history here."}
-          </p>
+          {context === "research" ? (
+            ready !== selected.length && (
+              <p role="status">
+                {ready} of {selected.length} quotes available on this page
+              </p>
+            )
+          ) : (
+            <p>
+              {selected.length
+                ? `${selected.length} of ${total ?? allSymbols.length} followed companies · ${ready} quotes available`
+                : "Follow a company to see its reported price history here."}
+            </p>
+          )}
           {quoteContext && (
             <div className={styles.quoteContext}>{quoteContext}</div>
           )}
         </div>
         <Link href={`${prefix}/watchlist`} className={styles.explore}>
-          {density === "rail"
+          {density === "rail" || context === "research"
             ? "Open watchlist"
             : "View all followed companies"}{" "}
           <ArrowRight size={17} aria-hidden="true" />
@@ -420,6 +442,9 @@ export default function HomeMarketCards({
               quote.asOf &&
               Number.isFinite(Date.parse(quote.asOf)) &&
               Date.parse(quote.asOf) <= Date.now();
+            const priceLabel = current
+              ? amount(quote?.price, quote?.currency)
+              : "—";
             const href =
               `${prefix}/research/${encodeURIComponent(symbol.replace("/", "-"))}` +
               (destination ? "?tab=" + destination : "");
@@ -449,7 +474,9 @@ export default function HomeMarketCards({
                   />
                   <div>
                     <span className={styles.symbol}>{symbol}</span>
-                    <h3>{company?.name || symbol}</h3>
+                    {company?.name && company.name !== symbol && (
+                      <h3 title={company.name}>{company.name}</h3>
+                    )}
                   </div>
                   <Link
                     href={href}
@@ -460,11 +487,11 @@ export default function HomeMarketCards({
                   </Link>
                 </div>
                 <div className={styles.quote}>
-                  <strong>
-                    {current ? amount(quote?.price, quote?.currency) : "—"}
+                  <strong data-wide={priceLabel.length > 8}>
+                    {priceLabel}
                   </strong>
                   <span className={styles.currency}>
-                    {quote?.currency || "Price unavailable"}
+                    {current ? quote?.currency : "Price unavailable"}
                   </span>
                 </div>
                 <div className={styles.change}>
@@ -480,11 +507,18 @@ export default function HomeMarketCards({
                           <ArrowUpRight size={15} aria-hidden="true" />
                         ) : null}
                         {percent(change, true)}
+                        {context === "research" && (
+                          <span className={styles.period} aria-hidden="true">
+                            1D
+                          </span>
+                        )}
                       </span>
-                      <span>daily change</span>
+                      <span className={styles.day}>daily change</span>
                     </>
                   ) : (
-                    <span>Daily change unavailable</span>
+                    <span className={styles.unknown}>
+                      Daily change unavailable
+                    </span>
                   )}
                 </div>
                 <p className={styles.asOf}>

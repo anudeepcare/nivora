@@ -30,7 +30,11 @@ test("phone public entry uses one opaque status and navigation plane, with conto
   assert.equal(hero.isolation, "isolate");
   assert.equal(hero.background, "var(--opening-art)");
   assert.match(read(file), /--opening-art: var\(--veil\), var\(--chrome-surface\)/);
-  assert.match(read(file), /linear-gradient\(145deg, #5832b7, #30195e 54%, #241344\)/);
+  assert.match(read(file), /\.method\s*\{[^}]+var\(--signature-panel\)/);
+  assert.match(
+    read("app/core/signature.css"),
+    /--signature-panel:\s*radial-gradient\([^;]+linear-gradient\(130deg, #51369f, #2e306c 54%, #152640\)/,
+  );
   assert.equal(phoneStyles(file, ".contours")["mask-image"], undefined);
   const page = read("components/PublicPlaidOpening.tsx");
   assert.match(

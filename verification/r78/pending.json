@@ -1,0 +1,8 @@
+{
+  "height": "6px",
+  "width": "6px",
+  "animationDelay": "0.33s",
+  "opacity": "0",
+  "border": "0px",
+  "shape": "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)"
+}

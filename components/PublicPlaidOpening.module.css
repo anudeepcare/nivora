@@ -2,7 +2,7 @@
   --opening-art: var(--veil), var(--chrome-surface);
   --opening-ink: var(--ink);
   --opening-tint: color-mix(in srgb, var(--card) 91%, #9166ff);
-  --opening-action: #6542d5;
+  --opening-action: var(--signature-action);
   --opening-link: #5331b7;
   position: relative;
   isolation: isolate;
@@ -10,7 +10,7 @@
   padding: 0;
 }
 :global([data-theme="light"]) .opening {
-  --opening-ink: #26154c;
+  --opening-ink: #182639;
 }
 .header {
   z-index: 12;
@@ -42,7 +42,15 @@
 }
 .direct {
   margin-left: auto;
-  gap: inherit;
+  gap: clamp(3px, 0.5vw, 9px);
+}
+.opening .nav .direct > a,
+.opening .navActions > a:not(.demo) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding-inline: clamp(7px, 1vw, 14px);
+  border-radius: 11px;
 }
 .nav a,
 .header a,
@@ -92,7 +100,7 @@
   white-space: nowrap;
 }
 .navActions .demo {
-  background: var(--opening-action);
+  background: var(--opening-action) !important;
   color: white;
   padding: 0 17px;
   border-radius: 10px;
@@ -218,7 +226,7 @@
   align-content: start;
   background:
     url("/auryn-iris-facets.svg") top right / 100% auto no-repeat,
-    linear-gradient(145deg, #5832b7, #30195e 54%, #241344);
+    var(--signature-panel);
   color: white;
   border-radius: 24px;
   padding: clamp(21px, 2.35vw, 36px);
@@ -394,8 +402,6 @@
   min-height: 40px;
 }
 @media (hover: hover) {
-  .market a:hover,
-  .nav a:hover,
   .method a:hover .methodTitle,
   .methodFoot:hover {
     text-decoration: underline;
@@ -658,7 +664,7 @@
 .opening .nav .explore[aria-expanded="true"],
 .opening .mega .categories button[aria-pressed="true"] {
   color: var(--opening-link) !important;
-  background: var(--opening-tint) !important;
+  background: var(--signature-selection) !important;
 }
 .opening .mega {
   width: min(765px, calc(100% - 22px));
@@ -694,14 +700,14 @@
   .opening .intro .actions a:first-child:hover,
   .opening .intro .actions .heroCta:hover {
     color: white !important;
-    background: #492696 !important;
+    background: var(--signature-hover-action) !important;
     text-decoration: none !important;
   }
   .opening .mega .links a:hover,
   .opening .mega .featured a:hover,
   .opening .mega .categories button:hover {
     color: var(--opening-link) !important;
-    background: color-mix(in srgb, var(--card) 82%, #8074e8) !important;
+    background: var(--signature-hover) !important;
     text-decoration: none !important;
   }
   .opening .method .steps button[aria-pressed="false"]:hover {
@@ -710,15 +716,16 @@
     border-color: #c5bfff;
   }
   .opening .nav .explore:hover {
-    background: var(--opening-tint) !important;
+    background: var(--signature-selection) !important;
     color: var(--opening-link) !important;
   }
   .opening .direct a:hover,
   .opening .navActions a:not(.demo):hover,
   .opening .market a:hover {
     color: var(--opening-link) !important;
-    text-decoration: underline !important;
-    text-underline-offset: 5px;
+    text-decoration: none !important;
+    background: var(--signature-hover) !important;
+    border-radius: 10px;
   }
   .opening .method a:hover {
     color: #a8e8e5;

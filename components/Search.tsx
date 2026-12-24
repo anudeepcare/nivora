@@ -227,8 +227,16 @@ export default function Search({
           setOpen(false);
       }}
     >
-      <form className="search-box" onSubmit={submit}>
-        <SearchIcon size={19} />
+      <form
+        className="search-box"
+        onSubmit={submit}
+        onClick={(event) => {
+          if (!(event.target as Element).closest("button, input")) {
+            input.current?.focus({ preventScroll: true });
+          }
+        }}
+      >
+        <SearchIcon size={19} aria-hidden="true" />
         <input
           ref={input}
           autoFocus={autoFocus}
@@ -241,7 +249,7 @@ export default function Search({
           aria-activedescendant={
             showResults && selected >= 0 ? `${listId}-${selected}` : undefined
           }
-          placeholder="Search a company or crypto"
+          placeholder="Company, ticker or crypto"
           autoComplete="off"
           value={query}
           onFocus={() => setOpen(true)}
@@ -292,7 +300,7 @@ export default function Search({
             <X size={17} />
           </button>
         ) : (
-          <kbd>⌘ K</kbd>
+          <kbd aria-hidden="true">{autoFocus ? "Esc" : "⌘ K"}</kbd>
         )}
       </form>
       {autoFocus &&

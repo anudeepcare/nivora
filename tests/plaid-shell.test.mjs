@@ -97,9 +97,9 @@ test("desktop nav uses an integrated header and compact selected controls while 
   assert.equal(
     final(
       '.shell[data-appearance="plaid"] .header .nav a[aria-current="page"]::after',
-      "display",
+      "content",
     ),
-    "none",
+    undefined,
   );
   assert.equal(
     final(".shell .dock", "grid-template-columns"),

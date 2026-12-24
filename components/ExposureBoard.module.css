@@ -47,12 +47,10 @@
 .tabs button {
   border: 0;
   background: transparent;
-  border-radius: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: 10px;
 }
 .tabs button[aria-pressed="true"] {
-  border-bottom-color: var(--green);
-  background: color-mix(in srgb, var(--green) 10%, var(--card));
+  background: var(--signature-selection);
   color: var(--green);
   outline: 0;
 }

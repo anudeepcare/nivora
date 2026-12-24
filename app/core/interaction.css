@@ -305,7 +305,10 @@ html[data-motion="reduce"] {
           .support-introduction
         )
         :is(a, button):hover,
-      & > a:not(.button):hover,
+      & > a:not(.button):hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
       &
         :is(header, nav)
         a:not(
@@ -319,8 +322,8 @@ html[data-motion="reduce"] {
             [href^="/sample"]
           )
         ):hover {
-        text-decoration: underline;
-        text-underline-offset: 4px;
+        text-decoration: none;
+        color: var(--journal-accent);
       }
       &
         :is(
@@ -488,7 +491,6 @@ html[data-motion="reduce"] {
             [aria-disabled="true"]
           ):hover {
           background-color: var(--hover-tint);
-          border-color: var(--hover-line);
         }
         &
           [data-research-nav="primary"]
@@ -555,7 +557,7 @@ html[data-motion="reduce"] {
   }
 }
 
-/* Section navigation has an underline. Value selectors have an inset surface.
+/* Section navigation uses a tinted surface. Value selectors sit on a quiet track.
    Keep the same font metrics in resting, selected and pointer states. */
 #auryn-app .product[data-shell][data-edition] main#content {
   &
@@ -568,7 +570,7 @@ html[data-motion="reduce"] {
     row-gap: 4px;
     background: none;
     padding: 0;
-    border-bottom: 1px solid var(--line);
+    border: 0;
     border-radius: 0;
     & > :is(button, a) {
       padding: 9px clamp(6px, 0.53vw, 12px);
@@ -586,8 +588,9 @@ html[data-motion="reduce"] {
         .active
       ) {
         color: var(--journal-accent);
-        background: none;
-        box-shadow: inset 0 -2px currentColor;
+        background: var(--signature-selection);
+        border-radius: 10px;
+        box-shadow: none;
       }
       @media (hover: hover) and (pointer: fine) {
         &:enabled:not(

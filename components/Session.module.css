@@ -429,7 +429,7 @@
     [data-access-art] {
     background:
       url("/auryn-iris-facets.svg") right top / 100% auto no-repeat,
-      linear-gradient(145deg, #5832b7, #30195e 54%, #241344) !important;
+      var(--signature-panel) !important;
   }
   :global(#auryn-app)
     main.auth.auth
@@ -506,8 +506,8 @@
   accent-color: #6542d5 !important;
 }
 :global(#auryn-app) .auth.auth .main :global(.mp-form-submit) {
-  background: #6542d5 !important;
-  border: 1px solid #6542d5 !important;
+  background: var(--signature-action) !important;
+  border: 1px solid transparent !important;
   color: #fff !important;
   box-shadow: none !important;
 }
@@ -518,7 +518,7 @@
 @media (hover: hover) and (pointer: fine) {
   :global(#auryn-app) .auth.auth .main :global(.mp-form-submit):enabled:hover {
     color: white !important;
-    background: #492696 !important;
+    background: var(--signature-hover-action) !important;
   }
   :global(#auryn-app) .auth.auth .main :global(.mp-auth-panel) a:hover {
     text-decoration: underline;

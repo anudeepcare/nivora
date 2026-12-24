@@ -47,15 +47,8 @@
 }
 .lenses button[aria-current="page"] {
   color: var(--ink);
-}
-.lenses button[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 16px;
-  right: 16px;
-  height: 2px;
-  background: var(--research-selection-mark);
+  background: var(--signature-selection);
+  border-radius: 10px;
 }
 .supporting {
   margin: 12px var(--research-gutter) 4px;
@@ -707,11 +700,11 @@
   .root[data-active-lens]
   > nav.lenses[data-research-nav="primary"]
   > button[aria-current="page"] {
-  background: transparent !important;
-  color: var(--auryn-violet, var(--ink)) !important;
-  border-color: transparent !important;
-  border-radius: 0 !important;
-  box-shadow: inset 0 -2px currentColor !important;
+  color: var(--ink) !important;
+  background: var(--signature-selection) !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
 }
 .root .lenses[data-research-nav] > button[aria-current] svg {
   color: inherit !important;
@@ -760,11 +753,11 @@
     padding-inline: 2px !important;
   }
   .root .lenses[data-research-nav] .phoneSections label[data-other="true"] {
-    background: transparent !important;
-    color: var(--auryn-violet, var(--ink)) !important;
+    color: var(--ink) !important;
+    background: var(--signature-selection) !important;
     border: 0 !important;
-    box-shadow: inset 0 -2px currentColor !important;
-    border-radius: 0;
+    border-radius: 10px !important;
+    box-shadow: none !important;
   }
   .root .lenses[data-research-nav] .phoneSections label span {
     max-width: 100%;

@@ -94,24 +94,30 @@ test("long workspace lists and tables own bounded scroll while surrounding pages
     "events panel must not nest another scroller around its list",
   );
 });
-test("shared chrome uses one brand underline and neutral cards rather than old green banner", () => {
+test("workspace highlights destinations with a surface and keeps the cards neutral", () => {
   const nav = read("components/WorkspaceShell.module.css");
   assert.doesNotMatch(nav, /#d6f35a/);
-  const active = rules(
-    "components/WorkspaceShell.module.css",
-    '.shell .header .nav a[aria-current="page"]::after',
-  );
-  assert.ok(
-    active.some((r) =>
-      r.nodes.some((d) => d.prop === "background" && d.value === "var(--blue)"),
-    ),
-  );
-  assert.ok(
-    active.every(
-      (r) =>
-        !r.nodes.some((d) => d.prop === "box-shadow" && d.value !== "none"),
-    ),
-  );
+  for (const target of [".nav", ".shell .dock"]) {
+    const active = rules(
+      "components/WorkspaceShell.module.css",
+      target + ' a[aria-current="page"]',
+    );
+    assert.ok(
+      active.some((r) =>
+        r.nodes.some(
+          (d) =>
+            d.prop === "background" && d.value === "var(--signature-selection)",
+        ),
+      ),
+    );
+    assert.equal(
+      rules(
+        "components/WorkspaceShell.module.css",
+        target + ' a[aria-current="page"]::after',
+      ).length,
+      0,
+    );
+  }
   const compare = read("components/ContributionCompare.module.css");
   assert.doesNotMatch(compare, /#d6f35a|#17292e|#27463f|#3a4d35/);
   assert.match(compare, /background: var\(--card\)/);

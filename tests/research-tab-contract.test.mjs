@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const read = (n) => fs.readFileSync(`components/${n}.tsx`, "utf8");
-test("Research view-level navigation adopts flat underline contract without changing state semantics", () => {
+test("Research view-level navigation uses shared section controls and preserves state semantics", () => {
   for (const n of [
     "Research",
     "ResearchWorkspace",

@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(p,'utf8');
-test('primary lenses remain flat icon and text tabs with a restrained selected underline',()=>{
+test('primary lenses mark selection with a shared background and an icon',()=>{
  const css=read('components/ReferenceCockpit.module.css');
  assert.doesNotMatch(css,/--tab-accent|linear-gradient\(90deg, #79eadc/);
- assert.match(css,/background: var\(--research-selection-mark\)/);
+ assert.match(css,/background: var\(--signature-selection\)/);
  assert.match(css,/--research-tab-ink: #a6b2c5/);
  assert.match(css,/font-size: 14px/);
  assert.match(read('components/Research.tsx'),/ResearchTabIcon section=\{section\}/);

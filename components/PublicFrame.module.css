@@ -513,7 +513,7 @@
   padding: 8px 18px;
   border-radius: 10px;
   color: #fff;
-  background: #6542d5;
+  background: var(--signature-action);
 }
 .page.page .header nav a {
   border-radius: 9px;
@@ -521,13 +521,13 @@
   font-weight: 600;
 }
 .page.page .header nav a[aria-current="page"] {
-  background: #f0eaff;
-  color: #26154c;
+  background: var(--signature-selection);
+  color: var(--ink);
 }
 :global(#auryn-app) .page.page > .intro {
   background:
     url("/auryn-iris-facets.svg") right top / auto 135% no-repeat,
-    linear-gradient(115deg, #26154c, #442381 70%, #5c37bb);
+    var(--signature-panel);
   color: white;
   max-width: none;
   border-radius: 18px;
@@ -575,7 +575,7 @@
   border-radius: 50%;
 }
 .page.page .levels > div:nth-child(3) strong {
-  background: #f0eaff;
+  background: var(--signature-selection);
 }
 .page.page .levels > div:nth-child(n + 4) strong {
   background: #bde6e1;
@@ -607,7 +607,7 @@
     background: #26154c;
   }
   .page.page .header nav a:hover {
-    color: #26154c;
-    background: #f0eaff;
+    color: var(--ink);
+    background: var(--signature-hover);
   }
 }

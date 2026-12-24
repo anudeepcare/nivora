@@ -93,7 +93,7 @@
   background: none;
   color: var(--muted);
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: 10px;
   padding: 10px 12px;
   white-space: nowrap;
   cursor: pointer;
@@ -101,7 +101,7 @@
 }
 .tabs button[aria-pressed="true"] {
   color: var(--journal-accent);
-  border-color: var(--journal-accent);
+  background: var(--signature-selection);
 }
 .summary,
 .cases,

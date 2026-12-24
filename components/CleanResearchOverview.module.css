@@ -567,8 +567,8 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: 3px;
-  border-bottom: 1px solid var(--line);
+  gap: 5px;
+  border: 0;
   overflow-x: auto;
   scrollbar-width: thin;
   white-space: nowrap;
@@ -585,13 +585,12 @@
   padding: 10px 12px;
   line-height: 1.4;
   cursor: pointer;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 10px;
 }
 .nav button[aria-current="page"] {
   color: var(--accent);
   font-weight: 700;
-  border-bottom-color: var(--accent);
+  background: var(--signature-selection);
 }
 @media (max-width: 1080px) {
   .metricArea .metricTable {
@@ -1173,8 +1172,7 @@
   background:
     url("/pace-contours.svg") right -6px top 9px / min(100%, 480px) auto
       no-repeat,
-    radial-gradient(ellipse at 85% 24%, #7046df 0%, transparent 61%),
-    linear-gradient(137deg, #5331b7 0%, #392074 51%, #26154c 100%);
+    var(--signature-panel);
   box-shadow:
     inset 0 1px 0 #ffffff24,
     0 5px 16px #41217720;
@@ -1247,7 +1245,7 @@
   left: 10%;
   right: 10%;
   height: 2px;
-  background: linear-gradient(90deg, #b79afc, #e5d4ff 55%, #b79afc);
+  background: linear-gradient(90deg, #cbb8ff, #d7dfff 53%, #95ece5);
 }
 .insightPanel .pace[data-pace-hero] .paceTrack > span {
   position: relative;
@@ -1261,10 +1259,10 @@
   outline: 0;
 }
 .pace[data-pace-hero] .paceTrack > span i {
-  background: #e8daff;
-  border: 2px solid #361968;
+  background: #eef3fe;
+  border: 2px solid #2b335f;
   border-radius: 2px;
-  box-shadow: 0 0 0 1px #c4a2fa;
+  box-shadow: 0 0 0 1px #b9ceeb;
   width: 10px;
   height: 10px;
 }
@@ -1295,15 +1293,11 @@
   font-weight: 670;
 }
 .pace[data-pace-hero]:is(:focus-visible) {
-  box-shadow:
-    0 0 0 2px #bca5ff,
-    0 5px 18px #3b287130 !important;
+  box-shadow: 0 7px 22px #2a3f702b !important;
 }
 @media (hover: hover) {
   .pace[data-pace-hero]:hover {
-    box-shadow:
-      0 0 0 2px #bca5ff,
-      0 5px 18px #3b287130 !important;
+    box-shadow: 0 7px 22px #2a3f702b !important;
   }
 }
 .pace[data-pace-hero]:focus-visible {

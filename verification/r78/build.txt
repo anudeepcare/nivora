@@ -1,0 +1,144 @@
+
+> auryn-product@1.1.0-rc.1 prebuild
+> node scripts/generate-policy-fingerprint.mjs
+
+Policy fingerprint generated from 13 source files.
+
+> auryn-product@1.1.0-rc.1 build
+> next build
+
+   ▲ Next.js 15.5.28
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 15.2s
+   Linting and checking validity of types ...
+
+ ⚠ The Next.js plugin was not detected in your ESLint configuration. See https://nextjs.org/docs/app/api-reference/config/eslint#migrating-existing-config
+   Collecting page data ...
+   Generating static pages (0/80) ...
+   Generating static pages (20/80) 
+   Generating static pages (40/80) 
+   Generating static pages (60/80) 
+ ✓ Generating static pages (80/80)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                   Size  First Load JS
+┌ ○ /_not-found                              375 B         106 kB
+├ ƒ /[[...route]]                           444 kB         669 kB
+├ ○ /about                                 4.22 kB         180 kB
+├ ƒ /api/access                              375 B         106 kB
+├ ƒ /api/access/visit                        375 B         106 kB
+├ ƒ /api/account-balances                    375 B         106 kB
+├ ƒ /api/account-deletion                    375 B         106 kB
+├ ƒ /api/account-history                     375 B         106 kB
+├ ƒ /api/account-history/jobs                375 B         106 kB
+├ ƒ /api/alerts                              375 B         106 kB
+├ ƒ /api/alternative-indexes                 375 B         106 kB
+├ ƒ /api/analyst-market-activity             375 B         106 kB
+├ ƒ /api/analyst-person                      375 B         106 kB
+├ ƒ /api/analyst/[symbol]                    375 B         106 kB
+├ ƒ /api/ask/[symbol]                        375 B         106 kB
+├ ƒ /api/auth/providers                      375 B         106 kB
+├ ƒ /api/auth/recovery                       375 B         106 kB
+├ ƒ /api/billing                             375 B         106 kB
+├ ƒ /api/billing/webhook                     375 B         106 kB
+├ ƒ /api/chart/[symbol]                      375 B         106 kB
+├ ƒ /api/company-data                        375 B         106 kB
+├ ƒ /api/company-products                    375 B         106 kB
+├ ƒ /api/congress                            375 B         106 kB
+├ ƒ /api/corporate-calendar                  375 B         106 kB
+├ ƒ /api/daily-radar                         375 B         106 kB
+├ ƒ /api/documents                           375 B         106 kB
+├ ƒ /api/earnings-analysis                   375 B         106 kB
+├ ƒ /api/enrichment/[symbol]                 375 B         106 kB
+├ ƒ /api/entity-metric-breakdown/[symbol]    375 B         106 kB
+├ ƒ /api/entity-metric-history/[symbol]      375 B         106 kB
+├ ƒ /api/environment                         375 B         106 kB
+├ ƒ /api/etf-aggregate-evidence              375 B         106 kB
+├ ƒ /api/etf-screener                        375 B         106 kB
+├ ƒ /api/filings                             375 B         106 kB
+├ ƒ /api/global-earnings                     375 B         106 kB
+├ ƒ /api/home-feed                           375 B         106 kB
+├ ƒ /api/institution-directory               375 B         106 kB
+├ ƒ /api/institution-quarterly               375 B         106 kB
+├ ƒ /api/institution/[cik]                   375 B         106 kB
+├ ƒ /api/institutional-activists             375 B         106 kB
+├ ƒ /api/institutional-flows                 375 B         106 kB
+├ ƒ /api/intelligence/[symbol]               375 B         106 kB
+├ ƒ /api/jobs                                375 B         106 kB
+├ ƒ /api/jobs/notifications                  375 B         106 kB
+├ ƒ /api/jobs/theses                         375 B         106 kB
+├ ƒ /api/logos                               375 B         106 kB
+├ ƒ /api/market-cap/[symbol]                 375 B         106 kB
+├ ƒ /api/market-context                      375 B         106 kB
+├ ƒ /api/market-insider                      375 B         106 kB
+├ ƒ /api/market-insights                     375 B         106 kB
+├ ƒ /api/market-mood                         375 B         106 kB
+├ ƒ /api/market-summary                      375 B         106 kB
+├ ƒ /api/market-trackers                     375 B         106 kB
+├ ƒ /api/market-workspace/[symbol]           375 B         106 kB
+├ ƒ /api/news                                375 B         106 kB
+├ ƒ /api/note-history                        375 B         106 kB
+├ ƒ /api/notifications                       375 B         106 kB
+├ ƒ /api/observations                        375 B         106 kB
+├ ƒ /api/options-overview                    375 B         106 kB
+├ ƒ /api/options/[symbol]                    375 B         106 kB
+├ ƒ /api/options/[symbol]/flow               375 B         106 kB
+├ ƒ /api/owner/access                        375 B         106 kB
+├ ƒ /api/owner/accounts                      375 B         106 kB
+├ ƒ /api/owner/handbook                      375 B         106 kB
+├ ƒ /api/owner/validation                    375 B         106 kB
+├ ƒ /api/pace-record                         375 B         106 kB
+├ ƒ /api/pace-scan                           375 B         106 kB
+├ ƒ /api/paper-plans                         375 B         106 kB
+├ ƒ /api/paper-status                        375 B         106 kB
+├ ƒ /api/politician-activity                 375 B         106 kB
+├ ƒ /api/politician-members                  375 B         106 kB
+├ ƒ /api/portfolio-import                    375 B         106 kB
+├ ƒ /api/price-stream                        375 B         106 kB
+├ ƒ /api/product-app-history                 375 B         106 kB
+├ ƒ /api/product-entities                    375 B         106 kB
+├ ƒ /api/provider-rating                     375 B         106 kB
+├ ƒ /api/provider-status                     375 B         106 kB
+├ ƒ /api/publication-search                  375 B         106 kB
+├ ƒ /api/publications/[symbol]               375 B         106 kB
+├ ƒ /api/quotes                              375 B         106 kB
+├ ƒ /api/research-context/[symbol]           375 B         106 kB
+├ ƒ /api/research-coverage                   375 B         106 kB
+├ ƒ /api/research-evidence/[symbol]          375 B         106 kB
+├ ƒ /api/research/[symbol]                   375 B         106 kB
+├ ƒ /api/screener-catalog                    375 B         106 kB
+├ ƒ /api/search                              375 B         106 kB
+├ ƒ /api/sector-performance                  375 B         106 kB
+├ ƒ /api/stock-insights                      375 B         106 kB
+├ ƒ /api/stock-screener                      375 B         106 kB
+├ ƒ /api/stock-sentiment/[symbol]            375 B         106 kB
+├ ƒ /api/stories/[symbol]/[id]               375 B         106 kB
+├ ƒ /api/support                             375 B         106 kB
+├ ƒ /api/thesis-monitor                      375 B         106 kB
+├ ƒ /api/transactions                        375 B         106 kB
+├ ƒ /api/us-macro                            375 B         106 kB
+├ ƒ /api/valuation/[symbol]                  375 B         106 kB
+├ ƒ /api/workspace                           375 B         106 kB
+├ ƒ /auth/callback                           375 B         106 kB
+├ ƒ /auth/confirm                            375 B         106 kB
+├ ○ /opengraph-image                         375 B         106 kB
+├ ○ /pace                                  4.22 kB         180 kB
+├ ○ /portfolio-check                       5.94 kB         182 kB
+├ ƒ /preview/redesign                        375 B         106 kB
+├ ○ /robots.txt                              375 B         106 kB
+├ ○ /sitemap.xml                             375 B         106 kB
+├ ○ /staging.webmanifest                     375 B         106 kB
+└ ○ /track-record                          5.13 kB         181 kB
++ First Load JS shared by all               105 kB
+  ├ chunks/1255-60d8dc7c8c9309a1.js        46.3 kB
+  ├ chunks/4bd1b696-100b9d70ed4e49c1.js    54.2 kB
+  └ other shared chunks (total)            4.86 kB
+
+
+ƒ Middleware                               35.7 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

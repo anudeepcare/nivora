@@ -80,11 +80,26 @@ test("Home stale-price refresh is a visible 44px action without hiding data cave
   assert.match(css, /\.quoteContext button\s*\{[^}]*min-height: 44px/s);
   assert.match(
     css,
-    /\.quoteContext button\s*\{[^}]*text-decoration: underline/s,
+    /\.quoteContext button\s*\{[^}]*background: var\(--signature-soft\)[^}]*text-decoration: none/s,
   );
   assert.match(css, /button:focus-visible/);
   const source = fs.readFileSync("components/WorkspaceShared.tsx", "utf8");
   assert.match(source, /onClick=\{quotes.refresh\}/);
   assert.match(source, /older quote/);
   assert.match(source, /disabled=\{quotes.loading\}/);
+});
+
+test("saved companies share aligned rows and keep distinct quote and history timestamps", () => {
+  const css = fs.readFileSync("components/HomeMarketCards.module.css", "utf8");
+  assert.match(css, /grid-row: span 4;\s+grid-template-rows: subgrid/);
+  assert.match(css, /@container saved .*1040px/);
+  assert.match(css, /@container company .*270px/);
+  assert.match(
+    css,
+    /grid-template-areas: "company quote" "company change" "date history"/,
+  );
+  assert.match(source, /closingWindow.formatRange\(first, last\)/);
+  assert.match(source, /title=\{company.name\}/);
+  assert.match(source, /dateLabel\(quote\?\.asOf\)/);
+  assert.doesNotMatch(css, /text-decoration:\s*underline/);
 });

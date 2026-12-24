@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Activity",
+    "failed": "Panel did not switch",
+    "firstRun": "screens78",
+    "verifiedAgain": [
+      "tab-Activity"
+    ]
+  },
+  {
+    "name": "example",
+    "failed": "close marker",
+    "firstRun": "fixture78",
+    "verifiedAgain": [
+      "exampleOverview",
+      "exampleForecasts",
+      "exampleValuation"
+    ]
+  }
+]

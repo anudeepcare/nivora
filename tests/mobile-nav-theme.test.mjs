@@ -5,7 +5,7 @@ const css=readFileSync('components/WorkspaceShell.module.css','utf8');
 test('mobile selection shares desktop navigation palette instead of obsolete olive',()=>{
  assert.doesNotMatch(css,/#647a13/);
  assert.match(css,/\.shell \.dock a\[aria-current="page"\]\s*\{\s*color: var\(--nav-active\)/);
- assert.match(css,/\.shell \.dock a\[aria-current="page"\]::after/);
+ assert.doesNotMatch(css,/\.shell \.dock a\[aria-current="page"\]::after/);
  assert.match(css,/background: var\(--nav-solid\)/);
  assert.match(css,/--nav-solid: #ffffff/);assert.match(css,/--nav-solid: #080d18/);
 });

@@ -56,7 +56,7 @@ test("Discover note uses theme-aware tone and compact settings get touch hit are
   assert.match(css, /motion-switch\)::after[^}]+inset: -8px -2px/s);
 });
 
-test("workspace navigation and action text uses readable accent without changing active underline", () => {
+test("workspace navigation and action text uses readable accent with a single selection fill", () => {
   const css = postcss.parse(
     fs.readFileSync("components/WorkspaceShell.module.css", "utf8"),
   );
@@ -88,11 +88,15 @@ test("workspace navigation and action text uses readable accent without changing
       "var(--accent-text, var(--blue))",
     );
   }
-  const underline = css.nodes.find(
-    (r) => r.selector === '.nav a[aria-current="page"]::after',
+  const active = css.nodes.find(
+    (r) => r.selector === '.nav a[aria-current="page"]',
   );
   assert.equal(
-    underline.nodes.find((d) => d.prop === "background").value,
-    "var(--blue)",
+    active.nodes.find((d) => d.prop === "background").value,
+    "var(--signature-selection)",
+  );
+  assert.equal(
+    css.nodes.some((r) => r.selector === '.nav a[aria-current="page"]::after'),
+    false,
   );
 });

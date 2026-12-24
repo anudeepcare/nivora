@@ -109,8 +109,9 @@
     }
     @media (hover: hover) and (pointer: fine) {
       & nav a:hover {
-        text-decoration: underline;
-        text-underline-offset: 4px;
+        background: var(--signature-hover, var(--tint));
+        border-radius: 10px;
+        text-decoration: none;
       }
     }
     & a[href^="/sample"] {
@@ -1497,8 +1498,6 @@ html[data-theme="dark"] #auryn-app main.ap-public.public-reading-layout {
     --settle: 155ms cubic-bezier(0.2, 0.75, 0.25, 1);
     &
       :is(
-        nav a,
-        nav button,
         .mp-social-button,
         .mp-form-submit,
         [data-topics] button,

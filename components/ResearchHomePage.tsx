@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import HomeMarketCards from "./HomeMarketCards";
+import styles from "./ResearchHomePage.module.css";
 import Search from "./Search";
 import { useProduct } from "./Session";
 import { Empty, Notice, SecurityLogo } from "./Ui";
@@ -45,7 +46,10 @@ export function ResearchHome() {
     Math.max(0, Math.ceil(symbols.length / 4) - 1),
   );
   return (
-    <section className="approved-workspace studio-library">
+    <section
+      className="approved-workspace studio-library"
+      data-library-view={view}
+    >
       <Heading
         title="Research"
         subtitle=""
@@ -99,7 +103,7 @@ export function ResearchHome() {
         )
       ) : (
         <>
-          <div className="studio-head">
+          <div className={`studio-head ${styles.toolbar}`}>
             <div
               className="studio-tabs"
               role="group"
@@ -125,7 +129,7 @@ export function ResearchHome() {
                 >
                   Previous
                 </button>
-                <span>
+                <span aria-live="polite">
                   {page * 4 + 1}–{Math.min(symbols.length, page * 4 + 4)} of{" "}
                   {symbols.length}
                 </span>
@@ -177,11 +181,14 @@ function SavedCompanyList({
     ),
   );
   return (
-    <section className="studio-panel">
+    <section className={`studio-panel ${styles.list}`}>
       <header className="studio-head">
         <div>
-          <h2>Following & holdings</h2>
-          <small>{symbols.length} companies</small>
+          <h2>Saved companies</h2>
+          <small role="status">
+            {search && `${filtered.length} of `}
+            {symbols.length} {symbols.length === 1 ? "company" : "companies"}
+          </small>
         </div>
         <input
           aria-label="Filter saved companies"
@@ -193,7 +200,7 @@ function SavedCompanyList({
       {quotes.error && <p role="status">{quotes.error}</p>}
       {filtered.length ? (
         <div className="studio-table-wrap">
-          <table className="studio-table">
+          <table className="studio-table" aria-label="Saved companies">
             <thead>
               <tr>
                 <th>Company</th>
@@ -221,7 +228,9 @@ function SavedCompanyList({
                         </span>
                       </Link>
                     </th>
-                    <td>{amount(row?.quote?.price, row?.quote?.currency)}</td>
+                    <td className={styles.price}>
+                      {amount(row?.quote?.price, row?.quote?.currency)}
+                    </td>
                     <td
                       data-move={
                         change == null || change === 0
@@ -233,13 +242,17 @@ function SavedCompanyList({
                     >
                       {percent(change, true)}
                     </td>
-                    <td>
+                    <td className={styles.status}>
                       {row?.quote
                         ? quoteLabel(symbol, row.quote)
                         : "Unavailable"}
                     </td>
                     <td>
-                      <Link href={researchLink(symbol, prefix) + "?tab=Pace"}>
+                      <Link
+                        className={styles.pace}
+                        aria-label={`Pace for ${symbol}`}
+                        href={researchLink(symbol, prefix) + "?tab=Pace"}
+                      >
                         Pace
                       </Link>
                     </td>
