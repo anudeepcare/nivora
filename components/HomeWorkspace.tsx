@@ -395,7 +395,9 @@ function HomeOverview() {
   const heldMoves = breadth.filter((m) => heldSymbols.has(m.symbol));
   const canFilter = heldMoves.length > 0 && heldMoves.length < breadth.length;
   const filterActive = heldOnly && canFilter;
-  const sessionTotal = filterActive ? symbols.filter((s) => heldSymbols.has(s)).length : symbols.length;
+  const sessionTotal = filterActive
+    ? symbols.filter((s) => heldSymbols.has(s)).length
+    : symbols.length;
   const sessionMoves = filterActive ? heldMoves : breadth;
   const largestMove = Math.max(
     0,
@@ -550,7 +552,13 @@ function HomeOverview() {
                 type="button"
                 key={label}
                 data-review-menu={label === "More" || undefined}
-                aria-pressed={currentView === label} data-market-tools={label === "Markets" && currentView === "More" && openReview !== "week" || undefined}
+                aria-pressed={currentView === label}
+                data-market-tools={
+                  (label === "Markets" &&
+                    currentView === "More" &&
+                    openReview !== "week") ||
+                  undefined
+                }
                 onClick={() => {
                   setPicked("");
                   if (label === "More" && !openReview)
@@ -565,22 +573,24 @@ function HomeOverview() {
               </button>
             );
           })}
-          {reviewItems.filter(item => item.key === "week").map(({key}) => (
-            <button
-              key={key}
-              type="button"
-              data-brief-link={key}
-              aria-controls={`today-review-${key}`}
-              aria-pressed={currentView === "More" && openReview === key}
-              onClick={() => {
-                setPicked("");
-                setOpenReview(key);
-                setView("More");
-              }}
-            >
-              Calendar
-            </button>
-          ))}
+          {reviewItems
+            .filter((item) => item.key === "week")
+            .map(({ key }) => (
+              <button
+                key={key}
+                type="button"
+                data-brief-link={key}
+                aria-controls={`today-review-${key}`}
+                aria-pressed={currentView === "More" && openReview === key}
+                onClick={() => {
+                  setPicked("");
+                  setOpenReview(key);
+                  setView("More");
+                }}
+              >
+                Calendar
+              </button>
+            ))}
         </div>
       </div>
       {currentView === "News" &&
@@ -620,10 +630,13 @@ function HomeOverview() {
                     ),
                 )}
               </div>
-              {(sessionMoves.length < sessionTotal || sessionMoves.length > advancing + declining) && (
+              {(sessionMoves.length < sessionTotal ||
+                sessionMoves.length > advancing + declining) && (
                 <small data-move-coverage="">
-                  {sessionMoves.length} of {sessionTotal} priced for this session
-                  {sessionMoves.length > advancing + declining && ` · ${sessionMoves.length - advancing - declining} unchanged`}
+                  {sessionMoves.length} of {sessionTotal} priced for this
+                  session
+                  {sessionMoves.length > advancing + declining &&
+                    ` · ${sessionMoves.length - advancing - declining} unchanged`}
                 </small>
               )}
             </div>
@@ -1394,17 +1407,28 @@ function HomeOverview() {
       </div>
       {currentView === "Markets" && (
         <nav className={edition.marketTools} aria-label="Market tools">
-          {reviewItems.filter(item => item.key !== "week").map(({key,label,Icon}) => (
-            <button type="button" key={key} aria-controls={`today-review-${key}`}
-              onClick={() => {
-                setPicked("");
-                setOpenReview(key);
-                setView("More");
-                requestAnimationFrame(() => document.querySelector(".brief-switch")?.scrollIntoView({block:"nearest"}));
-              }}>
-              <Icon size={17} aria-hidden="true" />{label}
-            </button>
-          ))}
+          {reviewItems
+            .filter((item) => item.key !== "week")
+            .map(({ key, label, Icon }) => (
+              <button
+                type="button"
+                key={key}
+                aria-controls={`today-review-${key}`}
+                onClick={() => {
+                  setPicked("");
+                  setOpenReview(key);
+                  setView("More");
+                  requestAnimationFrame(() =>
+                    document
+                      .querySelector(".brief-switch")
+                      ?.scrollIntoView({ block: "nearest" }),
+                  );
+                }}
+              >
+                <Icon size={17} aria-hidden="true" />
+                {label}
+              </button>
+            ))}
         </nav>
       )}
       <section

@@ -94,7 +94,8 @@ test("share-class ownership aliases produce Add on the same supported research c
   r.company.symbol = "BRK-B";
   r.evidence = undefined;
   r.history = [];
-  r.quote = { ...r.quote, price: 50, asOf: r.retrievedAt, stale: false };
+  // Use an eligible discount inside the high-sensitivity limit.
+  r.quote = { ...r.quote, price: 75, asOf: r.retrievedAt, stale: false };
   const unowned = render(r),
     owned = render(r, [{ symbol: "BRK.B", quantity: 3 }]);
   assert.match(unowned, /<h2 id="auryn-decision-title">Buy gradually<\/h2>/);

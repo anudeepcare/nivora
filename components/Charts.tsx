@@ -309,6 +309,15 @@ export function PriceChart({
     prior && point && prior.close > 0
       ? (point.close / prior.close - 1) * 100
       : null;
+  const periodMove =
+    compact &&
+    !active &&
+    style === "line" &&
+    bars.length > 1 &&
+    bars[0].close > 0 &&
+    point
+      ? (point.close / bars[0].close - 1) * 100
+      : null;
   const fields =
     style === "candles"
       ? (["open", "high", "low", "close"] as const)
@@ -325,45 +334,70 @@ export function PriceChart({
       onPointerLeave={() => setHover(null)}
     >
       <div className={readings.panel} aria-label="Chart inspection">
-        <div className={readings.context}>
-          <strong>{active ? "Inspected bar" : "Latest plotted bar"}</strong>
-          {point && (
-            <time dateTime={point.time}>
-              {point.time.length === 10
-                ? dateLabel(point.time)
-                : quoteTime(point.time)}
-            </time>
-          )}
-          {selected?.source === bars && (
-            <button type="button" onClick={() => setSelected(null)}>
-              Show latest
-            </button>
-          )}
-        </div>
-        {point ? (
+        {periodMove !== null && Number.isFinite(periodMove) ? (
           <dl className={readings.values}>
-            {fields.map((field) => (
-              <div key={field}>
-                <dt>{field}</dt>
-                <dd>
-                  {Number.isFinite(point[field])
-                    ? price.format(point[field])
-                    : "—"}
-                </dd>
-              </div>
-            ))}
-            {delta != null && Number.isFinite(delta) && (
-              <div className="candle-delta">
-                <dt>vs prior bar</dt>
-                <dd data-rise={delta > 0 ? "up" : delta < 0 ? "down" : "flat"}>
-                  {delta > 0 ? "+" : ""}
-                  {delta.toFixed(2)}%
-                </dd>
-              </div>
-            )}
+            <div className="candle-delta">
+              <dt>
+                Since{" "}
+                {bars[0].time.length === 10
+                  ? dateLabel(bars[0].time)
+                  : quoteTime(bars[0].time)}
+              </dt>
+              <dd
+                data-rise={
+                  periodMove > 0 ? "up" : periodMove < 0 ? "down" : "flat"
+                }
+              >
+                {periodMove > 0 ? "+" : ""}
+                {periodMove.toFixed(2)}%
+              </dd>
+            </div>
           </dl>
         ) : (
-          <p>No price observations</p>
+          <>
+            <div className={readings.context}>
+              <strong>{active ? "Inspected bar" : "Latest plotted bar"}</strong>
+              {point && (
+                <time dateTime={point.time}>
+                  {point.time.length === 10
+                    ? dateLabel(point.time)
+                    : quoteTime(point.time)}
+                </time>
+              )}
+              {selected?.source === bars && (
+                <button type="button" onClick={() => setSelected(null)}>
+                  Show latest
+                </button>
+              )}
+            </div>
+            {point ? (
+              <dl className={readings.values}>
+                {fields.map((field) => (
+                  <div key={field}>
+                    <dt>{field}</dt>
+                    <dd>
+                      {Number.isFinite(point[field])
+                        ? price.format(point[field])
+                        : "—"}
+                    </dd>
+                  </div>
+                ))}
+                {delta != null && Number.isFinite(delta) && (
+                  <div className="candle-delta">
+                    <dt>vs prior bar</dt>
+                    <dd
+                      data-rise={delta > 0 ? "up" : delta < 0 ? "down" : "flat"}
+                    >
+                      {delta > 0 ? "+" : ""}
+                      {delta.toFixed(2)}%
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            ) : (
+              <p>No price observations</p>
+            )}
+          </>
         )}
       </div>
       <div
@@ -416,7 +450,9 @@ export function MiniChart({
     span = max - min || 1,
     y = (v: number) => 68 - ((v - min) / span) * 57,
     zero = y(0),
-    step = 260 / Math.max(1, values.length - 1);
+    step = 260 / Math.max(1, values.length - 1),
+    barWidth = Math.min(32, 190 / values.length),
+    barCenter = (index: number) => 6 + ((index + 0.5) * 268) / values.length;
   // A compact SVG cannot fit eight full dates. Keep exact periods on
   // point tooltips and reserve space for three short axis labels.
   const ticks = [
@@ -449,16 +485,15 @@ export function MiniChart({
               v == null || !Number.isFinite(v) ? null : (
                 <rect
                   key={i}
-                  x={8 + (i * 268) / values.length}
+                  x={barCenter(i) - barWidth / 2}
                   y={Math.min(zero, y(v))}
-                  width={Math.min(32, 190 / values.length)}
+                  width={barWidth}
                   height={Math.max(1, Math.abs(y(v) - zero))}
                   rx="2"
                   fill="currentColor"
                 >
                   <title>
-                    {labels[i] ? labels[i] + ": " : ""}
-                    {v.toLocaleString()}
+                    {(labels[i] ? labels[i] + ": " : "") + v.toLocaleString()}
                   </title>
                 </rect>
               ),
@@ -494,8 +529,7 @@ export function MiniChart({
                 fill="transparent"
               >
                 <title>
-                  {labels[i] ? labels[i] + ": " : ""}
-                  {v.toLocaleString()}
+                  {(labels[i] ? labels[i] + ": " : "") + v.toLocaleString()}
                 </title>
               </circle>
             ),
@@ -509,9 +543,7 @@ export function MiniChart({
                 : i === labels.length - 1
                   ? 274
                   : bars
-                    ? 8 +
-                      (i * 268) / values.length +
-                      Math.min(32, 190 / values.length) / 2
+                    ? barCenter(i)
                     : 10 + i * step
             }
             y="88"
@@ -519,7 +551,7 @@ export function MiniChart({
               i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"
             }
             className="chart-label"
-            style={{ fontSize: "10px", fontWeight: 500 }}
+            style={{ fontSize: "13px", fontWeight: 550 }}
           >
             {shortLabel(labels[i])}
           </text>

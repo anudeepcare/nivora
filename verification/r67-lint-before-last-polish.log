@@ -1,5 +1,0 @@
-npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
-
-> auryn-product@1.1.0-rc.1 lint
-> eslint app components lib --max-warnings 0
-

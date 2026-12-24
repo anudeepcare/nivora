@@ -424,8 +424,23 @@
   font-size: 0.83rem;
   font-weight: 560;
 }
-@media(max-width:767px){
- :global(#auryn-app main#content) .phoneHoldings .phoneValue small[data-direction="loss"] {color:var(--red,#b33c51)!important}
- :global(#auryn-app main#content) .phoneHoldings .phoneValue small[data-direction="gain"] {color:var(--green)!important}
- :global(#auryn-app main#content) .phoneHoldings :is(.phoneEvidence,.phoneFacts) > div {padding-block:7px}
+@media (max-width: 767px) {
+  :global(#auryn-app main#content)
+    .phoneHoldings
+    .phoneValue
+    small[data-direction="loss"] {
+    color: var(--red, #b33c51) !important;
+  }
+  :global(#auryn-app main#content)
+    .phoneHoldings
+    .phoneValue
+    small[data-direction="gain"] {
+    color: var(--green) !important;
+  }
+  :global(#auryn-app main#content)
+    .phoneHoldings
+    :is(.phoneEvidence, .phoneFacts)
+    > div {
+    padding-block: 7px;
+  }
 }

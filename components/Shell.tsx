@@ -8,12 +8,18 @@ import { ReleaseNotice } from "./ReleaseNotes";
 import experience from "./WorkspaceShell.module.css";
 import { AccessNotice, useAccess } from "./Access";
 import Link, { useLinkStatus } from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   LogOut,
   Home,
   ChartColumn,
+  CalendarDays,
+  Crown,
+  PanelsTopLeft,
+  ChartSpline,
+  PanelLeftClose,
+  PanelLeftOpen,
   Bookmark,
   BriefcaseBusiness,
   Search as SearchIcon,
@@ -77,6 +83,21 @@ export default function Shell({
   const { access } = useAccess();
   const pathname = usePathname();
   const router = useRouter();
+  const view = useSearchParams().get("view");
+  const [compact, setCompact] = useState(false);
+  const libraryLinks = [
+    ["charts", "Chart lab", ChartSpline],
+    ["heatmap", "Heatmap", PanelsTopLeft],
+    ["earnings", "Earnings calendar", CalendarDays],
+    ["investors", "Super Investors", Crown],
+  ] as const;
+  const libraryActive =
+    pathname ===
+      (demo && demo.routePrefix !== "" ? "/preview" : "") + "/research" &&
+    libraryLinks.some(([key]) => view === key);
+  // The library shares a pathname with Research. Preserve each view's
+  // scroll position while allowing the Research link to clear its query.
+  const scrollKey = libraryActive ? pathname + "?view=" + view : pathname;
   const memory = useRef(new NavigationMemory());
   const pending = useRef<{ path: string; top: number } | null>(null);
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
@@ -113,9 +134,9 @@ export default function Shell({
   useLayoutEffect(() => {
     const env = browserScrollEnvironment();
     let top =
-      pending.current?.path === pathname
+      pending.current?.path === scrollKey
         ? pending.current.top
-        : memory.current.position(pathname);
+        : memory.current.position(scrollKey);
     try {
       const saved = JSON.parse(
         sessionStorage.getItem("auryn-document-scroll") || "null",
@@ -134,7 +155,7 @@ export default function Shell({
     const cancel = restoreWhenReady(top, env);
     pending.current = null;
     const remember = () =>
-      memory.current.remember(pathname, env.readTop?.() ?? window.scrollY);
+      memory.current.remember(scrollKey, env.readTop?.() ?? window.scrollY);
     let stop: () => void;
     if (env.onScroll) stop = env.onScroll(remember);
     else {
@@ -145,11 +166,11 @@ export default function Shell({
       cancel();
       stop();
     };
-  }, [pathname]);
+  }, [scrollKey]);
   useEffect(() => {
     search.current?.close();
     tools.current?.close();
-  }, [pathname]);
+  }, [scrollKey]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -175,7 +196,8 @@ export default function Shell({
     )
       dialog.close();
   }
-  const nav = (r: (typeof primary)[number]) => {
+  const nav = (r: (typeof primary)[number], rail = false) => {
+    const selected = page === r.path && (!rail || !libraryActive);
     const Icon = r.icon;
     return (
       <Link
@@ -185,7 +207,7 @@ export default function Shell({
         onNavigate={(event) => {
           const destination = `${prefix}/${r.path}`;
           const top = memory.current.navigate(
-            pathname,
+            scrollKey,
             destination,
             browserScrollEnvironment().readTop?.() ?? window.scrollY,
           );
@@ -195,10 +217,11 @@ export default function Shell({
           }
           pending.current = { path: destination, top };
         }}
-        className={page === r.path ? "active" : ""}
+        className={selected ? "active" : ""}
+        title={rail ? r.label : undefined}
         data-destination={r.path}
         aria-label={r.label}
-        aria-current={page === r.path ? "page" : undefined}
+        aria-current={selected ? "page" : undefined}
       >
         <Icon size={22} />
         <span>{r.label}</span>
@@ -211,6 +234,7 @@ export default function Shell({
       className={`product approved-product ${experience.shell}`}
       data-auryn-studio="v2"
       data-page={page}
+      data-rail={compact ? "compact" : "expanded"}
       data-shell="mobile-first"
       data-edition="reading"
       data-appearance="plaid"
@@ -228,7 +252,7 @@ export default function Shell({
           <span>AURYN</span>
         </Link>
         <nav className={experience.nav} aria-label="Main navigation">
-          {primary.map(nav)}
+          {primary.map((r) => nav(r))}
         </nav>
         <button
           className={experience.searchTrigger}
@@ -245,6 +269,7 @@ export default function Shell({
           <span>Search tickers</span>
           <kbd>⌘ K</kbd>
         </button>
+        <span className={experience.askSlot} id="auryn-ask-header-slot" />
         <div className={experience.actions}>
           <button
             aria-label="Switch color theme"
@@ -264,6 +289,45 @@ export default function Shell({
           </button>
         </div>
       </header>
+      <aside className={experience.rail} aria-label="Workspace shortcuts">
+        <nav aria-label="Workspace">
+          <small>Workspace</small>
+          {primary.map((r) => nav(r, true))}
+          <small>Explore</small>
+          {libraryLinks.map(([key, label, Icon]) => (
+            <Link
+              key={key}
+              href={prefix + "/research?view=" + key}
+              title={label}
+              aria-label={label}
+              aria-current={libraryActive && view === key ? "page" : undefined}
+            >
+              <Icon />
+              <span>{label}</span>
+              <LinkProgress />
+            </Link>
+          ))}
+          <Link
+            href={prefix + "/compare"}
+            title="Compare"
+            aria-label="Compare"
+            aria-current={page === "compare" ? "page" : undefined}
+          >
+            <Scale />
+            <span>Compare</span>
+            <LinkProgress />
+          </Link>
+        </nav>
+        <button
+          type="button"
+          title={compact ? "Expand navigation" : "Collapse navigation"}
+          aria-label={compact ? "Expand navigation" : "Collapse navigation"}
+          onClick={() => setCompact(!compact)}
+        >
+          {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
+          <span>Collapse</span>
+        </button>
+      </aside>
       <div className={experience.workspace}>
         <main
           id="content"

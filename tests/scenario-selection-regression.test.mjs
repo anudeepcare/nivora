@@ -1,3 +1,4 @@
+import { conditionalProjection } from "../lib/scenario-projection.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { universe } from "./helpers/market-universe.mjs";
@@ -184,4 +185,18 @@ test("malformed qualified values never displace an eligible outlook", () => {
     assert.equal(actual.source, "AURYN earnings model");
     assert.equal(actual.base, 160);
   }
+});
+
+test("all automatic projections reject stale prices, future estimates and extreme revenue multiples", () => {
+  const stale = research();
+  stale.quote.stale = true;
+  assert.equal(conditionalProjection(stale), null);
+  const future = research();
+  future.evidence.updatedAt = "2026-10-17T20:00:00Z";
+  assert.equal(conditionalProjection(future), null);
+  const revenue = revenueInput();
+  const row = revenue.evidence.estimates[0];
+  for (const k of ["revenue", "revenueLow", "revenueHigh"]) row[k] *= 10;
+  assert.equal(researchOutlook(revenue).available, true);
+  assert.equal(conditionalProjection(revenue), null);
 });

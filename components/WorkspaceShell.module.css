@@ -1434,3 +1434,171 @@
     min-width: 0;
   }
 }
+
+.rail {
+  display: none;
+}
+@media (min-width: 1160px) {
+  :global(#auryn-app) .shell[data-rail] {
+    --rail-width: clamp(192px, 15vw, 228px);
+    --top-row: 68px;
+  }
+  :global(#auryn-app) .shell[data-rail="compact"] {
+    --rail-width: 76px;
+  }
+  :global(#auryn-app) .shell[data-rail] > .header:first-of-type {
+    padding: 0 26px 0 0 !important;
+    height: var(--top-row) !important;
+    gap: 24px !important;
+    background: var(--nav-solid) !important;
+    backdrop-filter: none !important;
+  }
+  :global(#auryn-app) .shell[data-rail] .header .nav {
+    display: none !important;
+  }
+  :global(#auryn-app) .shell[data-rail] .header .brand {
+    width: var(--rail-width) !important;
+    min-width: var(--rail-width);
+    padding-left: 22px;
+    border-right: 1px solid var(--line);
+    height: 100%;
+  }
+  :global(#auryn-app) .shell[data-rail] .header .searchTrigger {
+    margin: 0 auto 0 0 !important;
+    width: min(470px, 44vw) !important;
+    background: var(--surface) !important;
+    border-radius: 12px !important;
+    min-height: 40px !important;
+    padding-inline: 15px !important;
+  }
+  :global(#auryn-app) .shell[data-rail] .workspace {
+    margin: 0 0 0 var(--rail-width) !important;
+    width: calc(100% - var(--rail-width)) !important;
+    max-width: none !important;
+  }
+  :global(#auryn-app) .shell[data-rail] .content {
+    width: 100% !important;
+    max-width: 1590px !important;
+    padding: 22px clamp(22px, 2.2vw, 40px) 54px !important;
+    margin-inline: auto !important;
+  }
+  :global(#auryn-app) .shell[data-rail] .rail {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: var(--top-row) auto 0 0;
+    z-index: 31;
+    background: var(--nav-solid);
+    width: var(--rail-width);
+    padding: 12px;
+    border-right: 1px solid var(--line);
+    overflow: auto;
+    scrollbar-width: thin;
+    gap: 18px;
+  }
+  .rail nav {
+    display: grid;
+    gap: 4px;
+  }
+  .rail small {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.105em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 14px 12px 7px;
+  }
+  .rail nav small:not(:first-child) {
+    margin-top: 12px;
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+  }
+  :global(#auryn-app) .shell .rail :is(a, button) {
+    position: relative;
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    padding: 11px 10px;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    min-height: 44px;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .rail svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    stroke-width: 1.8;
+    color: var(--muted);
+  }
+  :global(#auryn-app) .shell .rail button {
+    margin-top: auto;
+    color: var(--muted);
+  }
+  @media (hover: hover) {
+    :global(#auryn-app) .shell .rail :is(a, button):hover {
+      background: color-mix(in srgb, var(--ink) 5%, transparent);
+    }
+  }
+  :global(#auryn-app) .shell .rail a[aria-current="page"] {
+    background: linear-gradient(
+      108deg,
+      color-mix(in srgb, #8973ee 18%, var(--card)),
+      color-mix(in srgb, #55c2b8 12%, var(--card))
+    );
+    color: var(--accent-text, var(--blue));
+    font-weight: 650;
+  }
+  .rail a[aria-current="page"] svg {
+    color: currentColor;
+  }
+  :global(#auryn-app)
+    .shell[data-rail="compact"]
+    :is(.rail span, .rail small, .brand span) {
+    display: none !important;
+  }
+  :global(#auryn-app) .shell[data-rail="compact"] .rail :is(a, button) {
+    justify-content: center;
+  }
+  :global(#auryn-app) .shell[data-rail="compact"] .rail a:nth-of-type(6) {
+    margin-top: 20px;
+  }
+  :global(#auryn-app)
+    .shell[data-rail]
+    :global(.studio-library)
+    :global(.studio-tabs[aria-label="Research library views"]) {
+    display: none !important;
+  }
+  :global(#auryn-app)
+    .shell[data-rail]
+    :global(.studio-library)
+    :global([data-workspace-heading])
+    a[href$="/compare"] {
+    display: none;
+  }
+}
+.askSlot {
+  display: none;
+}
+@media (min-width: 1160px) {
+  .askSlot:not(:empty) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+}
+@media (min-width: 1160px) {
+  :global(#auryn-app)
+    .shell[data-rail]
+    :global(.studio-library)
+    :global(.studio-search-lead) {
+    display: none;
+  }
+}

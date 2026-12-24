@@ -57,14 +57,16 @@ export function consensusOutlook(r: Research): {
 } | null {
   const e = r.evidence;
   const now = Date.parse(r.priceObservedAt ?? r.retrievedAt);
-  const at = Date.parse(e?.updatedAt ?? "");
+  const targetStamp = e?.consensus?.targetAsOf ?? e?.updatedAt;
+  const at = Date.parse(targetStamp ?? "");
   const target = e?.consensus?.target;
   if (
     r.company.assetType !== "stock" ||
     r.company.currency !== r.quote.currency ||
     !Number.isFinite(now) ||
     !Number.isFinite(at) ||
-    at > now + 86400000 ||
+    at > now ||
+    at < Date.parse(e?.lastSplitDate ?? "") ||
     now - at > 120 * 86400000 ||
     target == null ||
     !Number.isFinite(target) ||
@@ -100,7 +102,7 @@ export function consensusOutlook(r: Research): {
   return {
     target,
     ...(rangeValid ? { low: low!, high: high! } : {}),
-    asOf: e!.updatedAt!,
+    asOf: targetStamp!,
     change: comparable ? (target / price! - 1) * 100 : null,
     referencePrice: comparable ? price! : null,
     referenceAsOf: comparable ? (selected?.asOf ?? r.quote.asOf) : null,
@@ -549,7 +551,7 @@ export function researchOutlook(
       end: estimate.date,
       asOf: estimateObservedAt!,
       currency: r.quote.currency,
-      analysts: estimate.analysts,
+      analysts: estimate.revenueAnalysts ?? null,
       forwardPE: 0,
       shares,
       netDebt,

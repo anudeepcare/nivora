@@ -587,3 +587,130 @@
 .page [hidden] {
   display: none !important;
 }
+
+.actionsBar > button > [data-short-action] {
+  display: none !important;
+}
+@media (max-width: 767px) {
+  .actionsBar > button > [data-full-action] {
+    display: none !important;
+  }
+  .actionsBar > button > [data-short-action] {
+    display: inline !important;
+  }
+}
+
+/* There is one continuous portfolio. Old tab-mode rules in the shared
+   workspace should never suppress holdings or scenario controls here. */
+:global(#auryn-app main#content) .page .grid > .holdings,
+:global(#auryn-app main#content)
+  .page
+  .scenarios
+  > [aria-label="Portfolio impact"] {
+  display: block !important;
+}
+:global(#auryn-app main#content) .page .scenarios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+:global(#auryn-app main#content)
+  .page
+  .scenarios
+  > [aria-label="Portfolio impact"],
+:global(#auryn-app main#content) .page .scenarios > details[open] {
+  grid-column: 1 / -1;
+  margin: 0;
+  min-width: 0;
+}
+:global(#auryn-app main#content) .page .scenarios > details > summary {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 60px !important;
+  padding: 10px 0 !important;
+}
+:global(#auryn-app main#content) .page :global(.studio-portfolio-first) {
+  margin-block: 16px;
+  gap: 16px;
+}
+:global(#auryn-app main#content)
+  .page
+  :is(
+    .history,
+    .capitalOverview,
+    .holdings,
+    :global(.studio-portfolio-performance)
+  ) {
+  scroll-margin-top: 96px;
+  padding: clamp(14px, 1.4vw, 24px);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  margin: 0;
+}
+:global(#auryn-app main#content) .page :global(.studio-portfolio-first) h2 {
+  margin: 0;
+  font-size: 1.175rem;
+  font-weight: 675;
+  line-height: 1.3;
+}
+:global(#auryn-app main#content) .page .capitalOverview :global(.weight-dial) {
+  margin-block: 18px;
+}
+:global(#auryn-app main#content)
+  .page
+  .capitalOverview
+  :global(.weight-dial)
+  > div
+  > span {
+  display: none;
+}
+:global(#auryn-app main#content) .page .capitalOverview :global(.text-link) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+}
+:global(#auryn-app main#content) .page .capitalOverview summary {
+  min-height: 44px;
+}
+@media (max-width: 1000px) {
+  :global(#auryn-app main#content) .page .scenarios {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  :global(#auryn-app main#content) .page :global(.studio-portfolio-first) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .page .scenarios > [aria-label="Portfolio impact"] > button {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    padding: 14px;
+  }
+  .page .scenarios > [aria-label="Portfolio impact"] > button > span {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: start;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .page .scenarios > [aria-label="Portfolio impact"] > button > svg:last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+/* Allocation shares its card with the dial and sector list. */
+:global(#auryn-app main#content)
+  .page
+  .capitalOverview
+  > :global(.portfolio-allocation-panel) {
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}

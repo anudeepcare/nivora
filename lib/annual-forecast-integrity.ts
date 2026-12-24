@@ -18,6 +18,7 @@ export function annualForecastIntegrity(rows: Estimate[]) {
     x.revenueLow ?? null,
     x.revenueHigh ?? null,
     x.analysts ?? null,
+    x.revenueAnalysts ?? null,
   ];
   for (const row of rows) {
     if (!/^(annual|year|yearly)$/i.test(row.frequency)) continue;

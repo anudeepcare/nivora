@@ -583,3 +583,35 @@
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
+:global(#auryn-app) .tabs.directChoices[data-selection-navigation] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  overflow: visible !important;
+  max-width: 100%;
+  gap: 6px !important;
+}
+:global(#auryn-app) .tabs.directChoices > button {
+  white-space: normal !important;
+  min-height: 40px !important;
+  border-radius: 10px !important;
+}
+:global(#auryn-app) .tabs.directChoices > button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card)) !important;
+  color: var(--accent) !important;
+}
+@media (max-width: 720px) {
+  .datasetToolbar {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  :global(#auryn-app) .tabs.directChoices[data-selection-navigation] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  :global(#auryn-app) .tabs.directChoices > button {
+    min-width: 0 !important;
+    font-size: 13px !important;
+    padding-inline: 4px !important;
+  }
+}

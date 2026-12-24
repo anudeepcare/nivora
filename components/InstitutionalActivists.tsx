@@ -1,7 +1,7 @@
 "use client";
 import InstitutionDetail from "./InstitutionDetail";
 import InstitutionFinder from "./InstitutionFinder";
-import InstitutionQuarterly from "./InstitutionQuarterly";
+import InstitutionQuarterly, { QuarterlyData } from "./InstitutionQuarterly";
 import { useState } from "react";
 import { useResource } from "./Session";
 import type { SentiSenseResult } from "@/lib/sentisense-api";
@@ -13,8 +13,10 @@ const num = (v: unknown) =>
 export default function InstitutionalActivists({
   directoryOpen = false,
 }: { directoryOpen?: boolean } = {}) {
-  const [open, setOpen] = useState(false),
+  const [mode, setMode] = useState("Managers");
+  const [expanded, setOpen] = useState(false),
     [selected, setSelected] = useState("");
+  const open = directoryOpen ? mode === "Activists" : expanded;
   const r = useResource<SentiSenseResult>(
     open ? "institutional-activists" : null,
     undefined,
@@ -25,10 +27,43 @@ export default function InstitutionalActivists({
     : [];
   return (
     <>
-      <InstitutionFinder defaultOpen={directoryOpen} />
-      <InstitutionQuarterly />
-      <details onToggle={(e) => setOpen(e.currentTarget.open)}>
-        <summary>Activist positions · latest completed filing quarter</summary>
+      {directoryOpen && (
+        <div className="studio-tabs" role="group" aria-label="Filing type">
+          {["Managers", "Activists", "Convertible bonds", "Calls & puts"].map(
+            (x) => (
+              <button
+                type="button"
+                key={x}
+                aria-pressed={mode === x}
+                onClick={() => setMode(x)}
+              >
+                {x}
+              </button>
+            ),
+          )}
+        </div>
+      )}
+      {(!directoryOpen || mode === "Managers") && (
+        <InstitutionFinder defaultOpen={directoryOpen} />
+      )}
+      {!directoryOpen ? (
+        <InstitutionQuarterly />
+      ) : mode === "Convertible bonds" || mode === "Calls & puts" ? (
+        <QuarterlyData
+          key={mode}
+          view={mode === "Convertible bonds" ? "bonds" : "options"}
+        />
+      ) : null}
+      <details
+        hidden={directoryOpen && !open}
+        open={open}
+        onToggle={(e) => {
+          if (!directoryOpen) setOpen(e.currentTarget.open);
+        }}
+      >
+        <summary hidden={directoryOpen}>
+          Activist positions · latest completed filing quarter
+        </summary>
         {open && (
           <>
             <p>

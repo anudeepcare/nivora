@@ -593,7 +593,10 @@ async function secFundamentals(symbol: string): Promise<{
   if (result.issues.length) await cached.invalidate(`sec:${symbol}`, result);
   return result;
 }
-export async function research(symbol: string): Promise<Research> {
+export async function research(
+  symbol: string,
+  options: { analystFallback?: boolean } = {},
+): Promise<Research> {
   symbol = researchSymbol(symbol);
   const results = await Promise.allSettled([
     quote(symbol),
@@ -686,6 +689,43 @@ export async function research(symbol: string): Promise<Research> {
         : []),
     ],
   };
+  if (options.analystFallback) {
+    const { needsAnalystFallback, fallbackAnalystEvidence } = await import(
+      "./analyst-forecast-fallback"
+    );
+    const { needsTargetBand, withTargetBand } = await import(
+      "./analyst-target-band"
+    );
+    const annual = needsAnalystFallback(output),
+      band = needsTargetBand(output);
+    if (annual || band) {
+      const { sentisenseEnabled, sentisenseRead } = await import(
+        "./sentisense-api"
+      );
+      if (sentisenseEnabled()) {
+        // Both reads are optional. A gap or failure in one must leave the other intact.
+        const [estimates, targets] = await Promise.allSettled([
+          annual ? sentisenseRead(symbol, "estimates") : null,
+          band ? sentisenseRead(symbol, "consensus") : null,
+        ]);
+        const retrievedAt = new Date().toISOString();
+        const snapshot = { ...output, retrievedAt };
+        if (estimates.status === "fulfilled" && estimates.value)
+          snapshot.evidence = fallbackAnalystEvidence(
+            snapshot,
+            estimates.value,
+          );
+        const next =
+          targets.status === "fulfilled" && targets.value
+            ? withTargetBand(snapshot, targets.value)
+            : snapshot;
+        if (next.evidence && next.evidence !== output.evidence) {
+          output.evidence = next.evidence;
+          output.retrievedAt = retrievedAt;
+        }
+      }
+    }
+  }
   output.coverage = researchCoverage(
     output,
     Boolean(

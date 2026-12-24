@@ -24,13 +24,14 @@ test("small Research viewport shrinks identity and puts bounded real Atlas readi
   assert.match(atlas, /width: 60px;\s*margin-left: -30px/);
   assert.match(atlas, /\.caseGrid strong\s*\{\s*overflow-wrap: anywhere/);
 });
-test("Business financial figures precede secondary analysis navigation", () => {
+test("Financials leads directly into history and financing", () => {
   const s = read("Research.tsx");
   const b = s.slice(
     s.indexOf('{tab === "Financials" && ('),
     s.indexOf('{tab === "Valuation"'),
   );
-  assert.ok(b.indexOf("<Financials") < b.indexOf("<ResearchWorkspace"));
+  assert.doesNotMatch(b,/<ResearchWorkspace/);
+  assert.ok(b.indexOf("<Financials") >=0 && b.indexOf("<Financials") < b.indexOf("<BusinessHistory"));
   assert.match(b, /<BusinessHistory/);
   assert.match(b, /<FinancingContext/);
 });

@@ -162,12 +162,17 @@ export default function SentiSensePanels({
           </div>
           <details className={s.provider} data-info-disclosure>
             <summary aria-label="Data source details">ⓘ Source</summary>
-            <p>
-              Source:{" "}
+            <p
+              data-source-ref={
+                dataset === "politicians"
+                  ? "SentiSense and EODHD"
+                  : "SentiSense"
+              }
+            >
               {dataset === "politicians"
-                ? "SentiSense and EODHD"
-                : "SentiSense"}
-              . Dataset dates and coverage are shown with each result.
+                ? "Public disclosures and market data."
+                : "Company research feed."}{" "}
+              Dates and coverage appear with each result.
             </p>
           </details>
         </header>
@@ -176,65 +181,40 @@ export default function SentiSensePanels({
         className={compact ? s.datasetToolbar : undefined}
         data-dataset-tools=""
       >
-        {(compact && choices.length > 3) || choices.length > 5 ? (
-          <label className={s.datasetSelect}>
-            <span>Dataset</span>
-            <select
-              value={dataset}
-              onChange={(event) => setSelection(event.target.value)}
+        <nav
+          className={`${s.tabs} ${s.directChoices} auryn-detail-tabs`}
+          data-selection-navigation
+          data-nested-navigation
+          data-research-nav="detail"
+          onKeyDown={(event) => navigateSelection(event)}
+          aria-label={`${group} intelligence datasets`}
+        >
+          {choices.map(([id, label]) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={dataset === id}
+              onClick={() => setSelection(id)}
             >
-              {choices.map(([id, label]) => (
-                <option value={id} key={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <nav
-            className={`${s.tabs} auryn-detail-tabs`}
-            data-selection-navigation
-            data-nested-navigation
-            data-research-nav="detail"
-            onKeyDown={(event) => navigateSelection(event)}
-            aria-label={`${group} intelligence datasets`}
-          >
-            {choices.map(([id, label]) => (
-              <button
-                type="button"
-                key={id}
-                aria-pressed={dataset === id}
-                onClick={() => setSelection(id)}
-              >
-                <span aria-hidden="true" data-nav-icon={label} />
-                <span>{label}</span>
-              </button>
-            ))}
-          </nav>
-        )}
-        {compact && choices.length > 1 && choices.length <= 3 && (
-          <select
-            data-phone-dataset=""
-            aria-label="Dataset"
-            value={dataset}
-            onChange={(event) => setSelection(event.target.value)}
-          >
-            {choices.map(([id, label]) => (
-              <option value={id} key={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        )}
+              <span aria-hidden="true" data-nav-icon={label} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
         {compact && (
           <details className={s.provider} data-info-disclosure>
             <summary aria-label="Data source details">ⓘ Source</summary>
-            <p>
-              Source:{" "}
+            <p
+              data-source-ref={
+                dataset === "politicians"
+                  ? "SentiSense and EODHD"
+                  : "SentiSense"
+              }
+            >
               {dataset === "politicians"
-                ? "SentiSense and EODHD"
-                : "SentiSense"}
-              . Dataset dates and coverage are shown with each result.
+                ? "Public disclosures and market data."
+                : "Company research feed."}{" "}
+              Dates and coverage appear with each result.
             </p>
           </details>
         )}
@@ -380,10 +360,9 @@ function Dataset({
             <details data-info-disclosure>
               <summary>Estimate sources and dates</summary>
               <p>
-                Source: SentiSense analyst estimates. Fiscal period endings are
-                not earnings announcement dates. Events uses a separate feed;
-                dates and EPS may differ by reporting basis or update time.
-                Values are not reconciled across feeds.
+                Analyst estimates use fiscal period endings. The earnings
+                calendar uses announcement dates. EPS figures may differ by
+                reporting basis and update time.
               </p>
             </details>
           )}
@@ -464,7 +443,9 @@ function Dataset({
             <dl className={s.provenanceFields}>
               <div>
                 <dt>Source</dt>
-                <dd>{result?.source ?? "SentiSense"}</dd>
+                <dd data-source-ref={result?.source ?? "SentiSense"}>
+                  Company research feed
+                </dd>
               </div>
               <div>
                 <dt>Evidence date</dt>

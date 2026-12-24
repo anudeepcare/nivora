@@ -1,7 +1,14 @@
 "use client";
-import type { ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Layers3, Gauge, ChartNoAxesCombined } from "lucide-react";
+import {
+  ArrowRight,
+  Layers3,
+  ChevronDown,
+  ChevronRight,
+  Gauge,
+  ChartNoAxesCombined,
+} from "lucide-react";
 import s from "./PublicPlaidOpening.module.css";
 function Contours() {
   return (
@@ -30,145 +37,266 @@ function Contours() {
     </svg>
   );
 }
+function PaceMethodDial() {
+  return (
+    <div
+      className={s.dial}
+      role="img"
+      aria-label="Pace stages P0 through P4, no stock selected"
+    >
+      {["Pause", "Watch", "Start small", "Build", "Deep zone"].map(
+        (name, index) => (
+          <div key={name}>
+            <b>P{index}</b>
+            <i />
+            <small>{name}</small>
+          </div>
+        ),
+      )}
+    </div>
+  );
+}
 function ResearchSnapshot() {
   return (
-    <div className={s.snapshot}>
-      <div className={s.snapshotTop}>
+    <div className={s.method} id="product">
+      <div className={s.methodTop}>
         <div>
-          <small>Illustrative company · not market data</small>
-          <strong>Research overview</strong>
+          <small>Research overview</small>
+          <h2>Inside AURYN</h2>
         </div>
-        <div>
-          <small>Reference price</small>
-          <b>$100.00</b>
-        </div>
+        <img alt="" src="/auryn-layers.svg" width="120" height="95" />
       </div>
-      <div className={s.snapshotRead}>
-        <div className={s.paceRead}>
-          <Gauge size={18} aria-hidden="true" />
-          <div>
-            <small>Pace</small>
-            <strong>Start small</strong>
-          </div>
-          <b>P2</b>
+      <Link href="/pace" className={s.methodRow}>
+        <div className={s.methodTitle}>
+          <Gauge size={20} aria-hidden="true" />
+          Auryn Pace
+          <ArrowRight size={18} aria-hidden="true" />
         </div>
-        <div className={s.atlasRead}>
-          <Layers3 size={18} aria-hidden="true" />
-          <div>
-            <small>Atlas model</small>
-            <strong>Undervalued</strong>
-          </div>
-          <b>+26%</b>
+        <p>Check business strength before reading the price zone.</p>
+        <PaceMethodDial />
+      </Link>
+      <Link href="/sample#research-preview" className={s.methodRow}>
+        <div className={s.methodTitle}>
+          <Layers3 size={20} aria-hidden="true" />
+          Decision Atlas
+          <ArrowRight size={18} aria-hidden="true" />
         </div>
-      </div>
-      <div className={s.snapshotCases}>
-        {[
-          ["Bear", "$78", "−22%", "bear"],
-          ["Base", "$126", "+26%", "base"],
-          ["Bull", "$164", "+64%", "bull"],
-        ].map(([label, value, move, tone]) => (
-          <div key={label} data-tone={tone}>
-            <span>{label}</span>
-            <b>{value}</b>
-            <small>{move}</small>
-          </div>
-        ))}
-      </div>
-      <div className={s.snapshotMetrics}>
-        <div>
-          <span>Revenue growth</span>
-          <b>+14.8%</b>
+        <p>See how growth and margins change the valuation.</p>
+        <div className={s.three}>
+          {["Bear", "Base", "Bull"].map((label, i) => (
+            <div key={label}>
+              <b>{label}</b>
+              <small>{["Lower growth", "Core view", "Faster growth"][i]}</small>
+            </div>
+          ))}
         </div>
-        <div>
-          <span>Operating margin</span>
-          <b>24.6%</b>
-        </div>
-        <div>
-          <span>Free cash flow</span>
-          <b>$2.1B</b>
-        </div>
-      </div>
-      <div className={s.snapshotConsensus}>
+      </Link>
+      <Link href="/methodology" className={s.methodFoot}>
         <ChartNoAxesCombined size={17} aria-hidden="true" />
-        <span>Separate analyst target</span>
-        <b>$132</b>
-      </div>
-      <Link className={s.snapshotLink} href="/sample#research-preview">
-        Explore the full research walkthrough{" "}
+        How our models work
         <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </div>
   );
 }
+const sections = [
+  {
+    name: "Research",
+    links: [
+      ["Stock overview", "/overview"],
+      ["Compare companies", "/compare"],
+      ["Valuation", "/research/APP?tab=Valuation"],
+      ["Ownership", "/research/APP?tab=Thesis"],
+      ["Options", "/research/APP?tab=Options"],
+    ],
+  },
+  {
+    name: "Portfolio",
+    links: [
+      ["Portfolio", "/portfolio"],
+      ["Watchlist", "/watchlist"],
+      ["Portfolio check", "/portfolio-check"],
+    ],
+  },
+  {
+    name: "Markets",
+    links: [
+      ["Heatmap", "/research?view=heatmap"],
+      ["Earnings calendar", "/research?view=earnings"],
+      ["Options", "/research/APP?tab=Options"],
+      ["News and events", "/research/APP?tab=News"],
+      ["Screener", "/options"],
+    ],
+  },
+  {
+    name: "Guide",
+    links: [
+      ["Product tour", "/#how-it-works"],
+      ["Sample workspace", "/sample"],
+      ["Model track record", "/track-record"],
+      ["Release notes", "/changelog"],
+    ],
+  },
+];
 export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [category, setCategory] = useState(0);
+  const header = useRef<HTMLElement>(null),
+    trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(e: Event) {
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [open]);
+  const close = () => setOpen(false);
   return (
-    <>
-      <div className={s.opening} data-entry="home">
-        <header className={s.header} data-phone-header="home">
-          <div className={s.nav} data-public-direct-nav="">
-            <div className={s.brand}>{brand}</div>
-            <nav className={s.direct} aria-label="Public navigation">
-              <Link href="/sample#research-preview">Research</Link>
-              <Link href="/pace">Pace</Link>
-              <Link href="/portfolio-check">Portfolio</Link>
-              <Link href="/sample#market-preview">Markets</Link>
-              <Link href="/pricing">Pricing</Link>
+    <div className={s.opening} data-entry="home">
+      <header
+        data-public-menu=""
+        data-phone-header="home"
+        className={s.header}
+        ref={header}
+        onKeyDown={(e) => {
+          if (open && e.key === "Escape") {
+            close();
+            trigger.current?.focus();
+          }
+        }}
+      >
+        <div className={`${s.nav} public-product-width`}>
+          <div className={s.brand}>{brand}</div>
+          <nav className={s.direct} aria-label="Public navigation">
+            <Link href="/#how-it-works" onClick={close}>
+              Research
+            </Link>
+            <Link href="/pace" onClick={close}>
+              Pace
+            </Link>
+            <Link href="/portfolio-check" onClick={close}>
+              Portfolio
+            </Link>
+            <Link href="/pricing" onClick={close}>
+              Pricing
+            </Link>
+          </nav>
+          <button
+            type="button"
+            className={s.explore}
+            aria-expanded={open}
+            aria-controls="public-explore"
+            onClick={() => setOpen(!open)}
+            ref={trigger}
+          >
+            Explore
+            <ChevronDown size={15} aria-hidden="true" />
+          </button>
+          <div className={s.navActions}>
+            <Link href="/login" onClick={close}>
+              Sign in
+            </Link>
+            <a className={s.demo} href="/sample#product-guide">
+              Try the demo
+            </a>
+          </div>
+        </div>
+        {open && (
+          <div className={s.mega} id="public-explore">
+            <div
+              className={s.categories}
+              role="group"
+              aria-label="Explore by topic"
+            >
+              {sections.map(({ name }, index) => (
+                <button
+                  type="button"
+                  key={name}
+                  aria-pressed={category === index}
+                  onClick={() => setCategory(index)}
+                >
+                  {name}
+                  <ChevronRight size={15} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <nav
+              className={s.links}
+              aria-label={sections[category].name + " destinations"}
+            >
+              {sections[category].links.map(([name, href]) => (
+                <Link href={href} key={href} onClick={close}>
+                  {name}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              ))}
             </nav>
-            <div className={s.navActions}>
-              <Link href="/login">Sign in</Link>
-              <Link className={s.demo} href="/login?mode=signup">
-                Get started
+            <div className={s.featured}>
+              <small>Method preview · not live data</small>
+              <Link href="/#pace-public" onClick={close}>
+                Pace stages
+              </Link>
+              <Link href="/#use-cases" onClick={close}>
+                Research guide
+              </Link>
+              <Link href="/methodology" onClick={close}>
+                Methodology
+              </Link>
+              <Link href="/pricing" onClick={close}>
+                Pricing
               </Link>
             </div>
           </div>
-        </header>
-        <section
-          id="ap-main"
-          aria-labelledby="ap-hero-heading"
-          className={s.hero}
-        >
-          <Contours />
-          <div data-studio-hero-copy="">
-            <h1 id="ap-hero-heading">
-              Know the business. <em>Find your pace.</em>
-            </h1>
-            <p className={s.heroDescription}>
-              Understand entry timing with AURYN Pace, estimate fair value with
-              Atlas, and connect fundamental research to your portfolio.
-            </p>
-            <div data-start-actions="">
-              <Link href="/login?mode=signup">
-                Create an account <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <a
-                href="/sample#research-preview"
-                className={s.heroCta}
-                data-demo-action=""
-              >
-                Explore the demo <ArrowRight size={17} aria-hidden="true" />
-              </a>
-            </div>
-            <p className={s.heroNote}>
-              Research only. Your investment decisions stay yours.
-            </p>
+        )}
+      </header>
+      <section
+        id="ap-main"
+        aria-labelledby="ap-hero-heading"
+        className={s.hero}
+      >
+        <Contours />
+        <div className={s.intro}>
+          <span>Stock research &amp; portfolio tracking</span>
+          <h1 id="ap-hero-heading">
+            Know what <br />
+            you own. <em>Find your pace.</em>
+          </h1>
+          <p>
+            Compare bear, base and bull valuations with Atlas. See how the
+            current price fits your plan with Pace, then track your holdings in
+            one place.
+          </p>
+          <div className={s.actions} data-start-actions="">
+            <Link href="/login?mode=signup">
+              Create an account
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <a
+              href="/sample#product-guide"
+              className={s.heroCta}
+              data-demo-action=""
+            >
+              Explore the demo
+              <ArrowRight size={17} aria-hidden="true" />
+            </a>
           </div>
-          <div className={s.studioShowcase} data-studio-showcase="">
-            <div className={s.showcaseHeader}>
-              <img src="/icon.svg" width="28" height="28" alt="" />
-              <b>AURYN</b>
-              <small className={s.showcaseTag}>Sample workspace</small>
-            </div>
-            <ResearchSnapshot />
-            <div className={s.showcaseFooter}>
-              <img src="/auryn-prism-01.svg" width="54" height="34" alt="" />
-              <span>Business · Value · Timing</span>
-              <Link href="/sample#product-guide">
-                Product guide <ArrowRight size={15} />
-              </Link>
-            </div>
-          </div>
-        </section>
-      </div>
-    </>
+          <small>Research only. Your investment decisions stay yours.</small>
+        </div>
+        <ResearchSnapshot />
+      </section>
+      <nav className={s.market} aria-label="Market Radar">
+        <b>Market Radar</b>
+        <Link href="/research?view=heatmap">Heatmap</Link>
+        <Link href="/research?view=earnings">Earnings calendar</Link>
+        <Link href="/research?view=investors">Super Investors</Link>
+        <Link href="/options">Screener</Link>
+        <Link href="/research/APP?tab=Options">Options</Link>
+      </nav>
+    </div>
   );
 }

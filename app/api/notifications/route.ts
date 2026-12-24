@@ -86,18 +86,34 @@ async function respond(request: Request, write: boolean) {
   try {
     // Existing native preprod installs use the preview origin. Forward only
     // explicit account tokens to the fixed live service. Never forward cookies.
-    if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "preprod" &&
-        process.env.AURYN_ENVIRONMENT === "staging-live") {
+    if (
+      process.env.VERCEL_ENV === "preview" &&
+      process.env.VERCEL_GIT_COMMIT_REF === "preprod" &&
+      process.env.AURYN_ENVIRONMENT === "staging-live"
+    ) {
       const authorization = request.headers.get("authorization") ?? "";
-      if (!/^Bearer [A-Za-z0-9._~-]+$/i.test(authorization)) throw new HttpError("Sign in again.",401);
+      if (!/^Bearer [A-Za-z0-9._~-]+$/i.test(authorization))
+        throw new HttpError("Sign in again.", 401);
       const body = write ? await request.text() : undefined;
-      if (body && body.length > 6000) throw new HttpError("Invalid alert settings.");
-      const result = await fetch("https://www.auryninvest.com/api/notifications", {
-        method: write ? "POST" : "GET", body, headers: {authorization,"content-type":"application/json"},
-        redirect:"error",cache:"no-store",signal:AbortSignal.timeout(8000)
+      if (body && body.length > 6000)
+        throw new HttpError("Invalid alert settings.");
+      const result = await fetch(
+        "https://www.auryninvest.com/api/notifications",
+        {
+          method: write ? "POST" : "GET",
+          body,
+          headers: { authorization, "content-type": "application/json" },
+          redirect: "error",
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000),
+        },
+      );
+      if (!result.headers.get("content-type")?.includes("application/json"))
+        throw new HttpError("Delivery service unavailable.", 503);
+      return Response.json(await result.json(), {
+        status: result.status,
+        headers: { "Cache-Control": "private, no-store" },
       });
-      if (!result.headers.get("content-type")?.includes("application/json")) throw new HttpError("Delivery service unavailable.",503);
-      return Response.json(await result.json(),{status:result.status,headers:{"Cache-Control":"private, no-store"}});
     }
     const { user } = await account(request, { market: false });
     const id = user.id,
@@ -294,10 +310,14 @@ async function respond(request: Request, write: boolean) {
             .eq("channel", "email")
             .eq("status", "waiting"),
         );
-    } else if (action.op === "register" || action.op === "register-staging-ios") {
+    } else if (
+      action.op === "register" ||
+      action.op === "register-staging-ios"
+    ) {
       // A distinct operation prevents older servers from accepting the wrong topic.
       const stagingIOS = action.op === "register-staging-ios";
-      if (stagingIOS && action.platform !== "ios") throw new HttpError("Invalid device.");
+      if (stagingIOS && action.platform !== "ios")
+        throw new HttpError("Invalid device.");
       if (!validId(action.id)) throw new HttpError("Invalid device.");
       const { platform, token, environment, subscription } = action;
       let target;
@@ -308,7 +328,12 @@ async function respond(request: Request, write: boolean) {
         validAppleToken(token) &&
         ["production", "sandbox"].includes(environment)
       ) {
-        target = { channel: "ios", token: token.toLowerCase(), environment, ...(stagingIOS ? { app: "staging" } : {}) };
+        target = {
+          channel: "ios",
+          token: token.toLowerCase(),
+          environment,
+          ...(stagingIOS ? { app: "staging" } : {}),
+        };
         identity = "ios:" + environment + ":" + target.token;
       } else if (
         platform === "web" &&

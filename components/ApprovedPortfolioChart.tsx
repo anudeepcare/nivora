@@ -36,16 +36,19 @@ export default function ApprovedPortfolioChart({
   positions,
   quotes,
   compact = false,
+  awaitingQuotes = false,
   showBenchmarks = compact,
 }: {
   positions: Position[];
   quotes: QuoteRows;
   compact?: boolean;
+  awaitingQuotes?: boolean;
   showBenchmarks?: boolean;
 }) {
   const { cache, demo, owner } = useProduct();
   const [history, setHistory] = useState<WorkspaceHistory>({}),
-    [loading, setLoading] = useState(false),
+    [fetching, setLoading] = useState(false),
+    [loadedBasket, setLoadedBasket] = useState(""),
     [revision, setRevision] = useState(0);
   const container = useRef<HTMLDivElement>(null);
   const attempted = useRef<{ scope: string; symbols: Set<string> }>({
@@ -85,6 +88,10 @@ export default function ApprovedPortfolioChart({
   ]
     .sort()
     .join(",");
+  const basket = owner + ":" + key;
+  // A new set of holdings is pending even before its first fetch effect runs.
+  const loading =
+    awaitingQuotes || fetching || (!!key && loadedBasket !== basket);
   useEffect(() => {
     let active = true;
 
@@ -125,6 +132,7 @@ export default function ApprovedPortfolioChart({
     );
     if (demo || !missing.length) {
       setHistory(saved);
+      setLoadedBasket(basket);
       setLoading(false);
       return () => {
         active = false;
@@ -159,25 +167,26 @@ export default function ApprovedPortfolioChart({
       await Promise.all([worker(), worker()]);
       if (active) {
         setHistory(saved);
+        setLoadedBasket(basket);
         setLoading(false);
       }
     })();
     return () => {
       active = false;
     };
-  }, [key, cache, demo, owner, revision, historyRange]);
+  }, [key, cache, demo, owner, revision, historyRange, basket]);
   const fullHistory = useMemo(
     () =>
       portfolioHistory(
         positions,
         quotes,
-        history,
+        loadedBasket === basket ? history : {},
         demo
           ? Object.values(demo.research)[0]?.retrievedAt.slice(0, 10)
           : undefined,
         compact ? 760 : 60,
       ),
-    [positions, quotes, history, demo, compact],
+    [positions, quotes, history, demo, compact, loadedBasket, basket],
   );
   const chart = useMemo(() => {
     if (!compact) return { ...fullHistory, availableFrom: null };
@@ -203,12 +212,12 @@ export default function ApprovedPortfolioChart({
         : portfolioRange(
             positions,
             quotes,
-            history,
+            loadedBasket === basket ? history : {},
             demo
               ? Object.values(demo.research)[0]?.retrievedAt.slice(0, 10)
               : undefined,
           ),
-    [positions, quotes, history, demo, compact],
+    [positions, quotes, history, demo, compact, loadedBasket, basket],
   );
   // A price refresh can replace the chart object without changing any of
   // its dates. Keep the user's selected session even if earlier bars arrive.
@@ -304,6 +313,8 @@ export default function ApprovedPortfolioChart({
     .map((series) => y(plotted(series.at(-1)!.value)))
     .sort((a, b) => a - b);
   const labelsFit = endLabels.every((v, i) => !i || v - endLabels[i - 1] >= 15);
+  const total = chart.included.length + chart.excluded.length;
+  const retryable = chart.excluded.filter((symbol) => symbols.includes(symbol));
   const path = values
     .map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(v).toFixed(2)}`)
     .join(" ");
@@ -322,7 +333,7 @@ export default function ApprovedPortfolioChart({
             <span>
               {chart.points.length > 1
                 ? `${dateLabel(chart.points[0].time)} – ${dateLabel(chart.points.at(-1)!.time)}`
-                : "Dated holdings history"}
+                : ""}
             </span>
           </div>
           <div
@@ -349,16 +360,14 @@ export default function ApprovedPortfolioChart({
           </div>
         </div>
       )}
-      {!compact && (
+      {!compact && !loading && chart.points.length > 1 && (
         <p className="chart-note" role="status">
           <strong>
-            {loading
-              ? "Loading holdings history…"
-              : chart.excluded.length
-                ? "Partial holdings history"
-                : "Holdings price history"}
+            {chart.excluded.length
+              ? "Partial holdings history"
+              : "Holdings price history"}
           </strong>{" "}
-          · {chart.included.length} of {symbols.length} holdings
+          · {chart.included.length} of {total} holdings
           {!compact && ". Cash, managed balances and margin are excluded."}
           {!loading && chart.availableFrom && (
             <> · Available history starts {dateLabel(chart.availableFrom)}</>
@@ -793,7 +802,8 @@ export default function ApprovedPortfolioChart({
           </text>
         </svg>
       ) : (
-        <div className="approved-chart-empty">
+        <div className={`approved-chart-empty ${styles.empty}`} role="status">
+          {loading && <progress aria-label="Retrieving price history" />}
           <strong>
             {loading
               ? "Loading your holdings’ price history…"
@@ -801,71 +811,78 @@ export default function ApprovedPortfolioChart({
                 ? "Price history is not available yet."
                 : "Your portfolio takes shape here."}
           </strong>
-          <p>
-            {positions.some((p) => p.assetType !== "cash")
-              ? "To compare with SPY and QQQ, your USD holdings need at least two shared closing dates."
-              : "Add a USD holding to compare past prices with SPY and QQQ."}
-          </p>
+          {!loading && (
+            <p>
+              {positions.some((p) => p.assetType !== "cash")
+                ? "To compare with SPY and QQQ, your USD holdings need at least two shared closing dates."
+                : "Add a USD holding to compare past prices with SPY and QQQ."}
+            </p>
+          )}
         </div>
       )}
-      <div className={styles.chartFooter}>
-        {compact && (
-          <p className={styles.chartCaption} role="status">
-            {loading ? "Loading history · " : ""}
-            Current holdings at past prices · {chart.included.length} of{" "}
-            {symbols.length} covered.
-            {!loading && chart.availableFrom && (
-              <> Available from {dateLabel(chart.availableFrom)}.</>
-            )}
-            {gaps.length > 0 && (
-              <span className={styles.mobileGap}>{gaps.join(" · ")}</span>
-            )}
-            {!loading && overlays.length < 2 && (
-              <>
-                {" "}
-                {["SPY", "QQQ"]
-                  .filter(
-                    (symbol) => !overlays.some((b) => b.symbol === symbol),
-                  )
-                  .join(" / ")}
-                : matching closes unavailable.
-              </>
-            )}{" "}
-            Tap the chart or use arrow keys to inspect a date.
-          </p>
-        )}
-        {range && !loading && <PortfolioRange range={range} />}
-        {chart.points.length > 1 && (
-          <details className={styles.values}>
-            <summary>Data &amp; method</summary>
-            <p>
-              Price-only snapshot, not account return. Benchmarks use the same
-              starting value. Gaps are percentage points through the selected
-              date. Each stock or crypto contribution uses current units times
-              the change in closing price. Cash, managed balances, margin,
-              dividends and trades are excluded.
+      {loading && chart.points.length > 1 && (
+        <p className="chart-note" role="status">
+          Updating the date range…
+        </p>
+      )}
+      {!loading && chart.points.length > 1 && (
+        <div className={styles.chartFooter}>
+          {compact && (
+            <p className={styles.chartCaption} role="status">
+              {chart.included.length} of {total} holdings covered.
+              {!loading && chart.availableFrom && (
+                <> Available from {dateLabel(chart.availableFrom)}.</>
+              )}
+              {gaps.length > 0 && (
+                <span className={styles.mobileGap}>{gaps.join(" · ")}</span>
+              )}
+              {!loading && overlays.length < 2 && (
+                <>
+                  {" "}
+                  {["SPY", "QQQ"]
+                    .filter(
+                      (symbol) => !overlays.some((b) => b.symbol === symbol),
+                    )
+                    .join(" / ")}
+                  : matching closes unavailable.
+                </>
+              )}{" "}
+              Tap the chart or use arrow keys to inspect a date.
             </p>
-            <div>
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Date</th>
-                    <th scope="col">Modeled value</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[...chart.points].reverse().map((point) => (
-                    <tr key={point.time}>
-                      <td>{dateLabel(point.time)}</td>
-                      <td>{amount(point.value, "USD")}</td>
+          )}
+          {range && !loading && <PortfolioRange range={range} />}
+          {chart.points.length > 1 && (
+            <details className={styles.values}>
+              <summary>Data &amp; method</summary>
+              <p>
+                Price-only snapshot, not account return. Benchmarks use the same
+                starting value. Gaps are percentage points through the selected
+                date. Each stock or crypto contribution uses current units times
+                the change in closing price. Cash, managed balances, margin,
+                dividends and trades are excluded.
+              </p>
+              <div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col">Modeled value</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-        )}
-      </div>
+                  </thead>
+                  <tbody>
+                    {[...chart.points].reverse().map((point) => (
+                      <tr key={point.time}>
+                        <td>{dateLabel(point.time)}</td>
+                        <td>{amount(point.value, "USD")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          )}
+        </div>
+      )}
       {drivers.length > 0 && focus && (
         <section className={styles.drivers} aria-label="Holdings price drivers">
           <header>
@@ -910,30 +927,38 @@ export default function ApprovedPortfolioChart({
           )}
         </section>
       )}
-      {!compact && (
+      {!compact && !loading && chart.points.length > 1 && (
         <p className="chart-note">
           {chart.included.length
-            ? `${chart.included.length} of ${symbols.length} USD instruments · ${[...new Set(chart.sources.map(customerText))].join("; ")}. `
+            ? `${chart.included.length} of ${total} instruments · ${[...new Set(chart.sources.map(customerText))].join("; ")}. `
             : ""}
           Current holdings at past prices—not account performance.
         </p>
       )}
-      {!!chart.excluded.length && (
-        <p className="chart-note">
-          History excluded: {chart.excluded.join(", ")}. Dates are shared
-          observations; missing prices are not filled.
-        </p>
-      )}
-      {!!symbols.length && !!chart.excluded.length && !demo && (
-        <button
-          className="text-link approved-chart-retry"
-          disabled={loading}
-          onClick={() => setRevision((r) => r + 1)}
-        >
-          {loading
-            ? "Loading available history…"
-            : `Load missing histories (${chart.excluded.length})`}
-        </button>
+      {!loading && chart.excluded.length > 0 && (
+        <div className={styles.excluded}>
+          <details>
+            <summary>
+              {chart.excluded.length}{" "}
+              {chart.excluded.length === 1 ? "holding" : "holdings"} excluded
+              from history
+            </summary>
+            <p>{chart.excluded.join(", ")}</p>
+            <p>
+              The chart uses shared closing dates for USD holdings with positive
+              units and valid price history. Missing prices stay blank.
+            </p>
+          </details>
+          {!demo && retryable.length > 0 && (
+            <button
+              type="button"
+              className="text-link approved-chart-retry"
+              onClick={() => setRevision((r) => r + 1)}
+            >
+              Retry history ({retryable.length})
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

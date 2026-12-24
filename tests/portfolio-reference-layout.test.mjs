@@ -30,3 +30,9 @@ test("performance panel fails closed without corporate-action and transaction ev
   assert.match(source, /<ApprovedPortfolioChart/);
   assert.match(history, /Not actual account performance/);
 });
+
+test("sample portfolios do not mount authenticated ledger reads or leave dead jump links", () => {
+  assert.match(source, /!state\.demo && \(\s*<section\s+id="portfolio-account-history"[\s\S]*?<AccountHistory/);
+  assert.match(source, /!state\.demo && \(\s*<a[^>]+href="#portfolio-account-history"/);
+  assert.match(source, /<ApprovedPortfolioChart[\s\S]*?positions=\{positions\}/);
+});

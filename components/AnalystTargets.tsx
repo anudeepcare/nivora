@@ -18,16 +18,17 @@ export default function AnalystTargets({
         aria-label="Analyst price targets"
       >
         <span className="analyst-target-kicker">Wall Street consensus</span>
-        <p>
-          No current, usable analyst target is available in the supplied data.
-        </p>
+        <p>No dated target for {r.company.symbol}.</p>
         <small>
-          Atlas valuation is calculated separately; it does not fill missing
-          analyst coverage.
+          Atlas estimates are available separately in Valuation when supported.
         </small>
       </section>
     ) : null;
-  const reference = c.referencePrice;
+  const count = r.evidence?.consensus?.targetAnalysts;
+  const reference =
+    c.low != null && c.high != null && c.referenceStatus !== "current"
+      ? null
+      : c.referencePrice;
   const minimum = Math.min(c.low ?? c.target, reference ?? c.target) * 0.95;
   const maximum = Math.max(c.high ?? c.target, reference ?? c.target) * 1.05;
   const position = (n: number) =>
@@ -52,9 +53,11 @@ export default function AnalystTargets({
                 <strong>{amount(Number(value), r.quote.currency)}</strong>
                 <small
                   className={
-                    reference != null && Number(value) < reference
-                      ? "negative"
-                      : "positive"
+                    reference == null
+                      ? "muted"
+                      : Number(value) < reference
+                        ? "negative"
+                        : "positive"
                   }
                 >
                   {reference != null
@@ -76,7 +79,7 @@ export default function AnalystTargets({
               [c.high, "#098770"],
             ].map(([value, color]) => (
               <circle
-                key={value}
+                key={String(color)}
                 cx={position(Number(value))}
                 cy="20"
                 r="4"
@@ -103,7 +106,7 @@ export default function AnalystTargets({
           </div>
           <div>
             <span>
-              {c.referenceStatus === "unavailable"
+              {reference == null
                 ? "Price comparison unavailable"
                 : c.referenceBasis === "settled-close"
                   ? c.referenceStatus === "older"
@@ -120,24 +123,26 @@ export default function AnalystTargets({
             </span>
             <strong
               className={
-                c.change == null
+                reference == null || c.change == null
                   ? "muted"
                   : c.change < 0
                     ? "negative"
                     : "positive"
               }
             >
-              {percent(c.change, true)}
+              {percent(reference == null ? null : c.change, true)}
             </strong>
           </div>
         </div>
       )}
       <p>
-        Analyst opinion, not AURYN fair value or a guaranteed return. Dataset
-        observed {dateLabel(c.asOf)}; individual target revision dates and
-        forecast horizon are not supplied.
+        {count && count > 0
+          ? count + (count === 1 ? " analyst" : " analysts")
+          : "Analyst opinion"}{" "}
+        · {dateLabel(c.asOf)} · Horizon unspecified. Atlas fair value is
+        calculated separately.
       </p>
-      {c.referenceAsOf && (
+      {reference != null && c.referenceAsOf && (
         <small>
           Compared with {amount(c.referencePrice, r.quote.currency)} ·{" "}
           {c.referenceBasis === "settled-close" ? "settled close" : "quote"} ·{" "}

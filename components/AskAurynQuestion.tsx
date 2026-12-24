@@ -70,18 +70,21 @@ export default function AskAurynQuestion({
     )
       ? lots.reduce((sum, p) => sum + p.quantity * move.delta, 0)
       : null;
-  const fingerprint = JSON.stringify([
-    symbol,
-    question.trim().toLowerCase(),
-  ]);
+  const fingerprint = JSON.stringify([symbol, question.trim().toLowerCase()]);
   const answered = !!answer && last === fingerprint;
-  const context = /pace/i.test(screen) ? "What does the current Pace zone mean and what would change it?"
-    : /chart|technical|indicator/i.test(screen) ? "What does the price trend show and where is the risk?"
-    : /scenario|value/i.test(screen) ? "What assumptions separate the bear and bull valuation scenarios?"
-    : /event|news/i.test(screen) ? "What recent news could affect earnings?"
-    : /ownership/i.test(screen) ? "What changed in institutional ownership?"
-    : /options/i.test(screen) ? "What can we tell from the options data?"
-    : "How well does operating cash flow support earnings?";
+  const context = /pace/i.test(screen)
+    ? "What does the current Pace zone mean and what would change it?"
+    : /chart|technical|indicator/i.test(screen)
+      ? "What does the price trend show and where is the risk?"
+      : /scenario|value/i.test(screen)
+        ? "What assumptions separate the bear and bull valuation scenarios?"
+        : /event|news/i.test(screen)
+          ? "What recent news could affect earnings?"
+          : /ownership/i.test(screen)
+            ? "What changed in institutional ownership?"
+            : /options/i.test(screen)
+              ? "What can we tell from the options data?"
+              : "How well does operating cash flow support earnings?";
   async function submit(q: string, history: string[]) {
     if (busy || demo) return;
     setBusy(true);
@@ -92,16 +95,15 @@ export default function AskAurynQuestion({
         question:
           q.trim().toUpperCase() === symbol
             ? "What is the investment case for " + symbol + "?"
-            : !history.length && /^(explain( this)?|why|what does this mean|what about this)[?!.]*$/i.test(q.trim())
-              ? context : q,
+            : !history.length &&
+                /^(explain( this)?|why|what does this mean|what about this)[?!.]*$/i.test(
+                  q.trim(),
+                )
+              ? context
+              : q,
         ...(history.length ? { previous: history } : {}),
       });
-      setLast(
-        JSON.stringify([
-          symbol,
-          q.trim().toLowerCase(),
-        ]),
-      );
+      setLast(JSON.stringify([symbol, q.trim().toLowerCase()]));
       setThread({ symbol, owner, questions: history });
       setQuestion(q);
       setFollow("");
@@ -148,7 +150,8 @@ export default function AskAurynQuestion({
           <div className={styles.prompts}>
             {Object.entries({
               "Buy or wait?": "Buy now or wait?",
-              [screen === "Research" ? "Cash flow" : "Explain " + screen]: context,
+              [screen === "Research" ? "Cash flow" : "Explain " + screen]:
+                context,
               Compare: "Compare " + symbol + " with ",
               Risks: "What is the main balance sheet risk for " + symbol + "?",
             }).map(([label, q]) => (
@@ -259,7 +262,8 @@ export default function AskAurynQuestion({
             <div role="status">
               <strong>What the records show</strong>
               <p>
-                {answer.paceNote || (!answer.calculation && answer.insights?.length)
+                {answer.paceNote ||
+                (!answer.calculation && answer.insights?.length)
                   ? "Figures calculated by AURYN. AI commentary couldn’t be verified."
                   : answer.calculation
                     ? answer.calculation +
@@ -286,9 +290,11 @@ export default function AskAurynQuestion({
               {(index === 0 ||
                 claim.kind !== answer.claims[index - 1].kind) && (
                 <strong>
-                  {index === 0 ? "In brief" : claim.kind === "interpretation"
-                    ? "Why it matters"
-                    : "Key takeaway"}
+                  {index === 0
+                    ? "In brief"
+                    : claim.kind === "interpretation"
+                      ? "Why it matters"
+                      : "Key takeaway"}
                 </strong>
               )}
               <p>{claim.text}</p>

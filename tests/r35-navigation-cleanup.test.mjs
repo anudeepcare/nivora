@@ -11,7 +11,9 @@ test("workspace menus exclude Alerts but keep alert settings, routes and primary
   );
   assert.match(shell, /aria-label="Mobile navigation"/);
   assert.match(shell, /aria-label="Main navigation"/);
-  assert.match(shell, /primary\.map\(nav\)/);
+  assert.match(shell, /primary\.map\(\(r\)\s*=>\s*nav\(r\)\)/);
+  assert.match(shell, /aria-label="Workspace shortcuts"/);
+  assert.doesNotMatch(read("lib/reference-navigation.ts"), /path: "alerts"/);
   assert.match(
     read("components/SettingsExperience.tsx"),
     /Set up in-app alerts/,

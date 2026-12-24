@@ -6,7 +6,6 @@ test("Research view-level navigation adopts flat underline contract without chan
   for (const n of [
     "Research",
     "ResearchWorkspace",
-    "TargetsEstimates",
     "AdvancedResearch",
     "DecisionInsights",
     "OptionsDesk",
@@ -16,11 +15,10 @@ test("Research view-level navigation adopts flat underline contract without chan
     read("ResearchWorkspace"),
     /aria-pressed=\{selected === index\}/,
   );
-  assert.match(
-    read("TargetsEstimates"),
-    /tabIndex=\{active === index \? 0 : -1\}/,
-  );
-  assert.match(read("TargetsEstimates"), /ArrowRight/);
+  const forecasts = read("TargetsEstimates");
+  assert.doesNotMatch(forecasts, /role="tablist"|aria-selected=/);
+  assert.match(forecasts, /aria-label="Analyst price outlook"/);
+  assert.match(forecasts, /aria-label="Annual estimates"/);
   assert.match(
     read("OptionsDesk"),
     /disabled=\{!contracts.length && id !== "learn"\}/,

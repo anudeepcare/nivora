@@ -160,7 +160,7 @@ export default function SentiSenseConsensus({
       aria-label="Analyst consensus"
     >
       <h3>Analyst targets</h3>
-      <p className={s.caption}>SentiSense · independent of Atlas</p>
+      <p className={s.caption}>Analyst estimates · independent of Atlas</p>
       {r.loading ? (
         <p role="status">Loading analyst coverage…</p>
       ) : r.error && !fallback ? (
@@ -283,10 +283,10 @@ export default function SentiSenseConsensus({
             {result?.asOf ? dateLabel(result.asOf) : "not supplied"}. Retrieved{" "}
             {dateLabel(result?.retrievedAt)}.
             <Help label="Analyst range source and comparability">
-              SentiSense analyst consensus. Compare low, mean and high only with
-              the same provider cohort, evidence date and target currency. AURYN
-              conditional models and historical price ranges are different
-              measures; matching another service is not established.
+              Targets are opinions, not live prices. Compare low, mean and high
+              only with the same provider cohort, evidence date and target
+              currency. AURYN conditional models and historical price ranges are
+              different measures; matching another service is not established.
             </Help>
           </p>
         </>

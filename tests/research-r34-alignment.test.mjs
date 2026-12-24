@@ -5,7 +5,6 @@ import postcss from "postcss";
 import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { researchLenses } from "../lib/reference-navigation.ts";
 import { demoData } from "./fixtures/demo.ts";
 const property = (file, selector, name) => {
   let result;
@@ -29,8 +28,12 @@ test("all non-Atlas research views recover the existing shared research inset", 
 });
 test("scenario consensus and indicator cards align without nested borders", () => {
   assert.equal(
-    property("ValueStudio", ".root.root.root > .consensus", "padding"),
-    "clamp(14px, 1.5vw, 20px)",
+    property(
+      "TargetsEstimates",
+      ".forecastDesk .forecastPane",
+      "padding",
+    ).replaceAll(" ", ""),
+    "clamp(14px,1.5vw,20px)",
   );
   assert.equal(
     property("ResearchLens", ".indicators .indicator", "display"),
@@ -57,7 +60,7 @@ test("ownership comparison ruler and rows share columns", () => {
     );
 });
 
-test("all eight shipped research controls SSR with a unique active section and matching destination", () => {
+test("all nine shipped research controls SSR with a unique active section and matching destination", () => {
   const file = fs.readFileSync("components/Research.tsx", "utf8");
   const ast = ts.createSourceFile(
     "Research.tsx",
@@ -86,69 +89,88 @@ test("all eight shipped research controls SSR with a unique active section and m
   const js = ts.transpileModule(
     "return <>" + ticker.getText(ast) + nav.getText(ast) + "</>",
     {
-      compilerOptions: { jsx: ts.JsxEmit.React },
+      compilerOptions: {
+        jsx: ts.JsxEmit.React,
+        target: ts.ScriptTarget.ES2022,
+      },
     },
   ).outputText;
   const render = new Function(
     "React",
-    "cockpit",
+    "clean",
     "researchNavigation",
-    "availableLenses",
-    "activeLens",
+    "visible",
+    "tab",
     "switchTab",
     "ResearchTabIcon",
     "symbol",
     "workspace",
-    "previousLens",
-    "nextLens",
-    "ChevronLeft",
     "ChevronRight",
-    "const destination = lens => lens.sections[0];" + js,
+    js,
   );
-  assert.equal(researchLenses.length, 8);
-  for (const activeLens of researchLenses) {
+  const labels = {
+    Snapshot: "Overview",
+    Pace: "Pace",
+    Analysts: "Forecasts",
+    Financials: "Financials",
+    Valuation: "Valuation",
+    Thesis: "Ownership",
+    News: "Activity",
+    Technicals: "Charts",
+    Options: "Options",
+  };
+  const visible = [...Object.keys(labels), "Advanced"];
+  for (const tab of visible) {
+    const workspace = {
+      positions: [
+        { symbol: "MSFT", quantity: 1 },
+        { symbol: "CASH", quantity: 1, assetType: "cash" },
+      ],
+      watchlist: [{ symbol: "APP" }, { symbol: "MSFT" }],
+    };
     const element = render(
       React,
-      { lenses: "lenses" },
+      { nav: "nav" },
       null,
-      researchLenses,
-      activeLens,
+      visible,
+      tab,
       () => {},
       () => null,
       "APP",
-      { watchlist: [{ symbol: "APP" }, { symbol: "MSFT" }] },
-      researchLenses[researchLenses.indexOf(activeLens) - 1],
-      researchLenses[researchLenses.indexOf(activeLens) + 1],
-      () => null,
+      workspace,
       () => null,
     );
     const html = renderToStaticMarkup(element);
     assert.match(html, /aria-label="Research company"/);
     assert.equal((html.match(/value="APP"/g) || []).length, 1);
-    assert.ok(html.includes('value="MSFT"'));
-    assert.ok(html.includes('value="' + activeLens.label + '" selected=""'));
+    assert.equal((html.match(/value="MSFT"/g) || []).length, 1);
+    assert.doesNotMatch(html, /value="CASH"/);
     assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
-    assert.equal((html.match(/<button data-section=/g) || []).length, 8);
-    assert.equal((html.match(/<button /g) || []).length, 11);
-    assert.match(html, /aria-controls="ask-auryn">Ask<\/button><\/nav>/);
-    assert.match(html, /aria-label="Previous section/);
-    assert.match(html, /aria-label="Next section/);
-    for (const lens of researchLenses) {
+    assert.equal((html.match(/<button /g) || []).length, 9);
+    assert.equal((html.match(/<select /g) || []).length, 1);
+    for (const [section, label] of Object.entries(labels)) {
       const button = html.match(
         new RegExp(
-          `<button data-section="${lens.sections[0]}"([^>]*)>${lens.label}</button>`,
+          '<button [^>]*data-section="' +
+            section +
+            '"([^>]*)>' +
+            label +
+            "</button>",
         ),
       );
-      assert.ok(button, lens.label);
-      assert.match(
-        button[1],
-        new RegExp(
-          `aria-controls="${lens.label === "Atlas" ? "research-overview" : "research-content"}"`,
+      assert.ok(button, label);
+      assert.ok(
+        button[1].includes(
+          'aria-controls="' +
+            (section === "Snapshot"
+              ? "research-overview"
+              : "research-content") +
+            '"',
         ),
       );
       assert.equal(
         button[1].includes('aria-current="page"'),
-        lens === activeLens,
+        section === (tab === "Advanced" ? "Technicals" : tab),
       );
     }
   }
@@ -173,7 +195,11 @@ test("populated Research routes open their actual top-level evidence branch", ()
       )
     )
       regions.push(n);
-    if(ts.isJsxSelfClosingElement(n) && n.tagName.getText(ast)==="LocalInsight") askPanel=n;
+    if (
+      ts.isJsxSelfClosingElement(n) &&
+      n.tagName.getText(ast) === "LocalInsight"
+    )
+      askPanel = n;
     ts.forEachChild(n, walk);
   }
   walk(ast);
@@ -185,7 +211,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
     { compilerOptions: { jsx: ts.JsxEmit.React } },
   ).outputText;
   const paths = {
-    Snapshot: "ReferenceAtlas",
+    Snapshot: "CleanResearchOverview",
     Valuation: "ValueStudio",
     Technicals: "TechnicalPicture",
     Thesis: "ownership",
@@ -196,7 +222,8 @@ test("populated Research routes open their actual top-level evidence branch", ()
     Financials: "Financials",
     Analysts: "analysts",
   };
-  const ResearchWorkspace = ({ views, initialSelection = 0 }) => views[initialSelection].content;
+  const ResearchWorkspace = ({ views, initialSelection = 0 }) =>
+    views[initialSelection].content;
   const FeatureGate = ({ children }) => children;
   const stub =
     (name) =>
@@ -220,8 +247,8 @@ test("populated Research routes open their actual top-level evidence branch", ()
   assert.ok(r.history.length);
   for (const [tab, component] of Object.entries(paths)) {
     const bindings = {
-      activeLens: {label: tab},
-      noteTarget: {current: null},
+      activeLens: { label: tab },
+      noteTarget: { current: null },
       PeerPerformance: () => null,
       reviewingNote: false,
       detailChoice: () => ({}),
@@ -230,11 +257,14 @@ test("populated Research routes open their actual top-level evidence branch", ()
       r,
       chart: null,
       cockpit: styles,
+      clean: styles,
       tabVisuals: styles,
       deskLayout: styles,
       fiscalEnd: "",
       retainedCharts: [tab],
       switchTab: noop,
+      move: 10,
+      setMove: noop,
       headerPaceNow: Date.parse(r.retrievedAt),
       demo: false,
       technicalsHidden: false,
@@ -249,6 +279,7 @@ test("populated Research routes open their actual top-level evidence branch", ()
         [
           "FreeSnapshot",
           "TimingContext",
+          "HistoricalRisk",
           "OptionsDesk",
           "AnalystRatings",
           "BusinessHistory",
@@ -281,7 +312,11 @@ test("populated Research routes open their actual top-level evidence branch", ()
     );
     assert.equal(
       (html.match(/data-component="/g) || []).length,
-      tab === "Thesis" ? 3 : tab === "Financials" ? 3 : 2,
+      tab === "Thesis" || tab === "Technicals"
+        ? 3
+        : tab === "Financials"
+          ? 4
+          : 2,
       tab,
     );
     assert.match(

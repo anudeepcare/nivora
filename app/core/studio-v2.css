@@ -682,13 +682,15 @@
   border-bottom: 1px solid var(--line) !important;
   box-sizing: border-box;
 }
-#auryn-app
-  .product[data-auryn-studio="v2"]
-  .research-page[data-auryn-studio="research"]
-  > nav[data-research-nav="primary"]
-  > button:not([aria-current="page"]):hover {
-  border-bottom-color: transparent !important;
-  box-shadow: none !important;
+@media (hover: hover) {
+  #auryn-app
+    .product[data-auryn-studio="v2"]
+    .research-page[data-auryn-studio="research"]
+    > nav[data-research-nav="primary"]
+    > button:not([aria-current="page"]):hover {
+    border-bottom-color: transparent !important;
+    box-shadow: none !important;
+  }
 }
 @media (min-width: 761px) {
   #auryn-app
@@ -722,5 +724,135 @@
 @media (max-width: 860px) {
   #auryn-app .approved-portfolio .studio-portfolio-first {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+#auryn-app
+  .product[data-auryn-studio="v2"]
+  main#content
+  [data-research-nav="primary"] {
+  display: flex !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex-wrap: wrap !important;
+  overflow: visible !important;
+  height: auto !important;
+  justify-content: flex-start;
+  gap: 4px 14px !important;
+  margin-bottom: 18px !important;
+}
+#auryn-app
+  .product[data-auryn-studio="v2"]
+  main#content
+  [data-research-nav="primary"]
+  button {
+  font-size: 14px !important;
+  min-height: 42px;
+  padding-inline: 6px !important;
+}
+#auryn-app main#content [data-report-days] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+#auryn-app main#content [data-report-days] > section {
+  padding: 16px;
+  background: var(--card);
+  border-radius: 14px;
+}
+@media (max-width: 700px) {
+  #auryn-app
+    .product[data-auryn-studio="v2"]
+    main#content
+    .research-page[data-auryn-studio="research"]
+    nav[data-research-nav="primary"][data-selection-navigation] {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+  }
+  #auryn-app
+    .product[data-auryn-studio="v2"]
+    main#content
+    .research-page[data-auryn-studio="research"]
+    nav[data-research-nav="primary"][data-selection-navigation]
+    button {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 13px !important;
+  }
+}
+#auryn-app main#content [aria-label="Filing type"] {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 16px;
+}
+#auryn-app main#content [aria-label="Filing type"] button {
+  padding: 10px 14px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+#auryn-app main#content [aria-label="Filing type"] button[aria-pressed="true"] {
+  background: #5145a8;
+  color: white;
+}
+
+@media (max-width: 760px) {
+  #auryn-app main#content .studio-library nav.studio-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    overflow: visible !important;
+    padding-bottom: 10px;
+  }
+  #auryn-app main#content .studio-library nav.studio-tabs > a {
+    grid-column: span 2;
+    white-space: normal;
+    justify-content: center;
+    text-align: center;
+    padding: 6px 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--card);
+    font-size: 13px;
+    line-height: 1.25;
+    min-width: 0;
+  }
+  #auryn-app main#content .studio-library nav.studio-tabs > a:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  #auryn-app
+    main#content
+    .studio-library
+    nav.studio-tabs
+    > a[aria-current="page"] {
+    color: white;
+    background: #5145a8;
+    border-color: #5145a8;
+  }
+}
+@media (max-width: 767px) {
+  #auryn-app
+    .product[data-auryn-studio="v2"]
+    main#content
+    .approved-workspace.studio-library {
+    padding-inline: 12px !important;
+    box-sizing: border-box;
+    width: 100%;
+  }
+  #auryn-app .studio-library [aria-label="Company chart pages"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+  #auryn-app .studio-library [aria-label="Company chart pages"] button {
+    min-height: 40px;
+  }
+  #auryn-app .studio-library [aria-label="Company chart pages"] span {
+    font-size: 13px;
   }
 }

@@ -41,7 +41,7 @@ test("Today uses restrained separate surfaces in a real mobile grid, not a share
   );
   assert.match(
     read("components/Shell.tsx"),
-    /data-page=\{page\}\s+data-shell="mobile-first"/,
+    /<div[^>]*data-page=\{page\}[^>]*data-shell="mobile-first"/,
   );
   assert.match(
     read("app/core/mobile-glass.css"),

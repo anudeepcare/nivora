@@ -218,7 +218,13 @@ export async function smartScan(
           )
             return;
           const ref = after ? q.sessionClose! : q.previousClose;
-          if (!Number.isFinite(ref) || ref <= 0 || q.price <= ref / 2 || q.price >= ref * 2) return;
+          if (
+            !Number.isFinite(ref) ||
+            ref <= 0 ||
+            q.price <= ref / 2 ||
+            q.price >= ref * 2
+          )
+            return;
           if (!crypto && held.has(symbol))
             prices.set(symbol, held.get(symbol)! * q.price);
           const at = (state.entries[symbol] ??= {});

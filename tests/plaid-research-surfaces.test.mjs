@@ -6,7 +6,7 @@ test("Research owns a scoped layered surface without altering compact mobile ide
   const source = read("components/Research.tsx");
   assert.match(source, /plaidResearch\.root/);
   for (const component of [
-    "ReferenceAtlas",
+    "CleanResearchOverview",
     "ValueStudio",
     "TechnicalPicture",
     "DcaResearch",

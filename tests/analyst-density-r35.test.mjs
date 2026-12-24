@@ -22,5 +22,6 @@ test("separate target model evidence retains source note without a standalone pr
     read("Research.tsx"),
     /Separate source coverage and reporting periods/,
   );
-  assert.match(view, /aria-selected=\{active === index\}/);
+  assert.match(view, /aria-label="Annual estimates"/);
+  assert.doesNotMatch(view, /aria-selected=|role="tablist"/);
 });

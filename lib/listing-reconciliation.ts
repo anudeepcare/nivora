@@ -35,6 +35,9 @@ export function listingReconciliation(r: Research): {
       shareTime = Date.parse(reported?.asOf ?? ""),
       knowledge = Date.parse(reported?.observedAt ?? ""),
       quoteTime = Date.parse(r.quote.asOf ?? "");
+    const proxy =
+      reported?.sourceField ===
+      "outstandingShares.quarterly.weightedDilutedProxy";
     const sourceValid = (() => {
       try {
         const u = new URL(reported?.sourceUrl ?? "");
@@ -59,6 +62,9 @@ export function listingReconciliation(r: Research): {
       Number.isFinite(shareTime) &&
       Number.isFinite(knowledge) &&
       shareTime <= knowledge &&
+      shareTime <= quoteTime &&
+      (!proxy ||
+        (positive(shares) && knowledge <= Date.parse(r.retrievedAt))) &&
       knowledge <= now &&
       now - shareTime <= 120 * 86400000 &&
       Number.isFinite(quoteTime) &&
@@ -75,7 +81,7 @@ export function listingReconciliation(r: Research): {
         referencePrice: r.quote.price,
         asOf: r.quote.asOf!,
         differencePct: null,
-        detail: `Calculated share bridge: ${reported.value.toLocaleString("en-US")} reported ordinary shares at ${reported.asOf}, observed ${reported.observedAt}, paired with the quote at ${r.quote.asOf}. Dates differ; subsequent issuance or buybacks may change the count. This is not market-cap reconciliation or an audit.`,
+        detail: `Calculated share bridge: ${reported.value.toLocaleString("en-US")} ${proxy ? "weighted diluted shares used only as a revenue sensitivity proxy for the period ending" : "balance-sheet shares reported for"} ${reported.asOf}, observed ${reported.observedAt}, paired with the quote at ${r.quote.asOf}. Dates differ; subsequent issuance or buybacks may change the count. This is not market-cap reconciliation or an audit.`,
       };
     return missing(
       "No qualifying dated share bridge: matching ordinary-share units, currency and a share count within 120 days are required. Conflicting counts, ADR ratios or splits need reconciliation; undated snapshots are insufficient.",

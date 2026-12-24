@@ -175,11 +175,23 @@ export default function AccumulationDesk({
                 </>
               )}
             </dl>
-            {market !== "crypto" && ["record", "funding", "deterioration", "insolvency", "growthReview", "steady"].includes(decision.explanation.code) && (
-              <p className={detail.noHistory}>
-                {decision.explanation.code === "record" ? (decision.context?.why ?? decision.headline) : decision.explanation.code === "steady" ? decision.headline : decision.explanation.detail}
-              </p>
-            )}
+            {market !== "crypto" &&
+              [
+                "record",
+                "funding",
+                "deterioration",
+                "insolvency",
+                "growthReview",
+                "steady",
+              ].includes(decision.explanation.code) && (
+                <p className={detail.noHistory}>
+                  {decision.explanation.code === "record"
+                    ? (decision.context?.why ?? decision.headline)
+                    : decision.explanation.code === "steady"
+                      ? decision.headline
+                      : decision.explanation.detail}
+                </p>
+              )}
             {activeLevel == null && (
               <p className={detail.noHistory}>
                 {chosen.reason ||

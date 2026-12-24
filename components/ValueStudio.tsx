@@ -10,11 +10,11 @@ import { latestFinancialEvidence } from "@/lib/analysis";
 import { settledPriceBars } from "@/lib/price-reference";
 import { earningsScenario, reportedCashPerShare } from "@/lib/research-summary";
 import { equityScenarioDisplay } from "@/lib/equity-scenario-display";
-import { amount, percent, dateLabel } from "@/lib/format";
+import { amount, dateLabel } from "@/lib/format";
 import { valueDesk } from "@/lib/research-desks";
 import { modelAssessment } from "@/lib/model-assessment";
 import type { Research } from "@/lib/types";
-import { AtlasSummary, ScenarioStrip } from "./CleanResearchOverview";
+import { ScenarioStrip, type PriceStress } from "./CleanResearchOverview";
 import { MiniChart } from "./Charts";
 import layout from "./ValueStudio.module.css";
 const FundedScenarios = dynamic(() => import("./FundedScenarios"), {
@@ -23,10 +23,12 @@ const FundedScenarios = dynamic(() => import("./FundedScenarios"), {
 const labels = ["Bear", "Base", "Bull"];
 export default function ValueStudio({
   research: r,
+  move,
+  onMove,
 }: {
   research: Research;
   preview?: boolean;
-}) {
+} & PriceStress) {
   const m = useMemo(() => atlasV2(r), [r]);
   const display = useMemo(() => equityScenarioDisplay(r, m), [r, m]);
   const desk = useMemo(() => valueDesk(r), [r]);
@@ -51,97 +53,128 @@ export default function ValueStudio({
   );
   const [funding, setFunding] = useState(false);
   const currency = r.quote.currency;
+  if (r.company.assetType === "crypto")
+    return <p role="status">Equity multiples do not apply to crypto assets.</p>;
+  const observed = desk.metrics.filter((metric) => metric.value !== null);
   return (
     <div className={layout.studio}>
-      <section className={layout.panel}>
+      <section className={`${layout.panel} ${layout.valuationLead}`}>
         <header>
           <div>
-            <h2>Atlas valuation</h2>
+            <h2>
+              {display.basis === "atlas"
+                ? "Atlas valuation"
+                : display.basis === "analyst-band"
+                  ? "Analyst outlook"
+                  : "Scenario analysis"}
+            </h2>
             <p>
-              Present-value scenarios ·{" "}
-              {m.priceBasis === "quote" ? "dated quote" : "reference close"}{" "}
-              {amount(m.price, currency)} ·{" "}
-              {m.priceDate ? dateLabel(m.priceDate) : "No dated close"}
+              {display.reference != null && display.date ? (
+                <>
+                  Reference price {amount(display.reference, currency)} ·{" "}
+                  {dateLabel(display.date)}
+                </>
+              ) : (
+                "No dated reference price"
+              )}
             </p>
           </div>
-          <AtlasSummary research={r} model={m} />
+          {display.basis === "atlas" && <b>{m.status}</b>}
         </header>
-        <h3>{display.label}</h3>
-        <ScenarioStrip model={m} display={display} currency={currency} />
-        {display.values && display.basis !== "atlas" && (
-          <p>
-            {display.detail}
-            {display.reference != null &&
-            display.date &&
-            (display.reference !== m.price || display.date !== m.priceDate)
-              ? ` Comparison: ${amount(display.reference, currency)} · ${dateLabel(display.date)}.`
-              : ""}
-          </p>
-        )}
-        {m.methods.length > 1 && (
-          <div className={layout.scroll}>
-            <table>
-              <thead>
-                <tr>
-                  <th>Method</th>
-                  {labels.map((l) => (
-                    <th key={l}>{l}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {m.methods.map((method) => (
-                  <tr key={method.name}>
-                    <th scope="row">{method.name}</th>
-                    {method.values.map((v, i) => (
-                      <td key={i}>{amount(v, currency)}</td>
+        <div className={layout.valuationBody}>
+          <div className={layout.scenarios}>
+            <h3>{display.values ? display.label : "Available evidence"}</h3>
+            <ScenarioStrip
+              research={r}
+              model={m}
+              display={display}
+              move={move}
+              onMove={onMove}
+              currency={currency}
+            />
+            {display.values && display.basis !== "atlas" && (
+              <p>{display.detail}</p>
+            )}
+            {m.methods.length > 1 && (
+              <div className={layout.scroll}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Method</th>
+                      {labels.map((l) => (
+                        <th key={l}>{l}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {m.methods.map((method) => (
+                      <tr key={method.name}>
+                        <th scope="row">{method.name}</th>
+                        {method.values.map((v, i) => (
+                          <td key={i}>{amount(v, currency)}</td>
+                        ))}
+                      </tr>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-        )}
-        <section
-          className={layout.modelEvidence}
-          aria-label="Model calculation and limitations"
-        >
-          <h3>How Atlas calculated this</h3>
-          <p>
-            Model values are conditional estimates, not price forecasts. Analyst
-            consensus is displayed in Forecasts, independent of Atlas.
-          </p>
-          {m.methods.map((method) => (
-            <p key={method.name}>
-              <b>{method.name}: </b>
-              {method.inputs}
-            </p>
-          ))}
-          {m.reasons.map((reason) => (
-            <p key={reason}>{reason}</p>
-          ))}
-        </section>
+          <section
+            className={layout.modelEvidence}
+            aria-label="Model calculation and limitations"
+          >
+            <h3>
+              {display.basis === "atlas"
+                ? "Model assumptions"
+                : "Atlas model coverage"}
+            </h3>
+            {display.basis === "atlas" ? (
+              <p>
+                Conditional present values use the assumptions below. Analyst
+                opinions are shown in Forecasts.
+              </p>
+            ) : (
+              <p>
+                Atlas could not establish an independent fair value from the
+                available evidence.
+              </p>
+            )}
+            {m.methods.map((method) => (
+              <p key={method.name}>
+                <b>{method.name}: </b>
+                {method.inputs}
+              </p>
+            ))}
+            {m.reasons
+              .filter((reason) => reason !== display.detail)
+              .map((reason) => (
+                <p key={reason}>{reason}</p>
+              ))}
+          </section>
+        </div>
       </section>
       <section className={layout.panel}>
         <header>
           <div>
             <h2>Market pricing</h2>
             <p>
-              Provider-reported multiples; the observation date may differ from
-              the closing price.
+              {observed.length
+                ? "Reported multiples may use a different observation date from the closing price."
+                : "Market multiples not supplied; missing values are not zero."}
             </p>
           </div>
         </header>
         <div className={layout.ratios}>
-          {desk.metrics.map((metric) => (
-            <div key={metric.key}>
+          {observed.map((metric) => (
+            <div key={metric.key} data-tone="neutral">
               <span>{metric.label}</span>
               <b>
                 {metric.value == null
                   ? "—"
                   : metric.unit === "ratio"
                     ? metric.value.toFixed(1) + "×"
-                    : percent(metric.value)}
+                    : metric.value.toFixed(2) + "%"}
               </b>
               <small className={layout.metricNote}>{metric.note}</small>
             </div>
@@ -157,6 +190,7 @@ export default function ValueStudio({
             </p>
             <div className={layout.history}>
               <MiniChart
+                ariaLabel="Historical price to earnings multiple by reporting period"
                 values={historic.map((x) => x.multiple)}
                 labels={historic.map((x) => x.period.slice(0, 7))}
                 color="teal"
@@ -188,12 +222,7 @@ export default function ValueStudio({
           </>
         )}
       </section>
-      <section className={layout.panel}>
-        <details>
-          <summary>Explore your own valuation assumptions</summary>
-          <ProjectionCalculator research={r} />
-        </details>
-      </section>
+      <ProjectionCalculator key={r.company.symbol} research={r} />
       <section className={layout.panel}>
         <details onToggle={(e) => setFunding(e.currentTarget.open)}>
           <summary>Funding, capital expenditure and dilution scenarios</summary>
@@ -229,6 +258,7 @@ function ProjectionCalculator({ research: r }: { research: Research }) {
   const reported =
     kind === "earnings" ? p?.eps : reportedCashPerShare(r, p).cash;
   const valid =
+    +start > 0 &&
     [start, years, growth, multiple, discount, dilution].every(
       (x) => x.trim() && Number.isFinite(Number(x)),
     ) &&
@@ -261,8 +291,7 @@ function ProjectionCalculator({ research: r }: { research: Research }) {
         <div>
           <h2>Projection calculator</h2>
           <p>
-            Explore your own assumptions; these results never change Atlas or
-            Pace.
+            Your assumptions apply here only. Atlas and Pace stay unchanged.
           </p>
         </div>
       </header>
@@ -327,8 +356,8 @@ function ProjectionCalculator({ research: r }: { research: Research }) {
             </thead>
             <tbody>
               {values.map((v, i) => (
-                <tr key={i}>
-                  <th scope="row">{labels[i]}</th>
+                <tr key={i} data-case={labels[i].toLowerCase()}>
+                  <th scope="row">{labels[i]} scenario</th>
                   <td>{amount(v?.exitPrice, r.quote.currency)}</td>
                   <td>{amount(v?.presentValue, r.quote.currency)}</td>
                 </tr>

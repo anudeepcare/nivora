@@ -1,6 +1,6 @@
+import { conditionalProjection } from "./scenario-projection.ts";
 import type { Research } from "./types";
 import type { aurynDecision } from "./auryn-decision.ts";
-import { type Outlook } from "./outlook.ts";
 import { scenarioHeadline } from "./scenario-headline.ts";
 
 export type ScenarioCases = {
@@ -10,21 +10,10 @@ export type ScenarioCases = {
   source: string;
   kind: "model" | "analyst" | "history";
 };
-/** Stated plausibility limits for a revenue-multiple model. */
-export const REVENUE_MODEL_LIMITS = { multiple: 20, priceRatio: 3 } as const;
-/** A trailing EV/revenue multiple applied to a much larger forecast is not a usable case. */
-export function extremeRevenueModel(
-  o: Extract<Outlook, { available: true }>,
-  price: number | null | undefined,
-) {
-  return (
-    o.basis === "revenue" &&
-    (o.cases[1].multiple > REVENUE_MODEL_LIMITS.multiple ||
-      (price != null &&
-        price > 0 &&
-        o.cases[1].target > REVENUE_MODEL_LIMITS.priceRatio * price))
-  );
-}
+export {
+  REVENUE_MODEL_LIMITS,
+  extremeRevenueModel,
+} from "./scenario-projection.ts";
 /** The one bear / base / bull set for a stock, used wherever cases are shown so that
  * every panel agrees: a qualifying model first, then the named non-model headline. */
 export function scenarioCases(
@@ -55,6 +44,22 @@ export function scenarioCases(
     : null;
   if (valuationCases) return valuationCases;
   if (options.fundamentalsOnly) return null;
+  const projection = conditionalProjection(r);
+  if (projection) {
+    const [bear, base, bull] = projection.cases.map((c) => c.target);
+    return {
+      bear,
+      base,
+      bull,
+      source:
+        projection.basis === "revenue"
+          ? "Conditional revenue sensitivity"
+          : projection.multipleSource === "price-implied"
+            ? "Price-anchored earnings sensitivity"
+            : "AURYN earnings model",
+      kind: "model",
+    };
+  }
   if (!Array.isArray(r.history) || !Array.isArray(r.facts)) return null;
   const h = scenarioHeadline(r);
   return h

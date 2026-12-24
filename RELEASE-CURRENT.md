@@ -1,3 +1,11 @@
+# AURYN Web and PWA · R74
+
+See the [current setup and scenario guide](README.md) and [verification report](verification/r74/README.md).
+
+---
+
+## Historical project notes
+
 # Web 17
 
 See [the current release notes](START-HERE.md). Earlier notes follow for reference.

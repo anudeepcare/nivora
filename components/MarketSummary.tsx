@@ -56,10 +56,10 @@ export default function MarketSummary() {
             <p className={s.note}>
               SentiSense served this session summary at{" "}
               {marketTime(data.servedAt, false, true)}. Received{" "}
-              {marketTime(data.receivedAt, false, true)}. The server caches responses for 15
-              minutes. The loaded view may be older. Checking for updates can
-              return the same report. Coverage varies and third-party citations
-              are unverified.
+              {marketTime(data.receivedAt, false, true)}. The server caches
+              responses for 15 minutes. The loaded view may be older. Checking
+              for updates can return the same report. Coverage varies and
+              third-party citations are unverified.
             </p>
           </details>
         </>

@@ -86,7 +86,7 @@ test("Technical chart precedes interpretation and supplementary facts", () => {
   }
   // The explicit indicator view still has its original destination, but it
   // now shares the Charts & indicators primary item instead of taking a tab.
-  assert.ok(navigation.includes('["Technicals", "Charts & indicators"]'));
+  assert.ok(navigation.includes('["Technicals", "Charts"]'));
   assert.doesNotMatch(navigation, /\["Advanced",/);
   assert.match(source, /aria-label="Chart and indicator views"/);
   assert.match(source, /onClick=\{\(\) => switchTab\("Advanced"\)\}/);

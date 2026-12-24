@@ -26,5 +26,8 @@ test("allocation dial groups the priced remainder and exposes interactive weight
  assert.match(s, /aria-pressed=/);
  assert.match(s, /<circle/);
  assert.equal((s.match(/Other holdings/g)||[]).length,1);
- assert.match(read("components/PortfolioPage.tsx"), /className=\{composition.allocationList\}/);
+ const page = read("components/PortfolioPage.tsx");
+ assert.match(page, /href="#portfolio-holdings"/);
+ assert.match(page, /id="portfolio-holdings"/);
+ assert.doesNotMatch(page, /composition\.allocationList/);
 });

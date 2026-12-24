@@ -1,11 +1,18 @@
-import { atlasV2 } from "./atlas-value-v2.ts";
+import { consensusOutlook } from "./outlook.ts";
 import { targetsEstimates } from "./targets-estimates.ts";
+import { atlasV2 } from "./atlas-value-v2.ts";
+import { conditionalProjection } from "./scenario-projection.ts";
 import { scenarioResearchInput } from "./scenario-reference.ts";
 import type { Research } from "./types.ts";
 
 type Triple = [number, number, number];
 export type ScenarioDisplay = {
-  basis: "atlas" | "earnings-sensitivity" | "unavailable";
+  basis:
+    | "atlas"
+    | "earnings-sensitivity"
+    | "revenue-sensitivity"
+    | "analyst-band"
+    | "unavailable";
   values: Triple | null;
   reference: number | null;
   date: string | null;
@@ -14,7 +21,9 @@ export type ScenarioDisplay = {
 };
 function triple(values: number[]): Triple | null {
   return values.length === 3 &&
-    values.every((n) => Number.isFinite(n) && n > 0) &&
+    values.every((n) => Number.isFinite(n) && n >= 0) &&
+    values[1] > 0 &&
+    values[0] < values[2] &&
     values[0] <= values[1] &&
     values[1] <= values[2]
     ? [values[0], values[1], values[2]]
@@ -26,7 +35,7 @@ export function equityScenarioDisplay(
   r: Research,
   m = atlasV2(r),
 ): ScenarioDisplay {
-  if (m.cases) {
+  if (m.cases && triple(m.cases)) {
     return {
       basis: "atlas",
       values: m.cases,
@@ -36,26 +45,71 @@ export function equityScenarioDisplay(
       detail: m.primaryMethod ?? "Atlas model",
     };
   }
-  const forecast = targetsEstimates(r).forecast;
+  const forecast = conditionalProjection(r);
+  const proxy =
+    !r.evidence?.listingObservations &&
+    r.evidence?.reportedShareObservation?.sourceField ===
+      "outstandingShares.quarterly.weightedDilutedProxy";
   if (
-    forecast.available &&
-    forecast.basis === "earnings" &&
-    forecast.multipleSource === "reported-compatible"
+    forecast &&
+    (forecast.basis === "revenue" ||
+      forecast.multipleSource === "reported-compatible" ||
+      forecast.multipleSource === "price-implied")
   ) {
+    const input = scenarioResearchInput({ ...r, history: r.history ?? [] });
     const values = triple(forecast.cases.map((c) => c.target));
-    const comparison = scenarioResearchInput(r).quote;
     if (values)
       return {
-        basis: "earnings-sensitivity",
+        basis:
+          forecast.basis === "revenue"
+            ? "revenue-sensitivity"
+            : "earnings-sensitivity",
         values,
-        reference: comparison.price,
-        date: comparison.asOf,
-        label: "Conditional earnings scenarios",
+        reference: input.quote.price,
+        date: input.quote.asOf,
+        label:
+          forecast.basis === "revenue"
+            ? "Conditional revenue scenarios"
+            : "Conditional earnings scenarios",
         detail:
           "Fiscal year ending " +
           forecast.end +
-          " · EPS estimates × reported multiple; future price sensitivity, not fair value.",
+          " · " +
+          (forecast.basis === "revenue"
+            ? "Revenue × EV/revenue, less dated net debt, with dilution stress. " +
+              (proxy
+                ? "Uses quarterly weighted diluted shares as a proxy. "
+                : "") +
+              "Funding and capex not forecast."
+            : forecast.multipleSource === "price-implied"
+              ? "EPS × price-implied P/E with multiple stress."
+              : "EPS × compatible reported P/E with multiple stress.") +
+          " Future price sensitivity, not fair value.",
       };
+  }
+  const c = consensusOutlook(r);
+  if (
+    c?.low != null &&
+    c.high != null &&
+    c.low < c.target &&
+    c.target < c.high &&
+    Date.parse(c.asOf) <= Date.parse(r.priceObservedAt ?? r.retrievedAt) &&
+    !(Date.parse(c.asOf) < Date.parse(r.evidence?.lastSplitDate ?? ""))
+  ) {
+    const count = r.evidence?.consensus?.targetAnalysts;
+    return {
+      basis: "analyst-band",
+      values: [c.low, c.target, c.high],
+      reference: c.referenceStatus === "current" ? c.referencePrice : null,
+      date: c.referenceAsOf,
+      label: "Analyst price targets",
+      detail:
+        "Low, mean and high analyst targets" +
+        (count ? " · " + count + " analysts" : "") +
+        " · " +
+        c.asOf.slice(0, 10) +
+        ". These reflect analyst opinion. Atlas fair value is unavailable.",
+    };
   }
   return {
     basis: "unavailable",
@@ -65,4 +119,25 @@ export function equityScenarioDisplay(
     label: "Scenarios unavailable",
     detail: m.reasons[0] ?? "Model inputs need review.",
   };
+}
+
+// Preserve the native unit when a per-share conversion is unsupported.
+export function businessRange(r: Research) {
+  const now = Date.parse(r.priceObservedAt ?? r.retrievedAt);
+  for (const row of targetsEstimates(r).estimates) {
+    if (Date.parse(row.date) - now < 90 * 86400000) continue;
+    const revenue =
+      row.revenueRange && row.revenueRange.low < row.revenueRange.high
+        ? row.revenueRange
+        : null;
+    const range = revenue ?? row.epsRange;
+    if (!range || range.low === range.high) continue;
+    return {
+      metric: revenue ? "Revenue" : "EPS",
+      currency: row.currency!,
+      end: row.date,
+      values: [range.low, revenue ? row.revenue! : row.eps!, range.high],
+    };
+  }
+  return null;
 }

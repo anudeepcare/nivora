@@ -5,7 +5,7 @@ import fs from "node:fs";
 import ts from "typescript";
 import React from "react";
 import { NavigationMemory, restoreWhenReady } from "../lib/navigation.ts";
-import { mobileNavigation } from "../lib/reference-navigation.ts";
+import { desktopNavigation, mobileNavigation } from "../lib/reference-navigation.ts";
 import { settingsHref } from "../lib/settings-navigation.ts";
 
 function component(file, name, bindings) {
@@ -78,6 +78,7 @@ test("local preview has its own isolated session and never starts real account l
 
 test("switching workspace tabs restores their own position; tapping the active tab does not jump", () => {
   let path = "/portfolio",
+    query = "",
     cursor = 0,
     effect;
   const refs = [],
@@ -92,7 +93,9 @@ test("switching workspace tabs restores their own position; tapping the active t
   const icon = () => null;
   const Shell = component("components/Shell.tsx", "Shell", {
     usePathname: () => path,
-    useSearchParams: () => new URLSearchParams(),
+    useSearchParams: () => new URLSearchParams(query),
+    linkedSymbol: (path) => /^\/research\/([^/]+)$/.exec(path)?.[1] ?? null,
+    ChartSpline: icon, PanelsTopLeft: icon, CalendarDays: icon, Crown: icon,
     PanelLeftOpen: icon,
     PanelLeftClose: icon,
     useRouter: () => ({ push: () => {} }),
@@ -116,10 +119,7 @@ test("switching workspace tabs restores their own position; tapping the active t
       delay: () => () => {},
     }),
     window,
-    primary: [
-      { path: "portfolio", label: "Portfolio", icon },
-      { path: "watchlist", label: "Watchlist", icon },
-    ],
+    primary: desktopNavigation.map((entry) => ({ ...entry, icon })),
     Link: "Link",
     Logo: icon,
     ProductFooter: icon,
@@ -194,6 +194,26 @@ test("switching workspace tabs restores their own position; tapping the active t
   render();
   effect();
   assert.equal(calls.at(-1).top, 910);
+  path = "/research";
+  query = "?view=heatmap";
+  const library = render();
+  effect();
+  window.scrollY = 424;
+  const researchLinks = links(library, "/research");
+  assert.equal(researchLinks.length, 3, "header, rail and mobile dock");
+  for (const link of researchLinks) {
+    link.props.onNavigate({
+      preventDefault: () => assert.fail("Research must clear the heatmap query"),
+    });
+  }
+  query = "";
+  render();
+  effect();
+  assert.equal(calls.at(-1).top, 0);
+  query = "?view=heatmap";
+  render();
+  effect();
+  assert.equal(calls.at(-1).top, 424);
 });
 
 test('public storefront and sample bypass the account shell while research remains protected',()=>{

@@ -661,3 +661,42 @@
     overflow-wrap: anywhere;
   }
 }
+
+.chart .empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+}
+.empty progress {
+  width: min(150px, 78%);
+  height: 7px;
+  accent-color: var(--holdings-series);
+}
+.chart .excluded {
+  display: flex;
+  gap: 6px 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.excluded details {
+  flex: 1 1 195px;
+  min-width: 0;
+}
+.excluded summary {
+  cursor: pointer;
+  padding-block: 12px;
+  line-height: 1.4;
+}
+.excluded button {
+  min-height: 44px;
+}
+.excluded p {
+  color: var(--muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

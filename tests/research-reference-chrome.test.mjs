@@ -8,7 +8,7 @@ test('primary lenses remain flat icon and text tabs with a restrained selected u
  assert.match(css,/background: var\(--research-selection-mark\)/);
  assert.match(css,/--research-tab-ink: #a6b2c5/);
  assert.match(css,/font-size: 14px/);
- assert.match(read('components/Research.tsx'),/ResearchTabIcon section=\{lens.sections\[0\]\}/);
+ assert.match(read('components/Research.tsx'),/ResearchTabIcon section=\{section\}/);
 });
 test('secondary choices share one compact surface and wrap safely on phones',()=>{
  const css=read('app/core/surfaces.css').split('/* Secondary research navigation')[1];

@@ -30,7 +30,13 @@ test("The same P4 price zone explains distinct risk checks even with a high anal
   assert.equal(referenceAtlas(old).targetComparison, null);
 });
 test("An eligible entry keeps the positive assessment", () => {
-  const a = referenceAtlas(example(0.78));
+  const initial = referenceAtlas(example(0.78));
+  assert.equal(initial.actionLabels.entry, "Wait before buying");
+  assert.equal(initial.actionLabels.holding, "Hold");
+  const stronger = example(0.78);
+  for (const f of stronger.facts)
+    if (f.metric === "operatingCashFlow") f.value *= 2;
+  const a = referenceAtlas(stronger);
   assert.match(a.actionLabels.entry, /Buy/);
   assert.match(a.context.title, /checks pass/);
 });

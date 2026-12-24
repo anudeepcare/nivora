@@ -49,7 +49,7 @@ export default function AnalystRatings({
         <div>
           <span>Published rating score</span>
           <strong>{c?.rating == null ? "—" : c.rating.toFixed(2)}</strong>
-          <small>Provider scale; no scale inferred</small>
+          <small>As published</small>
         </div>
         <div>
           <span>Reported recommendations</span>
@@ -95,9 +95,7 @@ export default function AnalystRatings({
       </div>
       <p className="small muted">
         Dataset retrieved {dateLabel(r.evidence?.updatedAt || r.retrievedAt)}.
-        Rating publication dates, revision history and target ranges are not
-        supplied by this snapshot. They are not inferred. A consensus target is
-        not intrinsic fair value.
+        Counts reflect reported recommendations. Publication dates may differ.
       </p>
     </section>
   );

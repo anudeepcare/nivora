@@ -187,7 +187,10 @@ export function normalizeEodBars(
 }
 export type EodEvidence = {
   updatedAt: string | null;
-  estimateObservation?: { source: "EODHD calendar/trends"; observedAt: string };
+  estimateObservation?: {
+    source: "EODHD calendar/trends" | "SentiSense analyst estimates";
+    observedAt: string;
+  };
   /** Latest provider-reported split date; historical EPS basis must be checked. */
   lastSplitDate?: string | null;
   /** Optional field observations supplied explicitly by a source. A dataset
@@ -219,6 +222,9 @@ export type EodEvidence = {
   consensus: {
     rating: number | null;
     target: number | null;
+    targetAsOf?: string;
+    targetSource?: "SentiSense analyst consensus";
+    targetAnalysts?: number | null;
     low?: number | null;
     high?: number | null;
     strongBuy: number | null;
@@ -261,6 +267,7 @@ export type EodEvidence = {
     epsLow: number | null;
     epsHigh: number | null;
     analysts: number | null;
+    revenueAnalysts?: number | null;
   }[];
   insiders: {
     name: string;
@@ -280,6 +287,78 @@ export type EodEvidence = {
     logo: string | null;
   };
 };
+// Fundamentals may key rows by date or by index, or group them by
+// frequency. A numeric key cannot identify a fiscal period. Use the reported
+// period label or the explicit group and discard contradictory observations.
+function normalizeFundamentalTrends(
+  trends: unknown,
+  reportingCurrency: string,
+  symbol: string,
+): EodEvidence["estimates"] {
+  const rows: EodEvidence["estimates"] = [];
+  if (!trends || typeof trends !== "object") return rows;
+  const add = (raw: unknown, key: string, group: string) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+    const x = raw as Record<string, unknown>;
+    const keyEnd = /^\d{4}-\d{2}-\d{2}$/.test(key) ? key : null;
+    const end = date(x.date ?? keyEnd);
+    if (
+      !end ||
+      (keyEnd && keyEnd !== end) ||
+      (x.date != null && x.date !== end) ||
+      new Date(end).toISOString().slice(0, 10) !== end ||
+      (x.code != null && x.code !== symbol && x.code !== eodTicker(symbol))
+    )
+      return;
+    const period = text(x.period).trim();
+    const annual = /^(annual|year|yearly)$/i.test(group);
+    const quarter = /^quarter(ly)?$/i.test(group);
+    const yearLabel = /^(?:[+-]?\d+y|FY\s*\d{4})$/i.test(period);
+    const quarterLabel = /^(?:[+-]?\d+q|Q[1-4](?:\s*\d{4})?)$/i.test(period);
+    if ((annual && quarterLabel) || (quarter && yearLabel)) return;
+    const eps = numeric(x.earningsEstimateAvg);
+    const revenue = numeric(x.revenueEstimateAvg);
+    if (eps === null && revenue === null) return;
+    const analysts = numeric(x.earningsEstimateNumberOfAnalysts);
+    const revenueAnalysts = numeric(x.revenueEstimateNumberOfAnalysts);
+    rows.push({
+      date: end,
+      period: period.replace(/^FY\s+(\d{4})$/i, "FY$1"),
+      frequency:
+        annual || yearLabel
+          ? "Annual"
+          : quarter || quarterLabel
+            ? "Quarterly"
+            : "Unknown",
+      currency: text(x.currency).trim() || reportingCurrency || null,
+      revenue,
+      revenueLow: numeric(x.revenueEstimateLow),
+      revenueHigh: numeric(x.revenueEstimateHigh),
+      eps,
+      epsLow: numeric(x.earningsEstimateLow),
+      epsHigh: numeric(x.earningsEstimateHigh),
+      revenueAnalysts:
+        revenueAnalysts != null &&
+        Number.isInteger(revenueAnalysts) &&
+        revenueAnalysts > 0
+          ? revenueAnalysts
+          : null,
+      analysts:
+        analysts != null && Number.isInteger(analysts) && analysts > 0
+          ? analysts
+          : null,
+    });
+  };
+  for (const [key, value] of Object.entries(trends)) {
+    if (!value || typeof value !== "object") continue;
+    if ("date" in value || /^\d{4}-\d{2}-\d{2}$/.test(key))
+      add(value, key, key);
+    else
+      for (const [subkey, row] of Object.entries(value)) add(row, subkey, key);
+  }
+  return rows.sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /** Calendar/trends is a separate dataset, not a newer company fundamental
  * revision. Use the documented period label and exact requested listing.
  * Ambiguous duplicates are excluded rather than selecting arbitrary values. */
@@ -326,6 +405,7 @@ export function normalizeEodCalendarTrends(
     const eps = numeric(row.earningsEstimateAvg),
       revenue = numeric(row.revenueEstimateAvg);
     if (eps === null && (revenue === null || revenue < 0)) continue;
+    const revenueCount = numeric(row.revenueEstimateNumberOfAnalysts);
     const value = {
       date: end,
       period: row.period,
@@ -338,6 +418,12 @@ export function normalizeEodCalendarTrends(
       epsLow: numeric(row.earningsEstimateLow),
       epsHigh: numeric(row.earningsEstimateHigh),
       analysts: numeric(row.earningsEstimateNumberOfAnalysts),
+      revenueAnalysts:
+        revenueCount != null &&
+        Number.isInteger(revenueCount) &&
+        revenueCount > 0
+          ? revenueCount
+          : null,
     };
     const prev = rows.get(end);
     if (prev && JSON.stringify(prev) !== JSON.stringify(value))
@@ -418,6 +504,7 @@ export function normalizeEodFundamentals(
       dividends: ["dividendsPaid"],
     },
     Balance_Sheet: {
+      shares: ["commonStockSharesOutstanding"],
       assets: ["totalAssets"],
       liabilities: ["totalLiab"],
       cash: ["cashAndEquivalents", "cash"],
@@ -470,6 +557,16 @@ export function normalizeEodFundamentals(
               : null;
           if (!key && !recovered) continue;
           let value = key ? numeric(row[key])! : recovered!.value;
+          if (
+            metric === "shares" &&
+            (!Number.isSafeInteger(value) ||
+              value <= 0 ||
+              !date(row.filing_date) ||
+              filed < end ||
+              currency !== g.CurrencyCode ||
+              new Date(end).toISOString().slice(0, 10) !== end)
+          )
+            continue;
           if (["capex", "dividends"].includes(metric)) value = Math.abs(value);
           facts.push({
             id: `eodhd:${symbol}:${statement}:${frequency}:${end}:${metric}`,
@@ -499,7 +596,9 @@ export function normalizeEodFundamentals(
     }
   // EODHD documents outstandingShares as split-adjusted weighted-average diluted
   // shares; the calendar dateFormatted can differ from the company's fiscal end.
-  // Do not convert it into an instantaneous ordinary share count.
+  // Keep these separate from actual share facts. A recent, corroborated quarter
+  // is usable only as a disclosed denominator proxy for revenue stress tests.
+  let quarterlyProxy: { end: string; value: number } | undefined;
   for (const [frequency, scope] of [
     ["annual", "annual"],
     ["quarterly", "quarterly"],
@@ -522,6 +621,22 @@ export function normalizeEodFundamentals(
           : [];
       },
     );
+    if (frequency === "quarterly") {
+      // A damaged latest row must not silently select a different quarter.
+      const rows = entries(raw.outstandingShares?.quarterly);
+      const newest = candidates
+        .slice()
+        .sort((a, b) => b.end.localeCompare(a.end))[0];
+      if (
+        newest &&
+        candidates.length === rows.length &&
+        Number.isSafeInteger(newest.value) &&
+        candidates.every(
+          (x) => x.end !== newest.end || x.value === newest.value,
+        )
+      )
+        quarterlyProxy = newest;
+    }
     for (const anchor of facts.filter(
       (f) => f.metric === "revenue" && f.scope === scope,
     )) {
@@ -555,7 +670,63 @@ export function normalizeEodFundamentals(
     }
   };
   const a = raw.AnalystRatings ?? {};
+  // Issued common shares have a point-in-time basis. Never substitute weighted EPS denominators.
+  const common = facts
+    .filter((f) => f.metric === "shares")
+    .sort((a, b) => b.end.localeCompare(a.end));
+  const current = common[0];
+  const split = date(raw.SplitsDividends?.LastSplitDate);
+  const currentCount = numeric(raw.SharesStats?.SharesOutstanding);
+  const reportedShareObservation: EodEvidence["reportedShareObservation"] =
+    current &&
+    g.CountryISO === "US" &&
+    g.Type === "Common Stock" &&
+    !symbol.includes("/") &&
+    (!raw.SplitsDividends?.LastSplitDate || (split && split <= current.end)) &&
+    common.every((f) => f.end !== current.end || f.value === current.value) &&
+    (currentCount == null || Math.abs(currentCount / current.value - 1) <= 0.1)
+      ? {
+          value: current.value,
+          asOf: current.end,
+          observedAt: asOf,
+          unit: "shares",
+          shareBasis: symbol,
+          sourceUrl: eodSource,
+          securityType: "ordinary-common",
+          sourceField: "Balance_Sheet.commonStockSharesOutstanding",
+        }
+      : undefined;
+  // Never allow a rejected balance-sheet count to be bypassed by a proxy.
+  const hasBalanceCount = ["yearly", "quarterly"].some((frequency) =>
+    entries(raw.Financials?.Balance_Sheet?.[frequency]).some(
+      (row) => row.commonStockSharesOutstanding != null,
+    ),
+  );
+  const proxyObservation: EodEvidence["reportedShareObservation"] =
+    quarterlyProxy &&
+    !hasBalanceCount &&
+    g.CountryISO === "US" &&
+    g.Type === "Common Stock" &&
+    !symbol.includes("/") &&
+    currentCount != null &&
+    Math.abs(currentCount / quarterlyProxy.value - 1) <= 0.1 &&
+    Date.parse(asOf) - Date.parse(quarterlyProxy.end) <= 120 * 86400000 &&
+    (!raw.SplitsDividends?.LastSplitDate ||
+      (split && split <= quarterlyProxy.end))
+      ? {
+          value: quarterlyProxy.value,
+          asOf: quarterlyProxy.end,
+          observedAt: asOf,
+          unit: "shares",
+          shareBasis: symbol,
+          sourceUrl: eodSource,
+          securityType: "ordinary-common",
+          sourceField: "outstandingShares.quarterly.weightedDilutedProxy",
+        }
+      : undefined;
+  const observation = reportedShareObservation ?? proxyObservation;
   const evidence: EodEvidence = {
+    ...(observation ? { reportedShareObservation: observation } : {}),
     updatedAt: date(g.UpdatedAt),
     lastSplitDate: date(raw.SplitsDividends?.LastSplitDate),
     source: "EODHD",
@@ -632,36 +803,11 @@ export function normalizeEodFundamentals(
       })
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 20),
-    estimates: Object.entries(raw.Earnings?.Trend ?? {})
-      .flatMap(([frequency, data]) =>
-        (date((data as any)?.date) ? [data] : entries(data))
-          .filter((x: any) => date(x.date))
-          .map((x: any) => ({
-            date: x.date,
-            period: text(x.period),
-            frequency: /annual|year/i.test(frequency)
-              ? "Annual"
-              : date(frequency)
-                ? /^(?:[+-]?\d+y|FY\d{4})$/i.test(text(x.period))
-                  ? "Annual"
-                  : /^[+-]?\d+q$/i.test(text(x.period))
-                    ? "Quarterly"
-                    : "Unknown"
-                : frequency,
-            currency:
-              text(x.currency) ||
-              text(raw.Financials?.Income_Statement?.currency_symbol) ||
-              null,
-            revenue: numeric(x.revenueEstimateAvg),
-            revenueLow: numeric(x.revenueEstimateLow),
-            revenueHigh: numeric(x.revenueEstimateHigh),
-            eps: numeric(x.earningsEstimateAvg),
-            epsLow: numeric(x.earningsEstimateLow),
-            epsHigh: numeric(x.earningsEstimateHigh),
-            analysts: numeric(x.earningsEstimateNumberOfAnalysts),
-          })),
-      )
-      .sort((a, b) => a.date.localeCompare(b.date)),
+    estimates: normalizeFundamentalTrends(
+      raw.Earnings?.Trend,
+      text(raw.Financials?.Income_Statement?.currency_symbol),
+      symbol,
+    ),
     insiders: entries(raw.InsiderTransactions)
       .filter(
         (x) =>

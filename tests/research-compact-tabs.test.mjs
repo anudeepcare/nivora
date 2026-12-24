@@ -77,7 +77,7 @@ test("Research secondary view controls share the style without changing the main
   const source = readFileSync("components/Research.tsx", "utf8");
   assert.match(
     source,
-    /className=\{cockpit.lenses\}\s+aria-label="Research sections"/,
+    /className=\{clean.nav\}\s+aria-label="Research sections"/,
   );
 });
 

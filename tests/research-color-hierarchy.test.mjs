@@ -30,7 +30,7 @@ test('radar categories match row bars and preserve missing scores',()=>{
 test('primary research lenses use flat icon and text tabs with selection and keyboard focus',()=>{
  const source=read('components/Research.tsx');
  assert.match(source,/data-active-lens=/);
- assert.match(source,/ResearchTabIcon section=\{lens.sections\[0\]\}/);
+ assert.match(source,/ResearchTabIcon section=\{section\}/);
  const css=read('components/ReferenceCockpit.module.css');
  assert.match(css,/font-weight: 500/);assert.match(css,/min-height: 44px/);
  assert.match(css,/button\[aria-current="page"\]::after/);assert.match(css,/outline: 2px/);

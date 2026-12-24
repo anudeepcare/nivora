@@ -319,3 +319,12 @@ test("a complete quote-currency balance pair is not blocked by another reporting
   );
   assert.equal(researchOutlook(r).available, true);
 });
+
+test("qualified infrastructure cases are visible in the shared presentation even without Atlas fair value", async () => {
+  const { equityScenarioDisplay } = await import("../lib/equity-scenario-display.ts");
+  const r = input("IREN");
+  const display = equityScenarioDisplay(r, {cases:null, price:50, priceDate:"2026-10-16", reasons:["Funding model not established"]});
+  assert.equal(display.basis,"revenue-sensitivity");
+  assert.equal(display.values.length,3);
+  assert.match(display.detail,/not fair value/i);
+});

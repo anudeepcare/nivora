@@ -1,3 +1,4 @@
+import { conditionalProjection } from "./scenario-projection.ts";
 import { currentPace } from "./current-pace.ts";
 import { scenarioHeadline } from "./scenario-headline.ts";
 import { consensusOutlook } from "./outlook.ts";
@@ -66,14 +67,25 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
   const decision = aurynDecision(research, { now: Date.parse(observedAt) });
   const model = decision.atlas;
   const tones = ["orange", "cyan", "violet"];
-  const cases = model.cases
-    ? model.cases.map((value, index) => ({
-        label: ["Bear", "Base", "Bull"][index],
-        value,
-        annual: null,
+  const projection =
+    !model.cases || fiscalEnd
+      ? conditionalProjection(research, fiscalEnd)
+      : null;
+  const cases = projection
+    ? projection.cases.map((c, index) => ({
+        label: c.name,
+        value: c.target,
+        annual: c.annual,
         tone: tones[index],
       }))
-    : [];
+    : model.cases
+      ? model.cases.map((value, index) => ({
+          label: ["Bear", "Base", "Bull"][index],
+          value,
+          annual: null,
+          tone: tones[index],
+        }))
+      : [];
   // Mirror Scenarios' existing historical fallback without passing it off as
   // a model. Published targets are a separate reference, never model inputs.
   const fallback =
@@ -115,15 +127,30 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
             currency: research.quote.currency,
           }
         : null;
-  const outcome = {
-    currency: model.currency,
-    method: model.cases ? "Atlas present value" : "Model range unavailable",
-    caveat: model.cases
-      ? model.methods.map((m) => m.inputs).join(" ")
-      : (model.reasons[0] ?? "Qualified model inputs are missing."),
-    asOf: model.priceDate,
-    end: null,
-  };
+  const outcome = projection
+    ? {
+        currency: projection.currency,
+        method:
+          projection.basis === "revenue"
+            ? "Conditional revenue sensitivity"
+            : projection.multipleSource === "price-implied"
+              ? "Price-anchored earnings sensitivity"
+              : "Conditional earnings sensitivity",
+        caveat:
+          projection.caveat +
+          " These fiscal scenarios do not establish present value.",
+        asOf: projection.asOf,
+        end: projection.end,
+      }
+    : {
+        currency: model.currency,
+        method: model.cases ? "Atlas present value" : "Model range unavailable",
+        caveat: model.cases
+          ? model.methods.map((m) => m.inputs).join(" ")
+          : (model.reasons[0] ?? "Qualified model inputs are missing."),
+        asOf: model.priceDate,
+        end: null,
+      };
   const signals: AtlasSignal[] = [
     {
       label: "Business",
@@ -233,7 +260,7 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
     cases,
     reference: decision.reference,
     referenceRange,
-    horizon: null,
+    horizon: projection?.years ?? null,
     model,
     outcome,
   };

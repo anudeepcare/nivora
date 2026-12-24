@@ -59,12 +59,12 @@ export function tileLayout(items: Tile[], width = 100, height = 100): Rect[] {
   return split(nodes, 0, 0, width, height);
 }
 function color(move: number | null) {
-  if (move == null || !Number.isFinite(move)) return "#66717c";
-  if (move === 0) return "#526978";
+  if (move == null || !Number.isFinite(move)) return "#686e7c";
+  if (move === 0) return "#3e5068";
   const strength = Math.min(1, Math.abs(move) / 4);
   return move > 0
-    ? `hsl(162 57% ${37 - strength * 9}%)`
-    : `hsl(349 57% ${40 - strength * 9}%)`;
+    ? `hsl(163 70% ${33 - strength * 12}%)`
+    : `hsl(348 60% ${47 - strength * 15}%)`;
 }
 export default function StudioHeatmap() {
   const { workspace, demo } = useProduct();
@@ -74,6 +74,7 @@ export default function StudioHeatmap() {
   const [period, setPeriod] = useState("day");
   const [size, setSize] = useState("equal");
   const [result, setResult] = useState<Result | null>(null);
+  const [inspected, setInspected] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function load() {
@@ -103,21 +104,37 @@ export default function StudioHeatmap() {
         sector: "Returned market screen",
         date: r.priceAsOf ? new Date(r.priceAsOf).toISOString() : null,
       }));
+    const quantities = new Map<string, number>();
+    if (scope === "portfolio") {
+      for (const p of workspace?.positions ?? [])
+        if (p.assetType !== "cash" && p.quantity > 0)
+          quantities.set(
+            p.symbol,
+            (quantities.get(p.symbol) ?? 0) + p.quantity,
+          );
+    }
     const source =
       scope === "portfolio"
-        ? workspace?.positions
-            .filter((p) => p.assetType !== "cash" && p.quantity > 0)
-            .map((p) => p.symbol)
+        ? Array.from(quantities.keys())
         : workspace?.watchlist.map((w) => w.symbol);
     return Array.from(new Set(source ?? [])).map((symbol) => ({
       symbol,
       move: visibleMove(symbol, quotes.data[symbol]?.quote) ?? null,
-      size: 1,
+      size:
+        size === "position" && scope === "portfolio"
+          ? quotes.data[symbol]?.quote?.currency === "USD"
+            ? (quantities.get(symbol) ?? 0) *
+              (quotes.data[symbol]?.quote?.price ?? 0)
+            : null
+          : 1,
       sector: quotes.data[symbol]?.company?.sector ?? "Unclassified",
       date: quotes.data[symbol]?.quote?.asOf ?? null,
     }));
   }, [scope, period, size, result, workspace, quotes.data]);
-  const valid = tiles.filter((t) => t.size != null && t.size > 0);
+  const valid = tiles.filter(
+    (t) => t.size != null && Number.isFinite(t.size) && t.size > 0,
+  );
+  const inspectedTile = valid.find((t) => t.symbol === inspected);
   const groups = Array.from(new Set(valid.map((t) => t.sector))).sort();
   const observed = tiles.filter(
     (t) => t.move != null && Number.isFinite(t.move),
@@ -130,7 +147,12 @@ export default function StudioHeatmap() {
       <header>
         <div>
           <h2>Heatmap</h2>
-          <p>Compare observed price changes across a defined universe.</p>
+          <p>
+            {scope === "market"
+              ? "Companies valued at $10B or more"
+              : "Daily changes by sector"}{" "}
+            · Open a tile for research
+          </p>
         </div>
       </header>
       <div className={styles.toolbar}>
@@ -145,7 +167,9 @@ export default function StudioHeatmap() {
               key={value}
               aria-pressed={scope === value}
               onClick={() => {
+                setInspected("");
                 setScope(value);
+                if (value === "market" && !result && !demo) void load();
                 setPeriod("day");
                 setSize(value === "market" ? "cap" : "equal");
               }}
@@ -154,6 +178,28 @@ export default function StudioHeatmap() {
             </button>
           ))}
         </div>
+        {scope === "portfolio" && (
+          <div
+            className={styles.controlGroup}
+            role="group"
+            aria-label="Portfolio tile size"
+          >
+            <button
+              type="button"
+              aria-pressed={size === "equal"}
+              onClick={() => setSize("equal")}
+            >
+              Equal size
+            </button>
+            <button
+              type="button"
+              aria-pressed={size === "position"}
+              onClick={() => setSize("position")}
+            >
+              Holding value
+            </button>
+          </div>
+        )}
         {scope === "market" && (
           <div className={styles.controls}>
             <div
@@ -197,7 +243,7 @@ export default function StudioHeatmap() {
           </div>
         )}
       </div>
-      {scope === "market" && (
+      {scope === "market" && !demo && (
         <div className={styles.meta}>
           <button
             className="btn"
@@ -212,12 +258,18 @@ export default function StudioHeatmap() {
           </button>
           <span>
             {result
-              ? `${result.results.length} of ${result.matched} returned matches · ${dateLabel(result.retrievedAt)} · delayed source ${result.source}`
+              ? `${result.results.length} of ${result.matched} returned matches · ${dateLabel(result.retrievedAt)} · delayed prices`
               : "Screen companies ≥ $10B market cap; not an index membership list."}
           </span>
         </div>
       )}
-      {error && <p role="alert">{error}</p>}
+      {scope === "market" && error && <p role="alert">{error}</p>}
+      {size === "position" && (
+        <p>
+          Tile area shows the market value of priced USD holdings. Cash is
+          excluded.
+        </p>
+      )}
       {observed.length > 0 && (
         <div
           className={styles.breadth}
@@ -256,8 +308,7 @@ export default function StudioHeatmap() {
       )}
       <div className={styles.meta}>
         <span>
-          {tiles.filter((t) => t.move != null).length} of {tiles.length} with
-          price changes
+          {observed.length} of {tiles.length} with price changes
           {valid.length < tiles.length
             ? ` · ${tiles.length - valid.length} missing tile sizes`
             : ""}
@@ -268,16 +319,48 @@ export default function StudioHeatmap() {
           <i style={{ background: color(4) }} /> Gain · gray = unavailable
         </span>
       </div>
-      {scope === "market" && size === "cap" && valid.length > 0 ? (
+      {valid.length > 0 && (
+        <div className={styles.readout}>
+          {inspectedTile ? (
+            <>
+              <strong>
+                {inspectedTile.symbol} · {percent(inspectedTile.move, true)}
+              </strong>
+              <span>
+                {size === "position"
+                  ? amount(inspectedTile.size, "USD", true) + " holding value"
+                  : scope === "market" && size === "cap"
+                    ? amount(inspectedTile.size, "USD", true) + " market cap"
+                    : scope === "market"
+                      ? "Equal tiles"
+                      : inspectedTile.sector}
+              </span>
+              {inspectedTile.date && (
+                <span>{dateLabel(inspectedTile.date)}</span>
+              )}
+            </>
+          ) : (
+            <span>Hover or focus a company to inspect its data.</span>
+          )}
+        </div>
+      )}
+      {(size === "position" || (scope === "market" && size === "cap")) &&
+      valid.length > 0 ? (
         <div
           className={styles.map}
-          aria-label="Market capitalization proportional map"
+          aria-label={
+            size === "position"
+              ? "Map by holding value"
+              : "Market capitalization proportional map"
+          }
         >
           {tileLayout(valid, 100, 100).map((t) => (
             <Link
               key={t.symbol}
               href={researchLink(t.symbol, prefix)}
               className={styles.tile}
+              onFocus={() => setInspected(t.symbol)}
+              onMouseEnter={() => setInspected(t.symbol)}
               style={{
                 left: t.x + "%",
                 top: t.y + "%",
@@ -285,7 +368,7 @@ export default function StudioHeatmap() {
                 height: t.h + "%",
                 background: color(t.move),
               }}
-              aria-label={`${t.symbol} ${percent(t.move, true)}, market cap ${amount(t.size, "USD", true)}`}
+              aria-label={`${t.symbol} ${percent(t.move, true)}, ${size === "position" ? "holding value" : "market cap"} ${amount(t.size, "USD", true)}`}
               title={`${t.symbol} · ${percent(t.move, true)} · ${amount(t.size, "USD", true)} · ${t.date ?? "Date unavailable"}`}
             >
               {t.w * t.h > 40 && (
@@ -298,74 +381,94 @@ export default function StudioHeatmap() {
           ))}
         </div>
       ) : (
-        groups.map((group) => (
-          <div key={group}>
-            <h3>{group}</h3>
-            <div className={styles.equal}>
-              {valid
-                .filter((t) => t.sector === group)
-                .map((t) => (
-                  <Link
-                    key={t.symbol}
-                    href={researchLink(t.symbol, prefix)}
-                    style={{ background: color(t.move) }}
-                    title={t.date ?? "Date unavailable"}
-                  >
-                    <b>{t.symbol}</b>
-                    <span>{percent(t.move, true)}</span>
-                  </Link>
-                ))}
+        <div className={styles.sectors}>
+          {groups.map((group) => (
+            <div key={group}>
+              <h3>
+                {group === "Unclassified" && groups.length === 1
+                  ? scope === "portfolio"
+                    ? "Holdings"
+                    : "Saved companies"
+                  : group}
+              </h3>
+              <div className={styles.equal}>
+                {valid
+                  .filter((t) => t.sector === group)
+                  .map((t) => (
+                    <Link
+                      key={t.symbol}
+                      href={researchLink(t.symbol, prefix)}
+                      style={{ background: color(t.move) }}
+                      onFocus={() => setInspected(t.symbol)}
+                      onMouseEnter={() => setInspected(t.symbol)}
+                      title={t.date ?? "Date unavailable"}
+                    >
+                      <b>{t.symbol}</b>
+                      <span>{percent(t.move, true)}</span>
+                    </Link>
+                  ))}
+              </div>
             </div>
-          </div>
-        ))
+          ))}
+        </div>
       )}
-      {!valid.length && (
+      {!valid.length && !(scope === "market" && error) && (
         <p role="status">
           {scope === "market"
-            ? "Load a market screen to view returned companies."
-            : "No saved companies in this universe."}
+            ? demo
+              ? "The large-cap screen requires a connected account."
+              : busy
+                ? "Loading market data…"
+                : result
+                  ? "No matches with a usable size. Try equal tiles."
+                  : "Load a market screen to view returned companies."
+            : size === "position"
+              ? "No eligible USD prices. Select equal size to see all holdings."
+              : "No saved companies in this universe."}
         </p>
       )}
-      <details>
-        <summary>Underlying observations</summary>
-        <div className={styles.table}>
-          <table>
-            <thead>
-              <tr>
-                <th>Company</th>
-                <th>Change</th>
-                {scope === "market" && <th>Market cap</th>}
-                <th>Observation</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tiles.map((t) => (
-                <tr key={t.symbol}>
-                  <td>
-                    <Link href={researchLink(t.symbol, prefix)}>
-                      {t.symbol}
-                    </Link>
-                  </td>
-                  <td>{percent(t.move, true)}</td>
-                  {scope === "market" && (
-                    <td>
-                      {size === "cap"
-                        ? amount(t.size, "USD", true)
-                        : amount(
-                            result?.results.find((r) => r.ticker === t.symbol)
-                              ?.marketCap,
-                            "USD",
-                            true,
-                          )}
-                    </td>
-                  )}
-                  <td>{t.date ? dateLabel(t.date) : "—"}</td>
+      {tiles.length > 0 && (
+        <details>
+          <summary>Underlying observations</summary>
+          <div className={styles.table}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Change</th>
+                  {scope === "market" && <th>Market cap</th>}
+                  <th>Observation</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+              </thead>
+              <tbody>
+                {tiles.map((t) => (
+                  <tr key={t.symbol}>
+                    <td>
+                      <Link href={researchLink(t.symbol, prefix)}>
+                        {t.symbol}
+                      </Link>
+                    </td>
+                    <td>{percent(t.move, true)}</td>
+                    {scope === "market" && (
+                      <td>
+                        {size === "cap"
+                          ? amount(t.size, "USD", true)
+                          : amount(
+                              result?.results.find((r) => r.ticker === t.symbol)
+                                ?.marketCap,
+                              "USD",
+                              true,
+                            )}
+                      </td>
+                    )}
+                    <td>{t.date ? dateLabel(t.date) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
     </section>
   );
 }

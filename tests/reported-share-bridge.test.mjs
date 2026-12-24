@@ -1,3 +1,4 @@
+import { equityScenarioDisplay } from "../lib/equity-scenario-display.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeEodFundamentals } from "../lib/eodhd-normalize.ts";
@@ -164,5 +165,64 @@ test("synthetic IREN HIMS CIFR NBIS normalize dated shares into automatic revenu
     assert.equal(result.basis, "revenue");
     assert.equal(result.cases.length, 3);
     assert.match(result.caveat, /Dates differ/);
+    assert.match(result.caveat, /weighted diluted shares.*proxy/);
+    const display = equityScenarioDisplay(r);
+    assert.equal(display.basis, "revenue-sensitivity");
+    assert.match(display.detail, /weighted diluted shares as a proxy/);
+    assert.deepEqual(
+      display.values,
+      result.cases.map((c) => c.target),
+    );
+  }
+});
+test("balance sheet bridge rejects conflicting, split-affected and undated counts", () => {
+  for (const mutate of [
+    (p) => (p.SplitsDividends = { LastSplitDate: "2026-10-12" }),
+    (p) => delete p.Financials.Balance_Sheet.quarterly.q.filing_date,
+    (p) =>
+      (p.Financials.Balance_Sheet.yearly = {
+        a: {
+          ...p.Financials.Balance_Sheet.quarterly.q,
+          commonStockSharesOutstanding: 98000000,
+        },
+      }),
+    (p) => (p.General.CountryISO = "AU"),
+    (p) => (p.SharesStats.SharesOutstanding = 1000000),
+  ]) {
+    const p = raw();
+    p.Financials.Balance_Sheet = {
+      currency_symbol: "USD",
+      quarterly: {
+        q: {
+          date: "2026-09-30",
+          filing_date: "2026-11-01",
+          commonStockSharesOutstanding: 100000000,
+        },
+      },
+    };
+    mutate(p);
+    assert.equal(report(p).evidence.reportedShareObservation, undefined);
+  }
+});
+
+test("quarterly diluted proxy requires corroboration, consistent units and a unique latest observation", () => {
+  for (const mutate of [
+    (p) => delete p.SharesStats,
+    (p) =>
+      (p.outstandingShares.quarterly.alternate = {
+        ...p.outstandingShares.quarterly.q,
+        shares: 99000000,
+        sharesMln: "99",
+      }),
+    (p) =>
+      (p.outstandingShares.quarterly.invalid = {
+        ...p.outstandingShares.quarterly.q,
+        dateFormatted: "2026-12-31",
+      }),
+    (p) => (p.outstandingShares.quarterly.q.sharesMln = "101"),
+  ]) {
+    const p = raw();
+    mutate(p);
+    assert.equal(report(p).evidence.reportedShareObservation, undefined);
   }
 });

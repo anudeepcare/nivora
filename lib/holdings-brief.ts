@@ -52,9 +52,18 @@ export function holdingsContext(
     if (cash || q.stale) continue;
     const close = p.assetType === "crypto" ? null : q.previousClose;
     if (close != null && (!Number.isFinite(close) || close <= 0)) continue;
-    const change = close == null ? q.changePct : (q.price! - close) * 100 / close;
-    if (change != null && Number.isFinite(change) && change > -50 && change < 100) {
-      observedChange += close == null ? value - value / (1 + change / 100) : p.quantity * (q.price! - close);
+    const change =
+      close == null ? q.changePct : ((q.price! - close) * 100) / close;
+    if (
+      change != null &&
+      Number.isFinite(change) &&
+      change > -50 &&
+      change < 100
+    ) {
+      observedChange +=
+        close == null
+          ? value - value / (1 + change / 100)
+          : p.quantity * (q.price! - close);
       changeCovered += value;
     }
   }

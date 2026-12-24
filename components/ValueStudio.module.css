@@ -178,3 +178,101 @@
 .modelEvidence h3 {
   margin-top: 0;
 }
+
+.studio .valuationLead {
+  padding: clamp(16px, 2vw, 26px);
+  background: linear-gradient(
+    118deg,
+    color-mix(in srgb, #7863da 8%, var(--card)),
+    var(--card) 61%
+  );
+}
+.studio .valuationLead > header {
+  align-items: center;
+  margin-bottom: 20px;
+}
+.valuationBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 28px);
+  align-items: start;
+}
+.studio .valuationBody .modelEvidence {
+  margin: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.valuationBody .scenarios {
+  min-width: 0;
+}
+.studio .valuationBody h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.studio .panel p,
+.studio .panel dd,
+.studio .ratios .metricNote {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.studio .ratios {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+.studio .ratios span {
+  font-size: 14px;
+}
+.studio .ratios b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.studio .panel .controls {
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 14px;
+}
+.controls label {
+  min-width: 0;
+  font-size: 13px;
+}
+.controls input,
+.controls select {
+  font-size: 16px;
+  min-height: 44px;
+}
+.studio .history {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studio .history > * {
+  min-width: 0;
+}
+.studio .scroll {
+  max-width: 100%;
+}
+.studio .scroll [data-case="bear"] {
+  background: color-mix(in srgb, #e56373 10%, var(--card));
+}
+.studio .scroll [data-case="base"] {
+  background: color-mix(in srgb, #8c67e0 10%, var(--card));
+}
+.studio .scroll [data-case="bull"] {
+  background: color-mix(in srgb, #14a78d 10%, var(--card));
+}
+@media (max-width: 840px) {
+  .valuationBody,
+  .studio .history {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio .ratios {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .studio .scroll table {
+    min-width: 0;
+  }
+  .studio .scroll td,
+  .studio .scroll th {
+    padding-inline: 4px;
+    white-space: normal;
+  }
+}

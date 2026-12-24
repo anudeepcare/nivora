@@ -1,3 +1,60 @@
+# AURYN Web and PWA · R74
+
+Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r74`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
+
+## See the new workspace
+
+Open [the local screenshot gallery](verification/r74/screens.html) after extracting the ZIP. The gallery works without sign-in or a running server.
+
+Use Node 24.x and run these commands in the extracted project root on macOS or Linux.
+
+```sh
+npm ci
+AURYN_ENABLE_PREVIEW=true npm run dev -- --hostname 127.0.0.1
+```
+
+Open [APP research](http://127.0.0.1:3000/preview/research/APP) to see Pace and the three Atlas estimates. Try [IREN](http://127.0.0.1:3000/preview/research/IREN) to see how the interface handles gaps in the sample. Choose a move such as ±20%, then open Valuation. Both views retain that assumption. Prices and financials in local preview are illustrative. The preview disables account actions and connected feeds.
+
+The [portfolio](http://127.0.0.1:3000/preview/portfolio), [heatmap](http://127.0.0.1:3000/preview/research?view=heatmap) and [public home page](http://127.0.0.1:3000/) use the same local server. Turn preview off for connected use. See [environment setup](ENVIRONMENTS.md) for authentication, server access and account separation. No credentials are packaged.
+
+## What the cases mean
+
+Overview and Valuation share the same case selection. Read the label above the three values.
+
+1. **Atlas fair value** estimates present value when the applicable model and underlying business evidence qualify.
+2. **Conditional earnings or revenue scenarios** apply stressed multiples to eligible fiscal estimates. These values depend on assumptions. Revenue cases also account for dated net debt and the share basis.
+3. **Analyst price targets** show one complete, dated low, mean and high range when available. They stay separate from the AURYN model and the Pace decision.
+4. **Price what-if** illustrates a selected percentage move around an eligible reference close. There is no model output in this state. A missing or unsafe reference can still prevent a dollar display.
+
+The three columns never mix individual values from different methods. A preliminary contract announcement does not automatically become revenue or free cash flow. For funding-intensive businesses, EV/revenue stress alone cannot establish intrinsic value. See [model notes](verification/r74/model-notes.md).
+
+## Verify the release
+
+```sh
+npm run audit:data
+npm run lint
+npm run format:check
+node --experimental-strip-types --test --test-concurrency=5 tests/*.test.mjs
+npm run typecheck
+npm run build
+npm run test:api
+node scripts/verify-r74-archive.mjs
+node --experimental-transform-types scripts/check-r74-coverage.mjs
+```
+
+The [verification report](verification/r74/README.md) distinguishes sample data, archived observations, browser checks and live services. To measure current coverage, use an authorized server with `EODHD_API_KEY` and `SENTISENSE_API_KEY` in a private, uncommitted `.env.local` file. These two optional live checks consume provider credits. The first checks the five specified identifiers individually. The second uses all 50 archived symbols.
+
+```sh
+node --experimental-transform-types --env-file=.env.local scripts/check-r74-coverage.mjs --live SOFI IREN NBIS FPS FOS
+node --experimental-transform-types --env-file=.env.local scripts/check-r74-coverage.mjs --live
+```
+
+The live command exits nonzero on missing cases, invalid order, an inconsistent analyst comparison, an unreadable instrument or provider error. Review the method count separately. A complete set of analyst targets does not qualify as independent fair value. FOS and FPS are distinct queries and never substituted for one another.
+
+---
+
+## Historical project notes
+
 # AURYN Web 22
 
 **Before deployment** · [Set production and staging variables](ENVIRONMENTS.md) · [Configure account deletion](ACCOUNT-DELETION.md) · [iOS release checklist](APP-STORE.md)

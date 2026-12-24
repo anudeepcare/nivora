@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "typescript";
 import React from "react";
+import { desktopNavigation, mobileNavigation } from "../lib/reference-navigation.ts";
 import { NavigationMemory } from "../lib/navigation.ts";
 
 const navigation = fs.existsSync("lib/settings-navigation.ts")
@@ -78,7 +79,9 @@ function shell(
     useEffect: empty,
     NavigationMemory,
     ...navigation,
-    primary: [],
+    primary: desktopNavigation.map(entry => ({ ...entry, icon: empty })),
+    mobileNavigation, LinkProgress: empty,
+    ChartSpline: empty, PanelsTopLeft: empty, CalendarDays: empty, Crown: empty,
     window: { location },
     Link: "Link",
     AccessNotice: empty,
@@ -102,6 +105,19 @@ function shell(
   });
   return { tree: Shell({ page, children: "content" }), pushes, signOutCalls: () => signOutCalls };
 }
+test("each research tool has a direct sidebar link and a single active destination", () => {
+  for (const view of ["charts", "heatmap", "earnings", "investors"]) {
+    const { tree } = shell("research", {pathname:"/research", search:"?view="+view, hash:""});
+    const rail = nodes(tree, n => n.type === "aside" && n.props["aria-label"] === "Workspace shortcuts")[0];
+    assert.ok(rail);
+    const links = nodes(rail, n => n.type === "Link");
+    assert.deepEqual(links.filter(n => n.props["aria-current"] === "page").map(n => n.props.href), ["/research?view="+view]);
+    for (const item of desktopNavigation)
+      assert.equal(links.filter(n => n.props.href === "/"+item.path).length, 1);
+    assert.equal(links.filter(n => n.props.href === "/compare").length, 1);
+    assert.equal(nodes(rail, n => n.type === "button" && n.props["aria-label"] === "Collapse navigation").length, 1);
+  }
+});
 test("account menu retains Settings return context", () => {
   const { tree, pushes } = shell("research");
   const avatar = nodes(tree, n => n.props?.["aria-label"] === "More tools and account")[0];

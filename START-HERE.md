@@ -1,3 +1,11 @@
+# AURYN Web and PWA · R74
+
+See the [current setup and scenario guide](README.md) and [verification report](verification/r74/README.md).
+
+---
+
+## Historical project notes
+
 # AURYN Web 22
 
 **Before deployment** · [Set production and staging variables](ENVIRONMENTS.md) · [Configure account deletion](ACCOUNT-DELETION.md) · [iOS release checklist](APP-STORE.md)

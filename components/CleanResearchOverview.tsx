@@ -2,10 +2,12 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { ArrowUpRight, ChevronRight, Info } from "lucide-react";
+import { selectPriceReference } from "@/lib/price-reference";
 import { researchAccuracy } from "@/lib/research-accuracy";
 import { atlasV2 } from "@/lib/atlas-value-v2";
 import {
   equityScenarioDisplay,
+  businessRange,
   type ScenarioDisplay,
 } from "@/lib/equity-scenario-display";
 import { financialPeriods } from "@/lib/engine";
@@ -78,62 +80,161 @@ export function AtlasSummary({
     </div>
   );
 }
+export type PriceStress = { move?: number; onMove?: (move: number) => void };
+
+/** A price experiment stays local to the open company. It never feeds back
+ * into Atlas, Pace, historical return percentiles or published forecasts. */
 export function ScenarioStrip({
   model,
   display,
   currency,
   onOpen,
+  research,
+  move = 10,
+  onMove,
 }: {
   model: ReturnType<typeof atlasV2>;
   display?: ScenarioDisplay;
   currency: string;
   onOpen?: () => void;
-}) {
-  const values = display ? display.values : model.cases;
-  const reference = display ? display.reference : model.price;
-
+  research?: Research;
+} & PriceStress) {
+  const analystBand = display?.basis === "analyst-band";
+  const modelValues = display ? display.values : model.cases;
+  const selected = useMemo(
+    () =>
+      research && !modelValues && research.company.assetType === "stock"
+        ? selectPriceReference(
+            research,
+            Date.parse(research.priceObservedAt ?? research.retrievedAt),
+          )
+        : null,
+    [research, modelValues],
+  );
+  const stress =
+    selected &&
+    selected.currency === currency &&
+    selected.price > 0 &&
+    Number.isFinite(selected.price * 1.3)
+      ? selected
+      : null;
+  const nativeRange = useMemo(
+    () => (research && !modelValues ? businessRange(research) : null),
+    [research, modelValues],
+  );
+  const operating = stress ? null : nativeRange;
+  const values =
+    modelValues ??
+    (stress
+      ? [-move, 0, move].map((delta) => stress.price * (1 + delta / 100))
+      : operating?.values);
+  const reference =
+    stress?.price ?? (display ? display.reference : model.price);
   return (
     <>
-      <div
-        className={s.caseStrip}
-        aria-label={display?.label ?? "Atlas valuation scenarios"}
-      >
-        {["Bear", "Base", "Bull"].map((label, i) => {
-          const value = values?.[i];
-          const move =
-            value != null && reference && reference > 0
-              ? (value / reference - 1) * 100
-              : null;
-          return (
-            <div
-              key={label}
-              data-tone={i === 0 ? "down" : i === 2 ? "up" : "neutral"}
-            >
-              <span>{label}</span>
-              <strong>{amount(value, currency)}</strong>
-              <small
-                data-tone={
-                  move == null || move === 0
-                    ? "neutral"
-                    : move > 0
-                      ? "up"
-                      : "down"
-                }
-              >
-                {move != null ? percent(move, true) : "Not established"}
-              </small>
+      {stress && (
+        <div className={s.stressControl}>
+          <strong>Price what-if</strong>
+          {onMove ? (
+            <div role="group" aria-label="Illustrative price move">
+              {[5, 10, 20, 30].map((step) => (
+                <button
+                  key={step}
+                  type="button"
+                  aria-pressed={step === move}
+                  onClick={() => onMove(step)}
+                >
+                  ±{step}%
+                </button>
+              ))}
             </div>
-          );
-        })}
-      </div>
-      {!values && (
+          ) : (
+            <span>±{move}%</span>
+          )}
+        </div>
+      )}
+      {operating && (
+        <p className={s.riskTitle}>
+          {operating.metric} scenarios · {dateLabel(operating.end)} ·{" "}
+          {operating.currency}
+        </p>
+      )}
+      {values && (
+        <div
+          className={s.caseStrip}
+          aria-label={
+            stress
+              ? "Illustrative price sensitivity"
+              : operating
+                ? operating.metric + " estimates"
+                : (display?.label ?? "Atlas valuation scenarios")
+          }
+        >
+          {values.map((v, i) => (
+            <div key={i} data-tone={["down", "neutral", "up"][i]}>
+              <span>
+                {["Bear", "Base", "Bull"][i]}
+                {analystBand && <small> · {["Low", "Mean", "High"][i]}</small>}
+              </span>
+              <strong>
+                {amount(
+                  v,
+                  operating?.currency ?? currency,
+                  operating?.metric === "Revenue",
+                )}
+              </strong>
+              {operating ? (
+                <small>{["Analyst low", "Consensus", "Analyst high"][i]}</small>
+              ) : reference && reference > 0 ? (
+                <small
+                  data-tone={
+                    v < reference ? "down" : v > reference ? "up" : "neutral"
+                  }
+                >
+                  {percent((v / reference - 1) * 100, true)}
+                </small>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      )}
+      {stress && (
+        <p className={s.note}>
+          Illustration only. Base is the {dateLabel(stress.asOf)}{" "}
+          {stress.basis === "quote" ? "quote" : "close"}. Bear and bull apply
+          the selected move. No price forecast or fair value is implied.
+        </p>
+      )}
+      {stress && nativeRange && (
+        <div className={s.nativeRange}>
+          <b>
+            {nativeRange.metric} estimates · {dateLabel(nativeRange.end)} ·{" "}
+            {nativeRange.currency}
+          </b>
+          <dl>
+            {nativeRange.values.map((value, i) => (
+              <div key={i}>
+                <dt>{["Low", "Mean", "High"][i]}</dt>
+                <dd>
+                  {amount(
+                    value,
+                    nativeRange.currency,
+                    nativeRange.metric === "Revenue",
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      {!modelValues && (
         <div className={s.modelMissing}>
           <span>
             {display?.detail ?? model.reasons[0] ?? "Model inputs need review."}
           </span>
-          {onOpen && (
-            <button onClick={onOpen} type="button">
-              Explore assumptions <ChevronRight size={14} />
+          {onOpen && !stress && (
+            <button type="button" onClick={onOpen}>
+              Review assumptions <ChevronRight size={14} />
             </button>
           )}
         </div>
@@ -176,6 +277,8 @@ export default function CleanResearchOverview({
   asOf,
   onTab,
   onPeers,
+  move,
+  onMove,
 }: {
   research: Research;
   chart: ReactNode;
@@ -183,7 +286,7 @@ export default function CleanResearchOverview({
   fiscalEnd?: string;
   onTab: (tab: AtlasTarget) => void;
   onPeers?: () => void;
-}) {
+} & PriceStress) {
   const quality = useMemo(() => researchAccuracy(r, asOf), [r, asOf]);
   const model = useMemo(() => atlasV2(r), [r]);
   const display = useMemo(() => equityScenarioDisplay(r, model), [r, model]);
@@ -193,7 +296,9 @@ export default function CleanResearchOverview({
   const crypto = r.company.assetType === "crypto";
   const currency = r.quote.currency;
   const price = model.price ?? a.reference?.price ?? null;
-  const [period, setPeriod] = useState<"TTM" | "Quarterly" | "Annual">("TTM");
+  const [period, setPeriod] = useState<"TTM" | "Quarterly" | "Annual">(
+    quality.periodBasis === "Annual" ? "Annual" : "TTM",
+  );
   const history = useMemo(() => {
     const rows =
       period === "TTM"
@@ -228,7 +333,7 @@ export default function CleanResearchOverview({
   const multiples = e?.multiples ?? {};
   const rows = [
     [
-      quality.cap == null ? "Market cap · provider" : "Market cap",
+      quality.cap == null ? "Reported market cap" : "Market cap",
       amount(cap, currency, true),
     ],
     ["Revenue growth", percent(growth, true)],
@@ -247,7 +352,7 @@ export default function CleanResearchOverview({
     [
       positive(quality.cap) && positive(currentRevenue)
         ? "P/S"
-        : "P/S · provider",
+        : "Reported P/S",
       positive(quality.cap) && positive(currentRevenue)
         ? (quality.cap / currentRevenue).toFixed(1) + "×"
         : positive(multiples.PriceSalesTTM)
@@ -268,6 +373,18 @@ export default function CleanResearchOverview({
         : "—",
     ],
   ];
+  const netMargin = ratio(
+    quality.metrics.find((x) => x.key === "netIncome")?.value,
+    currentRevenue,
+  );
+  rows.push(
+    ["Net margin", percent(netMargin == null ? null : netMargin * 100)],
+    [
+      "FCF margin",
+      percent(quality.metrics.find((x) => x.key === "fcfMargin")?.value),
+    ],
+  );
+  const reportedMetrics = rows.filter(([, value]) => value && value !== "—");
   const analyst = quality.analyst;
   const fmt = (v: unknown, m: (typeof metrics)[number]) =>
     !finite(v)
@@ -282,7 +399,7 @@ export default function CleanResearchOverview({
           : amount(v, p?.currency ?? currency, true);
   return (
     <div className={s.root}>
-      <div className={s.mainGrid}>
+      <div className={s.mainGrid} data-decision-layout="">
         <section className={s.chartPanel} aria-label="Price history">
           {chart}
         </section>
@@ -331,71 +448,44 @@ export default function CleanResearchOverview({
           </button>
           {!crypto && (
             <>
-              <section
-                className={s.valueLead}
-                aria-label="Atlas model valuation"
-              >
-                <header>
-                  <span className={s.eyebrow}>
-                    <img
-                      src="/pace-diamond.svg"
-                      width="16"
-                      height="16"
-                      alt=""
-                    />{" "}
-                    Atlas valuation
-                  </span>
-                  <button
-                    type="button"
-                    className={s.action}
-                    onClick={() => onTab("Valuation")}
-                  >
-                    Model <ArrowUpRight size={14} />
-                  </button>
-                </header>
-                <div
-                  className={s.verdict}
-                  data-tone={
-                    model.status === "High sensitivity"
-                      ? "neutral"
-                      : model.cases && model.upside != null && model.upside > 10
-                        ? "up"
-                        : model.cases &&
-                            model.upside != null &&
-                            model.upside < -10
-                          ? "down"
-                          : "neutral"
-                  }
-                >
-                  <strong>
-                    {model.cases ? model.status : "Fair value unavailable"}
-                  </strong>
-                  {model.upside != null && (
-                    <b>
-                      {percent(model.upside, true)} <small>to fair value</small>
-                    </b>
-                  )}
-                </div>
-                <small className={s.note}>
-                  {model.priceBasis === "quote" ? "Quote" : "Close"}{" "}
-                  {amount(price, currency)} ·{" "}
-                  {model.priceDate
-                    ? dateLabel(model.priceDate)
-                    : "No dated reference"}{" "}
-                  · {model.primaryMethod ?? "Inputs need review"}
-                </small>
-              </section>
               <section className={s.scenarios} aria-label="Bear base bull">
                 <header>
                   <h2>
                     {display.basis === "atlas"
-                      ? "Atlas fair-value range"
-                      : display.label}
+                      ? "Atlas fair value"
+                      : display.values
+                        ? display.label
+                        : "Scenario explorer"}
                   </h2>
+                  <button
+                    className={s.action}
+                    type="button"
+                    onClick={() =>
+                      onTab(
+                        display.basis === "analyst-band"
+                          ? "Analysts"
+                          : "Valuation",
+                      )
+                    }
+                  >
+                    {display.basis === "analyst-band"
+                      ? "Forecasts"
+                      : "Valuation"}{" "}
+                    <ArrowUpRight size={15} />
+                  </button>
                 </header>
+                {display.basis === "atlas" && (
+                  <p className={s.modelLine}>
+                    {model.status} · {model.primaryMethod} ·{" "}
+                    {dateLabel(model.priceDate)}
+                  </p>
+                )}
                 <ScenarioStrip
+                  research={r}
                   model={model}
                   display={display}
+                  move={move}
+                  onMove={onMove}
                   currency={currency}
                   onOpen={() => onTab("Valuation")}
                 />
@@ -411,36 +501,46 @@ export default function CleanResearchOverview({
                   </small>
                 )}
               </section>
-              <button
-                type="button"
-                className={s.consensusLead}
-                onClick={() => onTab("Analysts")}
-              >
-                <span>
-                  <span className={s.eyebrow}>Analyst consensus</span>
-                  <small>
-                    {analyst?.asOf
-                      ? dateLabel(analyst.asOf)
-                      : "No dated target"}{" "}
-                    · {r.evidence?.source ?? "Provider"}
-                  </small>
-                </span>
-                <span className={s.inlineNumber}>
-                  <strong>{amount(analyst?.target, currency)}</strong>
-                  <small
-                    data-tone={
-                      analyst?.change != null && analyst.change > 0
-                        ? "up"
-                        : "neutral"
-                    }
-                  >
-                    {analyst?.change != null
-                      ? percent(analyst.change, true)
-                      : "—"}
-                  </small>
-                </span>
-                <ChevronRight size={15} />
-              </button>
+              {display.basis !== "analyst-band" && (
+                <button
+                  type="button"
+                  className={s.consensusLead}
+                  onClick={() => onTab("Analysts")}
+                >
+                  <span>
+                    <span className={s.eyebrow}>Analyst consensus</span>
+                    <small>
+                      {analyst?.asOf
+                        ? dateLabel(analyst.asOf) +
+                          (r.evidence?.consensus?.targetAnalysts
+                            ? " · " +
+                              r.evidence.consensus.targetAnalysts +
+                              " analysts"
+                            : "")
+                        : "No dated target"}{" "}
+                    </small>
+                  </span>
+                  {analyst ? (
+                    <span className={s.inlineNumber}>
+                      <strong>{amount(analyst?.target, currency)}</strong>
+                      <small
+                        data-tone={
+                          analyst?.change != null && analyst.change > 0
+                            ? "up"
+                            : "neutral"
+                        }
+                      >
+                        {analyst?.change != null
+                          ? percent(analyst.change, true)
+                          : "—"}
+                      </small>
+                    </span>
+                  ) : (
+                    <span className={s.inlineNumber}>Forecasts</span>
+                  )}
+                  <ChevronRight size={15} />
+                </button>
+              )}
             </>
           )}
         </aside>
@@ -467,7 +567,7 @@ export default function CleanResearchOverview({
           </header>
           {!crypto ? (
             <dl className={s.metricTable}>
-              {rows.map(([label, value]) => (
+              {reportedMetrics.map(([label, value]) => (
                 <div key={label}>
                   <dt>{label}</dt>
                   <dd>{value}</dd>
@@ -495,9 +595,11 @@ export default function CleanResearchOverview({
               {model.family === "infrastructure"
                 ? "Capital expenditure coverage needs filing reconciliation. "
                 : ""}
-              Multiples may be separately dated provider figures.{" "}
+              {reportedMetrics.length
+                ? "Only available metrics are shown. Multiples may have different reporting dates. "
+                : "No dated metrics available. "}
               {quality.listing.status === "conflicting"
-                ? "Share count discrepancy; market cap withheld."
+                ? "Share counts disagree, so market cap is withheld."
                 : quality.cap == null
                   ? "Market cap is not independently reconciled."
                   : ""}
@@ -533,51 +635,61 @@ export default function CleanResearchOverview({
               ))}
             </div>
           </header>
-          <div className={s.trendGrid}>
-            {metrics.map((m) => {
-              const affected =
-                (m.key === "revenue" &&
-                  quality.conflicts.includes("revenue")) ||
-                (m.key === "netIncome" &&
-                  quality.conflicts.includes("netIncome")) ||
-                (m.key === "fcf" &&
-                  quality.conflicts.some(
-                    (x) => x === "capex" || x === "operatingCashFlow",
-                  )) ||
-                (m.key === "margin" &&
-                  quality.conflicts.some(
-                    (x) => x === "operatingIncome" || x === "revenue",
-                  ));
-              const vals = history.map((row) => num(row[m.key]));
-              const last = affected ? null : vals.at(-1);
-              return (
-                <button
-                  type="button"
-                  key={m.key}
-                  className={s.trend}
-                  onClick={() => onTab("Financials")}
-                >
-                  <span>{m.label}</span>
-                  <b>{fmt(last, m)}</b>
-                  <MiniChart
-                    values={affected ? [] : vals}
-                    color={m.tone}
-                    bars={m.unit !== "pct"}
-                    labels={history.map((x) =>
-                      period === "Annual"
-                        ? x.end.slice(0, 4)
-                        : x.end.slice(2, 7),
-                    )}
-                  />
-                  {affected ? (
-                    <small>Conflicting statements</small>
-                  ) : last == null ? (
-                    <small>No data</small>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+          {history.length ? (
+            <div className={s.trendGrid}>
+              {metrics.map((m) => {
+                const affected =
+                  (m.key === "revenue" &&
+                    quality.conflicts.includes("revenue")) ||
+                  (m.key === "netIncome" &&
+                    quality.conflicts.includes("netIncome")) ||
+                  (m.key === "fcf" &&
+                    quality.conflicts.some(
+                      (x) => x === "capex" || x === "operatingCashFlow",
+                    )) ||
+                  (m.key === "margin" &&
+                    quality.conflicts.some(
+                      (x) => x === "operatingIncome" || x === "revenue",
+                    ));
+                const vals = history.map((row) => num(row[m.key]));
+                const last = affected ? null : vals.at(-1);
+                return (
+                  <button
+                    type="button"
+                    key={m.key}
+                    className={s.trend}
+                    onClick={() => onTab("Financials")}
+                  >
+                    <span>{m.label}</span>
+                    <b>{fmt(last, m)}</b>
+                    <MiniChart
+                      values={affected ? [] : vals}
+                      color={m.tone}
+                      bars={m.unit !== "pct"}
+                      labels={history.map((x) =>
+                        period === "Annual"
+                          ? x.end.slice(0, 4)
+                          : x.end.slice(2, 7),
+                      )}
+                    />
+                    {affected ? (
+                      <small>Conflicting statements</small>
+                    ) : last == null ? (
+                      <small>No data</small>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p className={s.note}>
+              No comparable{" "}
+              {period === "TTM"
+                ? "trailing twelve-month"
+                : period.toLowerCase()}{" "}
+              statements are available.
+            </p>
+          )}
         </section>
       )}
       <section className={s.contextPanel}>

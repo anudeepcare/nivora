@@ -5,8 +5,7 @@ export function GET() {
   const base = JSON.parse(
     readFileSync(join(process.cwd(), "public", "manifest.webmanifest"), "utf8"),
   );
-  return Response.json(
-    base,
-    { headers: { "Content-Type": "application/manifest+json" } },
-  );
+  return Response.json(base, {
+    headers: { "Content-Type": "application/manifest+json" },
+  });
 }

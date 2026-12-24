@@ -25,9 +25,10 @@ test('explicit selected and inactive colors exceed normal text contrast in both 
  const css=fs.readFileSync('app/core/surfaces.css','utf8');
  for(const token of ['#e9edf6','#24324a','#26344b','#e7edf8','#465064','#f7f8fc','#c4ccda','#111b2b']) assert.ok(css.includes(token));
  assert.match(css,/data-selection-navigation/);
+ assert.doesNotMatch(fs.readFileSync("components/TargetsEstimates.tsx","utf8"),/role="tablist"|data-selection-navigation/);
 });
 test('shared workspace and nested navigation opt into selection treatment',()=>{
- for(const file of ['ResearchWorkspace','Research','AdvancedResearch','SentiSensePanels','DecisionInsights','TargetsEstimates']) assert.match(fs.readFileSync(`components/${file}.tsx`,'utf8'),/data-selection-navigation/);
+ for(const file of ['ResearchWorkspace','Research','AdvancedResearch','SentiSensePanels','DecisionInsights']) assert.match(fs.readFileSync(`components/${file}.tsx`,'utf8'),/data-selection-navigation/);
 });
 
 test('selected research tabs use quiet emphasis not saturated aqua, bold or underlined text',()=>{const css=fs.readFileSync('app/core/surfaces.css','utf8');const block=css.slice(css.indexOf('/* Explicit opt-in: research view navigation'));assert.doesNotMatch(block,/#79eadc|text-decoration: underline|font-weight: 600/);assert.match(block,/font-weight: 500/);assert.match(block,/text-decoration: none/);assert.match(block,/border-color: var\(--selection-border\)/);assert.match(block,/:focus-visible/);});

@@ -23,7 +23,10 @@ export async function renderBook(book: Book) {
       String(str ?? "")
         .replace(/\s+/g, " ")
         .replaceAll("→", " to ")
-        .replaceAll("−", "-").replaceAll("≤","<=").replaceAll("≥",">=").replaceAll("≈","~"),
+        .replaceAll("−", "-")
+        .replaceAll("≤", "<=")
+        .replaceAll("≥", ">=")
+        .replaceAll("≈", "~"),
     )
       .map((c) => (supported.has(c.codePointAt(0)!) ? c : "?"))
       .join("");
@@ -121,8 +124,8 @@ export async function renderBook(book: Book) {
     page();
     if (sheet.story) {
       const lines = wrap(sheet.story.body, 480, 12);
-      const heads=wrap(sheet.story.headline,480,19,true);
-      const height = 88 + lines.length * 17 + (heads.length-1)*22;
+      const heads = wrap(sheet.story.headline, 480, 19, true);
+      const height = 88 + lines.length * 17 + (heads.length - 1) * 22;
       p!.drawRectangle({
         x: 44,
         y: 792 - y - height,
@@ -145,15 +148,23 @@ export async function renderBook(book: Book) {
         rgb(0.46, 0.95, 0.85),
         true,
       );
-      heads.forEach((h,i)=>text(h,64,y+56+i*22,19,rgb(1,1,1),true));
+      heads.forEach((h, i) =>
+        text(h, 64, y + 56 + i * 22, 19, rgb(1, 1, 1), true),
+      );
       lines.forEach((l, i) =>
-        text(l, 64, y + 81 + (heads.length-1)*22 + i * 17, 12, rgb(0.88, 0.91, 1)),
+        text(
+          l,
+          64,
+          y + 81 + (heads.length - 1) * 22 + i * 17,
+          12,
+          rgb(0.88, 0.91, 1),
+        ),
       );
       y += height + 14;
     }
     const c = sheet.chart;
     if (c && c.points.length > 1) {
-      if(y+215>720) page(true);
+      if (y + 215 > 720) page(true);
       const values = c.points.map((a) => a.y),
         hi = Math.max(...values, ...(c.bars ? [0] : [])),
         lo = Math.min(...values, ...(c.bars ? [0] : []));
@@ -193,11 +204,27 @@ export async function renderBook(book: Book) {
             height: Math.abs(Y(v) - Y(0)),
             color: v < 0 ? violet : teal,
           });
-          const tick = c.points[i].x.slice(0,c.points.length<=5 ? 9:4);
-          text(tick,x+(dx-regular.widthOfTextAtSize(clean(tick),9))/2,y+190,9,muted);
-          if(c.points.length<=5){
-            const amount=v.toLocaleString("en-US",{notation:"compact",maximumFractionDigits:2});
-            text(amount,x+(dx-bold.widthOfTextAtSize(amount,10))/2,Y(v)+(v<0?12:-5),10,ink,true);
+          const tick = c.points[i].x.slice(0, c.points.length <= 5 ? 9 : 4);
+          text(
+            tick,
+            x + (dx - regular.widthOfTextAtSize(clean(tick), 9)) / 2,
+            y + 190,
+            9,
+            muted,
+          );
+          if (c.points.length <= 5) {
+            const amount = v.toLocaleString("en-US", {
+              notation: "compact",
+              maximumFractionDigits: 2,
+            });
+            text(
+              amount,
+              x + (dx - bold.widthOfTextAtSize(amount, 10)) / 2,
+              Y(v) + (v < 0 ? 12 : -5),
+              10,
+              ink,
+              true,
+            );
           }
         } else if (i) line(x - dx, Y(values[i - 1]), x, Y(v), teal, 1.65);
       });
@@ -244,7 +271,10 @@ export async function renderBook(book: Book) {
       const block = 16 * Math.max(left.length, right.length);
       if (block < 520 && y + block > 733) page(true);
       for (let j = 0; j < Math.max(left.length, right.length); j++) {
-        if (y > 718) {page(true);if(j>0 && !left[j])text("Continued",44,y,10,teal,true);}
+        if (y > 718) {
+          page(true);
+          if (j > 0 && !left[j]) text("Continued", 44, y, 10, teal, true);
+        }
         if (left[j]) text(left[j], 44, y, 11, teal, true);
         if (right[j]) text(right[j], 182, y, 11, ink);
         if (url && j === 0) {

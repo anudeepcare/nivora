@@ -358,6 +358,8 @@ function computeAtlasV2(r: Research) {
       : null) ??
     (!r.company.foreignListing &&
     listing.status === "available" &&
+    r.evidence?.reportedShareObservation?.sourceField !==
+      "outstandingShares.quarterly.weightedDilutedProxy" &&
     positive(listing.shares) &&
     positive(p.fcf) &&
     listing.sharesAsOf &&
@@ -366,7 +368,9 @@ function computeAtlasV2(r: Research) {
       : null);
   const denominator =
     share.cash != null
-      ? "reported ordinary shares"
+      ? r.evidence?.source === "EODHD"
+        ? "reported balance-sheet share proxy"
+        : "reported ordinary shares"
       : positive(p.weightedShares)
         ? "period-average diluted shares (proxy)"
         : "dated listing share bridge";
@@ -449,6 +453,10 @@ function computeAtlasV2(r: Research) {
   if (
     coverage.family === "operating-company" &&
     !r.company.foreignListing &&
+    // Alternate annual EPS lacks a comparable accounting-basis tag. Keep
+    // those estimates for conditional cases, outside the entry decision.
+    r.evidence?.estimateObservation?.source !==
+      "SentiSense analyst estimates" &&
     multiples.length >= 4 &&
     forecast &&
     positive(forecast.eps) &&

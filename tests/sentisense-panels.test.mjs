@@ -158,7 +158,9 @@ test("intelligence picker rerenders selected dataset, preserves labels and lazil
   assert.doesNotMatch(next, /Fund A/);
   assert.equal(h.requests.length, 2);
   assert.match(h.requests[1], /dataset=insiders/);
-  assert.match(next, /<option value="insiders" selected="">Insiders<\/option>/);
+  assert.doesNotMatch(next, /<select/);
+  assert.equal((next.match(/aria-pressed="true"/g) || []).length, 1);
+  assert.match(next, /<button[^>]+aria-pressed="true"><span[^>]*><\/span><span>Insiders<\/span><\/button>/);
 });
 test("demo does not make paid provider calls", () => {
   const h = harness();
@@ -208,12 +210,12 @@ test("shared evidence table keeps full source detail in disclosure without expan
   assert.ok(html.includes(citation));
   assert.doesNotMatch(html, /<details[^>]*open/);
 });
-test("provider identity stays in closed source details rather than panel branding", () => {
+test("provider identity stays in metadata while visible source details describe the feed", () => {
   const h = harness();
   const html = h.render({ symbol: "AAPL", group: "ownership" });
   assert.match(
     html,
-    /<details[^>]*><summary aria-label="Data source details">ⓘ(?: Source)?<\/summary><p>Source: SentiSense/,
+    /<details[^>]*><summary aria-label="Data source details">ⓘ(?: Source)?<\/summary><p data-source-ref="SentiSense">Company research feed/,
   );
   assert.doesNotMatch(html, /<details[^>]*open/);
   assert.doesNotMatch(

@@ -197,7 +197,7 @@ export function Portfolio() {
       <div data-atlas="wealth">
         <WealthStrip state={state} portfolio className={reference.snapshot} />
       </div>
-      <Coverage state={state} />
+      {(quotes.ready || quotes.error) && <Coverage state={state} />}
       <div className="studio-portfolio-first">
         <section
           id="portfolio-performance"
@@ -206,16 +206,21 @@ export function Portfolio() {
         >
           <header className="studio-head">
             <div>
-              <h2>Performance</h2>
-              <small>Current holdings at historical prices</small>
+              <h2>Holdings performance</h2>
+              <small>Price changes at current quantities</small>
             </div>
-            <a className="text-link" href="#portfolio-account-history">
-              Actual account history <ArrowUpRight size={14} />
-            </a>
+            {!state.demo && (
+              <a className="text-link" href="#portfolio-account-history">
+                Actual account history <ArrowUpRight size={14} />
+              </a>
+            )}
           </header>
           <ApprovedPortfolioChart
             positions={positions}
             quotes={quotes.data}
+            awaitingQuotes={
+              !quotes.ready && !quotes.error && !!positions.length
+            }
             compact
           />
         </section>
@@ -228,64 +233,28 @@ export function Portfolio() {
           <section className="portfolio-allocation-panel">
             <SectionHead
               title="Allocation"
-              subtitle="Priced investments only · excludes cash"
+              subtitle="Share of priced investments · excludes cash"
             />
-            {model.allocations.length ? (
+            {!quotes.ready && !quotes.error && positions.length ? (
+              <p role="status">Calculating weights…</p>
+            ) : model.allocations.length ? (
               <>
                 <AllocationDial items={model.allocations} />
-                <div className={composition.allocationList}>
-                  {model.allocations.map((a, index) => (
-                    <Link
-                      key={a.symbol}
-                      href={researchLink(a.symbol, prefix)}
-                      className={composition.weightRow}
-                    >
-                      <i
-                        aria-hidden="true"
-                        style={{
-                          width: a.weight + "%",
-                          background:
-                            [
-                              "var(--portfolio-basket)",
-                              "var(--portfolio-spy)",
-                              "var(--portfolio-qqq)",
-                            ][index] ?? "var(--muted)",
-                        }}
-                      />
-                      <span>
-                        <i
-                          style={{
-                            background:
-                              [
-                                "var(--portfolio-basket)",
-                                "var(--portfolio-spy)",
-                                "var(--portfolio-qqq)",
-                              ][index] ?? "var(--muted)",
-                          }}
-                        />
-                        {a.symbol}
-                      </span>
-                      <strong>{percent(a.weight)}</strong>
-                    </Link>
-                  ))}
-                </div>
-                <div className={composition.concentration}>
-                  <span>
-                    {model.allocations.length >= 3
-                      ? "Top 3 concentration"
-                      : "Largest holdings share"}
-                  </span>
-                  <strong>
-                    {percent(
-                      model.allocations
-                        .slice(0, 3)
-                        .reduce((sum, a) => sum + a.weight, 0),
-                    )}
-                  </strong>
-                  <small>
-                    Share of priced investments; unpriced holdings excluded.
-                  </small>
-                </div>
+                <a href="#portfolio-holdings" className="text-link">
+                  View all {model.allocations.length} weights in holdings ↓
+                </a>
+                {model.allocations.length > 3 && (
+                  <div className={composition.concentration}>
+                    <span>Top 3 concentration</span>
+                    <strong>
+                      {percent(
+                        model.allocations
+                          .slice(0, 3)
+                          .reduce((sum, a) => sum + a.weight, 0),
+                      )}
+                    </strong>
+                  </div>
+                )}
               </>
             ) : (
               <Empty title="See how your holdings fit together">
@@ -486,17 +455,23 @@ export function Portfolio() {
           </div>
         </section>
       </div>
-      <section
-        id="portfolio-account-history"
-        className={reference.history}
-        aria-label="Actual account history"
+      {!state.demo && (
+        <section
+          id="portfolio-account-history"
+          className={reference.history}
+          aria-label="Actual account history"
+        >
+          <AccountHistory
+            key={historyVersion}
+            onReviewRecords={openTransaction}
+          />
+        </section>
+      )}
+      <div
+        className={`${lensStyles.portfolioTools} ${reference.scenarios}`}
+        aria-label="Portfolio tools"
+        role="group"
       >
-        <AccountHistory
-          key={historyVersion}
-          onReviewRecords={openTransaction}
-        />
-      </section>
-      <div className={lensStyles.portfolioTools}>
         {quotes.ready && model.allocations.length > 0 && (
           <HoldingImpact
             items={model.allocations}
@@ -542,13 +517,6 @@ export function Portfolio() {
               <strong>
                 {amount(model.invested * (1 + shock / 100), "USD")}
               </strong>
-            </p>
-            <p>
-              Largest weights ·{" "}
-              {model.allocations
-                .slice(0, 5)
-                .map((x) => x.symbol + " " + x.weight.toFixed(1) + "%")
-                .join(" · ")}
             </p>
           </details>
         )}

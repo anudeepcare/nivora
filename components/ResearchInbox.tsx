@@ -128,7 +128,7 @@ export default function ResearchInbox({
   );
   const filter = filters.find((f) => f.label === scope) ?? filters[0];
   const ranked = rankedInbox(filter.rows, today, held);
-  const short = homeHighlights(filter.rows, today, held);
+  const short = homeHighlights(filter.rows, today, held).slice(0, 5);
   const highlights = expanded ? ranked : short;
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   const incomplete = notes.error || alerts.error || coverageIssue;

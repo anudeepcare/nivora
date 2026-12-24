@@ -168,14 +168,24 @@ export async function POST(
         Number.isFinite(Date.parse(date)) &&
         new Date(date).toISOString().slice(0, 10) === date &&
         date <= observedDay;
-      const cashHistory = !peer && !comparison &&
+      const cashHistory =
+        !peer &&
+        !comparison &&
         /\b(fcf|ocf|cash[ -]?flows?)\b/i.test(scope.text) &&
-        /\b(yoy|qoq|years?|ttm|trend|growth|history|historical|quarters|annual|quarter[ -]over[ -]quarter)\b/i.test(scope.text);
+        /\b(yoy|qoq|years?|ttm|trend|growth|history|historical|quarters|annual|quarter[ -]over[ -]quarter)\b/i.test(
+          scope.text,
+        );
       const evidence: Evidence[] = evidenceFor(data, cashHistory).filter(
         (fact) => validDate(fact.period) && validDate(fact.filed),
       );
       const { timing } = scope;
-      if (!cashHistory && !peer && !comparison && !topics.length && evidence.length > 32) {
+      if (
+        !cashHistory &&
+        !peer &&
+        !comparison &&
+        !topics.length &&
+        evidence.length > 32
+      ) {
         // Keep full date ranges for directly requested metrics, plus a recent cross-section.
         const direct = evidence.filter((e) => {
           const name = e.label
@@ -198,10 +208,17 @@ export async function POST(
         }
       }
       const insights: string[] = [];
-      const yearly = cashHistory && /\b(fcf|free cash flow)\b/i.test(question) &&
-        /\b(yoy|year[ -]over[ -]year|last year|year ago|prior year)\b/i.test(question) &&
-        !/\b(ttm|trailing|annual|fiscal year|forecast|20\d{2}|per share|margin)\b/i.test(question)
-        ? freeCashComparison(evidence) : undefined;
+      const yearly =
+        cashHistory &&
+        /\b(fcf|free cash flow)\b/i.test(question) &&
+        /\b(yoy|year[ -]over[ -]year|last year|year ago|prior year)\b/i.test(
+          question,
+        ) &&
+        !/\b(ttm|trailing|annual|fiscal year|forecast|20\d{2}|per share|margin)\b/i.test(
+          question,
+        )
+          ? freeCashComparison(evidence)
+          : undefined;
       if (yearly) insights.push(yearly.text);
       let move: { delta: number; currency: string } | undefined;
       if (peer && other) {
@@ -217,13 +234,11 @@ export async function POST(
               ]),
         );
         const paired = (items: Evidence[], ticker: string, prefix: string) =>
-          items
-            .slice(0, 32)
-            .map((e) => ({
-              ...e,
-              id: prefix + e.id,
-              label: ticker + " · " + e.label,
-            }));
+          items.slice(0, 32).map((e) => ({
+            ...e,
+            id: prefix + e.id,
+            label: ticker + " · " + e.label,
+          }));
         evidence.splice(
           0,
           evidence.length,
@@ -381,8 +396,16 @@ export async function POST(
         const operating = cash[0].value!;
         const ratio = operating / earnings;
         if (earnings > 0 && Number.isFinite(ratio) && Math.abs(ratio) <= 100) {
-          const pct = ratio.toLocaleString("en-US", { style: "percent", maximumFractionDigits: 2 });
-          conversion = "Quarter ended " + latest + " · Operating cash flow was " + pct + " of net income.";
+          const pct = ratio.toLocaleString("en-US", {
+            style: "percent",
+            maximumFractionDigits: 2,
+          });
+          conversion =
+            "Quarter ended " +
+            latest +
+            " · Operating cash flow was " +
+            pct +
+            " of net income.";
         }
         const gap = income[0].value! - cash[0].value!;
         const amount = Math.abs(gap).toLocaleString("en-US", {
@@ -568,32 +591,42 @@ export async function POST(
           ),
         );
         // Preserve both inputs for each quarter, including the year-ago quarter.
-        const history = cashHistory ? evidence.filter(e =>
-          /^(operatingCashFlow|capex) · .* · quarterly$/.test(e.label)
-        ).slice(0,16) : [];
-        const facts = yearly ? yearly.rows : history.length ? history : [
-          ...(peer || calculation || !relevant.length ? evidence : relevant),
-        ]
-          .sort(
-            (a, b) =>
-              Number(!!a.passage) - Number(!!b.passage) ||
-              b.period.localeCompare(a.period),
-          )
-          .filter(
-            (item, i, all) =>
-              all.findIndex(
-                (x) =>
-                  x.label
-                    .split(" · ")
-                    .slice(0, peer ? 2 : 1)
-                    .join() ===
-                  item.label
-                    .split(" · ")
-                    .slice(0, peer ? 2 : 1)
-                    .join(),
-              ) === i,
-          )
-          .slice(0, peer ? 8 : 4);
+        const history = cashHistory
+          ? evidence
+              .filter((e) =>
+                /^(operatingCashFlow|capex) · .* · quarterly$/.test(e.label),
+              )
+              .slice(0, 16)
+          : [];
+        const facts = yearly
+          ? yearly.rows
+          : history.length
+            ? history
+            : [
+                ...(peer || calculation || !relevant.length
+                  ? evidence
+                  : relevant),
+              ]
+                .sort(
+                  (a, b) =>
+                    Number(!!a.passage) - Number(!!b.passage) ||
+                    b.period.localeCompare(a.period),
+                )
+                .filter(
+                  (item, i, all) =>
+                    all.findIndex(
+                      (x) =>
+                        x.label
+                          .split(" · ")
+                          .slice(0, peer ? 2 : 1)
+                          .join() ===
+                        item.label
+                          .split(" · ")
+                          .slice(0, peer ? 2 : 1)
+                          .join(),
+                    ) === i,
+                )
+                .slice(0, peer ? 8 : 4);
         return privateJson({
           recordsOnly: true,
           insights: conversion ? [conversion, ...insights] : insights,
@@ -736,7 +769,9 @@ export async function POST(
         publicNewsSearch,
         sources: evidence.filter(
           (e) =>
-            !!conversion || yearly?.rows.some(row => row.id === e.id) || answer.claims.some((c) => c.evidenceIds.includes(e.id)) ||
+            !!conversion ||
+            yearly?.rows.some((row) => row.id === e.id) ||
+            answer.claims.some((c) => c.evidenceIds.includes(e.id)) ||
             answer.facts.some((f) => f.id === e.id),
         ),
         limitations,

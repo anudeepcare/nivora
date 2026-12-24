@@ -34,3 +34,39 @@ test("missing evidence and history fail closed", () => {
   assert.equal(display.basis, "unavailable");
   assert.equal(display.values, null);
 });
+test("observed IREN preserves all three fiscal revenue estimates when share conversion lacks evidence", async () => {
+  const { businessRange } = await import("../lib/equity-scenario-display.ts");
+  const { readFile } = await import("node:fs/promises");
+  const r = JSON.parse(
+    await readFile(
+      new URL("./fixtures/iren-observed-20261019.json", import.meta.url),
+    ),
+  );
+  assert.deepEqual(businessRange(r), {
+    metric: "Revenue",
+    end: "2027-06-30",
+    currency: "USD",
+    values: [2515000000, 2807607140, 3279000000],
+  });
+});
+test("rejects damaged Atlas triples before rendering", () => {
+  const r = {
+    ...demoData.research.MSFT,
+    facts: [],
+    evidence: undefined,
+    history: [],
+  };
+  for (const cases of [
+    [1, NaN, 3],
+    [3, 2, 1],
+    [-1, 2, 3],
+    [1, 2, Infinity],
+    [1, 2],
+    [0, 0, 0],
+  ]) {
+    assert.equal(
+      equityScenarioDisplay(r, { ...atlasV2(r), cases }).values,
+      null,
+    );
+  }
+});

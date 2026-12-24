@@ -250,46 +250,66 @@ function CalendarWindow({ days, day }: { days: number; day: string }) {
               </button>
             ))}
           </div>
-          {layout === "tiles" ? (
+          {filtered.length === 0 ? (
+            <p role="status">No matching reports in this date range.</p>
+          ) : layout === "tiles" ? (
             <div
               className={s.calendarGrid}
+              data-report-days=""
               aria-label="Reports by calendar date"
             >
-              {calendarDayGroups(
-                filtered,
-                data.windowStart,
-                data.windowEnd,
-              ).map((group) => (
-                <section className={s.dayTile} key={group.date}>
-                  <header>
-                    <strong>
-                      {new Intl.DateTimeFormat("en-US", {
-                        weekday: "short",
-                        month: "short",
-                        day: "numeric",
-                        timeZone: "UTC",
-                      }).format(new Date(group.date))}
-                    </strong>
-                    <small>{group.events.length} loaded</small>
-                  </header>
-                  {group.events.length ? (
-                    <div className={s.symbolGrid}>
-                      {group.events.map((e) => (
-                        <Link
-                          key={e.ticker + e.date}
-                          href={`/research/${encodeURIComponent(e.ticker)}?tab=News`}
-                          title={e.company + " · " + sessions[e.session]}
-                        >
-                          <b>{e.ticker}</b>
-                          <small>{sessions[e.session]}</small>
-                        </Link>
-                      ))}
-                    </div>
-                  ) : (
-                    <small>No loaded reports</small>
-                  )}
-                </section>
-              ))}
+              {calendarDayGroups(filtered, data.windowStart, data.windowEnd)
+                .filter((group) => group.events.length > 0)
+                .map((group) => (
+                  <section className={s.dayTile} key={group.date}>
+                    <header>
+                      <strong>
+                        {new Intl.DateTimeFormat("en-US", {
+                          weekday: "short",
+                          month: "short",
+                          day: "numeric",
+                          timeZone: "UTC",
+                        }).format(new Date(group.date))}
+                      </strong>
+                      <small>
+                        {group.events.length}{" "}
+                        {group.events.length === 1 ? "report" : "reports"}
+                      </small>
+                    </header>
+                    {group.events.length ? (
+                      <div className={s.symbolGrid}>
+                        {group.events.map((e) => (
+                          <Link
+                            key={e.ticker + e.date}
+                            href={`/research/${encodeURIComponent(e.ticker)}?tab=News`}
+                            title={e.company + " · " + sessions[e.session]}
+                          >
+                            <b>{e.ticker}</b>
+                            {e.eps != null && (
+                              <small>
+                                EPS est.{" "}
+                                <span className={s.metricValue}>
+                                  {figure(e.eps)}
+                                </span>
+                              </small>
+                            )}
+                            {e.revenue != null && (
+                              <small>
+                                Revenue est.{" "}
+                                <span className={s.metricValue}>
+                                  {figure(e.revenue)}
+                                </span>
+                              </small>
+                            )}
+                            <small>{sessions[e.session]}</small>
+                          </Link>
+                        ))}
+                      </div>
+                    ) : (
+                      <small>No loaded reports</small>
+                    )}
+                  </section>
+                ))}
             </div>
           ) : shown.length ? (
             <div

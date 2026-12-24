@@ -6,8 +6,10 @@ const file = "app/core/plaid-theme.css";
 const shell = fs.readFileSync("components/Shell.tsx", "utf8");
 test("signed-in shell explicitly adopts shared theme without replacing routes or controls", () => {
   assert.match(shell, /data-appearance="plaid"/);
+  assert.match(shell, /primary\.map\(\(r\)\s*=>\s*nav\(r\)\)/);
+  assert.match(shell, /primary\.map\(\(r\)\s*=>\s*nav\(r,\s*true\)\)/);
   for (const existing of [
-    "primary.map(nav)",
+    "desktopNavigation.map",
     "mobileNavigation",
     "Switch color theme",
     "Search companies and crypto",

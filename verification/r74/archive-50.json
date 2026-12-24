@@ -1,0 +1,1108 @@
+{
+  "scope": "Arithmetic replay of archived Dec 23 R67 summaries. Missing rows stay untested. This archive lacks the original annual forecast responses, daily histories and filing series needed for a fresh R74 run.",
+  "path": "verification/r67-live-provider-final-retest.json",
+  "symbols": 50,
+  "totals": {
+    "identity": {
+      "checked": 50,
+      "passed": 50,
+      "exceptions": []
+    },
+    "dailyChange": {
+      "checked": 50,
+      "passed": 50,
+      "exceptions": []
+    },
+    "timeSequence": {
+      "checked": 50,
+      "passed": 50,
+      "exceptions": []
+    },
+    "analystChange": {
+      "checked": 50,
+      "passed": 50,
+      "exceptions": []
+    },
+    "referenceClose": {
+      "checked": 50,
+      "passed": 50,
+      "exceptions": []
+    },
+    "cashFlow": {
+      "checked": 50,
+      "passed": 50,
+      "exceptions": []
+    },
+    "atlasOrder": {
+      "checked": 26,
+      "passed": 26,
+      "exceptions": []
+    },
+    "sameDisplayedCases": {
+      "checked": 26,
+      "passed": 26,
+      "exceptions": []
+    },
+    "paceComparison": {
+      "checked": 48,
+      "passed": 48,
+      "exceptions": []
+    }
+  },
+  "checks": [
+    {
+      "symbol": "IREN",
+      "observed": "2026-12-23T20:33:19.931Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "NBIS",
+      "observed": "2026-12-23T20:33:19.949Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "FPS",
+      "observed": "2026-12-23T20:33:19.956Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": null
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "NFLX",
+      "observed": "2026-12-23T20:33:19.962Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Cash-flow proxy",
+      "archivedCases": [
+        25.057828881069643,
+        75.01372707312166,
+        123.20416746354816
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "ZETA",
+      "observed": "2026-12-23T20:33:19.965Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        20.68471305293738,
+        34.346837680677346,
+        55.14221745430597
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "CIFR",
+      "observed": "2026-12-23T20:33:56.764Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "ASTS",
+      "observed": "2026-12-23T20:33:56.771Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "NOW",
+      "observed": "2026-12-23T20:33:56.775Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Cash-flow proxy",
+      "archivedCases": [
+        43.114794715578014,
+        129.12596484645542,
+        212.07091362512023
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "NVDA",
+      "observed": "2026-12-23T20:33:56.781Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        375.8425666200358,
+        578.7516727284527,
+        753.5571510061094
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "AAPL",
+      "observed": "2026-12-23T20:33:56.784Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        217.98108070904257,
+        284.06757077726,
+        342.7301252714057
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "APP",
+      "observed": "2026-12-23T20:33:46.685Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        553.7447866775934,
+        844.9302287554282,
+        1266.3413276299768
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "HIMS",
+      "observed": "2026-12-23T20:33:46.693Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "META",
+      "observed": "2026-12-23T20:33:46.698Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        562.0248051670441,
+        776.367090373841,
+        1037.123848958592
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "AMZN",
+      "observed": "2026-12-23T20:33:46.701Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        255.02110462651007,
+        334.8140021596621,
+        502.7263858960879
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "GOOGL",
+      "observed": "2026-12-23T20:33:46.705Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        239.77002273772803,
+        326.63480286063697,
+        454.40637399148034
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "TSLA",
+      "observed": "2026-12-23T20:34:03.742Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        54.00796560833051,
+        119.52886290041515,
+        248.62673921979552
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "PLTR",
+      "observed": "2026-12-23T20:34:03.744Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        151.69566721019638,
+        198.70184013783148,
+        256.60246639611034
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "VST",
+      "observed": "2026-12-23T20:34:03.747Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Combined present value",
+      "archivedCases": [
+        93.77435773138728,
+        185.5465593728003,
+        346.542525865709
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "CEG",
+      "observed": "2026-12-23T20:34:03.751Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        325.5707142810551,
+        393.4212137034719,
+        496.6989103781965
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "VRT",
+      "observed": "2026-12-23T20:34:03.754Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Combined present value",
+      "archivedCases": [
+        154.87366240816155,
+        290.37203447171316,
+        432.7560522230508
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "CRWV",
+      "observed": "2026-12-23T20:34:18.037Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": null
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "KTOS",
+      "observed": "2026-12-23T20:34:18.042Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        30.69713234777446,
+        52.42198975458447,
+        77.30765774726568
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "MP",
+      "observed": "2026-12-23T20:34:18.046Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        3.7972723473543213,
+        4.997386794028383,
+        25.006871333938527
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "OKLO",
+      "observed": "2026-12-23T20:34:18.048Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "USAR",
+      "observed": "2026-12-23T20:34:18.051Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "SE",
+      "observed": "2026-12-23T20:34:10.712Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        103.77813644795962,
+        219.35495043148126,
+        358.97377095362106
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "BABA",
+      "observed": "2026-12-23T20:34:10.717Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "SAP",
+      "observed": "2026-12-23T20:34:10.720Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "UNH",
+      "observed": "2026-12-23T20:34:10.723Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "SOFI",
+      "observed": "2026-12-23T20:34:10.726Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "PGY",
+      "observed": "2026-12-23T20:34:24.366Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "COIN",
+      "observed": "2026-12-23T20:34:24.374Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "HOOD",
+      "observed": "2026-12-23T20:34:24.379Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "PANW",
+      "observed": "2026-12-23T20:34:24.382Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "CRWD",
+      "observed": "2026-12-23T20:34:24.385Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "SNOW",
+      "observed": "2026-12-23T20:34:50.892Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "AMD",
+      "observed": "2026-12-23T20:34:50.897Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        511.97967811379243,
+        781.2632176958803,
+        1400.8173433873858
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "AVGO",
+      "observed": "2026-12-23T20:34:50.900Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        651.6646080975926,
+        833.6423708055756,
+        1051.0912770039552
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "ORCL",
+      "observed": "2026-12-23T20:34:50.903Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        155.34596307332714,
+        222.45461072087738,
+        321.3679007111536
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "CVNA",
+      "observed": "2026-12-23T20:34:50.905Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "MELI",
+      "observed": "2026-12-23T20:34:33.181Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "UBER",
+      "observed": "2026-12-23T20:34:33.185Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Combined present value",
+      "archivedCases": [
+        42.50464984849849,
+        107.20108135894549,
+        201.4111337456161
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "SHOP",
+      "observed": "2026-12-23T20:34:33.188Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        117.31426164974043,
+        174.73053699579125,
+        232.2149979054706
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "RBLX",
+      "observed": "2026-12-23T20:34:33.191Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "DIS",
+      "observed": "2026-12-23T20:34:33.194Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        123.14558403549206,
+        139.31476173590985,
+        188.4570460180257
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "JPM",
+      "observed": "2026-12-23T20:34:39.851Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "XOM",
+      "observed": "2026-12-23T20:34:39.856Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Combined present value",
+      "archivedCases": [
+        92.4160180326385,
+        245.87682236380175,
+        403.25771455614364
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "BAC",
+      "observed": "2026-12-23T20:34:39.859Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": null,
+        "sameDisplayedCases": null,
+        "paceComparison": true
+      },
+      "archivedModel": null,
+      "archivedCases": null,
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "COST",
+      "observed": "2026-12-23T20:34:39.863Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        826.7329740936992,
+        1069.4677648413447,
+        1172.6818671920764
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    },
+    {
+      "symbol": "MSFT",
+      "observed": "2026-12-23T20:34:39.866Z",
+      "fields": {
+        "identity": true,
+        "dailyChange": true,
+        "timeSequence": true,
+        "analystChange": true,
+        "referenceClose": true,
+        "cashFlow": true,
+        "atlasOrder": true,
+        "sameDisplayedCases": true,
+        "paceComparison": true
+      },
+      "archivedModel": "Earnings model",
+      "archivedCases": [
+        507.3623643360495,
+        634.7171556878965,
+        738.2518917863207
+      ],
+      "annualPeriods": 0,
+      "archivedTargetCount": 1
+    }
+  ]
+}

@@ -385,10 +385,87 @@
   color: white;
 }
 
-:global(#auryn-app) .auth.auth[data-plaid-page="access"] .main :global(.mp-auth-heading) {
+:global(#auryn-app)
+  .auth.auth[data-plaid-page="access"]
+  .main
+  :global(.mp-auth-heading) {
   text-align: center;
   margin: 0 auto 22px;
 }
-.auth .main :global(.mp-auth-heading img) {display:block;margin:0 auto 12px}
-.auth .main :global(.mp-auth-heading h1) {font-weight:700;letter-spacing:-.035em}
-.auth .main :global(.mp-auth-heading p) {font-size:15px;margin-top:6px}
+.auth .main :global(.mp-auth-heading img) {
+  display: block;
+  margin: 0 auto 12px;
+}
+.auth .main :global(.mp-auth-heading h1) {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.auth .main :global(.mp-auth-heading p) {
+  font-size: 15px;
+  margin-top: 6px;
+}
+/* Shared outer edges for the brand panel and the actual form at every desktop width. */
+@media (min-width: 901px) {
+  :global(#auryn-app)
+    main.auth.auth[data-auth-mode][data-plaid-page]
+    > section.main[aria-label] {
+    display: grid !important;
+    align-items: stretch !important;
+    grid-template-columns: minmax(0, 1fr) minmax(405px, 0.98fr) !important;
+    width: min(1080px, calc(100% - 70px)) !important;
+    margin: clamp(18px, 5vh, 60px) auto !important;
+    padding: 0 !important;
+    box-shadow: 0 22px 60px #151d3714 !important;
+    overflow: hidden;
+    border-radius: 22px;
+    gap: 0 !important;
+    background: var(--card) !important;
+  }
+  :global(#auryn-app)
+    main.auth.auth[data-auth-mode][data-plaid-page]
+    .main
+    > :is([data-access-art], :global(.mp-auth-panel)) {
+    width: 100% !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    align-self: stretch !important;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0 !important;
+    padding: clamp(28px, 3vw, 50px) !important;
+  }
+  :global(#auryn-app)
+    .auth.auth[data-auth-mode]
+    [data-access-art]
+    :global(.studio-access-artwork) {
+    position: static !important;
+    margin: 14px auto 0 !important;
+    width: min(58%, 190px) !important;
+    height: auto !important;
+  }
+  :global(#auryn-app)
+    .auth.auth[data-auth-mode]
+    [data-access-art]
+    :global(.studio-access-artwork)
+    img {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+  }
+}
+@media (max-width: 900px) {
+  :global(#auryn-app)
+    main.auth.auth[data-auth-mode][data-plaid-page]
+    > section.main[aria-label] {
+    display: block !important;
+    max-width: 480px !important;
+    margin-inline: auto !important;
+  }
+  :global(#auryn-app) .auth.auth .main [data-access-art] {
+    display: none !important;
+  }
+}

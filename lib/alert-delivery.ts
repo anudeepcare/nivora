@@ -15,7 +15,12 @@ export type WebSubscription = {
 };
 export type AlertTarget =
   | { channel: "email"; email: string; verified: boolean }
-  | { channel: "ios"; app?: "staging"; token: string; environment: "sandbox" | "production" }
+  | {
+      channel: "ios";
+      app?: "staging";
+      token: string;
+      environment: "sandbox" | "production";
+    }
   | { channel: "web"; subscription: WebSubscription };
 export type AlertMessage = {
   id: string;
@@ -140,19 +145,34 @@ function webConfig() {
 let logged = false;
 function appleSigningKey(input: string | undefined) {
   if (!input || input.length > 8192) return null;
-  const normalize = (value: string) => value.trim().replace(/^["']|["']$/g, "")
-    .replace(/\\+[rn]/g, "\n").trim();
+  const normalize = (value: string) =>
+    value
+      .trim()
+      .replace(/^["']|["']$/g, "")
+      .replace(/\\+[rn]/g, "\n")
+      .trim();
   let value = normalize(input);
   if (/^[A-Za-z0-9+/=\s_-]+$/.test(value) && !value.includes("BEGIN")) {
     const decoded = Buffer.from(value, "base64").toString("utf8");
-    if (decoded.includes("-----BEGIN PRIVATE KEY-----")) value = normalize(decoded);
+    if (decoded.includes("-----BEGIN PRIVATE KEY-----"))
+      value = normalize(decoded);
   }
-  const wrapped = /^-----BEGIN PRIVATE KEY-----([\s\S]+)-----END PRIVATE KEY-----$/.exec(value);
+  const wrapped =
+    /^-----BEGIN PRIVATE KEY-----([\s\S]+)-----END PRIVATE KEY-----$/.exec(
+      value,
+    );
   const body = (wrapped?.[1] ?? value).replace(/\s+/g, "");
   if (!/^[a-zA-Z0-9+/_-]+={0,2}$/.test(body)) return null;
   try {
-    const key = createPrivateKey({key: Buffer.from(body, "base64"), format: "der", type: "pkcs8"});
-    return key.asymmetricKeyType === "ec" && key.asymmetricKeyDetails?.namedCurve === "prime256v1" ? key : null;
+    const key = createPrivateKey({
+      key: Buffer.from(body, "base64"),
+      format: "der",
+      type: "pkcs8",
+    });
+    return key.asymmetricKeyType === "ec" &&
+      key.asymmetricKeyDetails?.namedCurve === "prime256v1"
+      ? key
+      : null;
   } catch {
     return null;
   }
@@ -160,7 +180,8 @@ function appleSigningKey(input: string | undefined) {
 function appleConfig() {
   const team = process.env.AURYN_APNS_TEAM_ID?.trim();
   const kid = process.env.AURYN_APNS_KEY_ID?.trim();
-  const topic = process.env.AURYN_APNS_TOPIC?.trim() || "com.auryninvest.companion";
+  const topic =
+    process.env.AURYN_APNS_TOPIC?.trim() || "com.auryninvest.companion";
   const key = appleSigningKey(process.env.AURYN_APNS_PRIVATE_KEY);
   if (
     !team ||
@@ -175,7 +196,9 @@ function appleConfig() {
 }
 function emailConfig() {
   const key = process.env.RESEND_API_KEY;
-  const from = (process.env.AURYN_ALERT_FROM || process.env.AURYN_SUPPORT_FROM)?.trim();
+  const from = (
+    process.env.AURYN_ALERT_FROM || process.env.AURYN_SUPPORT_FROM
+  )?.trim();
   return key && from && !/[\r\n]/.test(from) ? { key, from } : null;
 }
 export function deliveryCapabilities() {
@@ -185,15 +208,25 @@ export function deliveryCapabilities() {
   const email = enabled && !!emailConfig();
   if (!logged && process.env.VERCEL_ENV === "production") {
     logged = true;
-    console.info("Notification adapters", { enabled, ios, email,
-      teamFormat: /^[A-Z0-9]{10}$/.test(process.env.AURYN_APNS_TEAM_ID?.trim() ?? ""),
-      keyIdFormat: /^[A-Z0-9]{10}$/.test(process.env.AURYN_APNS_KEY_ID?.trim() ?? ""),
+    console.info("Notification adapters", {
+      enabled,
+      ios,
+      email,
+      teamFormat: /^[A-Z0-9]{10}$/.test(
+        process.env.AURYN_APNS_TEAM_ID?.trim() ?? "",
+      ),
+      keyIdFormat: /^[A-Z0-9]{10}$/.test(
+        process.env.AURYN_APNS_KEY_ID?.trim() ?? "",
+      ),
       keyPresent: !!process.env.AURYN_APNS_PRIVATE_KEY,
-      topicValid: !process.env.AURYN_APNS_TOPIC || process.env.AURYN_APNS_TOPIC.trim() === "com.auryninvest.companion"
+      topicValid:
+        !process.env.AURYN_APNS_TOPIC ||
+        process.env.AURYN_APNS_TOPIC.trim() === "com.auryninvest.companion",
     });
   }
   return {
-    email, ios,
+    email,
+    ios,
     web: !!vapid,
     vapid: vapid ? vapid.publicKey : "",
   };
@@ -277,21 +310,27 @@ function alertHTML(title: string, body: string) {
     title === "Daily portfolio insights" ? dailyInsights(overview) : null;
   const receipt = title === "Your email delivery check";
   const details = receipt
-    ? lines.reduce((html, line) => html + '<p style="margin:0;padding:12px 0;border-top:1px solid #a6b5ca55;font-size:15px;line-height:22px">' + escapeEmail(line) + '</p>',
-        '<p style="margin:0 0 18px">' + escapeEmail(overview) + '</p>')
+    ? lines.reduce(
+        (html, line) =>
+          html +
+          '<p style="margin:0;padding:12px 0;border-top:1px solid #a6b5ca55;font-size:15px;line-height:22px">' +
+          escapeEmail(line) +
+          "</p>",
+        '<p style="margin:0 0 18px">' + escapeEmail(overview) + "</p>",
+      )
     : main
-    ? main +
-      lines
-        .map((line) =>
-          line === "Past 24 hours"
-            ? '<h2 style="font-size:18px;margin:24px 0 10px">Past 24 hours</h2>'
-            : '<p style="font-size:15px;line-height:22px;padding:10px 0;margin:0;border-bottom:1px solid #a6b5ca55">' +
-              escapeEmail(line) +
-              "</p>",
-        )
-        .join("")
-    : null;
-  const settings = escapeEmail((site() + "/alerts"));
+      ? main +
+        lines
+          .map((line) =>
+            line === "Past 24 hours"
+              ? '<h2 style="font-size:18px;margin:24px 0 10px">Past 24 hours</h2>'
+              : '<p style="font-size:15px;line-height:22px;padding:10px 0;margin:0;border-bottom:1px solid #a6b5ca55">' +
+                escapeEmail(line) +
+                "</p>",
+          )
+          .join("")
+      : null;
+  const settings = escapeEmail(site() + "/alerts");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -358,7 +397,8 @@ async function mail(
       text: [
         title,
         body,
-        "Manage your alerts or turn off email updates at " + (site() + "/alerts"),
+        "Manage your alerts or turn off email updates at " +
+          (site() + "/alerts"),
       ].join("\n\n"),
     }),
     redirect: "manual",
@@ -478,7 +518,8 @@ function apple(
       ":method": "POST",
       ":path": "/3/device/" + target.token,
       authorization: "bearer " + jwt,
-      "apns-topic": target.app === "staging" ? config.topic + ".staging" : config.topic,
+      "apns-topic":
+        target.app === "staging" ? config.topic + ".staging" : config.topic,
       "apns-push-type": "alert",
       "apns-priority": "10",
       "apns-expiration": String(now + lifespan),
@@ -549,15 +590,42 @@ export async function deliverAlert(
   try {
     if (target.channel === "email" && message.test) {
       const d = message.diagnostics;
-      const lines = ["This test reached your inbox. It checks email delivery only."];
+      const lines = [
+        "This test reached your inbox. It checks email delivery only.",
+      ];
       if (d) {
-        lines.push(d.automatic ? "Automatic checks are on." : "Automatic checks are off. Enable them to monitor saved rules.");
-        lines.push(d.close ? "Closing email is on for eligible market days." : "Closing email is off. Enable the closing briefing for a daily portfolio summary.");
-        if (d.phones === 0) lines.push("No Apple device is connected. In the app, open Alerts → Alert delivery → Enable on this device.");
-        else if (d.phones != null && d.phones > 0) lines.push("Apple device registered. Use Test push on this device to verify delivery.");
-        else lines.push("Device status unavailable. Check Alert delivery in the app.");
-      } else lines.push("Check automatic alerts and iPhone push separately in Alert delivery.");
-      return await mail(target,"Your email delivery check",lines.join("\n"),id);
+        lines.push(
+          d.automatic
+            ? "Automatic checks are on."
+            : "Automatic checks are off. Enable them to monitor saved rules.",
+        );
+        lines.push(
+          d.close
+            ? "Closing email is on for eligible market days."
+            : "Closing email is off. Enable the closing briefing for a daily portfolio summary.",
+        );
+        if (d.phones === 0)
+          lines.push(
+            "No Apple device is connected. In the app, open Alerts → Alert delivery → Enable on this device.",
+          );
+        else if (d.phones != null && d.phones > 0)
+          lines.push(
+            "Apple device registered. Use Test push on this device to verify delivery.",
+          );
+        else
+          lines.push(
+            "Device status unavailable. Check Alert delivery in the app.",
+          );
+      } else
+        lines.push(
+          "Check automatic alerts and iPhone push separately in Alert delivery.",
+        );
+      return await mail(
+        target,
+        "Your email delivery check",
+        lines.join("\n"),
+        id,
+      );
     }
     if (target.channel === "email")
       return await mail(target, title, body.slice(0, 5000), id);

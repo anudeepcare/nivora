@@ -158,7 +158,7 @@ test("conflicting financial observations pause the decision while preserving oth
 });
 test("lower prices preserve a supported earnings entry when business inputs do not change", () => {
   const r = structuredClone(demoData.research.MSFT);
-  // Two annual periods support the business screen, but not the three-year cash-flow model.
+  // Isolate the earnings model. Two annual periods alone can also support cash flow.
   r.facts = r.facts.filter(
     (f) => f.scope !== "annual" || f.end >= "2025-01-01",
   );
@@ -197,6 +197,18 @@ test("lower prices preserve a supported earnings entry when business inputs do n
       },
     ],
   };
+  // Seven quarters support four rolling P/E observations, each 220 / 10 = 22.
+  // The snapshot multiple (20) must never substitute for these observations.
+  r.facts = r.facts.filter(f => !["shares", "weightedShares"].includes(f.metric));
+  r.evidence.source = "EODHD";
+  const after = (day, days) => new Date(Date.parse(day) + days * 86400000).toISOString().slice(0, 10);
+  r.evidence.earnings = [
+    "2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30",
+    "2025-12-31", "2026-03-31", "2026-06-30"
+  ].map(period => ({period, date: after(period, 30), currency: "USD", actual: 2.5}));
+  r.history = r.evidence.earnings.slice(-4).map(row => ({
+    time: after(row.date, 5), open: 220, high: 220, low: 220, close: 220, volume: 500,
+  }));
   for (const price of [160, 150, 100]) {
     const d = aurynDecision(
       { ...r, quote: { ...r.quote, price } },
@@ -205,6 +217,21 @@ test("lower prices preserve a supported earnings entry when business inputs do n
     assert.equal(d.valuation.basis, "earnings");
     assert.equal(d.action, "Buy", `price ${price}`);
   }
+  const alternate = aurynDecision(
+    { ...r, evidence: { ...r.evidence, estimateObservation: {
+      source: "SentiSense analyst estimates", observedAt: r.retrievedAt,
+    } }, quote: { ...r.quote, price: 100 } },
+    { now: Date.parse(r.retrievedAt) },
+  );
+  assert.equal(alternate.valuation, null);
+  assert.equal(alternate.action, "Review");
+  r.history = r.history.slice(1);
+  const shortHistory = aurynDecision(
+    { ...r, quote: { ...r.quote, price: 100 } },
+    { now: Date.parse(r.retrievedAt) },
+  );
+  assert.equal(shortHistory.valuation, null);
+  assert.equal(shortHistory.action, "Review");
   // A user sensitivity must never supply the objective decision gate's multiple.
   delete r.evidence.multiples.ForwardPE;
   const missingMultiple = aurynDecision(

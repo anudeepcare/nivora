@@ -1,3 +1,4 @@
+import { equityScenarioDisplay } from "../lib/equity-scenario-display.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -111,8 +112,11 @@ test("conflicting outstanding shares preserve the EPS fallback without an order-
     [...r.facts, conflict],
   ]) {
     const d = assess({ ...r, facts });
-    assert.equal(d.valuation.basis, "earnings");
-    assert.equal(d.valuation.base, 150);
+    // The compatible market P/E supplies a sensitivity, never an independent valuation.
+    const sensitivity = equityScenarioDisplay({ ...r, facts }, d.atlas);
+    assert.equal(sensitivity.basis, "earnings-sensitivity");
+    assert.equal(sensitivity.values[1], 150);
+    assert.equal(d.valuation, null);
     assert.equal(d.action, "Review");
     const noEps = assess({ ...r, facts, evidence: undefined });
     assert.equal(noEps.valuation, null);
@@ -120,7 +124,10 @@ test("conflicting outstanding shares preserve the EPS fallback without an order-
   }
 });
 test("without confirmed Pace the independent valuation screen can support entry or require Review", () => {
-  const low = assess(company(50)),
+  const extreme = assess(company(50));
+  assert.equal(extreme.atlas.status, "High sensitivity");
+  assert.equal(extreme.action, "Review");
+  const low = assess(company(75)),
     high = assess(company(500));
   assert.deepEqual(low.actions, { entry: "Buy", holding: "Add" });
   assert.deepEqual(high.actions, { entry: "Review", holding: "Review" });

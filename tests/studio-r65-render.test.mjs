@@ -15,7 +15,9 @@ import * as depth from "../lib/research-depth.ts";
 import * as pace from "../lib/pace-presentation.ts";
 import * as format from "../lib/format.ts";
 import { demoData } from "./fixtures/demo.ts";
+import * as risk from "../lib/price-risk-scenarios.ts";
 const modules = {
+  "@/lib/price-risk-scenarios":risk,
   react: React,
   "react/jsx-runtime": jsx,
   "lucide-react": icons,
@@ -84,11 +86,10 @@ test("real R65 Overview renders decision, model eligibility, analyst target and 
     );
     for (const key of [
       "Pace · entry timing",
-      "Atlas valuation",
+      "Bear base bull",
       "Analyst consensus",
-      "Bear",
-      "Base",
-      "Bull",
+      "Bear", "Base", "Bull",
+      ...(scenarioDisplay.equityScenarioDisplay(r).values ? [] : ["Scenario explorer", "Illustration only"]),
       "Market &amp; value metrics",
       "Business performance",
       "Evidence &amp; sources",
@@ -108,18 +109,19 @@ test("real public opening displays original brand and actionable sign-in/signup/
       brand: React.createElement("a", { href: "/" }, "AURYN"),
     }),
   );
-  assert.match(html, /Know the business\. <em>Find your pace\./);
+  assert.match(html, /Know what <br\s*\/>you own\. <em>Find your pace\./);
   assert.match(html, /\/login\?mode=signup/);
   assert.match(html, /href="\/login"/);
-  assert.match(html, /Illustrative company · not market data/);
+  assert.match(html, /Pace stages P0 through P4, no stock selected/);
+  assert.doesNotMatch(html,/\$\d|\+\d+%/);
   assert.match(html, /href="\/sample#research-preview"/);
   for (const label of [
-    "Atlas model",
+    "Decision Atlas",
     "Pace",
     "Bear",
     "Base",
     "Bull",
-    "Separate analyst target",
+    "How our models work",
   ])
     assert.ok(html.includes(label), label);
   assert.doesNotMatch(html, /aria-label="Explore AURYN capabilities"/);
@@ -158,7 +160,7 @@ test("market-cap layout covers the complete area proportionally and never overla
   assert.ok(Math.abs(area - 10000) < 1e-7);
 });
 
-test("Overview makes each scenario visible even if the inputs do not qualify", () => {
+test("Overview explains missing evidence once without blank prices", () => {
   const { ScenarioStrip } = load("CleanResearchOverview");
   const r = { ...demoData.research.MSFT, facts: [], evidence: undefined };
   const m = atlas.atlasV2(r);
@@ -170,9 +172,9 @@ test("Overview makes each scenario visible even if the inputs do not qualify", (
       onOpen: () => {},
     }),
   );
-  for (const label of ["Bear", "Base", "Bull"])
-    assert.match(html, new RegExp(">" + label + "<"));
-  assert.equal((html.match(/Not established/g) || []).length, 3);
+  assert.match(html,/Review assumptions/);
+  assert.ok(html.includes(m.reasons[0]));
+  assert.equal((html.match(/Not established/g)||[]).length,0);
   assert.doesNotMatch(html, /NaN|Infinity|\$0/);
 });
 
@@ -207,4 +209,73 @@ test("heatmap renders direct universe controls and breadth only from known obser
   assert.match(html, /role="group" aria-label="Universe"/);
   assert.doesNotMatch(html, /<select|NaN|Infinity|undefined/);
   assert.match(html, /href="\/research\/MSFT"/);
+});
+
+test("short histories allow a dated what-if without manufacturing an Atlas value or historical percentile", () => {
+  const { ScenarioStrip } = load("CleanResearchOverview");
+  const research = {...demoData.research.MSFT,history:[], facts:[], evidence:undefined};
+  const render = (r, move) => renderToStaticMarkup(React.createElement(ScenarioStrip,{
+    model:atlas.atlasV2(r), research:r, display:scenarioDisplay.equityScenarioDisplay(r),
+    move, onMove:()=>{}, currency:"USD",
+  }));
+  assert.equal(risk.priceRiskScenarios(research).available,false);
+  assert.equal(scenarioDisplay.equityScenarioDisplay(research).basis,"unavailable");
+  for(const move of [5,10,20,30]){
+    const html=render(research,move);
+    assert.match(html,/Illustrative price sensitivity/);
+    assert.match(html,/Illustration only/);
+    assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1);
+    assert.ok(html.includes('aria-pressed="true">±'+move+'%'));
+    for(const multiplier of [-1,0,1])assert.ok(html.includes(format.amount(research.quote.price*(1+multiplier*move/100),"USD")));
+    assert.doesNotMatch(html,/Historical return percentiles|Atlas fair value|NaN|Infinity/);
+  }
+  for(const quote of [{price:null},{asOf:"2020-01-01"},{currency:"EUR"},{price:-1}]){
+    const html=render({...research,quote:{...research.quote,...quote}},10);
+    assert.doesNotMatch(html,/Price what-if|Illustration only|data-tone=|NaN|Infinity/);
+  }
+  assert.doesNotMatch(render(demoData.research.MSFT,30),/Price what-if|Illustration only/);
+});
+
+test("analyst-only scenarios retain their attribution without a duplicate target row", () => {
+  const { default: Overview } = load("CleanResearchOverview", {
+    "@/lib/equity-scenario-display": {
+      ...scenarioDisplay,
+      equityScenarioDisplay: () => ({
+        basis: "analyst-band", values: [80, 110, 145], reference:100,
+        date: "2026-10-16", label:"Analyst price targets",
+        detail:"Low, mean and high analyst targets",
+      }),
+    },
+  });
+  const research = {...demoData.research.MSFT, facts:[], evidence:undefined};
+  const html = renderToStaticMarkup(React.createElement(Overview, {
+    research, chart:null, asOf:Date.parse(research.retrievedAt), onTab:()=>{},
+  }));
+  for (const label of ["Low","Mean","High","Bear","Base","Bull","Analyst price targets","Forecasts"]) assert.ok(html.includes(label),label);
+  for (const value of ["$80.00","$110.00","$145.00"]) assert.equal(html.split(value).length,2);
+  assert.doesNotMatch(html,/Atlas fair value|Analyst consensus|Price what-if|Historical return percentiles/);
+});
+
+test("analyst prices with no comparison do not inherit an unrelated Atlas price",()=>{
+  const { ScenarioStrip }=load("CleanResearchOverview");
+  const research=demoData.research.MSFT;
+  const model=atlas.atlasV2(research);
+  assert.ok(model.price>0);
+  const html=renderToStaticMarkup(React.createElement(ScenarioStrip,{
+    model, research, currency:"USD",
+    display:{basis:"analyst-band",values:[80,90,100],reference:null,date:null,label:"Analyst price targets",detail:"Analyst opinion"},
+  }));
+  assert.match(html,/\$90\.00/);
+  assert.doesNotMatch(html,/%|Price what-if|NaN|Infinity/);
+});
+test("native forecasts remain visible next to the short-history price experiment",()=>{
+  const { ScenarioStrip }=load("CleanResearchOverview");
+  const research=JSON.parse(fs.readFileSync("tests/fixtures/iren-observed-20261019.json","utf8"));
+  const model=atlas.atlasV2(research);
+  const display={basis:"unavailable",values:null,reference:null,date:null,label:"Scenarios unavailable",detail:"Unavailable"};
+  const html=renderToStaticMarkup(React.createElement(ScenarioStrip,{model, research, currency:"USD",display}));
+  assert.match(html,/Price what-if/);
+  assert.match(html,/Revenue estimates/);
+  assert.ok(html.includes(format.amount(2807607140,"USD",true)));
+  assert.doesNotMatch(html,/NaN|Infinity/);
 });

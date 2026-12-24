@@ -58,7 +58,11 @@ export default function AnalystPriceChart({
         className={styles.targetChart}
         viewBox="0 0 590 205"
         role="img"
-        aria-label="Historical settled prices and observed analyst price levels. Targets have no implied date."
+        aria-label={
+          target
+            ? "Historical settled prices and observed analyst price levels. Targets have no implied date."
+            : "Historical settled prices"
+        }
       >
         {ticks.map((v, i) => (
           <g key={i}>
@@ -125,9 +129,7 @@ export default function AnalystPriceChart({
               strokeDasharray="6 4"
             />
             <circle cx="570" cy={y(level.value)} r="4" fill={level.color}>
-              <title>
-                {level.name}: {amount(level.value, currency)}
-              </title>
+              <title>{level.name + ": " + amount(level.value, currency)}</title>
             </circle>
           </g>
         ))}
@@ -155,16 +157,11 @@ export default function AnalystPriceChart({
           {levels.map((level) => (
             <span key={level.name}>
               <i style={{ background: level.color }} />
-              {level.name} {amount(level.value, currency)}
+              {level.name}
             </span>
           ))}
         </div>
       )}
-      <small className={styles.chartFootnote}>
-        {levels.length
-          ? "Reported target levels shown on the same price axis; timing is not supplied."
-          : "Target levels are not available for this observation."}
-      </small>
     </div>
   );
 }

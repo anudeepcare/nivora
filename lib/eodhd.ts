@@ -1,3 +1,4 @@
+import { usableAnnualCohort } from "./analyst-forecast-fallback";
 import { readBoundedMarketJson } from "./market-response";
 import {
   sharedEodRead,
@@ -347,8 +348,11 @@ export async function eodFundamentals(symbol: string) {
   if (
     normalized.evidence.reportingCurrency &&
     normalized.company.assetType === "stock" &&
-    !normalized.evidence.estimates.some((row) =>
-      /^annual$/i.test(row.frequency),
+    !usableAnnualCohort(
+      normalized.evidence.estimates,
+      normalized.evidence.reportingCurrency,
+      normalized.evidence.updatedAt,
+      Date.now(),
     )
   ) {
     try {
@@ -364,9 +368,23 @@ export async function eodFundamentals(symbol: string) {
         normalized.evidence.reportingCurrency,
         observedAt,
       );
-      if (estimates.length) {
+      const hasAnnual = normalized.evidence.estimates.some((row) =>
+        /^annual$/i.test(row.frequency),
+      );
+      if (
+        estimates.length &&
+        (!hasAnnual ||
+          usableAnnualCohort(
+            estimates,
+            normalized.evidence.reportingCurrency,
+            observedAt,
+            Date.now(),
+          ))
+      ) {
         normalized.evidence.estimates = [
-          ...normalized.evidence.estimates,
+          ...normalized.evidence.estimates.filter(
+            (row) => !/^annual$/i.test(row.frequency),
+          ),
           ...estimates,
         ];
         normalized.evidence.estimateObservation = {

@@ -821,3 +821,38 @@
 .estimateChart :global(svg) {
   height: 100px;
 }
+.deskTitle {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.deskTitle h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.deskTitle span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.forecastDesk .forecastPane {
+  padding: clamp(14px, 1.5vw, 20px);
+  min-width: 0;
+}
+.forecastDesk .forecastPane .tableWrap {
+  max-width: 100%;
+}
+.forecastPane .tableWrap small {
+  font-size: 12px;
+  white-space: normal;
+}
+.forecastPane .tableWrap thead th {
+  font-size: 12px;
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.forecastPane .tableWrap tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--accent) 4%, var(--card));
+}

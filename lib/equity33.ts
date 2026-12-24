@@ -249,12 +249,16 @@ export function equityBook(r: Research, g: Grants) {
   const assumptions = d.valuation.filter((x) =>
     ["Assumptions", "Model horizon"].includes(x.label),
   );
-  const risk = d.risks.find(row=>row.label==="Risk");
-  if (front.story && risk && front.story.body.length+risk.value.length<450)
-    front.story.body += " Key risk: "+sentence(risk.value);
+  const risk = d.risks.find((row) => row.label === "Risk");
+  if (front.story && risk && front.story.body.length + risk.value.length < 450)
+    front.story.body += " Key risk: " + sentence(risk.value);
   if (d.points.length === 3) {
     const [low, mid, high] = d.points.map((p) => p.y);
-    const model = assumptions.some((x) => x.value.includes("discount rates"));
+    const model =
+      assumptions.length > 0 &&
+      d.valuation.some(
+        (x) => x.label === "Model horizon" && x.value.includes("cash-flow"),
+      );
     const gap = mid > 0 ? fmt(((high - low) / mid) * 100) : null;
     if (gap)
       drivers.push({
@@ -272,12 +276,12 @@ export function equityBook(r: Research, g: Grants) {
         {
           label: "Bear case",
           value:
-            "Growth starts flat or contracts. A higher required return cuts the present value of distant cash flows. Watch for rising capital spending without a matching increase in operating cash.",
+            "Lower initial cash flow and slower growth reduce value. A higher required return cuts the present value of distant cash flows. Watch for rising capital spending without a matching increase in operating cash.",
         },
         {
           label: "Base case",
           value:
-            "The model uses recent sales growth as a starting point for cash flow. If sales rise while margins fall, that proxy can overstate the cash available per share.",
+            "The model combines recent sales and free cash flow growth. If margins fall, that proxy can overstate future cash per share.",
         },
         {
           label: "Bull case",
@@ -294,7 +298,7 @@ export function equityBook(r: Research, g: Grants) {
   add(
     "Earnings and cash conversion",
     stamp + "Annual statements and operating sensitivities",
-    d.cash.filter(row=>!front.story || row.label!=="Operating story"),
+    d.cash.filter((row) => !front.story || row.label !== "Operating story"),
   );
   const pts = d.points;
   add(

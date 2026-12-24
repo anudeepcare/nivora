@@ -459,3 +459,49 @@
     line-height: 21px;
   }
 }
+:global(#auryn-app main#content) .portfolioTools {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 16px;
+}
+:global(#auryn-app main#content) .portfolioTools > details.ask > summary {
+  flex-wrap: wrap;
+  padding: 14px 0 !important;
+  min-height: 72px !important;
+}
+:global(#auryn-app main#content)
+  .portfolioTools
+  > details.ask
+  > summary
+  > span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+:global(#auryn-app main#content) .portfolioTools > details[open] {
+  grid-column: 1/-1;
+}
+@media (min-width: 1160px) {
+  .launcher[data-in-header="true"] {
+    display: none !important;
+  }
+  :global(#auryn-app) .askHeader {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    background: linear-gradient(118deg, #342663, #47419b);
+    color: white;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    border-radius: 12px;
+    border: 0;
+    min-height: 40px;
+    padding: 0 16px;
+    cursor: pointer;
+  }
+  .askHeader span {
+    color: #a8ffe5;
+    font-size: 20px;
+  }
+}

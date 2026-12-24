@@ -43,9 +43,6 @@ test("Outcome evidence keeps missing status visible and diagnostics accessible w
     /\{m.outcome.method\}[\s\S]*?<summary>Model assumptions and limits<\/summary>\s*<p>\{m.outcome.caveat\}<\/p>/,
   );
   const model = fs.readFileSync("lib/reference-atlas.ts", "utf8");
-  assert.match(model, /Forecast-multiple sensitivity/);
-  assert.match(
-    model,
-    /Conditional scenario prices, not independent fair value/,
-  );
+  assert.match(model, /model.cases \? "Atlas present value" : "Model range unavailable"/);
+  assert.match(model, /model.methods.map[\s\S]*?m.inputs[\s\S]*?model.reasons\[0\]/);
 });

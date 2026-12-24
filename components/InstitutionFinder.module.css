@@ -58,7 +58,7 @@
 }
 .results th,
 .results td {
-  padding: 7px 12px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: middle;
@@ -94,8 +94,8 @@
   outline-offset: -2px;
 }
 .detail {
-  border: 1px solid var(--line);
-  padding: 12px;
+  border-block: 1px solid var(--line);
+  padding-block: 18px;
   border-radius: 10px;
   background: var(--card);
   margin: 12px 0;
@@ -129,15 +129,21 @@
   gap: 9px;
   text-align: left;
   min-width: 0;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 11px;
+  --tint: #7350cf;
+  background: color-mix(in srgb, var(--tint) 7%, var(--card));
+  border: 0;
+  border-radius: 12px;
+  padding: 16px 14px;
+  min-height: 76px;
   cursor: pointer;
   color: var(--ink);
 }
-.featured button[aria-pressed="true"],
-.featured button:hover {
+@media (hover: hover) {
+  .featured button:hover {
+    background: color-mix(in srgb, #7562bd 10%, var(--card));
+  }
+}
+.featured button[aria-pressed="true"] {
   background: color-mix(in srgb, #7562bd 10%, var(--card));
 }
 .featured button > span:nth-child(2) {
@@ -151,7 +157,8 @@
 }
 .featured small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
+  margin-top: 3px;
 }
 .initials {
   display: grid;
@@ -185,5 +192,71 @@
     width: 29px;
     height: 29px;
     font-size: 11px;
+  }
+}
+
+.featured button:nth-child(3n + 2) {
+  --tint: #098875;
+}
+.featured button:nth-child(3n + 3) {
+  --tint: #c07a20;
+}
+.featured button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--tint) 18%, var(--card));
+}
+.finder form {
+  margin: 16px 0;
+  max-width: 760px;
+}
+.results tbody th,
+.results tbody td {
+  background: transparent !important;
+  font-size: 14px;
+}
+.results tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--ink) 2%, var(--card));
+}
+@media (hover: hover) {
+  .results tbody tr:hover {
+    background: color-mix(in srgb, var(--blue) 7%, var(--card));
+  }
+}
+@media (max-width: 520px) {
+  .featured {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .featured button {
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+    padding: 10px;
+  }
+  .featured strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .featured small {
+    font-size: 12px;
+  }
+  .featured button > span:last-child {
+    position: absolute;
+    right: 12px;
+    top: 13px;
+  }
+  .results table {
+    min-width: 0;
+  }
+  .results th,
+  .results td {
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+  .results tbody th {
+    max-width: 132px;
+    overflow-wrap: anywhere;
+  }
+  .results .name {
+    font-size: 13px;
   }
 }

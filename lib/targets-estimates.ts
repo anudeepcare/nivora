@@ -111,7 +111,7 @@ export function targetsEstimates(r: Research) {
       : [];
   return {
     consensus: consensusOutlook(r),
-    targetAnalysts: null,
+    targetAnalysts: r.evidence?.consensus?.targetAnalysts ?? null,
     estimates: rows,
     asOf: fresh ? (estimateObservedAt ?? null) : null,
     source:

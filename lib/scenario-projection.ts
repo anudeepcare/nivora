@@ -1,5 +1,7 @@
+import { scenarioResearchInput } from "./scenario-reference.ts";
 import type { Research } from "./types";
-import { researchOutlook } from "./outlook.ts";
+import { selectPriceReference } from "./price-reference.ts";
+import { researchOutlook, type Outlook } from "./outlook.ts";
 /** Shared default and explicitly selected fiscal-period projection, not an admission override. */
 export function selectedScenarioProjection(
   input: Research,
@@ -16,4 +18,49 @@ export function selectedScenarioProjection(
         fiscalEnd: fiscalEnd || undefined,
         priceAnchored: true,
       });
+}
+
+/** Stated plausibility limits for a revenue-multiple model. */
+export const REVENUE_MODEL_LIMITS = { multiple: 20, priceRatio: 3 } as const;
+/** A trailing EV/revenue multiple applied to a much larger forecast is not a usable case. */
+export function extremeRevenueModel(
+  o: Extract<Outlook, { available: true }>,
+  price: number | null | undefined,
+) {
+  return (
+    o.basis === "revenue" &&
+    (o.cases[1].multiple > REVENUE_MODEL_LIMITS.multiple ||
+      (price != null &&
+        price > 0 &&
+        o.cases[1].target > REVENUE_MODEL_LIMITS.priceRatio * price))
+  );
+}
+/** Conditional outcomes are display-only. They cannot supply an independent
+ * fair value, alter Pace, or be substituted for a different fiscal period. */
+export function conditionalProjection(r: Research, fiscalEnd?: string) {
+  if (r.company.assetType !== "stock" || !r.evidence?.estimates?.length)
+    return null;
+  const source = { ...r, history: r.history ?? [], facts: r.facts ?? [] };
+  const now = Date.parse(r.priceObservedAt ?? r.retrievedAt);
+  if (!selectPriceReference(source, now)) return null;
+  const input = scenarioResearchInput(source);
+  const forecast = selectedScenarioProjection(input, false, fiscalEnd);
+  if (!forecast.available || (fiscalEnd && forecast.end !== fiscalEnd))
+    return null;
+  if (
+    Date.parse(forecast.asOf) > now ||
+    forecast.cases.length !== 3 ||
+    extremeRevenueModel(forecast, input.quote.price)
+  )
+    return null;
+  const values = forecast.cases.map((c) => c.target);
+  if (
+    !values.every((n) => Number.isFinite(n) && n >= 0) ||
+    values[1] <= 0 ||
+    values[0] >= values[2] ||
+    values[0] > values[1] ||
+    values[1] > values[2]
+  )
+    return null;
+  return forecast;
 }

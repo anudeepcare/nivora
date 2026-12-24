@@ -19,18 +19,45 @@ export default function InstitutionFinder({
     undefined,
     300000,
   );
+  const unique =
+    !r.loading &&
+    !r.error &&
+    r.data?.offset === 0 &&
+    r.data?.institutions.length === 1 &&
+    (r.data.totalCount === 1 || r.data.totalCount === null)
+      ? r.data.institutions[0]
+      : null;
+  // Auto-open only a single exact legal name (including conventional corporate suffixes).
+  const key = (name: string) =>
+    name
+      .toLowerCase()
+      .replace(/[.,]/g, "")
+      .replace(
+        /(?: (?:inc|llc|lp|ltd|corp|corporation|holdings|management|capital management|family office))+$/g,
+        "",
+      )
+      .trim();
+  const active =
+    selected ||
+    (query.q &&
+    unique &&
+    key(query.q) &&
+    key(unique.displayName) === key(query.q)
+      ? unique.cik
+      : "");
   return (
     <details
       className={styles.finder}
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
-      <summary>Find an institution · reported equity holdings</summary>
+      <summary hidden={defaultOpen}>
+        Find an institution · reported equity holdings
+      </summary>
       {open && (
         <>
           <p>
-            Quarterly 13F filings ranked by reported equity value, not fund
-            performance.
+            Ranked by the value of reported equities in quarterly 13F filings.
           </p>
           <div
             className={styles.featured}
@@ -63,7 +90,7 @@ export default function InstitutionFinder({
                 </span>
                 <span>
                   <strong>{manager}</strong>
-                  <small>{firm}</small>
+                  {firm !== manager && <small>{firm}</small>}
                 </span>
                 <span aria-hidden="true">↗</span>
               </button>
@@ -89,18 +116,25 @@ export default function InstitutionFinder({
               Search
             </button>
           </form>
-          {selected && (
+          {active && (
             <section
               className={styles.detail}
               aria-label="Selected institution"
             >
               <div className={styles.detailHead}>
                 <strong>Institution holdings</strong>
-                <button className="btn" onClick={() => setSelected("")}>
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setSelected("");
+                    setDraft("");
+                    setQuery({ q: "", offset: 0, quarter: "" });
+                  }}
+                >
                   Close
                 </button>
               </div>
-              <InstitutionDetail key={selected} cik={selected} />
+              <InstitutionDetail key={active} cik={active} />
             </section>
           )}
           {r.loading ? (
@@ -110,14 +144,17 @@ export default function InstitutionFinder({
               {r.error} <button onClick={r.refresh}>Retry</button>
             </p>
           ) : (
-            r.data && (
+            r.data &&
+            (!active || r.data.institutions.length > 1) && (
               <>
-                <p>
-                  {r.data.quarter} · {r.data.offset + 1}–
-                  {r.data.offset + r.data.returnedCount} of{" "}
-                  {r.data.totalCount?.toLocaleString() ?? "unknown"}{" "}
-                  institutions · Updated {dateLabel(r.data.retrievedAt)}
-                </p>
+                {r.data.returnedCount > 0 && (
+                  <p>
+                    {r.data.quarter} · {r.data.offset + 1}–
+                    {r.data.offset + r.data.returnedCount} of{" "}
+                    {r.data.totalCount?.toLocaleString() ?? "unknown"}{" "}
+                    institutions · Updated {dateLabel(r.data.retrievedAt)}
+                  </p>
+                )}
                 {r.data.institutions.length === 0 ? (
                   <p>No matching institutions returned.</p>
                 ) : (
@@ -171,34 +208,36 @@ export default function InstitutionFinder({
                     </table>
                   </div>
                 )}
-                <nav aria-label="Institution finder pages">
-                  <button
-                    className="btn"
-                    disabled={query.offset === 0}
-                    onClick={() =>
-                      setQuery({
-                        ...query,
-                        offset: Math.max(0, query.offset - 50),
-                        quarter: r.data!.quarter,
-                      })
-                    }
-                  >
-                    Previous institutions
-                  </button>
-                  <button
-                    className="btn"
-                    disabled={!r.data.canNext}
-                    onClick={() =>
-                      setQuery({
-                        ...query,
-                        offset: query.offset + 50,
-                        quarter: r.data!.quarter,
-                      })
-                    }
-                  >
-                    Next institutions
-                  </button>
-                </nav>
+                {(r.data.canNext || query.offset > 0) && (
+                  <nav aria-label="Institution finder pages">
+                    <button
+                      className="btn"
+                      disabled={query.offset === 0}
+                      onClick={() =>
+                        setQuery({
+                          ...query,
+                          offset: Math.max(0, query.offset - 50),
+                          quarter: r.data!.quarter,
+                        })
+                      }
+                    >
+                      Previous institutions
+                    </button>
+                    <button
+                      className="btn"
+                      disabled={!r.data.canNext}
+                      onClick={() =>
+                        setQuery({
+                          ...query,
+                          offset: query.offset + 50,
+                          quarter: r.data!.quarter,
+                        })
+                      }
+                    >
+                      Next institutions
+                    </button>
+                  </nav>
+                )}
                 {query.offset === 1000 && (
                   <p>
                     Interactive limit reached. Narrow the institution name

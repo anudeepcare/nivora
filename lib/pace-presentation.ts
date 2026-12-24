@@ -175,7 +175,9 @@ export function pacePresentation(
     : action === "Hold"
       ? rawLevel === 0
         ? PACE_DESCRIPTIONS[0]
-        : rawLevel != null && rawLevel >= 2 ? "A deeper price zone is visible. Check the decision reason before adding." : PACE_DESCRIPTIONS[1]
+        : rawLevel != null && rawLevel >= 2
+          ? "A deeper price zone is visible. Check the decision reason before adding."
+          : PACE_DESCRIPTIONS[1]
       : action === "Review"
         ? gatedReview
           ? `A ${paceCode(rawLevel)} price zone is visible. Review the stated business or data checks before adding; the zone does not establish business quality on its own.`
@@ -186,7 +188,9 @@ export function pacePresentation(
             ? "The business and price case align; a contribution level needs enough completed price history."
             : rawLevel === 0
               ? "The price policy pauses scheduled contributions. P0 is not a sell signal."
-              : rawLevel === 1 ? "Positive trend entry only. Stay within the existing position limit and budget." : PACE_DESCRIPTIONS[rawLevel];
+              : rawLevel === 1
+                ? "Positive trend entry only. Stay within the existing position limit and budget."
+                : PACE_DESCRIPTIONS[rawLevel];
   const effectiveCode =
     permitted && rawLevel != null && rawLevel > 0 ? paceCode(rawLevel) : null;
   const actionLevel = eligibleLevel;

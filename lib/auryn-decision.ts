@@ -304,7 +304,7 @@ export function cashFlowValuation(x: {
     : null;
 }
 export type DecisionValuation = {
-  basis: "cash-flow" | "earnings";
+  basis: "cash-flow" | "earnings" | "combined";
   label: string;
   bear: number;
   base: number;
@@ -582,7 +582,11 @@ export function aurynDecision(
     const [bear, base, bull] = atlas.cases;
     valuation = {
       basis:
-        atlas.primaryMethod === "Earnings model" ? "earnings" : "cash-flow",
+        atlas.primaryMethod === "Combined present value"
+          ? "combined"
+          : atlas.primaryMethod === "Earnings model"
+            ? "earnings"
+            : "cash-flow",
       label: "Atlas present value",
       bear,
       base,
@@ -842,6 +846,11 @@ export function aurynDecision(
       ? `This sector needs its own business assessment using ${brief.coverage.drivers.slice(0, 2).join(" and ")}; the ordinary-company cash-generation screen does not apply.`
       : `${businessGaps.join("; ")}. ${growth != null && growth >= 20 ? "The alternative funded-growth requirements must also be reviewed below." : "Price weakness alone does not establish a supported business case."}`;
   if (assessment.code === "business") changeConditions.unshift(businessReview);
+  if (family === "operating-company" && growth != null && growth > 40) {
+    reasons.unshift(
+      "Revenue growth exceeds 40%. Atlas excludes its mature cash-flow model at this rate.",
+    );
+  }
   if (!reasons.length && reference)
     reasons.push(
       `${amount(reference.price, reference.currency)} · ${reference.basis === "settled-close" ? "completed session" : "dated quote"} · ${reference.asOf.slice(0, 10)}.`,
@@ -944,53 +953,63 @@ export function aurynDecision(
   };
   // Explain the binding rule independently of the displayed (possibly forming) price zone.
   const context =
-    assessment.code === "steady" && odds
+    assessment.code === "valuation"
       ? {
-          title: "Business passes · Deep drawdown",
-          why: `The latest close is ${odds.offHigh.toFixed(1)}% below the highest close in ${Math.min(252, r.history.filter((bar) => Number.isFinite(bar.close) && bar.close > 0).length)} sessions. The ${drawdownThreshold}% drawdown check is still active.`,
-          next: `This clears below ${drawdownThreshold}% drawdown. In completed P3/P4, recovery also qualifies above the 200-day average with a passing business record, fair or attractive value and no extension.`,
+          title: "Price above Atlas fair value",
+          why:
+            explanation.detail +
+            (odds?.offHigh != null && odds.offHigh >= drawdownThreshold
+              ? ` The decline also exceeds the ${drawdownThreshold}% drawdown threshold.`
+              : ""),
+          next: "Recheck the price against Atlas and the business outlook before adding.",
         }
-      : assessment.code === "growthReview"
+      : assessment.code === "steady" && odds
         ? {
-            title: explanation.label,
-            why: explanation.detail,
-            next: "Check cash runway, changes in share count and margin progress in the next report. Contributions stay paused until the business qualifies.",
+            title: "Business passes · Deep drawdown",
+            why: `The latest close is ${odds.offHigh.toFixed(1)}% below the highest close in ${Math.min(252, r.history.filter((bar) => Number.isFinite(bar.close) && bar.close > 0).length)} sessions. The ${drawdownThreshold}% drawdown check is still active.`,
+            next: `This clears below ${drawdownThreshold}% drawdown. In completed P3/P4, recovery also qualifies above the 200-day average with a passing business record, fair or attractive value and no extension.`,
           }
-        : assessment.code === "record"
+        : assessment.code === "growthReview"
           ? {
-              title: "Operating loss · Negative free cash flow",
-              why: operatingBurn
-                ? "Both operating income and operating cash flow are negative. The cash deficit starts before capital spending."
-                : p?.operatingCashFlow == null
-                  ? "Operating cash flow is unavailable. Check funding before interpreting negative free cash flow."
-                  : "Operating cash flow is nonnegative, but capital spending exceeds it. Review investment funding and dilution.",
-              next: "Check the next report for positive operating margin or free cash flow. Either would clear this specific test.",
+              title: explanation.label,
+              why: explanation.detail,
+              next: "Check cash runway, changes in share count and margin progress in the next report. Contributions stay paused until the business qualifies.",
             }
-          : assessment.code === "funding" || assessment.code === "insolvency"
+          : assessment.code === "record"
             ? {
-                title: explanation.label,
-                why: explanation.detail,
-                next: "Track operating cash flow, cash reserves and debt in the next report.",
+                title: "Operating loss · Negative free cash flow",
+                why: operatingBurn
+                  ? "Both operating income and operating cash flow are negative. The cash deficit starts before capital spending."
+                  : p?.operatingCashFlow == null
+                    ? "Operating cash flow is unavailable. Check funding before interpreting negative free cash flow."
+                    : "Operating cash flow is nonnegative, but capital spending exceeds it. Review investment funding and dilution.",
+                next: "Check the next report for positive operating margin or free cash flow. Either would clear this specific test.",
               }
-            : assessment.code === "deterioration"
+            : assessment.code === "funding" || assessment.code === "insolvency"
               ? {
-                  title: "Revenue and cash flow under pressure",
+                  title: explanation.label,
                   why: explanation.detail,
-                  next: "Look for a smaller revenue decline, an operating profit or positive free cash flow.",
+                  next: "Track operating cash flow, cash reserves and debt in the next report.",
                 }
-              : assessment.code === "accumulation"
+              : assessment.code === "deterioration"
                 ? {
-                    title: "Business and price checks pass",
-                    why: "The business qualifies and the eligible price zone supports gradual accumulation.",
-                    next: "Recheck the business after earnings and the price zone at month-end.",
+                    title: "Revenue and cash flow under pressure",
+                    why: explanation.detail,
+                    next: "Look for a smaller revenue decline, an operating profit or positive free cash flow.",
                   }
-                : assessment.code === "trend"
+                : assessment.code === "accumulation"
                   ? {
-                      title: "Business passes · Positive trend",
-                      why: "The business qualifies and the latest close is above the 200-session average.",
-                      next: "Review the trend and valuation when prices or earnings change.",
+                      title: "Business and price checks pass",
+                      why: "The business qualifies and the eligible price zone supports gradual accumulation.",
+                      next: "Recheck the business after earnings and the price zone at month-end.",
                     }
-                  : null;
+                  : assessment.code === "trend"
+                    ? {
+                        title: "Business passes · Positive trend",
+                        why: "The business qualifies and the latest close is above the 200-session average.",
+                        next: "Review the trend and valuation when prices or earnings change.",
+                      }
+                    : null;
   const tone =
     action === "Buy" || action === "Add"
       ? "positive"
@@ -1030,11 +1049,13 @@ export function aurynDecision(
     brief,
     horizon: valuation?.years
       ? `${valuation.years.toFixed(1)} years · to ${valuation.end}`
-      : valuation?.basis === "cash-flow"
-        ? "Long term · 10-year cash-flow model"
-        : r.company.assetType === "stock"
-          ? "Long-term business assessment"
-          : "Price & accumulation",
+      : valuation?.basis === "combined"
+        ? "Long term · combined earnings and cash flow"
+        : valuation?.basis === "cash-flow"
+          ? "Long term · 10-year cash-flow model"
+          : r.company.assetType === "stock"
+            ? "Long-term business assessment"
+            : "Price & accumulation",
     period: p?.end ?? null,
     model: brief.coverage.family,
     ownsPosition,

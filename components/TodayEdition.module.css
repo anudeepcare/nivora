@@ -1915,47 +1915,80 @@
 :global(#auryn-app main#content) .page .session [data-move-coverage] {
   display: block !important;
   grid-column: 1 / -1;
-  font-size: .78rem;
+  font-size: 0.78rem;
   line-height: 1.4;
   color: inherit;
 }
 
 @media (max-width: 767px) {
-  :global(#auryn-app main#content) .page .moverGroup .leaders a[data-move] > strong {
+  :global(#auryn-app main#content)
+    .page
+    .moverGroup
+    .leaders
+    a[data-move]
+    > strong {
     min-width: 0;
     width: 100%;
     font-variant-numeric: tabular-nums;
   }
 }
 
-
-.page [data-brief-link], .page .marketTools { display:none !important; }
-@media (max-width:767px) {
-  :global(#auryn-app main#content) .page[data-briefing] :global(.brief-switch)[data-view] {
-    display:flex!important;
-    gap:0!important;
-    border-radius:24px!important;
-    background:var(--card)!important;
+.page [data-brief-link],
+.page .marketTools {
+  display: none !important;
+}
+@media (max-width: 767px) {
+  :global(#auryn-app main#content)
+    .page[data-briefing]
+    :global(.brief-switch)[data-view] {
+    display: flex !important;
+    gap: 0 !important;
+    border-radius: 24px !important;
+    background: var(--card) !important;
   }
-  :global(#auryn-app main#content) .page[data-briefing] :global(.brief-switch)[data-view] > button:not([data-review-menu]) {
-    display:inline-flex!important;
-    align-items:center;
-    justify-content:center;
-    min-height:44px!important;
-    flex:1 1 0!important;
-    width:auto!important;
-    min-width:0!important;
-    padding:0!important;
-    font-size:clamp(.76rem,3.6vw,.93rem)!important;
-    border-radius:22px!important;
-    border:0!important;
+  :global(#auryn-app main#content)
+    .page[data-briefing]
+    :global(.brief-switch)[data-view]
+    > button:not([data-review-menu]) {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    font-size: clamp(0.76rem, 3.6vw, 0.93rem) !important;
+    border-radius: 22px !important;
+    border: 0 !important;
   }
-  :global(#auryn-app main#content) .page[data-briefing] :global(.brief-switch)[data-view] > button:is([aria-pressed=true],[data-market-tools]) {
-    background:#8270ed22!important;
-    font-weight:650!important;
+  :global(#auryn-app main#content)
+    .page[data-briefing]
+    :global(.brief-switch)[data-view]
+    > button:is([aria-pressed="true"], [data-market-tools]) {
+    background: #8270ed22 !important;
+    font-weight: 650 !important;
   }
-  :global(#auryn-app main#content) .page[data-briefing] :global(.brief-switch)[data-view] > button[data-review-menu],
-  :global(#auryn-app main#content) .page[data-briefing] [data-review-picker] {display:none!important}
-  .page .marketTools {display:grid!important;gap:4px}
-  .page .marketTools button {display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;background:var(--card);border:0;border-radius:12px;padding:10px 14px}
+  :global(#auryn-app main#content)
+    .page[data-briefing]
+    :global(.brief-switch)[data-view]
+    > button[data-review-menu],
+  :global(#auryn-app main#content) .page[data-briefing] [data-review-picker] {
+    display: none !important;
+  }
+  .page .marketTools {
+    display: grid !important;
+    gap: 4px;
+  }
+  .page .marketTools button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: inherit;
+    background: var(--card);
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
 }

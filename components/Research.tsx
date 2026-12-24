@@ -1,6 +1,16 @@
 "use client";
 import PanelProgress from "./PanelProgress";
-import { ChevronRight } from "lucide-react";
+import {
+  ChevronRight,
+  PanelsTopLeft,
+  Gauge,
+  Telescope,
+  ChartColumn,
+  Scale,
+  Users,
+  Newspaper,
+  Layers,
+} from "lucide-react";
 import ResearchOpening, { openResearch } from "./ResearchOpening";
 import headerPaceStyles from "./ResearchHeaderPace.module.css";
 import workspacePaceStyles from "./WorkspacePace.module.css";
@@ -128,6 +138,22 @@ const TechnicalPicture = dynamic(() =>
   import("./ResearchDetails").then((module) => module.TechnicalPicture),
 );
 const OwnershipPicture = dynamic(() => import("./OwnershipPicture"));
+function ResearchTabIcon({ section }: { section: string }) {
+  const Icon = (
+    {
+      Snapshot: PanelsTopLeft,
+      Pace: Gauge,
+      Analysts: Telescope,
+      Financials: ChartColumn,
+      Valuation: Scale,
+      Thesis: Users,
+      News: Newspaper,
+      Technicals: ChartCandlestick,
+      Options: Layers,
+    } as Record<string, typeof Gauge>
+  )[section];
+  return Icon ? <Icon size={16} strokeWidth={1.8} aria-hidden="true" /> : null;
+}
 const LocalInsight = dynamic(() => import("./LocalInsight"));
 import { groupHistory } from "@/lib/chart-period";
 const DcaResearch = dynamic(() => import("./DcaResearch"), {
@@ -310,6 +336,7 @@ export default function Research({ symbol }: { symbol: string }) {
         : baseResearch,
     [baseResearch, currentQuote, demo],
   );
+  const [move, setMove] = useState(10);
   const [expandedCompany, setExpandedCompany] = useState<string | null>(null);
   const [selectedTab, setTab] = useState<(typeof tabs)[number]>(
       () =>
@@ -917,6 +944,12 @@ export default function Research({ symbol }: { symbol: string }) {
                     }}
                   />
                 </i>
+                {mastRange.high > mastRange.low && (
+                  <span className={clean.fromHigh}>
+                    {((1 - mastRange.last / mastRange.high) * 100).toFixed(1)}%
+                    below high
+                  </span>
+                )}
               </div>
             )}
             {tab !== "Snapshot" && tab !== "Pace" && (
@@ -1031,13 +1064,13 @@ export default function Research({ symbol }: { symbol: string }) {
         {(
           [
             ["Snapshot", "Overview"],
+            ["Pace", "Pace"],
             ["Analysts", "Forecasts"],
             ["Financials", "Financials"],
             ["Valuation", "Valuation"],
-            ["Pace", "Pace"],
             ["Thesis", "Ownership"],
             ["News", "Activity"],
-            ["Technicals", "Charts & indicators"],
+            ["Technicals", "Charts"],
             ["Options", "Options"],
           ] as const
         )
@@ -1057,6 +1090,11 @@ export default function Research({ symbol }: { symbol: string }) {
                   ? "page"
                   : undefined
               }
+              aria-controls={
+                section === "Snapshot"
+                  ? "research-overview"
+                  : "research-content"
+              }
               onClick={() =>
                 switchTab(
                   section === "Technicals" && !visible.includes("Technicals")
@@ -1065,6 +1103,7 @@ export default function Research({ symbol }: { symbol: string }) {
                 )
               }
             >
+              <ResearchTabIcon section={section} />
               {label}
             </button>
           ))}
@@ -1073,7 +1112,10 @@ export default function Research({ symbol }: { symbol: string }) {
         visible.includes("Technicals") &&
         visible.includes("Advanced") && (
           <div
-            className={clean.sectionSwitch}
+            className={`${clean.sectionSwitch} auryn-view-tabs research-compact-tabs`}
+            data-research-nav="secondary"
+            data-selection-navigation=""
+            onKeyDown={(event) => navigateSelection(event)}
             role="group"
             aria-label="Chart and indicator views"
           >
@@ -1102,6 +1144,8 @@ export default function Research({ symbol }: { symbol: string }) {
             <CleanResearchOverview
               research={r}
               chart={chart}
+              move={move}
+              onMove={setMove}
               fiscalEnd={fiscalEnd}
               onTab={switchTab}
               asOf={headerPaceNow}
@@ -1245,27 +1289,24 @@ export default function Research({ symbol }: { symbol: string }) {
                 />
               )}
               {tab === "Financials" && (
-                <section aria-label="Business evidence">
+                <section
+                  aria-label="Business evidence"
+                  className={clean.financeStack}
+                >
                   <Financials research={r} />
-                  <ResearchWorkspace
-                    key={`${r.company.symbol}-business-support`}
-                    {...detailChoice("business-support")}
-                    label="Additional business evidence"
-                    views={[
-                      {
-                        title: "Operating history",
-                        content: <BusinessHistory research={r} />,
-                      },
-                      {
-                        title: "Funding & dilution",
-                        content: <FinancingContext research={r} />,
-                      },
-                    ]}
-                  />
+                  <section aria-label="Operating history">
+                    <BusinessHistory research={r} />
+                  </section>
+                  <FinancingContext research={r} />
                 </section>
               )}
               {tab === "Valuation" && (
-                <ValueStudio research={r} preview={!!demo} />
+                <ValueStudio
+                  research={r}
+                  preview={!!demo}
+                  move={move}
+                  onMove={setMove}
+                />
               )}
               {tab === "Technicals" && technicalsHidden && (
                 <section className={cockpit.preferenceNotice} role="status">
@@ -1349,6 +1390,7 @@ export default function Research({ symbol }: { symbol: string }) {
                   </section>
                   <details
                     ref={noteTarget}
+                    open
                     style={{ scrollMarginTop: 80 }}
                     className="ownership-workspace-tools"
                   >
@@ -1360,7 +1402,7 @@ export default function Research({ symbol }: { symbol: string }) {
                       label="Additional ownership evidence"
                       views={[
                         {
-                          title: "Business context & assistant",
+                          title: "Business context",
                           shortTitle: "Business",
                           content: (
                             <>

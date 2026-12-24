@@ -404,3 +404,43 @@ test("EOD recovered debt retains the row currency and never combines different p
     false,
   );
 });
+
+test("annual classification survives array, index and keyed-date payloads without promoting a quarter", () => {
+  const trend = raw.Earnings.Trend.Annual.y;
+  const annual = {
+    ...trend,
+    period: " +1y ",
+    earningsEstimateLow: "6",
+    earningsEstimateHigh: "10",
+  };
+  const parse = (Trend) =>
+    lib().normalizeEodFundamentals(
+      "APP",
+      { ...raw, Earnings: { Trend } },
+      stamp,
+    ).evidence.estimates;
+  for (const group of [
+    [annual],
+    { 0: annual },
+    { Annual: [annual] },
+    { [annual.date]: { ...annual, date: undefined } },
+  ]) {
+    const rows = parse(group);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].frequency, "Annual");
+    assert.equal(rows[0].date, "2027-12-31");
+    assert.deepEqual(
+      [rows[0].epsLow, rows[0].eps, rows[0].epsHigh],
+      [6, 8, 10],
+    );
+  }
+  assert.equal(parse([{ ...annual, period: "+1q" }])[0].frequency, "Quarterly");
+  for (const group of [
+    { Annual: [{ ...annual, period: "+1q" }] },
+    { quarterly: [annual] },
+    { "2027-11-30": annual },
+    [null, { ...annual, code: "OTHER.US" }],
+    [{ ...annual, date: "2027-02-30" }],
+  ])
+    assert.deepEqual(parse(group), []);
+});

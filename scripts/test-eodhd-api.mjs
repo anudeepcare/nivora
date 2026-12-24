@@ -424,17 +424,18 @@ await check(
 await check(
   "home feed separates report dates, filters news and bounds coverage",
   async () => {
+    const start = calls.length;
     const r = await get("home-feed", "?symbols=HIMS,CRM,APP,MSFT");
     assert.equal(r.status, 200);
     const d = await r.json();
     assert.equal(d.events.length, 2);
     assert.equal(d.news.length, 1);
     assert.equal(d.newsFollowed, 4);
-    assert(calls.some(x=>x.pathname==='/api/news'&&x.searchParams.get('s')==='MSFT.US'));
-    const calendar = calls.filter((x) =>
+    assert(calls.slice(start).some(x=>x.pathname==='/api/news'&&x.searchParams.get('s')==='MSFT.US'));
+    const calendar = calls.slice(start).filter((x) =>
       x.pathname.startsWith("/api/calendar/"),
     );
-    assert.equal(calendar.length, 2);
+    assert.deepEqual(calendar.map(x => x.pathname).sort(), ["/api/calendar/earnings", "/api/calendar/splits"]);
     assert(
       calendar.every(
         (x) => x.searchParams.has("from") && x.searchParams.has("to"),

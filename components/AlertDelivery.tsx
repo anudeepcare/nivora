@@ -510,9 +510,9 @@ export default function AlertDelivery({ owner }: { owner: string }) {
             </h3>
             <div id={consent}>
               <p>
-                Get an inbox alert when a stock or crypto holding rises or falls 5%
-                from its previous close. Push covers the first move each trading
-                day. Other moves stay in your inbox.
+                Get an inbox alert when a stock or crypto holding rises or falls
+                5% from its previous close. Push covers the first move each
+                trading day. Other moves stay in your inbox.
               </p>
               <p>
                 {preset.email
@@ -816,7 +816,9 @@ export default function AlertDelivery({ owner }: { owner: string }) {
                           <span>
                             Portfolio drop · %
                             <small>
-                              Stocks and crypto are checked separately. Each group needs fresh USD prices for all its holdings. Leave blank to disable.
+                              Stocks and crypto are checked separately. Each
+                              group needs fresh USD prices for all its holdings.
+                              Leave blank to disable.
                             </small>
                           </span>
                           <input

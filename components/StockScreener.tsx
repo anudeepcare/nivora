@@ -608,7 +608,7 @@ export default function StockScreener({
           <details className={ui.scope}>
             <summary>Source and price timing</summary>
             <p className="small muted">
-              {result.source} · Retrieved {marketTime(result.retrievedAt)}.
+              Market screen · Retrieved {marketTime(result.retrievedAt)}.
               Delayed prices may use the previous close if the price time is
               missing. Retrieval time differs from quote time. Rating analyst
               counts and target-price coverage may differ. Non-price metric

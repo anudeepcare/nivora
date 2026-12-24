@@ -29,14 +29,15 @@ test("Research separates major destinations from evidence rails without changing
   const page = read("components/Research.tsx");
   assert.match(
     page,
-    /className=\{cockpit\.lenses\}[\s\S]{0,180}data-research-nav="primary"/,
+    /className=\{clean\.nav\}[\s\S]{0,180}data-research-nav="primary"/,
   );
   assert.match(
     page,
-    /cockpit\.supporting[^\n]+\n\s*data-research-nav="secondary"/,
+    /clean\.sectionSwitch[^\n]+\n\s*data-research-nav="secondary"/,
   );
   assert.match(page, /aria-label="Research sections"/);
-  assert.match(page, /aria-label=\{`\$\{activeLens\.label\} evidence`\}/);
+  assert.match(page, /aria-label="Chart and indicator views"/);
+  assert.match(page, /onClick=\{\(\) => switchTab\("Advanced"\)\}/);
   const primary = props(
     rules(
       root,

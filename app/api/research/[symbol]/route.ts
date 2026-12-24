@@ -16,7 +16,15 @@ export async function GET(
       requestAccess(request, user.id),
     ]);
     await reserveAccess(user.id, access, "research", symbol);
-    const data = await research(symbol);
+    const data = await research(symbol, {
+      analystFallback:
+        !access.sampleOnly &&
+        (!access.enabled ||
+          access.owner ||
+          access.features.overview ||
+          access.features.value ||
+          access.features.analysts),
+    });
     const projected = projectResearch(
       { ...data, snapshot: canonical(data) },
       access,

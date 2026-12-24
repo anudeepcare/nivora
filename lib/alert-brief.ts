@@ -544,11 +544,15 @@ async function cryptoPortfolio(
   const rows = await alertQuotes(run, coverage(run, symbols, now));
   // A live quote may arrive seconds after the scheduler started the scan.
   const received = Date.now();
-  const checked = received >= now.getTime() && received - now.getTime() <= 40000
-    ? received : now.getTime();
+  const checked =
+    received >= now.getTime() && received - now.getTime() <= 40000
+      ? received
+      : now.getTime();
   const date = new Date(checked).toISOString().slice(0, 10);
   const events: Event[] = [];
-  let absent = 0, missingReference = 0, rejected = 0;
+  let absent = 0,
+    missingReference = 0,
+    rejected = 0;
   let before = 0,
     current = 0,
     covered = 0;
@@ -572,7 +576,10 @@ async function cryptoPortfolio(
       continue;
     }
     const change = dayMove(symbol, q, checked);
-    if (change == null) { rejected++; continue; }
+    if (change == null) {
+      rejected++;
+      continue;
+    }
     covered++;
     before += units.get(symbol)! * q.previousClose;
     current += units.get(symbol)! * q.price;
@@ -606,7 +613,10 @@ async function cryptoPortfolio(
       detail:
         "Current USD crypto holdings compared with the feed’s previous closes. Excludes stocks and cash. Quotes may be delayed.",
     });
-  console.info("Crypto alert scan", { absent, missingReference, rejected,
+  console.info("Crypto alert scan", {
+    absent,
+    missingReference,
+    rejected,
     eligible: symbols.length,
     covered,
     matched: events.length,

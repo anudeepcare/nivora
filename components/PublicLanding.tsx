@@ -662,7 +662,7 @@ function ReferenceProductTour() {
       "Scenario engine",
       "THE ASSUMPTIONS",
       "What expectations are in the price?",
-      "Compare bear, base and bull cases. Inspect the assumptions rather than treating a model as a promise.",
+      "Compare how growth and margin assumptions change the bear, base and bull cases.",
       "Valuation",
     ],
     [
@@ -858,12 +858,11 @@ export default function PublicLanding({
         <>
           <PublicResearchPreview />
           <ProductWalkthrough />
-          <ReferenceProductTour />
         </>
       )}
       <section
         className={`${landing.referenceStory} public-story`}
-        id={sampleOnly ? "market-preview" : "how-it-works"}
+        id="how-it-works"
         aria-labelledby="reference-story-title"
       >
         <span className={landing.eyebrow} id="use-cases">
@@ -871,26 +870,9 @@ export default function PublicLanding({
         </span>
         <h2 id="reference-story-title">Five ways to research a company.</h2>
         <p>Start with a question, then explore the evidence.</p>
-        {sampleOnly ? (
-          <InvestmentDemo />
-        ) : (
-          <div className={landing.publicDirectLinks}>
-            {(
-              [
-                ["Stock research", "/sample#research-preview"],
-                ["Compare stocks", "/sample#market-preview"],
-                ["Market heatmap & screeners", "/sample#market-preview"],
-                ["Portfolio analysis", "/portfolio-check"],
-                ["Explore full product guide", "/sample#product-guide"],
-              ] as const
-            ).map(([label, href]) => (
-              <Link key={label} href={href}>
-                {label}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-        )}
+        <div id="market-preview">
+          {sampleOnly ? <InvestmentDemo /> : <ReferenceProductTour />}
+        </div>
       </section>
 
       <section
@@ -925,7 +907,7 @@ export default function PublicLanding({
         </ol>
         <div className="public-pace-note">
           <p>
-            A stage describes conditions, not how much to buy. The current month
+            Your stage describes current price conditions. The current month
             remains provisional.
           </p>
           <Link href="/pace">

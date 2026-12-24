@@ -397,7 +397,7 @@
 }
 .calendarGrid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 207px), 1fr));
   gap: 9px;
   align-items: stretch;
 }
@@ -423,7 +423,7 @@
 }
 .symbolGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 5px;
 }
 .symbolGrid a {
@@ -436,17 +436,59 @@
   color: var(--ink);
   overflow: hidden;
 }
-.symbolGrid a:hover,
+@media (hover: hover) {
+  .symbolGrid a:hover {
+    background: color-mix(in srgb, #7562bd 15%, var(--card));
+  }
+}
 .symbolGrid a:focus-visible {
   background: color-mix(in srgb, #7562bd 15%, var(--card));
 }
 @media (max-width: 1050px) {
   .calendarGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   }
 }
 @media (max-width: 600px) {
   .calendarGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dayTile header {
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dayTile {
+  padding: 14px;
+  background: color-mix(in srgb, var(--muted) 6%, var(--card));
+  border: none;
+}
+.symbolGrid a {
+  background: var(--card);
+  padding: 11px;
+  gap: 4px;
+  border-radius: 9px;
+}
+.symbolGrid a b {
+  color: var(--ink);
+  font-size: 16px;
+}
+.symbolGrid small {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.symbolGrid .metricValue {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  .calendarGrid {
+    grid-template-columns: 1fr;
+  }
+  .symbolGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
   }
 }

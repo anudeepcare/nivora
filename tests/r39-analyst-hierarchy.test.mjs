@@ -20,67 +20,63 @@ test("Analysts route mounts flattened targets pane and retains analyst access an
   );
   assert.match(view, /Analysts: "analysts"/);
 });
-test("provider mode and all four model views share one tablist; only selected content renders", () => {
+test("forecast grid renders targets, ratings, firm actions and annual estimates together with one source", () => {
   const body = read("TargetsEstimates")
     .replace(/^(?:"use client";|import[^;]+;)\s*/gm, "")
     .replace("export default function", "function");
   const js = ts.transpileModule(body + "\nreturn TargetsEstimates;", {
     compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  const labels = [
-    "Provider evidence",
-    "Analyst targets",
-    "Annual estimates",
-    "Conditional valuation",
-    "Historical price risk",
-  ];
-  for (const selected of [0, 1]) {
+  for (const present of [true, false]) {
     let modelReads = 0;
     const fake = (name) => () => React.createElement("span", null, name);
-    const component = new Function(
-      "React",
-      "styles",
-      "useMemo",
-      "useState",
-      "targetsEstimates",
-      "AnalystTargets",
-      js,
-    )(
+    const bindings = {
       React,
-      {},
-      (fn) => fn(),
-      (initial) => [typeof initial === "number" ? selected : initial, () => {}],
-      () => {
+      styles: {},
+      useMemo: (fn) => fn(),
+      targetsEstimates: () => {
         modelReads++;
-        return { forecasts: [], estimates: [], forecast: null };
+        return {
+          consensus: present ? {} : null,
+          estimates: [],
+          estimatesReason: "Missing estimates",
+        };
       },
-      fake("TEST_MODEL_TARGET"),
+      AnalystTargets: fake("Primary targets"),
+      SentiSenseConsensus: fake("Secondary targets"),
+      AnalystPriceChart: fake("Trend"),
+      EstimateRevisions: fake("Revisions"),
+      settledPriceBars: () => [],
+      dateLabel: () => "2026",
+    };
+    const component = new Function(...Object.keys(bindings), js)(
+      ...Object.values(bindings),
     );
     const html = renderToStaticMarkup(
       React.createElement(component, {
-        research: { company: { symbol: "TEST" } },
-        providerEvidence: React.createElement("span", null, "TEST_PROVIDER"),
+        research: {
+          company: { symbol: "APP" },
+          quote: { currency: "USD" },
+          evidence: { consensus: { buy: 12 } },
+        },
+        ratings: "Ratings",
+        providerEvidence: "Firm changes",
       }),
     );
-    assert.equal((html.match(/role="tablist"/g) || []).length, 1);
-    assert.equal((html.match(/aria-selected="true"/g) || []).length, 1);
-    const controls = [
-      ...html.matchAll(/aria-controls="(auryn-targets-TEST-panel-(\d+))"/g),
-    ];
-    assert.equal(controls.length, labels.length);
-    for (const [, panel, index] of controls) {
-      const wrapper = `role="tabpanel" id="${panel}" aria-labelledby="auryn-targets-TEST-tab-${index}"`;
-      assert.ok(
-        html.includes(wrapper),
-        `aria-controls needs a real panel: ${panel}`,
-      );
-      if (Number(index) !== selected)
-        assert.ok(html.includes(`${wrapper} hidden=""></div>`));
-    }
-
-    for (const label of labels) assert.ok(html.includes(label), label);
-    assert.equal(modelReads, selected === 0 ? 0 : 1);
-    assert.equal(html.includes("TEST_PROVIDER"), selected === 0);
-    assert.equal(html.includes("TEST_MODEL_TARGET"), selected === 1);
+    assert.equal(modelReads, 1);
+    assert.doesNotMatch(html, /tablist|aria-selected|<select|<button/);
+    for (const text of [
+      "Ratings",
+      "Firm changes",
+      "Missing estimates",
+      "Revisions",
+      present ? "Primary targets" : "Secondary targets",
+    ])
+      assert.equal(html.split(text).length, 2, text);
+    assert.ok(html.includes("Trend") === present);
+    assert.ok(
+      !html.includes(present ? "Secondary targets" : "Primary targets"),
+    );
+    assert.ok(html.indexOf("Firm changes") < html.indexOf("Annual estimates"));
   }
 });

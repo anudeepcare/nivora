@@ -16,9 +16,10 @@ test('model unavailable keeps diagnostics in accessible disclosure',()=>{
  assert.match(s,/check.detail/);
 });
 test('editable scenarios preserve semantic bear base bull names and source period',()=>{
- const s=read('components/TargetsEstimates.tsx');
- assert.match(s,/data-case=\{c.name.toLowerCase\(\)\}/);
- assert.match(s,/\{c.name\} scenario/);
+ const s=read('components/ValueStudio.tsx');
+ assert.match(s,/data-case=\{labels\[i\].toLowerCase\(\)\}/);
+ assert.match(s,/\{labels\[i\]\} scenario/);
+ assert.match(s,/Use reported \{financial.periodBasis\} value/);
  assert.doesNotMatch(s,/<dd>Nearest eligible 3-year<\/dd>/);
 });
 test('historical risk graphic uses actual cases and reference on one scale',()=>{

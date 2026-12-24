@@ -15,7 +15,7 @@ test("compact header uses actual current or completed Pace, never illustrative P
 test("inner rails have isolated styling hooks, preserving selection keyboard handling", () => {
   assert.match(
     source,
-    /cockpit.supporting} auryn-view-tabs research-compact-tabs/,
+    /clean.sectionSwitch} auryn-view-tabs research-compact-tabs/,
   );
 
   assert.match(source, /onKeyDown={\(event\) => navigateSelection\(event\)}/);
