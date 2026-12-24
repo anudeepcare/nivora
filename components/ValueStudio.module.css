@@ -253,7 +253,7 @@
   background: color-mix(in srgb, #e56373 10%, var(--card));
 }
 .studio .scroll [data-case="base"] {
-  background: color-mix(in srgb, #d0ad50 14%, var(--card));
+  background: color-mix(in srgb, var(--auryn-violet, #8074e8) 12%, var(--card));
 }
 .studio .scroll [data-case="bull"] {
   background: color-mix(in srgb, #14a78d 10%, var(--card));

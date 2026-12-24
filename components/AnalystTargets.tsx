@@ -75,7 +75,7 @@ export default function AnalystTargets({
             <line x1="10" x2="290" y1="20" y2="20" stroke="#e0e4e0" />
             {[
               [c.low, "#bd4a5b"],
-              [c.target, "#a38232"],
+              [c.target, "var(--analyst-mean, #6d59c6)"],
               [c.high, "#098770"],
             ].map(([value, color]) => (
               <circle

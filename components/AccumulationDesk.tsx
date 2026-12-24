@@ -670,7 +670,7 @@ export default function AccumulationDesk({
 }
 
 // Five equal sectors encode categories, not a continuous investment score.
-const dialInk = ["#ffbd60", "#c1d4c7", "#70edd0", "#2ecabd", "#dafa82"];
+const dialInk = ["#efb35e", "#b8c8df", "#67beb4", "#72a6e8", "#9c92f3"];
 export function PaceDial({ level }: { level: number | null | undefined }) {
   return (
     <svg
@@ -697,7 +697,7 @@ export function PaceDial({ level }: { level: number | null | undefined }) {
                 key={j}
                 d={j === 3 ? "M58 161H69" : "M58 161H64"}
                 transform={"rotate(" + (j * 5 + 3) + " 170 161)"}
-                stroke="#ddf8ec"
+                stroke={i === level ? "#172042" : "#ebedff"}
                 strokeOpacity={i === level ? 1 : 0.48}
                 strokeWidth="1.8"
               />
@@ -709,7 +709,7 @@ export function PaceDial({ level }: { level: number | null | undefined }) {
             fontWeight={i === level ? 760 : 550}
             fontSize="23"
             textAnchor="middle"
-            fill={i === level ? dialInk[i] : "#d5e7df"}
+            fill={i === level ? "#ffcd83" : "#dae0fa"}
           >
             {paceCode(i)}
           </text>
@@ -724,11 +724,11 @@ export function PaceDial({ level }: { level: number | null | undefined }) {
             height="26"
             rx="4"
             transform="rotate(45 33 161)"
-            fill="#102b27"
-            stroke="#fff"
+            fill="#151938"
+            stroke="#ffcd83"
             strokeWidth="3.5"
           />
-          <path d="M26 161L33 154L40 161L33 168Z" fill={dialInk[level]} />
+          <path d="M26 161L33 154L40 161L33 168Z" fill="#ffcd83" />
         </g>
       )}
       <text
@@ -737,7 +737,7 @@ export function PaceDial({ level }: { level: number | null | undefined }) {
         fontSize="21"
         fontWeight="500"
         textAnchor="middle"
-        fill="#cde1d9"
+        fill="#cfd6f2"
       >
         Price zone
       </text>

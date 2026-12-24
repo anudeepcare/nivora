@@ -817,18 +817,9 @@ function Login({ initialError }: { initialError: string }) {
               </div>
             </div>
           </div>
-          <svg
-            viewBox="0 0 540 226"
-            aria-hidden="true"
-            className={experience.accessRidges}
-          >
-            {Array.from({ length: 27 }, (_, i) => (
-              <path
-                key={i}
-                d={`M-14 ${190 + i * 3} C130 ${274 - i * 3}, 160 ${92 + i * 5}, 322 ${120 - i * 3} S425 ${15 + i * 7}, 555 ${21 + i * 3}`}
-              />
-            ))}
-          </svg>
+          <div className="studio-access-artwork" aria-hidden="true">
+            <img src="/auryn-layers.svg" width="600" height="474" alt="" />
+          </div>
         </div>
         <div
           className={`mp-auth-panel ${mode === "reset" ? "mp-reset-panel" : ""}`}

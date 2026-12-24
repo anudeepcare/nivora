@@ -1,28 +1,41 @@
-/* The workspace uses ink and jade for navigation, citron for the selected
-   Pace level, and red/green exclusively for the direction of numbers. */
+/* The three fills on public/icon.svg are the source swatches. Tints and
+   shades carry the same roles at text contrast in light and dark themes. */
 #auryn-app .product[data-auryn-studio="v2"][data-shell][data-edition] {
-  --paper: #f7f8f4;
-  --ink: #142e29;
-  --muted: #50635e;
+  --auryn-violet: #8074e8;
+  --auryn-teal: #58aaa2;
+  --auryn-gold: #efb35e;
+  --paper: #f7f8fa;
+  --ink: #192334;
+  --muted: #535f72;
   --card: #fff;
-  --line: #dce3dd;
+  --line: #dfe3ec;
   --border: var(--line);
-  --forest: #123f34;
-  --signature: #076b52;
-  --signature-soft: #e4f3e9;
-  --signature-deep: #102e28;
+  --forest: #28344b;
+  --signature: #5946b2;
+  --signature-soft: #efecfc;
+  --signature-deep: #342972;
+  --signature-context: #116d72;
+  --signature-honey: #995a14;
+  --signature-selection: linear-gradient(
+    108deg,
+    #ebe7ff 3%,
+    #eef0ff 54%,
+    #e2f5f3
+  );
+  --signature-over: #f1f2fa;
+  --signature-cta: #5643ac;
   --accent: var(--signature);
   --accent-text: var(--signature);
   --journal-accent: var(--signature);
-  --accent-solid: #08654f;
-  --blue: #076955;
+  --accent-solid: var(--signature-cta);
+  --blue: var(--signature);
   --blue-soft: var(--signature-soft);
-  --studio-violet: var(--signature);
-  --studio-teal: #128263;
-  --studio-gold: #ba7f22;
+  --studio-violet: #7160c7;
+  --studio-teal: #208c83;
+  --studio-gold: #c0954d;
   --tint: var(--signature-soft);
-  --observed-price: #146e96;
-  --analyst-mean: #966419;
+  --observed-price: #376fc2;
+  --analyst-mean: #6d59c6;
   --workspace-gap: 16px;
   --workspace-panel-padding: 18px;
   background: var(--paper);
@@ -31,24 +44,29 @@
 html[data-theme="dark"]
   #auryn-app
   .product[data-auryn-studio="v2"][data-shell][data-edition] {
-  --paper: #0e1919;
-  --ink: #edf6f0;
-  --muted: #b3c5bf;
-  --card: #172725;
-  --line: #344843;
-  --signature: #98e7bb;
-  --signature-soft: #23433b;
-  --forest: #c9efdd;
-  --observed-price: #85d8f7;
-  --analyst-mean: #edcb7b;
-  --blue: #9ce6cd;
+  --paper: #0f1422;
+  --ink: #f1f4fc;
+  --muted: #b5bfd2;
+  --card: #191f30;
+  --line: #353f56;
+  --signature: #c1b8ff;
+  --signature-deep: #ebe8ff;
+  --signature-context: #89e1db;
+  --signature-honey: #ffd090;
+  --signature-soft: #332f57;
+  --signature-selection: linear-gradient(108deg, #393165, #292f53 54%, #193c46);
+  --signature-over: #262b42;
+  --signature-cta: #594db6;
+  --forest: #ecf1fd;
+  --observed-price: #8bb9ff;
+  --analyst-mean: #c4b1ff;
 }
 #auryn-app
   .product[data-rail]
   aside[aria-label="Workspace shortcuts"]
   a[aria-current="page"] {
-  background: var(--signature-deep) !important;
-  color: #f6fff5 !important;
+  background: var(--signature-selection) !important;
+  color: var(--signature) !important;
   font-weight: 700;
 }
 #auryn-app
@@ -56,7 +74,7 @@ html[data-theme="dark"]
   aside[aria-label="Workspace shortcuts"]
   a[aria-current="page"]
   svg {
-  color: #dafa82 !important;
+  color: var(--signature) !important;
 }
 #auryn-app
   .product[data-rail]
@@ -95,7 +113,7 @@ html[data-theme="dark"]
   }
 }
 #auryn-app .product :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot) button {
-  background: #103c32 !important;
+  background: linear-gradient(115deg, #2f2667, #5042a0) !important;
   color: #fff !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -104,7 +122,7 @@ html[data-theme="dark"]
   .product
   :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot)
   button:is(:focus-visible, :active) {
-  background: #07503d !important;
+  background: linear-gradient(112deg, #3a2c8a, #5c4ac2) !important;
   color: #fff !important;
 }
 @media (hover: hover) {
@@ -112,7 +130,7 @@ html[data-theme="dark"]
     .product
     :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot)
     button:hover {
-    background: #07503d !important;
+    background: linear-gradient(112deg, #3a2c8a, #5c4ac2) !important;
     color: #fff !important;
   }
 }
@@ -128,7 +146,7 @@ html[data-theme="dark"]
   :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot)
   button
   svg {
-  color: #dafa82 !important;
+  color: #a4f0e1 !important;
 }
 #auryn-app .product main#content [data-research-nav="primary"] {
   align-items: center;
@@ -149,8 +167,8 @@ html[data-theme="dark"]
   main#content
   nav[data-research-nav="primary"]
   button[data-section]:is(:focus-visible) {
-  background: var(--signature-soft) !important;
-  color: var(--ink) !important;
+  background: var(--signature-over) !important;
+  color: var(--signature-deep) !important;
   border-bottom-color: transparent !important;
 }
 @media (hover: hover) {
@@ -178,8 +196,8 @@ html[data-theme="dark"]
   main#content
   nav[data-research-nav="primary"]
   button[data-section="Pace"] {
-  background: var(--signature-soft) !important;
-  color: var(--signature) !important;
+  background: var(--signature-selection) !important;
+  color: var(--signature-deep) !important;
   border-radius: 10px;
   padding: 6px 13px !important;
   min-height: 36px !important;
@@ -200,8 +218,8 @@ html[data-theme="dark"]
   main#content
   nav[data-research-nav="primary"]
   button[data-section="Pace"]:is([aria-current], :focus-visible) {
-  background: #123e34 !important;
-  color: #e1ff90 !important;
+  background: linear-gradient(112deg, #282457, #4a3f90) !important;
+  color: #ffdb9c !important;
   border-color: transparent !important;
 }
 @media (hover: hover) {
@@ -210,8 +228,8 @@ html[data-theme="dark"]
     main#content
     nav[data-research-nav="primary"]
     button[data-section="Pace"]:hover {
-    background: #123e34 !important;
-    color: #e1ff90 !important;
+    background: linear-gradient(112deg, #282457, #4a3f90) !important;
+    color: #ffdb9c !important;
     border-color: transparent !important;
   }
 }
@@ -232,19 +250,24 @@ html[data-theme="dark"]
   main#content
   :is(.brief-switch button, .studio-tabs button)[aria-pressed="true"],
 #auryn-app .product main#content :is(.button, .btn).primary {
-  background: #125141 !important;
+  background: var(--signature-cta) !important;
   color: white !important;
   border-color: transparent !important;
 }
+/* Each banner uses the same three diamond cuts at its own scale. */
 #auryn-app
   .product
   main#content
   [data-auryn-banner="portfolio"]
   > div:first-child {
   background:
-    url("/pace-contours.svg") right center/cover no-repeat,
-    linear-gradient(122deg, #12322c 30%, #106147) !important;
-  color: white !important;
+    url("/auryn-holdings.svg") right bottom / auto 100% no-repeat,
+    linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--auryn-teal) 13%, var(--card)),
+      color-mix(in srgb, var(--auryn-violet) 15%, var(--card))
+    ) !important;
+  color: var(--ink) !important;
 }
 #auryn-app
   .product
@@ -252,7 +275,7 @@ html[data-theme="dark"]
   [data-auryn-banner="portfolio"]
   > div:first-child
   :is(span, strong, small, button, svg) {
-  color: #f6fff8 !important;
+  color: var(--ink) !important;
 }
 #auryn-app
   .product
@@ -260,25 +283,67 @@ html[data-theme="dark"]
   [data-auryn-banner="portfolio"]
   > div:first-child
   > strong {
-  color: #e2ff9a !important;
   letter-spacing: -0.035em;
 }
 #auryn-app .product main#content [data-briefing] .brief-title {
   background: linear-gradient(
-    109deg,
-    #132e29 14%,
-    #10563e 73%,
-    #396b40
+    107deg,
+    color-mix(in srgb, var(--auryn-violet) 13%, var(--card)),
+    color-mix(in srgb, var(--auryn-teal) 10%, var(--card)) 62%,
+    color-mix(in srgb, var(--auryn-gold) 16%, var(--card))
   ) !important;
-  color: #fff !important;
-  border-radius: 16px !important;
-  padding: 16px 20px !important;
+  color: var(--ink) !important;
+  border-radius: 15px !important;
+  padding: 18px 20px !important;
+  position: relative;
+  overflow: hidden;
 }
-#auryn-app .product main#content [data-briefing] .brief-title :is(h1, span) {
-  color: white !important;
+#auryn-app .product main#content [data-briefing] .brief-title::after {
+  content: "";
+  display: block;
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: clamp(0px, 100% - 224px, 740px);
+  background: url("/auryn-daybreak.svg") right center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 36%);
+}
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  [data-briefing]
+  .brief-controls {
+  margin-top: 8px !important;
+}
+@media (min-width: 701px) {
+  #auryn-app
+    .product[data-shell][data-edition]
+    main#content
+    [data-briefing]
+    .brief-switch
+    button {
+    border-radius: 9px !important;
+  }
+}
+#auryn-app .product main#content [data-briefing] .brief-title h1 {
+  color: var(--signature-deep) !important;
+}
+#auryn-app .product main#content [data-briefing] .brief-title > span {
+  color: var(--muted) !important;
+  font-weight: 650;
 }
 #auryn-app .product main#content [data-briefing] .brief-title::before {
   display: none !important;
+}
+@media (max-width: 600px) {
+  #auryn-app .product main#content [data-briefing] .brief-title::after {
+    width: max(0px, 100% - 178px);
+    background-size: auto min(100%, 13vw);
+    background-position: bottom right;
+  }
+  #auryn-app .product main#content [data-briefing] .brief-title {
+    padding: 13px 14px !important;
+  }
 }
 @media (max-width: 700px) {
   #auryn-app .product main#content nav[data-research-nav="primary"] {
@@ -307,14 +372,14 @@ html[data-theme="dark"]
   color: inherit !important;
 }
 #auryn-app .product[data-rail] main#content [data-asset-mix] i {
-  background: #10765b;
+  background: var(--studio-violet);
 }
 #auryn-app
   .product[data-rail]
   main#content
   [data-asset-mix]
   > span:first-child::before {
-  background: #10765b;
+  background: var(--studio-violet);
 }
 #auryn-app .product[data-rail] main#content [data-asset-mix] > div,
 #auryn-app
@@ -323,7 +388,7 @@ html[data-theme="dark"]
   [data-asset-mix]
   > span
   + span::before {
-  background: #d29b32;
+  background: var(--studio-teal);
 }
 #auryn-app
   .product[data-rail]
@@ -355,8 +420,12 @@ html[data-theme="dark"]
   [data-briefing]
   [data-atlas="moves"]
   > [data-session-brief] {
-  background: linear-gradient(125deg, #f9efd6, #eef6cd) !important;
-  color: #18382a !important;
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--auryn-violet) 13%, var(--card)),
+    color-mix(in srgb, var(--auryn-teal) 11%, var(--card))
+  ) !important;
+  color: var(--ink) !important;
 }
 #auryn-app
   .product
@@ -366,23 +435,6 @@ html[data-theme="dark"]
   > [data-session-brief]
   :is(strong, span, small, em) {
   color: inherit !important;
-}
-#auryn-app .product main#content [data-briefing] .brief-title {
-  background:
-    url("/pace-contours.svg") right center / min(90%, 580px) 210% no-repeat,
-    linear-gradient(109deg, #122c27, #135839 76%, #405f2a) !important;
-}
-#auryn-app .product main#content [data-briefing] .brief-title > span {
-  color: #e1ff9d !important;
-}
-#auryn-app
-  .product[data-rail]
-  main#content
-  .brief-switch
-  button[aria-pressed="true"] {
-  background: var(--signature-soft) !important;
-  color: var(--signature) !important;
-  border-color: var(--signature) !important;
 }
 #auryn-app
   .product
@@ -507,8 +559,8 @@ html[data-theme="dark"]
   main#content
   #research-content
   [aria-label="Accumulation time horizon"].auryn-detail-tabs {
-  background: #0a231d !important;
-  color: #edfce9 !important;
+  background: #171634 !important;
+  color: #f7f7ff !important;
 }
 #auryn-app
   .product
@@ -517,7 +569,7 @@ html[data-theme="dark"]
   [aria-label="Accumulation time horizon"].auryn-detail-tabs
   button[aria-pressed] {
   background: transparent !important;
-  color: #e0f2e5 !important;
+  color: #edecff !important;
 }
 #auryn-app
   .product
@@ -525,8 +577,8 @@ html[data-theme="dark"]
   #research-content
   [aria-label="Accumulation time horizon"].auryn-detail-tabs
   button[aria-pressed="true"] {
-  background: #dafa82 !important;
-  color: #102b27 !important;
+  background: #ebe8ff !important;
+  color: #2a2055 !important;
 }
 #auryn-app
   .product[data-shell][data-edition]
@@ -559,7 +611,7 @@ html[data-theme="dark"]
   .brief-switch
   button[aria-pressed="true"] {
   color: white !important;
-  background: #125141 !important;
+  background: var(--signature-cta) !important;
   border-color: transparent !important;
   font-weight: 700;
 }
@@ -582,8 +634,8 @@ html[data-theme="dark"]
     [data-briefing]
     .brief-switch
     button:not([aria-pressed="true"]):hover {
-    color: #10372b !important;
-    background: #deefdc !important;
+    color: var(--signature-deep) !important;
+    background: var(--signature-soft) !important;
   }
 }
 
@@ -612,7 +664,173 @@ html[data-theme="dark"]
       [data-research-nav="detail"]
     )[data-selection-navigation]
     > button[aria-pressed]:hover {
-    background: #123e34 !important;
-    color: #f5ffe4 !important;
+    background: linear-gradient(112deg, #282457, #4a3f90) !important;
+    color: #fff !important;
+  }
+}
+
+@media (hover: hover) {
+  #auryn-app
+    .product[data-shell][data-rail]
+    main#content
+    nav[data-research-nav="primary"]
+    button[data-section="Pace"]:hover
+    svg {
+    color: #ffcf84 !important;
+  }
+}
+/* Research tools share a selection treatment. Gold marks the Pace focus. */
+#auryn-app
+  .product[data-rail]
+  main#content
+  nav[data-research-nav="primary"]
+  button[data-section="Pace"]:not([aria-current]):not(:focus-visible)
+  svg {
+  color: var(--signature-context) !important;
+}
+#auryn-app
+  .product[data-rail]
+  main#content
+  nav[data-research-nav="primary"]
+  button[data-section="Pace"]:is([aria-current], :focus-visible)
+  svg {
+  color: #ffcf84 !important;
+}
+#auryn-app
+  .product[data-rail]
+  main#content
+  .analyst-target-range
+  [data-target="Consensus"] {
+  --target-color: var(--auryn-violet);
+}
+#auryn-app .product[data-rail] main#content .analyst-summary > div:last-child {
+  background: color-mix(in srgb, var(--auryn-teal) 12%, var(--card));
+}
+#auryn-app
+  .product[data-rail]
+  main#content
+  .analyst-summary
+  > div:last-child
+  strong {
+  color: var(--signature-context);
+}
+
+/* Separate a publisher's headline from AURYN's reading of the event. */
+#auryn-app
+  .product
+  main#content
+  [data-briefing]
+  #edition-lead[data-reading="false"] {
+  padding: clamp(16px, 1.65vw, 24px);
+  container-type: inline-size;
+  border-radius: 15px;
+  color: var(--ink);
+}
+#auryn-app .product main#content #edition-lead #auryn-featured-news {
+  margin: 0;
+  max-width: none;
+  color: var(--ink);
+}
+#auryn-app
+  .product
+  main#content
+  #edition-lead
+  #auryn-featured-news
+  [data-story-layout] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  color: var(--ink);
+  & > p:first-child,
+  & > p:first-child time {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 570;
+    line-height: 1.55;
+    margin: 0;
+  }
+  & > p:first-child::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    transform: rotate(45deg);
+    border-radius: 2px;
+    background: var(--auryn-violet);
+    margin: 0 9px 1px 2px;
+  }
+  & > h2 {
+    margin: 0;
+    max-width: 56ch;
+    line-height: 1.28;
+    font-size: clamp(1.2rem, 1.62vw, 1.65rem);
+    text-wrap: pretty;
+    color: var(--ink);
+  }
+  & > a {
+    color: var(--signature);
+    margin: 0;
+    min-height: 36px;
+    justify-self: start;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+  & > a:focus-visible {
+    text-decoration: underline;
+  }
+  @media (hover: hover) {
+    & > a:hover {
+      color: var(--signature-deep);
+      text-decoration: underline;
+    }
+  }
+  & [data-story-context] {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--auryn-teal) 10%, var(--card));
+    color: var(--ink);
+    font: 480 0.9rem/1.55 var(--font-ui);
+    max-width: none;
+  }
+  & [data-story-context] strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--signature-context);
+    font-weight: 750;
+  }
+  @container (min-width: 800px) {
+    &[data-story-layout="headline"] {
+      grid-template-columns: minmax(0, 1.85fr) minmax(252px, 1fr);
+      column-gap: clamp(20px, 2.5vw, 40px);
+      align-items: center;
+    }
+    &[data-story-layout="headline"] > [data-story-context] {
+      grid-area: 1 / 2 / 4 / 3;
+      align-self: stretch;
+      align-content: center;
+      padding: 16px 20px;
+    }
+  }
+}
+#auryn-app .product[data-shell][data-edition] main#content [data-today-inbox] {
+  & > header > a,
+  & [data-kind] a,
+  & [role="group"] button[aria-pressed="true"] {
+    color: var(--signature);
+  }
+  & [data-kind="alert"] > div:first-child > span {
+    color: var(--signature-honey);
+    font-weight: 650;
+  }
+  & [data-kind] > div:first-child > span svg {
+    color: currentColor;
+  }
+  & [data-holding-impact] {
+    background: color-mix(in srgb, var(--auryn-violet) 7%, var(--card));
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
   }
 }

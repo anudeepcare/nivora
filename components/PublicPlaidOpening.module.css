@@ -1,14 +1,14 @@
 .opening.opening {
-  --opening-art: #102b27;
+  --opening-art: var(--veil), var(--chrome-surface);
   --opening-ink: var(--ink);
-  --opening-tint: color-mix(in srgb, var(--card) 89%, #128168);
+  --opening-tint: color-mix(in srgb, var(--card) 88%, #8074e8);
   position: relative;
   isolation: isolate;
   color: var(--ink);
   padding: 0;
 }
 :global([data-theme="light"]) .opening {
-  --opening-ink: #102b27;
+  --opening-ink: #142038;
 }
 .header {
   z-index: 12;
@@ -189,7 +189,7 @@
 .intro h1 em {
   display: block;
   letter-spacing: -0.06em;
-  color: var(--jade-link) !important;
+  color: var(--opening-link) !important;
   font-size: 0.94em !important;
   margin-top: 4px;
 }
@@ -214,11 +214,13 @@
   isolation: isolate;
   overflow: hidden;
   align-content: start;
-  background: #102b27;
-  color: #fbfcf6;
+  background:
+    radial-gradient(ellipse at top right, #31668680, transparent 54%),
+    linear-gradient(130deg, #2c2558, #121e3b 52%, #123a45);
+  color: white;
   border-radius: 24px;
   padding: clamp(21px, 2.35vw, 36px);
-  box-shadow: 0 26px 42px -24px #102b2759;
+  box-shadow: 0 26px 42px -24px #25335859;
   text-align: start;
 }
 .ridges {
@@ -229,8 +231,8 @@
   inset: 0;
   z-index: -1;
   fill: none;
-  stroke: #78d9b9;
-  stroke-opacity: 0.36;
+  stroke: #89cec8;
+  stroke-opacity: 0.23;
   stroke-width: 0.8;
 }
 .methodTop {
@@ -240,7 +242,7 @@
 }
 .methodTop h2 {
   font-size: clamp(28px, 3.1vw, 42px) !important;
-  color: #fafcf4 !important;
+  color: #fff !important;
   margin: 4px 0 0 !important;
   font-weight: 650;
   line-height: 1.15;
@@ -250,7 +252,7 @@
   font-size: 12px;
   text-transform: uppercase;
   font-weight: 730;
-  color: #dafa82;
+  color: #a8e8e5;
   letter-spacing: 0.14em;
 }
 .methodTop img {
@@ -259,7 +261,7 @@
 }
 .methodRow {
   display: block;
-  border-top: 1px solid #d3ffdf32;
+  border-top: 1px solid #ffffff27;
   padding: 18px 0;
 }
 .methodTitle {
@@ -268,7 +270,7 @@
   font-weight: 660;
 }
 .methodTitle svg:first-child {
-  color: #92dfbd;
+  color: #86e8dc;
 }
 .methodTitle svg:not(:first-child),
 .methodFoot svg:last-child {
@@ -288,9 +290,9 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  border: 1px solid #c3e8d12e;
-  background: #1d4038;
-  color: #e8f6e8;
+  border: 1px solid transparent;
+  background: #ffffff14;
+  color: #ecf0ff;
   text-align: center;
   cursor: pointer;
   font: inherit;
@@ -306,9 +308,9 @@
   font: 500 13px/1.3 var(--font-ui);
 }
 .steps button[aria-pressed="true"] {
-  background: #dafa82;
-  color: #102b27;
-  border-color: #dafa82;
+  background: #efb35e;
+  color: #181934;
+  border-color: #efb35e;
 }
 .steps button[aria-pressed="true"]::after {
   position: absolute;
@@ -316,7 +318,7 @@
   width: 10px;
   height: 10px;
   bottom: -5px;
-  background: #dafa82;
+  background: #efb35e;
   transform: rotate(45deg);
 }
 .explain {
@@ -327,12 +329,12 @@
   min-height: 80px;
 }
 .explain strong {
-  color: #dafa82;
+  color: #ffcf8c;
   font-size: 16px;
 }
 .method .explain p {
   font: 480 15px/1.5 var(--font-ui) !important;
-  color: #d1e6de !important;
+  color: #d6dfee !important;
   margin: 0 !important;
   max-width: none !important;
 }
@@ -345,29 +347,30 @@
 .three div {
   display: grid;
   padding: 11px 12px;
-  border-radius: 4px 4px 9px 9px;
-  background: #ffffff09;
-  border-top: 2px solid currentColor;
-  color: #f9b58c;
+  border-radius: 10px;
+  background: #ff977d1f;
+  color: #ffb9b4;
   gap: 4px;
 }
 .three small {
-  color: #e0eae3;
+  color: #dbe5f5;
 }
 .three div:nth-child(2) {
-  color: #f9d776;
+  color: #d4c7ff;
+  background: #a17aff26;
 }
 .three div:last-child {
-  color: #8aefc5;
+  color: #8cedcf;
+  background: #6bebc71c;
 }
 .methodFoot {
   gap: 9px;
   min-height: 44px;
   padding-top: 14px;
-  border-top: 1px solid #d3ffdf32;
+  border-top: 1px solid #ffffff27;
   font-size: 14px;
   font-weight: 640;
-  color: #dafa82 !important;
+  color: #d4e3fe !important;
 }
 .market {
   width: var(--public-lower);
@@ -379,7 +382,7 @@
   flex-wrap: wrap;
 }
 .market b {
-  color: var(--jade-link);
+  color: var(--opening-link);
 }
 .market a {
   min-height: 40px;
@@ -565,23 +568,20 @@
 }
 
 .opening.opening {
-  --jade-link: #00644e;
-  --porcelain: #f8f8f1;
-  background: var(--porcelain) !important;
+  --opening-link: #5846b2;
 }
 :global([data-theme="dark"]) .opening.opening {
-  --jade-link: #95e6c6;
-  --porcelain: #0c1e1a;
+  --opening-link: #c6baff;
 }
 .opening .header {
   color: var(--opening-ink);
-  background: var(--porcelain) !important;
+  background: var(--chrome-surface) !important;
 }
 .opening .hero {
   background: transparent !important;
 }
 .opening .intro > span {
-  color: var(--jade-link) !important;
+  color: var(--opening-link) !important;
 }
 .opening .intro > p {
   font-size: clamp(17px, 1.4vw, 20px) !important;
@@ -590,23 +590,22 @@
 .opening .intro > small {
   font-size: 14px;
 }
-.opening .intro .actions a:first-child,
-.opening .nav .navActions .demo {
-  background: #135541 !important;
+.opening .intro .actions a:first-child {
+  background: #5846b2 !important;
   color: #fff !important;
   box-shadow: none !important;
   text-decoration: none !important;
 }
 .opening .intro .actions .heroCta {
-  background: transparent !important;
+  background: var(--card) !important;
   color: var(--opening-ink) !important;
   box-shadow: none !important;
-  border: 1px solid var(--jade-link) !important;
+  border: 1px solid var(--line) !important;
 }
 .opening .nav .explore[aria-expanded="true"],
 .opening .mega .categories button[aria-pressed="true"] {
-  color: #102b27 !important;
-  background: #dafa82 !important;
+  color: var(--opening-link) !important;
+  background: var(--opening-tint) !important;
 }
 .opening .mega {
   width: min(765px, calc(100% - 22px));
@@ -634,38 +633,42 @@
   outline-offset: 2px;
 }
 .opening .nav :is(a, button):focus-visible {
-  outline: 2px solid var(--jade-link);
+  outline: 2px solid var(--opening-link);
   outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {
   .opening .nav .navActions .demo:hover,
   .opening .intro .actions a:first-child:hover,
-  .opening .intro .actions .heroCta:hover,
+  .opening .intro .actions .heroCta:hover {
+    color: white !important;
+    background: #49369f !important;
+    text-decoration: none !important;
+  }
   .opening .mega .links a:hover,
   .opening .mega .featured a:hover,
   .opening .mega .categories button:hover {
-    color: #fff !important;
-    background: #102b27 !important;
+    color: var(--opening-link) !important;
+    background: color-mix(in srgb, var(--card) 82%, #8074e8) !important;
     text-decoration: none !important;
   }
   .opening .method .steps button[aria-pressed="false"]:hover {
-    background: #326457;
+    background: #3e437b;
     color: #fff;
-    border-color: #aedac2;
+    border-color: #c5bfff;
   }
   .opening .nav .explore:hover {
-    background: #dafa82 !important;
-    color: #102b27 !important;
+    background: var(--opening-tint) !important;
+    color: var(--opening-link) !important;
   }
   .opening .direct a:hover,
   .opening .navActions a:not(.demo):hover,
   .opening .market a:hover {
-    color: var(--jade-link) !important;
+    color: var(--opening-link) !important;
     text-decoration: underline !important;
     text-underline-offset: 5px;
   }
   .opening .method a:hover {
-    color: #dafa82;
+    color: #a8e8e5;
   }
 }
 @media (max-width: 980px) {
@@ -715,7 +718,7 @@
   color: inherit;
 }
 .methodTop h2 a svg {
-  color: #dafa82;
+  color: #a8e8e5;
   flex: none;
 }
 @media (max-width: 390px) {

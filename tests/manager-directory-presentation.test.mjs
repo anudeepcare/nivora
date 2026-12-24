@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "typescript";
 import React from "react";
+import { ArrowUpRight } from "lucide-react";
 import * as jsx from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as format from "../lib/format.ts";
@@ -20,6 +21,7 @@ test("manager directory shows featured firms and searchable holdings without ope
   ).outputText;
   const requested = [];
   const deps = {
+    "lucide-react": { ArrowUpRight },
     "@/lib/format": format,
     "react/jsx-runtime": jsx,
     react: React,
@@ -69,5 +71,6 @@ test("manager directory shows featured firms and searchable holdings without ope
   assert.equal((body.match(/Berkshire Hathaway/g) || []).length, 1);
   assert.match(body, /View holdings: Test firm/);
   assert.match(body, />43</);
-  assert.doesNotMatch(body, /title=/);
+  assert.doesNotMatch(body, /title=|↗/);
+  assert.match(body, /<svg[^>]*aria-hidden="true"/);
 });

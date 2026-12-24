@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "typescript";
 import React from "react";
+import { ArrowUpRight } from "lucide-react";
 import * as jsx from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as format from "../lib/format.ts";
@@ -45,6 +46,7 @@ const source = ts.transpileModule(
 ).outputText;
 const mod = { exports: {} };
 const deps = {
+  "lucide-react": { ArrowUpRight },
   "@/lib/format": format,
   "@/lib/market-time": marketTime,
   react: React,
@@ -110,7 +112,8 @@ test("daily schedule keeps only populated days and exposes issuer, session and s
     assert.match(row, />Example</);
     assert.match(row, />Before open</);
     assert.match(row, />Confirmed · Q1</);
-    assert.doesNotMatch(row, /title=/);
+    assert.doesNotMatch(row, /title=|↗/);
+    assert.match(row, /<svg[^>]*aria-hidden="true"/);
   } finally {
     data = saved;
   }

@@ -438,84 +438,23 @@
     padding: clamp(28px, 3vw, 50px) !important;
   }
   :global(#auryn-app)
-    main.auth.auth[data-auth-mode][data-plaid-page]
-    .main
-    > [data-access-art] {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    color: #fff !important;
-    padding-bottom: clamp(96px, 10vw, 146px) !important;
-    background: #102b27 !important;
+    .auth.auth[data-auth-mode]
+    [data-access-art]
+    :global(.studio-access-artwork) {
+    position: static !important;
+    margin: 14px auto 0 !important;
+    width: min(58%, 190px) !important;
+    height: auto !important;
   }
   :global(#auryn-app)
-    .auth.auth
-    .main
+    .auth.auth[data-auth-mode]
     [data-access-art]
-    :global(.studio-access-copy) {
-    max-width: none;
-    padding: 0;
-    margin: 0;
-  }
-  :global(#auryn-app) .auth.auth .main [data-access-art] h2 {
-    font-size: clamp(38px, 4.1vw, 58px) !important;
-    line-height: 1.04 !important;
-    letter-spacing: -0.045em !important;
-    color: white !important;
-    text-wrap: balance;
-    margin-bottom: 18px;
-  }
-  :global(#auryn-app) .auth.auth .main [data-access-art] :is(small, p) {
-    color: #dbece6 !important;
-  }
-  :global(#auryn-app)
-    .auth.auth
-    .main
-    [data-access-art]
-    :global(.studio-access-pillars) {
-    margin-top: 32px;
-    gap: 20px;
-  }
-  :global(#auryn-app)
-    .auth.auth
-    .main
-    [data-access-art]
-    :global(.studio-access-pillars)
-    svg {
-    color: #dafa82 !important;
-    background: #255148 !important;
-    border-radius: 11px;
-  }
-  :global(#auryn-app)
-    .auth.auth
-    .main
-    [data-access-art]
-    :global(.studio-access-pillars)
-    > div:first-child
-    svg {
-    color: #ffda95 !important;
-  }
-  :global(#auryn-app)
-    .auth.auth
-    .main
-    [data-access-art]
-    :global(.studio-access-pillars)
-    > div:last-child
-    svg {
-    color: #89e9bf !important;
-  }
-  :global(#auryn-app) .auth.auth .main [data-access-art] .accessRidges {
-    display: block !important;
-    position: absolute;
-    inset: auto 0 -2px;
+    :global(.studio-access-artwork)
+    img {
+    display: block;
     width: 100% !important;
     height: auto !important;
-    fill: none;
-    stroke: #97d7ae;
-    stroke-width: 0.8;
-    opacity: 0.46;
-    pointer-events: none;
-    z-index: -1;
+    transform: none !important;
   }
 }
 @media (max-width: 900px) {
@@ -532,40 +471,37 @@
 }
 
 :global(#auryn-app) main.auth.auth[data-auth-mode][data-plaid-page] {
-  --auth-jade: #00634e;
-  --auth-bg: #f7f8f1;
-  background: var(--auth-bg) !important;
+  --auth-accent: #5846b2;
 }
 :global([data-theme="dark"] #auryn-app)
   main.auth.auth[data-auth-mode][data-plaid-page] {
-  --auth-bg: #091e19;
-  --auth-jade: #96e9c5;
+  --auth-accent: #c6baff;
 }
 :global(#auryn-app)
   .auth.auth
   .main
   :global(.mp-auth-panel)
   :is(a, button:not([class])) {
-  color: var(--auth-jade);
+  color: var(--auth-accent);
   text-underline-offset: 4px;
 }
 :global(#auryn-app) .auth.auth .main :global(.mp-auth-panel) input {
-  accent-color: #086449 !important;
+  accent-color: #5846b2 !important;
 }
 :global(#auryn-app) .auth.auth .main :global(.mp-form-submit) {
-  background: #145942 !important;
-  border: 1px solid #145942 !important;
+  background: #5846b2 !important;
+  border: 1px solid #5846b2 !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 :global(#auryn-app) .auth.auth .main :is(input, button, a):focus-visible {
-  outline: 2px solid var(--auth-jade) !important;
+  outline: 2px solid var(--auth-accent) !important;
   outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) {
   :global(#auryn-app) .auth.auth .main :global(.mp-form-submit):enabled:hover {
     color: white !important;
-    background: #102b27 !important;
+    background: #49369f !important;
   }
   :global(#auryn-app) .auth.auth .main :global(.mp-auth-panel) a:hover {
     text-decoration: underline;

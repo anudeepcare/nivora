@@ -24,7 +24,7 @@ export default function AnalystPriceChart({
         {
           name: "Consensus",
           value: target.target,
-          color: "var(--analyst-mean, #ae7923)",
+          color: "var(--analyst-mean, #6d59c6)",
         },
         ...(target.high != null
           ? [{ name: "High", value: target.high, color: "#258f80" }]
@@ -98,13 +98,13 @@ export default function AnalystPriceChart({
         )}
         <path
           d={path + ` L${historyEnd},172 L42,172 Z`}
-          fill="var(--observed-price, #146e96)"
+          fill="var(--observed-price, #376fc2)"
           opacity=".09"
         />
         <path
           d={path}
           fill="none"
-          stroke="var(--observed-price, #146e96)"
+          stroke="var(--observed-price, #376fc2)"
           strokeWidth="2.3"
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -113,7 +113,7 @@ export default function AnalystPriceChart({
           cx={historyEnd}
           cy={y(span)}
           r="3.6"
-          fill="var(--observed-price, #146e96)"
+          fill="var(--observed-price, #376fc2)"
         />
         {levels.length > 0 && (
           <line

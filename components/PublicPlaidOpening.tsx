@@ -26,8 +26,9 @@ function Contours() {
     >
       <defs>
         <linearGradient id="public-contour" x2="1" y2="1">
-          <stop stopColor="#02755a" />
-          <stop offset="1" stopColor="#dafa82" />
+          <stop stopColor="#8074e8" />
+          <stop offset=".72" stopColor="#58aaa2" />
+          <stop offset="1" stopColor="#efb35e" />
         </linearGradient>
       </defs>
       {Array.from({ length: 28 }, (_, i) => (
@@ -111,8 +112,8 @@ function ResearchSnapshot() {
         <div>
           <small>Interactive guide</small>
           <h2>
-            <Link href="/pace" aria-label="Auryn Pace guide">
-              Auryn Pace <ArrowRight size={21} aria-hidden="true" />
+            <Link href="/pace" aria-label="AURYN Pace guide">
+              AURYN Pace <ArrowRight size={21} aria-hidden="true" />
             </Link>
           </h2>
         </div>

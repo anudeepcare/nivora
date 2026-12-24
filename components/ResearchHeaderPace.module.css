@@ -639,7 +639,14 @@
       transparent 0 calc(10% - 1.5px),
       var(--card) calc(10% - 1.5px) 10%
     ),
-    linear-gradient(92deg, #ea9569, #eac96c 30%, #abcd85 60%, #11805c);
+    linear-gradient(
+      92deg,
+      var(--auryn-violet, #8074e8),
+      #9785de 29%,
+      #769acc 59%,
+      var(--auryn-teal, #58aaa2) 87%,
+      #368c90
+    );
   border-radius: 8px;
   position: relative;
 }
@@ -650,9 +657,15 @@
   height: 14px;
   transform: translate(-50%, -50%) rotate(45deg);
   border-radius: 3px;
-  background: var(--ink);
-  border: 2px solid var(--card);
-  box-shadow: 0 1px 4px #112c2550;
+  background: linear-gradient(
+    135deg,
+    #ffdf9f 36%,
+    var(--auryn-gold, #efb35e) 37%
+  );
+  border: 2px solid #302956;
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 2px 5px #2022493b;
 }
 .mastRange[data-closing-range] > span:last-child {
   display: block;

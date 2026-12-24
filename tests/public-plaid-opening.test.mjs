@@ -56,7 +56,7 @@ test("public opening links real routes and illustrates the product without fabri
     "auryn-layers.svg",
     "/login?mode=signup",
     "Decision Atlas",
-    "Auryn Pace",
+    "AURYN Pace",
     "Market Radar",
     "Screener",
   ])

@@ -1172,10 +1172,11 @@
   border: none;
   border-radius: 18px;
   background:
-    url("/pace-contours.svg") right center/100% 100% no-repeat,
-    radial-gradient(ellipse at 110% -20%, #3f7b41 0%, transparent 54%),
-    linear-gradient(118deg, #0b2422 0%, #0e4235 82%, #0f513b 100%);
-  box-shadow: 0 4px 14px #143d2212;
+    url("/pace-contours.svg") right center / 100% 100% no-repeat,
+    radial-gradient(ellipse at 103% 25%, #23667a 0%, transparent 54%),
+    radial-gradient(ellipse at 8% 0%, #473987, transparent 65%),
+    linear-gradient(118deg, #151c3d, #232f62 78%, #253f67);
+  box-shadow: 0 4px 14px #2424501c;
   color: #fff;
   min-height: 236px;
   min-width: 0;
@@ -1185,7 +1186,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #e2ff96;
+  color: #ffe0ac;
   font-size: 13px;
   letter-spacing: 0.01em;
   font-weight: 710;
@@ -1193,17 +1194,11 @@
 }
 .pace[data-pace-hero] .eyebrow > i {
   display: block;
-  width: 11px;
-  height: 11px;
-  transform: rotate(45deg);
-  border-radius: 2px;
-  background: conic-gradient(
-    from 45deg,
-    #bcdb4a 0 25%,
-    #81c493 25% 50%,
-    #f2ffb7 50% 75%,
-    #daff78 75%
-  );
+  width: 18px;
+  height: 19px;
+  transform: none;
+  border-radius: 0;
+  background: url("/pace-diamond.svg") center/contain no-repeat;
 }
 .insightPanel .pace[data-pace-hero] .paceDate {
   grid-area: 1/1;
@@ -1212,7 +1207,7 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #f2fff2;
+  color: #f5f5ff;
   font-size: 12px;
 }
 .insightPanel .pace[data-pace-hero] .eyebrow {
@@ -1230,7 +1225,7 @@
 .insightPanel .pace[data-pace-hero] > small {
   font-size: 14px;
   line-height: 1.45;
-  color: #e3f4e8;
+  color: #eeeefd;
   font-weight: 500;
   text-wrap: pretty;
 }
@@ -1248,7 +1243,7 @@
   left: 10%;
   right: 10%;
   height: 2px;
-  background: linear-gradient(90deg, #86ad9e, #bddaa0);
+  background: linear-gradient(90deg, #aea2fb, #8ddbd6);
 }
 .insightPanel .pace[data-pace-hero] .paceTrack > span {
   position: relative;
@@ -1256,34 +1251,34 @@
   padding: 2px 0 1px;
   background: transparent;
   line-height: 1.35;
-  color: #d3e7de;
+  color: #ecebff;
   font-size: 14px;
   font-weight: 650;
   outline: 0;
 }
 .pace[data-pace-hero] .paceTrack > span i {
-  background: #8db6a7;
-  border: 2px solid #123d33;
+  background: #c6c3ff;
+  border: 2px solid #302c62;
   border-radius: 2px;
-  box-shadow: 0 0 0 1px #96c2ad;
+  box-shadow: 0 0 0 1px #a8b5db;
   width: 10px;
   height: 10px;
 }
 .insightPanel .pace[data-pace-hero] .paceTrack > span[data-active="true"] {
-  color: #e4ff93;
+  color: #ffdb96;
   font-weight: 850;
 }
 .pace[data-pace-hero] .paceTrack > span[data-active="true"] i {
   transform: rotate(45deg) scale(1.5);
-  background: #daff78;
-  border: 1.5px solid #15382a;
+  background: linear-gradient(135deg, #fff1c5 41%, #ffc467 42%);
+  border: 1.5px solid #372b51;
   box-shadow:
-    0 0 0 1px #deff8c,
-    0 0 11px #daff7877;
+    0 0 0 1px #ffe4b0,
+    0 0 11px #feb75a85;
 }
 .insightPanel .pace[data-pace-hero] .paceMeta {
   padding: 0;
-  color: #e2eee9;
+  color: #e4e5f6;
   font-size: 13px;
   line-height: 1.55;
   text-wrap: pretty;
@@ -1294,14 +1289,14 @@
 }
 .pace[data-pace-hero]:is(:focus-visible) {
   box-shadow:
-    0 0 0 2px #76bd92,
-    0 5px 18px #17392728 !important;
+    0 0 0 2px #9889df,
+    0 5px 18px #3b287130 !important;
 }
 @media (hover: hover) {
   .pace[data-pace-hero]:hover {
     box-shadow:
-      0 0 0 2px #76bd92,
-      0 5px 18px #17392728 !important;
+      0 0 0 2px #9889df,
+      0 5px 18px #3b287130 !important;
   }
 }
 .pace[data-pace-hero]:focus-visible {
@@ -1310,14 +1305,14 @@
 }
 @media (hover: hover) {
   .pace[data-pace-hero]:hover .paceDate svg {
-    color: #e3ff93;
+    color: #ffd393;
   }
 }
 .caseStrip > div[data-tone="neutral"] {
-  background: color-mix(in srgb, #d0ad50 14%, var(--card));
+  background: color-mix(in srgb, var(--auryn-violet, #8074e8) 12%, var(--card));
 }
 .stressControl button[aria-pressed="true"] {
-  background: #125141;
+  background: var(--signature-cta, #5946b2);
   color: white;
 }
 @media (min-width: 901px) {

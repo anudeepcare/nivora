@@ -1,10 +1,10 @@
-# AURYN Web and PWA · R75
+# AURYN Web and PWA · R76
 
-Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r75`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
+Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r76`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
 
 ## See the new workspace
 
-Open [the local screenshot gallery](verification/r75/screens.html) after extracting the ZIP. Choose a screen and use the Previous and Current buttons to compare R74 and R75 where both were captured. The gallery works offline without signing in. The replay under Example Industries uses your reference range and a generated price history in a separate test copy. Production code contains no injected stock data from this replay.
+Open [the local screenshot gallery](verification/r76/screens.html) after extracting the ZIP. Choose a screen and use the Previous and Current buttons to compare R74 and R76 where both were captured. The gallery works offline without signing in. The replay under Example Industries uses your reference range and a generated price history in a separate test copy. Production code contains no injected stock data from this replay.
 
 Use Node 24.x and run these commands in the extracted project root on macOS or Linux.
 
@@ -42,7 +42,7 @@ node scripts/verify-r74-archive.mjs
 node --experimental-transform-types scripts/check-r74-coverage.mjs
 ```
 
-The [verification report](verification/r75/README.md) distinguishes sample data, archived observations, browser checks and live services. To measure current coverage, use an authorized server with `EODHD_API_KEY` and `SENTISENSE_API_KEY` in a private, uncommitted `.env.local` file. These two optional live checks consume provider credits. The first checks the five specified identifiers individually. The second uses all 50 archived symbols.
+The [verification report](verification/r76/README.md) distinguishes sample data, archived observations, browser checks and live services. To measure current coverage, use an authorized server with `EODHD_API_KEY` and `SENTISENSE_API_KEY` in a private, uncommitted `.env.local` file. These two optional live checks consume provider credits. The first checks the five specified identifiers individually. The second uses all 50 archived symbols.
 
 ```sh
 node --experimental-transform-types --env-file=.env.local scripts/check-r74-coverage.mjs --live SOFI IREN NBIS FPS FOS

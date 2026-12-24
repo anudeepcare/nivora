@@ -810,7 +810,10 @@ function HomeOverview() {
                     id="auryn-featured-news"
                     aria-label="Today’s story"
                   >
-                    <div className={homeStyles.narrativeMain}>
+                    <div
+                      className={homeStyles.narrativeMain}
+                      data-story-layout={story.kind}
+                    >
                       <p className={homeStyles.storyLabel}>
                         {story.kind === "report" ? (
                           <>
@@ -857,7 +860,10 @@ function HomeOverview() {
                           </p>
                         </>
                       )}
-                      <p className={homeStyles.storyReason}>
+                      <p
+                        className={homeStyles.storyReason}
+                        data-story-context=""
+                      >
                         <strong>Why it matters</strong> {story.why}
                       </p>
                       {story.kind === "headline" ? (

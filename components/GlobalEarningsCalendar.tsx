@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -362,9 +363,11 @@ function CalendarWindow({
                               {e.revenue == null ? "—" : figure(e.revenue)}
                             </span>
                           </span>
-                          <span className={s.arrow} aria-hidden="true">
-                            ↗
-                          </span>
+                          <ArrowUpRight
+                            className={s.arrow}
+                            size={18}
+                            aria-hidden="true"
+                          />
                         </Link>
                       ))}
                     </div>
@@ -442,7 +445,8 @@ function CalendarWindow({
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            Company webcast ↗
+                            Company webcast{" "}
+                            <ArrowUpRight size={14} aria-hidden="true" />
                           </a>
                         )}
                       </td>

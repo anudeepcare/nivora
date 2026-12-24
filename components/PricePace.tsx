@@ -164,10 +164,10 @@ export function PricePace({
         <svg aria-hidden viewBox="0 0 1000 200" preserveAspectRatio="none">
           <defs>
             <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor="var(--price-teal)" stopOpacity=".28" />
+              <stop stopColor="var(--price-line)" stopOpacity=".28" />
               <stop
                 offset="1"
-                stopColor="var(--price-teal)"
+                stopColor="var(--price-line)"
                 stopOpacity=".015"
               />
             </linearGradient>
@@ -183,7 +183,7 @@ export function PricePace({
           <path d={path + "L1000 200H0Z"} fill={"url(#" + id + ")"} />
           <path
             d={path}
-            stroke="var(--price-teal)"
+            stroke="var(--price-line)"
             fill="none"
             strokeWidth="2.2"
             strokeLinejoin="round"

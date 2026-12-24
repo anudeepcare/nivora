@@ -1,0 +1,1244 @@
+[
+  {
+    "page": "today",
+    "width": 1440,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "today",
+    "width": 390,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "today",
+    "width": 820,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "todayNight",
+    "width": 1440,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "todayNight",
+    "width": 390,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "portfolio",
+    "width": 1440,
+    "title": "Portfolio",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "portfolio",
+    "width": 390,
+    "title": "Portfolio",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "portfolio",
+    "width": 820,
+    "title": "Portfolio",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "portfolioNight",
+    "width": 1440,
+    "title": "Portfolio",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "portfolioNight",
+    "width": 390,
+    "title": "Portfolio",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "app",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "app",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "app",
+    "width": 820,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "appNight",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "appNight",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "home",
+    "width": 1440,
+    "title": "Know what\nyou own.\nFind your pace.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "home",
+    "width": 390,
+    "title": "Know what\nyou own.\nFind your pace.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "menu",
+    "width": 1440,
+    "title": "Know what\nyou own.\nFind your pace.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "menu",
+    "width": 390,
+    "title": "Know what\nyou own.\nFind your pace.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "ask",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "search",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "dark",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "compact",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "tab-Pace",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "tab-Pace",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "tab-Forecasts",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "tab-Forecasts",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "tab-Financials",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "tab-Financials",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "tab-Valuation",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "tab-Valuation",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "tab-Ownership",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "tab-Ownership",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "tab-Activity",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "tab-Activity",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "tab-Charts",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "tab-Charts",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "tab-Options",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "tab-Options",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "hover",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "weekly",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "weekly",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "ChartsTools",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "ChartsTools",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "OptionsTools",
+    "width": 1440,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "OptionsTools",
+    "width": 390,
+    "title": "AppLovin",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "iren",
+    "width": 1440,
+    "title": "IREN",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "iren",
+    "width": 390,
+    "title": "IREN",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "stress20",
+    "width": 390,
+    "title": "IREN",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "valuation20",
+    "width": 390,
+    "title": "IREN",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "cash",
+    "width": 390,
+    "title": "Portfolio",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "heat",
+    "width": 1440,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "heat",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "heat",
+    "width": 820,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "allocation",
+    "width": 1440,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "allocation",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "research",
+    "width": 1440,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "research",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "research",
+    "width": 820,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "saved",
+    "width": 1440,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "saved",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "watch",
+    "width": 1440,
+    "title": "Watchlist",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "watch",
+    "width": 390,
+    "title": "Watchlist",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "screener",
+    "width": 1440,
+    "title": "Explore the market",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "screener",
+    "width": 390,
+    "title": "Explore the market",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "compare",
+    "width": 1440,
+    "title": "Compare companies",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "compare",
+    "width": 390,
+    "title": "Compare companies",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "lab",
+    "width": 1440,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "lab",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "exampleOverview",
+    "width": 1440,
+    "title": "Example Industries",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "exampleOverview",
+    "width": 390,
+    "title": "Example Industries",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "exampleValuation",
+    "width": 1440,
+    "title": "Example Industries",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "exampleValuation",
+    "width": 390,
+    "title": "Example Industries",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "exampleForecasts",
+    "width": 1440,
+    "title": "Example Industries",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "exampleForecasts",
+    "width": 390,
+    "title": "Example Industries",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "earningsSample",
+    "width": 1440,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "earningsSample",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "earningsSample",
+    "width": 820,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "earningsList",
+    "width": 1440,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "earningsList",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "filterEarnings",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "managerSample",
+    "width": 1440,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "managerSample",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "managerSample",
+    "width": 820,
+    "title": "Research",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "settings",
+    "width": 1440,
+    "title": "Settings",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "settings",
+    "width": 390,
+    "title": "Settings",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "pricing",
+    "width": 1440,
+    "title": "AURYN plans",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "pricing",
+    "width": 390,
+    "title": "AURYN plans",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "alerts",
+    "width": 1440,
+    "title": "Alerts",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "alerts",
+    "width": 390,
+    "title": "Alerts",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "calendar",
+    "width": 1440,
+    "title": "Research",
+    "overflow": 0,
+    "issue": "requires a connected account",
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "calendar",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": "requires a connected account",
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "investors",
+    "width": 1440,
+    "title": "Research",
+    "overflow": 0,
+    "issue": "requires a connected account",
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "investors",
+    "width": 390,
+    "title": "Research",
+    "overflow": 0,
+    "issue": "requires a connected account",
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "sample",
+    "width": 1440,
+    "title": "Know what\nyou own.\nFind your pace.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "sample",
+    "width": 390,
+    "title": "Know what\nyou own.\nFind your pace.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "login",
+    "width": 1440,
+    "title": "Sign in to AURYN",
+    "overflow": 0,
+    "issue": "unavailable. Please try again",
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "login",
+    "width": 390,
+    "title": "Sign in to AURYN",
+    "overflow": 0,
+    "issue": "unavailable. Please try again",
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "signup",
+    "width": 1440,
+    "title": "Create your workspace",
+    "overflow": 0,
+    "issue": "unavailable. Please try again",
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "signup",
+    "width": 390,
+    "title": "Create your workspace",
+    "overflow": 0,
+    "issue": "unavailable. Please try again",
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "help",
+    "width": 1440,
+    "title": "How can we help?",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "help",
+    "width": 390,
+    "title": "How can we help?",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "pace",
+    "width": 1440,
+    "title": "A clear rhythm for accumulation.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "pace",
+    "width": 390,
+    "title": "A clear rhythm for accumulation.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "risk",
+    "width": 1440,
+    "title": "Investment risk disclosure",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "risk",
+    "width": 390,
+    "title": "Investment risk disclosure",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "privacy",
+    "width": 1440,
+    "title": "Privacy notice",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "privacy",
+    "width": 390,
+    "title": "Privacy notice",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "terms",
+    "width": 1440,
+    "title": "Terms of use",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "terms",
+    "width": 390,
+    "title": "Terms of use",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "about",
+    "width": 1440,
+    "title": "Understand the business. Put the price in perspective.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "about",
+    "width": 390,
+    "title": "Understand the business. Put the price in perspective.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "contact",
+    "width": 1440,
+    "title": "How can we help?",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "contact",
+    "width": 390,
+    "title": "How can we help?",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "methodology",
+    "width": 1440,
+    "title": "How AURYN reaches a view",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "methodology",
+    "width": 390,
+    "title": "How AURYN reaches a view",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "reliability",
+    "width": 1440,
+    "title": "Data reliability & release notes",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "reliability",
+    "width": 390,
+    "title": "Data reliability & release notes",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "reset",
+    "width": 1440,
+    "title": "Reset your password",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "reset",
+    "width": 390,
+    "title": "Reset your password",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "record",
+    "width": 1440,
+    "title": "Understand the logic behind Pace.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "record",
+    "width": 390,
+    "title": "Understand the logic behind Pace.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "plan",
+    "width": 1440,
+    "title": "Sign in to AURYN",
+    "overflow": 0,
+    "issue": "unavailable. Please try again",
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "plan",
+    "width": 390,
+    "title": "Sign in to AURYN",
+    "overflow": 0,
+    "issue": "unavailable. Please try again",
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "check",
+    "width": 1440,
+    "title": "See where your portfolio is concentrated.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "check",
+    "width": 390,
+    "title": "See where your portfolio is concentrated.",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "newsFeed",
+    "width": 1440,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "newsFeed",
+    "width": 390,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "newsFeed",
+    "width": 820,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "newsFeed",
+    "width": 320,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "notice",
+    "width": 1440,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "notice",
+    "width": 390,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "newsDark",
+    "width": 1440,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "newsDark",
+    "width": 390,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "newsFollowing",
+    "width": 1440,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "newsFollowing",
+    "width": 390,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  },
+  {
+    "page": "newsMarkets",
+    "width": 1440,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": true,
+    "errors": []
+  },
+  {
+    "page": "newsMarkets",
+    "width": 390,
+    "title": "Today",
+    "overflow": 0,
+    "issue": null,
+    "rail": false,
+    "errors": []
+  }
+]

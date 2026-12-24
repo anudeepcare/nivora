@@ -3,7 +3,7 @@
   min-width: 0;
   color: var(--ink);
   --axis: 80px;
-  --price-teal: #117961;
+  --price-line: var(--observed-price, #376fc2);
   --price-grid: color-mix(in srgb, var(--ink) 14%, transparent);
   padding: 12px 0;
   display: flex;
@@ -49,8 +49,8 @@
   cursor: pointer;
 }
 :global(#auryn-app) .plot .top button[aria-pressed="true"] {
-  background: #102b27;
-  color: #dafa82;
+  background: #5846b2;
+  color: #fff;
 }
 @media (hover: hover) and (pointer: fine) {
   :global(#auryn-app)
@@ -84,7 +84,7 @@
   touch-action: pan-y;
 }
 .field:focus-visible {
-  outline: 2px solid #99e3d6;
+  outline: 2px solid var(--price-line);
   outline-offset: 4px;
 }
 .plot .field svg {
@@ -111,8 +111,8 @@
 }
 .cursor b {
   position: absolute;
-  background: var(--price-teal);
-  box-shadow: 0 0 0 4px #79d1be33;
+  background: var(--price-line);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--price-line) 20%, transparent);
   width: 9px;
   height: 9px;
   transform: translate(-55%, -50%);
@@ -150,11 +150,10 @@
   color: #102d32;
 }
 .track [data-zone="3"] {
-  background: #197465;
+  background: #385f9d;
 }
 .track [data-zone="4"] {
-  background: #dafa82;
-  color: #102b27;
+  background: #56438e;
 }
 .dates {
   margin-right: var(--axis);
@@ -288,10 +287,6 @@
     padding-inline: 4px;
     font-size: 0.875rem;
   }
-  :global(#auryn-app) .plot .top button[aria-pressed="true"] {
-    background: #102b27;
-    color: #dafa82;
-  }
   .readout {
     margin: 9px 0 14px;
     font-size: 0.8125rem;
@@ -324,10 +319,15 @@
   margin: 12px 0 0;
 }
 :global([data-theme="dark"]) .plot {
-  --price-teal: #53d8bb;
+  --price-line: var(--observed-price, #93bfff);
 }
-:global([data-theme="dark"]) .plot .top button[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 1px #dafa82;
+:global([data-theme="dark"])
+  :global(#auryn-app)
+  .plot
+  .top
+  button[aria-pressed="true"] {
+  background: #dcd6ff;
+  color: #211e4b;
 }
 .behind article svg {
   max-height: 54px;

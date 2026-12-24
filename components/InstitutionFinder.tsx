@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useResource } from "./Session";
 import InstitutionDetail from "./InstitutionDetail";
@@ -106,7 +107,7 @@ export default function InstitutionFinder({
                   <strong>{manager}</strong>
                   <small>{firm === manager ? "Holding company" : firm}</small>
                 </span>
-                <span aria-hidden="true">↗</span>
+                <ArrowUpRight size={18} aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -233,7 +234,8 @@ export default function InstitutionFinder({
                                 aria-label={"View holdings: " + i.displayName}
                                 onClick={() => setSelected(i.cik)}
                               >
-                                <span>Holdings</span> ↗
+                                <span>Holdings</span>{" "}
+                                <ArrowUpRight size={16} aria-hidden="true" />
                               </button>
                             </td>
                           </tr>

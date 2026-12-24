@@ -2325,19 +2325,19 @@
 
 /* The public guide shares the Pace instrument palette. */
 :global(#auryn-app) main.page[data-auryn-studio="public"] {
-  --landing-accent: #00634f;
-  --guide-paper: #f8f8f1;
-  --guide-ink: #102b27;
-  --guide-wash: #eff4e7;
+  --landing-accent: #5846b2;
+  --guide-paper: var(--chrome-surface);
+  --guide-ink: #1e223b;
+  --guide-wash: color-mix(in srgb, var(--card) 92%, #8074e8);
   --journal-accent: var(--landing-accent);
   color: var(--guide-ink);
   background: var(--guide-paper);
 }
 :global([data-theme="dark"] #auryn-app) main.page[data-auryn-studio="public"] {
-  --landing-accent: #98e4bc;
-  --guide-paper: #0c1e1a;
-  --guide-ink: #f4f9ef;
-  --guide-wash: #14332c;
+  --landing-accent: #c6baff;
+  --guide-paper: var(--chrome-surface);
+  --guide-ink: #f7f6ff;
+  --guide-wash: #21253b;
 }
 :global(#auryn-app) .page .referenceStory {
   border-top: 1px solid var(--line);
@@ -2361,11 +2361,12 @@
 }
 .page .productTour .tourTabs {
   align-self: stretch;
+  grid-template-columns: 1fr;
   justify-content: center;
   gap: 8px;
   border: 0;
-  background: #102b27;
-  color: #fff;
+  background: var(--card);
+  color: var(--ink);
   padding: 12px;
   border-radius: 14px;
 }
@@ -2379,7 +2380,7 @@
   justify-content: flex-start;
   gap: 12px;
   text-align: start;
-  color: #f2f9f4;
+  color: var(--ink);
   border: none;
   background: transparent;
   white-space: normal;
@@ -2387,19 +2388,19 @@
 }
 .page .productTour .tourTabs button span {
   font-size: 12px;
-  color: #92e1c0;
+  color: var(--muted);
   font-weight: 700;
 }
 .page .productTour .tourTabs button[aria-selected="true"] {
-  background: #dafa82;
-  color: #102b27;
+  background: var(--guide-wash);
+  color: var(--landing-accent);
   font-weight: 700;
 }
 .page .productTour .tourTabs button[aria-selected="true"] span {
-  color: #315128;
+  color: var(--landing-accent);
 }
 .page .productTour .tourTabs button:focus-visible {
-  outline: 2px solid #f9d279;
+  outline: 2px solid var(--landing-accent);
   outline-offset: 3px;
 }
 .page .productTour .tourReadout {
@@ -2420,13 +2421,13 @@
   line-height: 1.5;
   margin-top: 12px;
 }
-.page .productTour .tourReadout a {
+:global(#auryn-app) .page .productTour .tourReadout a {
   min-height: 44px;
   margin-top: 12px;
   display: inline-flex;
   align-items: center;
   padding: 9px 14px;
-  background: #135541;
+  background: #5846b2;
   color: white;
   border-radius: 10px;
   font-size: 14px;
@@ -2445,17 +2446,17 @@
   font-size: 12px;
 }
 .page .researchDiagram .diagramCore {
-  fill: #145943;
-  stroke: #145943;
+  fill: #5846b2;
+  stroke: #5846b2;
 }
 .page .researchDiagram .scenario1 {
-  stroke: #b07d26;
+  stroke: #8074e8;
 }
 .page .paceGuide :global(.public-pace-path) {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: 10px;
-  background: #102b27;
+  background: var(--card);
   gap: 0;
   margin: 24px 0 16px;
   list-style: none;
@@ -2468,12 +2469,12 @@
   padding: 20px 18px;
   background: transparent;
   border: 0;
-  color: #f9fbf2;
+  color: var(--ink);
   gap: 10px;
   position: relative;
 }
 .page .paceGuide li[data-stage]:not(:first-child) {
-  border-left: 1px solid #ffffff24;
+  border-left: 1px solid var(--line);
 }
 .page .paceGuide li[data-stage] > span {
   display: grid;
@@ -2482,33 +2483,33 @@
   height: 46px;
   line-height: 1;
   border-radius: 50%;
-  background: #f6c678;
+  background: #f9dfde;
   font-size: 16px;
   font-weight: 750;
-  color: #102b27;
+  color: #1e223b;
   margin-bottom: 6px;
 }
 .page .paceGuide li[data-stage="P1"] > span {
-  background: #ffedb6;
+  background: #ffebc8;
 }
 .page .paceGuide li[data-stage="P2"] > span {
-  background: #dafa82;
+  background: #e2ddff;
 }
 .page .paceGuide li[data-stage="P3"] > span {
-  background: #a6e6bc;
+  background: #d9e6ff;
 }
 .page .paceGuide li[data-stage="P4"] > span {
-  background: #6ed4ab;
+  background: #ccece8;
 }
 .page .paceGuide li[data-stage] strong {
   font-size: 19px;
   line-height: 1.3;
-  color: #fff;
+  color: var(--ink);
 }
 .page .paceGuide li[data-stage] small {
   font-size: 15px;
   line-height: 1.5;
-  color: #d4e4da;
+  color: var(--muted);
 }
 .page .paceGuide :global(.public-pace-note) a {
   font-size: 15px;
@@ -2518,11 +2519,11 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .page .productTour .tourTabs button[aria-selected="false"]:hover {
-    background: #2c564c;
-    color: white;
+    background: var(--guide-wash);
+    color: var(--landing-accent);
   }
-  .page .productTour .tourReadout a:hover {
-    background: #102b27;
+  :global(#auryn-app) .page .productTour .tourReadout a:hover {
+    background: #1e223b;
     color: white;
   }
 }
@@ -2548,7 +2549,7 @@
   }
   .page .paceGuide li[data-stage]:not(:first-child) {
     border-left: 0;
-    border-top: 1px solid #ffffff24;
+    border-top: 1px solid var(--line);
   }
 }
 @media (max-width: 760px) {

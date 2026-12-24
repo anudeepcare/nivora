@@ -1,0 +1,230 @@
+[
+  {
+    "pass": "Explore hover, pointer-out dismissal, topic, keyboard escape and five stage choices"
+  },
+  {
+    "hover": [
+      "rgb(255, 255, 255)",
+      "rgba(0, 0, 0, 0)",
+      "rgb(255, 255, 255)"
+    ]
+  },
+  {
+    "layout": {
+      "width": 1600,
+      "dy": 0,
+      "top": 0,
+      "over": 0,
+      "range": 794.59375,
+      "marker": 0.781,
+      "count": 1,
+      "visible": true
+    }
+  },
+  {
+    "layout": {
+      "width": 1440,
+      "dy": 0,
+      "top": 0,
+      "over": 0,
+      "range": 653.625,
+      "marker": 0.781,
+      "count": 1,
+      "visible": true
+    }
+  },
+  {
+    "layout": {
+      "width": 1280,
+      "dy": 0,
+      "top": 0,
+      "over": 0,
+      "range": 524.65625,
+      "marker": 0.781,
+      "count": 1,
+      "visible": true
+    }
+  },
+  {
+    "layout": {
+      "width": 1024,
+      "dy": 0,
+      "top": 0,
+      "over": 0,
+      "range": 476.03125,
+      "marker": 0.781,
+      "count": 1,
+      "visible": true
+    }
+  },
+  {
+    "layout": {
+      "width": 901,
+      "dy": 0,
+      "top": 0,
+      "over": 0,
+      "range": 357.9375,
+      "marker": 0.781,
+      "count": 1,
+      "visible": true
+    }
+  },
+  {
+    "layout": {
+      "width": 820,
+      "dy": -475.1,
+      "top": -499.5,
+      "over": 0,
+      "range": 276.96875,
+      "marker": 0.781,
+      "count": 1,
+      "visible": true
+    }
+  },
+  {
+    "layout": {
+      "width": 390,
+      "dy": -399.9,
+      "top": -490.3,
+      "over": 0,
+      "range": 231.5625,
+      "marker": 0.781,
+      "count": 1,
+      "visible": true
+    }
+  },
+  {
+    "layout": {
+      "width": 360,
+      "dy": -399.9,
+      "top": -511.9,
+      "over": 0,
+      "range": 209.5625,
+      "marker": 0.781,
+      "count": 1,
+      "visible": true
+    }
+  },
+  {
+    "layout": {
+      "width": 320,
+      "dy": -399.9,
+      "top": -530.9,
+      "over": 0,
+      "range": 169.9375,
+      "marker": 0.781,
+      "count": 1,
+      "visible": true
+    }
+  },
+  {
+    "pass": "Pace navigation, weekly and monthly control, actions unchanged"
+  },
+  {
+    "label": "Charts",
+    "selected": [
+      "rgb(239, 236, 252)",
+      "rgb(89, 70, 178)"
+    ],
+    "hover": [
+      "rgba(0, 0, 0, 0)",
+      "rgb(255, 255, 255)"
+    ]
+  },
+  {
+    "label": "Options",
+    "selected": [
+      "rgb(239, 236, 252)",
+      "rgb(89, 70, 178)"
+    ],
+    "hover": [
+      "rgba(0, 0, 0, 0)",
+      "rgb(255, 255, 255)"
+    ]
+  },
+  {
+    "section": "Overview",
+    "range": "52-week closing range\nLast close $12.65 on Oct 16, 2026.\n$11.54\n$67.84\n81.4% below high",
+    "mark": 0.019677093844601413
+  },
+  {
+    "section": "Valuation",
+    "range": "52-week closing range\nLast close $12.65 on Oct 16, 2026.\n$11.54\n$67.84\n81.4% below high",
+    "mark": 0.019677093844601413
+  },
+  {
+    "section": "Forecasts",
+    "range": "52-week closing range\nLast close $12.65 on Oct 16, 2026.\n$11.54\n$67.84\n81.4% below high",
+    "mark": 0.019677093844601413
+  },
+  {
+    "record": "Dated observations\n\nPublic observations are not enabled yet. Explore how Pace works and how results will be evaluated below.\n\nHow to read this record"
+  },
+  {
+    "art": {
+      "width": 1440,
+      "display": "block",
+      "graphic": "url(\"http://127.0.0.1:3084/auryn-daybreak.svg\")",
+      "position": "relative",
+      "decor": "740px",
+      "margin": 8,
+      "clearance": 204.84375,
+      "mask": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(0, 0, 0) 36%)",
+      "visibility": "visible",
+      "opacity": "1",
+      "isLoaded": true
+    }
+  },
+  {
+    "art": {
+      "width": 820,
+      "display": "block",
+      "graphic": "url(\"http://127.0.0.1:3084/auryn-daybreak.svg\")",
+      "position": "relative",
+      "decor": "550px",
+      "margin": 8,
+      "clearance": 43.171875,
+      "mask": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(0, 0, 0) 36%)",
+      "visibility": "visible",
+      "opacity": "1",
+      "isLoaded": true
+    }
+  },
+  {
+    "art": {
+      "width": 390,
+      "display": "block",
+      "graphic": "url(\"http://127.0.0.1:3084/auryn-daybreak.svg\")",
+      "position": "relative",
+      "decor": "174px",
+      "margin": 8,
+      "clearance": 4.21875,
+      "mask": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(0, 0, 0) 36%)",
+      "visibility": "visible",
+      "opacity": "1",
+      "isLoaded": true
+    }
+  },
+  {
+    "art": {
+      "width": 320,
+      "display": "block",
+      "graphic": "url(\"http://127.0.0.1:3084/auryn-daybreak.svg\")",
+      "position": "relative",
+      "decor": "114px",
+      "margin": 8,
+      "clearance": 4.21875,
+      "mask": "linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(0, 0, 0) 36%)",
+      "visibility": "visible",
+      "opacity": "1",
+      "isLoaded": true
+    }
+  },
+  {
+    "brief": "Skip to content\nAURYN\nSearch tickers\n⌘ K\nP\nWORKSPACE\nToday\nResearch\nScreener\nWatchlist\nPortfolio\nEXPLORE\nChart lab\nHeatmap\nEarnings calendar\nSuper Investors\nCompare\nCollapse\nDesign preview · Illustrative data · Account actions disabled\nToday\nOct 16, 2026\nNews\nFollowing\nMarkets\nReview\nYour list · Oct 16, 2026\n3 up / 3 down\nBiggest moves\nMy holdings\nSee all\nASTS\n$74.79\n+10.6%\nNVDA\n$182.40\n-9.5%\nIREN\n$42.80\n+6.6%\n\nSPY market coverage · Source headline · example.com · Oct 16, 2026\n\nS&P 500 closes lower as investors weigh a softer inflation report against rising Treasury yields ahead of the Federal Reserve’s next interest rate decision\n\nWhy it matters\nA broad economic release or policy decision can shift expectations beyond a single company.\n\nRead the source\nNeeds your attention\nWatchlist\nLargest stock impact · Oct 16, 2026\nNVDA\n−$1,535.32\nEstimate based on current shares · 3/3 stocks\nAll · 9\nHoldings · 5\nWatchlist · 4\nAlert · Held\nOct 16, 2026\nHolding move · MSFT up 5.31%\n\nMove since the p"
+  },
+  {
+    "expandedCount": 9,
+    "impact": 1
+  }
+]
