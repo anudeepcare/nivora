@@ -4,7 +4,12 @@ import type { Research } from "@/lib/types";
 import { comparisonChart, type ComparisonRange } from "@/lib/comparison-charts";
 import { amount, percent } from "@/lib/format";
 import styles from "./ComparisonCharts.module.css";
-const colors = ["#247653", "#74872b", "#966c21", "#293e34"];
+const colors = [
+  "var(--observed-price, #6542d5)",
+  "var(--signature-context, #116d72)",
+  "var(--signature-honey, #995a14)",
+  "var(--ink)",
+];
 export default function ComparisonCharts({
   research,
 }: {

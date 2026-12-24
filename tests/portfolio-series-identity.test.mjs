@@ -4,9 +4,9 @@ import fs from "node:fs";
 test("holdings chart uses stable series identity instead of red/green performance color", () => {
   const css = fs.readFileSync("components/PortfolioChart.module.css", "utf8");
   assert.doesNotMatch(css, /svg\[data-direction=/);
-  assert.match(css, /--holdings-series: var\(--portfolio-basket, #354fb9\)/);
+  assert.match(css, /--holdings-series: var\(--portfolio-basket, #6542d5\)/);
   assert.match(css, /--spy-series: var\(--portfolio-spy, #087b70\)/);
-  assert.match(css, /--qqq-series: var\(--portfolio-qqq, #864cab\)/);
+  assert.match(css, /--qqq-series: var\(--portfolio-qqq, #a1590a\)/);
   assert.match(css, /data-theme="dark"/);
   assert.match(css, /color: var\(--holdings-series\)/);
   const s = fs.readFileSync("components/ApprovedPortfolioChart.tsx", "utf8");

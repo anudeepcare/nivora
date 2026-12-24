@@ -1,14 +1,16 @@
 .opening.opening {
   --opening-art: var(--veil), var(--chrome-surface);
   --opening-ink: var(--ink);
-  --opening-tint: color-mix(in srgb, var(--card) 88%, #8074e8);
+  --opening-tint: color-mix(in srgb, var(--card) 91%, #9166ff);
+  --opening-action: #6542d5;
+  --opening-link: #5331b7;
   position: relative;
   isolation: isolate;
   color: var(--ink);
   padding: 0;
 }
 :global([data-theme="light"]) .opening {
-  --opening-ink: #142038;
+  --opening-ink: #26154c;
 }
 .header {
   z-index: 12;
@@ -90,8 +92,8 @@
   white-space: nowrap;
 }
 .navActions .demo {
-  background: var(--ink);
-  color: var(--chrome-surface);
+  background: var(--opening-action);
+  color: white;
   padding: 0 17px;
   border-radius: 10px;
 }
@@ -215,25 +217,16 @@
   overflow: hidden;
   align-content: start;
   background:
-    radial-gradient(ellipse at top right, #31668680, transparent 54%),
-    linear-gradient(130deg, #2c2558, #121e3b 52%, #123a45);
+    url("/auryn-iris-facets.svg") top right / 100% auto no-repeat,
+    linear-gradient(145deg, #5832b7, #30195e 54%, #241344);
   color: white;
   border-radius: 24px;
   padding: clamp(21px, 2.35vw, 36px);
-  box-shadow: 0 26px 42px -24px #25335859;
+  box-shadow:
+    inset 0 1px 0 #eee4ff65,
+    0 25px 50px -23px #39216e60,
+    0 7px 15px -10px #27103a44;
   text-align: start;
-}
-.ridges {
-  pointer-events: none;
-  width: 100%;
-  height: auto;
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  fill: none;
-  stroke: #89cec8;
-  stroke-opacity: 0.23;
-  stroke-width: 0.8;
 }
 .methodTop {
   justify-content: space-between;
@@ -252,11 +245,12 @@
   font-size: 12px;
   text-transform: uppercase;
   font-weight: 730;
-  color: #a8e8e5;
+  color: #efe6ff;
   letter-spacing: 0.14em;
 }
 .methodTop img {
-  width: clamp(82px, 7vw, 98px);
+  width: clamp(90px, 8vw, 112px);
+  filter: drop-shadow(0 10px 8px #210d4f66);
   height: auto;
 }
 .methodRow {
@@ -290,9 +284,9 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  border: 1px solid transparent;
-  background: #ffffff14;
-  color: #ecf0ff;
+  border: 1px solid #dfceff33;
+  background: #c3a5ff1c;
+  color: #f4efff;
   text-align: center;
   cursor: pointer;
   font: inherit;
@@ -308,9 +302,10 @@
   font: 500 13px/1.3 var(--font-ui);
 }
 .steps button[aria-pressed="true"] {
-  background: #efb35e;
-  color: #181934;
-  border-color: #efb35e;
+  background: #ffca78;
+  color: #26154c;
+  border-color: #ffda9d;
+  box-shadow: 0 2px 13px #efb35e35;
 }
 .steps button[aria-pressed="true"]::after {
   position: absolute;
@@ -318,7 +313,7 @@
   width: 10px;
   height: 10px;
   bottom: -5px;
-  background: #efb35e;
+  background: #ffca78;
   transform: rotate(45deg);
 }
 .explain {
@@ -334,7 +329,7 @@
 }
 .method .explain p {
   font: 480 15px/1.5 var(--font-ui) !important;
-  color: #d6dfee !important;
+  color: #ece3ff !important;
   margin: 0 !important;
   max-width: none !important;
 }
@@ -353,11 +348,11 @@
   gap: 4px;
 }
 .three small {
-  color: #dbe5f5;
+  color: #f2ebff;
 }
 .three div:nth-child(2) {
-  color: #d4c7ff;
-  background: #a17aff26;
+  color: #e2d5ff;
+  background: #b299ff31;
 }
 .three div:last-child {
   color: #8cedcf;
@@ -370,7 +365,7 @@
   border-top: 1px solid #ffffff27;
   font-size: 14px;
   font-weight: 640;
-  color: #d4e3fe !important;
+  color: #efeaff !important;
 }
 .market {
   width: var(--public-lower);
@@ -381,9 +376,20 @@
   padding: 14px 0;
   flex-wrap: wrap;
 }
-.market b {
+.market b,
+.market a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.market b,
+.market svg {
   color: var(--opening-link);
 }
+.market svg {
+  flex: none;
+}
+
 .market a {
   min-height: 40px;
 }
@@ -547,6 +553,11 @@
   }
 }
 @media (min-width: 768px) and (max-width: 850px) {
+  @media (max-width: 767px) {
+    .opening .header {
+      background: var(--chrome-surface) !important;
+    }
+  }
   .opening .hero {
     grid-template-columns: 1fr !important;
   }
@@ -567,15 +578,57 @@
   }
 }
 
-.opening.opening {
-  --opening-link: #5846b2;
+/* Keep the saturated hero color on the Pace instrument, with a light
+   iris tint under the illustration and an opaque mobile header. */
+@media (min-width: 768px) {
+  :global(#auryn-app) .opening.opening[data-entry] {
+    background:
+      radial-gradient(
+        ellipse 60% 85% at 78% 40%,
+        var(--opening-tint),
+        transparent
+      ),
+      var(--card) !important;
+  }
 }
+.opening .intro h1 {
+  color: var(--opening-ink) !important;
+}
+.opening .intro > span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 10px 1px 2px;
+  border-radius: 2px;
+  background: #8074e8;
+  transform: rotate(45deg);
+}
+.opening .mega .links a svg {
+  color: var(--opening-link);
+}
+.opening .mega .featured small {
+  color: var(--opening-link);
+  font-weight: 700;
+}
+.opening .mega .categories button[aria-pressed="true"] svg {
+  stroke-width: 2.6;
+}
+.opening .market a {
+  font-weight: 600;
+}
+
 :global([data-theme="dark"]) .opening.opening {
-  --opening-link: #c6baff;
+  --opening-link: #d3bcff;
 }
 .opening .header {
   color: var(--opening-ink);
-  background: var(--chrome-surface) !important;
+  background: var(--card) !important;
+}
+@media (max-width: 767px) {
+  .opening .header {
+    background: var(--chrome-surface) !important;
+  }
 }
 .opening .hero {
   background: transparent !important;
@@ -591,9 +644,9 @@
   font-size: 14px;
 }
 .opening .intro .actions a:first-child {
-  background: #5846b2 !important;
+  background: var(--opening-action) !important;
   color: #fff !important;
-  box-shadow: none !important;
+  box-shadow: 0 5px 15px -6px #5331b770 !important;
   text-decoration: none !important;
 }
 .opening .intro .actions .heroCta {
@@ -641,7 +694,7 @@
   .opening .intro .actions a:first-child:hover,
   .opening .intro .actions .heroCta:hover {
     color: white !important;
-    background: #49369f !important;
+    background: #492696 !important;
     text-decoration: none !important;
   }
   .opening .mega .links a:hover,
@@ -652,7 +705,7 @@
     text-decoration: none !important;
   }
   .opening .method .steps button[aria-pressed="false"]:hover {
-    background: #3e437b;
+    background: #6942b7;
     color: #fff;
     border-color: #c5bfff;
   }
@@ -697,6 +750,10 @@
   }
   .opening .market {
     padding-bottom: 22px;
+  }
+  .opening .market a {
+    font-size: 13px;
+    gap: 5px;
   }
   .opening .market b {
     grid-column: 1/-1;

@@ -65,17 +65,17 @@ export function PriceChart({
     const ink =
       palette.getPropertyValue("--muted").trim() ||
       (theme === "dark" ? "#a8b9c5" : "#5e6e79");
-    // Blue identifies observed price, not a bullish/bearish judgment.
+    // Violet tracks observed prices regardless of movement.
     const accent =
       palette.getPropertyValue("--observed-price").trim() ||
-      (theme === "dark" ? "#75a7ff" : "#3268c8");
+      (theme === "dark" ? "#c0a5ff" : "#6542d5");
     const grid =
       palette.getPropertyValue("--line").trim() ||
       (theme === "dark" ? "#2a3b47" : "#e2e7ec");
     const rgba = (hex: string, alpha: number) =>
       /^#[0-9a-f]{6}$/i.test(hex)
         ? `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${alpha})`
-        : "rgba(34,103,216,0.1)";
+        : `rgba(101,66,213,${alpha})`;
     const api = createChart(element.current, {
       autoSize: true,
       localization: {
@@ -102,8 +102,8 @@ export function PriceChart({
         fontSize: 13,
       },
       crosshair: {
-        vertLine: { color: ink, labelBackgroundColor: "#454675", width: 1 },
-        horzLine: { color: ink, labelBackgroundColor: "#454675", width: 1 },
+        vertLine: { color: ink, labelBackgroundColor: "#402675", width: 1 },
+        horzLine: { color: ink, labelBackgroundColor: "#402675", width: 1 },
       },
       grid: {
         vertLines: { visible: false },
@@ -160,8 +160,12 @@ export function PriceChart({
             priceScaleId: contrast ? "left" : "right",
             lastValueVisible: !contrast,
             lineColor: accent,
-            topColor: rgba(accent, 0.28),
+            topColor: rgba(accent, theme === "dark" ? 0.22 : 0.26),
             bottomColor: rgba(accent, 0),
+            crosshairMarkerBackgroundColor: accent,
+            crosshairMarkerBorderColor:
+              palette.getPropertyValue("--card").trim() || "#ffffff",
+            crosshairMarkerRadius: 5,
             lineWidth: 2,
             priceLineVisible: false,
           });

@@ -2325,19 +2325,19 @@
 
 /* The public guide shares the Pace instrument palette. */
 :global(#auryn-app) main.page[data-auryn-studio="public"] {
-  --landing-accent: #5846b2;
-  --guide-paper: var(--chrome-surface);
-  --guide-ink: #1e223b;
-  --guide-wash: color-mix(in srgb, var(--card) 92%, #8074e8);
+  --landing-accent: #6542d5;
+  --guide-paper: color-mix(in srgb, var(--card) 97%, #9265fb);
+  --guide-ink: #26154c;
+  --guide-wash: #f0eaff;
   --journal-accent: var(--landing-accent);
   color: var(--guide-ink);
   background: var(--guide-paper);
 }
 :global([data-theme="dark"] #auryn-app) main.page[data-auryn-studio="public"] {
-  --landing-accent: #c6baff;
-  --guide-paper: var(--chrome-surface);
+  --landing-accent: #d3bcff;
+  --guide-paper: color-mix(in srgb, var(--card) 97%, #9265fb);
   --guide-ink: #f7f6ff;
-  --guide-wash: #21253b;
+  --guide-wash: #2f2248;
 }
 :global(#auryn-app) .page .referenceStory {
   border-top: 1px solid var(--line);
@@ -2427,7 +2427,7 @@
   display: inline-flex;
   align-items: center;
   padding: 9px 14px;
-  background: #5846b2;
+  background: #6542d5;
   color: white;
   border-radius: 10px;
   font-size: 14px;
@@ -2446,8 +2446,8 @@
   font-size: 12px;
 }
 .page .researchDiagram .diagramCore {
-  fill: #5846b2;
-  stroke: #5846b2;
+  fill: #6542d5;
+  stroke: #6542d5;
 }
 .page .researchDiagram .scenario1 {
   stroke: #8074e8;
@@ -2486,17 +2486,17 @@
   background: #f9dfde;
   font-size: 16px;
   font-weight: 750;
-  color: #1e223b;
+  color: #26154c;
   margin-bottom: 6px;
 }
 .page .paceGuide li[data-stage="P1"] > span {
   background: #ffebc8;
 }
 .page .paceGuide li[data-stage="P2"] > span {
-  background: #e2ddff;
+  background: #e7daff;
 }
 .page .paceGuide li[data-stage="P3"] > span {
-  background: #d9e6ff;
+  background: #dadcff;
 }
 .page .paceGuide li[data-stage="P4"] > span {
   background: #ccece8;
@@ -2523,7 +2523,7 @@
     color: var(--landing-accent);
   }
   :global(#auryn-app) .page .productTour .tourReadout a:hover {
-    background: #1e223b;
+    background: #26154c;
     color: white;
   }
 }

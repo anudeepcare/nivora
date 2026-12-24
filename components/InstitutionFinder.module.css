@@ -1,7 +1,7 @@
 .directory,
 .finder {
-  --choice: #5846b2;
-  --link-ink: #5846b2;
+  --choice: var(--signature-cta, #603bd1);
+  --link-ink: var(--signature, #5935bf);
   --wash: color-mix(in srgb, #8074e8 8%, var(--card));
   container-type: inline-size;
   min-width: 0;
@@ -10,7 +10,7 @@
   padding: 6px 0 16px;
 }
 :global(html[data-theme="dark"]) :is(.directory, .finder) {
-  --link-ink: #c5bcff;
+  --link-ink: var(--signature, #cfbaff);
   --wash: color-mix(in srgb, #8074e8 14%, var(--card));
 }
 .finder > summary {

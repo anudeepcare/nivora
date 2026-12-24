@@ -487,7 +487,7 @@
   }
 }
 .cases > article[data-case] {
-  --case-accent: var(--analyst-mean, #6d59c6);
+  --case-accent: var(--analyst-mean, #3465b0);
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--case-accent) 7%, var(--card)),

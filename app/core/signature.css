@@ -4,38 +4,43 @@
   --auryn-violet: #8074e8;
   --auryn-teal: #58aaa2;
   --auryn-gold: #efb35e;
-  --paper: #f7f8fa;
-  --ink: #192334;
-  --muted: #535f72;
-  --card: #fff;
-  --line: #dfe3ec;
+  --iris-start: #5331b7;
+  --iris-end: #7043db;
+  --iris-hero: #392077;
+  --iris-sky: #6742ce;
+  --iris-active: linear-gradient(107deg, var(--iris-start), var(--iris-end));
+  --paper: #f8f7fc;
+  --ink: #221b36;
+  --muted: #645e77;
+  --card: #ffffff;
+  --line: #e6e2f0;
   --border: var(--line);
-  --forest: #28344b;
-  --signature: #5946b2;
-  --signature-soft: #efecfc;
-  --signature-deep: #342972;
-  --signature-context: #116d72;
-  --signature-honey: #995a14;
+  --forest: #302249;
+  --signature: #5935bf;
+  --signature-soft: #f0eaff;
+  --signature-deep: #351979;
+  --signature-context: #106561;
+  --signature-honey: #945412;
   --signature-selection: linear-gradient(
     108deg,
-    #ebe7ff 3%,
-    #eef0ff 54%,
-    #e2f5f3
+    #ebe1ff 3%,
+    #f2ebff 54%,
+    #f0eaff
   );
-  --signature-over: #f1f2fa;
-  --signature-cta: #5643ac;
+  --signature-over: #f4effe;
+  --signature-cta: #603bd1;
   --accent: var(--signature);
   --accent-text: var(--signature);
   --journal-accent: var(--signature);
   --accent-solid: var(--signature-cta);
   --blue: var(--signature);
   --blue-soft: var(--signature-soft);
-  --studio-violet: #7160c7;
+  --studio-violet: #7045db;
   --studio-teal: #208c83;
   --studio-gold: #c0954d;
   --tint: var(--signature-soft);
-  --observed-price: #376fc2;
-  --analyst-mean: #6d59c6;
+  --observed-price: #6542d5;
+  --analyst-mean: #3465b0;
   --workspace-gap: 16px;
   --workspace-panel-padding: 18px;
   background: var(--paper);
@@ -44,37 +49,42 @@
 html[data-theme="dark"]
   #auryn-app
   .product[data-auryn-studio="v2"][data-shell][data-edition] {
-  --paper: #0f1422;
-  --ink: #f1f4fc;
-  --muted: #b5bfd2;
-  --card: #191f30;
-  --line: #353f56;
-  --signature: #c1b8ff;
-  --signature-deep: #ebe8ff;
+  --iris-hero: #2b1855;
+  --iris-sky: #5632ae;
+  --paper: #100d1b;
+  --ink: #f6f3ff;
+  --muted: #c0b7d5;
+  --card: #1d172e;
+  --line: #3a3051;
+  --signature: #cfbaff;
+  --signature-deep: #f1ebff;
   --signature-context: #89e1db;
   --signature-honey: #ffd090;
-  --signature-soft: #332f57;
-  --signature-selection: linear-gradient(108deg, #393165, #292f53 54%, #193c46);
-  --signature-over: #262b42;
-  --signature-cta: #594db6;
-  --forest: #ecf1fd;
-  --observed-price: #8bb9ff;
-  --analyst-mean: #c4b1ff;
+  --signature-soft: #36255e;
+  --signature-selection: linear-gradient(108deg, #452b78, #3c2669 54%, #322354);
+  --signature-over: #2d2245;
+  --signature-cta: #6b42d6;
+  --forest: #eee8ff;
+  --observed-price: #c0a5ff;
+  --analyst-mean: #89c6ff;
 }
 #auryn-app
   .product[data-rail]
   aside[aria-label="Workspace shortcuts"]
   a[aria-current="page"] {
-  background: var(--signature-selection) !important;
-  color: var(--signature) !important;
+  background: var(--iris-active) !important;
+  color: #fff !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff35,
+    0 3px 9px #48219e21;
   font-weight: 700;
 }
 #auryn-app
   .product[data-rail]
   aside[aria-label="Workspace shortcuts"]
   a[aria-current="page"]
-  svg {
-  color: var(--signature) !important;
+  :is(svg, span) {
+  color: #fff !important;
 }
 #auryn-app
   .product[data-rail]
@@ -93,8 +103,19 @@ html[data-theme="dark"]
   }
 }
 #auryn-app .product[data-rail] aside[aria-label="Workspace shortcuts"] small {
-  font-weight: 720;
-  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+@media (min-width: 1025px) {
+  #auryn-app
+    .product[data-rail]
+    > header
+    button[aria-label="Search companies and crypto"] {
+    color: var(--muted) !important;
+    background: var(--paper) !important;
+    border-color: var(--line) !important;
+  }
 }
 #auryn-app
   .product[data-rail]
@@ -113,7 +134,7 @@ html[data-theme="dark"]
   }
 }
 #auryn-app .product :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot) button {
-  background: linear-gradient(115deg, #2f2667, #5042a0) !important;
+  background: linear-gradient(115deg, #47229c, #7347db) !important;
   color: #fff !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -122,7 +143,7 @@ html[data-theme="dark"]
   .product
   :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot)
   button:is(:focus-visible, :active) {
-  background: linear-gradient(112deg, #3a2c8a, #5c4ac2) !important;
+  background: linear-gradient(112deg, #331772, #5531b0) !important;
   color: #fff !important;
 }
 @media (hover: hover) {
@@ -130,7 +151,7 @@ html[data-theme="dark"]
     .product
     :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot)
     button:hover {
-    background: linear-gradient(112deg, #3a2c8a, #5c4ac2) !important;
+    background: linear-gradient(112deg, #331772, #5531b0) !important;
     color: #fff !important;
   }
 }
@@ -146,7 +167,7 @@ html[data-theme="dark"]
   :is(#auryn-ask-header-slot, #auryn-ask-mobile-slot)
   button
   svg {
-  color: #a4f0e1 !important;
+  color: #ffde9e !important;
 }
 #auryn-app .product main#content [data-research-nav="primary"] {
   align-items: center;
@@ -218,7 +239,7 @@ html[data-theme="dark"]
   main#content
   nav[data-research-nav="primary"]
   button[data-section="Pace"]:is([aria-current], :focus-visible) {
-  background: linear-gradient(112deg, #282457, #4a3f90) !important;
+  background: linear-gradient(112deg, #32176e, #5a35bc) !important;
   color: #ffdb9c !important;
   border-color: transparent !important;
 }
@@ -228,7 +249,7 @@ html[data-theme="dark"]
     main#content
     nav[data-research-nav="primary"]
     button[data-section="Pace"]:hover {
-    background: linear-gradient(112deg, #282457, #4a3f90) !important;
+    background: linear-gradient(112deg, #32176e, #5a35bc) !important;
     color: #ffdb9c !important;
     border-color: transparent !important;
   }
@@ -254,20 +275,20 @@ html[data-theme="dark"]
   color: white !important;
   border-color: transparent !important;
 }
-/* Each banner uses the same three diamond cuts at its own scale. */
+/* The balance label and amount share a row on phones. Leave the amount clear. */
 #auryn-app
   .product
   main#content
   [data-auryn-banner="portfolio"]
   > div:first-child {
+  --holdings-art: url("/auryn-holdings.svg");
+  @media (max-width: 767px) {
+    --holdings-art: none;
+  }
   background:
-    url("/auryn-holdings.svg") right bottom / auto 100% no-repeat,
-    linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--auryn-teal) 13%, var(--card)),
-      color-mix(in srgb, var(--auryn-violet) 15%, var(--card))
-    ) !important;
-  color: var(--ink) !important;
+    var(--holdings-art) right bottom / min(41%, 128px) auto no-repeat,
+    linear-gradient(115deg, var(--iris-hero), var(--iris-sky)) !important;
+  color: #fff !important;
 }
 #auryn-app
   .product
@@ -275,7 +296,7 @@ html[data-theme="dark"]
   [data-auryn-banner="portfolio"]
   > div:first-child
   :is(span, strong, small, button, svg) {
-  color: var(--ink) !important;
+  color: #fff !important;
 }
 #auryn-app
   .product
@@ -287,16 +308,21 @@ html[data-theme="dark"]
 }
 #auryn-app .product main#content [data-briefing] .brief-title {
   background: linear-gradient(
-    107deg,
-    color-mix(in srgb, var(--auryn-violet) 13%, var(--card)),
-    color-mix(in srgb, var(--auryn-teal) 10%, var(--card)) 62%,
-    color-mix(in srgb, var(--auryn-gold) 16%, var(--card))
+    102deg,
+    var(--iris-hero),
+    var(--iris-sky) 68%
   ) !important;
-  color: var(--ink) !important;
-  border-radius: 15px !important;
-  padding: 18px 20px !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 17px !important;
+  padding: 23px 26px !important;
   position: relative;
+  isolation: isolate;
   overflow: hidden;
+  min-height: 92px;
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
 }
 #auryn-app .product main#content [data-briefing] .brief-title::after {
   content: "";
@@ -304,16 +330,17 @@ html[data-theme="dark"]
   pointer-events: none;
   position: absolute;
   inset: 0 0 0 auto;
-  width: clamp(0px, 100% - 224px, 740px);
+  width: clamp(0px, 100% - 240px, 950px);
   background: url("/auryn-daybreak.svg") right center / cover no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 36%);
+  mask-image: linear-gradient(90deg, transparent, #000 37%);
+  z-index: -1;
 }
 #auryn-app
   .product[data-shell][data-edition]
   main#content
   [data-briefing]
   .brief-controls {
-  margin-top: 8px !important;
+  margin-top: 12px !important;
 }
 @media (min-width: 701px) {
   #auryn-app
@@ -322,27 +349,41 @@ html[data-theme="dark"]
     [data-briefing]
     .brief-switch
     button {
-    border-radius: 9px !important;
+    border-radius: 10px !important;
   }
 }
 #auryn-app .product main#content [data-briefing] .brief-title h1 {
-  color: var(--signature-deep) !important;
+  color: #fff !important;
+  letter-spacing: -0.04em !important;
 }
 #auryn-app .product main#content [data-briefing] .brief-title > span {
-  color: var(--muted) !important;
-  font-weight: 650;
+  color: #f2edff !important;
+  font-weight: 600;
+  border-left: 1px solid #ffffff55;
+  padding-left: 16px;
 }
 #auryn-app .product main#content [data-briefing] .brief-title::before {
   display: none !important;
 }
 @media (max-width: 600px) {
   #auryn-app .product main#content [data-briefing] .brief-title::after {
-    width: max(0px, 100% - 178px);
-    background-size: auto min(100%, 13vw);
-    background-position: bottom right;
+    width: calc(100% - 118px);
+    background-size: auto 100%;
+    background-position: 97% bottom;
+    mask-image: linear-gradient(90deg, transparent, #000 31%);
   }
   #auryn-app .product main#content [data-briefing] .brief-title {
-    padding: 13px 14px !important;
+    flex-direction: column;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    padding: 12px 16px !important;
+    min-height: 80px;
+    gap: 2px !important;
+  }
+  #auryn-app .product main#content [data-briefing] .brief-title > span {
+    padding-left: 0;
+    border: 0;
+    font-size: 13px !important;
   }
 }
 @media (max-width: 700px) {
@@ -422,8 +463,8 @@ html[data-theme="dark"]
   > [data-session-brief] {
   background: linear-gradient(
     125deg,
-    color-mix(in srgb, var(--auryn-violet) 13%, var(--card)),
-    color-mix(in srgb, var(--auryn-teal) 11%, var(--card))
+    color-mix(in srgb, var(--auryn-violet) 19%, var(--card)),
+    color-mix(in srgb, var(--signature) 6%, var(--card))
   ) !important;
   color: var(--ink) !important;
 }
@@ -559,7 +600,7 @@ html[data-theme="dark"]
   main#content
   #research-content
   [aria-label="Accumulation time horizon"].auryn-detail-tabs {
-  background: #171634 !important;
+  background: #241444 !important;
   color: #f7f7ff !important;
 }
 #auryn-app
@@ -577,8 +618,8 @@ html[data-theme="dark"]
   #research-content
   [aria-label="Accumulation time horizon"].auryn-detail-tabs
   button[aria-pressed="true"] {
-  background: #ebe8ff !important;
-  color: #2a2055 !important;
+  background: #f1ebff !important;
+  color: #2b145a !important;
 }
 #auryn-app
   .product[data-shell][data-edition]
@@ -664,7 +705,7 @@ html[data-theme="dark"]
       [data-research-nav="detail"]
     )[data-selection-navigation]
     > button[aria-pressed]:hover {
-    background: linear-gradient(112deg, #282457, #4a3f90) !important;
+    background: linear-gradient(112deg, #32176e, #5a35bc) !important;
     color: #fff !important;
   }
 }
@@ -701,7 +742,7 @@ html[data-theme="dark"]
   main#content
   .analyst-target-range
   [data-target="Consensus"] {
-  --target-color: var(--auryn-violet);
+  --target-color: var(--analyst-mean);
 }
 #auryn-app .product[data-rail] main#content .analyst-summary > div:last-child {
   background: color-mix(in srgb, var(--auryn-teal) 12%, var(--card));
@@ -789,7 +830,7 @@ html[data-theme="dark"]
     margin: 0;
     padding: 14px 16px;
     border-radius: 10px;
-    background: color-mix(in srgb, var(--auryn-teal) 10%, var(--card));
+    background: color-mix(in srgb, var(--signature) 6%, var(--card));
     color: var(--ink);
     font: 480 0.9rem/1.55 var(--font-ui);
     max-width: none;
@@ -797,7 +838,7 @@ html[data-theme="dark"]
   & [data-story-context] strong {
     display: block;
     margin-bottom: 4px;
-    color: var(--signature-context);
+    color: var(--signature);
     font-weight: 750;
   }
   @container (min-width: 800px) {
@@ -832,5 +873,71 @@ html[data-theme="dark"]
     border-radius: 10px;
     padding: 12px 14px;
     margin-bottom: 10px;
+  }
+}
+
+/* A small set of surfaces carries the brand across the workspace. */
+#auryn-app .product[data-rail][data-shell][data-edition] {
+  & > header a[aria-label="AURYN workspace home"] span {
+    color: var(--signature-deep) !important;
+    font-weight: 820;
+  }
+  & > header button[aria-label="More tools and account"] {
+    background: var(--signature-soft) !important;
+    color: var(--signature-deep) !important;
+    border: 1px solid color-mix(in srgb, var(--signature) 17%, var(--card)) !important;
+    border-radius: 50% !important;
+    font-weight: 750;
+  }
+  & > header button[aria-label="Switch color theme"] {
+    color: var(--signature-deep);
+  }
+  & aside[aria-label="Workspace shortcuts"] {
+    background: var(--card);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  & aside[aria-label="Workspace shortcuts"] a:not([aria-current]) svg {
+    color: color-mix(in srgb, var(--signature) 36%, var(--muted));
+  }
+  &
+    main#content
+    [data-briefing]
+    [data-atlas="moves"]
+    [data-session-brief]
+    strong {
+    font-weight: 730;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+  & main#content [data-briefing] [data-atlas="moves"] [data-leaders] a {
+    font-variant-numeric: tabular-nums;
+  }
+  &
+    main#content
+    :is(
+      [data-atlas="moves"],
+      #edition-lead[data-reading="false"],
+      [data-today-inbox]
+    ) {
+    border-color: var(--line) !important;
+    box-shadow:
+      0 3px 12px #35197a06,
+      0 1px 2px #35197a03;
+  }
+  & :is(.preview-label, .preview-label a) {
+    color: var(--muted);
+  }
+  @media (min-width: 1025px) {
+    & > header button[aria-label="Search companies and crypto"] svg {
+      color: var(--signature);
+    }
+    & > header button[aria-label="Search companies and crypto"] kbd {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
   }
 }

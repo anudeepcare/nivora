@@ -56,14 +56,14 @@
 }
 
 .chart {
-  --holdings-series: var(--portfolio-basket, #354fb9);
+  --holdings-series: var(--portfolio-basket, #6542d5);
   --spy-series: var(--portfolio-spy, #087b70);
-  --qqq-series: var(--portfolio-qqq, #864cab);
+  --qqq-series: var(--portfolio-qqq, #a1590a);
 }
 :global([data-theme="dark"]) .chart {
-  --holdings-series: var(--portfolio-basket, #9eafff);
+  --holdings-series: var(--portfolio-basket, #c0a5ff);
   --spy-series: var(--portfolio-spy, #68ddc8);
-  --qqq-series: var(--portfolio-qqq, #d1a4f0);
+  --qqq-series: var(--portfolio-qqq, #ffc577);
 }
 .chart.chart svg {
   color: var(--holdings-series);

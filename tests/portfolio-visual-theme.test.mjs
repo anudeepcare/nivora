@@ -4,10 +4,10 @@ import fs from "node:fs";
 const read = (p) => fs.readFileSync(p, "utf8");
 test("portfolio's scoped return and chart colors preserve series identity without red", () => {
   const s = read("components/PortfolioReference.module.css");
-  assert.match(s, /--portfolio-basket: #354fb9/);
+  assert.match(s, /--portfolio-basket: #6542d5/);
   assert.match(s, /--portfolio-spy: #087b70/);
-  assert.match(s, /--portfolio-qqq: #864cab/);
-  assert.match(s, /data-theme="dark"[^\n]*\{[^}]*--portfolio-basket: #9eafff/);
+  assert.match(s, /--portfolio-qqq: #a1590a/);
+  assert.match(s, /data-theme="dark"[^\n]*\{[^}]*--portfolio-basket: #c0a5ff/);
   assert.match(
     s,
     /:global\(\.negative\)\s*\{\s*color: var\(--portfolio-loss\)/,

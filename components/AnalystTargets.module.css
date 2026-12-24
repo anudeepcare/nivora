@@ -1,5 +1,5 @@
 .root :global(.analyst-target-range section) {
-  --target-color: #a38232;
+  --target-color: var(--analyst-mean, #3465b0);
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--target-color) 28%, var(--line));
   border-top: 1px solid var(--line);
@@ -110,7 +110,7 @@
 .root.root.root {
   padding: 11px 12px;
   border-radius: 9px;
-  background: color-mix(in srgb, var(--card) 95%, #7963c6);
+  background: color-mix(in srgb, var(--card) 95%, var(--signature, #5331b7));
 }
 .root.root.root :global(.analyst-target-kicker) {
   margin-bottom: 7px;

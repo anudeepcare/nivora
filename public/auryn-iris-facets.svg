@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260" fill="none">
+  <defs>
+    <linearGradient id="veil" x2=".16" y2="1">
+      <stop stop-color="#BC98FF" stop-opacity=".44"/>
+      <stop offset="1" stop-color="#9363FF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2=".4">
+      <stop stop-color="#C9ACFF" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#CFBBFF" stop-opacity=".44"/>
+      <stop offset="1" stop-color="#FFE2AD" stop-opacity=".28"/>
+    </linearGradient>
+  </defs>
+  <path d="M180 0 349 140Q371 158 391 141L560 0Z" fill="url(#veil)" opacity=".48"/>
+  <path d="M266 0 435 140Q457 158 477 141L560 72V0Z" fill="url(#veil)"/>
+  <path d="M365 0 560 161V0Z" fill="url(#veil)"/>
+  <path d="M560 8 289 232Q264 251 241 232L0 33V0Z" fill="url(#veil)" opacity=".36"/>
+  <g stroke="url(#edge)" stroke-width="1">
+    <path d="M162 -16 349 140Q371 158 391 141L575 -12"/>
+    <path d="M219 -39 435 140Q457 158 477 141L575 60"/>
+    <path d="M120 -23 349 166Q371 184 391 167L585 6"/>
+    <path d="M95 -32 349 178Q371 196 391 179L585 18"/>
+    <path d="M70 -40 349 190Q371 208 391 191L585 30"/>
+    <path d="M287 -9 560 216"/>
+    <path d="M300 -9 560 205"/>
+    <path d="M313 -9 560 194"/>
+  </g>
+  <path fill="#F7CD88" d="m369 143 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+  <path fill="#C8F5F2" d="m334 51 3 3-3 3-3-3z"/>
+</svg>

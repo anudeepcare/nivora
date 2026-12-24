@@ -641,11 +641,10 @@
     ),
     linear-gradient(
       92deg,
-      var(--auryn-violet, #8074e8),
-      #9785de 29%,
-      #769acc 59%,
-      var(--auryn-teal, #58aaa2) 87%,
-      #368c90
+      #6640d3,
+      #9c69ec 37%,
+      var(--auryn-violet, #8074e8) 73%,
+      var(--auryn-teal, #58aaa2)
     );
   border-radius: 8px;
   position: relative;
@@ -662,10 +661,10 @@
     #ffdf9f 36%,
     var(--auryn-gold, #efb35e) 37%
   );
-  border: 2px solid #302956;
+  border: 2px solid #26154c;
   box-shadow:
     0 0 0 2px var(--card),
-    0 2px 5px #2022493b;
+    0 2px 5px #4725823b;
 }
 .mastRange[data-closing-range] > span:last-child {
   display: block;

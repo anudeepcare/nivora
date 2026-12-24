@@ -299,22 +299,22 @@
 
 /* Stable series colors: direction is communicated by the move, not line color. */
 .page {
-  --portfolio-net: #20378b;
-  --portfolio-net-bg: #edf1ff;
-  --portfolio-card-shadow: 0 2px 0 #23396908;
-  --portfolio-basket: #354fb9;
+  --portfolio-net: #452691;
+  --portfolio-net-bg: #f0eaff;
+  --portfolio-card-shadow: 0 2px 0 #47237908;
+  --portfolio-basket: #6542d5;
   --portfolio-spy: #087b70;
-  --portfolio-qqq: #864cab;
+  --portfolio-qqq: #a1590a;
   --portfolio-loss: #805015;
   --red: var(--portfolio-loss);
 }
 :global(html[data-theme="dark"]) .page {
-  --portfolio-net: #cfdaff;
-  --portfolio-net-bg: #202c4a;
+  --portfolio-net: #e5d9ff;
+  --portfolio-net-bg: #35254f;
   --portfolio-card-shadow: 0 2px 0 #080d1740;
-  --portfolio-basket: #9eafff;
+  --portfolio-basket: #c0a5ff;
   --portfolio-spy: #68ddc8;
-  --portfolio-qqq: #d1a4f0;
+  --portfolio-qqq: #ffc577;
   --portfolio-loss: #edbf77;
 }
 .page.page.page.page :global(.negative) {
@@ -666,6 +666,18 @@
   > div
   > span {
   display: none;
+}
+:global(#auryn-app main#content)
+  .page
+  :global(.dial-keys button[aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--portfolio-basket) 9%, var(--card));
+  color: var(--portfolio-basket);
+}
+:global(#auryn-app main#content)
+  .page
+  :global(.weight-dial svg text:last-child) {
+  fill: var(--portfolio-basket);
+  font-variant-numeric: tabular-nums;
 }
 :global(#auryn-app main#content) .page .capitalOverview :global(.text-link) {
   display: inline-flex;

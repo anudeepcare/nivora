@@ -670,7 +670,7 @@ export default function AccumulationDesk({
 }
 
 // Five equal sectors encode categories, not a continuous investment score.
-const dialInk = ["#efb35e", "#b8c8df", "#67beb4", "#72a6e8", "#9c92f3"];
+const dialInk = ["#c5b7f1", "#b59bf1", "#a180f3", "#a471f7", "#bb81ff"];
 export function PaceDial({ level }: { level: number | null | undefined }) {
   return (
     <svg
@@ -687,17 +687,17 @@ export function PaceDial({ level }: { level: number | null | undefined }) {
           <g transform={"rotate(" + i * 36 + " 170 161)"}>
             <path
               d="M33 157.4 A137 137 0 0 1 57.1 83.4"
-              stroke={dialInk[i]}
+              stroke={i === level ? "#ffda91" : dialInk[i]}
               strokeWidth="36"
               fill="none"
-              strokeOpacity={i === level ? 1 : 0.38}
+              strokeOpacity={i === level ? 1 : 0.55}
             />
             {Array.from({ length: 7 }, (_, j) => (
               <path
                 key={j}
                 d={j === 3 ? "M58 161H69" : "M58 161H64"}
                 transform={"rotate(" + (j * 5 + 3) + " 170 161)"}
-                stroke={i === level ? "#172042" : "#ebedff"}
+                stroke={i === level ? "#26154c" : "#f0eaff"}
                 strokeOpacity={i === level ? 1 : 0.48}
                 strokeWidth="1.8"
               />
@@ -709,7 +709,7 @@ export function PaceDial({ level }: { level: number | null | undefined }) {
             fontWeight={i === level ? 760 : 550}
             fontSize="23"
             textAnchor="middle"
-            fill={i === level ? "#ffcd83" : "#dae0fa"}
+            fill={i === level ? "#ffda91" : "#e9dcff"}
           >
             {paceCode(i)}
           </text>
@@ -724,11 +724,11 @@ export function PaceDial({ level }: { level: number | null | undefined }) {
             height="26"
             rx="4"
             transform="rotate(45 33 161)"
-            fill="#151938"
-            stroke="#ffcd83"
+            fill="#26154c"
+            stroke="#ffda91"
             strokeWidth="3.5"
           />
-          <path d="M26 161L33 154L40 161L33 168Z" fill="#ffcd83" />
+          <path d="M26 161L33 154L40 161L33 168Z" fill="#ffda91" />
         </g>
       )}
       <text
@@ -737,7 +737,7 @@ export function PaceDial({ level }: { level: number | null | undefined }) {
         fontSize="21"
         fontWeight="500"
         textAnchor="middle"
-        fill="#cfd6f2"
+        fill="#e1d0fa"
       >
         Price zone
       </text>

@@ -668,7 +668,7 @@
   color: var(--ink);
 }
 .ladder li[aria-current="step"] {
-  background: linear-gradient(110deg, #5738b3, #245a89);
+  background: linear-gradient(110deg, #6542d5, #5331b7);
   color: #fff;
   box-shadow: 0 3px 10px #40319433;
 }
@@ -743,9 +743,9 @@
   color: var(--plaid-focus);
 }
 .desk .ladder li[aria-current="step"] {
-  background: linear-gradient(116deg, #402a96, #14646d);
+  background: linear-gradient(116deg, #5331b7, #482396);
   box-shadow:
-    inset 0 -4px #66dfc0,
+    inset 0 -4px #f6bf68,
     0 3px 10px #34227325;
 }
 .desk .readingDates summary,
@@ -826,7 +826,7 @@
 .desk .ladder li[aria-current="step"] {
   background: #302571;
   color: white;
-  box-shadow: inset 0 -5px #45deb6;
+  box-shadow: inset 0 -5px #f6bf68;
 }
 :global(#auryn-app) .desk.desk > :global(.accumulation-desk-head) {
   display: grid;
@@ -834,8 +834,8 @@
   gap: clamp(20px, 2vw, 40px);
   align-items: center;
   background:
-    radial-gradient(ellipse at 90% 6%, #1d3e54, transparent 62%),
-    linear-gradient(120deg, #182039, #212044);
+    radial-gradient(ellipse at 90% 6%, #4a2997, transparent 62%),
+    linear-gradient(120deg, #26154c, #361c6f);
   box-shadow: none;
   border: 0;
   border-radius: 18px;
@@ -1081,9 +1081,11 @@
 }
 :global(#auryn-app) :global(#content) .desk.desk .signal {
   background:
-    radial-gradient(92% 85% at 112% 34%, #58aaa24d, transparent 80%),
-    radial-gradient(104% 88% at 7% -22%, #8074e86b, transparent 86%),
-    linear-gradient(145deg, #212349, #171c37 65%, #182b44);
+    radial-gradient(ellipse at 95% 6%, #6542d5, transparent 55%),
+    linear-gradient(152deg, #472595, #301765 52%, #26154c);
+  box-shadow:
+    inset 0 1px 0 #ffffff24,
+    0 5px 16px #41217720;
   color: #f8f9ff;
   border-radius: 19px;
   display: flex;
@@ -1114,7 +1116,7 @@
 :global(#auryn-app) :global(#content) .desk.desk .signal .mast > div {
   display: inline-flex;
   width: auto;
-  background: #151936cc;
+  background: #26154ccc;
   border: 0;
   border-radius: 10px;
   padding: 3px;
@@ -1128,13 +1130,13 @@
   box-shadow: none;
   min-height: 35px;
   padding: 0 11px;
-  color: #e3e3f9;
+  color: #f0eaff;
   cursor: pointer;
   font: 570 0.855rem/1.2 var(--font-ui);
 }
 @media (hover: hover) and (pointer: fine) {
   :global(#auryn-app) :global(#content) .desk.desk .signal .mast button:hover {
-    background: #453e79;
+    background: #5c38b2;
   }
 }
 :global(#auryn-app)
@@ -1143,8 +1145,8 @@
   .signal
   .mast
   button[aria-pressed="true"] {
-  background: #eceaff;
-  color: #211e4b;
+  background: #f0eaff;
+  color: #26154c;
 }
 :global(#auryn-app)
   :global(#content)
@@ -1167,7 +1169,7 @@
 :global(#auryn-app) :global(#content) .desk .signal dt,
 :global(#auryn-app) :global(#content) .desk .signal [data-monthly-guidance] {
   font: 530 0.89rem/1.4 var(--font-ui);
-  color: #d4d9f1;
+  color: #e4d6ff;
 }
 :global(#auryn-app) :global(#content) .desk .signal dd {
   color: #fff;
@@ -1178,20 +1180,20 @@
   text-wrap: balance;
 }
 :global(#auryn-app) :global(#content) .desk .signal dl > div:first-child dd {
-  color: #ffcd83;
+  color: #ffda91;
 }
 :global(#auryn-app) :global(#content) .desk .signal [data-same] dd {
   font-size: clamp(1.68rem, 8cqi, 2.75rem);
 }
 :global(#auryn-app) :global(#content) .desk .signal p {
-  color: #eef1ff;
+  color: #f8f3ff;
   margin: 0;
   font: 460 0.96rem/1.48 var(--font-ui);
   text-wrap: pretty;
 }
 .instrument {
   margin-top: auto;
-  border-top: 1px solid #e8edff30;
+  border-top: 1px solid #f0eaff38;
   padding-top: 19px;
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(142px, 1fr);
@@ -1219,17 +1221,17 @@
 .readings b {
   font-size: 1.04rem;
   font-weight: 660;
-  color: #ffcd83;
+  color: #ffda91;
 }
 .readings time {
-  color: #c4cbed;
+  color: #dac8f7;
   font-size: 0.81rem;
   grid-column: 1/-1;
 }
 .constraint {
-  border-top: 1px solid #e8edff30;
+  border-top: 1px solid #f0eaff38;
   padding-top: 14px;
-  color: #dce3fa;
+  color: #eadcff;
   font-size: 0.84rem;
   line-height: 1.42;
 }

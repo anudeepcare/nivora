@@ -177,7 +177,7 @@
   }
   .ledger tr:focus-within,
   .watchLedger tr:focus-within {
-    box-shadow: inset 3px 0 #a8bf36;
+    box-shadow: inset 3px 0 var(--observed-price, #6542d5);
   }
   .ledger td:nth-child(4) {
     background: transparent;

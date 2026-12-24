@@ -1,6 +1,6 @@
 .root {
   --bear: #c65050;
-  --base: #a38232;
+  --base: var(--signature, #5331b7);
   --bull: #00866b;
   min-width: 0;
   margin: 20px 0 8px;

@@ -214,10 +214,13 @@ export default function EditionChart({
         >
           <defs>
             <linearGradient id={id} x2="0" y2="1">
-              <stop stopColor="var(--price-teal, #74f1d6)" stopOpacity=".31" />
+              <stop
+                stopColor="var(--observed-price, #6542d5)"
+                stopOpacity=".31"
+              />
               <stop
                 offset="1"
-                stopColor="var(--price-teal, #74f1d6)"
+                stopColor="var(--observed-price, #6542d5)"
                 stopOpacity="0"
               />
             </linearGradient>
@@ -236,7 +239,7 @@ export default function EditionChart({
                 x={path[from][0]}
                 width={path[to][0] - path[from][0]}
                 height="110"
-                fill="#cedaff"
+                fill="var(--observed-price, #6542d5)"
                 opacity=".13"
               />
               <path
@@ -287,7 +290,7 @@ export default function EditionChart({
               />
               <polyline
                 points={path.join(" ")}
-                stroke="var(--price-teal, #83f1d6)"
+                stroke="var(--observed-price, #6542d5)"
                 strokeWidth="1.8"
                 vectorEffect="non-scaling-stroke"
                 fill="none"
@@ -311,7 +314,7 @@ export default function EditionChart({
               cx={path[index][0]}
               cy={path[index][1]}
               r="9"
-              fill="var(--price-teal, #a4ffe6)"
+              fill="var(--observed-price, #6542d5)"
               opacity=".2"
             />
           )}
@@ -319,7 +322,7 @@ export default function EditionChart({
             cx={path[index][0]}
             cy={path[index][1]}
             r="3.5"
-            fill="var(--price-teal, #a4ffe6)"
+            fill="var(--observed-price, #6542d5)"
           />
         </svg>
         <div>

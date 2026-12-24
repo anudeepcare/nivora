@@ -65,3 +65,20 @@ test("Pace, Today and Portfolio keep their distinct graphics in the local releas
     assert.doesNotMatch(read("public/" + art), /<script|href="https?:/i);
   }
 });
+
+test("iris highlights preserve readable white type and separate comparison series", () => {
+  for (const name of ["iris-start", "iris-end"]) {
+    checkText("#ffffff", value(name));
+  }
+  for (const mode of ["light", "dark"]) {
+    for (const name of ["iris-hero", "iris-sky"]) {
+      checkText("#ffffff", value(name, mode));
+      checkText("#f2edff", value(name, mode));
+    }
+    const price = value("observed-price", mode);
+    const mean = value("analyst-mean", mode);
+    assert.notEqual(price, mean);
+    assert.equal(price, mode === "light" ? "#6542d5" : "#c0a5ff");
+    for (const series of [price, mean]) checkText(series, value("card", mode));
+  }
+});

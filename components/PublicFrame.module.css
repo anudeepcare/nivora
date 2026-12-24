@@ -513,7 +513,7 @@
   padding: 8px 18px;
   border-radius: 10px;
   color: #fff;
-  background: #5846b2;
+  background: #6542d5;
 }
 .page.page .header nav a {
   border-radius: 9px;
@@ -521,11 +521,13 @@
   font-weight: 600;
 }
 .page.page .header nav a[aria-current="page"] {
-  background: #eae7fe;
-  color: #1e223b;
+  background: #f0eaff;
+  color: #26154c;
 }
 :global(#auryn-app) .page.page > .intro {
-  background: linear-gradient(125deg, #2c2558, #121e3b 55%, #193f50);
+  background:
+    url("/auryn-iris-facets.svg") right top / auto 135% no-repeat,
+    linear-gradient(115deg, #26154c, #442381 70%, #5c37bb);
   color: white;
   max-width: none;
   border-radius: 18px;
@@ -539,7 +541,7 @@
   line-height: 1.11;
 }
 :global(#auryn-app) .page.page > .intro > p {
-  color: #d6dfee;
+  color: #eee7ff;
   font-size: 17px;
   line-height: 1.55;
 }
@@ -565,7 +567,7 @@
 .page.page .levels strong {
   display: grid;
   place-items: center;
-  color: #1e223b;
+  color: #26154c;
   background: #ffe7c9;
   width: 44px;
   height: 44px;
@@ -573,7 +575,7 @@
   border-radius: 50%;
 }
 .page.page .levels > div:nth-child(3) strong {
-  background: #eae7fe;
+  background: #f0eaff;
 }
 .page.page .levels > div:nth-child(n + 4) strong {
   background: #bde6e1;
@@ -602,10 +604,10 @@
 @media (hover: hover) and (pointer: fine) {
   .page.page .header .login:hover {
     color: white;
-    background: #1e223b;
+    background: #26154c;
   }
   .page.page .header nav a:hover {
-    color: #1e223b;
-    background: #eae7fe;
+    color: #26154c;
+    background: #f0eaff;
   }
 }

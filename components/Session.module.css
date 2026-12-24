@@ -1,12 +1,12 @@
 /* Published Figma auth composition, retaining real account/recovery controls. */
 .auth.auth {
-  --accent: #5367f2;
-  --auth-link-ink: #3548c9;
-  --ink: #171c27;
-  --muted: #66707e;
-  --line: #d5d9df;
+  --accent: #6542d5;
+  --auth-link-ink: #5331b7;
+  --ink: #241b36;
+  --muted: #645e74;
+  --line: #ddd9e9;
   color: var(--ink);
-  background: #f7f7f5;
+  background: #f8f6ff;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 100svh;
@@ -15,9 +15,9 @@
   font-family: Manrope, sans-serif;
 }
 .main {
-  --ink: #171c27;
-  --muted: #66707e;
-  --line: #d5d9df;
+  --ink: #241b36;
+  --muted: #645e74;
+  --line: #ddd9e9;
   --bg: #fafaf9;
   --surface: #fff;
   --card: #fff;
@@ -139,7 +139,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .auth .main :global(.mp-form-submit:hover:not(:disabled)) {
-    background: #3b4ed2;
+    background: #5331b7;
   }
 }
 .auth .main :global(.mp-switch-auth) {
@@ -174,12 +174,12 @@
   cursor: pointer;
 }
 .auth :is(a, button, input):focus-visible {
-  outline: 2px solid #5367f2;
+  outline: 2px solid #6542d5;
   outline-offset: 4px;
 }
 :global([data-theme="dark"]) .auth .main {
   --ink: #edf2f8;
-  --auth-link-ink: #a9b7ff;
+  --auth-link-ink: #d3bcff;
   --muted: #a5b1c3;
   --line: #2d394d;
   --bg: #111b2b;
@@ -381,7 +381,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: #5745a9;
+  background: #6542d5;
   color: white;
 }
 
@@ -415,11 +415,28 @@
     width: min(1080px, calc(100% - 70px)) !important;
     margin: clamp(18px, 5vh, 60px) auto !important;
     padding: 0 !important;
-    box-shadow: 0 22px 60px #151d3714 !important;
+    box-shadow: 0 22px 60px #4529701f !important;
     overflow: hidden;
     border-radius: 22px;
     gap: 0 !important;
     background: var(--card) !important;
+  }
+  :global(#auryn-app) main.auth.auth[data-auth-mode][data-plaid-page] {
+    background: color-mix(in srgb, var(--card) 94%, #8658ea) !important;
+  }
+  :global(#auryn-app)
+    main.auth.auth[data-auth-mode][data-plaid-page]
+    [data-access-art] {
+    background:
+      url("/auryn-iris-facets.svg") right top / 100% auto no-repeat,
+      linear-gradient(145deg, #5832b7, #30195e 54%, #241344) !important;
+  }
+  :global(#auryn-app)
+    main.auth.auth
+    [data-access-art]
+    :global(.studio-access-artwork)
+    img {
+    filter: drop-shadow(0 12px 18px #1c093a66);
   }
   :global(#auryn-app)
     main.auth.auth[data-auth-mode][data-plaid-page]
@@ -471,11 +488,11 @@
 }
 
 :global(#auryn-app) main.auth.auth[data-auth-mode][data-plaid-page] {
-  --auth-accent: #5846b2;
+  --auth-accent: #5331b7;
 }
 :global([data-theme="dark"] #auryn-app)
   main.auth.auth[data-auth-mode][data-plaid-page] {
-  --auth-accent: #c6baff;
+  --auth-accent: #d3bcff;
 }
 :global(#auryn-app)
   .auth.auth
@@ -486,11 +503,11 @@
   text-underline-offset: 4px;
 }
 :global(#auryn-app) .auth.auth .main :global(.mp-auth-panel) input {
-  accent-color: #5846b2 !important;
+  accent-color: #6542d5 !important;
 }
 :global(#auryn-app) .auth.auth .main :global(.mp-form-submit) {
-  background: #5846b2 !important;
-  border: 1px solid #5846b2 !important;
+  background: #6542d5 !important;
+  border: 1px solid #6542d5 !important;
   color: #fff !important;
   box-shadow: none !important;
 }
@@ -501,7 +518,7 @@
 @media (hover: hover) and (pointer: fine) {
   :global(#auryn-app) .auth.auth .main :global(.mp-form-submit):enabled:hover {
     color: white !important;
-    background: #49369f !important;
+    background: #492696 !important;
   }
   :global(#auryn-app) .auth.auth .main :global(.mp-auth-panel) a:hover {
     text-decoration: underline;

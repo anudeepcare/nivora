@@ -786,7 +786,7 @@
   border-bottom: 1px solid var(--line);
   padding: 16px;
   gap: 7px;
-  background: color-mix(in srgb, #1d887b 10%, var(--card));
+  background: color-mix(in srgb, #6542d5 10%, var(--card));
 }
 .pace.pace > strong {
   font-size: clamp(21px, 2vw, 28px);
@@ -819,12 +819,12 @@
   background: var(--line);
 }
 .paceTrack [data-active="true"] {
-  background: color-mix(in srgb, #258a7c 19%, var(--card));
+  background: color-mix(in srgb, #6542d5 19%, var(--card));
   color: var(--ink);
-  outline: 1px solid #258a7c;
+  outline: 1px solid #6542d5;
 }
 .paceTrack [data-active="true"] i {
-  background: #258a7c;
+  background: #6542d5;
 }
 .pace.pace .paceMeta,
 .pace.pace small {
@@ -882,9 +882,7 @@
   border: 0;
   border-radius: 18px;
   padding: 20px;
-  background:
-    radial-gradient(ellipse at 100% 0%, #247e80, transparent 75%),
-    linear-gradient(120deg, #22284d, #373568);
+  background: linear-gradient(125deg, #5331b7, #26154c);
   color: white;
   box-shadow: 0 6px 18px #25325a14;
 }
@@ -907,8 +905,8 @@
   background: #ffffff33;
 }
 .insightPanel .paceTrack [data-active="true"] i {
-  background: #74ffda;
-  box-shadow: 0 0 10px #72ffe2;
+  background: #ffcf74;
+  box-shadow: 0 0 10px #ffc56b;
 }
 .insightPanel .scenarios,
 .insightPanel .consensusLead {
@@ -1101,7 +1099,7 @@
 }
 .stressControl button[aria-pressed="true"] {
   color: white;
-  background: #5748ad;
+  background: var(--signature-cta, #6542d5);
 }
 .metricArea .metricTable {
   grid-template-columns: repeat(auto-fit, minmax(min(123px, 100%), 1fr));
@@ -1161,6 +1159,7 @@
   gap: 12px;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
 }
 .mainGrid .insightPanel .pace[data-pace-hero] {
   display: grid;
@@ -1172,11 +1171,13 @@
   border: none;
   border-radius: 18px;
   background:
-    url("/pace-contours.svg") right center / 100% 100% no-repeat,
-    radial-gradient(ellipse at 103% 25%, #23667a 0%, transparent 54%),
-    radial-gradient(ellipse at 8% 0%, #473987, transparent 65%),
-    linear-gradient(118deg, #151c3d, #232f62 78%, #253f67);
-  box-shadow: 0 4px 14px #2424501c;
+    url("/pace-contours.svg") right -6px top 9px / min(100%, 480px) auto
+      no-repeat,
+    radial-gradient(ellipse at 85% 24%, #7046df 0%, transparent 61%),
+    linear-gradient(137deg, #5331b7 0%, #392074 51%, #26154c 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff24,
+    0 5px 16px #41217720;
   color: #fff;
   min-height: 236px;
   min-width: 0;
@@ -1186,7 +1187,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #ffe0ac;
+  color: #ffe3ae;
   font-size: 13px;
   letter-spacing: 0.01em;
   font-weight: 710;
@@ -1207,15 +1208,17 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #f5f5ff;
+  color: #fff;
   font-size: 12px;
+  font-weight: 580;
 }
 .insightPanel .pace[data-pace-hero] .eyebrow {
   grid-area: 1/1;
   justify-self: start;
 }
 .insightPanel .pace[data-pace-hero] > strong {
-  font-size: clamp(26px, 2.25vw, 36px);
+  max-width: calc(100% - min(24%, 104px));
+  font-size: clamp(23px, 7.6cqi, 36px);
   font-weight: 680;
   line-height: 1.08;
   letter-spacing: -0.037em;
@@ -1223,18 +1226,19 @@
   margin-top: 5px;
 }
 .insightPanel .pace[data-pace-hero] > small {
+  max-width: calc(100% - min(24%, 104px));
   font-size: 14px;
   line-height: 1.45;
-  color: #eeeefd;
+  color: #f3eeff;
   font-weight: 500;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .mainGrid .insightPanel .pace[data-pace-hero] .paceTrack {
   position: relative;
   grid-area: auto;
   max-width: none;
   gap: 0;
-  margin: 15px 0 2px;
+  margin: 14px 0 1px;
 }
 .pace[data-pace-hero] .paceTrack::before {
   content: "";
@@ -1243,7 +1247,7 @@
   left: 10%;
   right: 10%;
   height: 2px;
-  background: linear-gradient(90deg, #aea2fb, #8ddbd6);
+  background: linear-gradient(90deg, #b79afc, #e5d4ff 55%, #b79afc);
 }
 .insightPanel .pace[data-pace-hero] .paceTrack > span {
   position: relative;
@@ -1251,21 +1255,21 @@
   padding: 2px 0 1px;
   background: transparent;
   line-height: 1.35;
-  color: #ecebff;
+  color: #f0eaff;
   font-size: 14px;
   font-weight: 650;
   outline: 0;
 }
 .pace[data-pace-hero] .paceTrack > span i {
-  background: #c6c3ff;
-  border: 2px solid #302c62;
+  background: #e8daff;
+  border: 2px solid #361968;
   border-radius: 2px;
-  box-shadow: 0 0 0 1px #a8b5db;
+  box-shadow: 0 0 0 1px #c4a2fa;
   width: 10px;
   height: 10px;
 }
 .insightPanel .pace[data-pace-hero] .paceTrack > span[data-active="true"] {
-  color: #ffdb96;
+  color: #ffe3a1;
   font-weight: 850;
 }
 .pace[data-pace-hero] .paceTrack > span[data-active="true"] i {
@@ -1278,10 +1282,13 @@
 }
 .insightPanel .pace[data-pace-hero] .paceMeta {
   padding: 0;
-  color: #e4e5f6;
+  color: #ebddff;
   font-size: 13px;
   line-height: 1.55;
-  text-wrap: pretty;
+  text-wrap: balance;
+  margin-top: 3px;
+  border-top: 1px solid #eedfff38;
+  padding-top: 10px;
 }
 .pace[data-pace-hero] .paceMeta b {
   color: #fff;
@@ -1289,13 +1296,13 @@
 }
 .pace[data-pace-hero]:is(:focus-visible) {
   box-shadow:
-    0 0 0 2px #9889df,
+    0 0 0 2px #bca5ff,
     0 5px 18px #3b287130 !important;
 }
 @media (hover: hover) {
   .pace[data-pace-hero]:hover {
     box-shadow:
-      0 0 0 2px #9889df,
+      0 0 0 2px #bca5ff,
       0 5px 18px #3b287130 !important;
   }
 }
@@ -1309,10 +1316,10 @@
   }
 }
 .caseStrip > div[data-tone="neutral"] {
-  background: color-mix(in srgb, var(--auryn-violet, #8074e8) 12%, var(--card));
+  background: color-mix(in srgb, #9864f6 13%, var(--card));
 }
 .stressControl button[aria-pressed="true"] {
-  background: var(--signature-cta, #5946b2);
+  background: var(--signature-cta, #6542d5);
   color: white;
 }
 @media (min-width: 901px) {

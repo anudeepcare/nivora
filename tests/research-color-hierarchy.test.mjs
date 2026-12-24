@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(p,'utf8');
-test('observed price uses a theme-aware blue, not neutral ink or a directional verdict',()=>{
+test('observed price uses a theme-aware violet, not neutral ink or a directional verdict',()=>{
  const s=read('components/Charts.tsx');
- assert.match(s,/theme === "dark" \? "#75a7ff" : "#3268c8"/);
+ assert.match(s,/theme === "dark" \? "#c0a5ff" : "#6542d5"/);
  assert.doesNotMatch(s,/const accent = palette.getPropertyValue\("--ink"\)/);
 });
 test('technical categories have distinct categorical accents and compact legible values',()=>{

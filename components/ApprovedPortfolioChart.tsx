@@ -610,6 +610,11 @@ export default function ApprovedPortfolioChart({
               <stop
                 offset="0%"
                 stopColor="var(--holdings-series)"
+                stopOpacity=".24"
+              />
+              <stop
+                offset="50%"
+                stopColor="var(--holdings-series)"
                 stopOpacity=".12"
               />
               <stop

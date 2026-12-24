@@ -72,11 +72,18 @@ export default function AnalystTargets({
             role="img"
             aria-label="Reported analyst low, consensus and high targets on one price scale"
           >
-            <line x1="10" x2="290" y1="20" y2="20" stroke="#e0e4e0" />
+            <line
+              x1="10"
+              x2="290"
+              y1="20"
+              y2="20"
+              stroke="var(--line)"
+              strokeWidth="2"
+            />
             {[
-              [c.low, "#bd4a5b"],
-              [c.target, "var(--analyst-mean, #6d59c6)"],
-              [c.high, "#098770"],
+              [c.low, "#b74b63"],
+              [c.target, "var(--analyst-mean, #3465b0)"],
+              [c.high, "#118474"],
             ].map(([value, color]) => (
               <circle
                 key={String(color)}

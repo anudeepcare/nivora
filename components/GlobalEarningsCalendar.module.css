@@ -379,8 +379,8 @@
 
 /* Keep the schedule isolated from the market pages that share the table styles. */
 .root[data-market-report="earnings"] {
-  --choice: #5846b2;
-  --link-ink: #5846b2;
+  --choice: var(--signature-cta, #603bd1);
+  --link-ink: var(--signature, #5935bf);
   --wash: color-mix(in srgb, #8074e8 8%, var(--card));
   --confirmed: #166b65;
   min-width: 0;
@@ -388,7 +388,7 @@
   padding-block: 6px 16px;
 }
 :global(html[data-theme="dark"]) .root[data-market-report="earnings"] {
-  --link-ink: #c5bcff;
+  --link-ink: var(--signature, #cfbaff);
   --wash: color-mix(in srgb, #8074e8 14%, var(--card));
   --confirmed: #90dbd3;
 }
@@ -588,7 +588,7 @@
     line-height: 1.35;
   }
   & .dayTile[data-today="true"] > header {
-    background: linear-gradient(145deg, #5846b2, #393078);
+    background: linear-gradient(145deg, var(--iris-sky), var(--iris-hero));
     color: #fff;
   }
   & .dayTile[data-today="true"] > header :is(strong, time) {

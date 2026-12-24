@@ -1,4 +1,5 @@
 "use client";
+import { useId } from "react";
 import type { Candle } from "@/lib/types";
 import { amount, dateLabel } from "@/lib/format";
 import type { consensusOutlook } from "@/lib/outlook";
@@ -13,21 +14,22 @@ export default function AnalystPriceChart({
   target: ReturnType<typeof consensusOutlook>;
   currency: string;
 }) {
+  const gradientId = useId();
   if (bars.length < 2) return null;
   const span = bars.at(-1)!.close,
     historical = bars.map((b) => b.close);
   const levels = target
     ? [
         ...(target.low != null
-          ? [{ name: "Low", value: target.low, color: "#b65b68" }]
+          ? [{ name: "Low", value: target.low, color: "#b74b63" }]
           : []),
         {
           name: "Consensus",
           value: target.target,
-          color: "var(--analyst-mean, #6d59c6)",
+          color: "var(--analyst-mean, #3465b0)",
         },
         ...(target.high != null
-          ? [{ name: "High", value: target.high, color: "#258f80" }]
+          ? [{ name: "High", value: target.high, color: "#118474" }]
           : []),
       ]
     : [];
@@ -68,6 +70,19 @@ export default function AnalystPriceChart({
             : "Historical settled prices"
         }
       >
+        <defs>
+          <linearGradient id={gradientId} x2="0" y2="1">
+            <stop
+              stopColor="var(--observed-price, #6542d5)"
+              stopOpacity=".24"
+            />
+            <stop
+              offset="1"
+              stopColor="var(--observed-price, #6542d5)"
+              stopOpacity="0"
+            />
+          </linearGradient>
+        </defs>
         {ticks.map((v, i) => (
           <g key={i}>
             <line x1="42" x2="582" y1={y(v)} y2={y(v)} stroke="var(--line)" />
@@ -98,13 +113,12 @@ export default function AnalystPriceChart({
         )}
         <path
           d={path + ` L${historyEnd},172 L42,172 Z`}
-          fill="var(--observed-price, #376fc2)"
-          opacity=".09"
+          fill={`url(#${gradientId})`}
         />
         <path
           d={path}
           fill="none"
-          stroke="var(--observed-price, #376fc2)"
+          stroke="var(--observed-price, #6542d5)"
           strokeWidth="2.3"
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -112,13 +126,15 @@ export default function AnalystPriceChart({
         <circle
           cx={historyEnd}
           cy={y(span)}
-          r="3.6"
-          fill="var(--observed-price, #376fc2)"
+          r="4.2"
+          stroke="var(--card)"
+          strokeWidth="1.6"
+          fill="var(--observed-price, #6542d5)"
         />
         {levels.length > 0 && (
           <line
-            x1="407"
-            x2="407"
+            x1="414"
+            x2="414"
             y1="12"
             y2="172"
             stroke="var(--muted)"

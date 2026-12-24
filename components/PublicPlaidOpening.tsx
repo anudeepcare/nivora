@@ -14,6 +14,11 @@ import {
   ChevronRight,
   Gauge,
   ChartNoAxesCombined,
+  CalendarDays,
+  Crown,
+  PanelsTopLeft,
+  SlidersHorizontal,
+  Radar,
 } from "lucide-react";
 import s from "./PublicPlaidOpening.module.css";
 function Contours() {
@@ -95,19 +100,6 @@ function PaceMethodDial() {
 function ResearchSnapshot() {
   return (
     <div className={s.method} id="product">
-      <svg
-        viewBox="0 0 520 220"
-        preserveAspectRatio="xMaxYMin slice"
-        aria-hidden="true"
-        className={s.ridges}
-      >
-        {Array.from({ length: 30 }, (_, i) => (
-          <path
-            key={i}
-            d={`M${270 + i * 8} -10 C${460 + i * 3} 38 ${262 + i * 8} ${140 - i} 570 ${148 - i * 4}`}
-          />
-        ))}
-      </svg>
       <div className={s.methodTop}>
         <div>
           <small>Interactive guide</small>
@@ -400,12 +392,30 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
         <ResearchSnapshot />
       </section>
       <nav className={s.market} aria-label="Market Radar">
-        <b>Market Radar</b>
-        <Link href="/research?view=heatmap">Heatmap</Link>
-        <Link href="/research?view=earnings">Earnings calendar</Link>
-        <Link href="/research?view=investors">Super Investors</Link>
-        <Link href="/options">Screener</Link>
-        <Link href="/research/APP?tab=Options">Options</Link>
+        <b>
+          <Radar size={17} aria-hidden="true" />
+          Market Radar
+        </b>
+        <Link href="/research?view=heatmap">
+          <PanelsTopLeft size={17} aria-hidden="true" />
+          Heatmap
+        </Link>
+        <Link href="/research?view=earnings">
+          <CalendarDays size={17} aria-hidden="true" />
+          Earnings calendar
+        </Link>
+        <Link href="/research?view=investors">
+          <Crown size={17} aria-hidden="true" />
+          Super Investors
+        </Link>
+        <Link href="/options">
+          <SlidersHorizontal size={17} aria-hidden="true" />
+          Screener
+        </Link>
+        <Link href="/research/APP?tab=Options">
+          <Layers3 size={17} aria-hidden="true" />
+          Options
+        </Link>
       </nav>
     </div>
   );

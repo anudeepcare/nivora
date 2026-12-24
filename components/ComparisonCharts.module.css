@@ -98,7 +98,7 @@
 }
 .scrubber input {
   width: 100%;
-  accent-color: #9d7ace;
+  accent-color: var(--observed-price, #6542d5);
 }
 .chart caption {
   text-align: left;
