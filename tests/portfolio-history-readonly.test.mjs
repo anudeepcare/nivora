@@ -132,7 +132,12 @@ test("missing history explains absence without a fabricated graph or verbose pan
 test("holdings pair shares with cost and keep value and return in distinct columns without a toggle", () => {
   const source = fs.readFileSync("components/PortfolioPage.tsx", "utf8");
   assert.doesNotMatch(source, /expandedMetrics|Columns & metrics/);
-  assert.match(source, /<th>Market value<\/th>\s*<th>Unrealized return<\/th>/);
+  assert.match(
+    source,
+    /\{column\("value", "Market value"\)\}\s*<th\s+scope="col"\s+data-sorts-return=[\s\S]*?Unrealized return<\/span>/,
+  );
+  assert.match(source, /sortButton\("returnPct",/);
+  assert.match(source, /sortButton\("pnl",/);
   assert.match(source, /quantityDisplay/);
   assert.match(source, /avg cost/);
 });

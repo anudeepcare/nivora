@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { screenerRows } from "./helpers/screener-rows.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -59,6 +60,7 @@ test("rendered edited filter keeps original applied results and factual signed c
     "ANALYST_COUNT",
     "GTE",
     "",
+    "",
   ];
   let i = 0;
   const js = ts.default.transpileModule(
@@ -74,29 +76,31 @@ test("rendered edited filter keeps original applied results and factual signed c
   const out = {};
   new Function("require", "exports", "React", js)(
     (name) =>
-      name === "./Ui"
-        ? {
-            Help: ({ label }) =>
-              React.createElement("button", { "aria-label": label }),
-          }
-        : name === "@/lib/market-time"
-          ? time
-          : name === "./ScreenerRows"
-            ? screenerRows
-            : name === "react"
-              ? { useState: () => [states[i++], () => {}] }
-              : name === "next/link"
-                ? {
-                    default: ({ children, ...props }) =>
-                      React.createElement("a", props, children),
-                  }
-                : name === "next/dynamic"
-                  ? { default: () => () => null }
-                  : name.endsWith(".css")
-                    ? { default: new Proxy({}, { get: (_, key) => key }) }
-                    : name.includes("stock-screener")
-                      ? fields
-                      : {},
+      name === "lucide-react"
+        ? { ArrowUpRight }
+        : name === "./Ui"
+          ? {
+              Help: ({ label }) =>
+                React.createElement("button", { "aria-label": label }),
+            }
+          : name === "@/lib/market-time"
+            ? time
+            : name === "./ScreenerRows"
+              ? screenerRows
+              : name === "react"
+                ? { useState: () => [states[i++], () => {}] }
+                : name === "next/link"
+                  ? {
+                      default: ({ children, ...props }) =>
+                        React.createElement("a", props, children),
+                    }
+                  : name === "next/dynamic"
+                    ? { default: () => () => null }
+                    : name.endsWith(".css")
+                      ? { default: new Proxy({}, { get: (_, key) => key }) }
+                      : name.includes("stock-screener")
+                        ? fields
+                        : {},
     out,
     React,
   );

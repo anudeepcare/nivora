@@ -134,6 +134,16 @@ export function Watchlist() {
     },
     { up: 0, down: 0, flat: 0, missing: 0 },
   );
+  const maxMove = all.reduce(
+    (max, symbol) => Math.max(max, moveSize(symbol)),
+    0,
+  );
+  const hasFilters = Boolean(searchTerm) || type !== "All" || move !== "all";
+  function clearFilters() {
+    setQuery("");
+    setMove("all");
+    setType("All");
+  }
   async function remove(symbol: string) {
     setRemoving(symbol);
     setError("");
@@ -152,7 +162,7 @@ export function Watchlist() {
     >
       <Heading
         title="Watchlist"
-        subtitle={`${all.length} ${all.length === 1 ? "company" : "companies"} followed`}
+        subtitle={`${all.length} followed`}
         actions={
           <div
             className={decisionStyles.watchActions}
@@ -214,7 +224,16 @@ export function Watchlist() {
             className={decisionStyles.moveSummary}
             aria-label="Latest quoted moves across all followed companies"
           >
-            <strong>Daily moves</strong>
+            <strong>Latest moves</strong>
+            <div aria-hidden="true" className={decisionStyles.breadth}>
+              {(["up", "flat", "down", "missing"] as const).map((k) => (
+                <i
+                  key={k}
+                  data-direction={k}
+                  style={{ width: (100 * moves[k]) / all.length + "%" }}
+                />
+              ))}
+            </div>
             <div
               role="group"
               aria-label="Filter by price movement"
@@ -225,7 +244,7 @@ export function Watchlist() {
                 aria-pressed={move === "all"}
                 onClick={() => setMove("all")}
               >
-                All <span data-move-label="">moves</span> · {all.length}
+                All <span data-move-label="">moves</span>
               </button>
               {(["up", "down", "flat", "missing"] as const).map(
                 (key) =>
@@ -250,9 +269,18 @@ export function Watchlist() {
                   ),
               )}
             </div>
-            <small aria-live="polite">
-              {symbols.length} of {all.length} shown
-            </small>
+            {hasFilters && symbols.length > 0 && (
+              <div className={decisionStyles.filterStatus}>
+                <small role="status">{symbols.length} shown</small>
+                <button
+                  type="button"
+                  className="auryn-inline-link"
+                  onClick={clearFilters}
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
           </div>
         )}
         {all.length > 0 && (
@@ -324,7 +352,7 @@ export function Watchlist() {
               <span>DECISION / ATLAS</span>
               <span>PACE</span>
               <span>NEXT REVIEW</span>
-              <span>TODAY</span>
+              <span>LATEST</span>
               <span />
             </div>
             <ul
@@ -355,7 +383,10 @@ export function Watchlist() {
                       <SecurityLogo symbol={symbol} />
                       <span>
                         <b>{symbol}</b>
-                        <small>{row?.company?.name || "Open research"}</small>
+                        {row?.company?.name &&
+                          row.company.name.trim().toUpperCase() !== symbol && (
+                            <small>{row.company.name}</small>
+                          )}
                       </span>
                     </Link>
                     <strong
@@ -398,19 +429,21 @@ export function Watchlist() {
                       className={decisionStyles.evidence}
                       data-watch-evidence=""
                     >
-                      <small
-                        data-next-event={
-                          nextDates.has(symbol) || !!calendar.error
-                        }
-                      >
-                        {nextDates.has(symbol)
-                          ? `Earnings · ${dateLabel(nextDates.get(symbol))}`
-                          : calendar.loading
-                            ? "Checking earnings…"
-                            : calendar.error
-                              ? "Earnings unavailable"
-                              : "Next earnings unconfirmed"}
-                      </small>
+                      {!symbol.includes("/") && (
+                        <small
+                          data-next-event={
+                            nextDates.has(symbol) || !!calendar.error
+                          }
+                        >
+                          {nextDates.has(symbol)
+                            ? `Earnings · ${dateLabel(nextDates.get(symbol))}`
+                            : calendar.loading
+                              ? "Checking earnings…"
+                              : calendar.error
+                                ? "Earnings unavailable"
+                                : "Next earnings unconfirmed"}
+                        </small>
+                      )}
                       {review && (
                         <small>
                           Review ·{" "}
@@ -451,6 +484,25 @@ export function Watchlist() {
                       >
                         {percent(change, true)}
                       </span>
+                      {change != null &&
+                        Number.isFinite(change) &&
+                        maxMove > 0 && (
+                          <div
+                            aria-hidden="true"
+                            className={decisionStyles.changeScale}
+                            title="Move relative to the largest absolute move on your list"
+                          >
+                            <i
+                              style={{
+                                width: (Math.abs(change) * 50) / maxMove + "%",
+                                left: change < 0 ? undefined : "50%",
+                                right: change < 0 ? "50%" : undefined,
+                                background:
+                                  change < 0 ? "var(--red)" : "var(--green)",
+                              }}
+                            />
+                          </div>
+                        )}
                       <small
                         title={[
                           customerText(row?.quote?.source),
@@ -510,9 +562,7 @@ export function Watchlist() {
                 className="btn"
                 onClick={() => {
                   if (all.length) {
-                    setQuery("");
-                    setMove("all");
-                    setType("All");
+                    clearFilters();
                   } else dialog.current?.showModal();
                 }}
               >
@@ -522,7 +572,7 @@ export function Watchlist() {
           >
             {all.length
               ? "Try another name or asset type."
-              : "Find a company, open its research and save it to keep your next decision close."}
+              : "Follow a symbol to track prices and Pace."}
           </Empty>
         )}
         <details className={decisionStyles.reviewDetails}>

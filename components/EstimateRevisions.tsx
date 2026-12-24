@@ -150,7 +150,9 @@ function RevisionRecord({
               </p>
               <p>
                 This is a private comparison of two snapshots. It excludes
-                intervening market revisions.
+                intervening market revisions. Only matching fiscal periods, end
+                dates, currencies and sources are compared. EPS changes also
+                require the same known accounting basis.
               </p>
             </Help>
           </h4>
@@ -194,13 +196,22 @@ function RevisionRecord({
             {dateLabel(baseline.observedAt)} vs {dateLabel(current?.observedAt)}
           </p>
           {!!comparisons.length && (
-            <div className={styles.table}>
+            <div
+              data-ledger="revisions"
+              tabIndex={0}
+              role="region"
+              aria-label="Saved and current annual estimates"
+            >
               <table>
                 <thead>
                   <tr>
-                    <th>Fiscal period</th>
-                    <th>EPS: saved → current</th>
-                    <th>Revenue: saved → current</th>
+                    <th scope="col">Fiscal period</th>
+                    <th scope="col">
+                      EPS<small>Saved → current</small>
+                    </th>
+                    <th scope="col">
+                      Revenue<small>Saved → current</small>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -231,11 +242,6 @@ function RevisionRecord({
               </table>
             </div>
           )}
-          <p className={styles.note}>
-            Only matching fiscal periods, end dates, currencies and sources are
-            compared. EPS changes also require the same known accounting basis.
-            Replacing the baseline replaces this one saved comparison point.
-          </p>
         </>
       )}
     </section>

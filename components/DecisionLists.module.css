@@ -1049,3 +1049,72 @@
     grid-area: 1 / 2 !important;
   }
 }
+
+.watchlist .filterStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.watchlist .filterStatus button {
+  min-height: 44px;
+  font: 600 0.84rem/1.25 var(--font-ui);
+}
+.watchlist .queue .changeScale {
+  display: block;
+  position: relative;
+  width: min(100%, 90px);
+  height: 4px;
+  border-radius: 4px;
+  background: var(--line);
+  margin: 4px 0 3px auto;
+}
+.watchlist .changeScale i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 4px;
+}
+.watchlist .changeScale:before {
+  position: absolute;
+  content: "";
+  left: 50%;
+  top: -2px;
+  height: 8px;
+  width: 1px;
+  background: var(--muted);
+}
+.watchlist .queue .queueHead {
+  background: linear-gradient(
+    108deg,
+    color-mix(in srgb, var(--journal-accent) 9%, var(--card)),
+    color-mix(in srgb, var(--green) 6%, var(--card))
+  );
+  color: var(--ink);
+}
+.watchlist .queue li:has([aria-expanded="true"]) {
+  background: var(--reading-soft);
+}
+.watchlist .queue [data-watch-price] strong {
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.watchlist .moveSummary .movers > button {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 680px) {
+  .watchlist .moveSummary .movers {
+    flex-basis: 100%;
+  }
+  .watchlist .filterStatus {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .watchlist .queue [data-watch-price] strong {
+    font-size: clamp(0.92rem, 4.5vw, 1.125rem);
+  }
+  .watchlist .queue li [data-watch-zone] {
+    justify-content: flex-start;
+  }
+}

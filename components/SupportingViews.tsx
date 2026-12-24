@@ -476,6 +476,43 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
       basis: p.periodBasis,
     })),
   );
+  const sharedDate = (dates: (string | undefined | null)[]) =>
+    dates.length > 1 &&
+    dates[0] &&
+    dates.every((date) => date && dateLabel(date) === dateLabel(dates[0]))
+      ? dateLabel(dates[0])
+      : null;
+  const quoteDate = sharedDate(
+    values.map(({ r }) => (r.quote?.price != null ? r.quote.asOf : null)),
+  );
+  const modelDate = sharedDate(
+    values.map(({ edge }) => edge.decision.valuation?.referenceDate),
+  );
+  const reportDate = values.every(
+    ({ p }) => p.periodBasis === values[0]?.p.periodBasis,
+  )
+    ? sharedDate(values.map(({ p }) => p.last?.end))
+    : null;
+  const metricValue = (p: ReturnType<typeof perspective>, i: number) =>
+    i === 1
+      ? p.growth
+      : i === 4
+        ? p.last?.margin
+        : i === 5
+          ? p.last?.fcfMargin
+          : null;
+  const scales = new Map(
+    [1, 4, 5].map(
+      (i) =>
+        [
+          i,
+          Math.max(
+            0,
+            ...values.map(({ p }) => Math.abs(metricValue(p, i) ?? 0)),
+          ),
+        ] as const,
+    ),
+  );
   return (
     <section
       className={`${decisionStyles.compare} ${compareStyles.page} ${plaidDiscovery.compare}`}
@@ -494,30 +531,33 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
             </p>
             <p>
               Check reporting dates and currencies when comparing figures.
-              Missing observations remain unavailable.
+              Dashes indicate missing observations. Bars compare signed
+              percentages with the largest magnitude in the same row.
             </p>
           </Help>
         </div>
-        <div className={compareStyles.actions}>
-          <button
-            disabled={saving}
-            className="button primary"
-            type="button"
-            aria-expanded={editing}
-            onClick={() => setEditing(!editing)}
-          >
-            {editing
-              ? "Done"
-              : values.length
-                ? "Change companies"
-                : "Choose companies"}
-          </button>
-          {rows.length >= 2 && !demo && !editing && (
-            <button type="button" disabled={saving} onClick={saveComparison}>
-              {saving ? "Saving…" : "Save comparison"}
+        {(!editing || values.length > 0) && (
+          <div className={compareStyles.actions}>
+            <button
+              disabled={saving}
+              className="button primary"
+              type="button"
+              aria-expanded={editing}
+              onClick={() => setEditing(!editing)}
+            >
+              {editing
+                ? "Done"
+                : values.length
+                  ? "Change companies"
+                  : "Choose companies"}
             </button>
-          )}
-        </div>
+            {rows.length >= 2 && !demo && !editing && (
+              <button type="button" disabled={saving} onClick={saveComparison}>
+                {saving ? "Saving…" : "Save comparison"}
+              </button>
+            )}
+          </div>
+        )}
       </header>
       <div className={compareStyles.editor} hidden={!editing}>
         <div className="source-line">
@@ -573,42 +613,6 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
       {compatibility.length > 0 && (
         <p className="context-note">{compatibility.join(" ")}</p>
       )}
-      {values.length > 0 && (
-        <>
-          <section
-            className={`${decisionStyles.command} ${compareStyles.command}`}
-            aria-label="Decision comparison"
-            style={{
-              gridTemplateColumns: `minmax(220px, 1.65fr) repeat(${values.length}, minmax(160px, 1fr))`,
-            }}
-          >
-            <div className={decisionStyles.commandLabel}>
-              <strong>Decision context</strong>
-            </div>
-            {values.map(({ r, edge }) => (
-              <div
-                key={r.company.symbol}
-                data-reference={
-                  r.company.symbol === referenceSymbol || undefined
-                }
-              >
-                <Link
-                  href={`${prefix}/research/${encodeURIComponent(r.company.symbol.replace("/", "-"))}`}
-                >
-                  <SecurityLogo symbol={r.company.symbol} size={30} />
-                  {r.company.symbol}
-                </Link>
-                <strong>
-                  {edge.pacePresentation.actionLabel || "Unavailable"}
-                </strong>
-                <b>{edge.pacePresentation.code || "Pace unavailable"}</b>
-                <small>{edge.decision.contextLabel}</small>
-              </div>
-            ))}
-          </section>
-        </>
-      )}
-
       {values.length ? (
         <div
           className={`table-scroll ${compareStyles.matrix}`}
@@ -618,19 +622,33 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
         >
           <table className="compare-table">
             <colgroup>
-              <col
-                style={{ width: `${(1.65 / (values.length + 1.65)) * 100}%` }}
-              />
+              <col style={{ width: `${(1 / (values.length + 1)) * 100}%` }} />
               {values.map(({ r }) => (
                 <col
                   key={r.company.symbol}
-                  style={{ width: `${100 / (values.length + 1.65)}%` }}
+                  style={{ width: `${100 / (values.length + 1)}%` }}
                 />
               ))}
             </colgroup>
-            <thead>
+            <thead aria-label="Decision comparison">
               <tr>
-                <th scope="col">Metric</th>
+                <th scope="col">
+                  Metric
+                  {quoteDate && (
+                    <small className={compareStyles.shared}>
+                      Quotes
+                      <br />
+                      {quoteDate}
+                    </small>
+                  )}
+                  {reportDate && (
+                    <small className={compareStyles.shared}>
+                      {values[0].p.periodBasis}
+                      <br />
+                      {reportDate}
+                    </small>
+                  )}
+                </th>
                 {values.map(({ r, p }) => (
                   <th
                     scope="col"
@@ -645,6 +663,23 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
                       <SecurityLogo symbol={r.company.symbol} size={30} />
                       {r.company.symbol}
                     </Link>
+                    {r.quote?.price != null && (
+                      <div className={compareStyles.quote}>
+                        <strong>
+                          {amount(r.quote.price, r.quote.currency)}
+                        </strong>
+                        {(!quoteDate || r.quote.stale) && (
+                          <small>
+                            {[
+                              r.quote.stale ? "Older quote" : null,
+                              quoteDate ? null : dateLabel(r.quote.asOf),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </small>
+                        )}
+                      </div>
+                    )}
                     <button
                       aria-label={"Use " + r.company.symbol + " as reference"}
                       className={compareStyles.referenceButton}
@@ -656,9 +691,11 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
                         ? "Reference"
                         : "Use as reference"}
                     </button>
-                    <small className={decisionStyles.basisDate}>
-                      {p.periodBasis} · {dateLabel(p.last?.end)}
-                    </small>
+                    {!reportDate && (
+                      <small className={decisionStyles.basisDate}>
+                        {p.periodBasis} · {dateLabel(p.last?.end)}
+                      </small>
+                    )}
                     <details className={decisionStyles.basis}>
                       <summary>Accounting basis</summary>
                       <dl>
@@ -666,12 +703,7 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
                           <dt>Company</dt>
                           <dd>{r.company.name}</dd>
                         </div>
-                        <div>
-                          <dt>Reporting period</dt>
-                          <dd>
-                            {p.periodBasis} · {dateLabel(p.last?.end)}
-                          </dd>
-                        </div>
+
                         <div>
                           <dt>Reporting currency</dt>
                           <dd>{p.last?.currency || "Unavailable"}</dd>
@@ -690,71 +722,145 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
                 "Free cash flow",
                 "Operating margin",
                 "Free cash flow margin",
+                "Atlas value",
                 "Price trend",
                 "AURYN View",
                 "AURYN Pace",
               ].map((label, i) => (
                 <tr key={label}>
-                  <th scope="row">{label}</th>
-                  {values.map(({ r, p, edge }) => (
-                    <td
-                      key={r.company.symbol}
-                      data-reference={
-                        r.company.symbol === referenceSymbol || undefined
-                      }
-                    >
-                      {
-                        [
-                          p.last?.revenue == null
-                            ? "Unavailable"
-                            : amount(p.last.revenue, p.last.currency, true),
-                          p.growth == null ? "Unavailable" : percent(p.growth),
-                          p.last?.netIncome == null
-                            ? "Unavailable"
-                            : amount(p.last.netIncome, p.last.currency, true),
-                          p.last?.fcf == null
-                            ? "Unavailable"
-                            : amount(p.last.fcf, p.last.currency, true),
-                          p.last?.margin == null
-                            ? "Unavailable"
-                            : percent(p.last.margin),
-                          p.last?.fcfMargin == null
-                            ? "Unavailable"
-                            : percent(p.last.fcfMargin),
-                          p.tech.trend || "Unavailable",
-                          <div key="view">
-                            <strong>{edge.decision.contextLabel}</strong>
-                            <small className="block">
-                              {edge.decision.context?.title ??
-                                edge.pacePresentation.actionLabel}
-                            </small>
-                            <EvidenceDetails
-                              reason={edge.reason}
-                              entry={edge.decision.actionLabels.entry}
-                              holding={edge.decision.actionLabels.holding}
-                            />
-                          </div>,
-                          <div key="pace">
-                            <PaceGuidance
-                              view={edge.pacePresentation}
-                              readings={edge.pacePeriods}
-                              compact
-                            />
-                          </div>,
-                        ][i]
-                      }
-                    </td>
-                  ))}
+                  <th scope="row">
+                    {label}
+                    {label === "Atlas value" && modelDate && (
+                      <small className={compareStyles.shared}>
+                        {modelDate}
+                      </small>
+                    )}
+                  </th>
+                  {values.map(({ r, p, edge }) => {
+                    const measure = metricValue(p, i);
+                    const scale = scales.get(i) ?? 0;
+                    const model = edge.decision.valuation;
+                    return (
+                      <td
+                        data-numeric={i < 6 || undefined}
+                        key={r.company.symbol}
+                        data-reference={
+                          r.company.symbol === referenceSymbol || undefined
+                        }
+                      >
+                        {
+                          [
+                            p.last?.revenue == null
+                              ? "—"
+                              : amount(p.last.revenue, p.last.currency, true),
+                            p.growth == null ? "—" : percent(p.growth),
+                            p.last?.netIncome == null
+                              ? "—"
+                              : amount(p.last.netIncome, p.last.currency, true),
+                            p.last?.fcf == null
+                              ? "—"
+                              : amount(p.last.fcf, p.last.currency, true),
+                            p.last?.margin == null
+                              ? "—"
+                              : percent(p.last.margin),
+                            p.last?.fcfMargin == null
+                              ? "—"
+                              : percent(p.last.fcfMargin),
+                            <Link
+                              key="atlas"
+                              className={compareStyles.atlas}
+                              href={`${prefix}/research/${encodeURIComponent(r.company.symbol.replace("/", "-"))}?tab=Valuation`}
+                              aria-label={
+                                model
+                                  ? undefined
+                                  : `Review ${r.company.symbol} valuation coverage`
+                              }
+                            >
+                              {model ? (
+                                <>
+                                  {(["bear", "base", "bull"] as const).map(
+                                    (k) => (
+                                      <span key={k} data-case={k}>
+                                        <span>{k}</span>
+                                        <b>
+                                          {amount(model[k], r.quote.currency)}
+                                        </b>
+                                      </span>
+                                    ),
+                                  )}
+                                  {!modelDate && (
+                                    <small>
+                                      {dateLabel(model.referenceDate)}
+                                    </small>
+                                  )}
+                                </>
+                              ) : (
+                                "Check coverage ↗"
+                              )}
+                            </Link>,
+                            p.tech.trend || "—",
+                            <div key="view">
+                              <strong>{edge.decision.contextLabel}</strong>
+                              {edge.decision.context?.title &&
+                                edge.decision.context.title !==
+                                  edge.pacePresentation.actionLabel && (
+                                  <small className="block">
+                                    {edge.decision.context.title}
+                                  </small>
+                                )}
+                              <EvidenceDetails
+                                reason={edge.reason}
+                                entry={edge.decision.actionLabels.entry}
+                                holding={edge.decision.actionLabels.holding}
+                              />
+                            </div>,
+                            <div key="pace">
+                              <strong>
+                                {edge.pacePresentation.actionLabel || "Review"}
+                              </strong>{" "}
+                              <span className={compareStyles.zone}>
+                                {edge.pacePresentation.code}
+                              </span>
+                              <details className={compareStyles.readings}>
+                                <summary>Period readings</summary>
+                                <PaceGuidance
+                                  view={edge.pacePresentation}
+                                  readings={edge.pacePeriods}
+                                  compact
+                                />
+                              </details>
+                            </div>,
+                          ][i]
+                        }
+                        {!compatibility.length &&
+                          measure != null &&
+                          scale > 0 && (
+                            <span
+                              aria-hidden="true"
+                              className={compareStyles.scale}
+                            >
+                              <i
+                                style={{
+                                  width: (Math.abs(measure) * 50) / scale + "%",
+                                  left: measure < 0 ? undefined : "50%",
+                                  right: measure < 0 ? "50%" : undefined,
+                                  background:
+                                    measure < 0 ? "var(--red)" : "var(--green)",
+                                }}
+                              />
+                            </span>
+                          )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      ) : (
-        <Empty title="Compare growth, margins and valuation">
-          Choose two to four companies to compare their reported economics.
-        </Empty>
-      )}
+      ) : loading ? (
+        <p role="status">Loading comparison…</p>
+      ) : null}
       {values.length >= 2 && (
         <details className={compareStyles.contribution}>
           <summary>Test your next addition</summary>

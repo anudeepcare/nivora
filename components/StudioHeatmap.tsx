@@ -25,7 +25,7 @@ type Result = {
 type Rect = Tile & { x: number; y: number; w: number; h: number };
 export function tileLayout(items: Tile[], width = 100, height = 100): Rect[] {
   const nodes = items
-    .filter((x) => x.size != null && x.size > 0)
+    .filter((x) => x.size != null && Number.isFinite(x.size) && x.size > 0)
     .sort((a, b) => b.size! - a.size!);
   function split(
     rows: Tile[],
@@ -75,6 +75,10 @@ export default function StudioHeatmap() {
   const [period, setPeriod] = useState("day");
   const [size, setSize] = useState("equal");
   const [result, setResult] = useState<Result | null>(null);
+  const [sector, setSector] = useState("");
+  const [order, setOrder] = useState<"none" | "ascending" | "descending">(
+    "none",
+  );
   const [inspected, setInspected] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -96,7 +100,7 @@ export default function StudioHeatmap() {
       setBusy(false);
     }
   }
-  const tiles: Tile[] = useMemo(() => {
+  const universe: Tile[] = useMemo(() => {
     if (scope === "market")
       return (result?.results ?? []).map((r) => ({
         symbol: r.ticker,
@@ -132,12 +136,25 @@ export default function StudioHeatmap() {
       date: quotes.data[symbol]?.quote?.asOf ?? null,
     }));
   }, [scope, period, size, result, workspace, quotes.data]);
+  const sectors = [...new Set(universe.map((t) => t.sector))].sort();
+  const chosen = sectors.includes(sector) ? sector : "";
+  const tiles = chosen ? universe.filter((t) => t.sector === chosen) : universe;
   const valid = tiles.filter(
     (t) => t.size != null && Number.isFinite(t.size) && t.size > 0,
   );
   const inspectedTile = valid.find((t) => t.symbol === inspected);
   const groups = Array.from(new Set(valid.map((t) => t.sector))).sort();
-  const observed = tiles.filter(
+  const ordered =
+    order === "none"
+      ? tiles
+      : [...tiles].sort((a, b) => {
+          const x = a.move,
+            y = b.move;
+          if (x == null) return y == null ? 0 : 1;
+          if (y == null) return -1;
+          return order === "descending" ? y - x : x - y;
+        });
+  const observed = valid.filter(
     (t) => t.move != null && Number.isFinite(t.move),
   );
   const advancing = observed.filter((t) => t.move! > 0).length;
@@ -148,11 +165,16 @@ export default function StudioHeatmap() {
       <header>
         <div>
           <div className="number-first-title">
-            <h2>Heatmap</h2>
+            <h1>Heatmap</h1>
             <Help label="Heatmap tiles">
               <p>
                 Color shows the direction and size of the price change. Select a
                 company to open research.
+              </p>
+              <p>
+                Counts cover the visible tiles with measured changes. The table
+                includes missing prices and positions without a usable size.
+                Gray indicates missing changes.
               </p>
               <p>
                 Position size uses priced USD holdings and excludes cash. The
@@ -161,8 +183,6 @@ export default function StudioHeatmap() {
             </Help>
           </div>
         </div>
-      </header>
-      <div className={styles.toolbar}>
         <div className={styles.controlGroup} role="group" aria-label="Universe">
           {[
             ["watchlist", "Watchlist"],
@@ -176,6 +196,8 @@ export default function StudioHeatmap() {
               onClick={() => {
                 setInspected("");
                 setScope(value);
+                setSector("");
+                setOrder("none");
                 if (value === "market" && !result && !demo) void load();
                 setPeriod("day");
                 setSize(value === "market" ? "cap" : "equal");
@@ -185,71 +207,103 @@ export default function StudioHeatmap() {
             </button>
           ))}
         </div>
-        {scope === "portfolio" && (
-          <div
-            className={styles.controlGroup}
-            role="group"
-            aria-label="Portfolio tile size"
-          >
-            <button
-              type="button"
-              aria-pressed={size === "equal"}
-              onClick={() => setSize("equal")}
-            >
-              Equal size
-            </button>
-            <button
-              type="button"
-              aria-pressed={size === "position"}
-              onClick={() => setSize("position")}
-            >
-              Holding value
-            </button>
-          </div>
-        )}
-        {scope === "market" && (
-          <div className={styles.controls}>
+      </header>
+      {(scope !== "watchlist" || sectors.length > 1) && (
+        <div className={styles.toolbar}>
+          {scope !== "market" && sectors.length > 1 && (
             <div
-              className={styles.controlGroup}
+              className={styles.sectorRail}
               role="group"
-              aria-label="Period"
+              aria-label="Filter by sector"
             >
-              {[
-                ["day", "Day"],
-                ["year", "1 year"],
-              ].map(([value, label]) => (
+              {["", ...sectors].map((item) => (
                 <button
                   type="button"
-                  key={value}
-                  aria-pressed={period === value}
-                  onClick={() => setPeriod(value)}
+                  key={item}
+                  aria-pressed={chosen === item}
+                  onClick={(e) => {
+                    setSector(item);
+                    setInspected("");
+                    const target = e.currentTarget,
+                      rail = target.parentElement;
+                    if (rail && rail.scrollWidth > rail.clientWidth)
+                      rail.scrollLeft +=
+                        target.getBoundingClientRect().left -
+                        rail.getBoundingClientRect().left -
+                        (rail.clientWidth - target.offsetWidth) / 2;
+                  }}
                 >
-                  {label}
+                  {item || "All sectors"}
                 </button>
               ))}
             </div>
+          )}
+          {scope === "portfolio" && (
             <div
               className={styles.controlGroup}
               role="group"
-              aria-label="Tile size"
+              aria-label="Portfolio tile size"
             >
-              {[
-                ["cap", "Market cap"],
-                ["equal", "Equal size"],
-              ].map(([value, label]) => (
-                <button
-                  type="button"
-                  key={value}
-                  aria-pressed={size === value}
-                  onClick={() => setSize(value)}
-                >
-                  {label}
-                </button>
-              ))}
+              <button
+                type="button"
+                aria-pressed={size === "equal"}
+                onClick={() => setSize("equal")}
+              >
+                Equal size
+              </button>
+              <button
+                type="button"
+                aria-pressed={size === "position"}
+                onClick={() => setSize("position")}
+              >
+                Holding value
+              </button>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+          {scope === "market" && (
+            <div className={styles.controls}>
+              <div
+                className={styles.controlGroup}
+                role="group"
+                aria-label="Period"
+              >
+                {[
+                  ["day", "Day"],
+                  ["year", "1 year"],
+                ].map(([value, label]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    aria-pressed={period === value}
+                    onClick={() => setPeriod(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div
+                className={styles.controlGroup}
+                role="group"
+                aria-label="Tile size"
+              >
+                {[
+                  ["cap", "Market cap"],
+                  ["equal", "Equal size"],
+                ].map(([value, label]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    aria-pressed={size === value}
+                    onClick={() => setSize(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       {scope === "market" && !demo && (
         <div className={styles.meta}>
           <button
@@ -310,19 +364,21 @@ export default function StudioHeatmap() {
           </div>
         </div>
       )}
-      <div className={styles.meta}>
-        <span>
-          {observed.length} of {tiles.length} with price changes
-          {valid.length < tiles.length
-            ? ` · ${tiles.length - valid.length} missing tile sizes`
-            : ""}
-        </span>
-        <span>
-          <i style={{ background: color(-4) }} /> Loss{" "}
-          <i style={{ background: color(0) }} /> Flat{" "}
-          <i style={{ background: color(4) }} /> Gain · gray = unavailable
-        </span>
-      </div>
+      {tiles.length > 0 && (
+        <div className={styles.meta}>
+          <span>
+            {observed.length} of {valid.length} tiles with price changes
+            {valid.length < tiles.length
+              ? ` · ${tiles.length - valid.length} missing tile sizes`
+              : ""}
+          </span>
+          {observed.length < valid.length && (
+            <span>
+              <i style={{ background: color(null) }} /> No change data
+            </span>
+          )}
+        </div>
+      )}
       {valid.length > 0 && (
         <div className={styles.readout}>
           {inspectedTile ? (
@@ -344,7 +400,14 @@ export default function StudioHeatmap() {
               )}
             </>
           ) : (
-            <span>Hover or focus a company to inspect its data.</span>
+            <span>
+              {size === "position"
+                ? "Holding value"
+                : size === "cap"
+                  ? "Market cap"
+                  : "Equal size"}{" "}
+              · {period === "year" ? "1-year change" : "Daily change"}
+            </span>
           )}
         </div>
       )}
@@ -388,13 +451,15 @@ export default function StudioHeatmap() {
         <div className={styles.sectors}>
           {groups.map((group) => (
             <div key={group}>
-              <h3>
-                {group === "Unclassified" && groups.length === 1
-                  ? scope === "portfolio"
-                    ? "Holdings"
-                    : "Saved companies"
-                  : group}
-              </h3>
+              {!chosen && (
+                <h3>
+                  {group === "Unclassified" && groups.length === 1
+                    ? scope === "portfolio"
+                      ? "Holdings"
+                      : "Saved companies"
+                    : group}
+                </h3>
+              )}
               <div className={styles.equal}>
                 {valid
                   .filter((t) => t.sector === group)
@@ -434,25 +499,72 @@ export default function StudioHeatmap() {
       {tiles.length > 0 && (
         <details>
           <summary>Underlying observations</summary>
-          <div className={styles.table}>
+          <div
+            className={styles.table}
+            role="region"
+            aria-label="Price observations"
+            tabIndex={0}
+          >
             <table>
               <thead>
                 <tr>
-                  <th>Company</th>
-                  <th>Change</th>
-                  {scope === "market" && <th>Market cap</th>}
-                  <th>Observation</th>
+                  <th scope="col">Company</th>
+                  <th scope="col" aria-sort={order}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOrder(
+                          order === "none"
+                            ? "descending"
+                            : order === "descending"
+                              ? "ascending"
+                              : "none",
+                        )
+                      }
+                    >
+                      {period === "year" ? "1 year" : "Day"}{" "}
+                      <span aria-hidden="true">
+                        {order === "none"
+                          ? "↕"
+                          : order === "descending"
+                            ? "↓"
+                            : "↑"}
+                      </span>
+                    </button>
+                  </th>
+                  {scope === "market" && <th scope="col">Market cap</th>}
+                  {size === "position" && <th scope="col">Value</th>}
+                  <th scope="col">As of</th>
                 </tr>
               </thead>
               <tbody>
-                {tiles.map((t) => (
+                {ordered.map((t) => (
                   <tr key={t.symbol}>
                     <td>
                       <Link href={researchLink(t.symbol, prefix)}>
                         {t.symbol}
                       </Link>
                     </td>
-                    <td>{percent(t.move, true)}</td>
+                    <td>
+                      <span
+                        data-move={
+                          t.move == null || !t.move
+                            ? "flat"
+                            : t.move > 0
+                              ? "up"
+                              : "down"
+                        }
+                      >
+                        {percent(t.move, true)}
+                      </span>
+                    </td>
+                    {size === "position" && (
+                      <td>
+                        {t.size != null && t.size > 0
+                          ? amount(t.size, "USD", true)
+                          : "—"}
+                      </td>
+                    )}
                     {scope === "market" && (
                       <td>
                         {size === "cap"

@@ -171,24 +171,29 @@ export default function BusinessHistory({
           );
         })}
       </div>
-      <details>
+      <details data-financial-fold>
         <summary>Annual figures</summary>
-        <div className="table-scroll" tabIndex={0}>
+        <div
+          data-ledger="annual"
+          tabIndex={0}
+          role="region"
+          aria-label="Annual figures"
+        >
           <table>
             <caption>Annual reported evidence · {h.currency}</caption>
             <thead>
               <tr>
-                <th>Period</th>
-                <th>Revenue</th>
-                <th>Operating margin</th>
-                <th>Cash after capex</th>
-                <th>Weighted shares</th>
+                <th scope="col">Period</th>
+                <th scope="col">Revenue</th>
+                <th scope="col">Operating margin</th>
+                <th scope="col">Cash after capex</th>
+                <th scope="col">Weighted shares</th>
               </tr>
             </thead>
             <tbody>
               {h.rows.map((x) => (
                 <tr key={x.end}>
-                  <td>{dateLabel(x.end)}</td>
+                  <th scope="row">{dateLabel(x.end)}</th>
                   <td>{amount(x.revenue, h.currency ?? "USD", true)}</td>
                   <td
                     className={

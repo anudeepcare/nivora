@@ -103,35 +103,6 @@
   font-size: 12px;
   color: var(--muted, #66716b);
 }
-.tableWrap {
-  overflow-x: auto;
-}
-.tableWrap table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 14px;
-}
-.tableWrap th,
-.tableWrap td {
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--line, #dce2dc);
-  vertical-align: top;
-}
-.tableWrap thead th {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--muted, #66716b);
-}
-.tableWrap small {
-  display: block;
-  font-size: 11px;
-  color: var(--muted, #66716b);
-  font-weight: 400;
-  margin-top: 6px;
-  white-space: nowrap;
-}
 .history,
 .empty {
   padding: 18px;
@@ -203,33 +174,10 @@
   .cases {
     grid-template-columns: 1fr;
   }
-  .tableWrap th,
-  .tableWrap td {
-    padding: 12px 8px;
-  }
 }
 
 .tabs::-webkit-scrollbar {
   display: none;
-}
-.tableWrap table {
-  table-layout: fixed;
-  min-width: 660px;
-}
-.tableWrap th:first-child {
-  width: 27%;
-  text-align: left;
-}
-.tableWrap th:not(:first-child),
-.tableWrap td {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.tableWrap tbody tr,
-.tableWrap tbody th,
-.tableWrap tbody td {
-  background: transparent;
-  box-shadow: none;
 }
 .assumptions {
   margin: 16px 0 20px;
@@ -624,6 +572,7 @@
 
 /* Forecasts: one coherent reading surface instead of nested tabs and duplicate estimates. */
 .forecastDesk {
+  composes: ledger from "./FinancialLedger.module.css";
   display: grid;
   gap: 14px;
   min-width: 0;
@@ -668,17 +617,6 @@
   cursor: pointer;
   font-weight: 650;
   min-height: 32px;
-}
-.forecastPane .tableWrap th,
-.forecastPane .tableWrap td {
-  padding: 10px 8px;
-  font-variant-numeric: tabular-nums;
-}
-.forecastPane .tableWrap td {
-  text-align: right;
-}
-.forecastPane .tableWrap thead th:not(:first-child) {
-  text-align: right;
 }
 @media (max-width: 840px) {
   .forecastGrid {
@@ -732,11 +670,6 @@
 .estimateChart h4 {
   margin: 0 0 6px;
   font-size: 13px;
-}
-.estimateChart strong {
-  display: block;
-  font-size: 22px;
-  font-variant-numeric: tabular-nums;
 }
 .estimateChart small {
   color: var(--muted);
@@ -839,22 +772,6 @@
 .forecastDesk .forecastPane {
   padding: clamp(14px, 1.5vw, 20px);
   min-width: 0;
-}
-.forecastDesk .forecastPane .tableWrap {
-  max-width: 100%;
-}
-.forecastPane .tableWrap small {
-  font-size: 12px;
-  white-space: normal;
-}
-.forecastPane .tableWrap thead th {
-  font-size: 12px;
-  color: var(--ink);
-  text-transform: none;
-  letter-spacing: 0;
-}
-.forecastPane .tableWrap tbody tr:nth-child(even) {
-  background: color-mix(in srgb, var(--accent) 4%, var(--card));
 }
 
 @media (max-width: 767px) {

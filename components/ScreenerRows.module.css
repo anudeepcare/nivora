@@ -151,3 +151,108 @@
   outline: 2px solid var(--plaid-focus);
   outline-offset: 2px;
 }
+.order {
+  display: flex;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--muted);
+  margin: 12px 0;
+  font: 520 0.82rem/1.35 var(--font-ui);
+}
+.order select {
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 500px) {
+  .order {
+    justify-content: flex-start;
+  }
+  .order select {
+    width: 100%;
+    font-size: 1rem;
+  }
+}
+.container .mobile .line > button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.container .mobile .heading,
+.container .wide thead {
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--journal-accent) 9%, var(--card)),
+    color-mix(in srgb, var(--green) 6%, var(--card))
+  );
+  color: var(--ink);
+}
+.container .mobile .heading {
+  font-weight: 650;
+  border-radius: 10px;
+  padding: 11px 8px;
+}
+.container .mobile ul > li {
+  padding-inline: 8px;
+}
+.container .mobile ul > li:first-child {
+  border-top: 0;
+}
+.container .mobile li:has([aria-expanded="true"]),
+.container .wide tbody tr:focus-within {
+  background: var(--reading-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .container .mobile li:has([aria-expanded="true"]),
+  .container .wide tbody tr:is(:hover, :focus-within) {
+    background: var(--reading-soft);
+  }
+}
+.container .wide > div {
+  max-height: 68dvh;
+  overflow: auto;
+}
+.container .wide table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.container .wide table thead th {
+  background: transparent;
+  font-weight: 620;
+  color: var(--ink);
+}
+.container .wide table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--reading-soft) 55%, transparent);
+}
+.container .wide table :is(td, th):first-child {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+  z-index: 1;
+  text-align: start;
+}
+.container .wide table th:first-child {
+  background: color-mix(in srgb, var(--journal-accent) 9%, var(--card));
+}
+.container .wide table td[data-direction]:not([data-direction="flat"]) {
+  font-weight: 620;
+}
+@media (min-width: 640px) {
+  :global(#auryn-app main#content) label.order {
+    display: flex !important;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  :global(#auryn-app main#content) label.order select {
+    width: min(22rem, 100%) !important;
+    flex: 0 1 auto;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .container .wide table tbody tr:hover {
+    background: var(--signature-over);
+  }
+}

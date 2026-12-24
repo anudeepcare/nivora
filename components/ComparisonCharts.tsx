@@ -38,8 +38,7 @@ export default function ComparisonCharts({
     <section className={styles.chart} aria-label="Compare price performance">
       <header>
         <div>
-          <span className={styles.eyebrow}>SAME DATES · SAME START</span>
-          <h2>Price performance, aligned</h2>
+          <h2>Price return</h2>
         </div>
         <div className={styles.ranges} aria-label="Shared price chart range">
           {(["1m", "3m", "1y", "5y", "all"] as const).map((value) => (
@@ -60,14 +59,14 @@ export default function ComparisonCharts({
       {chart.available ? (
         <>
           <p className={styles.note}>
-            {chart.start} – {chart.end} · {chart.dates.length} shared
-            observation dates. Each company starts at 0% on the same date.
+            {chart.dates.length} shared closes · Local currencies · Excludes
+            dividends
           </p>
           <div className={styles.legend}>
             {chart.series.map((s, i) => (
               <span key={s.symbol}>
                 <i style={{ background: colors[i] }} />
-                {s.symbol} <b>{percent(s.points[index].change, true)}</b>
+                {s.symbol}
               </span>
             ))}
           </div>
@@ -82,20 +81,22 @@ export default function ComparisonCharts({
               percentage changes for each company. Price-only comparison, not
               total return.
             </desc>
-            {[low, (low + high) / 2, high].map((value, i) => (
-              <g key={i}>
-                <line
-                  x1="60"
-                  x2="750"
-                  y1={y(value)}
-                  y2={y(value)}
-                  className={styles.gridLine}
-                />
-                <text x="50" y={y(value) + 4} textAnchor="end">
-                  {value.toFixed(1)}%
-                </text>
-              </g>
-            ))}
+            {Array.from(new Set([low, (low + high) / 2, high])).map(
+              (value, i) => (
+                <g key={i}>
+                  <line
+                    x1="60"
+                    x2="750"
+                    y1={y(value)}
+                    y2={y(value)}
+                    className={styles.gridLine}
+                  />
+                  <text x="50" y={y(value) + 4} textAnchor="end">
+                    {value.toFixed(1)}%
+                  </text>
+                </g>
+              ),
+            )}
             <line
               x1="60"
               x2="750"
@@ -152,7 +153,7 @@ export default function ComparisonCharts({
           </label>
           <div className="table-scroll" tabIndex={0}>
             <table>
-              <caption>
+              <caption className={styles.hiddenCaption}>
                 Observed closes and price change at {chart.dates[index]}
               </caption>
               <thead>
@@ -169,14 +170,32 @@ export default function ComparisonCharts({
                     <th>{s.symbol}</th>
                     <td>{amount(s.base, s.currency)}</td>
                     <td>{amount(s.points[index].close, s.currency)}</td>
-                    <td>{percent(s.points[index].change, true)}</td>
+                    <td
+                      className={
+                        s.points[index].change < 0
+                          ? "negative"
+                          : s.points[index].change > 0
+                            ? "green"
+                            : undefined
+                      }
+                    >
+                      {percent(s.points[index].change, true)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <details className={styles.sources}>
-            <summary>Price history sources & coverage</summary>
+            <summary>Price history sources & coverage</summary>{" "}
+            <p className={styles.note}>
+              Price-only change in each listing’s currency, not total return.
+              Dividends, fees and currency conversion are excluded. The supplied
+              closes do not independently establish split-adjustment
+              completeness. Only dates observed for every selected company are
+              plotted; gaps are not filled. Range ends at the latest shared
+              observation.
+            </p>
             {chart.series.map((s) => (
               <p key={s.symbol}>
                 {s.symbol}: {s.source} · retrieved {s.retrievedAt.slice(0, 10)}{" "}
@@ -190,13 +209,6 @@ export default function ComparisonCharts({
           {chart.reason}
         </p>
       )}
-      <p className={styles.note}>
-        Price-only change in each listing’s currency, not total return.
-        Dividends, fees and currency conversion are excluded. The supplied
-        closes do not independently establish split-adjustment completeness.
-        Only dates observed for every selected company are plotted; gaps are not
-        filled. Range ends at the latest shared observation.
-      </p>
     </section>
   );
 }

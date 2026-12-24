@@ -131,9 +131,9 @@ export default function TargetsEstimates({
                     feed.
                   </p>
                   <p>
-                    Ranges appear only when supplied for the same period and
-                    currency. Analyst counts cover EPS only. EPS accounting and
-                    split basis are unverified.
+                    Ranges below each consensus appear only when supplied for
+                    the same period and currency. Analyst counts cover EPS only.
+                    EPS accounting and split basis are unverified.
                   </p>
                   <p>
                     Year labels follow the fiscal period end. Some periods may
@@ -143,6 +143,56 @@ export default function TargetsEstimates({
               </h3>
               {model.asOf && <span>Observed {dateLabel(model.asOf)}</span>}
             </div>
+            {model.estimates.length ? (
+              <div
+                data-ledger="estimates"
+                role="region"
+                tabIndex={0}
+                aria-label="Annual consensus and ranges"
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Period</th>
+                      <th scope="col">EPS</th>
+                      <th scope="col">Revenue</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {model.estimates.map((row) => (
+                      <tr key={`${row.date}-${row.currency}`}>
+                        <th scope="row">
+                          {row.period}
+                          <small>
+                            {dateLabel(row.date)} <span>{row.currency}</span>
+                          </small>
+                        </th>
+                        <td data-sign={Math.min(0, Math.sign(row.eps ?? 0))}>
+                          {amount(row.eps, row.currency!)}
+                          {row.epsRange && (
+                            <small>{`${amount(row.epsRange.low, row.currency!)} – ${amount(row.epsRange.high, row.currency!)}`}</small>
+                          )}
+                          {row.analysts != null && (
+                            <small>
+                              {row.analysts}{" "}
+                              {row.analysts === 1 ? "analyst" : "analysts"}
+                            </small>
+                          )}
+                        </td>
+                        <td>
+                          {amount(row.revenue, row.currency!, true)}
+                          {row.revenueRange && (
+                            <small>{`${amount(row.revenueRange.low, row.currency!, true)} – ${amount(row.revenueRange.high, row.currency!, true)}`}</small>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className={styles.empty}>No comparable annual estimates.</p>
+            )}
             {comparableEstimates.length >= 2 && (
               <div className={styles.estimatesGrid}>
                 {(
@@ -157,14 +207,7 @@ export default function TargetsEstimates({
                   return valid.length < 2 ? null : (
                     <div className={styles.estimateChart} key={key}>
                       <h4>{title}</h4>
-                      <strong>
-                        {amount(
-                          valid.at(-1)![key],
-                          valid.at(-1)!.currency!,
-                          key === "revenue",
-                        )}
-                      </strong>
-                      <small>{valid.at(-1)!.period} consensus</small>
+
                       <MiniChart
                         values={valid.map((row) => row[key])}
                         labels={valid.map((row) => row.date.slice(0, 4))}
@@ -176,47 +219,6 @@ export default function TargetsEstimates({
                   );
                 })}
               </div>
-            )}
-            {model.estimates.length ? (
-              <div className={styles.tableWrap}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Fiscal period / end</th>
-                      <th>EPS consensus</th>
-                      <th>Revenue consensus</th>
-                      <th>EPS analysts</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {model.estimates.map((row) => (
-                      <tr key={`${row.date}-${row.currency}`}>
-                        <th scope="row">
-                          {row.period}
-                          <small>
-                            {dateLabel(row.date)} · {row.currency}
-                          </small>
-                        </th>
-                        <td>
-                          {amount(row.eps, row.currency!)}
-                          {row.epsRange && (
-                            <small>{`${amount(row.epsRange.low, row.currency!)} – ${amount(row.epsRange.high, row.currency!)}`}</small>
-                          )}
-                        </td>
-                        <td>
-                          {amount(row.revenue, row.currency!, true)}
-                          {row.revenueRange && (
-                            <small>{`${amount(row.revenueRange.low, row.currency!, true)} – ${amount(row.revenueRange.high, row.currency!, true)}`}</small>
-                          )}
-                        </td>
-                        <td>{row.analysts ?? "Not supplied"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className={styles.empty}>No comparable annual estimates.</p>
             )}
             {providerEvidence && <EstimateRevisions research={r} />}
           </section>

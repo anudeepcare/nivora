@@ -34,6 +34,9 @@ export function ResearchHome() {
   const [chartPage, setChartPage] = useState(0);
   const [format, setFormat] = useState("charts");
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
+  const viewHasTitle =
+    view === "heatmap" ||
+    (!demo && (view === "earnings" || view === "investors"));
   const symbols = [
     ...new Set([
       ...(workspace?.watchlist.map((w) => w.symbol) ?? []),
@@ -51,15 +54,17 @@ export function ResearchHome() {
       className="approved-workspace studio-library"
       data-library-view={view}
     >
-      <Heading
-        title="Research"
-        subtitle=""
-        actions={
-          <Link className="btn" href={prefix + "/compare"}>
-            Compare companies
-          </Link>
-        }
-      />
+      {!viewHasTitle && (
+        <Heading
+          title="Research"
+          subtitle=""
+          actions={
+            <Link className="btn" href={prefix + "/compare"}>
+              Compare companies
+            </Link>
+          }
+        />
+      )}
       {view === "companies" ? (
         <div className="studio-search-lead">
           <Search large />
@@ -90,6 +95,9 @@ export function ResearchHome() {
             {label}
           </Link>
         ))}
+        {viewHasTitle && (
+          <Link href={prefix + "/compare"}>Compare companies</Link>
+        )}
       </nav>
       {workspaceError && <Notice error>{workspaceError}</Notice>}
       {view === "charts" ? (
@@ -100,7 +108,7 @@ export function ResearchHome() {
         demo ? (
           <p>Market-wide calendar requires a connected account.</p>
         ) : (
-          <GlobalEarningsCalendar />
+          <GlobalEarningsCalendar pageTitle />
         )
       ) : view === "investors" ? (
         demo ? (

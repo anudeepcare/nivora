@@ -1180,3 +1180,380 @@ html[data-theme="dark"]
   align-items: center;
   gap: 8px;
 }
+
+/* R81. Page destinations have one saturated selection. Periods, filters
+   and datasets keep the quiet two-tone selection inside the chosen view. */
+#auryn-app .product[data-shell][data-edition][data-rail] main#content {
+  &
+    :is(
+      .brief-switch[data-view],
+      .portfolio-view-tabs,
+      .admin-section-nav,
+      .settings-section-links,
+      .studio-library
+        > nav[data-research-nav="library"][data-selection-navigation]
+    ) {
+    background: color-mix(
+      in srgb,
+      var(--card) 89%,
+      var(--auryn-violet)
+    ) !important;
+    border-radius: 15px !important;
+    padding: 4px !important;
+    box-sizing: border-box;
+    &
+      > :is(button, a):is(
+        [aria-current="page"],
+        [aria-current="location"],
+        [aria-pressed="true"],
+        [aria-selected="true"],
+        .active
+      ) {
+      --item-fill: var(--signature-action);
+      --item-color: white;
+      background: var(--item-fill) !important;
+      color: white !important;
+      & > svg {
+        color: currentColor !important;
+      }
+    }
+  }
+  @media (max-width: 767px) {
+    & .brief-switch[data-view] > button[data-market-tools] {
+      --item-fill: var(--signature-action);
+      --item-color: white;
+      & > svg {
+        color: currentColor !important;
+      }
+    }
+  }
+  &
+    :is(
+      .brief-switch[data-view],
+      .portfolio-view-tabs,
+      .settings-section-links,
+      .admin-section-nav,
+      [data-research-nav="library"],
+      [data-research-nav="primary"]
+    )
+    > :is(button, a):is(
+      [aria-current="page"],
+      [aria-pressed="true"],
+      .active
+    ):focus-visible {
+    outline: 2px solid #ffe4aa !important;
+    outline-offset: -4px !important;
+  }
+  &
+    :is(
+      .auryn-view-tabs,
+      .auryn-detail-tabs,
+      .options-nav,
+      .segments,
+      .local-tabs,
+      [data-nested-navigation],
+      [data-research-nav="secondary"],
+      [data-research-nav="detail"]
+    )
+    > :is(button, a) {
+    font-variant-numeric: tabular-nums;
+    &:not(:disabled):focus-visible {
+      outline: 2px solid var(--signature) !important;
+      outline-offset: -3px !important;
+    }
+    &:is(
+      [aria-current="page"],
+      [aria-pressed="true"],
+      [aria-selected="true"],
+      .active
+    ) {
+      background: var(--signature-selection) !important;
+      color: var(--signature-deep) !important;
+    }
+  }
+}
+
+/* Independent edge controls let people pan without changing the selected
+   section. The two zero-width anchors add no space as cues come and go. */
+#auryn-app
+  .product[data-shell][data-edition][data-rail]
+  main#content
+  .research-page.approved-research-page
+  > nav[data-research-nav="primary"][data-selection-navigation] {
+  flex-wrap: nowrap !important;
+  overflow: auto hidden !important;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 44px;
+  scrollbar-width: none;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  & > button[data-section] {
+    flex-shrink: 0 !important;
+  }
+  & > [data-rail-edge] {
+    display: flex;
+    align-self: stretch;
+    position: sticky;
+    z-index: 2;
+    flex: 0 0 0;
+    width: 0;
+    min-width: 0;
+    visibility: hidden;
+    & > button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%) !important;
+      display: grid;
+      place-items: center;
+      width: 42px !important;
+      min-width: 42px !important;
+      max-width: 42px !important;
+      min-height: 44px;
+      color: var(--signature-deep) !important;
+      border: 0 !important;
+      border-radius: 11px !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      background: var(--rail-shade) !important;
+      & svg {
+        display: block !important;
+        background: var(--card);
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        padding: 4px;
+        box-sizing: border-box;
+        box-shadow: 0 1px 5px #1b154025;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover svg {
+          color: white;
+          background: var(--signature-action);
+        }
+      }
+    }
+  }
+  & > [data-rail-edge="before"] {
+    left: 0;
+    --rail-shade: linear-gradient(90deg, var(--card) 48%, transparent);
+    & > button {
+      left: -3px;
+    }
+  }
+  & > [data-rail-edge="after"] {
+    right: 0;
+    --rail-shade: linear-gradient(270deg, var(--card) 48%, transparent);
+    & > button {
+      right: -3px;
+    }
+  }
+  &[data-more-before] > [data-rail-edge="before"],
+  &[data-more-after] > [data-rail-edge="after"] {
+    visibility: visible;
+  }
+}
+
+/* Scrolling ledgers, including model history, account records, earnings
+   and imports. Preserve custom heat cells and positive/negative ink. */
+#auryn-app .product[data-shell][data-edition] main#content {
+  & :is(.table-scroll, .studio-table-wrap, .watchlist-table-wrap) {
+    max-width: 100%;
+    min-width: 0;
+    overscroll-behavior-inline: contain;
+    scrollbar-color: color-mix(in srgb, var(--signature) 50%, var(--card))
+      transparent;
+    scroll-padding-block-start: 48px;
+    border-radius: 13px;
+    &:focus-visible {
+      outline: 2px solid var(--signature);
+      outline-offset: -2px;
+    }
+    &:has(> table > tbody > tr:nth-child(10)) {
+      max-height: min(68dvh, 42rem);
+      overflow: auto;
+    }
+    & > table:not([data-ledger]) {
+      font-variant-numeric: tabular-nums lining-nums;
+      & thead > tr:only-child > th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: color-mix(
+          in srgb,
+          var(--card) 91%,
+          var(--auryn-violet)
+        ) !important;
+        color: var(--signature-deep) !important;
+        font-weight: 680;
+        line-height: 1.35;
+        vertical-align: middle;
+      }
+      & :is(td, th)[data-numeric="true"] {
+        text-align: end;
+      }
+      & tbody > tr {
+        &:nth-child(even) {
+          background-color: color-mix(
+            in srgb,
+            var(--signature) 3%,
+            var(--card)
+          );
+        }
+        &:focus-within > :is(td, th) {
+          background-color: var(--signature-over);
+        }
+        @media (hover: hover) and (pointer: fine) {
+          &:hover > :is(td, th) {
+            background-color: var(--signature-over);
+          }
+        }
+      }
+    }
+  }
+  & #portfolio-holdings table.approved-holdings-table {
+    & th[aria-sort] {
+      background: var(--signature-selection) !important;
+    }
+    & th button[data-sort-holding] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: inherit;
+      max-width: 100%;
+      gap: 5px;
+      min-height: 40px;
+      padding: 0;
+      background: none !important;
+      color: inherit !important;
+      box-shadow: none !important;
+      border: 0 !important;
+      font: inherit;
+      text-align: inherit;
+      & span {
+        font-size: 1rem;
+        color: var(--signature);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--signature-context) !important;
+        }
+      }
+    }
+    & tr > :first-child {
+      position: sticky;
+      left: 0;
+      background-color: var(--card);
+      z-index: 1;
+    }
+    & thead tr > :first-child {
+      z-index: 3;
+    }
+  }
+}
+@media (forced-colors: active) {
+  #auryn-app [data-research-nav] > button[aria-current="page"],
+  #auryn-app .brief-switch > button[aria-pressed="true"] {
+    outline: 2px solid Highlight !important;
+    outline-offset: -3px !important;
+  }
+}
+
+/* Mobile portfolio uses one control row above position cards. The desktop
+   ledger keeps its toolbar and sortable headings visible. */
+@media (max-width: 860px) {
+  #auryn-app
+    .product[data-shell][data-edition][data-rail]
+    main#content
+    .approved-portfolio
+    #portfolio-holdings {
+    & > button.holding-tools {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      width: 100%;
+      background: transparent !important;
+      padding: 0;
+      border: 0;
+      color: var(--ink) !important;
+      font-size: 1rem;
+      font-weight: 650;
+    }
+    & > button.holding-tools span:last-child {
+      background: var(--signature-selection);
+      color: var(--signature-deep);
+      border-radius: 12px;
+      font-size: 0.84rem;
+      padding: 11px;
+    }
+    & > #holding-controls[data-open="false"] {
+      display: none !important;
+    }
+    & > #holding-controls[data-open="true"] {
+      display: grid !important;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(184px, 100%), 1fr)
+      ) !important;
+      margin: 6px 0 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--card);
+      gap: 10px;
+      & > h2 {
+        display: none !important;
+      }
+      /* Reset the legacy toolbar's explicit cells so the Pace and
+         sort controls can never occupy the same position. */
+      & > * {
+        grid-area: auto !important;
+        min-width: 0 !important;
+        max-width: 100%;
+        width: 100%;
+      }
+      & > label,
+      & > span,
+      & > div {
+        grid-column: 1 / -1 !important;
+      }
+      & select,
+      & input {
+        display: block !important;
+        font-size: 16px !important;
+        min-height: 44px;
+        min-width: 0 !important;
+        max-width: 100%;
+      }
+      & > div {
+        display: flex;
+        align-items: center;
+      }
+      & > div > select {
+        flex: 1;
+      }
+    }
+  }
+}
+
+#auryn-app
+  .product[data-shell][data-edition]
+  main#content
+  #portfolio-holdings
+  table.approved-holdings-table {
+  & th[data-sorts-return] {
+    white-space: nowrap;
+    & button[data-sort-holding] {
+      padding-inline: 6px;
+      min-width: 40px;
+      border-radius: 10px;
+    }
+    & button[aria-pressed="true"] {
+      background: var(--card) !important;
+    }
+    & button + button {
+      margin-inline-start: 3px;
+    }
+  }
+}

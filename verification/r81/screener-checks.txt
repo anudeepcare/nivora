@@ -1,0 +1,13 @@
+Synthetic rows only. Chromium. Each universe and viewport checked 6 ascending and descending orderings of 32 rows over pages 25 + 7. Empty fields sort last. The overflow field equals document width minus window width. Negative values account for the desktop scrollbar.
+stock 402 6 x 32-row sorting passed { table: false, overflow: 0, region: 0, oversizedCells: [] }
+stock 402 toggle & restore pass
+etf 402 6 x 32-row sorting passed { table: false, overflow: 0, region: 0, oversizedCells: [] }
+etf 402 toggle & restore pass
+stock 320 6 x 32-row sorting passed { table: false, overflow: 0, region: 0, oversizedCells: [] }
+stock 320 toggle & restore pass
+etf 320 6 x 32-row sorting passed { table: false, overflow: 0, region: 0, oversizedCells: [] }
+etf 320 toggle & restore pass
+stock 1440 6 x 32-row sorting passed { table: true, overflow: -10, region: 0, oversizedCells: [] }
+stock 1440 toggle & restore pass
+etf 1440 6 x 32-row sorting passed { table: true, overflow: -10, region: 0, oversizedCells: [] }
+etf 1440 toggle & restore pass

@@ -471,3 +471,29 @@
     color: var(--green) !important;
   }
 }
+
+.weightTrack {
+  display: block;
+  margin: 6px 0 0 auto;
+  width: min(100%, 68px);
+  height: 5px;
+  border-radius: 10px;
+  background: var(--line);
+  overflow: hidden;
+}
+.weightTrack i {
+  display: block;
+  background: var(--signature-action);
+  height: 100%;
+  border-radius: inherit;
+}
+.holdingReturn {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+}
+@media (min-width: 861px) {
+  .root .toolbar select.phoneSort {
+    display: none !important;
+  }
+}

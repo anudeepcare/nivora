@@ -28,7 +28,10 @@ const figure = (x: number | null) =>
         maximumFractionDigits: 2,
         notation: Math.abs(x) >= 1000000 ? "compact" : "standard",
       });
-export default function GlobalEarningsCalendar() {
+export default function GlobalEarningsCalendar({
+  pageTitle = false,
+}: { pageTitle?: boolean } = {}) {
+  const Title = pageTitle ? "h1" : "h2";
   const [days, setDays] = useState(14);
   const [view, setView] = useState<"calendar" | EarningsAnalysisView>(
     "calendar",
@@ -50,7 +53,7 @@ export default function GlobalEarningsCalendar() {
       data-market-report="earnings"
     >
       <header className={s.lead}>
-        <h2>Earnings calendar</h2>
+        <Title>Earnings calendar</Title>
         <div
           className="auryn-view-tabs"
           role="group"
@@ -104,13 +107,14 @@ function CalendarWindow({
   const [status, setStatus] = useState("all"),
     [session, setSession] = useState("all"),
     [search, setSearch] = useState(""),
+    [date, setDate] = useState(""),
     [requestedPage, setPage] = useState(0),
     [layout, setLayout] = useState<"tiles" | "table">("tiles");
   const data = result.data;
   const today = earningsWindow(7)?.from ?? "";
   const upcoming =
     data?.events.filter((e) => !e.reported && e.date >= today) ?? [];
-  const filtered = upcoming.filter(
+  const matches = upcoming.filter(
     (e) =>
       (status === "all" || e.confirmed === (status === "confirmed")) &&
       (session === "all" || e.session === session) &&
@@ -118,16 +122,28 @@ function CalendarWindow({
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
   );
+  const dates = data
+    ? calendarDayGroups(matches, data.windowStart, data.windowEnd).filter(
+        (group) => group.events.length > 0,
+      )
+    : [];
+  const chosenDay = dates.find((group) => group.date === date);
+  const filtered = chosenDay?.events ?? matches;
+  const busiest = Math.max(1, ...dates.map((group) => group.events.length));
   const lastPage = Math.max(0, Math.ceil(filtered.length / 25) - 1);
   const page = Math.min(requestedPage, lastPage);
   const shown = filtered.slice(page * 25, page * 25 + 25);
   const matchingFilters =
     status !== "all" || session !== "all" || !!search.trim();
+  function chooseDay(value: string) {
+    setDate(value);
+    setPage(0);
+  }
   function clearFilters() {
     setStatus("all");
     setSession("all");
     setSearch("");
-    setPage(0);
+    chooseDay("");
   }
   return (
     <>
@@ -167,7 +183,7 @@ function CalendarWindow({
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                setPage(0);
+                chooseDay("");
               }}
               placeholder="Company or ticker"
             />
@@ -178,7 +194,7 @@ function CalendarWindow({
               value={status}
               onChange={(e) => {
                 setStatus(e.target.value);
-                setPage(0);
+                chooseDay("");
               }}
             >
               <option value="all">All dates</option>
@@ -192,7 +208,7 @@ function CalendarWindow({
               value={session}
               onChange={(e) => {
                 setSession(e.target.value);
-                setPage(0);
+                chooseDay("");
               }}
             >
               <option value="all">All sessions</option>
@@ -218,6 +234,46 @@ function CalendarWindow({
         </div>
       ) : data ? (
         <>
+          {dates.length > 2 && (
+            <div
+              className={s.dateRail}
+              role="group"
+              aria-label="Filter reports by date"
+            >
+              <button
+                type="button"
+                aria-pressed={!chosenDay}
+                onClick={() => chooseDay("")}
+              >
+                All days
+              </button>
+              {dates.map(({ date: value, events }) => (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={chosenDay?.date === value}
+                  aria-label={`${dateLabel(value)}, ${events.length} ${events.length === 1 ? "report" : "reports"}`}
+                  onClick={() =>
+                    chooseDay(chosenDay?.date === value ? "" : value)
+                  }
+                >
+                  <time dateTime={value}>
+                    {new Intl.DateTimeFormat("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      timeZone: "UTC",
+                    }).format(new Date(value))}
+                  </time>
+                  <b>{events.length}</b>
+                  <span aria-hidden="true">
+                    <i
+                      style={{ width: (events.length / busiest) * 100 + "%" }}
+                    />
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
           <div className={s.resultsBar}>
             <div
               className={s.summaryRow}
@@ -292,87 +348,87 @@ function CalendarWindow({
               data-report-days=""
               aria-label="Reports by calendar date"
             >
-              {calendarDayGroups(filtered, data.windowStart, data.windowEnd)
-                .filter((group) => group.events.length > 0)
-                .map((group) => (
-                  <section
-                    className={s.dayTile}
-                    key={group.date}
-                    data-today={group.date === today}
-                  >
-                    <header>
-                      <time dateTime={group.date}>
-                        <span>
-                          {group.date === today
-                            ? "Today"
-                            : new Intl.DateTimeFormat("en-US", {
-                                weekday: "short",
-                                timeZone: "UTC",
-                              }).format(new Date(group.date))}
-                        </span>
-                        <strong>
-                          {new Intl.DateTimeFormat("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            timeZone: "UTC",
-                          }).format(new Date(group.date))}
-                        </strong>
-                      </time>
+              {(chosenDay ? [chosenDay] : dates).map((group) => (
+                <section
+                  className={s.dayTile}
+                  key={group.date}
+                  data-today={group.date === today}
+                >
+                  <header>
+                    <time dateTime={group.date}>
+                      <span>
+                        {group.date === today
+                          ? "Today"
+                          : new Intl.DateTimeFormat("en-US", {
+                              weekday: "short",
+                              timeZone: "UTC",
+                            }).format(new Date(group.date))}
+                      </span>
+                      <strong>
+                        {new Intl.DateTimeFormat("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          timeZone: "UTC",
+                        }).format(new Date(group.date))}
+                      </strong>
+                    </time>
+                    {dates.length > 1 && !chosenDay && (
                       <small>
                         {group.events.length}{" "}
                         {group.events.length === 1 ? "report" : "reports"}
                       </small>
-                    </header>
-                    <div className={s.symbolGrid}>
-                      {group.events.map((e) => (
-                        <Link
-                          className={s.event}
-                          key={e.ticker + e.date}
-                          href={`/research/${encodeURIComponent(e.ticker)}?tab=News`}
-                        >
-                          <span className={s.identity}>
-                            <b>{e.ticker}</b>
-                            {e.company && e.company !== e.ticker && (
-                              <span>{e.company}</span>
-                            )}
+                    )}
+                  </header>
+                  <div className={s.symbolGrid}>
+                    {group.events.map((e) => (
+                      <Link
+                        className={s.event}
+                        key={e.ticker + e.date}
+                        href={`/research/${encodeURIComponent(e.ticker)}?tab=News`}
+                      >
+                        <span className={s.identity}>
+                          <b>{e.ticker}</b>
+                          {e.company && e.company !== e.ticker && (
+                            <span>{e.company}</span>
+                          )}
+                        </span>
+                        <span className={s.release}>
+                          <span>{sessions[e.session]}</span>
+                          <small data-confirmed={e.confirmed}>
+                            {e.confirmed ? "Confirmed" : "Estimated"}
+                            {e.quarter && " · " + e.quarter}
+                          </small>
+                        </span>
+                        <span className={s.estimate}>
+                          EPS est.
+                          <span
+                            className={
+                              e.eps == null ? s.missing : s.metricValue
+                            }
+                          >
+                            {e.eps == null ? "—" : figure(e.eps)}
                           </span>
-                          <span className={s.release}>
-                            <span>{sessions[e.session]}</span>
-                            <small data-confirmed={e.confirmed}>
-                              {e.confirmed ? "Confirmed" : "Estimated"}
-                              {e.quarter && " · " + e.quarter}
-                            </small>
+                        </span>
+                        <span className={s.estimate}>
+                          Revenue est.
+                          <span
+                            className={
+                              e.revenue == null ? s.missing : s.metricValue
+                            }
+                          >
+                            {e.revenue == null ? "—" : figure(e.revenue)}
                           </span>
-                          <span className={s.estimate}>
-                            EPS est.
-                            <span
-                              className={
-                                e.eps == null ? s.missing : s.metricValue
-                              }
-                            >
-                              {e.eps == null ? "—" : figure(e.eps)}
-                            </span>
-                          </span>
-                          <span className={s.estimate}>
-                            Revenue est.
-                            <span
-                              className={
-                                e.revenue == null ? s.missing : s.metricValue
-                              }
-                            >
-                              {e.revenue == null ? "—" : figure(e.revenue)}
-                            </span>
-                          </span>
-                          <ArrowUpRight
-                            className={s.arrow}
-                            size={18}
-                            aria-hidden="true"
-                          />
-                        </Link>
-                      ))}
-                    </div>
-                  </section>
-                ))}
+                        </span>
+                        <ArrowUpRight
+                          className={s.arrow}
+                          size={18}
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ))}
             </div>
           ) : (
             <div
@@ -405,15 +461,15 @@ function CalendarWindow({
                         >
                           {e.ticker}
                         </Link>
-                        <small>{e.company}</small>
+                        {e.company && e.company !== e.ticker && (
+                          <small>{e.company}</small>
+                        )}
                       </td>
                       <td data-field="Status / period">
                         <span className={s.status} data-confirmed={e.confirmed}>
                           {e.confirmed ? "Confirmed" : "Estimated"}
                         </span>
-                        <small>
-                          {e.quarter ?? "Fiscal quarter not supplied"}
-                        </small>
+                        {e.quarter && <small>{e.quarter}</small>}
                       </td>
                       <td data-field="EPS estimate">
                         <span
@@ -437,7 +493,7 @@ function CalendarWindow({
                             {marketTime(e.callTime, false, true)}
                           </time>
                         ) : (
-                          <span>Time not supplied</span>
+                          <span aria-label="Time not supplied">—</span>
                         )}
                         {e.webcast && (
                           <a

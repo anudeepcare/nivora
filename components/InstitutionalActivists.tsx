@@ -3,6 +3,11 @@ import styles from "./InstitutionFinder.module.css";
 import InstitutionDetail from "./InstitutionDetail";
 import InstitutionFinder from "./InstitutionFinder";
 import InstitutionQuarterly, { QuarterlyData } from "./InstitutionQuarterly";
+import { Help } from "./Ui";
+import {
+  navigateSelection,
+  observeResearchRail,
+} from "@/lib/selection-navigation";
 import { useState } from "react";
 import { useResource } from "./Session";
 import type { SentiSenseResult } from "@/lib/sentisense-api";
@@ -31,10 +36,16 @@ export default function InstitutionalActivists({
       {directoryOpen && (
         <header className={styles.heading}>
           <div>
-            <h2>Super Investors</h2>
+            <h1>Super Investors</h1>
             <p>Quarterly 13F holdings · filings can lag trades</p>
           </div>
-          <div className={styles.modes} role="group" aria-label="Filing type">
+          <div
+            className={styles.modes}
+            ref={observeResearchRail}
+            onKeyDown={navigateSelection}
+            role="group"
+            aria-label="Filing type"
+          >
             {["Managers", "Activists", "Convertible bonds", "Calls & puts"].map(
               (x) => (
                 <button
@@ -73,11 +84,6 @@ export default function InstitutionalActivists({
         </summary>
         {open && (
           <>
-            <p>
-              Newly reported or increased positions in the latest completed
-              filing quarter. A change alone does not establish an activist
-              campaign.
-            </p>
             {r.loading ? (
               <p role="status">Checking filing quarter and positions…</p>
             ) : r.error ||
@@ -88,13 +94,28 @@ export default function InstitutionalActivists({
               </p>
             ) : (
               <>
-                <p>
-                  Quarter ended {r.data?.asOf ?? "not supplied"}.{" "}
-                  {r.data?.isPreview ? "Limited subscription preview. " : ""}
-                  {rows.length} shown of {r.data?.totalCount ?? rows.length}{" "}
-                  returned positions. This does not certify every institution
-                  filed.
-                </p>
+                <div className={styles.subhead}>
+                  <div className="number-first-title">
+                    <strong>
+                      {rows.length} of {r.data?.totalCount ?? rows.length}{" "}
+                      positions
+                    </strong>
+                    <Help label="Activist positions">
+                      <p>
+                        New or increased holdings in the latest completed filing
+                        quarter. A change alone does not establish an activist
+                        campaign.
+                      </p>
+                      <p>
+                        Dates show 13F filings. Holdings are measured at quarter
+                        end. Coverage is limited to the first fifty positions.
+                      </p>
+                      <p>Retrieved {r.data?.retrievedAt}.</p>
+                    </Help>
+                  </div>
+                  <span>Quarter ended {r.data?.asOf ?? "not supplied"}</span>
+                </div>
+                {r.data?.isPreview && <p>Limited subscription preview.</p>}
                 <label>
                   Inspect a reported institution{" "}
                   <select
@@ -128,6 +149,7 @@ export default function InstitutionalActivists({
                 {!selected && (
                   <IntelligenceTable
                     title="Activist positions"
+                    dateHeading="Filed"
                     rows={rows.map((x) => ({
                       label: String(x.filerName),
                       date:
@@ -138,7 +160,9 @@ export default function InstitutionalActivists({
                           label: "Company",
                           value: String(x.companyName ?? x.ticker),
                         },
-                        { label: "Ticker", value: String(x.ticker) },
+                        ...(x.companyName && x.companyName !== x.ticker
+                          ? [{ label: "Ticker", value: String(x.ticker) }]
+                          : []),
                         {
                           label: "Change",
                           value:
@@ -168,14 +192,6 @@ export default function InstitutionalActivists({
                 {!rows.length && (
                   <p>No qualifying positions returned for this quarter.</p>
                 )}
-                <details>
-                  <summary>Source and dates</summary>
-                  <p>
-                    Table dates refer to 13F filings. Holdings are measured at
-                    quarter end. Retrieved {r.data?.retrievedAt}. Coverage is
-                    limited to the first fifty positions.
-                  </p>
-                </details>
               </>
             )}
           </>

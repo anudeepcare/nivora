@@ -3,24 +3,28 @@
   gap: 12px;
   padding: 16px;
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 0;
+  border-radius: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
   min-width: 0;
 }
 .panel header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
 }
-.panel h2,
+.panel h1,
 .panel h3,
 .panel p {
   margin: 0;
 }
-.panel h2 {
-  font-size: 19px;
+.panel h1 {
+  font-size: clamp(22px, 2.1vw, 30px);
+  letter-spacing: -0.04em;
+  font-weight: 660;
 }
 .panel h3 {
   font-size: 12px;
@@ -53,8 +57,8 @@
 }
 .equal {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 3px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr));
+  gap: 5px;
 }
 .equal a,
 .tile {
@@ -72,9 +76,12 @@
   line-height: 1.2;
 }
 .equal a {
-  min-height: 60px;
-  border-radius: 5px;
-  padding: 7px;
+  min-height: 80px;
+  border-radius: 10px;
+  padding: 6px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 .equal b,
 .tile b {
@@ -109,8 +116,9 @@
 }
 .table td,
 .table th {
-  padding: 7px;
+  padding: 10px 8px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
@@ -168,7 +176,11 @@
   gap: 8px;
   padding: 12px 14px;
   border-radius: 9px;
-  background: var(--surface);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, #8074e8 9%, var(--card)),
+    color-mix(in srgb, #55aaa5 10%, var(--card))
+  );
 }
 .breadthNumbers {
   display: flex;
@@ -180,7 +192,8 @@
 .breadthNumbers strong {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  font-size: 15px;
+  font-size: 20px;
+  letter-spacing: -0.035em;
 }
 .breadthBar {
   display: flex;
@@ -211,15 +224,6 @@
   font-size: 14px;
   color: var(--ink);
   margin: 2px 0 8px;
-}
-.equal {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 94px), 1fr));
-  gap: 4px;
-}
-.equal a {
-  min-height: 88px;
-  border-radius: 8px;
-  font-size: 14px;
 }
 .equal b {
   font-size: 18px;
@@ -269,7 +273,7 @@
   font-variant-numeric: tabular-nums;
 }
 .panel .controlGroup button[aria-pressed="true"] {
-  background: #2e2a5c;
+  background: var(--signature-cta);
   color: white;
 }
 .panel .controlGroup button,
@@ -297,5 +301,143 @@
   }
   .readout {
     display: none;
+  }
+}
+
+:global(#auryn-app main#content) .panel {
+  & .controlGroup,
+  & .sectorRail {
+    border: 0;
+    border-radius: 12px;
+    gap: 4px;
+    background: color-mix(in srgb, #8074e8 7%, var(--card));
+  }
+  & .controlGroup button,
+  & .sectorRail button {
+    border: 0 !important;
+    border-radius: 9px !important;
+    box-shadow: none !important;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 570;
+    background: transparent;
+    min-height: 38px;
+  }
+  & header .controlGroup button[aria-pressed="true"] {
+    background: var(--signature-cta) !important;
+    color: white !important;
+  }
+  & .toolbar button[aria-pressed="true"] {
+    background: var(--signature-selection) !important;
+    color: var(--signature-deep) !important;
+  }
+  & .sectorRail {
+    display: flex;
+    flex: 1 1 280px;
+    overflow-x: auto;
+    min-width: 0;
+    padding: 3px;
+    scrollbar-width: thin;
+  }
+  & .sectorRail button {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: 12px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    & .sectorRail button:hover,
+    & .controlGroup button:hover {
+      background: var(--card);
+    }
+  }
+  & :is(.table, .sectorRail button):focus-visible {
+    outline: 2px solid var(--signature);
+    outline-offset: -2px;
+  }
+  & .table table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    min-width: 0;
+  }
+  & .table button {
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    color: var(--signature);
+    min-height: 40px;
+    padding: 0;
+  }
+  & .table th {
+    position: sticky;
+    top: 0;
+    padding-block: 0;
+    z-index: 1;
+    font-size: 13px;
+    background: color-mix(in srgb, #8074e8 8%, var(--card));
+  }
+  & .table td a {
+    font-weight: 650;
+    text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    & .table tbody tr:hover {
+      background: color-mix(in srgb, #8074e8 5%, var(--card));
+    }
+  }
+  & .table [data-move="up"] {
+    color: var(--good, #167465);
+  }
+  & .table [data-move="down"] {
+    color: var(--bad, #b74458);
+  }
+  & .breadthNumbers span:nth-child(2) {
+    text-align: center;
+  }
+  & .breadthNumbers span:last-child {
+    text-align: right;
+  }
+  @container (max-width:560px) {
+    & .controlGroup {
+      width: 100%;
+      flex-wrap: nowrap;
+    }
+    & .controlGroup button,
+    & .sectorRail button {
+      min-height: 44px;
+    }
+    & header .controlGroup button {
+      padding-inline: 4px;
+      font-size: 12px;
+      white-space: normal;
+    }
+    & header .controlGroup button:last-child {
+      flex-grow: 1.5;
+    }
+    & .table :is(th, td) {
+      white-space: normal;
+      font-size: 12px;
+      padding-inline: 4px;
+    }
+    & .table td:first-child {
+      overflow-wrap: anywhere;
+    }
+    & .table td:nth-child(2) {
+      white-space: nowrap;
+    }
+    & .table td:last-child {
+      width: 25%;
+    }
+    & .breadthNumbers {
+      font-size: 12px;
+    }
+    & .breadthNumbers strong {
+      display: block;
+    }
+    & .breadth {
+      padding-inline: 10px;
+    }
   }
 }

@@ -480,7 +480,7 @@
 :global(#auryn-app main#content) .portfolioTools > details[open] {
   grid-column: 1/-1;
 }
-@media (min-width: 1160px) {
+@media (min-width: 768px) {
   .launcher[data-in-header="true"] {
     display: none !important;
   }

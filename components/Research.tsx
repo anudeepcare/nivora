@@ -1,6 +1,7 @@
 "use client";
 import PanelProgress from "./PanelProgress";
 import {
+  ChevronLeft,
   ChevronRight,
   PanelsTopLeft,
   Gauge,
@@ -409,6 +410,33 @@ export default function Research({ symbol }: { symbol: string }) {
     };
   }
   const primaryRail = useRef<HTMLElement | null>(null);
+  const railStep = (side: "before" | "after") => {
+    const forward = side === "after";
+    const Arrow = forward ? ChevronRight : ChevronLeft;
+    return (
+      <span data-rail-edge={side}>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={
+            forward
+              ? "Show later research sections"
+              : "Show earlier research sections"
+          }
+          onClick={() => {
+            const rail = primaryRail.current;
+            if (!rail) return;
+            // Overlap by a full label. Panning back from the first page
+            // must return to zero even when the labels differ in width.
+            const step = Math.max(44, rail.clientWidth - 144);
+            rail.scrollLeft += forward ? step : -step;
+          }}
+        >
+          <Arrow aria-hidden="true" size={17} />
+        </button>
+      </span>
+    );
+  };
   const researchNavigation = useCallback((rail: HTMLElement | null) => {
     primaryRail.current = rail;
     const release = observeResearchRail(rail);
@@ -1078,6 +1106,7 @@ export default function Research({ symbol }: { symbol: string }) {
         data-selection-navigation=""
         onKeyDown={(event) => navigateSelection(event)}
       >
+        {railStep("before")}
         {(
           [
             ["Snapshot", "Overview"],
@@ -1124,6 +1153,7 @@ export default function Research({ symbol }: { symbol: string }) {
               {label}
             </button>
           ))}
+        {railStep("after")}
       </nav>
       {(tab === "Technicals" || tab === "Advanced") &&
         visible.includes("Technicals") &&

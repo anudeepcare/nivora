@@ -1,0 +1,36 @@
+AURYN R81 | Web + PWA | 2026-12-24
+Local only. No release to a shared environment.
+Node 24.24.0 / Next 15.5.28
+npm run typecheck                       PASS
+npm run lint                            PASS
+npm run format:check                    PASS
+npm run audit:data                      PASS (offline)
+npm run build                           PASS (80 static pages generated)
+npm run test:api                        PASS (local and synthetic transports)
+node scripts/verify-r74-archive.mjs     PASS
+node --experimental-strip-types scripts/verify-r81.mjs  PASS (2 cross-field discrepancies for review)
+node --experimental-transform-types scripts/check-r74-coverage.mjs  PASS (six samples, four models)
+Live check unavailable. No provider keys in the local runtime.
+Local Chromium mobile smoke              PASS
+Local worker update / offline            PASS
+Gallery controls and 272 image decodes   PASS
+Build note: Next reported the Next.js ESLint plugin was undetected in project config.
+Runner note: npm warned about the environment http-proxy setting.
+
+node --experimental-strip-types --test --test-concurrency=4 tests/*.test.mjs
+ℹ tests 3208
+ℹ suites 0
+ℹ pass 3208
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140503.939573
+
+Exact match between release source and production build inputs
+app 138 matched
+components 444 matched
+lib 393 matched
+public 65 matched
+tests 701 matched
+scripts 81 matched

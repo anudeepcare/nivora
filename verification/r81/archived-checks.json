@@ -1,0 +1,47 @@
+{
+  "identity": {
+    "checked": 50,
+    "passed": 50,
+    "exceptions": []
+  },
+  "dailyChange": {
+    "checked": 50,
+    "passed": 50,
+    "exceptions": []
+  },
+  "timeSequence": {
+    "checked": 50,
+    "passed": 50,
+    "exceptions": []
+  },
+  "analystChange": {
+    "checked": 50,
+    "passed": 50,
+    "exceptions": []
+  },
+  "referenceClose": {
+    "checked": 50,
+    "passed": 50,
+    "exceptions": []
+  },
+  "cashFlow": {
+    "checked": 50,
+    "passed": 50,
+    "exceptions": []
+  },
+  "atlasOrder": {
+    "checked": 26,
+    "passed": 26,
+    "exceptions": []
+  },
+  "sameDisplayedCases": {
+    "checked": 26,
+    "passed": 26,
+    "exceptions": []
+  },
+  "paceComparison": {
+    "checked": 48,
+    "passed": 48,
+    "exceptions": []
+  }
+}

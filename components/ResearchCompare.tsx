@@ -1,4 +1,5 @@
 "use client";
+import ui from "./CompareReference.module.css";
 import ReportButton from "./ReportButton";
 import { DeviceBrief } from "./LocalInsight";
 import { useState, useEffect } from "react";
@@ -10,7 +11,7 @@ import { readResource } from "@/lib/resource-cache";
 import { api } from "@/lib/client";
 import { symbolInput, amount, percent, dateLabel } from "@/lib/format";
 import { useProduct } from "./Session";
-import { Notice, SecurityLogo } from "./Ui";
+import { Help, Notice, SecurityLogo } from "./Ui";
 import { downloadCsv } from "./ResearchWorkbench";
 export default function ResearchCompare({
   research: r,
@@ -120,9 +121,19 @@ export default function ResearchCompare({
       />
       <header className="section-head">
         <div>
-          <span className="eyebrow">Side by side</span>
-          <h3>Compare the evidence</h3>
-          <p>Choose relevant peers. Sector and reporting dates matter.</p>
+          <div className="number-first-title">
+            <h3>Peer comparison</h3>
+            <Help label="Peer comparison methods">
+              <p>
+                Medians require at least three selected peers in one sector with
+                aligned currencies and dates. They cover your selection only.
+              </p>
+              <p>
+                TTM periods take priority. Check scope, basis, currency and
+                dates before comparing annual figures.
+              </p>
+            </Help>
+          </div>
         </div>
       </header>
       <div className="peer-candidates">
@@ -167,24 +178,29 @@ export default function ResearchCompare({
         </button>
       </form>
       {message && <Notice>{message}</Notice>}
-      <section className="selected-lens">
-        <h4>Selected peer context</h4>
-        <p>
-          {peers.eligible
-            ? `${peers.count} selected ${peers.sector} companies. Median operating margin: ${percent(peers.marginMedian)}; median FCF yield: ${percent(peers.fcfYieldMedian)}.`
-            : "Add at least three companies from one reported sector with aligned currencies and reporting dates to calculate selected-cohort medians."}
-        </p>
-        <small>
-          This is your selected cohort, not an industry-wide median or
-          representative peer ranking.
-        </small>
-      </section>
-      <div className="table-scroll" tabIndex={0}>
+      {peers.eligible && (
+        <dl className={ui.peerStats}>
+          <div>
+            <dt>Selected · {peers.sector}</dt>
+            <dd>{peers.count}</dd>
+          </div>
+          <div>
+            <dt>Median operating margin</dt>
+            <dd>{percent(peers.marginMedian)}</dd>
+          </div>
+          <div>
+            <dt>Median FCF yield</dt>
+            <dd>{percent(peers.fcfYieldMedian)}</dd>
+          </div>
+        </dl>
+      )}
+      <div
+        className={`table-scroll ${ui.peers}`}
+        role="region"
+        aria-label="Peer comparison"
+        tabIndex={0}
+      >
         <table>
-          <caption>
-            Reported values, not rankings. TTM preferred; annual fallback is
-            labelled. No automatic investment recommendation.
-          </caption>
           <thead>
             <tr>
               <th>Measure</th>
@@ -214,12 +230,6 @@ export default function ResearchCompare({
           <tbody>
             {(
               [
-                "scope",
-                "basis",
-                "start",
-                "sector",
-                "end",
-                "currency",
                 "revenue",
                 "margin",
                 "fcfMargin",
@@ -231,66 +241,80 @@ export default function ResearchCompare({
                 "atlasGap",
                 "atlasStatus",
                 "atlasDate",
+                "scope",
+                "basis",
+                "start",
+                "sector",
+                "end",
+                "currency",
               ] as const
-            ).map((key) => (
-              <tr key={key}>
-                <th>
-                  {
+            )
+              .filter(
+                (key) =>
+                  key.startsWith("atlas") ||
+                  rows.some((row) => row[key] != null),
+              )
+              .map((key) => (
+                <tr key={key}>
+                  <th>
                     {
-                      scope: "Period scope",
-                      basis: "Accounting basis",
-                      start: "Period start",
-                      sector: "Sector",
-                      end: "Period end",
-                      currency: "Reporting currency",
-                      revenue: "Revenue",
-                      margin: "Operating margin",
-                      fcfMargin: "FCF margin",
-                      netDebt: "Net debt",
-                      forwardPE: "Forward P/E",
-                      atlasBear: "Atlas bear",
-                      atlasBase: "Atlas base",
-                      atlasBull: "Atlas bull",
-                      atlasGap: "Atlas value vs close",
-                      atlasStatus: "Atlas valuation",
-                      atlasDate: "Atlas reference date",
-                    }[key]
-                  }
-                </th>
-                {rows.map((row) => (
-                  <td key={row.symbol}>
-                    {key === "end" || key === "start" || key === "atlasDate"
-                      ? row[key]
-                        ? dateLabel(row[key])
-                        : "—"
-                      : key === "atlasBear" ||
-                          key === "atlasBase" ||
-                          key === "atlasBull"
-                        ? amount(row[key], row.atlasCurrency)
-                        : key === "atlasGap"
-                          ? percent(row[key], true)
-                          : key === "revenue" || key === "netDebt"
-                            ? amount(row[key], row.currency ?? undefined, true)
-                            : key === "margin" || key === "fcfMargin"
-                              ? percent(row[key])
-                              : key === "forwardPE"
-                                ? row[key] == null
-                                  ? "—"
-                                  : row[key]! > 0
-                                    ? `${row[key]!.toFixed(1)}×`
-                                    : "N/M"
-                                : (row[key] ?? "—")}
-                  </td>
-                ))}
-              </tr>
-            ))}
+                      {
+                        scope: "Period scope",
+                        basis: "Accounting basis",
+                        start: "Period start",
+                        sector: "Sector",
+                        end: "Period end",
+                        currency: "Reporting currency",
+                        revenue: "Revenue",
+                        margin: "Operating margin",
+                        fcfMargin: "FCF margin",
+                        netDebt: "Net debt",
+                        forwardPE: "Forward P/E",
+                        atlasBear: "Atlas bear",
+                        atlasBase: "Atlas base",
+                        atlasBull: "Atlas bull",
+                        atlasGap: "Atlas value vs close",
+                        atlasStatus: "Atlas valuation",
+                        atlasDate: "Atlas reference date",
+                      }[key]
+                    }
+                  </th>
+                  {rows.map((row) => (
+                    <td key={row.symbol}>
+                      {key === "end" || key === "start" || key === "atlasDate"
+                        ? row[key]
+                          ? dateLabel(row[key])
+                          : "—"
+                        : key === "atlasBear" ||
+                            key === "atlasBase" ||
+                            key === "atlasBull"
+                          ? amount(row[key], row.atlasCurrency)
+                          : key === "atlasGap"
+                            ? percent(row[key], true)
+                            : key === "revenue" || key === "netDebt"
+                              ? amount(
+                                  row[key],
+                                  row.currency ?? undefined,
+                                  true,
+                                )
+                              : key === "margin" || key === "fcfMargin"
+                                ? percent(row[key])
+                                : key === "forwardPE"
+                                  ? row[key] == null
+                                    ? "—"
+                                    : row[key]! > 0
+                                      ? `${row[key]!.toFixed(1)}×`
+                                      : "N/M"
+                                  : (row[key] ?? "—")}
+                    </td>
+                  ))}
+                </tr>
+              ))}
             <tr>
               <th>Comparability</th>
               {rows.map((row) => (
                 <td key={row.symbol}>
-                  {row.comparable
-                    ? "Scope / basis / currency / date aligned"
-                    : "Different scope/basis/date/currency or missing period"}
+                  {row.comparable ? "Aligned" : "Mixed or incomplete"}
                 </td>
               ))}
             </tr>

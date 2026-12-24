@@ -7,7 +7,14 @@ test("allocation shows scoped concentration and accessible on-demand sector cont
   assert.match(source, /Share of priced investments/);
   assert.match(source, /model\.allocations\s*\.slice\(0, 3\)/);
   assert.match(source, /View sector exposure/);
-  assert.equal((fs.readFileSync("components/AllocationDial.tsx","utf8").match(/Other holdings/g) ?? []).length, 1);
+  assert.equal(
+    (
+      fs
+        .readFileSync("components/AllocationDial.tsx", "utf8")
+        .match(/Other holdings/g) ?? []
+    ).length,
+    1,
+  );
   assert.ok(
     source.indexOf("reference.capitalOverview}") <
       source.indexOf("reference.history}"),
@@ -39,7 +46,12 @@ test("phone rows retain every field without duplicate controls", () => {
 });
 
 test("desktop market value and unrealized return are separate accessible columns", () => {
-  assert.match(source, /<th>Market value<\/th>\s*<th>Unrealized return<\/th>/);
+  assert.match(
+    source,
+    /\{column\("value", "Market value"\)\}\s*<th\s+scope="col"\s+data-sorts-return=[\s\S]*?Unrealized return<\/span>/,
+  );
+  assert.match(source, /sortButton\("returnPct",/);
+  assert.match(source, /sortButton\("pnl",/);
   assert.match(
     source,
     /<td data-label="Market value">\s*<strong>{amount\(row.value\)}<\/strong>\s*<\/td>\s*<td data-label="Unrealized return">/,

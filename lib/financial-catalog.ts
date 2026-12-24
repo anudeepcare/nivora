@@ -1,5 +1,6 @@
 import type { FinancialPeriod, Research } from "./types";
 import { financialPeriods } from "./engine.ts";
+import { selectFinancialPeriod } from "./financial-period-selection.ts";
 import { quarterFacts, ttmPeriods, modelCoverage } from "./research-depth.ts";
 export type FinancialScope = "annual" | "quarterly" | "ttm";
 export type FinancialGroup =
@@ -331,10 +332,11 @@ export function researchPeriods(r: Research, scope: FinancialScope) {
           scope,
           r.retrievedAt,
         );
-  const latestEnd = rows.at(-1)?.end;
-  const latest = rows.filter((p) => p.end === latestEnd);
-  const preferred =
-    latest.find((p) => p.currency === r.quote.currency) ?? latest.at(-1);
+  // Use the same filing and reporting currency preference as Overview.
+  const preferred = selectFinancialPeriod(
+    rows,
+    r.evidence?.reportingCurrency ?? r.quote.currency,
+  );
   const currency = preferred?.currency,
     basis = preferred?.basis;
   return rows.filter((p) => p.currency === currency && p.basis === basis);

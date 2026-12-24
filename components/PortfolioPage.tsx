@@ -67,6 +67,7 @@ import {
 export function Portfolio() {
   const [shock, setShock] = useState(-10);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [order, setOrder] = useState<HoldingOrder>("value");
   const preferences = useWorkspacePreferences();
   const state = useWorkspaceData("portfolio"),
     { workspace, quotes, model, q, prefix } = state;
@@ -323,7 +324,7 @@ export function Portfolio() {
                 ? "Close"
                 : query || paceFilter !== "all"
                   ? "Filters active"
-                  : "Filters & refresh"}{" "}
+                  : "Sort & filter"}{" "}
               {toolsOpen ? "−" : "+"}
             </span>
           </button>
@@ -367,6 +368,25 @@ export function Portfolio() {
                 </option>
               ))}
             </select>
+            {holdingCount > 1 && (
+              <select
+                className={composition.phoneSort}
+                aria-label="Sort portfolio holdings"
+                value={order}
+                onChange={(e) => setOrder(e.target.value as HoldingOrder)}
+              >
+                <option value="value">Largest value</option>
+                <option value="returnPct">Highest return %</option>
+                <option value="returnPct-asc">Lowest return %</option>
+                <option value="pnl">Largest gain $</option>
+                <option value="pnl-asc">Largest loss $</option>
+                <option value="ticker">Ticker A–Z</option>
+                <option value="ticker-desc">Ticker Z–A</option>
+                <option value="weight">Largest weight</option>
+                <option value="weight-asc">Smallest weight</option>
+                <option value="value-asc">Smallest value</option>
+              </select>
+            )}
             <div className={portfolioStyles.refreshControls}>
               {positions.length > 0 && (
                 <select
@@ -401,6 +421,8 @@ export function Portfolio() {
           </div>
           {visible.length ? (
             <HoldingsTable
+              order={order}
+              onOrder={setOrder}
               positions={visible}
               allPositions={positions}
               state={state}
@@ -710,6 +732,8 @@ export function Portfolio() {
   );
 }
 function HoldingsTable({
+  order = "value",
+  onOrder,
   positions,
   allPositions,
   state,
@@ -717,6 +741,8 @@ function HoldingsTable({
   onEdit,
   onAddPurchase,
 }: {
+  order?: HoldingOrder;
+  onOrder?: (next: HoldingOrder) => void;
   positions: Position[];
   allPositions: Position[];
   state: ReturnType<typeof useWorkspaceData>;
@@ -728,7 +754,42 @@ function HoldingsTable({
   const selected = new Set(positions.map((p) => p.id));
   const rows = groupedLedgerRows(allPositions, q, model.invested, earnings)
     .filter((r) => r.lots.some((p) => selected.has(p.id)))
-    .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
+    .sort((a, b) => compareHolding(a, b, order));
+  const [sortKey, sortDirection] = sortParts(order);
+  const sortButton = (
+    field: HoldingKey,
+    label: string,
+    description?: string,
+  ) => {
+    const active = field === sortKey;
+    return (
+      <button
+        type="button"
+        data-sort-holding={field}
+        aria-label={description}
+        aria-pressed={description ? active : undefined}
+        onClick={() =>
+          onOrder?.(
+            active && field === order
+              ? field === "ticker"
+                ? "ticker-desc"
+                : `${field}-asc`
+              : field,
+          )
+        }
+      >
+        {label}
+        <span aria-hidden="true">
+          {active ? (sortDirection === "ascending" ? "↑" : "↓") : "↕"}
+        </span>
+      </button>
+    );
+  };
+  const column = (field: HoldingKey, label: string) => (
+    <th scope="col" aria-sort={field === sortKey ? sortDirection : undefined}>
+      {sortButton(field, label)}
+    </th>
+  );
   const purchaseDialog = useRef<HTMLDialogElement>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const activeHolding = rows.find((row) => row.groupKey === activeKey);
@@ -748,11 +809,23 @@ function HoldingsTable({
           </caption>
           <thead>
             <tr>
-              <th>Company / accumulation pace</th>
-              <th>Weight</th>
-              <th>Price</th>
-              <th>Market value</th>
-              <th>Unrealized return</th>
+              {column("ticker", "Company")}
+              {column("weight", "Weight")}
+              <th scope="col">Price</th>
+              {column("value", "Market value")}
+              <th
+                scope="col"
+                data-sorts-return=""
+                aria-sort={
+                  sortKey === "pnl" || sortKey === "returnPct"
+                    ? sortDirection
+                    : undefined
+                }
+              >
+                <span className="sr-only">Unrealized return</span>
+                {sortButton("returnPct", "%", "Sort by return percentage")}
+                {sortButton("pnl", "$", "Sort by dollar gain or loss")}
+              </th>
               <th>
                 <span className="sr-only">Manage purchases</span>
               </th>
@@ -764,6 +837,12 @@ function HoldingsTable({
                 cash = p.assetType === "cash",
                 quote = quotes.data[p.symbol]?.quote,
                 decision = cash ? null : state.pace(p.symbol),
+                followup = [
+                  holdingName(p.symbol, quotes.data[p.symbol]?.company?.name),
+                  row.lots.length > 1 ? row.lots.length + " purchases" : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
                 quantityDisplay =
                   row.quantity?.toLocaleString(undefined, {
                     maximumFractionDigits: 8,
@@ -796,12 +875,12 @@ function HoldingsTable({
                         <span>
                           <b>{p.symbol}</b>
                           <small>
-                            {quotes.data[p.symbol]?.company?.name ||
-                              "Open research"}
-                            {row.lots.length > 1
-                              ? ` · ${row.lots.length} purchases`
-                              : ""}
-                            <br />
+                            {followup && (
+                              <>
+                                {followup}
+                                <br />
+                              </>
+                            )}
                             {quantityDisplay}{" "}
                             {p.assetType === "crypto" ? "units" : "shares"} ·{" "}
                             {costDisplay}
@@ -819,6 +898,17 @@ function HoldingsTable({
                   </td>
                   <td data-label="Weight">
                     {cash ? "—" : percent(row.weight)}
+                    {!cash &&
+                      row.weight != null &&
+                      row.weight >= 0 &&
+                      row.weight <= 100 && (
+                        <span
+                          aria-hidden="true"
+                          className={composition.weightTrack}
+                        >
+                          <i style={{ width: row.weight + "%" }} />
+                        </span>
+                      )}
                   </td>
                   <td data-label="Price">
                     <strong>
@@ -851,19 +941,34 @@ function HoldingsTable({
                             : "green"
                       }
                     >
-                      {row.pnl != null
-                        ? row.returnPct == null
-                          ? amount(row.pnl)
-                          : `${amount(row.pnl)} · ${percent(row.returnPct, true)}`
-                        : !cash
-                          ? "Return unavailable"
-                          : "Cash balance"}
+                      {row.pnl != null ? (
+                        row.returnPct == null ? (
+                          amount(row.pnl)
+                        ) : (
+                          <>
+                            <strong className={composition.holdingReturn}>
+                              {percent(row.returnPct, true)}
+                            </strong>
+                            <span>{amount(row.pnl)}</span>
+                          </>
+                        )
+                      ) : !cash ? (
+                        "Return unavailable"
+                      ) : (
+                        "Cash balance"
+                      )}
                     </small>
-                    {row.note && (
-                      <small className="approved-holding-note">
-                        {row.note}
-                      </small>
-                    )}
+                    {row.note &&
+                      row.note !== "Price unavailable" &&
+                      !(
+                        row.note === "Older price" &&
+                        quote?.asOf &&
+                        quoteLabel(p.symbol, quote).startsWith("Older quote")
+                      ) && (
+                        <small className="approved-holding-note">
+                          {row.note}
+                        </small>
+                      )}
                   </td>
                   <td>
                     <div className={reference.rowActions}>
@@ -919,7 +1024,10 @@ function HoldingsTable({
           const p = row.position;
           const cash = p.assetType === "cash";
           const quote = quotes.data[p.symbol]?.quote;
-          const companyName = quotes.data[p.symbol]?.company?.name;
+          const companyName = holdingName(
+            p.symbol,
+            quotes.data[p.symbol]?.company?.name,
+          );
           const quoteStamp =
             !cash && quote?.asOf
               ? quoteLabel(p.symbol, quote).replace(/ (AM|PM)\b/g, "\u00a0$1")
@@ -927,7 +1035,9 @@ function HoldingsTable({
           const showNote =
             row.note &&
             !(
-              row.note === "Older price" && quoteStamp.startsWith("Older quote")
+              (row.note === "Older price" &&
+                quoteStamp.startsWith("Older quote")) ||
+              (row.note === "Price unavailable" && !quote?.price)
             );
           const quantity = row.quantity?.toLocaleString(undefined, {
             maximumFractionDigits: 8,
@@ -1160,4 +1270,43 @@ function HoldingsTable({
       </dialog>
     </>
   );
+}
+
+type HoldingKey = "ticker" | "weight" | "value" | "returnPct" | "pnl";
+type HoldingOrder =
+  | HoldingKey
+  | "ticker-desc"
+  | `${Exclude<HoldingKey, "ticker">}-asc`;
+type HoldingRow = ReturnType<typeof groupedLedgerRows>[number];
+
+function sortParts(
+  order: HoldingOrder,
+): [HoldingKey, "ascending" | "descending"] {
+  const key = order.split("-")[0] as HoldingKey;
+  return [
+    key,
+    order === "ticker" || order.endsWith("-asc") ? "ascending" : "descending",
+  ];
+}
+
+// Always leave missing values last, including losses below zero. Sorting
+// changes the presentation of grouped positions only, never a purchase lot.
+function compareHolding(a: HoldingRow, b: HoldingRow, order: HoldingOrder) {
+  const [key, direction] = sortParts(order);
+  const multiplier = direction === "ascending" ? 1 : -1;
+  const byName = () => a.position.symbol.localeCompare(b.position.symbol, "en");
+  if (key === "ticker") return multiplier * byName();
+  const left =
+    key === "weight" && a.position.assetType === "cash" ? null : a[key];
+  const right =
+    key === "weight" && b.position.assetType === "cash" ? null : b[key];
+  if (left === right) return byName();
+  if (left == null) return 1;
+  if (right == null) return -1;
+  return (left - right) * multiplier;
+}
+
+function holdingName(symbol: string, name?: string | null) {
+  const text = name?.trim();
+  return text && text.toUpperCase() !== symbol.toUpperCase() ? text : null;
 }

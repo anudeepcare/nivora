@@ -357,10 +357,10 @@ export default function FinancialPicture({
                   </figure>
                 )}
               </div>
-              <section className={layout.statementCard}>
+              <details className={layout.statementCard} data-financial-fold>
+                <summary>Statement snapshot</summary>
                 <header className="section-head">
                   <div>
-                    <h3>Statements</h3>
                     <p>
                       {dateLabel(p.end)} · {p.currency}
                     </p>
@@ -398,7 +398,7 @@ export default function FinancialPicture({
                     </div>
                   ))}
                 </dl>
-              </section>
+              </details>
             </aside>
           </div>
           <div className="financial-detail-groups">
@@ -471,7 +471,11 @@ export default function FinancialPicture({
           Choose another period.
         </Empty>
       )}
-      <FinancialDetailTable research={r} />
+      <FinancialDetailTable
+        research={r}
+        scope={scope}
+        onScopeChange={setScope}
+      />
     </section>
   );
 }

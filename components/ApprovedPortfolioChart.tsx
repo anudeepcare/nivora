@@ -350,11 +350,6 @@ export default function ApprovedPortfolioChart({
             <strong className={styles.axisLabel}>
               {showBenchmarks ? "Holdings vs. SPY & QQQ" : "Price change"}
             </strong>
-            <span>
-              {chart.points.length > 1
-                ? `${dateLabel(chart.points[0].time)} – ${dateLabel(chart.points.at(-1)!.time)}`
-                : ""}
-            </span>
           </div>
           <div
             className={styles.periods}
@@ -415,7 +410,7 @@ export default function ApprovedPortfolioChart({
                 <div key={b.symbol} data-benchmark={b.symbol}>
                   <span>
                     {b.symbol === "HOLDINGS"
-                      ? "Current holdings at past prices"
+                      ? "Holdings"
                       : b.symbol === "SPY"
                         ? "S&P 500 · SPY"
                         : "Nasdaq-100 · QQQ"}
@@ -426,7 +421,7 @@ export default function ApprovedPortfolioChart({
                   </strong>
                   <small>
                     {amount(point.value, "USD")}
-                    {b.symbol !== "HOLDINGS" ? " rebased" : " basket"}
+                    {b.symbol !== "HOLDINGS" ? " rebased" : ""}
                   </small>
                 </div>
               );
@@ -439,10 +434,7 @@ export default function ApprovedPortfolioChart({
               ))}
             </aside>
           )}
-          <p>
-            {dateLabel((selectedPoint ?? chart.points.at(-1)!).time)} ·{" "}
-            {selectedPoint ? "Selected observation" : "Latest observation"}
-          </p>
+          {selectedPoint && <p>{dateLabel(selectedPoint.time)} · Selected</p>}
         </div>
       )}
       {!compact && showBenchmarks && chart.points.length > 1 && (
@@ -879,15 +871,15 @@ export default function ApprovedPortfolioChart({
               {gaps.length > 0 && (
                 <span className={styles.mobileGap}>{gaps.join(" · ")}</span>
               )}
-              {!loading && overlays.length < 2 && (
+              {!loading && showBenchmarks && overlays.length < 2 && (
                 <>
                   {" "}
                   {["SPY", "QQQ"]
                     .filter(
                       (symbol) => !overlays.some((b) => b.symbol === symbol),
                     )
-                    .join(" / ")}
-                  : matching closes unavailable.
+                    .join(" / ")}{" "}
+                  · no matching closes
                 </>
               )}{" "}
             </p>
@@ -930,14 +922,13 @@ export default function ApprovedPortfolioChart({
         <section className={styles.drivers} aria-label="Holdings price drivers">
           <header>
             <strong>What moved the basket</strong>
-            <span>
-              {dateLabel(chart.points[0].time)} – {dateLabel(focus.time)}
-            </span>
+            {(selectedPoint || !compact) && (
+              <span>
+                {dateLabel(chart.points[0].time)} – {dateLabel(focus.time)}
+              </span>
+            )}
           </header>
-          <p>
-            Price impact at current quantities
-            {chart.complete ? "" : " · partial coverage"}
-          </p>
+          {!chart.complete && <p>Partial coverage</p>}
           <ul>
             {(showDrivers ? drivers : drivers.slice(0, 3)).map((row) => (
               <li key={row.symbol}>

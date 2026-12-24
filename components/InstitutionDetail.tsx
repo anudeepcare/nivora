@@ -1,4 +1,5 @@
 "use client";
+import { Help } from "./Ui";
 import { useState } from "react";
 import { useResource } from "./Session";
 
@@ -23,6 +24,7 @@ export default function InstitutionDetail({ cik }: { cik: string }) {
     900000,
   );
   const d = r.data?.data as Record<string, unknown> | null;
+  const rows = institutionRows(d, history);
   return (
     <div>
       <div role="group" aria-label="Institution evidence">
@@ -58,72 +60,83 @@ export default function InstitutionDetail({ cik }: { cik: string }) {
         </p>
       ) : (
         <>
-          <h4>{String(d?.displayName ?? "Reported institution")}</h4>
-          <p>
-            Long US-listed equity filings, not total firm assets or investment
-            returns. Shorts, futures, non-US holdings and option notional are
-            excluded. {r.data?.isPreview ? "Limited subscription preview." : ""}
-          </p>
+          <div className="number-first-title">
+            <h4>{String(d?.displayName ?? "Reported institution")}</h4>
+            <Help label="Institution filings">
+              <p>
+                Long US-listed equity filings, not total firm assets or
+                investment returns. Shorts, futures, non-US holdings and option
+                notional are excluded.
+              </p>
+              {!history && (
+                <p>
+                  Latest available filing: quarter ended{" "}
+                  {String(d?.latestReportDate ?? "not supplied")}. This may
+                  differ from the selected activist quarter and may still be
+                  filing. The total includes exited positions.
+                </p>
+              )}
+              <p>
+                Quarterly changes require comparable filings. Estimated flow
+                uses quarter-end snapshots. Price moves also affect equity
+                value.
+              </p>
+              <p>Retrieved {r.data?.retrievedAt}.</p>
+            </Help>
+          </div>
+          {r.data?.isPreview && <p>Limited subscription preview.</p>}
           {!history && (
             <p>
-              Latest available filing: quarter ended{" "}
-              {String(d?.latestReportDate ?? "not supplied")}. This may differ
-              from the selected activist quarter and may still be filing.{" "}
-              {r.data?.returnedCount ?? 0} returned holdings from offset{" "}
-              {page.offset}; {String(d?.holdingsCount ?? "unknown")} total rows
-              including exited positions. No complete portfolio is implied by
-              this page.
+              Quarter ended {String(d?.latestReportDate ?? "not supplied")} ·{" "}
+              {(r.data?.returnedCount ?? 0) > 0
+                ? `${page.offset + 1}–${page.offset + (r.data?.returnedCount ?? 0)}`
+                : "0"}{" "}
+              of {String(d?.holdingsCount ?? "unknown")} rows
             </p>
           )}
           <IntelligenceTable
             title={
               history ? "Institution filing history" : "Institution holdings"
             }
-            rows={institutionRows(d, history)}
+            rows={rows.map((row) => (history ? row : { ...row, date: null }))}
           />
-          {!history && !r.data?.isPreview && (
-            <nav aria-label="Institution holdings pages">
-              <button
-                className="btn"
-                disabled={page.offset === 0}
-                onClick={() =>
-                  setPage({
-                    offset: Math.max(0, page.offset - 50),
-                    reportDate: String(d?.latestReportDate ?? ""),
-                  })
-                }
-              >
-                Previous holdings
-              </button>
-              <button
-                className="btn"
-                disabled={!r.data?.canNext}
-                onClick={() =>
-                  setPage({
-                    offset: page.offset + 50,
-                    reportDate: String(d?.latestReportDate ?? ""),
-                  })
-                }
-              >
-                Next holdings
-              </button>
-              {page.offset === 1000 && (
-                <p>
-                  Interactive limit reached; this view does not include all
-                  holdings.
-                </p>
-              )}
-            </nav>
-          )}
-          <details>
-            <summary>Source & comparison basis</summary>
-            <p>
-              Institutional 13F records. Quarter-over-quarter changes are shown
-              only for comparable filings. Estimated flow uses quarter-end
-              snapshots, not reported cash transactions; changes in equity value
-              also include price moves. Retrieved {r.data?.retrievedAt}.
-            </p>
-          </details>
+          {!rows.length && <p role="status">No filing rows returned.</p>}
+          {!history &&
+            !r.data?.isPreview &&
+            (page.offset > 0 || r.data?.canNext) && (
+              <nav aria-label="Institution holdings pages">
+                <button
+                  className="btn"
+                  disabled={page.offset === 0}
+                  onClick={() =>
+                    setPage({
+                      offset: Math.max(0, page.offset - 50),
+                      reportDate: String(d?.latestReportDate ?? ""),
+                    })
+                  }
+                >
+                  Previous holdings
+                </button>
+                <button
+                  className="btn"
+                  disabled={!r.data?.canNext}
+                  onClick={() =>
+                    setPage({
+                      offset: page.offset + 50,
+                      reportDate: String(d?.latestReportDate ?? ""),
+                    })
+                  }
+                >
+                  Next holdings
+                </button>
+                {page.offset === 1000 && (
+                  <p>
+                    Interactive limit reached; this view does not include all
+                    holdings.
+                  </p>
+                )}
+              </nav>
+            )}
         </>
       )}
     </div>

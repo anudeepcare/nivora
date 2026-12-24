@@ -1,10 +1,14 @@
-# AURYN Web and PWA · R80
+# AURYN Web and PWA · R81
 
-Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r80`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
+Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r81`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
+
+## Private build
+
+The [review and test results](verification/r81/README.md), [route matrix](verification/r81/routes.csv), [file changes](verification/r81/changes.tsv) and [stock checks](verification/r81/stocks.json) describe this release. No external hosting is needed. Verify the extracted files before installing packages with `shasum -a 256 -c R81-SHA256.txt` on macOS or `sha256sum -c R81-SHA256.txt` on Linux.
 
 ## See the new workspace
 
-Open [the before and after gallery](verification/r80/screens.html) after extracting the ZIP. Start with the expanded quote, the holder list and the shared Overview and Valuation status. Choose Previous, Current or Compare to inspect the same example at the same width. The captures use local demo data. An isolated test copy supplies additional illustrative observations and positions.
+Open [the before and after gallery](verification/r81/screens.html) after extracting the ZIP. Start with Holdings, Research layout and rotation, or Portfolio filter and sort. The stock audit below the gallery shows the 50 archived observations. Choose Previous, Current or Compare to inspect the same example at the same width. The captures use local demo data. An isolated test copy supplies additional illustrative observations and positions.
 
 The company summary shows the range once. The marker and distance from the high share the same completed daily prices. Use the arrow for other available facts and the information icons for calculation details, assumptions and dates. The main research rail uses a stronger selection fill than local filters. Account comparisons, custom watchlist conditions and research notes remain available on demand.
 
@@ -43,10 +47,11 @@ npm run typecheck
 npm run build
 npm run test:api
 node scripts/verify-r74-archive.mjs
+node --experimental-strip-types scripts/verify-r81.mjs
 node --experimental-transform-types scripts/check-r74-coverage.mjs
 ```
 
-The [verification report](verification/r80/README.md) distinguishes sample data, archived observations, browser checks and live services. To measure current coverage, use an authorized server with `EODHD_API_KEY` and `SENTISENSE_API_KEY` in a private, uncommitted `.env.local` file. These two optional live checks consume provider credits. The first checks the five specified identifiers individually. The second uses all 50 archived symbols.
+The [verification report](verification/r81/README.md) distinguishes sample data, archived observations, browser checks and live services. To measure current coverage, use an authorized server with `EODHD_API_KEY` and `SENTISENSE_API_KEY` in a private, uncommitted `.env.local` file. These two optional live checks consume provider credits. The first checks the five specified identifiers individually. The second uses all 50 archived symbols.
 
 ```sh
 node --experimental-transform-types --env-file=.env.local scripts/check-r74-coverage.mjs --live SOFI IREN NBIS FPS FOS

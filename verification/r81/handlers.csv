@@ -1,0 +1,98 @@
+Route pattern,Methods (source),Source file,Review
+/api/access,GET,app/api/access/route.ts,Static inventory
+/api/access/visit,POST,app/api/access/visit/route.ts,Static inventory
+/api/account-balances,"GET, POST",app/api/account-balances/route.ts,Static inventory
+/api/account-deletion,"GET, POST",app/api/account-deletion/route.ts,Static inventory
+/api/account-history/jobs,"POST, GET",app/api/account-history/jobs/route.ts,Static inventory
+/api/account-history,POST,app/api/account-history/route.ts,Static inventory
+/api/alerts,"GET, POST",app/api/alerts/route.ts,Static inventory
+/api/alternative-indexes,GET,app/api/alternative-indexes/route.ts,Static inventory
+/api/analyst/[symbol],"GET, POST",app/api/analyst/[symbol]/route.ts,Static inventory
+/api/analyst-market-activity,GET,app/api/analyst-market-activity/route.ts,Static inventory
+/api/analyst-person,GET,app/api/analyst-person/route.ts,Static inventory
+/api/ask/[symbol],POST,app/api/ask/[symbol]/route.ts,Static inventory
+/api/auth/providers,GET,app/api/auth/providers/route.ts,Static inventory
+/api/auth/recovery,"GET, POST",app/api/auth/recovery/route.ts,Static inventory
+/api/billing,"GET, POST",app/api/billing/route.ts,Static inventory
+/api/billing/webhook,POST,app/api/billing/webhook/route.ts,Static inventory
+/api/chart/[symbol],GET,app/api/chart/[symbol]/route.ts,Static inventory
+/api/company-data,GET,app/api/company-data/route.ts,Static inventory
+/api/company-products,GET,app/api/company-products/route.ts,Static inventory
+/api/congress,GET,app/api/congress/route.ts,Static inventory
+/api/corporate-calendar,GET,app/api/corporate-calendar/route.ts,Static inventory
+/api/daily-radar,"GET, POST",app/api/daily-radar/route.ts,Static inventory
+/api/documents,"GET, POST",app/api/documents/route.ts,Static inventory
+/api/earnings-analysis,GET,app/api/earnings-analysis/route.ts,Static inventory
+/api/enrichment/[symbol],GET,app/api/enrichment/[symbol]/route.ts,Static inventory
+/api/entity-metric-breakdown/[symbol],GET,app/api/entity-metric-breakdown/[symbol]/route.ts,Static inventory
+/api/entity-metric-history/[symbol],GET,app/api/entity-metric-history/[symbol]/route.ts,Static inventory
+/api/environment,GET,app/api/environment/route.ts,Static inventory
+/api/etf-aggregate-evidence,GET,app/api/etf-aggregate-evidence/route.ts,Static inventory
+/api/etf-screener,POST,app/api/etf-screener/route.ts,Static inventory
+/api/filings,GET,app/api/filings/route.ts,Static inventory
+/api/global-earnings,GET,app/api/global-earnings/route.ts,Static inventory
+/api/home-feed,GET,app/api/home-feed/route.ts,Static inventory
+/api/institution/[cik],GET,app/api/institution/[cik]/route.ts,Static inventory
+/api/institution-directory,GET,app/api/institution-directory/route.ts,Static inventory
+/api/institution-quarterly,GET,app/api/institution-quarterly/route.ts,Static inventory
+/api/institutional-activists,GET,app/api/institutional-activists/route.ts,Static inventory
+/api/institutional-flows,GET,app/api/institutional-flows/route.ts,Static inventory
+/api/intelligence/[symbol],GET,app/api/intelligence/[symbol]/route.ts,Static inventory
+/api/jobs/notifications,POST,app/api/jobs/notifications/route.ts,Static inventory
+/api/jobs,GET,app/api/jobs/route.ts,Static inventory
+/api/jobs/theses,GET,app/api/jobs/theses/route.ts,Static inventory
+/api/logos,GET,app/api/logos/route.ts,Static inventory
+/api/market-cap/[symbol],GET,app/api/market-cap/[symbol]/route.ts,Static inventory
+/api/market-context,GET,app/api/market-context/route.ts,Static inventory
+/api/market-insider,GET,app/api/market-insider/route.ts,Static inventory
+/api/market-insights,GET,app/api/market-insights/route.ts,Static inventory
+/api/market-mood,GET,app/api/market-mood/route.ts,Static inventory
+/api/market-summary,GET,app/api/market-summary/route.ts,Static inventory
+/api/market-trackers,GET,app/api/market-trackers/route.ts,Static inventory
+/api/market-workspace/[symbol],"GET, POST",app/api/market-workspace/[symbol]/route.ts,Static inventory
+/api/news,GET,app/api/news/route.ts,Static inventory
+/api/note-history,GET,app/api/note-history/route.ts,Static inventory
+/api/notifications,"GET, POST",app/api/notifications/route.ts,Static inventory
+/api/observations,"GET, POST",app/api/observations/route.ts,Static inventory
+/api/options/[symbol]/flow,GET,app/api/options/[symbol]/flow/route.ts,Static inventory
+/api/options/[symbol],GET,app/api/options/[symbol]/route.ts,Static inventory
+/api/options-overview,GET,app/api/options-overview/route.ts,Static inventory
+/api/owner/access,"GET, POST",app/api/owner/access/route.ts,Static inventory
+/api/owner/accounts,GET,app/api/owner/accounts/route.ts,Static inventory
+/api/owner/handbook,GET,app/api/owner/handbook/route.ts,Static inventory
+/api/owner/validation,"GET, POST",app/api/owner/validation/route.ts,Static inventory
+/api/pace-record,"GET, POST",app/api/pace-record/route.ts,Static inventory
+/api/pace-scan,GET,app/api/pace-scan/route.ts,Static inventory
+/api/paper-plans,"GET, POST",app/api/paper-plans/route.ts,Static inventory
+/api/paper-status,GET,app/api/paper-status/route.ts,Static inventory
+/api/politician-activity,GET,app/api/politician-activity/route.ts,Static inventory
+/api/politician-members,GET,app/api/politician-members/route.ts,Static inventory
+/api/portfolio-import,POST,app/api/portfolio-import/route.ts,Static inventory
+/api/price-stream,GET,app/api/price-stream/route.ts,Static inventory
+/api/product-app-history,GET,app/api/product-app-history/route.ts,Static inventory
+/api/product-entities,GET,app/api/product-entities/route.ts,Static inventory
+/api/provider-rating,GET,app/api/provider-rating/route.ts,Static inventory
+/api/provider-status,GET,app/api/provider-status/route.ts,Static inventory
+/api/publication-search,POST,app/api/publication-search/route.ts,Static inventory
+/api/publications/[symbol],GET,app/api/publications/[symbol]/route.ts,Static inventory
+/api/quotes,GET,app/api/quotes/route.ts,Static inventory
+/api/research/[symbol],GET,app/api/research/[symbol]/route.ts,Static inventory
+/api/research-context/[symbol],GET,app/api/research-context/[symbol]/route.ts,Static inventory
+/api/research-coverage,GET,app/api/research-coverage/route.ts,Static inventory
+/api/research-evidence/[symbol],GET,app/api/research-evidence/[symbol]/route.ts,Static inventory
+/api/screener-catalog,GET,app/api/screener-catalog/route.ts,Static inventory
+/api/search,GET,app/api/search/route.ts,Static inventory
+/api/sector-performance,GET,app/api/sector-performance/route.ts,Static inventory
+/api/stock-insights,GET,app/api/stock-insights/route.ts,Static inventory
+/api/stock-screener,POST,app/api/stock-screener/route.ts,Static inventory
+/api/stock-sentiment/[symbol],GET,app/api/stock-sentiment/[symbol]/route.ts,Static inventory
+/api/stories/[symbol]/[id],GET,app/api/stories/[symbol]/[id]/route.ts,Static inventory
+/api/support,"POST, GET, PATCH",app/api/support/route.ts,Static inventory
+/api/thesis-monitor,POST,app/api/thesis-monitor/route.ts,Static inventory
+/api/transactions,"GET, POST",app/api/transactions/route.ts,Static inventory
+/api/us-macro,GET,app/api/us-macro/route.ts,Static inventory
+/api/valuation/[symbol],GET,app/api/valuation/[symbol]/route.ts,Static inventory
+/api/workspace,"GET, POST",app/api/workspace/route.ts,Static inventory
+/auth/callback,GET,app/auth/callback/route.ts,Static inventory
+/auth/confirm,GET,app/auth/confirm/route.ts,Static inventory
+/staging.webmanifest,GET,app/staging.webmanifest/route.ts,Static inventory

@@ -1540,7 +1540,7 @@
 .askSlot {
   display: none;
 }
-@media (min-width: 1160px) {
+@media (min-width: 768px) {
   .askSlot:not(:empty) {
     display: inline-flex;
     flex: none;
@@ -1553,5 +1553,62 @@
     :global(.studio-library)
     :global(.studio-search-lead) {
     display: none;
+  }
+}
+
+/* In tablet and landscape layouts keep Ask beside search, outside the
+   chart and Pace surface. Respect both notches when the phone rotates. */
+@media (min-width: 768px) and (max-width: 1159px) {
+  :global(#auryn-app)
+    .shell[data-shell][data-rail][data-edition]
+    > .header:first-of-type {
+    width: 100%;
+    gap: 6px;
+    padding-inline: max(12px, env(safe-area-inset-left, 0px))
+      max(12px, env(safe-area-inset-right, 0px));
+    & .nav {
+      gap: 2px;
+    }
+    & .nav a {
+      font-size: max(13px, 0.8125rem);
+      padding-inline: 7px;
+      min-height: 44px;
+    }
+    & .askSlot button {
+      min-height: 44px;
+      padding: 0 12px;
+    }
+  }
+  @media (max-width: 979px) {
+    :global(#auryn-app)
+      .shell[data-shell][data-rail][data-edition]
+      > .header:first-of-type {
+      & .brand span {
+        display: none;
+      }
+      & .brand {
+        gap: 0;
+        min-width: 36px;
+        padding-inline: 0;
+      }
+      & .askSlot button {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        justify-content: center;
+        gap: 0;
+        font-size: 0;
+      }
+      & .askSlot button span {
+        font-size: 22px;
+      }
+    }
+  }
+}
+@media (orientation: landscape) and (min-width: 768px) and (max-height: 540px) {
+  :global(#auryn-app) .shell[data-shell][data-rail][data-edition] main.content {
+    padding-inline: max(14px, env(safe-area-inset-left, 0px))
+      max(14px, env(safe-area-inset-right, 0px)) !important;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }

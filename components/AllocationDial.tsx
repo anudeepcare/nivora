@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { percent } from "@/lib/format";
+import { amount, percent } from "@/lib/format";
 const shades = [
   "var(--portfolio-basket)",
   "var(--portfolio-spy)",
@@ -10,13 +10,14 @@ const shades = [
 export default function AllocationDial({
   items,
 }: {
-  items: ReadonlyArray<{ symbol: string; weight: number }>;
+  items: ReadonlyArray<{ symbol: string; weight: number; value: number }>;
 }) {
   const [picked, choose] = useState<string | null>(null);
   const slices = items.slice(0, 3);
   if (items.length > 3)
     slices.push({
       symbol: "Other holdings",
+      value: items.slice(3).reduce((sum, x) => sum + x.value, 0),
       weight: items.slice(3).reduce((sum, x) => sum + x.weight, 0),
     });
   const index = Math.max(
@@ -64,18 +65,23 @@ export default function AllocationDial({
         >
           {current.symbol}
         </text>
-        <text x="80" y="99" textAnchor="middle" fontWeight="650" fontSize="22">
-          {percent(current.weight)}
+        <text x="80" y="99" textAnchor="middle" fontWeight="650" fontSize="17">
+          {amount(current.value, "USD", true)}
         </text>
       </svg>
       <div>
-        <span>Share of priced holdings</span>
         <div className="dial-keys" role="group" aria-label="Inspect allocation">
           {slices.map((x, i) => (
             <button
               key={x.symbol}
               type="button"
-              aria-label={x.symbol + " " + percent(x.weight)}
+              aria-label={
+                x.symbol +
+                " " +
+                percent(x.weight) +
+                ", " +
+                amount(x.value, "USD")
+              }
               aria-pressed={index === i}
               onClick={() => choose(x.symbol)}
             >

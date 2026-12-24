@@ -1,7 +1,10 @@
 "use client";
+import { ArrowUpRight } from "lucide-react";
 import { Help } from "./Ui";
 import {
   ScreenAmount,
+  ResultOrder,
+  orderResults,
   ScreenerRows,
   compactAmount,
   exactAmount,
@@ -52,17 +55,27 @@ function compactStock(row: ScreenRow, screen: ScreenInput): CompactRow {
   const metric = (field: ScreenField) => {
     switch (field) {
       case "PRICE":
-        return { label: "Price", value: compactAmount(row.currentPrice) };
+        return {
+          label: "Price",
+          detailLabel: "Price · quote units",
+          value: compactAmount(row.currentPrice),
+        };
       case "MARKET_CAP":
         return {
           label: "Market cap",
+          detailLabel: "Market cap · USD",
           value: compactAmount(row.marketCap, "$"),
         };
       case "ANALYST_COUNT":
-        return { label: "Analysts", value: compactAmount(row.analystCount) };
+        return {
+          label: "Analysts",
+          detailLabel: "Rating analysts",
+          value: compactAmount(row.analystCount),
+        };
       case "ANALYST_TARGET_UPSIDE_PCT":
         return {
           label: "Est. upside",
+          detailLabel: "Est. target upside",
           value: percent(row.analystTargetUpsidePct),
         };
       case "RETURN_1Y":
@@ -72,7 +85,11 @@ function compactStock(row: ScreenRow, screen: ScreenInput): CompactRow {
           direction: direction(row.return1Y),
         };
       case "VOLATILITY_30D":
-        return { label: "30D vol.", value: percent(row.volatility30D) };
+        return {
+          label: "30D vol.",
+          detailLabel: "30D volatility",
+          value: percent(row.volatility30D),
+        };
     }
   };
   const second = screen.second?.field;
@@ -84,6 +101,7 @@ function compactStock(row: ScreenRow, screen: ScreenInput): CompactRow {
         ? metric(second)
         : {
             label: "Day",
+            detailLabel: "Day change",
             value: percent(row.changePercent),
             direction: direction(row.changePercent),
           },
@@ -164,6 +182,7 @@ export default function StockScreener({
       op: "GTE",
     },
   ];
+  const [order, setOrder] = useState("");
   const run = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy || preview) return;
@@ -195,6 +214,7 @@ export default function StockScreener({
     setError("");
     setResult(null);
     setPage(0);
+    setOrder("");
     try {
       setResult(await api<Result>("stock-screener", input));
     } catch (e) {
@@ -215,7 +235,18 @@ export default function StockScreener({
           secondOp !== result.screen.second?.op ||
           secondThreshold.trim() === "" ||
           Number(secondThreshold) !== result.screen.second?.value)));
-  const rows = result?.results.slice(page * 25, (page + 1) * 25) ?? [],
+  const options = {
+    Ticker: (r: ScreenRow) => r.ticker,
+    Price: (r: ScreenRow) => r.currentPrice,
+    "Day change": (r: ScreenRow) => r.changePercent,
+    "Market cap": (r: ScreenRow) => r.marketCap,
+    Analysts: (r: ScreenRow) => r.analystCount,
+    "Est. upside": (r: ScreenRow) => r.analystTargetUpsidePct,
+    "1Y return": (r: ScreenRow) => r.return1Y,
+    "30D volatility": (r: ScreenRow) => r.volatility30D,
+  };
+  const sortedRows = orderResults(result?.results ?? [], order, options);
+  const rows = sortedRows.slice(page * 25, (page + 1) * 25),
     pages = Math.max(1, Math.ceil((result?.results.length ?? 0) / 25));
   const breadth = result?.results.reduce(
     (a, r) => {
@@ -245,7 +276,7 @@ export default function StockScreener({
         <Help label="Screen coverage and sorting">
           <p>
             Each tracked stock must meet every condition. Missing measurements
-            exclude a stock. The first measurement sets the sort order.
+            exclude a stock. The first measurement sets the initial order.
           </p>
           {result && (
             <p>
@@ -443,8 +474,10 @@ export default function StockScreener({
                 {result.screen.second.value}
               </>
             )}
-            {" · "}
-            {result.screen.op === "GTE" ? "High to low" : "Low to high"}
+            {!order &&
+              (result.screen.op === "GTE"
+                ? " · High to low"
+                : " · Low to high")}
           </p>
           <p className="small muted">
             Delayed prices · Analyst upside is an estimate.
@@ -457,7 +490,6 @@ export default function StockScreener({
                 aria-label="Returned-set day changes"
               >
                 <div>
-                  <h3>Returned-set day changes</h3>
                   <div
                     className={ui.breadthBar}
                     role="img"
@@ -531,6 +563,16 @@ export default function StockScreener({
               </section>
             </details>
           )}
+          {result.results.length > 1 && (
+            <ResultOrder
+              options={Object.keys(options)}
+              order={order}
+              onChange={(value) => {
+                setOrder(value);
+                setPage(0);
+              }}
+            />
+          )}
           {pages > 1 && (
             <nav className={s.pagination} aria-label="Screen result pages">
               <button disabled={page === 0} onClick={() => setPage(page - 1)}>
@@ -562,10 +604,7 @@ export default function StockScreener({
                 aria-label="Stock screener results"
               >
                 <table className={`${s.table} ${ui.table}`}>
-                  <caption>
-                    Returned stock observations · {result.results.length} of{" "}
-                    {result.matched} matches
-                  </caption>
+                  <caption>Stock observations</caption>
                   <thead>
                     <tr>
                       <th>Stock</th>
@@ -586,7 +625,8 @@ export default function StockScreener({
                           <Link
                             href={`/research/${encodeURIComponent(r.ticker)}`}
                           >
-                            {r.ticker} ↗
+                            {r.ticker}{" "}
+                            <ArrowUpRight size={14} aria-hidden="true" />
                           </Link>
                         </th>
                         <td>{value(r.currentPrice)}</td>

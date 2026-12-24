@@ -35,15 +35,9 @@ export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
           : "Reported call and put positions"}
       </h4>
       <p>
-        Quarter ended {d.reportDate}.{" "}
-        {d.isPreview ? "Limited subscription preview. " : ""}
-        {d.rows.length} usable rows from {d.returnedCount} returned; {d.omitted}{" "}
-        invalid or duplicate rows omitted.
-      </p>
-      <p>
-        Quarterly 13F disclosures, not live trades, contract volume or a
-        buy/sell signal. Position values are reported exposure, not option
-        premiums. Hedges and short positions are not resolved here.
+        Quarter ended {d.reportDate} · {d.rows.length} of {d.returnedCount} rows
+        {d.omitted > 0 && ` · ${d.omitted} omitted`}
+        {d.isPreview && " · Limited subscription preview"}
       </p>
       <IntelligenceTable
         title={
@@ -53,7 +47,7 @@ export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
         }
         rows={rows.map((x) => ({
           label: x.ticker,
-          date: d.reportDate,
+          date: null,
           href: null,
           cells: [
             { label: "Company", value: x.companyName || "Not supplied" },
@@ -101,8 +95,11 @@ export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
       <details>
         <summary>Source and coverage</summary>
         <p>
-          SEC 13F records. The latest non-pending quarter actually returned by
-          the source is selected. The dataset does not echo its quarter; the
+          Quarterly 13F disclosures, not live trades or contract volume. Values
+          are reported exposure, not option premiums. Short positions and hedges
+          are unresolved. Invalid and duplicate rows are omitted. SEC 13F
+          records. The latest non-pending quarter actually returned by the
+          source is selected. The dataset does not echo its quarter; the
           displayed date is the validated request date. Source pages are not
           supported: these controls page only the returned dataset, not an
           exhaustive ownership census. Retrieved {d.retrievedAt}. Loaded results

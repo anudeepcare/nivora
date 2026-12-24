@@ -1,6 +1,8 @@
 "use client";
 import {
   ScreenAmount,
+  ResultOrder,
+  orderResults,
   ScreenerRows,
   compactAmount,
   exactAmount,
@@ -40,12 +42,17 @@ function compactFund(row: EtfRow, screen: EtfInput): CompactRow {
           value: row.expenseRatio == null ? "—" : number(row.expenseRatio, "%"),
         };
       case "MARKET_CAP":
-        return { label: "Assets", value: compactAmount(row.marketCap, "$") };
+        return {
+          label: "Assets",
+          detailLabel: "Assets · USD",
+          value: compactAmount(row.marketCap, "$"),
+        };
       case "HOLDINGS_COUNT":
         return { label: "Holdings", value: compactAmount(row.holdingsCount) };
       case "WEIGHT_COVERED_PCT":
         return {
           label: "Coverage",
+          detailLabel: "Weight covered",
           value:
             row.weightCoveredPct == null
               ? "—"
@@ -102,6 +109,7 @@ export default function EtfScreener() {
       useState<EtfInput["field"]>("WEIGHT_COVERED_PCT"),
     [secondOp, setSecondOp] = useState<"GTE" | "LTE">("GTE"),
     [secondThreshold, setSecondThreshold] = useState("");
+  const [order, setOrder] = useState("");
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
@@ -132,6 +140,7 @@ export default function EtfScreener() {
     setError("");
     setResult(null);
     setPage(0);
+    setOrder("");
     try {
       setResult(await api<Result>("etf-screener", input));
     } catch (e) {
@@ -152,14 +161,19 @@ export default function EtfScreener() {
           secondOp !== result.screen.second?.op ||
           !secondThreshold.trim() ||
           Number(secondThreshold) !== result.screen.second?.value)));
-  const rows = result?.results.slice(page * 25, (page + 1) * 25) ?? [];
+  const options = {
+    Ticker: (r: EtfRow) => r.ticker,
+    Assets: (r: EtfRow) => r.marketCap,
+    "Annual fee": (r: EtfRow) => r.expenseRatio,
+    Holdings: (r: EtfRow) => r.holdingsCount,
+    Coverage: (r: EtfRow) => r.weightCoveredPct,
+  };
+  const sortedRows = orderResults(result?.results ?? [], order, options);
+  const rows = sortedRows.slice(page * 25, (page + 1) * 25);
   return (
     <section className={s.root} aria-label="ETF screener">
       <header>
         <h2>ETF screener</h2>
-        <p>
-          Filter tracked funds by size, annual cost, holdings or data coverage.
-        </p>
       </header>
       <ScreenerCatalog universe="ETF" />
       <form onSubmit={run}>
@@ -279,8 +293,7 @@ export default function EtfScreener() {
         </div>
       </form>
       <p className={s.note}>
-        For expense ratios, 0.09 means 0.09%. All conditions must match. Results
-        sort by the first metric.
+        For expense ratios, 0.09 means 0.09%. All filters apply.
       </p>
       {edited && (
         <p role="status">
@@ -305,9 +318,17 @@ export default function EtfScreener() {
             )}
             .
           </p>
-          <p className={s.note}>
-            ETF snapshot prices are delayed. Each date marks the snapshot time.
-          </p>
+          <p className={s.note}>ETF snapshot prices · Delayed</p>
+          {result.results.length > 1 && (
+            <ResultOrder
+              options={Object.keys(options)}
+              order={order}
+              onChange={(value) => {
+                setOrder(value);
+                setPage(0);
+              }}
+            />
+          )}
           {result.results.length === 0 ? (
             <p>
               No matching funds in this response. Missing fields may exclude
@@ -403,9 +424,9 @@ export default function EtfScreener() {
       <details>
         <summary>Source and limitations</summary>
         <p className={s.note}>
-          SentiSense covers tracked funds with data for each filter. Limited
-          results show the total match count. Snapshots refresh roughly every 20
-          minutes during the session. Exact quote times are unavailable.
+          Only funds with data for every filter qualify. Limited results show
+          the total match count. Snapshots refresh roughly every 20 minutes
+          during the session. Exact quote times are unavailable.
           {result && <span> Received {result.retrievedAt}.</span>}
         </p>
       </details>

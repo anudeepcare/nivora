@@ -107,6 +107,23 @@ export default function FinancialExplorer({
       (series.unit === "percent" ? delta.toFixed(2) + " pp" : format(delta))
     );
   };
+  const direction = series.crossedZero ? series.latest : series.change;
+  const tickCount = Math.min(
+    points.length,
+    Math.max(2, Math.floor((plotWidth - 85) / 68)),
+  );
+  const ticks = new Set(
+    Array.from({ length: tickCount }, (_, i) =>
+      Math.round(((points.length - 1) * i) / Math.max(1, tickCount - 1)),
+    ),
+  );
+  const extremes = [minimum, maximum].filter(
+    (point, i) =>
+      point &&
+      point.end !== series.startDate &&
+      point.end !== series.endDate &&
+      (i === 0 || point.end !== minimum?.end),
+  );
   const path = points
     .map((p, i) =>
       p.value == null
@@ -166,7 +183,8 @@ export default function FinancialExplorer({
               <p>{series.definition?.help}</p>
               <p>
                 Hover, touch or use the arrow keys to inspect periods. Gaps
-                indicate missing observations.
+                indicate missing observations. Each table change compares
+                consecutive rows.
               </p>
               <p>
                 {series.unit === "percent"
@@ -260,24 +278,32 @@ export default function FinancialExplorer({
           </div>
         </nav>
         <div className="explorer-plot" ref={plotContainer}>
-          <div className="explorer-latest">
-            <strong>{format(series.latest)}</strong>
-            <span
-              className={
-                series.change != null && series.change < 0
-                  ? "negative"
-                  : "positive"
-              }
-            >
-              {series.crossedZero
-                ? series.latest != null && series.latest < 0
-                  ? "Moved from positive to negative"
-                  : "Moved from negative to positive"
-                : series.change == null
-                  ? "Change not established"
-                  : `${series.change > 0 ? "+" : ""}${series.change.toFixed(1)}${series.changeUnit === "pp" ? " pp" : "%"} over shown period`}
-            </span>
-          </div>
+          {values.length > 0 && (
+            <div className="explorer-latest">
+              <strong>{format(series.latest)}</strong>
+              <span
+                className={
+                  direction == null || direction === 0 || points.length < 2
+                    ? "muted"
+                    : direction < 0
+                      ? "negative"
+                      : "positive"
+                }
+              >
+                {points.length < 2
+                  ? null
+                  : series.crossedZero
+                    ? series.latest != null && series.latest < 0
+                      ? "Moved from positive to negative"
+                      : "Moved from negative to positive"
+                    : series.change == null
+                      ? series.latest == null
+                        ? "Latest period missing"
+                        : "Change unavailable"
+                      : `${series.change > 0 ? "+" : ""}${series.change.toFixed(1)}${series.changeUnit === "pp" ? " pp" : "%"} over shown period`}
+              </span>
+            </div>
+          )}
           {values.length > 0 && (
             <p className="explorer-inspection" aria-live="polite">
               {observed
@@ -428,11 +454,7 @@ export default function FinancialExplorer({
                       )}
                     </>
                   )}
-                  {(points.length <= (plotWidth < 500 ? 3 : 8) ||
-                    i === 0 ||
-                    i === points.length - 1 ||
-                    i % Math.ceil(points.length / (plotWidth < 500 ? 2 : 6)) ===
-                      0) && (
+                  {ticks.has(i) && (
                     <text
                       x={x(i)}
                       y="224"
@@ -451,55 +473,63 @@ export default function FinancialExplorer({
               No comparable values. Choose another period or metric.
             </div>
           )}
-          <div className="explorer-statistics">
-            <div>
-              <span>Start · {series.startDate?.slice(0, 7) ?? "—"}</span>
-              <b>{format(series.start)}</b>
-            </div>
-            {[minimum, maximum].map((point, i) => (
-              <div key={i}>
-                <span>
-                  {i ? "High" : "Low"} · {point?.end.slice(0, 7) ?? "—"}
-                </span>
-                <b>{format(point?.value ?? null)}</b>
-              </div>
-            ))}
-            <div>
-              <span>Reported periods</span>
-              <b>
-                {count} / {points.length}
-              </b>
-            </div>
-            {series.cagr != null && (
+          {values.length > 0 && points.length > 1 && (
+            <div className="explorer-statistics">
               <div>
-                <span>Annualised change</span>
-                <b>{percent(series.cagr, true)}</b>
+                <span>Start · {series.startDate?.slice(0, 7) ?? "—"}</span>
+                <b>{format(series.start)}</b>
               </div>
-            )}
-          </div>
-          <details className="explorer-table">
-            <summary>Reported observations</summary>
-            <div className="table-scroll" tabIndex={0}>
+              {extremes.map(
+                (point) =>
+                  point && (
+                    <div key={point.end}>
+                      <span>
+                        {point === minimum ? "Low" : "High"} ·{" "}
+                        {point.end.slice(0, 7)}
+                      </span>
+                      <b>{format(point.value)}</b>
+                    </div>
+                  ),
+              )}
+              {series.cagr != null && (
+                <div>
+                  <span>Annualised change</span>
+                  <b>{percent(series.cagr, true)}</b>
+                </div>
+              )}
+            </div>
+          )}
+          <details className="explorer-table" data-financial-fold>
+            <summary>
+              Reported observations · {count} / {points.length}
+            </summary>
+            <div
+              data-ledger="observations"
+              tabIndex={0}
+              role="region"
+              aria-label="Reported observations"
+            >
               <table>
                 <caption>
                   {series.definition?.label} · {series.currency ?? series.unit}
                 </caption>
                 <thead>
                   <tr>
-                    <th>Period ended</th>
-                    <th>Value</th>
-                    <th>
-                      Change from prior row
-                      {series.unit === "percent" ? " (percentage points)" : ""}
+                    <th scope="col">Period end</th>
+                    <th scope="col">Value</th>
+                    <th scope="col">
+                      Change{series.unit === "percent" ? " (pp)" : ""}
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {points.map((p, i) => (
                     <tr key={p.end}>
-                      <td>{dateLabel(p.end)}</td>
+                      <th scope="row">{dateLabel(p.end)}</th>
                       <td>{format(p.value)}</td>
-                      <td>{changeLabel(i)}</td>
+                      <td data-sign={Math.sign(changes[i] ?? 0)}>
+                        {changeLabel(i)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

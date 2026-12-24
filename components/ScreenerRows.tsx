@@ -65,6 +65,7 @@ export function issuerName(raw: string) {
 
 type Cell = {
   label: string;
+  detailLabel?: string;
   value: string;
   direction?: "down" | "up" | "flat";
 };
@@ -79,6 +80,18 @@ export type CompactRow = {
 
 function CompactResult({ row }: { row: CompactRow }) {
   const [expanded, setExpanded] = useState(false);
+  const extras = row.details.filter(
+    ([label, value]) =>
+      value != null &&
+      value !== "" &&
+      value !== "—" &&
+      value !== "Not supplied" &&
+      ![row.primary, row.secondary].some(
+        (cell) =>
+          (cell.detailLabel ?? cell.label) === label && cell.value === value,
+      ),
+  );
+  const hasDetails = extras.length > 0;
   return (
     <li>
       <div className={ui.line}>
@@ -90,9 +103,10 @@ function CompactResult({ row }: { row: CompactRow }) {
         </Link>
         <button
           type="button"
-          aria-expanded={expanded}
+          disabled={!hasDetails}
+          aria-expanded={hasDetails ? expanded : undefined}
           onClick={() => setExpanded(!expanded)}
-          aria-label={`${row.ticker}, ${row.primary.label} ${row.primary.value}, ${row.secondary.label} ${row.secondary.value}. ${expanded ? "Hide" : "Show"} details`}
+          aria-label={`${row.ticker}, ${row.primary.label} ${row.primary.value}, ${row.secondary.label} ${row.secondary.value}. ${hasDetails ? (expanded ? "Hide details" : "Show details") : "No extra fields"}`}
         >
           <span data-direction={row.primary.direction}>
             {row.primary.value}
@@ -100,32 +114,29 @@ function CompactResult({ row }: { row: CompactRow }) {
           <span data-direction={row.secondary.direction}>
             {row.secondary.value}
           </span>
-          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              d="M3 6l5 5 5-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          {hasDetails && (
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M3 6l5 5 5-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
         </button>
       </div>
       {row.subtitle && <div className={ui.subtitle}>{row.subtitle}</div>}
-      {expanded && (
+      {hasDetails && expanded && (
         <dl>
-          {row.details.map(([label, value]) =>
-            value != null &&
-            value !== "" &&
-            value !== "—" &&
-            value !== "Not supplied" ? (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ) : null,
-          )}
+          {extras.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
         </dl>
       )}
     </li>
@@ -162,5 +173,55 @@ export function ScreenerRows({
       )}
       <div className={ui.wide}>{children}</div>
     </div>
+  );
+}
+
+// Sort only the returned sample. Missing observations always follow measured values.
+export function orderResults<T>(
+  rows: T[],
+  order: string = "",
+  options: Record<string, (row: T) => number | string | null | undefined>,
+) {
+  const [key, direction] = order.split(":");
+  if (!Object.hasOwn(options, key)) return rows;
+  const get = options[key];
+  return [...rows].sort((a, b) => {
+    const x = get(a),
+      y = get(b);
+    if (x == null || y == null) return Number(x == null) - Number(y == null);
+    const delta =
+      typeof x === "number" && typeof y === "number"
+        ? x - y
+        : String(x).localeCompare(String(y), "en");
+    return direction === "asc" ? delta : -delta;
+  });
+}
+
+export function ResultOrder({
+  options,
+  order,
+  onChange,
+}: {
+  options: string[];
+  order: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className={ui.order}>
+      Sort returned rows
+      <select value={order} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Screen order</option>
+        {options.map((label) => (
+          <optgroup label={label} key={label}>
+            <option value={label + ":asc"}>
+              {label} · {label === "Ticker" ? "A–Z" : "Low to high"}
+            </option>
+            <option value={label + ":desc"}>
+              {label} · {label === "Ticker" ? "Z–A" : "High to low"}
+            </option>
+          </optgroup>
+        ))}
+      </select>
+    </label>
   );
 }

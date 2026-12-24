@@ -46,6 +46,10 @@ export default function InstitutionFinder({
     key(unique.displayName) === key(query.q)
       ? unique.cik
       : "");
+  const maxEquity = Math.max(
+    0,
+    ...(r.data?.institutions.map((i) => i.totalValueUsd ?? 0) ?? []),
+  );
   const panel = useRef<HTMLElement>(null);
   useEffect(() => {
     if (active) panel.current?.focus();
@@ -66,59 +70,60 @@ export default function InstitutionFinder({
       </summary>
       {open && (
         <>
-          <div className={styles.kicker}>
-            <h3>Featured managers</h3>
-            {(query.q || selected) && (
-              <button type="button" onClick={() => search("")}>
-                View all institutions
-              </button>
-            )}
-          </div>
-          <div
-            className={styles.featured}
-            aria-label="Featured manager searches"
-          >
-            {[
-              ["Berkshire Hathaway", "Berkshire Hathaway"],
-              ["Bill Ackman", "Pershing Square"],
-              ["Stanley Druckenmiller", "Duquesne"],
-              ["David Tepper", "Appaloosa"],
-              ["Li Lu", "Himalaya Capital"],
-              ["Philippe Laffont", "Coatue"],
-            ].map(([manager, firm], i) => (
-              <button
-                key={firm}
-                type="button"
-                onClick={() => search(firm)}
-                aria-pressed={query.q === firm}
+          {!active && (
+            <>
+              <div className={styles.kicker}>
+                <h3>Featured managers</h3>
+                {(query.q || selected) && (
+                  <button type="button" onClick={() => search("")}>
+                    View all institutions
+                  </button>
+                )}
+              </div>
+              <div
+                className={styles.featured}
+                aria-label="Featured manager searches"
               >
-                <span
-                  className={styles.initials}
-                  data-color={i}
-                  aria-hidden="true"
-                >
-                  {manager
-                    .split(" ")
-                    .slice(0, 2)
-                    .map((x) => x[0])
-                    .join("")}
-                </span>
-                <span>
-                  <strong>{manager}</strong>
-                  <small>{firm === manager ? "Holding company" : firm}</small>
-                </span>
-                <ArrowUpRight size={18} aria-hidden="true" />
-              </button>
-            ))}
-          </div>
+                {[
+                  ["Berkshire Hathaway", "Berkshire Hathaway"],
+                  ["Bill Ackman", "Pershing Square"],
+                  ["Stanley Druckenmiller", "Duquesne"],
+                  ["David Tepper", "Appaloosa"],
+                  ["Li Lu", "Himalaya Capital"],
+                  ["Philippe Laffont", "Coatue"],
+                ].map(([manager, firm], i) => (
+                  <button
+                    key={firm}
+                    type="button"
+                    onClick={() => search(firm)}
+                    aria-pressed={query.q === firm}
+                  >
+                    <span
+                      className={styles.initials}
+                      data-color={i}
+                      aria-hidden="true"
+                    >
+                      {manager
+                        .split(" ")
+                        .slice(0, 2)
+                        .map((x) => x[0])
+                        .join("")}
+                    </span>
+                    <span>
+                      <strong>{manager}</strong>
+                      <small>
+                        {firm === manager ? "Holding company" : firm}
+                      </small>
+                    </span>
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <div className={styles.directoryBar}>
             <div>
               <h3>{active ? "Selected filings" : "Institution directory"}</h3>
-              <p>
-                {active
-                  ? "Reported positions and history"
-                  : "Ranked by reported equity value"}
-              </p>
             </div>
             <form
               onSubmit={(e) => {
@@ -150,7 +155,6 @@ export default function InstitutionFinder({
               ref={panel}
             >
               <div className={styles.detailHead}>
-                <strong>Institution holdings</strong>
                 <button
                   className="btn"
                   onClick={() => {
@@ -176,10 +180,12 @@ export default function InstitutionFinder({
               <>
                 {r.data.returnedCount > 0 && (
                   <p className={styles.metadata}>
-                    {r.data.quarter} · {r.data.offset + 1}–
-                    {r.data.offset + r.data.returnedCount} of{" "}
-                    {r.data.totalCount?.toLocaleString() ?? "unknown"}{" "}
-                    institutions · Updated {dateLabel(r.data.retrievedAt)}
+                    <strong>{r.data.quarter}</strong>
+                    <span>
+                      {r.data.offset + 1}–{r.data.offset + r.data.returnedCount}{" "}
+                      of {r.data.totalCount?.toLocaleString() ?? "unknown"}
+                    </span>
+                    <span>Updated {dateLabel(r.data.retrievedAt)}</span>
                   </p>
                 )}
                 {r.data.institutions.length === 0 ? (
@@ -196,9 +202,9 @@ export default function InstitutionFinder({
                     <table>
                       <thead>
                         <tr>
-                          <th>Institution</th>
-                          <th>Reported equity</th>
-                          <th>Holdings</th>
+                          <th scope="col">Institution</th>
+                          <th scope="col">Reported equity</th>
+                          <th scope="col">Holdings</th>
                           <th>
                             <span className="sr-only">Open</span>
                           </th>
@@ -223,9 +229,35 @@ export default function InstitutionFinder({
                               </button>
                             </th>
                             <td>
-                              {i.totalValueUsd === null
-                                ? "—"
-                                : amount(i.totalValueUsd, "USD", true)}
+                              {i.totalValueUsd === null ? (
+                                "—"
+                              ) : (
+                                <>
+                                  {amount(i.totalValueUsd, "USD", true)}
+                                  {maxEquity > 0 &&
+                                    r.data!.institutions.length > 1 && (
+                                      <span
+                                        aria-hidden="true"
+                                        className={styles.equityTrack}
+                                      >
+                                        <i
+                                          style={{
+                                            width:
+                                              Math.min(
+                                                100,
+                                                Math.max(
+                                                  0,
+                                                  (i.totalValueUsd /
+                                                    maxEquity) *
+                                                    100,
+                                                ),
+                                              ) + "%",
+                                          }}
+                                        />
+                                      </span>
+                                    )}
+                                </>
+                              )}
                             </td>
                             <td>{i.holdingsCount?.toLocaleString() ?? "—"}</td>
                             <td>
@@ -234,7 +266,6 @@ export default function InstitutionFinder({
                                 aria-label={"View holdings: " + i.displayName}
                                 onClick={() => setSelected(i.cik)}
                               >
-                                <span>Holdings</span>{" "}
                                 <ArrowUpRight size={16} aria-hidden="true" />
                               </button>
                             </td>
@@ -243,6 +274,11 @@ export default function InstitutionFinder({
                       </tbody>
                     </table>
                   </div>
+                )}
+                {maxEquity > 0 && r.data.institutions.length > 1 && (
+                  <small className={styles.basis}>
+                    Bars compare equity with the largest filing on this page.
+                  </small>
                 )}
                 {(r.data.canNext || query.offset > 0) && (
                   <nav aria-label="Institution finder pages">

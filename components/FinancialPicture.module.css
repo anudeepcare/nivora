@@ -1,4 +1,5 @@
 .root {
+  composes: ledger from "./FinancialLedger.module.css";
   min-width: 0;
 }
 .root > [data-atlas="business"] > :global(.section-head) {

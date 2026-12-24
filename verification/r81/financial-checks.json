@@ -1,0 +1,158 @@
+[
+  {
+    "name": "observations",
+    "width": 402,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        344,
+        344
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "observations",
+    "width": 320,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        270,
+        270
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "observations",
+    "width": 1360,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        622,
+        622
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "annual",
+    "width": 402,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        374,
+        374
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "annual",
+    "width": 320,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        292,
+        292
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "annual",
+    "width": 1360,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        1017,
+        1017
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "statements",
+    "width": 402,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        372,
+        372
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "statements",
+    "width": 320,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        290,
+        290
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "statements",
+    "width": 1360,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        1046,
+        1046
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "estimates",
+    "width": 402,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        374,
+        374
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "estimates",
+    "width": 320,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        292,
+        292
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  },
+  {
+    "name": "estimates",
+    "width": 1360,
+    "stats": {
+      "overflow": 0,
+      "region": [
+        1046,
+        1046
+      ],
+      "tableStyle": "sticky",
+      "buttons": []
+    }
+  }
+]

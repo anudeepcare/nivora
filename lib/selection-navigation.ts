@@ -50,7 +50,13 @@ export function observeResearchRail(navigation: HTMLElement | null) {
       const frame = navigation.getBoundingClientRect();
       const target = item.getBoundingClientRect();
       // Leave a full label outside the small fade on either edge.
-      const inset = Math.min(24, Math.max(0, (frame.width - target.width) / 2));
+      const inset = Math.min(
+        navigation.hasAttribute?.("data-research-nav") &&
+          navigation.querySelector("[data-rail-edge]")
+          ? 44
+          : 24,
+        Math.max(0, (frame.width - target.width) / 2),
+      );
       if (
         target.left < frame.left + inset ||
         target.right > frame.right - inset

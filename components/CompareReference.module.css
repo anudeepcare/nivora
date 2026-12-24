@@ -85,24 +85,6 @@
   flex: 1;
   font-size: 16px;
 }
-.page .command {
-  margin: 0 0 14px;
-  border-radius: 10px;
-  max-width: 100%;
-  overscroll-behavior-x: contain;
-}
-.page .command > div {
-  padding: 20px 18px;
-}
-.page .command > div > strong {
-  font-size: 16px;
-  margin-top: 16px;
-  font-weight: 550;
-}
-.page .command > div > b {
-  font-size: 14px;
-  color: var(--accent-solid);
-}
 .page [data-reference="true"] {
   background: color-mix(in srgb, var(--accent-solid) 9%, var(--card));
 }
@@ -234,10 +216,6 @@
   padding-block: 8px;
 }
 
-.page .command > div:first-child > strong {
-  margin-top: 0;
-}
-.page .command > div > a,
 .page .matrix thead th > a {
   display: inline-flex;
   align-items: center;
@@ -245,7 +223,6 @@
   font: 650 0.89rem/1.4 var(--font-ui);
   color: var(--ink);
 }
-.page .command > div > b,
 .page .referenceButton[aria-pressed="true"] {
   color: var(--journal-accent);
 }
@@ -275,58 +252,17 @@
   .page .actions {
     max-width: 100%;
   }
-  .page .command {
-    display: flex;
-    flex-direction: column;
-  }
-  .page .command > div {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 4px 12px;
-    border: 0;
-    padding: 12px 16px;
-    overflow-wrap: anywhere;
-  }
-  .page .command > div + div {
-    border-top: 1px solid var(--line);
-  }
-  .page .command > div:first-child {
-    display: block;
-  }
-  .page .command > div:first-child p {
-    margin: 4px 0 0;
-    font-size: 13px;
-  }
-  .page .command > div > a {
-    grid-row: 1/3;
-    min-height: 44px;
-    flex-wrap: wrap;
-  }
-  .page .command > div > strong,
-  .page .command > div > b {
-    font-size: 14px;
-    margin: 0;
-  }
-  .page .command > div > b {
-    text-align: right;
-  }
-  .page .command > div > small {
-    grid-column: 2/-1;
-    margin: 0;
-    font-size: 12px;
-  }
   .page .matrix table {
-    min-width: 752px;
+    min-width: 630px;
   }
   .page .matrix table:has(col:nth-child(4):last-child) {
-    min-width: 597px;
+    min-width: 498px;
   }
   .page .matrix table:has(col:nth-child(3):last-child) {
-    min-width: 442px;
+    min-width: 364px;
   }
   .page .matrix table col:first-child {
-    width: 132px !important;
+    width: 106px !important;
   }
   .page .matrix table col:not(:first-child) {
     width: auto !important;
@@ -349,12 +285,188 @@
     padding-inline: 6px;
     font-size: 0.8125rem;
   }
-  .page .command > div {
-    padding: 10px 12px;
-    column-gap: 8px;
+}
+.page .matrix td[data-numeric],
+.peers table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: 560;
+}
+.page .matrix tr:nth-child(even) > td:not([data-reference]),
+.peers table tr:nth-child(even) > td {
+  background: color-mix(in srgb, var(--reading-soft) 60%, transparent);
+}
+.page .matrix tbody th,
+.peers table tbody th {
+  font-weight: 560;
+  color: var(--muted);
+}
+.page .matrix table tbody tr:focus-within > td:not([data-reference]) {
+  background: var(--reading-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .page
+    .matrix
+    table
+    tbody
+    tr:is(:hover, :focus-within)
+    > td:not([data-reference]),
+  .peers table tbody tr:hover > td {
+    background: var(--reading-soft);
   }
-  .page .command > div > a {
-    gap: 5px;
-    font-size: 13px;
+}
+.page .matrix th[data-reference],
+.page .matrix tbody td[data-reference] {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--journal-accent) 9%, var(--card)),
+    color-mix(in srgb, var(--green) 6%, var(--card))
+  );
+}
+.scale {
+  position: relative;
+  display: block;
+  margin: 5px 0 1px auto;
+  width: min(100%, 108px);
+  height: 4px;
+  background: var(--line);
+  border-radius: 4px;
+}
+.scale i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 4px;
+}
+.scale:before {
+  position: absolute;
+  content: "";
+  left: 50%;
+  top: -2px;
+  height: 8px;
+  width: 1px;
+  background: var(--muted);
+}
+.quote {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.quote strong {
+  font-size: 1.125rem;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.quote small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.zone {
+  color: var(--journal-accent);
+  font-weight: 700;
+}
+.readings summary,
+.page .matrix thead th > details summary {
+  cursor: pointer;
+  min-height: 38px;
+  align-content: center;
+  color: var(--journal-accent);
+}
+.peerStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-block: 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.peerStats dd {
+  color: var(--ink);
+  font-size: 1.15rem;
+  margin: 4px 0;
+  font-weight: 630;
+}
+.peers table tr > th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+  text-align: left;
+  z-index: 1;
+}
+.peers table tr > :not(:first-child) {
+  min-width: 135px;
+}
+@media (max-width: 700px) {
+  .page .matrix table tr > :is(th, td),
+  .peers table tr > :is(th, td) {
+    padding: 10px 8px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: normal;
   }
+  .page .matrix table tr > th a {
+    flex-wrap: wrap;
+  }
+  .page .matrix table thead tr > th {
+    vertical-align: top;
+  }
+  .page .matrix table tr > td:not([data-numeric]) {
+    overflow-wrap: anywhere;
+  }
+  .page .matrix table thead tr > th button,
+  .readings summary,
+  .page .matrix thead th > details summary {
+    min-height: 44px;
+  }
+  .page .matrix table tr > th:first-child {
+    max-width: 106px;
+  }
+  .peers table tr > th:first-child {
+    min-width: 112px;
+    max-width: 112px;
+  }
+  .editor input {
+    font-size: 1rem;
+  }
+}
+.page .matrix .atlas {
+  display: grid;
+  gap: 4px;
+  color: var(--journal-accent);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.atlas > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  text-transform: capitalize;
+}
+.atlas > span b {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.atlas > [data-case="bear"] {
+  color: var(--red);
+}
+.atlas > [data-case="bull"] {
+  color: var(--green);
+}
+.atlas > small {
+  color: var(--muted);
+  text-align: right;
+}
+.page .matrix table th > .shared {
+  display: block;
+  color: var(--muted);
+  font: 500 0.75rem/1.4 var(--font-ui);
+  margin-top: 10px;
+}
+.page .matrix table td:not([data-numeric]) {
+  font-family: var(--font-ui);
 }

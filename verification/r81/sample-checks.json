@@ -1,0 +1,110 @@
+{
+  "mode": "local sample only",
+  "total": 6,
+  "counts": {
+    "atlas": 4,
+    "unavailable": 2
+  },
+  "rows": [
+    {
+      "symbol": "MSFT",
+      "observedAt": "2026-10-17T05:00:00Z",
+      "quote": 428.6,
+      "quoteAsOf": "2026-10-16T20:00:00Z",
+      "pace": 1,
+      "entry": "Watch",
+      "method": "atlas",
+      "values": [
+        63.570447647481956,
+        173.88990332958969,
+        276.0906457057486
+      ],
+      "order": true,
+      "matching": null,
+      "ok": true,
+      "notes": "Cash-flow proxy"
+    },
+    {
+      "symbol": "AAPL",
+      "observedAt": "2026-10-17T05:00:00Z",
+      "quote": 226.4,
+      "quoteAsOf": "2026-10-16T20:00:00Z",
+      "pace": 1,
+      "entry": "Watch",
+      "method": "atlas",
+      "values": [
+        63.570447647481956,
+        173.88990332958969,
+        276.0906457057486
+      ],
+      "order": true,
+      "matching": null,
+      "ok": true,
+      "notes": "Cash-flow proxy"
+    },
+    {
+      "symbol": "NVDA",
+      "observedAt": "2026-10-17T05:00:00Z",
+      "quote": 182.4,
+      "quoteAsOf": "2026-10-16T20:00:00Z",
+      "pace": 1,
+      "entry": "Watch",
+      "method": "atlas",
+      "values": [
+        63.570447647481956,
+        173.88990332958969,
+        276.0906457057486
+      ],
+      "order": true,
+      "matching": null,
+      "ok": true,
+      "notes": "Cash-flow proxy"
+    },
+    {
+      "symbol": "APP",
+      "observedAt": "2026-10-17T05:00:00Z",
+      "quote": 270.87,
+      "quoteAsOf": "2026-10-16T20:00:00Z",
+      "pace": 1,
+      "entry": "Watch",
+      "method": "atlas",
+      "values": [
+        63.570447647481956,
+        173.88990332958969,
+        276.0906457057486
+      ],
+      "order": true,
+      "matching": null,
+      "ok": true,
+      "notes": "Cash-flow proxy"
+    },
+    {
+      "symbol": "IREN",
+      "observedAt": "2026-10-17T05:00:00Z",
+      "quote": 42.8,
+      "quoteAsOf": "2026-10-16T20:00:00Z",
+      "pace": 1,
+      "entry": "Watch",
+      "method": "unavailable",
+      "values": null,
+      "order": null,
+      "matching": null,
+      "ok": true,
+      "notes": "Capacity, complete capex and financing assumptions must reconcile before an automatic present-value model can be published. Analyst forecasts remain separate."
+    },
+    {
+      "symbol": "ASTS",
+      "observedAt": "2026-10-17T05:00:00Z",
+      "quote": 74.79,
+      "quoteAsOf": "2026-10-16T20:00:00Z",
+      "pace": 1,
+      "entry": "Watch",
+      "method": "unavailable",
+      "values": null,
+      "order": null,
+      "matching": null,
+      "ok": true,
+      "notes": "The available cash-flow and historic earnings evidence does not qualify for an independent model. Analyst estimates and an assumption-driven calculator remain available."
+    }
+  ]
+}
