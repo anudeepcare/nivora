@@ -26,17 +26,9 @@ export function ActivityPage({ days }: { days: number }) {
     <section aria-label="Market-wide congressional activity">
       <h4>Recent disclosures across tracked members</h4>
       <p>
-        Requested disclosure window: {d.windowStart} to {d.windowEnd}.
-        Transactions may be older.{" "}
-        {d.isPreview ? "Limited subscription preview. " : ""}
-        {d.rows.length} usable rows from {d.returnedCount} returned at offset{" "}
-        {d.offset}; {d.totalCount ?? "unknown"} records in the provider window.{" "}
-        {d.omitted} invalid or out-of-window rows omitted.
-      </p>
-      <p>
-        Disclosed USD ranges, not exact amounts or portfolio balances. Owner and
-        asset type are reported fields. These records do not establish motive,
-        wrongdoing or future performance.
+        {d.windowStart} – {d.windowEnd} · {d.rows.length} disclosures
+        {d.isPreview ? " · Limited preview" : ""}
+        {d.omitted > 0 ? " · " + d.omitted + " omitted" : ""}
       </p>
       <IntelligenceTable
         title="Market-wide disclosures"
@@ -113,15 +105,28 @@ export function ActivityPage({ days }: { days: number }) {
       <details>
         <summary>Source and date limitations</summary>
         <p>
-          SentiSense congressional disclosures; this view is market-wide, not
-          limited to the research ticker. Provider order is retained: disclosure
-          date first, transaction date fallback when disclosure is absent. A
-          fallback is explicitly labeled, never presented as a filing date.
-          Stock, ETF and stock-option coverage is not a complete asset or
-          officeholder census. No performance or sentiment score is inferred.
-          Retrieved {d.retrievedAt}; loaded results can be older. New filings
-          and corrections can shift page boundaries. Existing official filing
-          links in the ticker evidence remain unchanged.
+          Requested disclosure window: {d.windowStart} to {d.windowEnd}.
+          Transactions may be older.{" "}
+          {d.isPreview ? "Limited subscription preview. " : ""}
+          {d.rows.length} usable rows from {d.returnedCount} returned at offset{" "}
+          {d.offset}; {d.totalCount ?? "unknown"} records in the provider
+          window. {d.omitted} invalid or out-of-window rows omitted.
+        </p>
+        <p>
+          Disclosed USD ranges, not exact amounts or portfolio balances. Owner
+          and asset type are reported fields. These records do not establish
+          motive, wrongdoing or future performance.
+        </p>
+        <p data-source-ref="SentiSense">
+          Congressional disclosures. This view is market-wide, not limited to
+          the research ticker. Provider order is retained: disclosure date
+          first, transaction date fallback when disclosure is absent. A fallback
+          is explicitly labeled, never presented as a filing date. Stock, ETF
+          and stock-option coverage is not a complete asset or officeholder
+          census. No performance or sentiment score is inferred. Retrieved{" "}
+          {d.retrievedAt}; loaded results can be older. New filings and
+          corrections can shift page boundaries. Existing official filing links
+          in the ticker evidence remain unchanged.
         </p>
       </details>
     </section>

@@ -5,14 +5,14 @@ import {
   headerBusinessMetrics,
   headerBusinessFamily,
 } from "@/lib/company-header";
-import { useMemo, type CSSProperties } from "react";
-import type { Research } from "@/lib/types";
-import { amount, dateLabel, priceAmount } from "@/lib/format";
+import { type CSSProperties } from "react";
+import type { Candle, Research } from "@/lib/types";
+import { amount, dateLabel } from "@/lib/format";
 import { Help } from "./Ui";
 import styles from "./StockFacts.module.css";
 
 /** Every price/volume comparison uses the same completed daily observations. */
-export function stockFactRows(r: Research) {
+export function stockFactRows(r: Research, completed?: readonly Candle[]) {
   const validDate = (value: string | null | undefined): value is string =>
     !!value &&
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -21,21 +21,23 @@ export function stockFactRows(r: Research) {
   const observed = r.priceObservedAt ?? r.retrievedAt;
   const day = observed.slice(0, 10);
   if (!validDate(day)) return [];
-  const bars = [
-    ...new Map(
-      r.history
-        .filter(
-          (b) =>
-            validDate(b.time) &&
-            b.time < day &&
-            [b.open, b.high, b.low, b.close].every(Number.isFinite) &&
-            b.low > 0 &&
-            b.high >= Math.max(b.open, b.close, b.low) &&
-            b.low <= Math.min(b.open, b.close),
-        )
-        .map((b) => [b.time, b]),
-    ).values(),
-  ].sort((a, b) => a.time.localeCompare(b.time));
+  const bars =
+    completed ??
+    [
+      ...new Map(
+        r.history
+          .filter(
+            (b) =>
+              validDate(b.time) &&
+              b.time < day &&
+              [b.open, b.high, b.low, b.close].every(Number.isFinite) &&
+              b.low > 0 &&
+              b.high >= Math.max(b.open, b.close, b.low) &&
+              b.low <= Math.min(b.open, b.close),
+          )
+          .map((b) => [b.time, b]),
+      ).values(),
+    ].sort((a, b) => a.time.localeCompare(b.time));
   const latest = bars.at(-1);
   const rows: {
     label: string;
@@ -62,51 +64,53 @@ export function stockFactRows(r: Research) {
       label: "Market cap",
       value: amount(cap, capCurrency, true),
       date: `${capObservation ? "Observed" : "Dataset updated"} ${dateLabel(capDate)}`,
-      help: "Reported equity market value. For example, 10 million shares at $20 would equal $200 million. A dataset update date is not necessarily the market-value observation date; this is not recalculated from the latest quote.",
+      help: "Reported equity market value. The dataset date may differ from the valuation date.",
     });
   }
   if (latest) {
-    const quoteDay = r.quote.asOf?.slice(0, 10);
-    const prior =
-      validDate(quoteDay) &&
-      quoteDay <= day &&
-      latest.time < quoteDay &&
-      r.quote.previousClose != null &&
-      Number.isFinite(r.quote.previousClose) &&
-      Math.abs(latest.close - r.quote.previousClose) <=
-        Math.max(0.0001, latest.close * 0.00001);
-    rows.push({
-      label: prior ? "Prior close" : "Latest history close",
-      value: amount(latest.close, r.quote.currency),
-      date: dateLabel(latest.time),
-      help: "The latest completed daily close in the supplied history. It is labelled Prior close only when its date precedes the quote and its price matches the quote’s previous-close field. For example, a dated $100 close is a historical reference, not a current or premarket price.",
-    });
-    const boundary = new Date(Date.parse(latest.time) - 364 * 86400000)
-      .toISOString()
-      .slice(0, 10);
-    const window = bars.filter((b) => b.time >= boundary);
-    const covered =
-      bars[0].time <= boundary &&
-      window.length >= (r.company.assetType === "crypto" ? 360 : 240) &&
-      window.every(
-        (b, i) =>
-          i === 0 ||
-          Date.parse(b.time) - Date.parse(window[i - 1].time) <= 7 * 86400000,
-      );
-    const range = covered ? window : bars;
-    const prices = range.map((b) => b.close);
-    rows.push({
-      range: {
-        low: Math.min(...prices),
-        high: Math.max(...prices),
-        last: latest.close,
-        end: latest.time,
-      },
-      label: covered ? "52-week closing range" : "Available closing range",
-      value: `${amount(Math.min(...prices), r.quote.currency)} – ${amount(Math.max(...prices), r.quote.currency)}`,
-      date: `${dateLabel(range[0].time)} – ${dateLabel(latest.time)}`,
-      help: "Lowest and highest completed daily closing prices in the stated period, not intraday highs or lows. For example, $80–$120 means the supplied closes span those values. The 52-week label requires a year of coverage; shorter or sparse history uses its available dates.",
-    });
+    if (!completed) {
+      const quoteDay = r.quote.asOf?.slice(0, 10);
+      const prior =
+        validDate(quoteDay) &&
+        quoteDay <= day &&
+        latest.time < quoteDay &&
+        r.quote.previousClose != null &&
+        Number.isFinite(r.quote.previousClose) &&
+        Math.abs(latest.close - r.quote.previousClose) <=
+          Math.max(0.0001, latest.close * 0.00001);
+      rows.push({
+        label: prior ? "Prior close" : "Latest history close",
+        value: amount(latest.close, r.quote.currency),
+        date: dateLabel(latest.time),
+        help: "The latest completed daily close in the supplied history. It is labelled Prior close only when its date precedes the quote and its price matches the quote’s previous-close field. For example, a dated $100 close is a historical reference, not a current or premarket price.",
+      });
+      const boundary = new Date(Date.parse(latest.time) - 364 * 86400000)
+        .toISOString()
+        .slice(0, 10);
+      const window = bars.filter((b) => b.time >= boundary);
+      const covered =
+        bars[0].time <= boundary &&
+        window.length >= (r.company.assetType === "crypto" ? 360 : 240) &&
+        window.every(
+          (b, i) =>
+            i === 0 ||
+            Date.parse(b.time) - Date.parse(window[i - 1].time) <= 7 * 86400000,
+        );
+      const range = covered ? window : bars;
+      const prices = range.map((b) => b.close);
+      rows.push({
+        range: {
+          low: Math.min(...prices),
+          high: Math.max(...prices),
+          last: latest.close,
+          end: latest.time,
+        },
+        label: covered ? "52-week closing range" : "Available closing range",
+        value: `${amount(Math.min(...prices), r.quote.currency)} – ${amount(Math.max(...prices), r.quote.currency)}`,
+        date: `${dateLabel(range[0].time)} – ${dateLabel(latest.time)}`,
+        help: "Lowest and highest completed daily closing prices in the stated period, not intraday highs or lows. For example, $80–$120 means the supplied closes span those values. The 52-week label requires a year of coverage; shorter or sparse history uses its available dates.",
+      });
+    }
     const preceding = bars.slice(-21, -1);
     if (
       preceding.length === 20 &&
@@ -119,7 +123,7 @@ export function stockFactRows(r: Research) {
         label: "Relative volume · completed",
         value: `${(latest.volume / average).toFixed(2)}×`,
         date: dateLabel(latest.time),
-        help: `Volume on ${dateLabel(latest.time)} divided by the average of the preceding 20 completed daily observations (${dateLabel(preceding[0].time)}–${dateLabel(preceding.at(-1)!.time)}), excluding the latest observation. For example, 1.50× means 50% above that average. It does not compare a partial trading session with full days or indicate a price direction.`,
+        help: `Volume on ${dateLabel(latest.time)} divided by the average of the preceding 20 completed daily observations (${dateLabel(preceding[0].time)}–${dateLabel(preceding.at(-1)!.time)}), excluding the latest observation.`,
       });
     }
   }
@@ -129,114 +133,68 @@ export function stockFactRows(r: Research) {
       label: "Next reported earnings date",
       value: dateLabel(next.date),
       date: `Dataset updated ${dateLabel(update)}`,
-      help: "The next earnings report date supplied by the data source, as of the stated dataset update. For example, a November 12 date is a scheduled report date, not the fiscal quarter end. Schedules can change; no trading-session time is inferred.",
+      help: "The next earnings report date supplied by the data source, as of the stated dataset update. Schedules can change.",
     });
   return rows;
 }
 
-/** Keep the history marker anchored to a completed close even during trading. */
-export function QuoteContext({ research }: { research: Research }) {
-  const facts = useMemo(() => stockFactRows(research), [research]);
-  const history = facts.find((row) => row.range);
-  if (!history?.range) return null;
-  const { low, high, last, end } = history.range;
-  const display = (n: number) => priceAmount(n, research.quote.currency);
-  const volume = facts.find((row) => row.label.startsWith("Relative volume"));
-  const cap = facts.find((row) => row.label === "Market cap");
-  const earnings = facts.find(
-    (row) => row.label === "Next reported earnings date",
-  );
-  const fromHigh =
-    high > 0 && high !== low
-      ? ((last / high - 1) * 100).toFixed(1) + "%"
-      : null;
-  const position = high === low ? null : (last - low) / (high - low);
+/** Expansion contains complementary metrics only. The mast owns the range. */
+export function QuoteContext({
+  research,
+  completed,
+}: {
+  research: Research;
+  completed: readonly Candle[];
+}) {
+  const facts = stockFactRows(research, completed);
   return (
-    <details data-quote-context="">
-      <summary>
-        <span data-history-band="">
-          <span>{history.label}</span>
-          <strong>
-            {display(low)}
-            {position !== null && (
-              <>
-                <span aria-hidden="true" data-close-track="">
-                  <i style={{ left: position * 100 + "%" }} />
-                </span>
-                {display(high)}
-              </>
-            )}
-          </strong>
-        </span>
-        {fromHigh && (
-          <span
-            data-off-high=""
-            title={"Last close vs. highest close · " + dateLabel(end)}
-          >
-            <span>From high</span>
-            <strong>{fromHigh === "-0.0%" ? "0.0%" : fromHigh}</strong>
-          </span>
+    <div id="quote-facts" className={styles.quoteExtras}>
+      <dl>
+        {facts.map((row) => (
+          <div key={row.label}>
+            <dt>
+              {row.label.startsWith("Relative")
+                ? "Rel. volume"
+                : row.label.startsWith("Next")
+                  ? "Earnings"
+                  : row.label}
+            </dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+        {!facts.length && (
+          <div>
+            <dt>Daily closes</dt>
+            <dd>{completed.length.toLocaleString("en-US")}</dd>
+          </div>
         )}
-        {volume && (
-          <span>
-            <span>Rel. volume</span>
-            <strong>{volume.value}</strong>
-          </span>
-        )}
-        {cap && (
-          <span data-cap="">
-            <span>{cap.label}</span>
-            <strong>{cap.value}</strong>
-          </span>
-        )}
-        <span aria-hidden="true" data-reveal="" />
-      </summary>
-      <div>
-        <p>
-          <strong>
-            Close {display(last)} · {dateLabel(end)}
-          </strong>
-          <br />
-          {position === null
-            ? "All available closes were equal."
-            : "The diamond marks the last completed close."}{" "}
-          Range from {history.date}.
-        </p>
-        {fromHigh && (
-          <p>
-            From high compares the last completed close with the highest close
-            in this range.
+      </dl>
+      <Help label="Quote details">
+        {facts.map((row) => (
+          <p key={row.label}>
+            <strong>{row.label}</strong> · {row.date}
+            <br />
+            {row.help}
           </p>
+        ))}
+        {!facts.length && (
+          <p>Completed daily prices available in this history.</p>
         )}
-        {earnings && (
-          <p>
-            Next earnings {earnings.value} · {earnings.date}. Dates can change.
-          </p>
-        )}
-        {volume && (
-          <p>
-            Volume on {volume.date} was {volume.value} the average of the
-            previous 20 sessions.
-          </p>
-        )}
-        {cap && (
-          <p>
-            Market cap {cap.value} · {cap.date}
-          </p>
-        )}
-      </div>
-    </details>
+      </Help>
+    </div>
   );
 }
 
 export default function StockFacts({
   research,
   priceContext = false,
+  completed,
 }: {
   research: Research;
   priceContext?: boolean;
+  completed?: readonly Candle[];
 }) {
-  const all = stockFactRows(research);
+  const all = stockFactRows(research, completed);
   const financial = latestFinancialEvidence(research);
   const family = headerBusinessFamily(research);
   const financialBusiness = [
@@ -258,7 +216,11 @@ export default function StockFacts({
   const rows = priceContext
     ? all.filter((x) => /closing range|Relative volume/.test(x.label))
     : [
-        ...all.filter((x) => x.label === "Market cap"),
+        ...all.filter(
+          (x) =>
+            x.label === "Market cap" ||
+            (completed && x.label.startsWith("Relative volume")),
+        ),
         ...metrics
           .filter(
             (x) =>

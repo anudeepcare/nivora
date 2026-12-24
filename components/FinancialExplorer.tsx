@@ -1,4 +1,5 @@
 "use client";
+import { Help } from "./Ui";
 import layout from "./FinancialExplorer.module.css";
 import { useEffect, useMemo, useState, useRef } from "react";
 import type { Research } from "@/lib/types";
@@ -138,12 +139,56 @@ export default function FinancialExplorer({
       aria-label="Financial chart explorer"
     >
       <header className="section-head">
-        <div>
-          <span className="eyebrow">Financial history</span>
-          <h3>{series.definition?.label ?? "Financial history"}</h3>
+        <div className={layout.metricHead}>
+          <div className={layout.metricName}>
+            <h3>{series.definition?.label ?? "Financial history"}</h3>
+            <label className="explorer-mobile-picker">
+              <select
+                aria-label="Financial chart metric"
+                value={chosen}
+                onChange={(e) => setKey(e.target.value as FinancialKey)}
+              >
+                {[...new Set(catalog.map((m) => m.group))].map((g) => (
+                  <optgroup key={g} label={g}>
+                    {catalog
+                      .filter((m) => m.group === g)
+                      .map((m) => (
+                        <option key={m.key} value={m.key}>
+                          {m.label}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+
+            <Help label={series.definition?.label ?? "financial history"}>
+              <p>{series.definition?.help}</p>
+              <p>
+                Hover, touch or use the arrow keys to inspect periods. Gaps
+                indicate missing observations.
+              </p>
+              <p>
+                {series.unit === "percent"
+                  ? "Changes in a percentage are measured in percentage points. A move from 20% to 25% is 5 points."
+                  : series.unit === "ratio"
+                    ? "Ratios compare two quantities. Compare businesses with similar accounting and operations."
+                    : series.unit === "perShare"
+                      ? "Share splits and dilution can affect per-share comparisons."
+                      : series.unit === "shares"
+                        ? "Check whether the measure uses outstanding shares or a weighted average for the period."
+                        : "K means thousand, M million and B billion. Cash flows cover a period. Balance-sheet amounts describe a date."}
+              </p>
+              <p>
+                Annualised change requires positive endpoints and comparable
+                periods. Ratios, percentages and incomplete annual sequences are
+                excluded.
+              </p>
+            </Help>
+          </div>
           <p>
             {scope === "ttm"
-              ? "Rolling twelve months"
+              ? "TTM"
               : scope === "quarterly"
                 ? "Quarterly"
                 : "Annual"}{" "}
@@ -180,26 +225,6 @@ export default function FinancialExplorer({
           </div>
         </div>
       </header>
-      <label className="explorer-mobile-picker">
-        All metrics
-        <select
-          aria-label="Financial chart metric"
-          value={chosen}
-          onChange={(e) => setKey(e.target.value as FinancialKey)}
-        >
-          {[...new Set(catalog.map((m) => m.group))].map((g) => (
-            <optgroup key={g} label={g}>
-              {catalog
-                .filter((m) => m.group === g)
-                .map((m) => (
-                  <option key={m.key} value={m.key}>
-                    {m.label}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
       <div className="explorer-body">
         <nav className="explorer-metrics" aria-label="Financial metrics">
           <input
@@ -257,7 +282,7 @@ export default function FinancialExplorer({
             <p className="explorer-inspection" aria-live="polite">
               {observed
                 ? `${dateLabel(observed.end)} · ${observed.value == null ? "No comparable reported value" : format(observed.value)}`
-                : "Hover or touch to inspect. Arrow keys move between periods."}
+                : null}
             </p>
           )}
           {values.length ? (
@@ -423,39 +448,13 @@ export default function FinancialExplorer({
             </svg>
           ) : (
             <div className="explorer-empty">
-              No comparable reported values for this metric and period. Select
-              another metric or period; missing observations are not zero.
+              No comparable values. Choose another period or metric.
             </div>
           )}
-          <p className="explorer-definition">{series.definition?.help}</p>
-          <details className="explorer-explanation">
-            <summary>How to read this metric</summary>
-            <p>
-              {series.unit === "percent"
-                ? "Percentages describe a ratio. For example, 20 of operating profit on 100 of revenue is a 20% operating margin. A move from 20% to 25% is 5 percentage points, not 5% growth."
-                : series.unit === "ratio"
-                  ? "Ratios compare two quantities. For example, 200 of current assets divided by 100 of current liabilities is a current ratio of 2×. Compare businesses with similar accounting and operations."
-                  : series.unit === "perShare"
-                    ? "Per-share values divide the relevant amount by the applicable share count. For example, 100 of earnings over 50 diluted shares gives earnings per share of 2. Share splits and dilution affect comparisons."
-                    : series.unit === "shares"
-                      ? "Share counts measure ownership units, not money. Check whether the metric uses outstanding shares or the weighted average for the reporting period."
-                      : "Amounts use the displayed reporting currency. K means thousand, M million and B billion. Flow metrics cover a reporting period; balance-sheet amounts describe a reporting date."}
-            </p>
-            <p>
-              Examples illustrate arithmetic, not this company. Gaps mean
-              comparable observations are missing. Annualised change requires
-              positive endpoints and a valid time interval; it is not a
-              forecast.
-            </p>
-          </details>
           <div className="explorer-statistics">
             <div>
               <span>Start · {series.startDate?.slice(0, 7) ?? "—"}</span>
               <b>{format(series.start)}</b>
-            </div>
-            <div>
-              <span>Latest · {series.endDate?.slice(0, 7) ?? "—"}</span>
-              <b>{format(series.latest)}</b>
             </div>
             {[minimum, maximum].map((point, i) => (
               <div key={i}>
@@ -506,12 +505,6 @@ export default function FinancialExplorer({
                 </tbody>
               </table>
             </div>
-            <p>
-              All ranges use available reported periods. Dates, currencies and
-              accounting bases remain distinct. Annualised change is withheld
-              for ratios, percentages, non-positive endpoints and incomplete
-              annual sequences.
-            </p>
           </details>
         </div>
       </div>

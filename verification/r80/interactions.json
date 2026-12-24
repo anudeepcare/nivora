@@ -1,0 +1,17 @@
+[
+  "one collapsed range",
+  "one expanded range",
+  "relative volume",
+  "rangeInfo info contains basis",
+  "rangeInfo returns focus",
+  "quoteInfo info contains basis",
+  "quoteInfo returns focus",
+  "six reported holders visible",
+  "holder report date shown in info",
+  "all seven holders expand",
+  "overview Atlas verdict",
+  "atlasInfo info contains basis",
+  "atlasInfo returns focus",
+  "same Atlas verdict",
+  "analyst targets without a false Atlas verdict"
+]

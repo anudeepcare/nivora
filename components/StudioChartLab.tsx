@@ -12,6 +12,7 @@ import { researchLink } from "@/lib/approved-workspace";
 import { useProduct } from "./Session";
 import { MiniChart } from "./Charts";
 import Search from "./Search";
+import { Help } from "./Ui";
 import style from "./CleanResearchOverview.module.css";
 const fields: {
   key: keyof FinancialPeriod;
@@ -74,9 +75,15 @@ export default function StudioChartLab() {
   return (
     <section className="studio-panel">
       <header className="studio-head">
-        <div>
+        <div className="number-first-title">
           <h2>Chart lab</h2>
-          <small>Compare reported fundamentals for up to four companies.</small>
+          <small>{symbols.length}/4</small>
+          <Help label="Chart comparisons">
+            <p>
+              Compare up to four companies. Each chart uses its own scale and
+              reporting currency. Fiscal periods can end on different dates.
+            </p>
+          </Help>
         </div>
         <Link href={prefix + "/compare"}>Full comparison</Link>
       </header>
@@ -201,10 +208,6 @@ export default function StudioChartLab() {
           );
         })}
       </div>
-      <p>
-        Charts use separate axes and each company's reporting currency.
-        Different fiscal dates are not assumed comparable.
-      </p>
     </section>
   );
 }

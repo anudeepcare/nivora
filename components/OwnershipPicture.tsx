@@ -40,69 +40,80 @@ export default function OwnershipPicture({
         aria-label="Additional dated ownership source records"
       >
         <header className="section-head">
-          <h3>Additional source records</h3>
+          <h3>
+            Ownership totals{" "}
+            <Help label="Additional source records">
+              <p
+                className="small muted"
+                data-source-ref={e.source || undefined}
+              >
+                Aggregate reporting date not supplied. Retrieval time is not the
+                reporting date. Dates and share bases can differ by filing.
+              </p>
+              These positions are delayed disclosures, not live buying or
+              selling.
+            </Help>
+          </h3>
+          <small className="muted">Date not supplied</small>
         </header>
         <dl className={`ownership-source-aggregates ${layout.aggregates}`}>
           <div>
-            <dt>Institutional aggregate</dt>
+            <dt>Institutions</dt>
             <dd>{percent(e.ownership.institutions)}</dd>
           </div>
           <div>
-            <dt>Insider aggregate</dt>
+            <dt>Insiders</dt>
             <dd>{percent(e.ownership.insiders)}</dd>
           </div>
         </dl>
-        <p className="small muted" data-source-ref={e.source || undefined}>
-          Aggregate reporting date not supplied. Retrieval time is not the
-          reporting date. Dates and share bases can differ by filing.
-        </p>
+
         {e.holders.length > 0 && (
-          <div
-            className={`table-scroll ${layout.scroll}`}
-            tabIndex={0}
-            role="region"
-            aria-label="Reported ownership positions"
-          >
-            <table className={layout.table}>
-              <caption>
-                Source-specific dated positions · delayed disclosures, not live
-                buying or selling
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Holder</th>
-                  <th scope="col">Reported date</th>
-                  <th scope="col">Shares</th>
-                  <th scope="col">Reported ownership</th>
-                </tr>
-              </thead>
-              <tbody>
-                {e.holders.map((h, i) => (
-                  <tr key={h.name + h.date + i}>
-                    <th scope="row">{h.name}</th>
-                    <td data-field="Reported">{dateLabel(h.date)}</td>
-                    <td data-field="Shares">
-                      {h.shares?.toLocaleString() ?? "—"}
-                    </td>
-                    <td data-field="Ownership">
-                      {h.percent != null &&
-                        h.percent >= 0 &&
-                        h.percent <= 100 && (
-                          <meter
-                            className="holder-share"
-                            min="0"
-                            max="100"
-                            value={h.percent}
-                            aria-label={h.name + " ownership percentage"}
-                          />
-                        )}{" "}
-                      {percent(h.percent)}
-                    </td>
+          <details data-research-disclosure>
+            <summary>Additional source records · {e.holders.length}</summary>
+            <div
+              className={`table-scroll ${layout.scroll}`}
+              tabIndex={0}
+              role="region"
+              aria-label="Reported ownership positions"
+            >
+              <table className={layout.table}>
+                <caption>Delayed positions by filing date</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Holder</th>
+                    <th scope="col">Reported date</th>
+                    <th scope="col">Shares</th>
+                    <th scope="col">Reported ownership</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {e.holders.map((h, i) => (
+                    <tr key={h.name + h.date + i}>
+                      <th scope="row">{h.name}</th>
+                      <td data-field="Reported">{dateLabel(h.date)}</td>
+                      <td data-field="Shares">
+                        {h.shares?.toLocaleString() ?? "—"}
+                      </td>
+                      <td data-field="Ownership">
+                        {h.percent != null &&
+                          h.percent >= 0 &&
+                          h.percent <= 100 && (
+                            <meter
+                              className="holder-share"
+                              min="0"
+                              max="100"
+                              value={h.percent}
+                              aria-label={h.name + " ownership percentage"}
+                            />
+                          )}{" "}
+                        {percent(h.percent)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         )}
       </section>
     );
@@ -117,10 +128,13 @@ export default function OwnershipPicture({
   return (
     <section data-atlas="ownership" className="ownership-picture">
       <header className="section-head">
-        <div>
-          <span className="eyebrow">Reported ownership</span>
-          <h3>Who holds the shares?</h3>
-        </div>
+        <h3>
+          Reported ownership{" "}
+          <Help label="Reported ownership">
+            Different reporting dates and share classes may limit comparability.
+            Ownership is not proof of a moat or a return forecast.
+          </Help>
+        </h3>
       </header>
       <div className="context-highlights">
         <div>
@@ -201,10 +215,6 @@ export default function OwnershipPicture({
           </table>
         </div>
       )}
-      <p className="small muted">
-        Ownership is not proof of a moat or a return forecast. Different
-        reporting dates and share classes may limit comparability.
-      </p>
     </section>
   );
 }

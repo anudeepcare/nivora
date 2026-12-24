@@ -76,9 +76,11 @@ test("technical relative volume shows the calculated observation with its own fo
   );
   assert.match(
     html,
-    /Latest completed volume \/ preceding 20-observation mean/,
+    /latest completed volume divided by the preceding 20-observation mean/,
   );
   assert.doesNotMatch(html, /<dd>Relative volume<\/dd>/);
+  assert.equal((html.match(/<small>Relative volume<\/small>/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /<dt><span>(?:Relative volume|Wilder ATR · 14|RSI · 14)<\/span>/);
 });
 const financialBindings = {
   React,

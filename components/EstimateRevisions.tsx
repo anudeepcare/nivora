@@ -1,4 +1,5 @@
 "use client";
+import { Help } from "./Ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Research } from "@/lib/types";
 import {
@@ -140,11 +141,19 @@ function RevisionRecord({
     <section className={styles.root} aria-label="Saved estimate comparison">
       <header>
         <div>
-          <h4>Change since your saved baseline</h4>
-          <p>
-            A private comparison of two observations, not a complete market
-            revision history.
-          </p>
+          <h4>
+            Estimate changes{" "}
+            <Help label="saved estimates">
+              <p>
+                Save annual estimates to compare with a later observation.
+                Replacing the baseline resets the comparison.
+              </p>
+              <p>
+                This is a private comparison of two snapshots. It excludes
+                intervening market revisions.
+              </p>
+            </Help>
+          </h4>
         </div>
         <button
           type="button"
@@ -156,9 +165,7 @@ function RevisionRecord({
         </button>
       </header>
       {demo ? (
-        <p>
-          Preview only. Estimate baselines are not loaded or saved in this demo.
-        </p>
+        <p>Saving is disabled in the demo.</p>
       ) : status === "loading" ? (
         <p role="status">Loading your saved baseline…</p>
       ) : null}
@@ -177,25 +184,14 @@ function RevisionRecord({
         </div>
       )}
       {message && <p role="status">{message}</p>}
-      {!demo && status === "ready" && !baseline && (
-        <p>
-          No baseline saved. Save the current annual estimates to compare with a
-          future observation.
-        </p>
-      )}
-      {!current && (
-        <p>
-          Current dated annual estimates are unavailable; saving and comparison
-          are disabled.
-        </p>
+      {!demo && status === "ready" && !current && (
+        <p>Saving requires dated annual estimates.</p>
       )}
       {baseline && (
         <>
           <p>
-            Saved {dateLabel(baseline.savedAt)} · baseline dataset{" "}
-            {dateLabel(baseline.observedAt)} · current dataset{" "}
-            {dateLabel(current?.observedAt)} · source{" "}
-            {baseline.source ?? "not supplied"}.
+            Saved {dateLabel(baseline.savedAt)} ·{" "}
+            {dateLabel(baseline.observedAt)} vs {dateLabel(current?.observedAt)}
           </p>
           {!!comparisons.length && (
             <div className={styles.table}>

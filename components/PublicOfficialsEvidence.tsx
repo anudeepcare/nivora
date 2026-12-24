@@ -33,6 +33,49 @@ export default function PublicOfficialsEvidence({
     <section className={s.panel} aria-label="Public-official disclosures">
       <header>
         <h3>Public-official disclosures</h3>
+        <details data-info-disclosure>
+          <summary aria-label="Sources and limitations">ⓘ</summary>
+          <div className={s.coverage}>
+            <span>
+              Source A ·{" "}
+              {readyA
+                ? `${groups.reduce((n, g) => n + g.rows.length, 0)} displayed`
+                : "not checked"}{" "}
+              · evidence {a.data?.asOf?.slice(0, 10) || "date not supplied"}
+            </span>
+            <span>
+              Source B · last 180 days ·{" "}
+              {readyB ? `${rows.length} displayed` : "not checked"} · checked{" "}
+              {b.data?.asOf?.slice(0, 10) || "date not supplied"}
+              {b.data?.truncated ? " · capped at 100 records" : ""}
+            </span>
+          </div>
+
+          {a.data?.totalCount != null && (
+            <p>
+              {a.data.totalCount.toLocaleString()} provider records in scope for
+              Source A; displayed rows may be a subset. Displayed absence is not
+              a claim of zero provider records.
+            </p>
+          )}
+          <p data-source-ref="SentiSense">
+            Source A · Public-official records retrieved{" "}
+            {a.data?.retrievedAt || "on an unspecified date"}.
+          </p>
+          <p data-source-ref="EODHD">
+            Source B · Congressional filings checked{" "}
+            {b.data?.asOf || "on an unspecified date"}.
+          </p>
+          <p>
+            Disclosures show value ranges. Coverage and dates differ by source.
+            The tables may share records.
+          </p>
+          <p>
+            Filings can be delayed or amended and may concern a spouse or
+            dependent. These records do not establish a suitable entry or
+            trading advantage.
+          </p>
+        </details>
         <button
           type="button"
           className="button"
@@ -45,10 +88,6 @@ export default function PublicOfficialsEvidence({
           Refresh sources
         </button>
       </header>
-      <p>
-        Reported ranges, not exact trade values. Disclosures can lag
-        transactions.
-      </p>
       {(a.loading || b.loading) && (
         <p role="status">Checking disclosure sources…</p>
       )}
@@ -62,12 +101,7 @@ export default function PublicOfficialsEvidence({
           Source B unavailable. No substitute records are shown.
         </p>
       )}
-      {preview && (
-        <p>
-          Source A is a limited preview; absence does not establish complete
-          coverage.
-        </p>
-      )}
+      {preview && <p>Source A · limited preview</p>}
       {readyA && readyB && !count && (
         <p className={s.empty}>
           <strong>No disclosures returned for {symbol}.</strong> The checked
@@ -106,43 +140,6 @@ export default function PublicOfficialsEvidence({
           }))}
         />
       )}
-      <details>
-        <summary>Sources &amp; limitations</summary>
-        <div className={s.coverage}>
-          <span>
-            Source A ·{" "}
-            {readyA
-              ? `${groups.reduce((n, g) => n + g.rows.length, 0)} displayed`
-              : "not checked"}{" "}
-            · evidence {a.data?.asOf?.slice(0, 10) || "date not supplied"}
-          </span>
-          <span>
-            Source B · last 180 days ·{" "}
-            {readyB ? `${rows.length} displayed` : "not checked"} · checked{" "}
-            {b.data?.asOf?.slice(0, 10) || "date not supplied"}
-            {b.data?.truncated ? " · capped at 100 records" : ""}
-          </span>
-        </div>
-
-        {a.data?.totalCount != null && (
-          <p>
-            {a.data.totalCount.toLocaleString()} provider records in scope for
-            Source A; displayed rows may be a subset. Displayed absence is not a
-            claim of zero provider records.
-          </p>
-        )}
-        <p>
-          Source A: SentiSense public-official records. Retrieved{" "}
-          {a.data?.retrievedAt || "not supplied"}. Source B: EODHD congressional
-          filings, checked {b.data?.asOf || "not supplied"}. Source scopes and
-          dates differ; records are not merged or deduplicated across providers.
-        </p>
-        <p>
-          Filings can be delayed or amended and may concern a spouse or
-          dependent. These records do not establish a suitable entry or trading
-          advantage.
-        </p>
-      </details>
     </section>
   );
 }

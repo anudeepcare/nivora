@@ -371,3 +371,18 @@
 .change div:empty {
   display: none;
 }
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.intro strong {
+  color: var(--ink);
+}
+.history :global(.table-scroll) :is(td, th):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

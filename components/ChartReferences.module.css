@@ -100,3 +100,9 @@
     align-content: center;
   }
 }
+
+:global(#auryn-app #content) .tools > button[aria-pressed="true"] {
+  color: var(--ink);
+  background: linear-gradient(100deg, #8d64f51f, #2ba8a51f), var(--card);
+  font-weight: 620;
+}

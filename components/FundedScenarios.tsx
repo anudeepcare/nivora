@@ -13,6 +13,7 @@ import {
   operatingScenarioSupported,
 } from "@/lib/scenario-inputs";
 import styles from "./FundedScenarios.module.css";
+import { Help } from "./Ui";
 import { modelCoverage } from "@/lib/research-depth";
 const sharedFields: [keyof FundedInputs, string][] = [
   ["startRevenue", "Starting annual revenue"],
@@ -64,11 +65,6 @@ export default function FundedScenarios({
     return (
       <section className="workbench-empty">
         <h3>A sector-specific capital model is needed.</h3>
-        <p>
-          This operating-company funding model does not support financial
-          companies, insurers, real estate companies or crypto. No generic bear,
-          base or bull valuation is assigned.
-        </p>
       </section>
     );
   const inputsByCase: (FundedInputs | null)[] = [];
@@ -119,13 +115,45 @@ export default function FundedScenarios({
       aria-label="Funded operating scenarios"
     >
       <header>
-        <span className="eyebrow">OPERATING SCENARIO WORKBENCH</span>
-        <h3>Growth needs funding.</h3>
-        <p>
-          Separate business outcomes from market opinion. Amounts in {currency},
-          whole units. These personal assumptions do not change AURYN’s
-          assessment. Scenarios are not probabilities or validated forecasts.
-        </p>
+        <div className={styles.heading}>
+          <h3>Personal scenarios</h3>
+          <Help label="Funding and dilution">
+            <p>
+              Scenarios are not probabilities or validated forecasts. Your
+              inputs stay separate from Atlas and clear when you close this
+              view.
+            </p>
+            <p>
+              Enter zero explicitly when appropriate. A blank input is unknown.
+              No assumptions are copied from the current market multiple.
+            </p>
+            <p>
+              Revenue follows a smooth annual path. Operating cash margin
+              includes working capital, taxes and existing debt interest.
+              Spending is spread evenly. New financing occurs at the start with
+              annual interest payments.
+            </p>
+            <p>
+              The model assumes no debt repayments, dividends or interim
+              distributions. Terminal EBITDA must be positive. Future equity
+              value is discounted to today.
+            </p>
+            {r.quote.price != null && (
+              <p>
+                The implied terminal multiple holds each funded path fixed and
+                solves for the multiple supporting the reference quote of{" "}
+                {amount(r.quote.price, currency)} on {dateLabel(r.quote.asOf)}
+                {r.quote.stale
+                  ? " (" +
+                    referenceCaption(r.company.symbol, r.quote).toLowerCase() +
+                    ")"
+                  : ""}
+                . It leaves the scenario value unchanged.
+              </p>
+            )}
+          </Help>
+        </div>
+        <small>{currency} · whole units</small>
       </header>
       {results.some((result) => result?.available) && (
         <div className="funded-results">
@@ -146,138 +174,132 @@ export default function FundedScenarios({
                 </strong>
                 <small>Present value · personal assumptions</small>
                 {result?.available ? (
-                  <>
-                    <p>
-                      Terminal equity / share:{" "}
-                      {amount(result.terminalPrice, currency)}
-                    </p>
-                    <p>
-                      Share count increase:{" "}
-                      {percent(
-                        (result.endingShares / Number(common.shares) - 1) * 100,
-                      )}
-                    </p>
-                    <p>
-                      Price-implied terminal EV/EBITDA:{" "}
-                      {implied == null
-                        ? "Outside supported bounds"
-                        : `${implied.toFixed(1)}×`}
-                    </p>
-                    <small>
-                      Ending cash {amount(result.endingCash, currency, true)} ·
-                      debt {amount(result.endingDebt, currency, true)} ·{" "}
-                      {result.endingShares.toLocaleString(undefined, {
-                        maximumFractionDigits: 0,
-                      })}{" "}
-                      shares
-                    </small>
-                  </>
+                  <dl className={styles.stats}>
+                    <div>
+                      <dt>Terminal price</dt>
+                      <dd>{amount(result.terminalPrice, currency)}</dd>
+                    </div>
+                    <div>
+                      <dt>Share increase</dt>
+                      <dd>
+                        {percent(
+                          (result.endingShares / Number(common.shares) - 1) *
+                            100,
+                        )}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Implied EV/EBITDA</dt>
+                      <dd>
+                        {implied == null
+                          ? "Unavailable"
+                          : `${implied.toFixed(1)}×`}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Ending cash</dt>
+                      <dd>{amount(result.endingCash, currency, true)}</dd>
+                    </div>
+                    <div>
+                      <dt>Ending debt</dt>
+                      <dd>{amount(result.endingDebt, currency, true)}</dd>
+                    </div>
+                    <div>
+                      <dt>Ending shares</dt>
+                      <dd>
+                        {result.endingShares.toLocaleString(undefined, {
+                          maximumFractionDigits: 0,
+                        })}
+                      </dd>
+                    </div>
+                  </dl>
                 ) : (
-                  <p>
-                    {result?.reason ??
-                      "Reconcile starting facts, then complete funding assumptions and a source note."}
-                  </p>
+                  <p>{result?.reason ?? "Confirm inputs and add a source."}</p>
                 )}
               </article>
             );
           })}
         </div>
       )}
-      <details open>
-        <summary>Build and inspect the three cases</summary>
-        <p>
-          No assumptions are copied from the current market multiple. Enter zero
-          explicitly where appropriate; blank is unknown.
-        </p>
-        <p className="desk-footnote">
-          Starting monetary facts: {financial.periodBasis} ending{" "}
-          {dateLabel(financial.latest?.end)}
-          {financial.latest?.filed
-            ? ` · filed ${dateLabel(financial.latest.filed)}`
-            : " · filing date unavailable"}
-          .
-          {financial.latest?.currency !== currency
-            ? " Reporting and quote currencies differ; monetary starting values are left blank."
-            : " Historical starting facts are editable; they are not current forecasts."}{" "}
-          Outstanding shares observation:{" "}
-          {shareObservation
-            ? dateLabel(shareObservation)
-            : "date unavailable; verify against the latest filing"}
-          .
+      <div className={styles.heading}>
+        <h3>Starting values</h3>
+        <Help label="Starting values">
+          <p>
+            Starting facts are editable. Verify the reporting currency, current
+            share count and any ADR ratio against the latest filing.
+          </p>
+          <p>
+            Filing date ·{" "}
+            {financial.latest?.filed
+              ? dateLabel(financial.latest.filed)
+              : "Unavailable"}
+          </p>
+          <p>
+            Shares observed ·{" "}
+            {shareObservation
+              ? dateLabel(shareObservation)
+              : "Date unavailable"}
+          </p>
           {financial.latest?.sourceUrl?.startsWith("https://") && (
-            <>
-              {" "}
-              <a
-                href={financial.latest.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Review financial source
-              </a>
-            </>
-          )}
-        </p>
-        <div className="funded-fields">
-          {sharedFields.map(([key, label]) => field(key, label, true))}
-        </div>
-        <label className={styles.confirm}>
-          <input
-            type="checkbox"
-            checked={confirmed}
-            onChange={(e) => setConfirmed(e.target.checked)}
-          />
-          <span>
-            I reconciled the reporting currency, current shares and any ADR
-            ratio to this quote. Future assumptions and financing terms are
-            mine.
-          </span>
-        </label>
-        <div className="au-segment" role="group" aria-label="Edit scenario">
-          {names.map((name, i) => (
-            <button
-              key={name}
-              aria-pressed={caseIndex === i}
-              onClick={() => setCaseIndex(i)}
+            <a
+              href={financial.latest.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
             >
-              {name}
-            </button>
-          ))}
-        </div>
-        <div className="funded-fields">
-          {caseFields.map(([key, label]) => field(key, label, false))}
-        </div>
-        <label>
-          Source and rationale for {names[caseIndex]} assumptions
-          <textarea
-            value={sources[caseIndex]}
-            onChange={(e) =>
-              setSources(
-                sources.map((s, i) => (i === caseIndex ? e.target.value : s)),
-              )
-            }
-            placeholder="Filing date, operating milestones, funding terms and your assumptions"
-          />
-        </label>
-        <p className="context-note">
-          Model limits: revenue follows a smooth annual path; OCF margin
-          includes working capital, taxes and existing-debt interest. Capex is
-          spread evenly. New financing occurs at the start; new debt interest is
-          paid annually. No debt repayments, dividends or interim distributions
-          are assumed. Terminal EBITDA must be positive. Future equity value is
-          discounted to today. The price-implied terminal multiple holds each
-          funded path fixed and solves for the multiple supporting the reference
-          quote of {amount(r.quote.price, currency)} as of{" "}
-          {dateLabel(r.quote.asOf)}
-          {r.quote.stale
-            ? " (" +
-              referenceCaption(r.company.symbol, r.quote).toLowerCase() +
-              ")"
-            : ""}
-          ; it does not change the scenario value. Scenario names carry no
-          probabilities. Inputs are temporary and are cleared when this view
-          closes.
-        </p>
-      </details>
+              Review financial source
+            </a>
+          )}
+        </Help>
+      </div>
+      {financial.latest && (
+        <small>
+          {financial.periodBasis} · {dateLabel(financial.latest.end)}
+        </small>
+      )}
+      {financial.latest && financial.latest.currency !== currency && (
+        <p role="status">Currency mismatch · Enter amounts in {currency}.</p>
+      )}
+      <div className="funded-fields">
+        {sharedFields.map(([key, label]) => field(key, label, true))}
+      </div>
+      <label className={styles.confirm}>
+        <input
+          type="checkbox"
+          checked={confirmed}
+          onChange={(e) => setConfirmed(e.target.checked)}
+        />
+        <span>
+          I reconciled the reporting currency, shares and ADR ratio with this
+          quote.
+        </span>
+      </label>
+      <div className="au-segment" role="group" aria-label="Edit scenario">
+        {names.map((name, i) => (
+          <button
+            key={name}
+            aria-pressed={caseIndex === i}
+            onClick={() => setCaseIndex(i)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="funded-fields">
+        {caseFields.map(([key, label]) => field(key, label, false))}
+      </div>
+      <label>
+        Source and rationale for {names[caseIndex]} assumptions
+        <textarea
+          value={sources[caseIndex]}
+          onChange={(e) =>
+            setSources(
+              sources.map((s, i) => (i === caseIndex ? e.target.value : s)),
+            )
+          }
+          placeholder="Filing date, milestones or funding terms"
+        />
+      </label>
+      <small>Inputs clear when you close this view.</small>
     </section>
   );
 }

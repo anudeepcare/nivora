@@ -34,6 +34,9 @@ const modules = {
     default: ({ children, ...props }) =>
       React.createElement("a", props, children),
   },
+  "./Ui": {
+    Help: ({ label }) => React.createElement("button", { "aria-label": "About " + label, "aria-haspopup": "dialog" }),
+  },
   "./Charts": {
     MiniChart: () => React.createElement("div", { "aria-label": "Trend" }),
   },
@@ -73,6 +76,13 @@ test("real R65 Overview renders decision, model eligibility, analyst target and 
   const { default: Overview } = load("CleanResearchOverview");
   for (const r of [
     demoData.research.MSFT,
+    {
+      ...demoData.research.MSFT,
+      evidence: {
+        ...demoData.research.MSFT.evidence,
+        consensus: { target: 500, targetAsOf: demoData.research.MSFT.retrievedAt },
+      },
+    },
     demoData.research.IREN,
     { ...demoData.research.MSFT, facts: [], evidence: undefined },
   ]) {
@@ -87,15 +97,19 @@ test("real R65 Overview renders decision, model eligibility, analyst target and 
     for (const key of [
       "Pace · entry timing",
       "Bear base bull",
-      "Analyst consensus",
+      ...(accuracy.researchAccuracy(r, Date.parse(r.retrievedAt)).analyst ? ["Analyst consensus"] : []),
       "Bear", "Base", "Bull",
       ...(scenarioDisplay.equityScenarioDisplay(r).values ? [] : ["Scenario explorer", "Illustration only"]),
       "Market &amp; value metrics",
       "Business performance",
-      "Evidence &amp; sources",
+      'aria-label="About Evidence &amp; sources"',
+      'aria-label="About Market and value metrics"',
+      'aria-label="About Business performance"',
     ])
       assert.ok(html.includes(key), key);
-    assert.doesNotMatch(html, /NaN|Infinity|undefined/);
+    assert.doesNotMatch(html, /NaN|Infinity|undefined|No dated target|Only available metrics are shown/);
+    assert.equal(html.split("Analyst consensus").length - 1, accuracy.researchAccuracy(r, Date.parse(r.retrievedAt)).analyst ? 1 : 0);
+    assert.doesNotMatch(html, /Compare peers|Peer comparison/);
     const hero = html.match(/<button[^>]*data-pace-hero=""[\s\S]*?<\/button>/)?.[0] ?? "";
     assert.deepEqual(
       [...hero.matchAll(/data-level="([0-4])"/g)].map((m) => m[1]),
@@ -293,4 +307,70 @@ test("native forecasts remain visible next to the short-history price experiment
   assert.match(html,/Revenue estimates/);
   assert.ok(html.includes(format.amount(2807607140,"USD",true)));
   assert.doesNotMatch(html,/NaN|Infinity/);
+});
+
+test("Overview and Valuation share exactly one real Atlas badge and hide methodology on first paint", async () => {
+  const overview = load("CleanResearchOverview");
+  const { default: Valuation } = load("ValueStudio", {
+    "next/dynamic": { __esModule: true, default: () => () => null },
+    "./CleanResearchOverview": overview,
+    "@/lib/analysis": await import("../lib/analysis.ts"),
+    "@/lib/research-summary": await import("../lib/research-summary.ts"),
+    "@/lib/research-desks": await import("../lib/research-desks.ts"),
+    "@/lib/model-assessment": await import("../lib/model-assessment.ts"),
+  });
+  for (const research of Object.values(demoData.research)) {
+    const model = atlas.atlasV2(research);
+    const display = scenarioDisplay.equityScenarioDisplay(research, model);
+    for (const View of [overview.default, Valuation]) {
+      const html = renderToStaticMarkup(React.createElement(View, {
+        research, chart: null, asOf: Date.parse(research.retrievedAt), onTab: () => {},
+      }));
+      assert.equal((html.match(/data-scenario-basis=/g) ?? []).length, 1);
+      assert.ok(html.includes('data-scenario-basis="' + display.basis + '"'));
+      const statuses = [...html.matchAll(/data-atlas-status="([^"]+)">([^<]+)<\/span>/g)];
+      assert.deepEqual(statuses.map(m => [m[1], m[2]]), display.basis === "atlas" ? [[model.status, model.status]] : []);
+      for (const method of model.methods) assert.ok(!html.includes(method.inputs));
+      assert.doesNotMatch(html, /Your assumptions apply here only|No dated target|NaN|Infinity|undefined/);
+      if (View === Valuation) {
+        assert.match(html, /aria-label="About Market pricing"/);
+        assert.match(html, /aria-label="About Projection calculator"/);
+      }
+    }
+  }
+});
+
+test("scenario badge uses the exact model verdict and never leaks into a sensitivity or an analyst band", () => {
+  const { ScenarioHeading } = load("CleanResearchOverview");
+  const model = atlas.atlasV2(demoData.research.MSFT);
+  const display = scenarioDisplay.equityScenarioDisplay(demoData.research.MSFT, model);
+  assert.equal(display.basis, "atlas");
+  for (const status of ["Undervalued", "Near fair value", "Overvalued", "High sensitivity"]) {
+    for (const basis of ["atlas", "earnings-sensitivity", "revenue-sensitivity", "analyst-band", "unavailable"]) {
+      const html = renderToStaticMarkup(React.createElement(ScenarioHeading, {
+        model: { ...model, status }, display: { ...display, basis }, currency: "USD",
+      }));
+      assert.equal(html.includes(">" + status + "</span>"), basis === "atlas");
+      assert.equal(html.includes("data-atlas-status"), basis === "atlas");
+    }
+  }
+});
+
+test("the shared valuation info dialog retains real assumptions and missing-input explanations", () => {
+  const { ScenarioHeading } = load("CleanResearchOverview", {
+    "./Ui": { Help: ({ children }) => React.createElement("dialog", { open: true }, children) },
+  });
+  for (const r of [demoData.research.MSFT, demoData.research.IREN]) {
+    const model = atlas.atlasV2(r);
+    const display = scenarioDisplay.equityScenarioDisplay(r, model);
+    const html = renderToStaticMarkup(React.createElement(ScenarioHeading, {
+      model, display, currency: r.quote.currency,
+    }));
+    const dialog = html.match(/<dialog[^>]*>(.*?)<\/dialog>/s)?.[1] ?? "";
+    const escaped = text => renderToStaticMarkup(React.createElement(React.Fragment, null, text));
+    for (const method of model.methods) assert.ok(dialog.includes(escaped(method.inputs)));
+    for (const reason of model.reasons) assert.ok(dialog.includes(escaped(reason)));
+    assert.ok(dialog.includes(escaped(display.detail)));
+    if (display.basis === "unavailable") assert.match(dialog, /illustration only/i);
+  }
 });

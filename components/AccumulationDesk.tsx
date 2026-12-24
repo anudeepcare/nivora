@@ -151,6 +151,23 @@ export default function AccumulationDesk({
             >
               <img src="/pace-diamond.svg" width="24" height="24" alt="" />{" "}
               AURYN Pace
+              <span className={styles.paceMeta}>
+                <PaceHelp
+                  research={weekly || levels.length > 0 ? undefined : r}
+                >
+                  <p>
+                    {market === "crypto"
+                      ? decision.headline
+                      : (decision.context?.why ??
+                        decision.explanation.detail ??
+                        decision.headline)}
+                  </p>
+                  <p>
+                    <strong>What to watch</strong>{" "}
+                    {decision.context?.next ?? decision.changeConditions[0]}
+                  </p>
+                </PaceHelp>
+              </span>
             </h2>
             <div
               className="auryn-detail-tabs auryn-tab-inline"
@@ -194,13 +211,6 @@ export default function AccumulationDesk({
             )}
           </dl>
 
-          <p>
-            {market === "crypto"
-              ? decision.headline
-              : (decision.context?.why ??
-                decision.explanation.detail ??
-                decision.headline)}
-          </p>
           <div className={detail.instrument} aria-live="polite">
             <PaceDial level={activeLevel} />
             <div className={detail.readings}>
@@ -230,17 +240,20 @@ export default function AccumulationDesk({
             <strong>
               Monthly input · {paceCode(decision.pace.eligibleLevel)}
             </strong>
-            <span>
-              {weekly
-                ? "Weekly readings are for context."
-                : decision.pace.awaitingClose
-                  ? "The deeper zone needs a monthly close."
-                  : decision.pace.eligibleLevel == null
-                    ? "A recent reading is required."
-                    : decision.pace.changed
-                      ? "The shallower zone applies immediately."
-                      : "Risk checks still apply."}
-            </span>
+            {(weekly ||
+              decision.pace.awaitingClose ||
+              decision.pace.eligibleLevel == null ||
+              decision.pace.changed) && (
+              <span>
+                {weekly
+                  ? "Weekly context only"
+                  : decision.pace.awaitingClose
+                    ? "The deeper zone needs a monthly close."
+                    : decision.pace.eligibleLevel == null
+                      ? "A recent reading is required."
+                      : "Shallower zone applies now."}
+              </span>
+            )}
           </div>
         </div>
         <PricePace
@@ -250,18 +263,6 @@ export default function AccumulationDesk({
           history={chosen.history}
           forming={chosen.forming}
         />
-      </div>
-      <div className={detail.checkpoint}>
-        <p>
-          <strong>What to watch</strong>{" "}
-          {decision.context?.next ?? decision.changeConditions[0]}
-        </p>
-        <div className={styles.paceMeta}>
-          <PaceHelp
-            trigger="How Pace works"
-            research={weekly || levels.length > 0 ? undefined : r}
-          />
-        </div>
       </div>
       <BehindReading r={r} decision={decision} />
       <details className={detail.advanced} data-fold="">

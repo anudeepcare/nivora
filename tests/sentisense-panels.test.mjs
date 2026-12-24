@@ -6,10 +6,11 @@ import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { intelligenceView } from "../lib/sentisense-view.ts";
-function loadTable() {
+import { ownershipLinks } from "../lib/research-visual-evidence.ts";
+function loadComponent(name = "IntelligenceTable") {
   const ast = ts.createSourceFile(
     "table.tsx",
-    fs.readFileSync("components/IntelligenceTable.tsx", "utf8"),
+    fs.readFileSync(`components/${name}.tsx`, "utf8"),
     ts.ScriptTarget.Latest,
     true,
     ts.ScriptKind.TSX,
@@ -29,11 +30,15 @@ function loadTable() {
     "React",
     "s",
     "layout",
-    code + ";return IntelligenceTable;",
+    "ownershipLinks",
+    "useState",
+    code + ";return " + name + ";",
   )(
     React,
     new Proxy({}, { get: (_, k) => k }),
     new Proxy({}, { get: (_, k) => k }),
+    ownershipLinks,
+    React.useState,
   );
 }
 function harness(hiddenSignals = [], customResult) {
@@ -75,8 +80,17 @@ function harness(hiddenSignals = [], customResult) {
     ],
     intelligenceView,
     reportIssue,
-    IntelligenceTable: loadTable(),
-    OwnershipEvidenceMap: () => null,
+    IntelligenceTable: loadComponent(),
+    OwnershipEvidenceMap: loadComponent("OwnershipEvidenceMap"),
+    // Render the normally portalled dialog contents in a closed disclosure
+    // so we can check provenance and the initial reading order separately.
+    Help: ({ label, children }) =>
+      React.createElement(
+        "details",
+        null,
+        React.createElement("summary", null, label),
+        children,
+      ),
     InsiderAnalystEvidence: () => null,
     ProviderRating: () => null,
     StockInsights: () => null,
@@ -188,7 +202,7 @@ test("hidden evidence preferences remove providers without hiding restore contro
 });
 
 test("shared evidence table keeps full source detail in disclosure without expanding every row", () => {
-  const Table = loadTable();
+  const Table = loadComponent();
   const citation = "Source evidence ".repeat(40);
   const html = renderToStaticMarkup(
     React.createElement(Table, {
@@ -219,8 +233,15 @@ test("provider identity stays in metadata while visible source details describe 
   const html = h.render({ symbol: "AAPL", group: "ownership" });
   assert.match(
     html,
-    /<details[^>]*><summary aria-label="Data source details">ⓘ<span class="sourceLabel"> Source<\/span><\/summary><p data-source-ref="SentiSense">Company research feed/,
+    /<details><summary>Institutional ownership · dates &amp; coverage<\/summary>.*Returned holder subset.*data-source-ref="SentiSense">Company research feed.*<\/details>/,
   );
+  const visible = html.replace(/<details>.*?<\/details>/g, "");
+  assert.doesNotMatch(
+    visible,
+    /Returned holder subset|Bar length compares|Company research feed|Data source details/,
+  );
+  assert.match(visible, /Fund A/);
+  assert.equal((visible.match(/Institutional ownership/g) || []).length, 1);
   assert.doesNotMatch(html, /<details[^>]*open/);
   assert.doesNotMatch(
     html,
@@ -229,7 +250,7 @@ test("provider identity stays in metadata while visible source details describe 
 });
 
 test("evidence table preserves amounts as atomic cells and distinguishes fiscal dates", () => {
-  const Table = loadTable();
+  const Table = loadComponent();
   const html = renderToStaticMarkup(
     React.createElement(Table, {
       title: "Consensus by period",
@@ -304,7 +325,7 @@ test("expanded provenance exposes distinct labels and retains the exact retrieva
   const html = h.render({ symbol: "AAPL", group: "ownership" });
   assert.match(
     html,
-    /<summary>Evidence dates &amp; coverage<\/summary><dl class="provenanceFields">/,
+    /<summary>Institutional ownership · dates &amp; coverage<\/summary>.*<dl class="provenanceFields">/,
   );
   assert.match(html, /<dt>Evidence date<\/dt><dd>2026-10-30<\/dd>/);
   assert.match(
@@ -425,4 +446,40 @@ test("unavailable trailing statements do not expose stale values or provider rea
   const html = h.render(props);
   assert.match(html, /No reported figures available for IREN/);
   assert.doesNotMatch(html, /INTERNAL_NOT_READY|123|<table/);
+});
+
+test("populated IREN shows one ownership heading and scale with notes and raw rows closed", () => {
+  const h = harness([], {
+    status: "available",
+    isPreview: false,
+    source: "SentiSense",
+    asOf: "2026-09-30",
+    retrievedAt: "2026-12-24T12:22:00Z",
+    data: {
+      ticker: "IREN",
+      reportDate: "2026-09-30",
+      holders: [
+        { filerName: "Fund X", shares: 456, pctOfClassOutstanding: 3.45 },
+        { filerName: "Bank Y", shares: 123, pctOfClassOutstanding: 2.41 },
+      ],
+    },
+  });
+  const page = h.render({ symbol: "IREN", group: "ownership" });
+  const visible = page.replace(/<details[^>]*>[\s\S]*?<\/details>/g, "");
+  assert.equal((visible.match(/<h3>/g) || []).length, 1);
+  assert.equal((visible.match(/role="meter"/g) || []).length, 2);
+  assert.match(
+    visible,
+    /Reported 2026-09-30.*Subset.*Fund X.*3\.45%.*Bank Y.*2\.41%/,
+  );
+  assert.doesNotMatch(
+    visible,
+    /<table|Returned holder subset|Bar length compares|Data source details|SentiSense<|EODHD</,
+  );
+  assert.match(
+    page,
+    /<summary>Shares &amp; quarterly changes<\/summary>.*<table.*456/,
+  );
+  assert.match(page, /Bar length compares ownership/);
+  assert.doesNotMatch(page, /<details[^>]*open/);
 });

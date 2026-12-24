@@ -1,4 +1,5 @@
 "use client";
+import { Help } from "./Ui";
 import {
   ScreenAmount,
   ScreenerRows,
@@ -239,7 +240,26 @@ export default function StockScreener({
       aria-labelledby="stock-screener-title"
       data-atlas="stocks"
     >
-      <h2 id="stock-screener-title">Stock screener</h2>
+      <div className="number-first-title">
+        <h2 id="stock-screener-title">Stock screener</h2>
+        <Help label="Screen coverage and sorting">
+          <p>
+            Each tracked stock must meet every condition. Missing measurements
+            exclude a stock. The first measurement sets the sort order.
+          </p>
+          {result && (
+            <p>
+              Retrieved {marketTime(result.retrievedAt)}. If a quote has no
+              timestamp, its price may reflect a previous close. Other
+              measurements can have different observation dates.
+            </p>
+          )}
+          <p>
+            Analysts reporting ratings and price targets can differ. Screen
+            matches are for research only.
+          </p>
+        </Help>
+      </div>
 
       {preview && (
         <p role="status">
@@ -392,15 +412,6 @@ export default function StockScreener({
           </button>
         </div>
       </form>
-      <details className={ui.scope}>
-        <summary>Screen coverage and sorting</summary>
-        <p>
-          The screen covers tracked stocks. A match requires both conditions
-          when two are selected. Stocks with a missing measurement are excluded.
-          Results are sorted by the first measurement. A match is not a buy
-          recommendation.
-        </p>
-      </details>
       <ScreenerCatalog universe="STOCK" />
       {edited && (
         <p className={ui.changed} role="status">
@@ -417,11 +428,12 @@ export default function StockScreener({
             </p>
           )}
           <p role="status">
-            {result.matched} matches · {result.results.length} returned
-            {result.matched > result.results.length
-              ? ` (capped at ${result.limit}; refine the filter to narrow results)`
-              : ""}
-            . Applied: {screenerFields[result.screen.field].label}{" "}
+            <strong>
+              {result.matched > result.results.length
+                ? `${result.results.length} of ${result.matched} matches`
+                : `${result.matched} matches`}
+            </strong>
+            {" · "}Applied: {screenerFields[result.screen.field].label}{" "}
             {result.screen.op === "GTE" ? "≥" : "≤"} {result.screen.value}
             {result.screen.second && (
               <>
@@ -431,8 +443,8 @@ export default function StockScreener({
                 {result.screen.second.value}
               </>
             )}
-            . Sorted by the first measurement{" "}
-            {result.screen.op === "GTE" ? "descending" : "ascending"}.
+            {" · "}
+            {result.screen.op === "GTE" ? "High to low" : "Low to high"}
           </p>
           <p className="small muted">
             Delayed prices · Analyst upside is an estimate.
@@ -605,16 +617,6 @@ export default function StockScreener({
               </div>
             </ScreenerRows>
           )}
-          <details className={ui.scope}>
-            <summary>Source and price timing</summary>
-            <p className="small muted">
-              Market screen · Retrieved {marketTime(result.retrievedAt)}.
-              Delayed prices may use the previous close if the price time is
-              missing. Retrieval time differs from quote time. Rating analyst
-              counts and target-price coverage may differ. Non-price metric
-              observation dates are not supplied by this view.
-            </p>
-          </details>
         </div>
       )}
     </section>

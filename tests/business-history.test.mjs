@@ -88,6 +88,7 @@ test("business-history colors separate no observations, zero profitable years, m
   const bindings = {
     React,
     useMemo: React.useMemo,
+    Help: ({ label }) => React.createElement("button", { "aria-label": label }),
     businessHistory,
     ...format,
   };

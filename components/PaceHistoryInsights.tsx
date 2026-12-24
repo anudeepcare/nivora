@@ -62,11 +62,10 @@ export default function PaceHistoryInsights({
     <section className={styles.history} aria-label="Pace historical evidence">
       <header className={styles.heading}>
         <div>
-          <span className="eyebrow">Monthly price evidence</span>
           <h3>How this zone behaved before</h3>
         </div>
         <div className={styles.controls}>
-          <label htmlFor="pace-history-zone">Explore a zone</label>
+          <label htmlFor="pace-history-zone">Zone</label>
           <select
             id="pace-history-zone"
             value={selected}
@@ -117,7 +116,6 @@ export default function PaceHistoryInsights({
               <dt>Duration range</dt>
               <dd>
                 <strong>{durationLabel(zone.durationRange)}</strong>
-                <small>Shortest to longest completed stay</small>
               </dd>
             </div>
           </>

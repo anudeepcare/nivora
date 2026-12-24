@@ -28,16 +28,21 @@
   cursor: pointer;
   list-style: none;
 }
+.root header details[open] {
+  flex: 1 0 100%;
+  min-width: 0;
+  padding: 0 12px 8px;
+  border-radius: 12px;
+  background: var(--rail);
+}
+.root header details[open] summary {
+  margin-inline-start: auto;
+}
 .root header details p {
-  position: absolute;
-  right: 0;
-  z-index: 2;
-  width: min(280px, 70vw);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px;
-  box-shadow: 0 8px 20px #0002;
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
 }
 .metrics {
   display: grid;

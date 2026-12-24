@@ -352,10 +352,49 @@
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
-.eventsSupporting :global(.activity-trades .transaction-note) {
-  margin: 8px 0 0;
+.eventsSupporting :global(.activity-trades .stat-pair small) {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+}
+.eventsSupporting :global(.activity-evidence .au-panel-head) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.eventsSupporting :global(.activity-evidence .transaction-note) {
+  margin: 0;
   font-size: 14px;
 }
+.eventsSupporting :global(.activity-evidence .transaction-note[open]) {
+  flex-basis: 100%;
+}
+.eventsSupporting :global(.activity-evidence .transaction-note summary) {
+  display: grid;
+  place-content: center;
+  width: 44px;
+  min-height: 44px;
+  list-style: none;
+  color: var(--plaid-focus, var(--blue));
+  cursor: pointer;
+}
+.eventsSupporting :global(.activity-next) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.eventsSupporting :global(.activity-next h3) {
+  flex: 1 1 100%;
+}
+.eventsSupporting :global(.activity-next strong) {
+  color: var(--ink);
+  font-size: 15px;
+}
+
 @media (max-width: 850px) {
   .eventsSupporting :global(.depth-news .evidence-with-activity),
   .eventsSupporting

@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Activity, ArrowLeftRight, Layers, MoveHorizontal } from "lucide-react";
 import { optionsPositioning } from "@/lib/options-positioning";
 import { dateLabel } from "@/lib/format";
@@ -10,8 +10,10 @@ const number = (n: number | null) =>
     : new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(n);
 export default function OptionsPositioningOverview({
   data,
+  provenance,
 }: {
   data: unknown;
+  provenance?: ReactNode;
 }) {
   const p = useMemo(() => optionsPositioning(data), [data]);
   const maximum = Math.max(
@@ -50,9 +52,15 @@ export default function OptionsPositioningOverview({
         <details data-info-disclosure>
           <summary aria-label="About options observations">ⓘ</summary>
           <p>
-            End-of-day observations, not executable prices. Calls and puts do
-            not reveal trade direction; the expected range is not guaranteed.
+            End-of-day observations, not executable prices. The expected range
+            is not guaranteed.
           </p>
+          <p>
+            Colors distinguish contract types, not trade direction. Open
+            interest does not show dealer gamma. Shading shows reported volume.
+            This is not a full option chain.
+          </p>
+          {provenance}
         </details>
       </header>
       <div className={styles.metrics} data-quote-metrics="">
@@ -171,8 +179,7 @@ export default function OptionsPositioningOverview({
             {p.walls.maxPain != null && (
               <>Reported max pain ${number(p.walls.maxPain)} · </>
             )}
-            Colors distinguish contract types, not trade direction. Open
-            interest does not show dealer gamma. Partial chain only.
+            Partial chain only.
           </p>
         </section>
         <section
@@ -186,11 +193,6 @@ export default function OptionsPositioningOverview({
               {p.contracts.length === 1 ? "contract" : "contracts"}
             </span>
           </header>
-          {p.contracts.length > 0 && (
-            <p>
-              Shading shows reported volume. This is not a full option chain.
-            </p>
-          )}
           {p.contracts.length ? (
             <div
               className={styles.scroll}
@@ -234,11 +236,7 @@ export default function OptionsPositioningOverview({
             <p>No dated, unambiguous contract observations supplied.</p>
           )}
           {!!p.omitted && (
-            <small>
-              {p.omitted} incomplete or ambiguous contract records omitted from
-              the activity list; available source fields remain in the table
-              below.
-            </small>
+            <small>{p.omitted} incomplete or ambiguous records omitted.</small>
           )}
         </section>
       </div>

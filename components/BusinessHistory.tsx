@@ -1,4 +1,5 @@
 "use client";
+import { Help } from "./Ui";
 import { useMemo } from "react";
 import type { Research } from "@/lib/types";
 import { businessHistory } from "@/lib/business-history";
@@ -14,19 +15,30 @@ export default function BusinessHistory({
     <section className="business-history depth-business-history">
       <header className="section-head">
         <div>
-          <span className="eyebrow">Business durability</span>
-          <h2>Annual results</h2>
+          <h2>
+            Annual results{" "}
+            <Help label="annual results">
+              <p>
+                Revenue growth is annualized. A profitable year has positive net
+                income. A cash-generating year has positive cash flow after
+                capital spending.
+              </p>
+              <p>
+                Share change tracks diluted weighted shares over these periods.
+                Counts include only years with reported values.
+              </p>
+            </Help>
+          </h2>
           <p>
-            {dateLabel(h.start)} – {dateLabel(h.end)} · {h.periods} comparable
-            annual periods
+            {dateLabel(h.start)} – {dateLabel(h.end)} · {h.periods} years ·{" "}
+            {h.currency}
           </p>
         </div>
       </header>
       <div className="durability-grid">
         <article data-tone="blue">
-          <span>Revenue compounding</span>
+          <span>Revenue CAGR</span>
           <strong>{percent(h.revenueCagr)}</strong>
-          <small>Annualized growth</small>
         </article>
         <article
           data-tone={
@@ -45,7 +57,6 @@ export default function BusinessHistory({
               ? `${h.profitYears} / ${h.profitObservations}`
               : "—"}
           </strong>
-          <small>Net income above zero</small>
         </article>
         <article
           data-tone={
@@ -64,7 +75,6 @@ export default function BusinessHistory({
               ? `${h.cashYears} / ${h.cashObservations}`
               : "—"}
           </strong>
-          <small>Positive cash after capex</small>
         </article>
         <article
           data-tone={
@@ -73,7 +83,6 @@ export default function BusinessHistory({
         >
           <span>Weighted share change</span>
           <strong>{percent(h.shareChange, true)}</strong>
-          <small>Diluted shares over the period</small>
         </article>
       </div>
       <div className="business-trend-charts">
@@ -162,49 +171,49 @@ export default function BusinessHistory({
           );
         })}
       </div>
-      <div className="table-scroll" tabIndex={0}>
-        <table>
-          <caption>Annual reported evidence · {h.currency}</caption>
-          <thead>
-            <tr>
-              <th>Period</th>
-              <th>Revenue</th>
-              <th>Operating margin</th>
-              <th>Cash after capex</th>
-              <th>Weighted shares</th>
-            </tr>
-          </thead>
-          <tbody>
-            {h.rows.map((x) => (
-              <tr key={x.end}>
-                <td>{dateLabel(x.end)}</td>
-                <td>{amount(x.revenue, h.currency ?? "USD", true)}</td>
-                <td
-                  className={x.margin != null && x.margin < 0 ? "negative" : ""}
-                >
-                  {percent(x.margin)}
-                </td>
-                <td className={x.fcf != null && x.fcf < 0 ? "negative" : ""}>
-                  {amount(x.fcf, h.currency ?? "USD", true)}
-                </td>
-                <td>
-                  {x.shares == null
-                    ? "—"
-                    : new Intl.NumberFormat(undefined, {
-                        notation: "compact",
-                        maximumFractionDigits: 1,
-                      }).format(x.shares)}
-                </td>
+      <details>
+        <summary>Annual figures</summary>
+        <div className="table-scroll" tabIndex={0}>
+          <table>
+            <caption>Annual reported evidence · {h.currency}</caption>
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>Revenue</th>
+                <th>Operating margin</th>
+                <th>Cash after capex</th>
+                <th>Weighted shares</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="context-note">
-        Profitability and cash generation are evidence of durability, not proof
-        of a moat. Competitive advantages need company-specific disclosures and
-        industry context.
-      </p>
+            </thead>
+            <tbody>
+              {h.rows.map((x) => (
+                <tr key={x.end}>
+                  <td>{dateLabel(x.end)}</td>
+                  <td>{amount(x.revenue, h.currency ?? "USD", true)}</td>
+                  <td
+                    className={
+                      x.margin != null && x.margin < 0 ? "negative" : ""
+                    }
+                  >
+                    {percent(x.margin)}
+                  </td>
+                  <td className={x.fcf != null && x.fcf < 0 ? "negative" : ""}>
+                    {amount(x.fcf, h.currency ?? "USD", true)}
+                  </td>
+                  <td>
+                    {x.shares == null
+                      ? "—"
+                      : new Intl.NumberFormat(undefined, {
+                          notation: "compact",
+                          maximumFractionDigits: 1,
+                        }).format(x.shares)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </section>
   );
 }

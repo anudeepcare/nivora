@@ -890,13 +890,13 @@ export default function ApprovedPortfolioChart({
                   : matching closes unavailable.
                 </>
               )}{" "}
-              Tap the chart or use arrow keys to inspect a date.
             </p>
           )}
           {range && !loading && <PortfolioRange range={range} />}
           {chart.points.length > 1 && (
             <details className={styles.values}>
               <summary>Data &amp; method</summary>
+              <p>Tap the chart or use arrow keys to inspect a date.</p>
               <p>
                 Price-only snapshot, not account return. Benchmarks use the same
                 starting value. Gaps are percentage points through the selected

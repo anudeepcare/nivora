@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Help } from "./Ui";
 import { api } from "@/lib/client";
 import type { Transaction } from "@/lib/transaction-ledger";
 import type { AccountPerformancePoint } from "@/lib/account-performance";
@@ -291,12 +292,32 @@ export default function AccountHistory({
           ))}
         </div>
       </header>
-      <p className={styles.intro}>
-        Track account value and net contributions against S&amp;P 500 (SPY) and
-        Nasdaq-100 (QQQ), using the same dated deposits and withdrawals.
-        Benchmarks are hypothetical balances, not percentage returns.{" "}
-        {"No current-holdings backcast."}
-      </p>
+      <div className={styles.intro}>
+        <strong>SPY · QQQ</strong>
+        <span>Hypothetical balances</span>
+        <Help label="Account comparison">
+          <p>
+            Benchmarks are hypothetical balances, not percentage returns. They
+            use the same dated deposits and withdrawals as your account.{" "}
+            {"No current-holdings backcast."}
+          </p>
+          <p>
+            The comparison requires a complete USD ledger from inception, up to
+            one year and 50 US-listed instruments. Crypto and non-US instruments
+            are not supported. Confirmation leaves your records unchanged.
+          </p>
+          <p>
+            Gain and loss figures start at inception, so{" "}
+            {"changing the window does not calculate a period return."}
+          </p>
+          {coverage.requestedStart && (
+            <p>
+              Requested from {coverage.requestedStart}. The chart ends at the
+              latest validated close.
+            </p>
+          )}
+        </Help>
+      </div>
       {(!readOnly || currentHoldingsHistory) && (
         <>
           <div className={styles.actions}>
@@ -309,12 +330,6 @@ export default function AccountHistory({
               <button type="button" className="btn" onClick={onReviewRecords}>
                 Record transaction
               </button>
-            )}
-            {!currentHoldingsHistory && (
-              <span className={styles.scope}>
-                Complete USD ledger · up to 50 US-listed instruments · from
-                inception, up to 1 year
-              </span>
             )}
           </div>
           {restoring && (
@@ -329,10 +344,7 @@ export default function AccountHistory({
           )}
           {!result && !reviewed && !restoring && (
             <p className={styles.scope}>
-              Positions alone cannot show actual account performance. Review the
-              saved ledger, confirm it is complete, then build the chart. Crypto
-              and non-US instruments are not supported; unsupported or
-              incomplete accounts are not shown as partial portfolios.
+              Requires a complete USD ledger · Up to 50 US listings · 1 year
             </p>
           )}
           {progress && <p role="status">{progress}</p>}
@@ -411,10 +423,6 @@ export default function AccountHistory({
               </button>
             </div>
           )}
-          <p className={styles.scope}>
-            Larger or incomplete ledgers are not shown as partial performance.
-            Confirmation does not change your records.
-          </p>
         </>
       )}
       {error && <p role="alert">{error}</p>}
@@ -422,23 +430,8 @@ export default function AccountHistory({
       {last && (
         <>
           <p className={styles.scope}>
-            Displayed evidence: {coverage.actualStart}–{coverage.actualEnd}.
-            {coverage.requestedStart && (
-              <>
-                {" "}
-                Requested window starts {coverage.requestedStart}, ending at the
-                latest validated observation, not necessarily today.
-              </>
-            )}
-            {coverage.shortHistory && (
-              <>
-                {" "}
-                Available history starts later than the requested window.
-                Earlier account values are not reconstructed.
-              </>
-            )}{" "}
-            Balances and cumulative gain/loss retain their inception basis;
-            changing the window does not calculate a period return.
+            {coverage.actualStart} – {coverage.actualEnd}
+            {coverage.shortHistory && " · Partial window"}
           </p>
           <p>
             <strong>{amount(last.equity)}</strong> account equity ·{" "}
@@ -659,8 +652,7 @@ export default function AccountHistory({
                 </p>
               ))}
               <p>
-                Source: EODHD daily adjusted closes, one whole-window response
-                per ETF; not mixed adjustment snapshots.{" "}
+                Adjusted daily closes from a single series per fund.{" "}
                 <a
                   href="https://eodhd.com/financial-apis/api-for-historical-data-and-volumes"
                   target="_blank"

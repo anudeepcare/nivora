@@ -11,7 +11,7 @@ test("Options presents primary data first and consolidates repeated instructions
   assert.match(source, /<dl\s+className=\{deskStyles.snapshotStrip\}/);
   assert.ok(
     source.indexOf("<MarketWorkspace") <
-      source.indexOf("<summary>Data & definitions"),
+      source.indexOf('<summary aria-label="Data & definitions">'),
   );
   assert.doesNotMatch(source, /<summary>Most traded strikes/);
   assert.match(
@@ -34,8 +34,16 @@ test("Positioning mode renders charts before source record disclosures", () => {
     source.indexOf("<OptionsPositioningOverview") <
       source.indexOf("Detailed positioning observations"),
   );
+  assert.match(
+    source,
+    /<OptionsPositioningOverview[^>]+provenance=\{provenance\}/,
+  );
+  assert.match(
+    read("OptionsPositioningOverview.tsx"),
+    /<details data-info-disclosure>[\s\S]*?\{provenance\}[\s\S]*?<\/details>/,
+  );
   assert.ok(
     source.indexOf("<OptionsObservationChart") <
-      source.indexOf("Evidence dates & coverage"),
+      source.indexOf("Detailed positioning observations"),
   );
 });

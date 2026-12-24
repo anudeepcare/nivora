@@ -90,3 +90,24 @@ test("stock facts do not promote an old scheduled date to a current earnings eve
   };
   assert(!rows(r).some((x) => x.label === "Next reported earnings date"));
 });
+test("The mobile expansion uses the same settled series and adds no second range or closing price", () => {
+  const completed = Array.from({ length: 21 }, (_, i) =>
+    bar(
+      new Date(Date.UTC(2026, 9, 16 + i)).toISOString().slice(0, 10),
+      100,
+      i === 20 ? 175 : 100,
+    ),
+  );
+  const r = base([...completed.slice(0, -1), bar("2026-11-05", 999, 999)]);
+  r.evidence = {
+    highlights: { MarketCapitalization: 1e9 },
+    updatedAt: "2026-11-04",
+  };
+  const facts = rows(r, completed);
+  assert.deepEqual(
+    facts.map((f) => f.label),
+    ["Market cap", "Relative volume · completed"],
+  );
+  assert.equal(facts.at(-1).value, "1.75×");
+  assert.deepEqual(rows(base(), []), []);
+});

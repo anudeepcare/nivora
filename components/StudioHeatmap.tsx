@@ -1,4 +1,5 @@
 "use client";
+import { Help } from "./Ui";
 import Link from "next/link";
 import { useState, useMemo } from "react";
 import { api } from "@/lib/client";
@@ -146,13 +147,19 @@ export default function StudioHeatmap() {
     <section className={styles.panel} aria-label="Market heatmap">
       <header>
         <div>
-          <h2>Heatmap</h2>
-          <p>
-            {scope === "market"
-              ? "Companies valued at $10B or more"
-              : "Daily changes by sector"}{" "}
-            · Open a tile for research
-          </p>
+          <div className="number-first-title">
+            <h2>Heatmap</h2>
+            <Help label="Heatmap tiles">
+              <p>
+                Color shows the direction and size of the price change. Select a
+                company to open research.
+              </p>
+              <p>
+                Position size uses priced USD holdings and excludes cash. The
+                large-cap screen covers companies worth at least $10B.
+              </p>
+            </Help>
+          </div>
         </div>
       </header>
       <div className={styles.toolbar}>
@@ -259,16 +266,13 @@ export default function StudioHeatmap() {
           <span>
             {result
               ? `${result.results.length} of ${result.matched} returned matches · ${dateLabel(result.retrievedAt)} · delayed prices`
-              : "Screen companies ≥ $10B market cap; not an index membership list."}
+              : "Market cap ≥ $10B"}
           </span>
         </div>
       )}
       {scope === "market" && error && <p role="alert">{error}</p>}
       {size === "position" && (
-        <p>
-          Tile area shows the market value of priced USD holdings. Cash is
-          excluded.
-        </p>
+        <small>Priced USD holdings · Excludes cash</small>
       )}
       {observed.length > 0 && (
         <div

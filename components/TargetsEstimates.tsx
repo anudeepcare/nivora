@@ -1,4 +1,5 @@
 "use client";
+import { Help } from "./Ui";
 import { useMemo, type ReactNode } from "react";
 import type { Research } from "@/lib/types";
 import { targetsEstimates } from "@/lib/targets-estimates";
@@ -68,12 +69,7 @@ export default function TargetsEstimates({
       </header>
       {missingPreview ? (
         <section className={styles.forecastPane} aria-label="Analyst coverage">
-          <h3>Analyst coverage</h3>
-          <p>
-            This preview has no dated analyst targets or annual estimates for{" "}
-            {r.company.symbol}.
-            {sampled.length > 1 && " The chart shows settled closes only."}
-          </p>
+          <p>No dated targets or annual estimates in this preview.</p>
           <AnalystPriceChart
             bars={sampled}
             target={null}
@@ -121,7 +117,30 @@ export default function TargetsEstimates({
             aria-label="Annual estimates"
           >
             <div className={styles.subhead}>
-              <h3>Annual EPS & revenue consensus</h3>
+              <h3>
+                Annual EPS & revenue consensus{" "}
+                <Help label="estimate sources and reporting periods">
+                  {model.estimates.length === 0 && (
+                    <p>{model.estimatesReason}</p>
+                  )}
+                  <p>
+                    {model.source
+                      ? "Analyst estimate feed."
+                      : "No estimate source supplied."}{" "}
+                    Individual firm actions are not merged with the consensus
+                    feed.
+                  </p>
+                  <p>
+                    Ranges appear only when supplied for the same period and
+                    currency. Analyst counts cover EPS only. EPS accounting and
+                    split basis are unverified.
+                  </p>
+                  <p>
+                    Year labels follow the fiscal period end. Some periods may
+                    still be awaiting results.
+                  </p>
+                </Help>
+              </h3>
               {model.asOf && <span>Observed {dateLabel(model.asOf)}</span>}
             </div>
             {comparableEstimates.length >= 2 && (
@@ -180,19 +199,15 @@ export default function TargetsEstimates({
                         </th>
                         <td>
                           {amount(row.eps, row.currency!)}
-                          <small>
-                            {row.epsRange
-                              ? `${amount(row.epsRange.low, row.currency!)} – ${amount(row.epsRange.high, row.currency!)}`
-                              : "Low/high unavailable"}
-                          </small>
+                          {row.epsRange && (
+                            <small>{`${amount(row.epsRange.low, row.currency!)} – ${amount(row.epsRange.high, row.currency!)}`}</small>
+                          )}
                         </td>
                         <td>
                           {amount(row.revenue, row.currency!, true)}
-                          <small>
-                            {row.revenueRange
-                              ? `${amount(row.revenueRange.low, row.currency!, true)} – ${amount(row.revenueRange.high, row.currency!, true)}`
-                              : "Low/high unavailable"}
-                          </small>
+                          {row.revenueRange && (
+                            <small>{`${amount(row.revenueRange.low, row.currency!, true)} – ${amount(row.revenueRange.high, row.currency!, true)}`}</small>
+                          )}
                         </td>
                         <td>{row.analysts ?? "Not supplied"}</td>
                       </tr>
@@ -201,27 +216,8 @@ export default function TargetsEstimates({
                 </table>
               </div>
             ) : (
-              <p className={styles.empty}>{model.estimatesReason}</p>
+              <p className={styles.empty}>No comparable annual estimates.</p>
             )}
-            <details className={styles.assumptions}>
-              <summary>Sources &amp; reporting periods</summary>
-              <p>
-                Individual firm actions are not merged with the consensus feed.
-                Ranges use the same fiscal period and currency.
-              </p>
-              <p>
-                {model.source
-                  ? "Data from the analyst estimate feed."
-                  : "No estimate source supplied."}
-              </p>
-              <p className={styles.note}>
-                Ranges are provider-reported estimates. Analyst counts refer to
-                EPS coverage; revenue contributor counts are not supplied.
-                Fiscal periods may be awaiting results. Relative provider labels
-                use the year of the period end. EPS accounting and split basis
-                are not independently verified.
-              </p>
-            </details>
             {providerEvidence && <EstimateRevisions research={r} />}
           </section>
         </>

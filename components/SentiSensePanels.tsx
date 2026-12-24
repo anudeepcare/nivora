@@ -23,6 +23,7 @@ import OptionsObservationChart from "./OptionsObservationChart";
 import Link from "next/link";
 import { useWorkspacePreferences } from "./WorkspacePreferences";
 import { useState } from "react";
+import { Help } from "./Ui";
 import type { SentiSenseDataset, SentiSenseResult } from "@/lib/sentisense-api";
 import { intelligenceView } from "@/lib/sentisense-view";
 import { reportIssue } from "@/lib/report-availability";
@@ -111,6 +112,21 @@ export default function SentiSensePanels({
   const dataset = (
     choices.some(([id]) => id === selection) ? selection : choices[0]?.[0]
   ) as SentiSenseDataset;
+  // Standalone reports manage their own dates. Tabular datasets combine
+  // source, coverage and definitions in one context-specific dialog.
+  const sourceDetails = [
+    "providerRating",
+    "documents",
+    "aiReport",
+    "consensus",
+  ].includes(dataset) ? (
+    <details className={s.provider} data-info-disclosure>
+      <summary aria-label="Data source details">
+        ⓘ<span className={s.sourceLabel}> Source</span>
+      </summary>
+      <p>Company research feed. Dates and coverage appear with each result.</p>
+    </details>
+  ) : null;
   if (preview) return null;
   if (!choices.length)
     return (
@@ -147,6 +163,9 @@ export default function SentiSensePanels({
       aria-label="Research intelligence"
       data-atlas="provider"
       data-provider={group}
+      data-source-ref={
+        dataset === "politicians" ? "SentiSense and EODHD" : "SentiSense"
+      }
     >
       {!compact && (
         <header className={s.header}>
@@ -163,23 +182,7 @@ export default function SentiSensePanels({
               }
             </h2>
           </div>
-          <details className={s.provider} data-info-disclosure>
-            <summary aria-label="Data source details">
-              ⓘ<span className={s.sourceLabel}> Source</span>
-            </summary>
-            <p
-              data-source-ref={
-                dataset === "politicians"
-                  ? "SentiSense and EODHD"
-                  : "SentiSense"
-              }
-            >
-              {dataset === "politicians"
-                ? "Public disclosures and market data."
-                : "Company research feed."}{" "}
-              Dates and coverage appear with each result.
-            </p>
-          </details>
+          {sourceDetails}
         </header>
       )}
       <div
@@ -207,25 +210,7 @@ export default function SentiSensePanels({
             </button>
           ))}
         </nav>
-        {compact && (
-          <details className={s.provider} data-info-disclosure>
-            <summary aria-label="Data source details">
-              ⓘ<span className={s.sourceLabel}> Source</span>
-            </summary>
-            <p
-              data-source-ref={
-                dataset === "politicians"
-                  ? "SentiSense and EODHD"
-                  : "SentiSense"
-              }
-            >
-              {dataset === "politicians"
-                ? "Public disclosures and market data."
-                : "Company research feed."}{" "}
-              Dates and coverage appear with each result.
-            </p>
-          </details>
-        )}
+        {compact && sourceDetails}
       </div>
       {(dataset as string) === "providerRating" ? (
         <ProviderRating key={symbol} symbol={symbol} />
@@ -324,16 +309,84 @@ function Dataset({
     return "Date";
   };
   const count = view.groups.reduce((n, g) => n + g.rows.length, 0);
+  // Holder rows carry the validated filing period even if the envelope has no asOf.
+  const reportedPeriod =
+    dataset === "holders" ? view.groups[0]?.rows[0]?.date : null;
+  const provenance = available ? (
+    <>
+      {count > 0 && <p>{view.note}</p>}
+      {dataset === "holders" && (
+        <p>
+          Bar length compares ownership, not buying activity. Percentages use
+          the reported share class and are not summed. Delayed filings cover a
+          subset of holders.
+        </p>
+      )}
+      {(dataset === "optionsHistory" || dataset === "optionsIntraday") && (
+        <p>
+          Points represent dated snapshots. Missing observations are omitted.
+          {dataset === "optionsIntraday"
+            ? " Calls and puts are cumulative session volume. The intraday IV method differs from the daily snapshot."
+            : " The chart shows reported observations. Execution prices may differ."}
+        </p>
+      )}
+      {dataset === "estimates" && (
+        <p>
+          Analyst estimates use fiscal period endings. The earnings calendar
+          uses announcement dates. EPS figures may differ by reporting basis and
+          update time.
+        </p>
+      )}
+      <dl className={s.provenanceFields}>
+        <div>
+          <dt>Source</dt>
+          <dd data-source-ref={result?.source ?? "SentiSense"}>
+            Company research feed
+          </dd>
+        </div>
+        <div>
+          <dt>{reportedPeriod ? "Report date" : "Evidence date"}</dt>
+          <dd>
+            {reportedPeriod ?? result?.asOf?.slice(0, 10) ?? "Not supplied"}
+          </dd>
+        </div>
+        <div>
+          <dt>Retrieved</dt>
+          <dd>
+            {result?.retrievedAt ? (
+              <time dateTime={result.retrievedAt}>
+                {result.retrievedAt.slice(0, 19).replace("T", " ")} UTC
+              </time>
+            ) : (
+              "Not supplied"
+            )}
+          </dd>
+        </div>
+        {result?.totalCount != null && (
+          <div>
+            <dt>Coverage</dt>
+            <dd>
+              {result.totalCount.toLocaleString()} provider records in scope;
+              this view may be a subset.
+            </dd>
+          </div>
+        )}
+      </dl>
+    </>
+  ) : null;
   const tables = view.groups.map(
     (group, index) =>
       group.rows.length > 0 && (
         <section className={s.group} key={`${group.title}:${index}`}>
-          {!measuresAsRows && (
-            <div className={s.groupHeading}>
-              <h4>{group.title}</h4>
-              <span>{group.rows.length} displayed</span>
-            </div>
-          )}
+          {!measuresAsRows &&
+            (view.groups.length > 1 ||
+              dataset === "filingChanges" ||
+              dataset === "estimates") && (
+              <div className={s.groupHeading}>
+                <h4>{group.title}</h4>
+                <span>{group.rows.length} displayed</span>
+              </div>
+            )}
           {statement && group.rows.length > 1 && (
             <p className={s.periodCount}>
               Compare {group.rows.length} periods{" "}
@@ -361,18 +414,10 @@ function Dataset({
         </p>
       )}
       {dataset !== "options" && (
-        <div className={s.intro}>
-          {!measuresAsRows && <h3>{view.title}</h3>}
-          {available && count > 0 && <p>{view.note}</p>}
-          {available && dataset === "estimates" && (
-            <details data-info-disclosure>
-              <summary>Estimate sources and dates</summary>
-              <p>
-                Analyst estimates use fiscal period endings. The earnings
-                calendar uses announcement dates. EPS figures may differ by
-                reporting basis and update time.
-              </p>
-            </details>
+        <div className={s.datasetTitle}>
+          <h3>{view.title}</h3>
+          {available && (
+            <Help label={view.title + " · dates & coverage"}>{provenance}</Help>
           )}
         </div>
       )}
@@ -409,13 +454,13 @@ function Dataset({
             </p>
           )}
           {dataset === "options" && (
-            <OptionsPositioningOverview data={result?.data} />
+            <OptionsPositioningOverview
+              data={result?.data}
+              provenance={provenance}
+            />
           )}
           {dataset === "analystCoverage" && (
             <NamedAnalystProfiles key={symbol} data={result?.data} />
-          )}
-          {dataset === "holders" && (
-            <OwnershipEvidenceMap symbol={symbol} data={result?.data} />
           )}
           {(dataset === "optionsHistory" || dataset === "optionsIntraday") && (
             <OptionsObservationChart
@@ -430,6 +475,15 @@ function Dataset({
                 ? `No reported figures available for ${evidenceSymbol}.`
                 : `No records returned for ${evidenceSymbol}.`}
             </p>
+          ) : dataset === "holders" ? (
+            <OwnershipEvidenceMap symbol={symbol} data={result?.data}>
+              {tables}
+            </OwnershipEvidenceMap>
+          ) : dataset === "optionsHistory" || dataset === "optionsIntraday" ? (
+            <details data-research-disclosure>
+              <summary>All observations · {count}</summary>
+              {tables}
+            </details>
           ) : dataset === "kpis" ? (
             <details>
               <summary>All source metric records</summary>
@@ -443,45 +497,6 @@ function Dataset({
           ) : (
             tables
           )}
-          <details
-            className={s.provenance}
-            data-research-disclosure={dataset === "options" ? "" : undefined}
-          >
-            <summary>Evidence dates & coverage</summary>
-            <dl className={s.provenanceFields}>
-              <div>
-                <dt>Source</dt>
-                <dd data-source-ref={result?.source ?? "SentiSense"}>
-                  Company research feed
-                </dd>
-              </div>
-              <div>
-                <dt>Evidence date</dt>
-                <dd>{result?.asOf?.slice(0, 10) ?? "Not supplied"}</dd>
-              </div>
-              <div>
-                <dt>Retrieved</dt>
-                <dd>
-                  {result?.retrievedAt ? (
-                    <time dateTime={result.retrievedAt}>
-                      {result.retrievedAt.slice(0, 19).replace("T", " ")} UTC
-                    </time>
-                  ) : (
-                    "Not supplied"
-                  )}
-                </dd>
-              </div>
-              {result?.totalCount != null && (
-                <div>
-                  <dt>Coverage</dt>
-                  <dd>
-                    {result.totalCount.toLocaleString()} provider records in
-                    scope; this view may be a subset.
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </details>
         </>
       )}
     </div>

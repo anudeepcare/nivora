@@ -14,7 +14,12 @@ import { amount, dateLabel } from "@/lib/format";
 import { valueDesk } from "@/lib/research-desks";
 import { modelAssessment } from "@/lib/model-assessment";
 import type { Research } from "@/lib/types";
-import { ScenarioStrip, type PriceStress } from "./CleanResearchOverview";
+import { Help } from "./Ui";
+import {
+  ScenarioHeading,
+  ScenarioStrip,
+  type PriceStress,
+} from "./CleanResearchOverview";
 import { MiniChart } from "./Charts";
 import layout from "./ValueStudio.module.css";
 const FundedScenarios = dynamic(() => import("./FundedScenarios"), {
@@ -59,135 +64,106 @@ export default function ValueStudio({
   return (
     <div className={layout.studio}>
       <section className={`${layout.panel} ${layout.valuationLead}`}>
-        <header>
-          <div>
-            <h2>
-              {display.basis === "atlas"
-                ? "Atlas valuation"
-                : display.basis === "analyst-band"
-                  ? "Analyst outlook"
-                  : "Scenario analysis"}
-            </h2>
-            <p>
-              {display.reference != null && display.date ? (
-                <>
-                  Reference price {amount(display.reference, currency)} ·{" "}
-                  {dateLabel(display.date)}
-                </>
-              ) : (
-                "No dated reference price"
-              )}
+        <ScenarioHeading model={m} display={display} currency={currency}>
+          {fit.methods.map((method) => (
+            <p key={method.key}>
+              <strong>
+                {method.name} · {method.status}
+              </strong>
+              <br />
+              {method.reason}
             </p>
-          </div>
-          {display.basis === "atlas" && <b>{m.status}</b>}
-        </header>
-        <div className={layout.valuationBody}>
-          <div className={layout.scenarios}>
-            <h3>{display.values ? display.label : "Available evidence"}</h3>
-            <ScenarioStrip
-              research={r}
-              model={m}
-              display={display}
-              move={move}
-              onMove={onMove}
-              currency={currency}
-            />
-            {display.values && display.basis !== "atlas" && (
-              <p>{display.detail}</p>
-            )}
-            {m.methods.length > 1 && (
-              <div className={layout.scroll}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Method</th>
-                      {labels.map((l) => (
-                        <th key={l}>{l}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {m.methods.map((method) => (
-                      <tr key={method.name}>
-                        <th scope="row">{method.name}</th>
-                        {method.values.map((v, i) => (
-                          <td key={i}>{amount(v, currency)}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-          <section
-            className={layout.modelEvidence}
-            aria-label="Model calculation and limitations"
-          >
-            <h3>
-              {display.basis === "atlas"
-                ? "Model assumptions"
-                : "Atlas model coverage"}
-            </h3>
-            {display.basis === "atlas" ? (
-              <p>
-                Conditional present values use the assumptions below. Analyst
-                opinions are shown in Forecasts.
-              </p>
-            ) : (
-              <p>
-                Atlas could not establish an independent fair value from the
-                available evidence.
-              </p>
-            )}
-            {m.methods.map((method) => (
-              <p key={method.name}>
-                <b>{method.name}: </b>
-                {method.inputs}
-              </p>
-            ))}
-            {m.reasons
-              .filter((reason) => reason !== display.detail)
-              .map((reason) => (
-                <p key={reason}>{reason}</p>
-              ))}
-          </section>
-        </div>
-      </section>
-      <section className={layout.panel}>
-        <header>
-          <div>
-            <h2>Market pricing</h2>
-            <p>
-              {observed.length
-                ? "Reported multiples may use a different observation date from the closing price."
-                : "Market multiples not supplied; missing values are not zero."}
-            </p>
-          </div>
-        </header>
-        <div className={layout.ratios}>
-          {observed.map((metric) => (
-            <div key={metric.key} data-tone="neutral">
-              <span>{metric.label}</span>
-              <b>
-                {metric.value == null
-                  ? "—"
-                  : metric.unit === "ratio"
-                    ? metric.value.toFixed(1) + "×"
-                    : metric.value.toFixed(2) + "%"}
-              </b>
-              <small className={layout.metricNote}>{metric.note}</small>
-            </div>
           ))}
-        </div>
+        </ScenarioHeading>
+        <ScenarioStrip
+          research={r}
+          model={m}
+          display={display}
+          move={move}
+          onMove={onMove}
+          currency={currency}
+        />
+        {m.methods.length > 1 && (
+          <div className={layout.scroll}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  {labels.map((l) => (
+                    <th key={l}>{l}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {m.methods.map((method) => (
+                  <tr key={method.name}>
+                    <th scope="row">{method.name}</th>
+                    {method.values.map((v, i) => (
+                      <td key={i}>{amount(v, currency)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+      <section className={layout.panel} data-pricing="market">
+        <header>
+          <div className={layout.withHelp}>
+            <h2>Market pricing</h2>
+            <Help label="Market pricing">
+              <p>
+                Reported multiples can have different observation dates from the
+                closing price. A missing value is unknown.
+              </p>
+              {desk.asOf && <p>Snapshot · {dateLabel(desk.asOf)}</p>}
+              {observed.map(
+                (metric) =>
+                  metric.note && (
+                    <p key={metric.key}>
+                      <strong>{metric.label}</strong>
+                      <br />
+                      {metric.note}
+                    </p>
+                  ),
+              )}
+            </Help>
+          </div>
+          {!observed.length && (
+            <small aria-label="Market multiples not supplied">
+              No multiples
+            </small>
+          )}
+        </header>
+        {!!observed.length && (
+          <div className={layout.ratios}>
+            {observed.map((metric) => (
+              <div key={metric.key} data-tone="neutral">
+                <span>{metric.label}</span>
+                <b>
+                  {metric.value == null
+                    ? "—"
+                    : metric.unit === "ratio"
+                      ? metric.value.toFixed(1) + "×"
+                      : metric.value.toFixed(2) + "%"}
+                </b>
+              </div>
+            ))}
+          </div>
+        )}
         {historic.length > 0 && (
           <>
-            <h3>Historical earnings multiples</h3>
-            <p>
-              First available close after the selected financial period's filing
-              date. Reconstructed from currently supplied statements; not
-              archived point-in-time data.
-            </p>
+            <div className={layout.withHelp}>
+              <h3>Historical P/E · reconstructed</h3>
+              <Help label="Historical earnings multiples">
+                <p>
+                  Each multiple uses the first available close after filing and
+                  earnings from the currently supplied statements. Restatements
+                  can change the series.
+                </p>
+              </Help>
+            </div>
             <div className={layout.history}>
               <MiniChart
                 ariaLabel="Historical price to earnings multiple by reporting period"
@@ -225,21 +201,8 @@ export default function ValueStudio({
       <ProjectionCalculator key={r.company.symbol} research={r} />
       <section className={layout.panel}>
         <details onToggle={(e) => setFunding(e.currentTarget.open)}>
-          <summary>Funding, capital expenditure and dilution scenarios</summary>
+          <summary>Funding & dilution</summary>
           {funding && <FundedScenarios research={r} />}
-        </details>
-        <details>
-          <summary>Method suitability</summary>
-          <dl>
-            {fit.methods.map((method) => (
-              <div key={method.key}>
-                <dt>
-                  {method.name} · {method.status}
-                </dt>
-                <dd>{method.reason}</dd>
-              </div>
-            ))}
-          </dl>
         </details>
       </section>
     </div>
@@ -288,11 +251,18 @@ function ProjectionCalculator({ research: r }: { research: Research }) {
   return (
     <section className={layout.panel}>
       <header>
-        <div>
+        <div className={layout.withHelp}>
           <h2>Projection calculator</h2>
-          <p>
-            Your assumptions apply here only. Atlas and Pace stay unchanged.
-          </p>
+          <Help label="Projection calculator">
+            <p>
+              Your assumptions apply here only. Atlas and Pace stay unchanged.
+            </p>
+            <p>
+              Bear and bull vary annual growth by ±5 percentage points and the
+              exit multiple by ±20%. All other inputs stay constant. Dividends
+              are excluded.
+            </p>
+          </Help>
         </div>
       </header>
       <div className={layout.controls}>
@@ -339,11 +309,6 @@ function ProjectionCalculator({ research: r }: { research: Research }) {
         Use reported {financial.periodBasis} value{" "}
         {reported != null ? amount(reported, r.quote.currency) : "—"}
       </button>
-      <p>
-        Bear and bull stress annual growth by ±5 percentage points and the exit
-        multiple by ±20%. All other inputs are held constant. No dividends
-        included.
-      </p>
       {values?.every(Boolean) ? (
         <div className={layout.scroll}>
           <table>
@@ -367,7 +332,9 @@ function ProjectionCalculator({ research: r }: { research: Research }) {
         </div>
       ) : (
         <p role="status">
-          Enter a positive starting value and valid assumptions to calculate.
+          {start.trim()
+            ? "Check your starting value and assumptions."
+            : "Enter a starting value per share."}
         </p>
       )}
     </section>

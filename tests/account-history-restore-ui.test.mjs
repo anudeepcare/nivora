@@ -50,6 +50,8 @@ for (const late of [false, true])
         ],
       };
       const bindings = {
+        Help: ({ label, children }) =>
+          React.createElement("dialog", { "aria-label": label }, children),
         accountHistoryWindow,
         React,
         styles: new Proxy({}, { get: (_, key) => key }),

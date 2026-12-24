@@ -1,10 +1,7 @@
 .chart {
   min-width: 0;
-  background: var(--card);
-  border-radius: 14px;
-  padding: 20px;
-  margin: 18px 0;
-  border: 1px solid var(--line);
+  margin: 8px 0 12px;
+  font-variant-numeric: tabular-nums;
 }
 .chart nav {
   display: flex;
@@ -13,8 +10,8 @@
 }
 .chart button {
   font: inherit;
-  font-size: 11px;
-  min-height: 40px;
+  font-size: 13px;
+  min-height: 44px;
   background: transparent;
   color: var(--muted);
   border: 1px solid transparent;
@@ -23,12 +20,22 @@
   cursor: pointer;
 }
 .chart button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--green) 12%, transparent);
-  border-color: color-mix(in srgb, var(--green) 40%, transparent);
-  color: var(--green);
+  background: color-mix(
+    in srgb,
+    var(--plaid-focus, var(--blue)) 12%,
+    transparent
+  );
+
+  color: var(--plaid-focus, var(--blue));
+}
+@media (hover: hover) and (pointer: fine) {
+  .chart button:not([aria-pressed="true"]):hover {
+    background: var(--rail);
+    color: var(--ink);
+  }
 }
 .chart button:focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--plaid-focus, var(--blue));
   outline-offset: 2px;
 }
 .chart header {
@@ -38,7 +45,7 @@
   margin-top: 22px;
 }
 .chart header span {
-  font: 10px var(--font-mono, monospace);
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--muted);
 }
@@ -51,12 +58,13 @@
   text-align: right;
 }
 .chart b {
-  font: 500 21px var(--font-mono, monospace);
-  color: var(--green);
+  font-size: 22px;
+  font-weight: 650;
+  color: var(--plaid-focus, var(--blue));
 }
 .chart time {
   display: block;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 6px;
 }
@@ -73,42 +81,41 @@
 }
 .chart svg text {
   fill: var(--muted);
-  font: 10px var(--font-mono, monospace);
+  font-size: 14px;
 }
 .chart svg circle {
-  fill: var(--green);
+  fill: var(--plaid-focus, var(--blue));
 }
 .scrubber {
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .scrubber input {
   min-width: 0;
   flex: 1;
-  accent-color: var(--green);
-  min-height: 32px;
+  accent-color: var(--plaid-focus, var(--blue));
+  min-height: 44px;
 }
 .note {
-  font-size: 11px !important;
+  font-size: 13px !important;
   color: var(--muted);
   line-height: 1.6;
   margin-bottom: 0;
 }
 @media (max-width: 600px) {
-  .chart {
-    padding: 14px;
-  }
   .chart header {
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 6px 12px;
   }
-  .chart header p {
-    text-align: left;
+  .chart nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .chart button {
-    font-size: 10px;
+    font-size: 13px;
     padding: 8px;
   }
   .scrubber {

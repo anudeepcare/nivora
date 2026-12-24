@@ -485,12 +485,18 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
         data-reading-heading=""
         data-plaid-tone="purple"
       >
-        <div>
+        <div className="number-first-title">
           <h1>Compare companies</h1>
-          <p>
-            Review financials, expectations, Pace and portfolio limits side by
-            side.
-          </p>
+          <Help label="Comparing companies">
+            <p>
+              Highlighted column is a comparison reference, not a ranking. No
+              automatic winner or allocation is inferred.
+            </p>
+            <p>
+              Check reporting dates and currencies when comparing figures.
+              Missing observations remain unavailable.
+            </p>
+          </Help>
         </div>
         <div className={compareStyles.actions}>
           <button
@@ -578,7 +584,6 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
           >
             <div className={decisionStyles.commandLabel}>
               <strong>Decision context</strong>
-              <p>No automatic winner or allocation is inferred.</p>
             </div>
             {values.map(({ r, edge }) => (
               <div
@@ -744,11 +749,6 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
               ))}
             </tbody>
           </table>
-          <p className="footnote">
-            Highlighted column is a comparison reference, not a ranking.
-            Different fiscal year ends and currencies can limit comparability.
-            Missing observations remain unavailable.
-          </p>
         </div>
       ) : (
         <Empty title="Compare growth, margins and valuation">

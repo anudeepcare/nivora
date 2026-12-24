@@ -48,11 +48,7 @@ export default function StockInsights({ symbol }: { symbol: string }) {
           </button>
         ))}
       </nav>
-      <p>
-        AI-generated observations, not independently verified facts or trade
-        recommendations. Provider confidence is not a return probability or an
-        Auryn score.
-      </p>
+      <p>AI-generated observations</p>
       {!mode ? (
         <p>Select a window to load this stock’s insights.</p>
       ) : resource.loading ? (
@@ -71,9 +67,13 @@ export default function StockInsights({ symbol }: { symbol: string }) {
               Refresh insights
             </button>
             <details data-info-disclosure>
-              <summary>Source &amp; retrieval</summary>
+              <summary aria-label="Source &amp; retrieval">ⓘ</summary>
               <p>
-                Source: SentiSense. Fetched{" "}
+                These observations are unverified. Provider confidence is not a
+                return probability or an Auryn score.
+              </p>
+              <p data-source-ref="SentiSense">
+                Fetched{" "}
                 {data.retrievedAt
                   ? new Date(data.retrievedAt).toLocaleString()
                   : "time unavailable"}

@@ -61,7 +61,6 @@ test("one chart toolbar retains interval, Fibonacci and reference toggle; price 
     Info: marker,
     Help: marker,
     PriceChart: marker,
-    StockFacts: marker,
     amount: String,
     dateLabel: String,
     s: {
@@ -138,6 +137,8 @@ test("analyst upside label explicitly distinguishes settled-close reference from
       amount: String,
       percent: String,
       dateLabel: String,
+      Help: ({ label }) =>
+        React.createElement("button", { "aria-label": label }),
       styles: { root: "targets" },
     });
     const html = renderToStaticMarkup(
@@ -181,6 +182,8 @@ test("mobile forecast comparisons group a target with its own move and retain pr
         }).format(price),
       percent: (value) => value.toFixed(1) + "%",
       dateLabel: String,
+      Help: ({ label }) =>
+        React.createElement("button", { "aria-label": label }),
       styles: { root: "targets" },
     });
     return renderToStaticMarkup(
@@ -188,6 +191,11 @@ test("mobile forecast comparisons group a target with its own move and retain pr
     );
   };
   const compact = render(100);
+  assert.match(compact, /aria-label="analyst price targets"/);
+  assert.doesNotMatch(
+    compact,
+    /Atlas fair value|target horizon|Analyst low · consensus · high/,
+  );
   assert.match(compact, /data-wide-values="false"/);
   assert.match(
     compact,

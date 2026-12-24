@@ -227,12 +227,9 @@ export function PricePace({
         <span>{dateLabel(points[0].time)}</span>
         <span>{dateLabel(points[last].time)}</span>
       </div>
-      <p className={s.caption}>
-        {weekly ? "Weekly" : "Monthly"} zones update after the period closes.
-        {runs.some((run) => run.level == null)
-          ? " Stripes mark missing readings."
-          : ""}
-      </p>
+      {runs.some((run) => run.level == null) && (
+        <p className={s.caption}>Stripes mark missing readings.</p>
+      )}
     </section>
   );
 }

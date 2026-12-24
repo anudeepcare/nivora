@@ -46,8 +46,14 @@ test("event panels align on one grid and indicator risk is allocated a full rail
 test("source metadata has semantically distinct date and count fields", () => {
   const panel = read("SentiSensePanels.tsx");
   assert.match(panel, /<dl className=\{s.provenanceFields\}>/);
-  for (const label of ["Source", "Evidence date", "Retrieved", "Coverage"])
+  for (const label of ["Source", "Retrieved", "Coverage"])
     assert.ok(panel.includes("<dt>" + label + "</dt>"), label);
+  assert.ok(
+    panel.includes(
+      '<dt>{reportedPeriod ? "Report date" : "Evidence date"}</dt>',
+    ),
+  );
+  assert.match(panel, /reportedPeriod \?\? result\?\.asOf/);
   assert.match(panel, /<time dateTime=/);
   assert.match(
     read("SentiSensePanels.module.css"),

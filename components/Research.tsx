@@ -676,7 +676,12 @@ export default function Research({ symbol }: { symbol: string }) {
   const fullMastYear = Boolean(
     mastBoundary &&
       mastBars[0]?.time <= mastBoundary &&
-      mastYear.length >= (r.company.assetType === "crypto" ? 360 : 240),
+      mastYear.length >= (r.company.assetType === "crypto" ? 360 : 240) &&
+      mastYear.every(
+        (b, i) =>
+          !i ||
+          Date.parse(b.time) - Date.parse(mastYear[i - 1].time) <= 7 * 86400000,
+      ),
   );
   const mastRange =
     mastLatest && mastYear.length >= 2
@@ -795,246 +800,273 @@ export default function Research({ symbol }: { symbol: string }) {
       data-active-lens={activeLens.sections[0]}
       data-reading-layout={tab === "Technicals" ? "technical" : undefined}
     >
-      <header
-        data-company-mast=""
-        className={`${experience.stockHeader} ${headerPaceStyles.header}`}
-        data-auryn-banner="stock"
-        data-quote-expanded={expandedCompany === symbol}
-      >
-        <div
-          className={`${experience.stockIdentity} ${headerPaceStyles.identity}`}
+      <div className={headerPaceStyles.summary} data-stock-summary="">
+        <header
+          data-company-mast=""
+          className={`${experience.stockHeader} ${headerPaceStyles.header}`}
+          data-auryn-banner="stock"
+          data-quote-expanded={expandedCompany === symbol}
         >
-          <SecurityLogo symbol={symbol} size={40} />
-          <div>
-            <h1 title={r.company.name}>
-              <span className={headerPaceStyles.desktopName}>
-                {r.company.name}
-              </span>
-              <span className={headerPaceStyles.mobileName}>
-                {r.company.name}
-              </span>
-            </h1>
-            <div className={cockpit.identityMeta}>
-              <span>
-                <span className="desktop-symbol">{symbol}</span>{" "}
-                <label
-                  className="ticker-switch"
-                  onKeyDown={(event) => event.stopPropagation()}
-                >
-                  <span aria-hidden="true">
-                    {symbol}
-                    <ChevronRight size={14} />
-                  </span>
-                  <span className="sr-only">Company</span>
-                  <select
-                    aria-label="Research company"
-                    value={symbol}
-                    onChange={(event) => {
-                      if (!demo) openResearch(cache, event.target.value);
-                      companyRouter.push(
-                        researchLink(
-                          event.target.value,
-                          demo && demo.routePrefix !== "" ? "/preview" : "",
-                        ) +
-                          "?tab=" +
-                          encodeURIComponent(tab),
-                      );
-                    }}
-                  >
-                    {Array.from(
-                      new Set([
-                        symbol,
-                        ...(workspace?.positions
-                          ?.filter(
-                            (p) => p.assetType !== "cash" && p.quantity > 0,
-                          )
-                          .map((p) => p.symbol) ?? []),
-                        ...(workspace?.watchlist?.map((item) => item.symbol) ??
-                          []),
-                      ]),
-                    ).map((name) => (
-                      <option key={name} value={name}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </label>{" "}
-                · {r.company.exchange || "Listing"}
-                <span className={headerPaceStyles.currency}>
-                  {" "}
-                  · {r.quote.currency}
-                </span>
-              </span>
-              {headerContext.sector && (
-                <span className={headerPaceStyles.sector}>
-                  {headerContext.sector}
-                </span>
-              )}
-              <Help label="Company facts and source dates">
-                <p>
+          <div
+            className={`${experience.stockIdentity} ${headerPaceStyles.identity}`}
+          >
+            <SecurityLogo symbol={symbol} size={40} />
+            <div>
+              <h1 title={r.company.name}>
+                <span className={headerPaceStyles.desktopName}>
                   {r.company.name}
-                  {headerContext.sector ? ` · ${headerContext.sector}` : ""}
-                </p>
-                <StockFacts research={r} />
-                {r.issues.map((issue) => (
-                  <p key={issue}>{customerText(issue)}</p>
-                ))}
-                <button
-                  className="button"
-                  disabled={resource.loading}
-                  onClick={resource.refresh}
-                >
-                  <RefreshCw size={17} aria-hidden="true" />
-                  Refresh research data
-                </button>
-              </Help>
-            </div>
-            {tab !== "Snapshot" && tab !== "Pace" && (
-              <div className={headerPaceStyles.paceDesktop}>{paceReading}</div>
-            )}
-          </div>
-        </div>
-        <div className={`${experience.stockPrice} ${headerPaceStyles.price}`}>
-          <div className={`quote ${headerPaceStyles.quote}`}>
-            <div className={headerPaceStyles.priceMetrics}>
-              <strong className="num">
-                {amount(
-                  headerReference?.price ?? r.quote.price,
-                  r.quote.currency,
-                )}
-              </strong>
-              <span
-                className={
-                  headerChange == null || headerChange === 0
-                    ? ""
-                    : headerChange < 0
-                      ? "au-negative"
-                      : "au-positive"
-                }
-              >
-                <span className="sr-only">Session change </span>
-                {percent(headerChange, true)}
-                <Help label="How this price change is calculated">
-                  <p>
-                    {headerMovement.priceBasis === "settled-close"
-                      ? `This change compares completed daily closes${headerMovement.changeFrom ? ` against ${dateLabel(headerMovement.changeFrom)}` : ""}. It does not describe a live trading-session move.`
-                      : phase === "After-hours"
-                        ? "After-hours change is measured from the same day’s regular close. The daily move in your lists uses the previous trading day’s close."
-                        : phase === "Premarket"
-                          ? "Premarket change is measured from the previous trading day’s regular close."
-                          : "This change follows the quote source’s session comparison. The quote’s session and timestamp appear below the price; extended-hours and regular-session comparisons can differ."}
-                  </p>
-                  <p
-                    data-source-ref={
-                      (headerReference?.basis === "settled-close"
-                        ? r.historySource
-                        : r.quote.source) || undefined
-                    }
+                </span>
+                <span className={headerPaceStyles.mobileName}>
+                  {r.company.name}
+                </span>
+              </h1>
+              <div className={cockpit.identityMeta}>
+                <span>
+                  <span className="desktop-symbol">{symbol}</span>{" "}
+                  <label
+                    className="ticker-switch"
+                    onKeyDown={(event) => event.stopPropagation()}
                   >
-                    Displayed price source:{" "}
-                    {customerText(
-                      headerReference?.basis === "settled-close"
-                        ? r.historySource
-                        : r.quote.source,
-                    ) || "not supplied"}
-                    .
-                    {headerReference?.basis === "settled-close" &&
-                      " This is a completed daily close; its date is not an intraday timestamp."}
+                    <span aria-hidden="true">
+                      {symbol}
+                      <ChevronRight size={14} />
+                    </span>
+                    <span className="sr-only">Company</span>
+                    <select
+                      aria-label="Research company"
+                      value={symbol}
+                      onChange={(event) => {
+                        if (!demo) openResearch(cache, event.target.value);
+                        companyRouter.push(
+                          researchLink(
+                            event.target.value,
+                            demo && demo.routePrefix !== "" ? "/preview" : "",
+                          ) +
+                            "?tab=" +
+                            encodeURIComponent(tab),
+                        );
+                      }}
+                    >
+                      {Array.from(
+                        new Set([
+                          symbol,
+                          ...(workspace?.positions
+                            ?.filter(
+                              (p) => p.assetType !== "cash" && p.quantity > 0,
+                            )
+                            .map((p) => p.symbol) ?? []),
+                          ...(workspace?.watchlist?.map(
+                            (item) => item.symbol,
+                          ) ?? []),
+                        ]),
+                      ).map((name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>{" "}
+                  · {r.company.exchange || "Listing"}
+                  <span className={headerPaceStyles.currency}>
+                    {" "}
+                    · {r.quote.currency}
+                  </span>
+                </span>
+                {headerContext.sector && (
+                  <span className={headerPaceStyles.sector}>
+                    {headerContext.sector}
+                  </span>
+                )}
+                <Help label="Company facts and source dates">
+                  <p>
+                    {r.company.name}
+                    {headerContext.sector ? ` · ${headerContext.sector}` : ""}
                   </p>
+                  <StockFacts research={r} completed={mastBars} />
+                  {r.issues.map((issue) => (
+                    <p key={issue}>{customerText(issue)}</p>
+                  ))}
+                  <button
+                    className="button"
+                    disabled={resource.loading}
+                    onClick={resource.refresh}
+                  >
+                    <RefreshCw size={17} aria-hidden="true" />
+                    Refresh research data
+                  </button>
                 </Help>
-              </span>
+              </div>
+              {tab !== "Snapshot" && tab !== "Pace" && (
+                <div className={headerPaceStyles.paceDesktop}>
+                  {paceReading}
+                </div>
+              )}
             </div>
-            {tab !== "Snapshot" && tab !== "Pace" && (
-              <div className={headerPaceStyles.paceMobile}>{paceReading}</div>
-            )}
-            <DataStamp
-              source={
-                headerReference?.basis === "settled-close"
-                  ? r.historySource
-                  : r.quote.source
-              }
-              asOf={headerReference?.asOf ?? r.quote.asOf}
-              status={
-                headerReference?.basis === "settled-close"
-                  ? "Latest close"
-                  : r.quote.stale
-                    ? quoteStatus(symbol, r.quote)
-                    : r.quote.session === "Last available quote"
-                      ? "Quote"
-                      : r.quote.session
-              }
-            />
           </div>
-        </div>
-        <button
-          className={`icon-button ${headerPaceStyles.watch}`}
-          aria-label={saved ? "Remove from watchlist" : "Save to watchlist"}
-          aria-pressed={saved}
-          disabled={saving}
-          onClick={save}
-        >
-          <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
-        </button>
-        <button
-          type="button"
-          className={headerPaceStyles.expandQuote}
-          aria-label="Quote details"
-          aria-expanded={expandedCompany === symbol}
-          onClick={() =>
-            setExpandedCompany((current) =>
-              current === symbol ? null : symbol,
-            )
-          }
-        >
-          <span>{expandedCompany === symbol ? "Less" : "Details"}</span>
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-      </header>
-      {expandedCompany === symbol && <QuoteContext research={r} />}
-      {mastRange && (
-        <div
-          className={headerPaceStyles.mastRange}
-          data-closing-range=""
-          aria-label={
-            fullMastYear
-              ? "52-week closing price range"
-              : "Available closing price range"
-          }
-          title={`Settled closes through ${mastLatest?.time} · ${mastYear.length} observations`}
-        >
-          <span>
-            {fullMastYear ? "52-week closing range" : "Available closing range"}
-          </span>
-          <div>
-            <span className="sr-only">
-              Last close {amount(mastRange.last, r.quote.currency)} on{" "}
-              {dateLabel(mastLatest!.time)}.{" "}
-            </span>
-            <strong>{amount(mastRange.low, r.quote.currency)}</strong>
-            <i aria-hidden="true">
-              <b
-                style={{
-                  left: `${mastRange.high > mastRange.low ? (100 * (mastRange.last - mastRange.low)) / (mastRange.high - mastRange.low) : 50}%`,
-                }}
+          <div className={`${experience.stockPrice} ${headerPaceStyles.price}`}>
+            <div className={`quote ${headerPaceStyles.quote}`}>
+              <div className={headerPaceStyles.priceMetrics}>
+                <strong className="num">
+                  {amount(
+                    headerReference?.price ?? r.quote.price,
+                    r.quote.currency,
+                  )}
+                </strong>
+                <span
+                  className={
+                    headerChange == null || headerChange === 0
+                      ? ""
+                      : headerChange < 0
+                        ? "au-negative"
+                        : "au-positive"
+                  }
+                >
+                  <span className="sr-only">Session change </span>
+                  {percent(headerChange, true)}
+                  <Help label="How this price change is calculated">
+                    <p>
+                      {headerMovement.priceBasis === "settled-close"
+                        ? `This change compares completed daily closes${headerMovement.changeFrom ? ` against ${dateLabel(headerMovement.changeFrom)}` : ""}. It does not describe a live trading-session move.`
+                        : phase === "After-hours"
+                          ? "After-hours change is measured from the same day’s regular close. The daily move in your lists uses the previous trading day’s close."
+                          : phase === "Premarket"
+                            ? "Premarket change is measured from the previous trading day’s regular close."
+                            : "This change follows the quote source’s session comparison. The quote’s session and timestamp appear below the price; extended-hours and regular-session comparisons can differ."}
+                    </p>
+                    <p
+                      data-source-ref={
+                        (headerReference?.basis === "settled-close"
+                          ? r.historySource
+                          : r.quote.source) || undefined
+                      }
+                    >
+                      Displayed price source:{" "}
+                      {customerText(
+                        headerReference?.basis === "settled-close"
+                          ? r.historySource
+                          : r.quote.source,
+                      ) || "not supplied"}
+                      .
+                      {headerReference?.basis === "settled-close" &&
+                        " This is a completed daily close; its date is not an intraday timestamp."}
+                    </p>
+                  </Help>
+                </span>
+              </div>
+              {tab !== "Snapshot" && tab !== "Pace" && (
+                <div className={headerPaceStyles.paceMobile}>{paceReading}</div>
+              )}
+              <DataStamp
+                source={
+                  headerReference?.basis === "settled-close"
+                    ? r.historySource
+                    : r.quote.source
+                }
+                asOf={headerReference?.asOf ?? r.quote.asOf}
+                status={
+                  headerReference?.basis === "settled-close"
+                    ? "Latest close"
+                    : r.quote.stale
+                      ? quoteStatus(symbol, r.quote)
+                      : r.quote.session === "Last available quote"
+                        ? "Quote"
+                        : r.quote.session
+                }
               />
-            </i>
-            {mastRange.high > mastRange.low && (
-              <strong>{amount(mastRange.high, r.quote.currency)}</strong>
-            )}
+            </div>
           </div>
-          <span className={clean.fromHigh}>
-            {mastRange.high === mastRange.low
-              ? "Flat range"
-              : mastRange.last === mastRange.high
-                ? "At closing high"
-                : `${((1 - mastRange.last / mastRange.high) * 100).toFixed(1)}% below high`}
-          </span>
-        </div>
-      )}
-      {sessionDetail && (
-        <p className={headerPaceStyles.sessionNote}>{sessionDetail}</p>
-      )}
+          <button
+            className={`icon-button ${headerPaceStyles.watch}`}
+            aria-label={saved ? "Remove from watchlist" : "Save to watchlist"}
+            aria-pressed={saved}
+            disabled={saving}
+            onClick={save}
+          >
+            <Bookmark size={20} fill={saved ? "currentColor" : "none"} />
+          </button>
+          <button
+            type="button"
+            className={headerPaceStyles.expandQuote}
+            aria-label="Quote details"
+            aria-expanded={expandedCompany === symbol}
+            aria-controls={
+              expandedCompany === symbol ? "quote-facts" : undefined
+            }
+            onClick={() =>
+              setExpandedCompany((current) =>
+                current === symbol ? null : symbol,
+              )
+            }
+          >
+            <span>{expandedCompany === symbol ? "Less" : "Details"}</span>
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </header>
 
+        {mastRange && (
+          <div
+            className={headerPaceStyles.mastRange}
+            data-closing-range=""
+            aria-label={
+              fullMastYear
+                ? "52-week closing price range"
+                : "Available closing price range"
+            }
+          >
+            <span>
+              {fullMastYear
+                ? "52-week closing range"
+                : "Available closing range"}
+              <Help label="Closing range">
+                <p>
+                  <strong>{amount(mastRange.last, r.quote.currency)}</strong> ·
+                  Close on {dateLabel(mastLatest!.time)}
+                </p>
+                <p>
+                  {mastYear.length} daily closes · {dateLabel(mastYear[0].time)}{" "}
+                  – {dateLabel(mastLatest!.time)}
+                </p>
+                <p>
+                  The marker and distance from the high use the last completed
+                  close in this history. Live trades and intraday extremes are
+                  excluded.
+                </p>
+              </Help>
+            </span>
+            <div>
+              <span className="sr-only">
+                Last close {amount(mastRange.last, r.quote.currency)} on{" "}
+                {dateLabel(mastLatest!.time)}.{" "}
+              </span>
+              <strong>{amount(mastRange.low, r.quote.currency)}</strong>
+              <i aria-hidden="true">
+                <b
+                  style={{
+                    left: `${mastRange.high > mastRange.low ? (100 * (mastRange.last - mastRange.low)) / (mastRange.high - mastRange.low) : 50}%`,
+                  }}
+                />
+              </i>
+              {mastRange.high > mastRange.low && (
+                <strong>{amount(mastRange.high, r.quote.currency)}</strong>
+              )}
+            </div>
+            <span className={clean.fromHigh}>
+              {mastRange.high === mastRange.low
+                ? "Flat range"
+                : mastRange.last === mastRange.high
+                  ? "At closing high"
+                  : `${((1 - mastRange.last / mastRange.high) * 100).toFixed(1)}% below high`}
+            </span>
+          </div>
+        )}
+        {sessionDetail && (
+          <p className={headerPaceStyles.sessionNote}>{sessionDetail}</p>
+        )}
+
+        {expandedCompany === symbol && (
+          <QuoteContext research={r} completed={mastBars} />
+        )}
+      </div>
       {notice && <Notice error>{notice}</Notice>}
       {resource.error && <Notice error>{resource.error}</Notice>}
       <span aria-hidden="true" className={cockpit.railStart} />
@@ -1143,7 +1175,6 @@ export default function Research({ symbol }: { symbol: string }) {
               fiscalEnd={fiscalEnd}
               onTab={switchTab}
               asOf={headerPaceNow}
-              onPeers={() => switchTab("Snapshot", "peer-comparison")}
             />
             {r.company.assetType === "stock" && (
               <details
@@ -1384,7 +1415,7 @@ export default function Research({ symbol }: { symbol: string }) {
                   </section>
                   <details
                     ref={noteTarget}
-                    open
+                    open={reviewingNote}
                     style={{ scrollMarginTop: 80 }}
                     className="ownership-workspace-tools"
                   >

@@ -33,6 +33,8 @@ test("forecast grid renders targets, ratings, firm actions and annual estimates 
     const bindings = {
       React,
       styles: {},
+      Help: ({ label }) =>
+        React.createElement("button", { "aria-label": label }),
       useMemo: (fn) => fn(),
       targetsEstimates: () => {
         modelReads++;
@@ -64,11 +66,16 @@ test("forecast grid renders targets, ratings, firm actions and annual estimates 
       }),
     );
     assert.equal(modelReads, 1);
-    assert.doesNotMatch(html, /tablist|aria-selected|<select|<button/);
+    assert.doesNotMatch(
+      html,
+      /tablist|aria-selected|<select|Missing estimates/,
+    );
+    assert.equal(html.match(/<button/g)?.length, 1);
+    assert.match(html, /aria-label="estimate sources and reporting periods"/);
     for (const text of [
       "Ratings",
       "Firm changes",
-      "Missing estimates",
+      "No comparable annual estimates.",
       "Revisions",
       present ? "Primary targets" : "Secondary targets",
     ])

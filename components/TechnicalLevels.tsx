@@ -51,11 +51,7 @@ export default function TechnicalLevels({
       <header className="section-heading">
         <div>
           <h2>Reference levels</h2>
-          <p>
-            {manual
-              ? "Personal overlay · does not change the canonical research"
-              : "Automatic range · last 126 completed daily sessions"}
-          </p>
+          <p>{manual ? "Custom range" : "Automatic · 126 daily sessions"}</p>
         </div>
         <Help label="Reference levels">
           Retracements run downward from the range high. Extensions project
@@ -143,15 +139,12 @@ export default function TechnicalLevels({
       <header className="section-heading support">
         <div>
           <h3>Recent trend signals</h3>
-          <p>
-            First completed close above the 50-day average while the 50-day is
-            above the 200-day.
-          </p>
         </div>
         <Help label="Trend signals">
-          These mark historical trend alignment, not a buy instruction. A later
-          close below the 50-day average breaks alignment. Price and the average
-          shown are those observed on the signal date.
+          A signal marks the first completed close above the 50-day average
+          while that average exceeds the 200-day average. A later close below
+          the 50-day average breaks alignment. Price and the average shown are
+          those observed on the signal date.
         </Help>
       </header>
       {markers.length ? (

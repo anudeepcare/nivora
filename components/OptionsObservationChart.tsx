@@ -133,13 +133,11 @@ export default function OptionsObservationChart({
           </label>
         </>
       )}
-      <p className={styles.note}>
-        {missing} missing or ambiguous observations omitted. Points show
-        reported snapshots, never an interpolated trade tape.{" "}
-        {intraday
-          ? "Calls and puts are cumulative session volume; intraday IV methodology differs from the daily snapshot."
-          : "Open interest and implied volatility are research context, not executable prices."}
-      </p>
+      {missing > 0 && (
+        <p className={styles.note}>
+          {missing} missing or ambiguous observations omitted.
+        </p>
+      )}
     </section>
   );
 }

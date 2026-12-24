@@ -344,7 +344,6 @@ export function Watchlist() {
                   signal?.reason ||
                   "Evidence unavailable. Open research to check coverage.";
                 const review = notesBySymbol.get(symbol)?.reviewDate;
-                const longCondition = evidence.length > 140;
                 return (
                   <li key={symbol}>
                     <Link
@@ -418,20 +417,6 @@ export function Watchlist() {
                           <time dateTime={review}>{dateLabel(review)}</time>
                         </small>
                       )}
-                      {longCondition && (
-                        <p
-                          aria-hidden="true"
-                          hidden={expanded === symbol}
-                          data-watch-preview=""
-                          className={
-                            expanded === symbol
-                              ? undefined
-                              : decisionStyles.evidencePreview
-                          }
-                        >
-                          {evidence}
-                        </p>
-                      )}
                       <button
                         className="auryn-inline-link"
                         type="button"
@@ -498,7 +483,7 @@ export function Watchlist() {
                         {symbol} ·{" "}
                         {condition ? "Your condition" : "Next condition"}
                       </strong>
-                      <p>{evidence}</p>
+                      {expanded === symbol && <p>{evidence}</p>}
                       <Link
                         className="auryn-inline-link"
                         href={researchLink(symbol, prefix) + "?tab=Pace"}

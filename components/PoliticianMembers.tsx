@@ -35,17 +35,8 @@ export function MemberHistory({ member }: { member: PoliticianMember }) {
         · {d.member.state} · {d.member.party} · Bioguide {d.member.bioguideId}
       </p>
       <p>
-        {d.isPreview ? "Limited subscription preview. " : ""}
-        {d.trades.length} rows shown from offset {offset};{" "}
-        {d.totalCount ?? "unknown"} records in provider history.{" "}
-        {d.profileAvailable
-          ? "Profile covers the full provider history, not only this page."
-          : "Profile statistics unavailable in this preview."}
-      </p>
-      <p>
-        Disclosed USD ranges, not exact amounts or portfolio balances.
-        Transaction dates and filing/disclosure dates are different. These
-        records do not establish motive, wrongdoing or future performance.
+        {d.trades.length} records · USD ranges
+        {d.isPreview ? " · Limited preview" : ""}
       </p>
       <IntelligenceTable
         title="Reported transactions"
@@ -102,12 +93,27 @@ export function MemberHistory({ member }: { member: PoliticianMember }) {
           Interactive paging limit reached; this is not the complete history.
         </p>
       )}
-      <p>
-        Source: SentiSense congressional disclosures. Retrieved {d.retrievedAt}.
-        Pages can change with new filings or corrections; no immutable snapshot
-        is implied. Existing official filing links remain in the ticker
-        disclosure table.
-      </p>
+      <details>
+        <summary>Member coverage & dates</summary>
+        <p>
+          {d.isPreview ? "Limited subscription preview. " : ""}
+          {d.trades.length} rows shown from offset {offset};{" "}
+          {d.totalCount ?? "unknown"} records in provider history.{" "}
+          {d.profileAvailable
+            ? "Profile covers the full provider history, not only this page."
+            : "Profile statistics unavailable in this preview."}
+        </p>
+        <p>
+          Disclosed USD ranges, not exact amounts or portfolio balances.
+          Transaction dates and filing/disclosure dates are different. These
+          records do not establish motive, wrongdoing or future performance.
+        </p>
+        <p data-source-ref="SentiSense">
+          Congressional disclosures retrieved {d.retrievedAt}. Pages can change
+          with new filings or corrections; no immutable snapshot is implied.
+          Existing official filing links remain in the ticker disclosure table.
+        </p>
+      </details>
     </section>
   );
 }

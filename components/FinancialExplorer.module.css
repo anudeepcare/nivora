@@ -282,3 +282,37 @@
     color: white;
   }
 }
+
+/* The picker doubles as the chart title on phones and in narrow desktop panes. */
+.metricHead {
+  min-width: 0;
+}
+.metricName {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.metricName > h3 {
+  margin: 0;
+}
+@container (width < 825px) {
+  :global(#auryn-app) .explorer .metricHead {
+    width: 100%;
+  }
+  .explorer .metricName > h3 {
+    display: none;
+  }
+  :global(#auryn-app) .explorer .metricName :global(.explorer-mobile-picker) {
+    margin: 0;
+    display: block;
+    min-width: 0;
+    flex: 1;
+  }
+  :global(#auryn-app) .explorer .metricName select {
+    min-height: 44px;
+    width: 100%;
+    font-weight: 650;
+    font-size: 16px;
+    text-overflow: ellipsis;
+  }
+}

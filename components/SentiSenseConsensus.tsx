@@ -50,7 +50,7 @@ export default function SentiSenseConsensus({
         <p role="status">
           {profile.loading
             ? "Checking instrument type…"
-            : "Instrument type is not confirmed. Analyst evidence is withheld rather than treating a fund as a company."}
+            : "Instrument type is not confirmed."}
         </p>
         {!profile.loading && fallback && <div>{fallback}</div>}
         {!profile.loading && (
@@ -98,10 +98,7 @@ export default function SentiSenseConsensus({
         {r.loading ? (
           <p role="status">Loading constituent coverage…</p>
         ) : !available || !aggregate ? (
-          <p role="status">
-            Constituent analyst coverage is unavailable or insufficient. No
-            stock consensus is substituted.
-          </p>
+          <p role="status">Insufficient constituent coverage.</p>
         ) : (
           <>
             <div className={s.stats}>
@@ -159,33 +156,26 @@ export default function SentiSenseConsensus({
       className={`${s.workspace} ${layout.container}`}
       aria-label="Analyst consensus"
     >
-      <h3>Analyst targets</h3>
-      <p className={s.caption}>Analyst estimates · independent of Atlas</p>
+      {!(fallback && (r.error || !available || !data)) && (
+        <h3>Analyst targets</h3>
+      )}
       {r.loading ? (
         <p role="status">Loading analyst coverage…</p>
       ) : r.error && !fallback ? (
         <p role="status">{r.error}</p>
       ) : (r.error || !available || !data) && fallback ? (
         <div>
-          <p className={s.caption}>
-            Primary analyst coverage is unavailable. The separately dated
-            alternate source below is not merged with it.
-          </p>
+          <p className={s.caption}>Alternate coverage · sources not merged</p>
           {fallback}
         </div>
       ) : !available || !data ? (
         <p role="status">
-          Analyst coverage is{" "}
-          {result?.status.replaceAll("-", " ") ?? "unavailable"} for this
-          company. No substitute values are shown.
+          Analyst coverage{" "}
+          {result?.status.replaceAll("-", " ") ?? "unavailable"}.
         </p>
       ) : (
         <>
-          {result?.isPreview && (
-            <p>
-              Limited provider preview. This is not complete analyst coverage.
-            </p>
-          )}
+          {result?.isPreview && <p>Partial coverage</p>}
           {rangePosition !== null ? (
             <div
               className={layout.rangeFigure}
@@ -202,10 +192,7 @@ export default function SentiSenseConsensus({
               </div>
             </div>
           ) : (
-            <p className={s.caption}>
-              Range visualization unavailable: ordered low, mean and high
-              targets are required. Supplied readings remain below.
-            </p>
+            <p className={s.caption}>No comparable target range.</p>
           )}
           <div className={`${s.stats} ${layout.stats}`}>
             {[
@@ -279,14 +266,17 @@ export default function SentiSenseConsensus({
             Target publishers: {value(data.numberOfAnalysts)}.{" "}
             {typeof data.currency !== "string" &&
               "Target currency not supplied. "}{" "}
-            Evidence date:{" "}
-            {result?.asOf ? dateLabel(result.asOf) : "not supplied"}. Retrieved{" "}
-            {dateLabel(result?.retrievedAt)}.
+            {result?.asOf ? dateLabel(result.asOf) : "Date not supplied"}
             <Help label="Analyst range source and comparability">
-              Targets are opinions, not live prices. Compare low, mean and high
-              only with the same provider cohort, evidence date and target
-              currency. AURYN conditional models and historical price ranges are
-              different measures; matching another service is not established.
+              <p>Retrieved {dateLabel(result?.retrievedAt)}.</p>
+              <p>
+                Targets are opinions, not live prices. Compare low, mean and
+                high only for the same group, date and currency.
+              </p>
+              <p>
+                Atlas values and historical ranges use separate methods.
+                Matching another service is not established.
+              </p>
             </Help>
           </p>
         </>

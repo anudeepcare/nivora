@@ -678,8 +678,14 @@
   line-height: 1.5;
 }
 .desk .dataHelp > summary {
+  display: grid;
+  place-items: center;
+  list-style: none;
+  width: 44px;
   min-height: 44px;
-  padding: 10px 4px;
+  padding: 0;
+  cursor: pointer;
+  color: var(--plaid-focus, var(--blue));
 }
 .desk .dataHelp > div {
   border: 0;
@@ -695,7 +701,7 @@
 }
 @media (max-width: 600px) {
   .desk .marketLine .snapshotBasis {
-    flex-basis: 100%;
+    flex: 1 1 min(12rem, calc(100% - 56px));
   }
   .desk .dataHelp {
     margin-left: 0;

@@ -1,4 +1,5 @@
 "use client";
+import { Help } from "./Ui";
 import type { Research } from "@/lib/types";
 import { amount, dateLabel } from "@/lib/format";
 import { consensusOutlook } from "@/lib/outlook";
@@ -27,10 +28,7 @@ export default function AnalystRatings({
         aria-label="Analyst rating coverage"
       >
         <h3>Rating coverage</h3>
-        <p>
-          No rating score or recommendation distribution was supplied for this
-          company.
-        </p>
+        <p>No reported ratings or recommendations.</p>
         <small>Dataset retrieved {dateLabel(r.retrievedAt)}.</small>
       </aside>
     );
@@ -43,27 +41,33 @@ export default function AnalystRatings({
             <strong>
               {outlook ? amount(outlook.target, r.quote.currency) : "—"}
             </strong>
-            <small>Opinion, separate from model valuation</small>
           </div>
         )}
         <div>
           <span>Published rating score</span>
           <strong>{c?.rating == null ? "—" : c.rating.toFixed(2)}</strong>
-          <small>As published</small>
         </div>
         <div>
           <span>Reported recommendations</span>
           <strong>{known.length ? total : "—"}</strong>
-          <small>Not necessarily unique analysts</small>
         </div>
       </div>
       <div className="analyst-opinions">
         <header>
-          <h3>Recommendation distribution</h3>
-          <p>
-            See how published views are distributed, rather than treating one
-            target as certainty.
-          </p>
+          <h3>
+            Recommendation distribution{" "}
+            <Help label="recommendation counts">
+              <p>
+                Counts reflect reported recommendations, not necessarily unique
+                analysts. Publication dates may differ. Missing counts are
+                excluded from the percentages.
+              </p>
+              <p>
+                The score uses the published scale. Analyst opinions are
+                separate from Atlas valuation.
+              </p>
+            </Help>
+          </h3>
         </header>
         {known.length ? (
           <div className="rating-distribution">
@@ -95,7 +99,6 @@ export default function AnalystRatings({
       </div>
       <p className="small muted">
         Dataset retrieved {dateLabel(r.evidence?.updatedAt || r.retrievedAt)}.
-        Counts reflect reported recommendations. Publication dates may differ.
       </p>
     </section>
   );

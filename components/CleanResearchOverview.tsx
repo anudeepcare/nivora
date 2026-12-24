@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronRight, Info } from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { selectPriceReference } from "@/lib/price-reference";
 import { researchAccuracy } from "@/lib/research-accuracy";
 import { atlasV2 } from "@/lib/atlas-value-v2";
@@ -16,6 +16,7 @@ import { PACE_LEVELS } from "@/lib/pace-presentation";
 import { amount, percent, dateLabel } from "@/lib/format";
 import type { Research, FinancialPeriod } from "@/lib/types";
 import type { AtlasTarget } from "@/lib/reference-atlas";
+import { Help } from "./Ui";
 import { MiniChart } from "./Charts";
 import s from "./CleanResearchOverview.module.css";
 
@@ -80,6 +81,99 @@ export function AtlasSummary({
     </div>
   );
 }
+/** The same headline and comparison basis must follow the scenarios on both routes. */
+export function ScenarioHeading({
+  model,
+  display,
+  currency,
+  onOpen,
+  children,
+}: {
+  model: ReturnType<typeof atlasV2>;
+  display: ScenarioDisplay;
+  currency: string;
+  onOpen?: () => void;
+  children?: ReactNode;
+}) {
+  const isAtlas = display.basis === "atlas";
+  const title = isAtlas
+    ? "Atlas fair value"
+    : display.values
+      ? display.label
+      : "Scenario explorer";
+  return (
+    <header className={s.scenarioHead} data-scenario-basis={display.basis}>
+      <div className={s.headingLine}>
+        <div className={s.withHelp}>
+          <h2>{title}</h2>
+          <Help label={title}>
+            {isAtlas ? (
+              <>
+                <p>
+                  {display.detail} · {display.label}
+                </p>
+                <p>
+                  Atlas compares the base case with the dated{" "}
+                  {model.priceBasis === "quote" ? "quote" : "close"}. Analyst
+                  opinions appear separately in Forecasts.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>{display.detail}</p>
+                {!display.values && (
+                  <p>
+                    Price what-if applies the selected move above and below the
+                    reference price. It is an illustration only.
+                  </p>
+                )}
+              </>
+            )}
+            {model.methods.map((method) => (
+              <p key={method.name}>
+                <strong>{method.name}</strong>
+                <br />
+                {method.inputs}
+              </p>
+            ))}
+            {model.reasons
+              .filter((reason) => reason !== display.detail)
+              .map((reason) => (
+                <p key={reason}>{reason}</p>
+              ))}
+            {children}
+          </Help>
+        </div>
+        {isAtlas && (
+          <span className={s.valuationStatus} data-atlas-status={model.status}>
+            {model.status}
+          </span>
+        )}
+      </div>
+      {(display.values || onOpen) && (
+        <div className={s.headingLine}>
+          {display.values && (
+            <small>
+              {display.reference != null && display.date
+                ? "Vs " +
+                  amount(display.reference, currency) +
+                  " · " +
+                  dateLabel(display.date)
+                : "No dated comparison price"}
+            </small>
+          )}
+          {onOpen && (
+            <button className={s.action} type="button" onClick={onOpen}>
+              {display.basis === "analyst-band" ? "Forecasts" : "Valuation"}{" "}
+              <ArrowUpRight size={15} />
+            </button>
+          )}
+        </div>
+      )}
+    </header>
+  );
+}
+
 export type PriceStress = { move?: number; onMove?: (move: number) => void };
 
 /** A price experiment stays local to the open company. It never feeds back
@@ -210,9 +304,8 @@ export function ScenarioStrip({
       )}
       {stress && (
         <p className={s.note}>
-          Illustration only. Base is the {dateLabel(stress.asOf)}{" "}
-          {stress.basis === "quote" ? "quote" : "close"}. Bear and bull apply
-          the selected move. No price forecast or fair value is implied.
+          Illustration only · {dateLabel(stress.asOf)}{" "}
+          {stress.basis === "quote" ? "quote" : "close"}
         </p>
       )}
       {stress && nativeRange && (
@@ -237,10 +330,12 @@ export function ScenarioStrip({
           </dl>
         </div>
       )}
-      {!modelValues && (
+      {!cases && (
         <div className={s.modelMissing}>
           <span>
-            {display?.detail ?? model.reasons[0] ?? "Model inputs need review."}
+            {display
+              ? "No comparable range"
+              : (model.reasons[0] ?? "Model inputs need review.")}
           </span>
           {onOpen && !stress && (
             <button type="button" onClick={onOpen}>
@@ -286,7 +381,6 @@ export default function CleanResearchOverview({
   chart,
   asOf,
   onTab,
-  onPeers,
   move,
   onMove,
 }: {
@@ -295,7 +389,6 @@ export default function CleanResearchOverview({
   asOf: number;
   fiscalEnd?: string;
   onTab: (tab: AtlasTarget) => void;
-  onPeers?: () => void;
 } & PriceStress) {
   const quality = useMemo(() => researchAccuracy(r, asOf), [r, asOf]);
   const model = useMemo(() => atlasV2(r), [r]);
@@ -332,6 +425,9 @@ export default function CleanResearchOverview({
       .slice(-8);
   }, [r.facts, r.retrievedAt, period, p, currency]);
   const latest = history.at(-1);
+  const hasFinancialMetrics = history.some((row) =>
+    metrics.some((m) => finite(row[m.key])),
+  );
   const currentRevenue = quality.metrics.find(
     (x) => x.key === "revenue",
   )?.value;
@@ -463,37 +559,18 @@ export default function CleanResearchOverview({
           {!crypto && (
             <>
               <section className={s.scenarios} aria-label="Bear base bull">
-                <header>
-                  <h2>
-                    {display.basis === "atlas"
-                      ? "Atlas fair value"
-                      : display.values
-                        ? display.label
-                        : "Scenario explorer"}
-                  </h2>
-                  <button
-                    className={s.action}
-                    type="button"
-                    onClick={() =>
-                      onTab(
-                        display.basis === "analyst-band"
-                          ? "Analysts"
-                          : "Valuation",
-                      )
-                    }
-                  >
-                    {display.basis === "analyst-band"
-                      ? "Forecasts"
-                      : "Valuation"}{" "}
-                    <ArrowUpRight size={15} />
-                  </button>
-                </header>
-                {display.basis === "atlas" && (
-                  <p className={s.modelLine}>
-                    {model.status} · {model.primaryMethod} ·{" "}
-                    {dateLabel(model.priceDate)}
-                  </p>
-                )}
+                <ScenarioHeading
+                  model={model}
+                  display={display}
+                  currency={currency}
+                  onOpen={() =>
+                    onTab(
+                      display.basis === "analyst-band"
+                        ? "Analysts"
+                        : "Valuation",
+                    )
+                  }
+                />
                 <ScenarioStrip
                   research={r}
                   model={model}
@@ -501,21 +578,9 @@ export default function CleanResearchOverview({
                   move={move}
                   onMove={onMove}
                   currency={currency}
-                  onOpen={() => onTab("Valuation")}
                 />
-                {display.values && display.basis !== "atlas" && (
-                  <small className={s.note}>
-                    {display.detail}
-                    {display.reference != null &&
-                    display.date &&
-                    (display.reference !== model.price ||
-                      display.date !== model.priceDate)
-                      ? ` Comparison: ${amount(display.reference, currency)} · ${dateLabel(display.date)}.`
-                      : ""}
-                  </small>
-                )}
               </section>
-              {display.basis !== "analyst-band" && (
+              {display.basis !== "analyst-band" && analyst && (
                 <button
                   type="button"
                   className={s.consensusLead}
@@ -524,34 +589,30 @@ export default function CleanResearchOverview({
                   <span>
                     <span className={s.eyebrow}>Analyst consensus</span>
                     <small>
-                      {analyst?.asOf
-                        ? dateLabel(analyst.asOf) +
-                          (r.evidence?.consensus?.targetAnalysts
-                            ? " · " +
-                              r.evidence.consensus.targetAnalysts +
-                              " analysts"
-                            : "")
-                        : "No dated target"}{" "}
+                      {dateLabel(analyst.asOf)}
+                      {r.evidence?.consensus?.targetAnalysts
+                        ? " · " +
+                          r.evidence.consensus.targetAnalysts +
+                          " analysts"
+                        : ""}
                     </small>
                   </span>
-                  {analyst ? (
-                    <span className={s.inlineNumber}>
-                      <strong>{amount(analyst?.target, currency)}</strong>
+                  <span className={s.inlineNumber}>
+                    <strong>{amount(analyst.target, currency)}</strong>
+                    {analyst.change != null && (
                       <small
                         data-tone={
-                          analyst?.change != null && analyst.change > 0
+                          analyst.change > 0
                             ? "up"
-                            : "neutral"
+                            : analyst.change < 0
+                              ? "down"
+                              : "neutral"
                         }
                       >
-                        {analyst?.change != null
-                          ? percent(analyst.change, true)
-                          : "—"}
+                        {percent(analyst.change, true)}
                       </small>
-                    </span>
-                  ) : (
-                    <span className={s.inlineNumber}>Forecasts</span>
-                  )}
+                    )}
+                  </span>
                   <ChevronRight size={15} />
                 </button>
               )}
@@ -563,21 +624,40 @@ export default function CleanResearchOverview({
         <section className={s.factsPanel} aria-label="Key metrics">
           <header>
             <div>
-              <h2>Market & value metrics</h2>
-              <small>
-                {p
-                  ? `${quality.periodBasis} · ${dateLabel(p.end)}`
-                  : "Statements unavailable"}
-              </small>
+              <div className={s.withHelp}>
+                <h2>Market & value metrics</h2>
+                {!crypto && (
+                  <Help label="Market and value metrics">
+                    <p>
+                      Reported multiples may have different observation dates.
+                      Revenue and margins use the indicated reporting period.
+                    </p>
+                    {model.family === "infrastructure" && (
+                      <p>Capital expenditure needs filing reconciliation.</p>
+                    )}
+                    {quality.listing.status === "conflicting" ? (
+                      <p>Share counts disagree, so market cap is withheld.</p>
+                    ) : (
+                      quality.cap == null && (
+                        <p>
+                          Reported market cap has not been independently
+                          reconciled.
+                        </p>
+                      )
+                    )}
+                  </Help>
+                )}
+              </div>
+              {!crypto && (!reportedMetrics.length || p) && (
+                <small>
+                  {!reportedMetrics.length
+                    ? "No dated metrics"
+                    : p
+                      ? `${quality.periodBasis} · ${dateLabel(p.end)}`
+                      : null}
+                </small>
+              )}
             </div>
-            <button
-              type="button"
-              className={s.iconLink}
-              aria-label="Open financial statements"
-              onClick={() => onTab("Financials")}
-            >
-              <ArrowUpRight size={16} />
-            </button>
           </header>
           {!crypto ? (
             <dl className={s.metricTable}>
@@ -604,30 +684,60 @@ export default function CleanResearchOverview({
               </div>
             </dl>
           )}
-          {!crypto && (
-            <small className={s.note}>
-              {model.family === "infrastructure"
-                ? "Capital expenditure coverage needs filing reconciliation. "
-                : ""}
-              {reportedMetrics.length
-                ? "Only available metrics are shown. Multiples may have different reporting dates. "
-                : "No dated metrics available. "}
-              {quality.listing.status === "conflicting"
-                ? "Share counts disagree, so market cap is withheld."
-                : quality.cap == null
-                  ? "Market cap is not independently reconciled."
-                  : ""}
-            </small>
-          )}
+          <div className={s.metricLinks}>
+            <Help label="Evidence & sources" trigger="Business & risk">
+              <p>
+                <strong>{a.brief.business.title}</strong>
+                <br />
+                {a.brief.business.reason}
+              </p>
+              <p>
+                <strong>Primary risk</strong>
+                <br />
+                {a.brief.risk}
+              </p>
+              {quality.checks.map((c) => (
+                <p key={c.label}>
+                  <strong>
+                    {c.label} · {c.status}
+                  </strong>
+                  <br />
+                  {c.detail}
+                </p>
+              ))}
+            </Help>
+            {!crypto && (
+              <button
+                type="button"
+                className={s.action}
+                aria-label="Open financial statements"
+                onClick={() => onTab("Financials")}
+              >
+                Financials <ArrowUpRight size={15} />
+              </button>
+            )}
+          </div>
         </section>
       </div>
       {!crypto && (
         <section className={s.financialPanel} aria-label="Financial trends">
           <header>
             <div>
-              <h2>Business performance</h2>
+              <div className={s.withHelp}>
+                <h2>Business performance</h2>
+                <Help label="Business performance">
+                  <p>
+                    TTM covers the trailing twelve months. Each chart shows up
+                    to eight comparable periods in the same currency.
+                  </p>
+                  <p>
+                    A dash indicates missing or conflicting data. Open a metric
+                    for the financial statements.
+                  </p>
+                </Help>
+              </div>
               <small>
-                {latest
+                {latest && hasFinancialMetrics
                   ? dateLabel(latest.end) + " · " + latest.currency
                   : "No comparable periods"}
               </small>
@@ -649,7 +759,7 @@ export default function CleanResearchOverview({
               ))}
             </div>
           </header>
-          {history.length ? (
+          {hasFinancialMetrics && (
             <div className={s.trendGrid}>
               {metrics.map((m) => {
                 const affected =
@@ -666,6 +776,7 @@ export default function CleanResearchOverview({
                       (x) => x === "operatingIncome" || x === "revenue",
                     ));
                 const vals = history.map((row) => num(row[m.key]));
+                if (!affected && !vals.some(finite)) return null;
                 const last = affected ? null : vals.at(-1);
                 return (
                   <button
@@ -678,7 +789,7 @@ export default function CleanResearchOverview({
                     <b>{fmt(last, m)}</b>
                     {affected ? (
                       <small>Conflicting statements</small>
-                    ) : vals.some(finite) ? (
+                    ) : (
                       <>
                         <MiniChart
                           values={vals}
@@ -690,67 +801,15 @@ export default function CleanResearchOverview({
                               : x.end.slice(2, 7),
                           )}
                         />
-                        {last == null && (
-                          <small>Latest period unavailable</small>
-                        )}
                       </>
-                    ) : (
-                      <small>Not reported for this period</small>
                     )}
                   </button>
                 );
               })}
             </div>
-          ) : (
-            <p className={s.note}>
-              No comparable{" "}
-              {period === "TTM"
-                ? "trailing twelve-month"
-                : period.toLowerCase()}{" "}
-              statements are available.
-            </p>
           )}
         </section>
       )}
-      <section className={s.contextPanel}>
-        <header>
-          <h2>Business & risk</h2>
-          {onPeers && !crypto && (
-            <button type="button" className={s.action} onClick={onPeers}>
-              Compare peers <ArrowUpRight size={14} />
-            </button>
-          )}
-        </header>
-        <dl className={s.context}>
-          <div>
-            <dt>Business</dt>
-            <dd>{a.brief.business.title}</dd>
-          </div>
-          <div>
-            <dt>Primary risk</dt>
-            <dd>{a.brief.risk}</dd>
-          </div>
-          <div>
-            <dt>Funding & quality</dt>
-            <dd>{a.brief.business.reason}</dd>
-          </div>
-        </dl>
-        <details className={s.sourceDetails}>
-          <summary>
-            <Info size={15} /> Evidence & sources
-          </summary>
-          <dl className={s.context}>
-            {quality.checks.map((c) => (
-              <div key={c.label}>
-                <dt>
-                  {c.label} · {c.status}
-                </dt>
-                <dd>{c.detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      </section>
     </div>
   );
 }

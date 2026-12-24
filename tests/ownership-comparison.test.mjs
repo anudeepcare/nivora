@@ -6,7 +6,7 @@ import React from "react";
 import * as jsx from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ownershipLinks } from "../lib/research-visual-evidence.ts";
-function render(values) {
+function render(values, reportDate = "2026-09-30", children = null) {
   const m = { exports: {} };
   const js = ts.transpileModule(
     fs.readFileSync("components/OwnershipEvidenceMap.tsx", "utf8"),
@@ -35,9 +35,10 @@ function render(values) {
   return renderToStaticMarkup(
     React.createElement(m.exports.default, {
       symbol: "TEST",
+      children,
       data: {
         ticker: "TEST",
-        reportDate: "2026-09-30",
+        reportDate,
         holders: values.map((p, i) => ({
           filerName: `Holder ${i}`,
           pctOfClassOutstanding: p,
@@ -55,7 +56,8 @@ test("ownership chart compares reported share class percentages on one explicit 
   assert.match(html, /aria-valuenow="0"/);
   assert.equal((html.match(/role="meter"/g) || []).length, 3);
   assert.match(html, /2026-09-30/);
-  assert.match(html, /not the full ownership universe/);
+  assert.match(html, /Subset · [0-9]+ of [0-9]+ shown/);
+  assert.doesNotMatch(html, /<h3>|Bar length compares|control or a return/);
   assert.match(html, /Not supplied/);
 });
 test("missing or out of range ownership is not plotted, and all zero remains zero", () => {
@@ -63,4 +65,17 @@ test("missing or out of range ownership is not plotted, and all zero remains zer
   const html = render([0, 0]);
   assert.match(html, /width:0%/);
   assert.doesNotMatch(html, /NaN|Infinity/);
+});
+
+test("duplicate raw positions are collapsed only when a dated comparison is rendered", () => {
+  const table = React.createElement("table", { "aria-label": "Raw positions" });
+  const plotted = render([1, 3], "2026-09-30", table);
+  assert.match(
+    plotted,
+    /role="meter".*<details[^>]*><summary>Shares &amp; quarterly changes<\/summary><table/,
+  );
+  assert.doesNotMatch(plotted, /<details[^>]*open/);
+  const fallback = render([1, 3], null, table);
+  assert.match(fallback, /<table/);
+  assert.doesNotMatch(fallback, /<details|role="meter"/);
 });

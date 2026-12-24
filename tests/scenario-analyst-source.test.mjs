@@ -12,7 +12,7 @@ test("Forecasts use one live analyst source without an EOD duplicate or analyst-
   assert.match(s, /!model.consensus && providerEvidence/);
   const studio = fs.readFileSync("components/ValueStudio.tsx", "utf8");
   assert.doesNotMatch(studio, /<AnalystTargets|<SentiSenseConsensus/);
-  assert.match(studio, /display.basis === "atlas" && <b>\{m.status\}/);
+  assert.match(studio, /<ScenarioHeading\s+model=\{m\}\s+display=\{display\}/);
   assert.match(studio, /<ScenarioStrip[\s\S]*?display=\{display\}/);
   const panel = fs.readFileSync("components/SentiSenseConsensus.tsx", "utf8");
   for (const field of [

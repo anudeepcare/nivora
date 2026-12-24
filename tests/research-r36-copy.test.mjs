@@ -18,7 +18,7 @@ test("Scenarios and Events do not wrap concise status or a closed disclosure in 
   assert.doesNotMatch(read("ValueStudio"), /About the pricing evidence/);
   assert.match(
     read("ValueStudio"),
-    /Market multiples not supplied; missing values are not zero/,
+    /<Help label="Market pricing">[\s\S]*?A missing value is unknown[\s\S]*?<\/Help>[\s\S]*?Market multiples not supplied/,
   );
   const earnings = read("EarningsReview");
   assert.match(earnings, /if \(contextOnly\) return businessChanges/);
@@ -33,7 +33,7 @@ test("Technical metrics retain methodological help without repeating group notes
   );
   assert.match(
     read("TechnicalDashboard"),
-    /These daily studies keep their own\s+interval\s+when the chart changes/,
+    /<Help label="daily technical studies">[\s\S]*These daily studies keep their own\s+interval\s+when the chart\s+changes[\s\S]*?<\/Help>/,
   );
   const indicators = read("IndicatorOverview");
   assert.doesNotMatch(

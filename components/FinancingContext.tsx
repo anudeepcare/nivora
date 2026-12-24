@@ -15,10 +15,6 @@ const definitions: Record<string, string> = {
     "Reported cash divided by average monthly cash use after capital spending. Historical estimate, not a forecast.",
   "Diluted share change":
     "Percentage change in reported diluted shares versus the comparable period. It is not an exact options or RSU dilution schedule.",
-  "Stock pay / revenue":
-    "Stock-based compensation divided by revenue for the same period. Non-cash compensation can dilute existing shareholders.",
-  "Capex / revenue":
-    "Reported capital expenditure divided by revenue for the same period.",
   "Working capital":
     "Current assets minus current liabilities at the reporting date.",
   "Cash / debt":
@@ -40,110 +36,98 @@ export default function FinancingContext({
   const x = financingContext(r),
     e = operatingEfficiency(r);
   if (!x.applicable || !x.period) return null;
+  // FinancialPicture owns capex and stock compensation ratios for the selected period.
+  const measures = [
+    ["Reported cash", amount(x.cash, x.currency ?? undefined, true)],
+    [
+      "Operating-burn runway",
+      x.operatingRunway == null
+        ? "Not established"
+        : `${x.operatingRunway.toFixed(1)} months`,
+    ],
+    [
+      "After-investment runway",
+      x.investmentRunway == null
+        ? "Not established"
+        : `${x.investmentRunway.toFixed(1)} months`,
+    ],
+    ["Diluted share change", percent(x.dilution)],
+    [
+      "Working capital",
+      amount(e.workingCapital, x.currency ?? undefined, true),
+    ],
+    [
+      "Cash / debt",
+      e.cashDebt == null ? "Not established" : e.cashDebt.toFixed(2) + "×",
+    ],
+    [
+      "Receivable days",
+      e.receivableDays == null
+        ? "Not established"
+        : e.receivableDays.toFixed(1),
+    ],
+    [
+      "Inventory days",
+      e.inventoryDays == null ? "Not established" : e.inventoryDays.toFixed(1),
+    ],
+    [
+      "Payable days",
+      e.payableDays == null ? "Not established" : e.payableDays.toFixed(1),
+    ],
+    [
+      "Cash conversion cycle",
+      e.cashCycle == null
+        ? "Not established"
+        : e.cashCycle.toFixed(1) + " days",
+    ],
+  ].filter(([, value]) => value !== "Not established" && value !== "—");
+  if (!measures.length) return null;
   return (
     <section className="financing-context">
       <header className="section-head">
         <div>
-          <span className="eyebrow">Funding & ownership</span>
-          <h3>Cash needs and dilution</h3>
+          <h3>
+            Cash needs and dilution{" "}
+            <Help label="cash needs and dilution">
+              <p>
+                Large capital investments can push cash flow below zero, even
+                with positive operating cash flow.
+              </p>
+              <p>
+                Runway divides reported cash by average monthly cash use from
+                the annual or trailing period. Future financing, spending
+                changes and restricted cash can change the result.
+              </p>
+              <p>
+                Working-capital days use comparable average balances and annual
+                or trailing flows. Check filings for debt maturity and
+                conversion terms.
+              </p>
+            </Help>
+          </h3>
           <p>
-            Financial period {dateLabel(x.period)}. Negative cash after capex
-            can reflect major investment, not just operating losses.
+            {dateLabel(x.period)} · {x.currency}
           </p>
         </div>
       </header>
       <div className="funding-metrics">
-        {[
-          ["Reported cash", amount(x.cash, x.currency ?? undefined, true)],
-          [
-            "Operating-burn runway",
-            x.operatingRunway == null
-              ? "Not established"
-              : `${x.operatingRunway.toFixed(1)} months`,
-          ],
-          [
-            "After-investment runway",
-            x.investmentRunway == null
-              ? "Not established"
-              : `${x.investmentRunway.toFixed(1)} months`,
-          ],
-          ["Diluted share change", percent(x.dilution)],
-          ["Stock pay / revenue", percent(x.sbcRevenue)],
-          ["Capex / revenue", percent(x.capexRevenue)],
-          [
-            "Working capital",
-            amount(e.workingCapital, x.currency ?? undefined, true),
-          ],
-          [
-            "Cash / debt",
-            e.cashDebt == null
-              ? "Not established"
-              : e.cashDebt.toFixed(2) + "×",
-          ],
-          [
-            "Receivable days",
-            e.receivableDays == null
-              ? "Not established"
-              : e.receivableDays.toFixed(1),
-          ],
-          [
-            "Inventory days",
-            e.inventoryDays == null
-              ? "Not established"
-              : e.inventoryDays.toFixed(1),
-          ],
-          [
-            "Payable days",
-            e.payableDays == null
-              ? "Not established"
-              : e.payableDays.toFixed(1),
-          ],
-          [
-            "Cash conversion cycle",
-            e.cashCycle == null
-              ? "Not established"
-              : e.cashCycle.toFixed(1) + " days",
-          ],
-        ]
-          .filter(([, value]) => value !== "Not established" && value !== "—")
-          .map(([label, value]) => (
-            <section
-              key={label}
-              data-kind={
-                label === "Reported cash" || label === "Working capital"
-                  ? "balance"
-                  : "ratio"
-              }
-            >
-              <span>
-                <Help label={label} trigger={label}>
-                  {definitions[label]}
-                </Help>
-              </span>
-              <strong>{value}</strong>
-            </section>
-          ))}
-      </div>
-      <div className="funding-basis">
-        <Help
-          label="How cash runway is estimated"
-          trigger="About these measurements"
-        >
-          <p>
-            Cash runway estimates how long reported cash could cover recent cash
-            use. It uses an annual or TTM period and excludes future financing,
-            restricted-cash adjustments and spending changes.
-          </p>
-          <p>
-            Working-capital days use average comparable balances and annual/TTM
-            flows. Debt maturities and conversion terms require the original
-            filings. Missing measurements are omitted.
-          </p>
-        </Help>
-        <small>
-          Historical measurements · future funding and spending can change the
-          picture.
-        </small>
+        {measures.map(([label, value]) => (
+          <section
+            key={label}
+            data-kind={
+              label === "Reported cash" || label === "Working capital"
+                ? "balance"
+                : "ratio"
+            }
+          >
+            <span>
+              <Help label={label} trigger={label}>
+                {definitions[label]}
+              </Help>
+            </span>
+            <strong>{value}</strong>
+          </section>
+        ))}
       </div>
     </section>
   );

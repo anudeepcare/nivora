@@ -257,9 +257,15 @@ test("Financials avoids duplicate overview tiles and retains statement rows with
     "SBC / revenue",
   ])
     assert(html.includes(label));
-  assert.match(html, /aria-label="Income statement snapshot"/);
-  assert.equal((html.match(/<dt>/g) || []).length, 4);
-  assert.equal((html.match(/<dd class="num">/g) || []).length, 4);
+  const snapshot = html.match(/<dl[^>]*aria-label="Income statement snapshot"[\s\S]*?<\/dl>/)?.[0];
+  assert.ok(snapshot);
+  assert.equal((snapshot.match(/<dt>/g) || []).length, 4);
+  assert.equal((snapshot.match(/<dd class="num">/g) || []).length, 4);
+  const highlights = html.match(/<dl[^>]*aria-label="Selected period highlights"[\s\S]*?<\/dl>/)?.[0];
+  assert.ok(highlights);
+  assert.equal((highlights.match(/<dt>/g) || []).length, 4);
+  assert.match(highlights, /Growth YoY/);
+  assert.doesNotMatch(highlights, /<p>|less reported capital expenditure/);
   assert.doesNotMatch(html, /supported metrics|Expand|Forecast|Market cap/);
 });
 
@@ -2112,7 +2118,8 @@ test("analyst range requires both ordered reported bounds and never manufactures
   const html = renderToStaticMarkup(React.createElement(View, { research: r }));
   assert.match(html, /\$50\.00/);
   assert.match(html, /\$150\.00/);
-  assert.match(html, /Analyst low · consensus · high/);
+  assert.match(html, /data-target="Low"[\s\S]*data-target="Consensus"[\s\S]*data-target="High"/);
+  assert.doesNotMatch(html, /Analyst low · consensus · high/);
   assert.match(html, /Wall Street consensus/);
   assert.doesNotMatch(html, /Bear scenario|Base scenario|Bull scenario/);
   r.evidence.consensus.low = 110;
@@ -2488,7 +2495,8 @@ test("Overview renders the actual analyst range beside separately labelled AURYN
   assert.match(html, /\$100\.00/);
   assert.match(html, /\$120\.00/);
   assert.match(html, /AURYN scenarios/);
-  assert.match(html, /Analyst low · consensus · high/);
+  assert.match(html, /data-target="Low"[\s\S]*data-target="Consensus"[\s\S]*data-target="High"/);
+  assert.doesNotMatch(html, /Analyst low · consensus · high/);
 });
 
 test("Home has a compact evidence pulse without a large decorative hero", async () => {

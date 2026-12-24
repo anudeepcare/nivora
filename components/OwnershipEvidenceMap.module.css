@@ -1,10 +1,8 @@
 .root {
   --ownership-columns: minmax(0, 24fr) minmax(0, 76fr) 5rem;
   min-width: 0;
-  margin: 18px 0;
-  padding: clamp(14px, 1.5vw, 20px);
-  border-radius: 16px;
-  background: var(--plaid-surface, var(--card));
+  margin: 0 0 14px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 .header {
@@ -14,29 +12,23 @@
   flex-wrap: wrap;
   gap: 8px 16px;
 }
-.header > div {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.header svg {
-  color: var(--plaid-focus, var(--blue));
-  flex: none;
-}
-.header h3 {
-  font-size: 17px;
-  font-weight: 500;
-  margin: 0;
-}
 .header > span,
-.description,
-.footnote {
+.coverage {
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
 }
-.description {
-  margin: 8px 0 14px;
+.header {
+  margin-bottom: 10px;
+}
+.breakdown > summary {
+  display: list-item;
+  cursor: pointer;
+  padding: 12px 0;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--plaid-focus, var(--blue));
 }
 .axis {
   display: grid;
@@ -65,7 +57,7 @@
 }
 .identity strong {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 620;
   overflow-wrap: anywhere;
 }
 .identity small {
@@ -78,7 +70,7 @@
   min-width: 0;
 }
 .track {
-  height: 12px;
+  height: 8px;
   background: color-mix(in srgb, var(--blue) 9%, var(--surface));
   border-radius: 4px;
   overflow: hidden;
@@ -86,12 +78,16 @@
 .track > span {
   display: block;
   height: 100%;
-  background: var(--plaid-focus, var(--blue));
+  background: linear-gradient(
+    90deg,
+    var(--plaid-focus, var(--blue)),
+    var(--teal, #378e88)
+  );
   border-radius: 4px;
 }
 .value {
   text-align: right;
-  font-weight: 500;
+  font-weight: 620;
   font-size: 17px;
   font-variant-numeric: tabular-nums;
   color: var(--plaid-focus, var(--blue));
@@ -113,9 +109,6 @@
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
-.footnote {
-  margin: 12px 0 0;
-}
 @media (max-width: 650px) {
   .axis {
     display: block;
@@ -132,11 +125,20 @@
     grid-column: 2;
     grid-row: 1;
   }
+  .identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 8px;
+  }
+  .identity small {
+    margin-top: 0;
+  }
   .identity strong {
     font-size: 14px;
   }
   .track {
-    height: 10px;
+    height: 7px;
   }
 }
 @media (forced-colors: active) {

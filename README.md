@@ -1,10 +1,12 @@
-# AURYN Web and PWA · R79
+# AURYN Web and PWA · R80
 
-Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r79`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
+Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r80`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
 
 ## See the new workspace
 
-Open [the mobile comparison gallery](verification/r79/screens.html) after extracting the ZIP. Start with [holdings](verification/r79/screens.html#holdings), [company navigation](verification/r79/screens.html#research), [analyst targets](verification/r79/screens.html#Forecasts) and [ownership](verification/r79/screens.html#Ownership). The 402 px view matches the width of the reference phone. Switch between Previous and Current where both exist. Swipe sideways on the research controls in the actual app to reveal more sections. The gallery uses sample data, including a temporary multi-purchase account and target range in a separate test copy. That data stays out of the production code.
+Open [the before and after gallery](verification/r80/screens.html) after extracting the ZIP. Start with the expanded quote, the holder list and the shared Overview and Valuation status. Choose Previous, Current or Compare to inspect the same example at the same width. The captures use local demo data. An isolated test copy supplies additional illustrative observations and positions.
+
+The company summary shows the range once. The marker and distance from the high share the same completed daily prices. Use the arrow for other available facts and the information icons for calculation details, assumptions and dates. The main research rail uses a stronger selection fill than local filters. Account comparisons, custom watchlist conditions and research notes remain available on demand.
 
 A browser that is already running an older installed copy needs to load the new deployment first. After saving any edits, choose **Update & reload** when prompted. Check the release at `/auryn-release.json` on the same host.
 
@@ -44,7 +46,7 @@ node scripts/verify-r74-archive.mjs
 node --experimental-transform-types scripts/check-r74-coverage.mjs
 ```
 
-The [verification report](verification/r79/README.md) distinguishes sample data, archived observations, browser checks and live services. To measure current coverage, use an authorized server with `EODHD_API_KEY` and `SENTISENSE_API_KEY` in a private, uncommitted `.env.local` file. These two optional live checks consume provider credits. The first checks the five specified identifiers individually. The second uses all 50 archived symbols.
+The [verification report](verification/r80/README.md) distinguishes sample data, archived observations, browser checks and live services. To measure current coverage, use an authorized server with `EODHD_API_KEY` and `SENTISENSE_API_KEY` in a private, uncommitted `.env.local` file. These two optional live checks consume provider credits. The first checks the five specified identifiers individually. The second uses all 50 archived symbols.
 
 ```sh
 node --experimental-transform-types --env-file=.env.local scripts/check-r74-coverage.mjs --live SOFI IREN NBIS FPS FOS

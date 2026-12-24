@@ -44,6 +44,8 @@ test("real component renders only holdings slot by default when account evidence
     },
   ).outputText;
   const b = {
+    Help: ({ label, children }) =>
+      React.createElement("dialog", { "aria-label": label }, children),
     React,
     accountHistoryWindow,
     styles: new Proxy({}, { get: (_, k) => k }),

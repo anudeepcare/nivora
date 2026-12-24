@@ -567,14 +567,18 @@ export default function OptionsDesk({
                 " · Verified contracts only for sizing"}
               {research.quote.stale && " · Stale underlying quote"}
             </small>
-            <details className={deskStyles.dataHelp}>
-              <summary>Data & definitions</summary>
+            <details className={deskStyles.dataHelp} data-info-disclosure>
+              <summary aria-label="Data & definitions">ⓘ</summary>
               <div>
                 <p>
                   Underlying quote ·{" "}
                   {optionsObservationTime(research.quote.asOf)} ·{" "}
-                  {research.quote.source || "Source not supplied"} ·{" "}
-                  {research.quote.session || "Session not supplied"}
+                  <span data-source-ref={research.quote.source || undefined}>
+                    {research.quote.source
+                      ? "Market quote"
+                      : "Source not supplied"}
+                  </span>{" "}
+                  · {research.quote.session || "Session not supplied"}
                   {research.quote.stale ? " · stale" : ""}.
                 </p>
                 <p>
@@ -617,6 +621,16 @@ export default function OptionsDesk({
                   and does not reveal direction. Missing values remain
                   unmeasured. Gamma uses explicit sign assumptions, not known
                   dealer positions.
+                </p>
+                <p>
+                  Realized volatility uses 20 returns annualized over 252
+                  sessions. Implied volatility uses the nearest strike at the
+                  selected expiry. The two periods differ.
+                </p>
+                <p>
+                  Gamma sensitivity uses a European Black–Scholes approximation
+                  with fixed IV, 4% interest and no dividends. The model
+                  excludes actual positions and American exercise.
                 </p>
                 <p>
                   Liquidity checks require open interest ≥100, a positive bid
@@ -665,7 +679,7 @@ export default function OptionsDesk({
                       <p>
                         {topCall
                           ? `${fmt(topCall.callOi, 0)} open calls at this strike`
-                          : "Open interest is not supplied for this selection."}
+                          : "Open interest unavailable"}
                       </p>
                     </article>
                     <article>
@@ -678,7 +692,7 @@ export default function OptionsDesk({
                       <p>
                         {topPut
                           ? `${fmt(topPut.putOi, 0)} open puts at this strike`
-                          : "A missing value is not zero positioning."}
+                          : "Open interest unavailable"}
                       </p>
                     </article>
                     <article>
@@ -693,7 +707,7 @@ export default function OptionsDesk({
                       <p>
                         {hasGamma
                           ? `${fmt(summary.gammaCoverage * 100, 0)}% input coverage · per 1% stock move`
-                          : "Complete, same-observation gamma and open interest are required for an aggregate total."}
+                          : "Incomplete gamma or open interest inputs"}
                       </p>
                     </article>
                   </div>
@@ -707,11 +721,7 @@ export default function OptionsDesk({
                 <h3>
                   <Activity size={19} /> Volatility & movement
                 </h3>
-                <p>
-                  Compare the option market’s implied volatility with recent
-                  historical movement. These describe different periods and are
-                  not directional signals.
-                </p>
+
                 <div className={deskStyles.options_insight_grid}>
                   <article>
                     <span>20-session realized volatility</span>
@@ -721,10 +731,9 @@ export default function OptionsDesk({
                         : `${(volatility.realized * 100).toFixed(1)}%`}
                     </strong>
                     <p>
-                      Annualized with 252 sessions
                       {volatility.realizedThrough
-                        ? ` · through ${dateLabel(volatility.realizedThrough)}`
-                        : " · twenty returns required"}
+                        ? `Through ${dateLabel(volatility.realizedThrough)}`
+                        : "20 returns required"}
                     </p>
                   </article>
                   <article>
@@ -734,10 +743,7 @@ export default function OptionsDesk({
                         ? `${(volatility.term.find((x) => x.expiry === active)!.iv * 100).toFixed(1)}%`
                         : "Not supplied"}
                     </strong>
-                    <p>
-                      Returned contracts nearest the underlying price · selected
-                      expiration
-                    </p>
+                    <p>Expires {dateLabel(active)}</p>
                   </article>
                 </div>
                 {volatility.term.length > 0 && (
@@ -786,11 +792,6 @@ export default function OptionsDesk({
                     }))}
                     label="Hypothetical stock price → · modeled gamma exposure"
                   />
-                  <p>
-                    European Black–Scholes approximation; fixed IV, 4% interest,
-                    no dividends. Actual positions and American exercise are not
-                    modeled.
-                  </p>
                 </section>
               )}
               {summary.rows.filter((c) => c.type === "put" && c.iv !== null)
@@ -865,8 +866,7 @@ export default function OptionsDesk({
                 </span>
               </div>
               <p>
-                Premiums below are per share; a standard contract covers 100
-                shares. Indicative prices are not executable quotes.
+                Indicative premium per share · 100 shares per standard contract
               </p>
               <div
                 className={`${deskStyles.options_toolbar} ${deskStyles.contractFilters}`}

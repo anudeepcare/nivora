@@ -1,16 +1,16 @@
 .root {
   min-width: 0;
 }
-.root > :global(.section-head) {
+.root > [data-atlas="business"] > :global(.section-head) {
   margin: 8px 0 20px;
   align-items: center;
 }
-.root > :global(.section-head) h2 {
+.root > [data-atlas="business"] > :global(.section-head) h2 {
   font-size: clamp(21px, 2vw, 28px);
   font-weight: 500;
   margin-bottom: 6px;
 }
-.root > :global(.section-head) p {
+.root > [data-atlas="business"] > :global(.section-head) p {
   margin: 0;
   font-size: 13px;
 }
@@ -40,7 +40,7 @@
   outline-offset: 2px;
 }
 @media (max-width: 600px) {
-  .root > :global(.section-head) {
+  .root > [data-atlas="business"] > :global(.section-head) {
     gap: 12px;
   }
   .root :global(.segments) {
@@ -55,18 +55,75 @@
 .root.root.root.root:global(.financial-picture) {
   gap: 10px;
 }
-.root.root:global(.financial-picture) > :global(.section-head) {
+.root.root:global(.financial-picture)
+  > [data-atlas="business"]
+  > :global(.section-head) {
   margin: 0;
   gap: 10px 20px;
 }
-.root.root > section[aria-label="The business in 30 seconds"] {
+.root [data-atlas="business"] {
+  container: financial-summary / inline-size;
+}
+.root .summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(164px, 100%), 1fr));
+  gap: 10px;
   margin: 0;
+  padding: 10px 12px 12px;
+}
+.root .summary:empty {
+  display: none;
+}
+.root .summary > div {
+  min-width: 0;
+  padding: 8px 14px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--auryn-violet, #6458bc) 7%, var(--card));
+}
+.root .summary dt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  line-height: 1.3;
+  font-size: 13px;
+  font-weight: 550;
+}
+.root .summary dd {
+  margin: 3px 0 0;
+  font-size: clamp(18px, 5cqi, 26px);
+  line-height: 1.3;
+  font-weight: 670;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+@container financial-summary (max-width:680px) {
+  .root .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .root .summary > div {
+    padding: 6px 9px 10px;
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+  .root .summary dt {
+    font-size: 12px;
+  }
+}
+@container financial-summary (max-width:245px) {
+  .root .summary {
+    grid-template-columns: 1fr;
+  }
 }
 .root.root :global(.segments) button {
   min-height: 44px;
 }
 @media (max-width: 600px) {
-  .root.root:global(.financial-picture) > :global(.section-head) {
+  .root.root:global(.financial-picture)
+    > [data-atlas="business"]
+    > :global(.section-head) {
     gap: 10px;
   }
   .root.root :global(.segments) button {

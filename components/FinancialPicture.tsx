@@ -1,6 +1,5 @@
 "use client";
 import businessLayout from "./FinancialPicture.module.css";
-import QuickRead from "./QuickRead";
 import MarketCapHistory from "./MarketCapHistory";
 import layout from "./ResearchMetrics.module.css";
 import { useMemo, useState } from "react";
@@ -237,51 +236,56 @@ export default function FinancialPicture({
           </div>
         </header>
         {p && (
-          <QuickRead
-            title="The business in 30 seconds"
-            items={[
-              ...(growth != null
-                ? [
-                    {
-                      label: "Revenue · same period a year ago",
-                      value: percent(growth, true),
-                      detail: `${amount(p.revenue, p.currency, true)} in this ${scope === "ttm" ? "rolling twelve-month" : scope} period.`,
-                      tone:
-                        growth >= 0
-                          ? ("positive" as const)
-                          : ("caution" as const),
-                    },
-                  ]
-                : []),
-              ...(p.margin != null
-                ? [
-                    {
-                      label: "Operating margin",
-                      value: percent(p.margin),
-                      detail: "Revenue retained before interest and tax.",
-                      tone:
-                        p.margin >= 0
-                          ? ("positive" as const)
-                          : ("caution" as const),
-                    },
-                  ]
-                : []),
-              ...(p.fcf != null
-                ? [
-                    {
-                      label: "Cash after capital spending",
-                      value: amount(p.fcf, p.currency, true),
-                      detail:
-                        "Operating cash less reported capital expenditure.",
-                      tone:
-                        p.fcf >= 0
-                          ? ("positive" as const)
-                          : ("caution" as const),
-                    },
-                  ]
-                : []),
-            ]}
-          />
+          <dl
+            className={businessLayout.summary}
+            aria-label="Selected period highlights"
+          >
+            {[
+              {
+                label: "Revenue",
+                display: amount(p.revenue, p.currency, true),
+                value: p.revenue,
+              },
+              {
+                label: "Growth YoY",
+                display: percent(growth, true),
+                value: growth,
+                help: "Change in revenue from the comparable period a year earlier.",
+              },
+              {
+                label: "Operating margin",
+                display: percent(p.margin),
+                value: p.margin,
+              },
+              {
+                label: "Cash after capex",
+                display: amount(p.fcf, p.currency, true),
+                value: p.fcf,
+              },
+            ]
+              .filter(({ value }) => value != null && Number.isFinite(value))
+              .map(({ label, display, value, help }) => (
+                <div key={label}>
+                  <dt>
+                    {label}{" "}
+                    <Help label={label}>
+                      <p>{help ?? snapshotHelp[label]}</p>
+                    </Help>
+                  </dt>
+                  <dd
+                    className={
+                      Number(value) < 0
+                        ? "negative"
+                        : label === "Growth YoY" && Number(value) > 0
+                          ? "positive"
+                          : undefined
+                    }
+                  >
+                    {display}
+                  </dd>
+                </div>
+              ))}
+          </dl>
         )}
       </div>
       {r.company.assetType === "stock" && (
@@ -300,10 +304,12 @@ export default function FinancialPicture({
                   <figure className="financial-cash-bridge">
                     <figcaption>
                       Cash generation · {p.currency}
-                      <small>
-                        Capital spending is deducted from operating cash; bars
-                        share one scale.
-                      </small>
+                      <Help label="cash generation">
+                        <p>
+                          Cash after capex deducts capital spending from
+                          operating cash. The bars use one scale.
+                        </p>
+                      </Help>
                     </figcaption>
                     <svg
                       viewBox="0 0 480 155"
@@ -356,8 +362,7 @@ export default function FinancialPicture({
                   <div>
                     <h3>Statements</h3>
                     <p>
-                      {scope.toUpperCase()} ended {dateLabel(p.end)} ·{" "}
-                      {p.currency}
+                      {dateLabel(p.end)} · {p.currency}
                     </p>
                   </div>
                   <div className="segments" aria-label="Statement">
@@ -463,8 +468,7 @@ export default function FinancialPicture({
         </>
       ) : (
         <Empty title="No comparable financial periods returned">
-          This period is unavailable. The other period buttons retain their own
-          data.
+          Choose another period.
         </Empty>
       )}
       <FinancialDetailTable research={r} />

@@ -1,41 +1,40 @@
 "use client";
 import { useState } from "react";
-import { Building2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { ownershipLinks } from "@/lib/research-visual-evidence";
 import s from "./OwnershipEvidenceMap.module.css";
 export default function OwnershipEvidenceMap({
   symbol,
   data,
+  children,
 }: {
   symbol: string;
   data: unknown;
+  children?: ReactNode;
 }) {
   const model = ownershipLinks(data, symbol),
     [expanded, setExpanded] = useState(false);
   const visible = model.rows.slice(0, expanded ? 12 : 6);
-  if (!visible.length) return null;
+  // Keep raw rows accessible when a comparison cannot be drawn.
+  if (!visible.length)
+    return children ? (
+      <>
+        <p className={s.coverage}>Holder subset · No comparable percentages</p>
+        {children}
+      </>
+    ) : null;
   // One scale across all returned holders; expanding rows cannot resize the bars.
   const maximum = Math.max(1, ...model.rows.map((row) => row.ownership ?? 0));
   const format = (v: number) =>
     v.toLocaleString("en-US", { maximumFractionDigits: 2 });
   return (
-    <section
-      className={s.root}
-      aria-label="Reported institutional relationships"
-    >
+    <section className={s.root} aria-label="Reported ownership comparison">
       <header className={s.header}>
-        <div>
-          <Building2 size={20} aria-hidden="true" />
-          <h3>Reported ownership comparison</h3>
-        </div>
+        <span>Reported {model.asOf}</span>
         <span>
-          {symbol} · Reported {model.asOf}
+          Subset · {visible.length} of {model.rows.length} shown
         </span>
       </header>
-      <p className={s.description}>
-        Share of the same share class, as reported. Bar length compares
-        ownership, not buying activity.
-      </p>
       <div className={s.axis} aria-hidden="true">
         <div>
           <span>0%</span>
@@ -85,12 +84,12 @@ export default function OwnershipEvidenceMap({
             : `Show ${Math.min(12, model.rows.length)} holders`}
         </button>
       )}
-      <p className={s.footnote}>
-        Showing {visible.length} of {model.rows.length} returned institutions,
-        not the full ownership universe. Percentages are not summed. Delayed
-        disclosures do not establish current buying, control or a return
-        forecast.
-      </p>
+      {children && (
+        <details data-research-disclosure className={s.breakdown}>
+          <summary>Shares & quarterly changes</summary>
+          {children}
+        </details>
+      )}
     </section>
   );
 }

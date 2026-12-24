@@ -35,12 +35,15 @@ export default function TechnicalLevelMap({
     ...valid.map((l) => Math.abs((l.price / spot - 1) * 100)),
   );
   const focus = valid.find((l) => l.name === selected);
+  const commonDate = valid.every((l) => l.asOf === valid[0].asOf)
+    ? valid[0].asOf
+    : null;
   return (
     <section className={s.map}>
       <header>
         <div>
-          <h3>Where price sits</h3>
-          <p>Compare the stock price with completed-period reference levels.</p>
+          <h3>Moving averages</h3>
+          {commonDate && <p>Through {dateLabel(commonDate)}</p>}
         </div>
         <span>
           Reference <strong>{amount(spot, currency)}</strong>
@@ -59,11 +62,11 @@ export default function TechnicalLevelMap({
               <span>
                 <strong>{l.name}</strong>
                 <small>{l.period}</small>
-                <small>
-                  {l.asOf
-                    ? `Through ${dateLabel(l.asOf)}`
-                    : "Date not supplied"}
-                </small>
+                {!commonDate && (
+                  <small>
+                    {l.asOf ? dateLabel(l.asOf) : "Date not supplied"}
+                  </small>
+                )}
               </span>
               <span className={s.track} aria-hidden="true">
                 <i style={{ left: `${50 + (distance / max) * 45}%` }} />
@@ -82,16 +85,14 @@ export default function TechnicalLevelMap({
       </div>
       {focus && (
         <p className={s.detail} role="status">
-          <strong>{focus.name}</strong> · {focus.period} · through{" "}
-          {dateLabel(focus.asOf)}. A historical reference, not a guaranteed
-          reversal level. Price crossing this level alone does not change your
-          business assessment or position limit.
+          <strong>{focus.name}</strong> · {focus.period}. Center marks the
+          reference price.{" "}
+          {focus.name.includes("WMA")
+            ? "Recent closes carry greater weight."
+            : "Each close has equal weight."}{" "}
+          Crossing an average alone does not confirm a reversal.
         </p>
       )}
-      <small className={s.note}>
-        Center marks the reference price. Daily and weekly averages use
-        different periods; gamma exposure is shown separately in Options.
-      </small>
     </section>
   );
 }

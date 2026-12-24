@@ -100,11 +100,6 @@ export default function TechnicalDashboard({
           "Absolute 10-session change divided by total absolute daily movement, from 0 to 1; not a win probability.",
         ],
         [
-          "RSI · 14",
-          n(p.tech.rsi),
-          "Completed-close relative strength oscillator.",
-        ],
-        [
           "MACD line / signal",
           s.macd == null || s.signal == null
             ? "Not established"
@@ -146,11 +141,6 @@ export default function TechnicalDashboard({
       note: "Historical variability and distance are descriptive. They are not guaranteed trading ranges.",
       rows: [
         [
-          "Wilder ATR · 14",
-          pct(x.atrPct),
-          "Wilder-smoothed true range as a percentage of completed close.",
-        ],
-        [
           "Realized volatility · 30",
           pct(pro.vol30),
           "Sample deviation of daily log returns, annualized.",
@@ -188,11 +178,6 @@ export default function TechnicalDashboard({
           "Typical-price × volume, split by positive/negative typical-price movement. Requires valid positive volume; 0–100 oscillator.",
         ],
         [
-          "Relative volume",
-          n(a.relativeVolume, "×"),
-          "Latest completed volume / preceding 20-observation mean.",
-        ],
-        [
           "20-session OBV change",
           pro.obv20 == null ? "Not established" : pro.obv20.toLocaleString(),
           "Volume signed by close-to-close direction, summed over 20 observations.",
@@ -217,23 +202,63 @@ export default function TechnicalDashboard({
       ],
     },
   ];
+  const levels = [
+    {
+      name: "50-session average",
+      price: pro.ma50,
+      period: "Completed daily closes",
+      asOf: a.asOf,
+    },
+    {
+      name: "200-session average",
+      price: pro.ma200,
+      period: "Completed daily closes",
+      asOf: a.asOf,
+    },
+    {
+      name: "50-week WMA",
+      price: extra.wma50Week,
+      period: "Weighted completed weeks",
+      asOf: extra.weeklyAsOf,
+    },
+    {
+      name: "200-week WMA",
+      price: extra.wma200Week,
+      period: "Weighted completed weeks",
+      asOf: extra.weeklyAsOf,
+    },
+  ];
+  // Show moving averages here or in Trend when there is no valid spot comparison.
+  const shown = new Set(
+    levels
+      .filter(
+        ({ price }) =>
+          price != null &&
+          price > 0 &&
+          Number.isFinite(price) &&
+          r.quote.price != null &&
+          r.quote.price > 0 &&
+          Number.isFinite(r.quote.price) &&
+          Number.isFinite((price / r.quote.price - 1) * 100),
+      )
+      .map((level) => level.name),
+  );
   const priority = [
     "50-session average",
     "200-session average",
-    "RSI · 14",
     "MACD line / signal",
     "MACD histogram",
-    "Relative volume",
     "20-session OBV change",
-    "Wilder ATR · 14",
     "Current closing drawdown",
   ];
   for (const group of groups)
-    group.rows.sort((a, b) => {
-      const x = priority.indexOf(a[0]),
-        y = priority.indexOf(b[0]);
-      return (x < 0 ? 99 : x) - (y < 0 ? 99 : y);
-    });
+    group.rows = group.rows
+      .filter(([label]) => !shown.has(label))
+      .sort((a, b) => {
+        const x = priority.indexOf(a[0]),
+          y = priority.indexOf(b[0]);
+        return (x < 0 ? 99 : x) - (y < 0 ? 99 : y);
+      });
   return (
     <section className={`technical-dashboard depth-technicals ${layout.panel}`}>
       <div data-price-workbench="" className={layout.technicalWorkbench}>
@@ -241,19 +266,27 @@ export default function TechnicalDashboard({
         <div className={layout.technicalCurrent}>
           <header className="technical-desk-heading">
             <div>
-              <span className="eyebrow">Completed daily readings</span>
               <h2>
                 {p.tech.trend === "Constructive"
                   ? "Constructive price trend"
                   : p.tech.trend === "Weak"
                     ? "Weak price trend"
                     : "Mixed price signals"}
+                <Help label="daily technical studies">
+                  <p>
+                    {a.count.toLocaleString("en-US")} completed observations.
+                    These daily studies keep their own interval when the chart
+                    changes.
+                  </p>
+                  <p>
+                    RSI compares recent gains and losses over 14 sessions.
+                    Relative volume uses the latest completed volume divided by
+                    the preceding 20-observation mean. Wilder ATR measures the
+                    average true range relative to the close.
+                  </p>
+                </Help>
               </h2>
-              <p>
-                {a.count.toLocaleString("en-US")} completed observations through{" "}
-                {dateLabel(a.asOf)}. These daily studies keep their own interval
-                when the chart changes.
-              </p>
+              <p>Daily · {dateLabel(a.asOf)}</p>
             </div>
           </header>
 
@@ -273,7 +306,7 @@ export default function TechnicalDashboard({
               ],
               [
                 "Momentum",
-                p.tech.rsi == null ? "—" : p.tech.rsi.toFixed(1),
+                p.tech.rsi == null ? "—" : p.tech.rsi.toFixed(2),
                 "14-session RSI",
               ],
               [
@@ -281,7 +314,7 @@ export default function TechnicalDashboard({
                 a.relativeVolume == null
                   ? "—"
                   : `${a.relativeVolume.toFixed(2)}×`,
-                "Usual volume",
+                "Relative volume",
               ],
               [
                 "Daily range",
@@ -303,32 +336,7 @@ export default function TechnicalDashboard({
           <TechnicalLevelMap
             spot={r.quote.price}
             currency={currency}
-            levels={[
-              {
-                name: "50-session average",
-                price: pro.ma50,
-                period: "Completed daily closes",
-                asOf: a.asOf,
-              },
-              {
-                name: "200-session average",
-                price: pro.ma200,
-                period: "Completed daily closes",
-                asOf: a.asOf,
-              },
-              {
-                name: "50-week WMA",
-                price: extra.wma50Week,
-                period: "Weighted completed weeks",
-                asOf: extra.weeklyAsOf,
-              },
-              {
-                name: "200-week WMA",
-                price: extra.wma200Week,
-                period: "Weighted completed weeks",
-                asOf: extra.weeklyAsOf,
-              },
-            ]}
+            levels={levels}
           />
         </div>
       </div>
@@ -368,11 +376,26 @@ export default function TechnicalDashboard({
             <h3>
               <SectionIcon name="Price reference" />
               Price reference map
+              <Help label="price reference levels">
+                {a.fib && (
+                  <p>
+                    The last 63 observations include a low of {m(a.fib.low)} on{" "}
+                    {dateLabel(a.fib.lowDate)} and a high of {m(a.fib.high)} on{" "}
+                    {dateLabel(a.fib.highDate)}. Choose custom anchors to
+                    compare a different range.
+                  </p>
+                )}
+                <p>
+                  VWAP uses daily typical prices and reported volume. Classic
+                  pivots use the last completed bar. Channels omit the latest
+                  close.
+                </p>
+                <p>
+                  These levels do not confirm support or a reversal.
+                  Adjustments, gaps and inconsistent volume can distort them.
+                </p>
+              </Help>
             </h3>
-            <p>
-              Compare retracements, prior extremes and volume references. These
-              levels are not confirmed support.
-            </p>
           </div>
           <button
             className="button"
@@ -392,10 +415,8 @@ export default function TechnicalDashboard({
                 <p className={layout.anchorSummary}>
                   {m(a.fib.low)} low <span>→</span> {m(a.fib.high)} high
                   <small>
-                    {a.fib.direction === "up"
-                      ? "Measured down from high"
-                      : "Measured up from low"}{" "}
-                    · distance from last close
+                    {a.fib.direction === "up" ? "From high" : "From low"} · % vs
+                    close
                   </small>
                 </p>
                 <dl className={layout.retracementList}>
@@ -470,28 +491,6 @@ export default function TechnicalDashboard({
             </dl>
           </section>
         </div>
-        <details className={layout.levelMethod}>
-          <summary>Anchor dates, methods &amp; limits</summary>
-          {a.fib && (
-            <p>
-              Automatic anchors: low {m(a.fib.low)} on{" "}
-              {dateLabel(a.fib.lowDate)}; high {m(a.fib.high)} on{" "}
-              {dateLabel(a.fib.highDate)}. Extremes use the last 63 valid
-              observations. Custom anchors let you inspect another selection.
-            </p>
-          )}
-          <p>
-            VWAP uses daily typical prices and reported volume, not ticks.
-            Classic pivots use the last completed OHLC bar. The 20/55-session
-            channels exclude the latest close and show prior observed extremes.
-            A touch does not confirm a reversal. Adjustments, sparse history and
-            volume inconsistencies can distort studies.
-          </p>
-          <p>
-            Contribution context is in Overview; deeper tail-risk and trade
-            planning are in Advanced.
-          </p>
-        </details>
       </section>
       <dialog
         ref={dialog}

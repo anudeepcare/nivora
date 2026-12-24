@@ -178,3 +178,44 @@
 .region:not([data-price-context]) .strip dd[data-value-type="number"] {
   white-space: nowrap;
 }
+
+.quoteExtras {
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--card) 91%, var(--auryn-teal));
+  border-radius: 12px;
+  margin-top: 10px;
+  padding: 7px 3px 7px 12px;
+  gap: 3px;
+}
+.quoteExtras dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(79px, 100%), 1fr));
+  flex: 1;
+  margin: 0;
+  gap: 8px;
+}
+.quoteExtras dl div:last-child:nth-child(3) {
+  grid-column: span 2;
+}
+.quoteExtras dt {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.quoteExtras dd {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+@media (min-width: 370px) {
+  .quoteExtras dl:has(> div:nth-child(3)) {
+    grid-template-columns: 1fr 1fr 1.35fr;
+  }
+  .quoteExtras dl div:last-child:nth-child(3) {
+    grid-column: auto;
+  }
+}

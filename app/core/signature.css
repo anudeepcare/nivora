@@ -1145,3 +1145,38 @@ html[data-theme="dark"]
     }
   }
 }
+
+/* The company, destination rail and dataset controls have separate surfaces.
+   Keep the active destination legible when two sets of controls are visible. */
+#auryn-app
+  .product[data-shell][data-edition][data-rail]
+  main#content
+  .research-page.approved-research-page
+  > nav[data-research-nav="primary"][data-selection-navigation] {
+  background: color-mix(
+    in srgb,
+    var(--card) 89%,
+    var(--auryn-violet)
+  ) !important;
+  border-radius: 15px !important;
+  padding: 4px !important;
+  margin-block: 0 12px !important;
+  & > button[data-section][aria-current="page"] {
+    --item-fill: var(--signature-action);
+    --item-color: #fff;
+    background: var(--signature-action) !important;
+    color: #fff !important;
+    & > svg {
+      color: currentColor !important;
+    }
+    &[data-section="Pace"] > svg {
+      color: #ffdf9a !important;
+    }
+  }
+}
+#auryn-app main#content .number-first-title {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 8px;
+}

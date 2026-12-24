@@ -26,15 +26,18 @@ export default function SentiSenseStories({ symbol }: { symbol: string }) {
     r?.status === "available" || r?.status === "preview";
   return (
     <div className={s.content}>
-      <details className={s.intro}>
-        <summary>About these stories</summary>
+      <div className={s.datasetTitle}>
+        <h3>Company stories</h3>
+        <details className={s.intro} data-info-disclosure>
+          <summary aria-label="About these stories">ⓘ</summary>
 
-        <p>
-          Provider-authored story clusters, not publisher headlines. Open a
-          story for its narrative and original citations. Published and
-          assembled dates are distinct.
-        </p>
-      </details>
+          <p>
+            Provider-authored story clusters, not publisher headlines. Open a
+            story for its narrative and original citations. Published and
+            assembled dates are distinct.
+          </p>
+        </details>
+      </div>
       {list.loading ? (
         <p role="status">Loading company stories…</p>
       ) : list.error ? (
@@ -62,7 +65,10 @@ export default function SentiSenseStories({ symbol }: { symbol: string }) {
                   <span className={s.provider}>{row.authorship}</span>
                 </header>
                 <details data-story-dates="">
-                  <summary>Dates and coverage</summary>
+                  <summary aria-label={"Dates and coverage · " + row.title}>
+                    {row.brokeAt?.slice(0, 10) || "Date not supplied"} ·{" "}
+                    {row.articleCount ?? "—"} sources
+                  </summary>
                   <dl className={s.metrics}>
                     <div>
                       <dt>Story broke</dt>

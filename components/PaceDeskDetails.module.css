@@ -1092,8 +1092,7 @@
   container-type: inline-size;
 }
 .mast,
-.constraint,
-.checkpoint {
+.constraint {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1235,20 +1234,14 @@
   color: #ffda9e;
   font-weight: 620;
 }
-.checkpoint {
-  padding: 15px 0;
-  border-block: 1px solid var(--line);
-  gap: 10px 30px;
+:global(#auryn-app) :global(#content) .desk.desk .signal .mast h2 button {
+  color: #fff;
+  padding: 0;
+  min-width: 36px;
+  min-height: 36px;
 }
-:global(#auryn-app) :global(#content) .desk .checkpoint p {
-  font: 460 0.96rem/1.54 var(--font-ui);
-  flex: 1 1 450px;
-  color: var(--ink);
-  margin: 0;
-}
-.checkpoint p strong {
-  font-weight: 680;
-  margin-right: 9px;
+:global(#auryn-app) :global(#content) .desk .signal dl dd {
+  overflow-wrap: normal;
 }
 @container (max-width:850px) {
   .desk .compass {
@@ -1271,7 +1264,7 @@
   :global(#auryn-app) :global(#content) .desk.desk .signal .mast > div {
     width: 100%;
   }
-  :global(#auryn-app) :global(#content) .desk.desk .signal .mast button {
+  :global(#auryn-app) :global(#content) .desk.desk .signal .mast > div button {
     flex: 1;
     min-height: 42px;
   }

@@ -34,6 +34,8 @@ test("history is explicit, confirmed, revision-bound and renders actual returned
   const effects = [];
   let resize;
   const bindings = {
+    Help: ({ label, children }) =>
+      React.createElement("dialog", { "aria-label": label }, children),
     accountHistoryWindow,
     accountWindowChange,
     React,

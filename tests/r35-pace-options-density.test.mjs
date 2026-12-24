@@ -23,7 +23,11 @@ test("Pace methods and Option positioning evidence remain native disclosures", (
   }
   assert.match(
     read("SentiSensePanels.tsx"),
-    /data-research-disclosure=\{dataset === "options" \? "" : undefined\}/,
+    /<OptionsPositioningOverview[^>]*provenance=\{provenance\}/,
+  );
+  assert.match(
+    read("OptionsPositioningOverview.tsx"),
+    /<details data-info-disclosure>[\s\S]*?About options observations[\s\S]*?\{provenance\}[\s\S]*?<\/details>/,
   );
 });
 

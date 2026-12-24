@@ -9,10 +9,12 @@ import {
 import { Help } from "./Ui";
 import PacePriceZones from "./PacePriceZones";
 export default function PaceHelp({
+  children,
   trigger,
   research,
   asOf,
 }: {
+  children?: React.ReactNode;
   trigger?: string;
   research?: Research;
   asOf?: string;
@@ -20,6 +22,7 @@ export default function PaceHelp({
   const [open, setOpen] = useState(false);
   return (
     <Help label="How AURYN Accumulation Pace works" trigger={trigger}>
+      {children}
       <p>
         Pace shows the current accumulation zone. P0 pauses; P1 watches or
         holds; P2 starts small; P3 builds gradually; P4 is the deepest planned

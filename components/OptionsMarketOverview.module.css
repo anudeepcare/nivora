@@ -285,3 +285,25 @@
     padding-block: 0 !important;
   }
 }
+
+.screener [data-evidence-heading] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+}
+.screener [data-evidence-heading] h3 {
+  margin: 0;
+}
+.screener [data-evidence-heading] details[open] {
+  flex-basis: 100%;
+}
+.screener [data-evidence-heading] summary {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 44px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--plaid-focus, var(--blue));
+}

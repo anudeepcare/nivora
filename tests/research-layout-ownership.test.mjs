@@ -8,13 +8,19 @@ test("research disclosures retain facts without a repeated top-level metric stri
     /<Help label="Company facts and source dates">([\s\S]*?)<\/Help>/,
   );
   assert.ok(disclosure);
-  assert.match(disclosure[1], /<StockFacts research=\{r\} \/>/);
+  assert.match(
+    disclosure[1],
+    /<StockFacts research=\{r\} completed=\{mastBars\} \/>/,
+  );
   assert.equal((source.match(/<StockFacts/g) || []).length, 1);
 });
 test("Events uses the same direct child grid owner as its source and earnings layout", () => {
   const news = source.slice(
     source.indexOf('{tab === "News"'),
-    source.indexOf('{tab === "Advanced" && (', source.indexOf('{tab === "News" && (')),
+    source.indexOf(
+      '{tab === "Advanced" && (',
+      source.indexOf('{tab === "News" && ('),
+    ),
   );
   assert.match(news, /<EventsLens/);
   const direct = fs.readFileSync("components/DirectResearchLenses.tsx", "utf8");
@@ -39,10 +45,7 @@ test("Atlas keeps its observed price chart outside collapsed secondary evidence"
     source.indexOf('<div id="research-overview"'),
     source.indexOf("className={`signal-research-panel"),
   );
-  assert.match(
-    atlas,
-    /<CleanResearchOverview[\s\S]*?chart=\{chart\}/,
-  );
+  assert.match(atlas, /<CleanResearchOverview[\s\S]*?chart=\{chart\}/);
   const detail = atlas.slice(atlas.indexOf("<details"));
   assert.doesNotMatch(detail, /chart=\{chart\}/);
 });
@@ -79,9 +82,22 @@ test("Technical chart precedes interpretation and supplementary facts", () => {
   assert.doesNotMatch(technical, /<h2>Technicals<\/h2>|Chart interval/);
   assert.equal((source.match(/data-research-nav="primary"/g) || []).length, 1);
   assert.doesNotMatch(source, /<details className=\{cockpit.facts\}>/);
-  const navigation = source.slice(source.indexOf('data-research-nav="primary"'), source.indexOf('</nav>', source.indexOf('data-research-nav="primary"')));
+  const navigation = source.slice(
+    source.indexOf('data-research-nav="primary"'),
+    source.indexOf("</nav>", source.indexOf('data-research-nav="primary"')),
+  );
   assert.doesNotMatch(navigation, /<select|Research tools/);
-  for (const section of ["Snapshot", "Analysts", "Financials", "Valuation", "Pace", "Thesis", "News", "Technicals", "Options"]) {
+  for (const section of [
+    "Snapshot",
+    "Analysts",
+    "Financials",
+    "Valuation",
+    "Pace",
+    "Thesis",
+    "News",
+    "Technicals",
+    "Options",
+  ]) {
     assert.ok(navigation.includes('["' + section + '",'), section);
   }
   // The explicit indicator view still has its original destination, but it

@@ -19,8 +19,7 @@
 .chartPanel,
 .insightPanel,
 .factsPanel,
-.financialPanel,
-.contextPanel {
+.financialPanel {
   min-width: 0;
   background: var(--card);
   border: 1px solid var(--line);
@@ -370,8 +369,7 @@
   }
 }
 .factsPanel,
-.financialPanel,
-.contextPanel {
+.financialPanel {
   padding: 12px 16px;
 }
 .metricArea {
@@ -496,45 +494,6 @@
   gap: 12px;
   align-items: start;
 }
-.context {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.6fr;
-  gap: 14px;
-  margin: 0;
-}
-.context div {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-  align-content: start;
-}
-.context dt {
-  font-size: 12px;
-  color: var(--muted);
-}
-.context dd {
-  font-size: 13px;
-  line-height: 1.45;
-  margin: 0;
-}
-.sourceDetails {
-  border-top: 1px solid var(--line);
-  margin-top: 12px;
-  padding-top: 8px;
-}
-.sourceDetails summary {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 620;
-  color: var(--muted);
-}
-.sourceDetails[open] .context {
-  margin-top: 10px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 .atlasValue {
   display: grid;
   gap: 4px;
@@ -623,8 +582,7 @@
   }
   .chartPanel,
   .factsPanel,
-  .financialPanel,
-  .contextPanel {
+  .financialPanel {
     padding: 12px;
   }
   .chartPanel :global(.price-chart) {
@@ -671,11 +629,6 @@
   }
   .metricArea .metricTable dd {
     font-size: 16px;
-  }
-  .context,
-  .sourceDetails[open] .context {
-    grid-template-columns: 1fr;
-    gap: 8px;
   }
   .nav button {
     min-height: 44px;
@@ -922,7 +875,6 @@
 .insightPanel .inlineNumber {
   margin-left: auto;
 }
-.modelLine,
 .riskTitle {
   font-size: 14px;
   margin: 6px 0 12px;
@@ -1521,5 +1473,88 @@
     display: grid;
     gap: 2px;
     text-align: right;
+  }
+}
+
+/* Shared valuation header for Overview and Valuation. */
+header.scenarioHead[data-scenario-basis] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 9px;
+}
+.withHelp,
+.headingLine {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.headingLine,
+.root .metricLinks {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.root .metricLinks {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  gap: 2px 8px;
+  font-size: 13px;
+}
+.root .metricLinks :is(button, .action) {
+  min-height: 36px;
+  font-weight: 620;
+  font-size: 13px;
+  padding-inline: 0;
+}
+.headingLine small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.headingLine .action {
+  margin-left: auto;
+  min-height: 32px;
+}
+.valuationStatus {
+  background: var(--signature-selection);
+  color: var(--signature-deep);
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.valuationStatus[data-atlas-status="Undervalued"] {
+  background: color-mix(in srgb, var(--auryn-teal) 16%, var(--card));
+  color: var(--signature-context, var(--green, #187b68));
+}
+.valuationStatus[data-atlas-status="Overvalued"] {
+  background: color-mix(in srgb, #cf6378 13%, var(--card));
+  color: var(--negative, var(--red, #b54454));
+}
+.valuationStatus[data-atlas-status="High sensitivity"] {
+  background: color-mix(in srgb, #e8b059 23%, var(--card));
+  color: var(--ink);
+}
+@media (max-width: 767px) {
+  .headingLine .action,
+  .root .metricLinks :is(button, .action) {
+    min-height: 40px;
+    min-width: 40px;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .headingLine .valuationStatus {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .root .financialPanel .trend {
+    grid-template-rows: minmax(2.64em, auto) auto 1fr;
+  }
+  .root .financialPanel .trend > span {
+    align-self: end;
   }
 }

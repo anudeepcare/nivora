@@ -31,8 +31,7 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
           <h3>Monthly Pace history</h3>
         </header>
         <p className={s.note}>
-          No eligible completed monthly readings in the previous 12 months. More
-          settled history is needed; no zones are estimated.
+          No eligible completed monthly readings in the previous 12 months.
         </p>
       </section>
     );
@@ -93,7 +92,6 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
               Completed {dateLabel(active.reading.date)} · close{" "}
               {amount(active.reading.close, research.company.currency)}
             </span>
-            <p>{active.reading.reason}</p>
           </>
         ) : (
           <p>
@@ -109,7 +107,8 @@ export default function PaceMonthHistory({ research }: { research: Research }) {
         )}
       </div>
       <details className={s.notes}>
-        <summary>How to read this history</summary>
+        <summary>Reading details</summary>
+        {active?.reading && <p>{active.reading.reason}</p>}
         {active?.reading?.policyVersion && (
           <p>Historical policy {active.reading.policyVersion}</p>
         )}

@@ -51,3 +51,57 @@
   width: 20px;
   flex: 0 0 20px;
 }
+
+.heading {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.workbench.workbench :global(.funded-fields) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  margin-block: 12px;
+}
+.workbench :global(.funded-fields) label {
+  grid-template-rows: 1fr auto;
+  align-items: end;
+}
+.workbench .stats {
+  margin: 12px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.workbench .stats > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding-block: 5px;
+}
+.workbench .stats dt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.workbench .stats dd {
+  margin: 0 0 0 auto;
+  font-weight: 650;
+  color: var(--ink);
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .workbench.workbench :global(.funded-fields) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workbench.workbench > header {
+    align-items: center;
+    gap: 4px;
+  }
+  .workbench.workbench :global(.au-segment) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .workbench.workbench :global(.au-segment button) {
+    min-height: 44px;
+  }
+}

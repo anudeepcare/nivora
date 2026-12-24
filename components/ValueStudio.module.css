@@ -34,8 +34,16 @@
   line-height: 1.5;
   margin: 6px 0;
 }
-.panel details {
-  margin-top: 10px;
+.panel[data-pricing="market"] > header {
+  align-items: center;
+  gap: 4px 8px;
+}
+.panel[data-pricing="market"] > header:only-child {
+  margin: 0;
+}
+.panel[data-pricing="market"] > header small {
+  color: var(--muted);
+  font-size: 12px;
 }
 .panel summary {
   font-size: 13px;
@@ -164,21 +172,6 @@
 .studio .ratios > div {
   padding: 8px 0;
 }
-.studio .ratios .metricNote {
-  font-size: 11px;
-  line-height: 1.35;
-}
-.modelEvidence {
-  background: color-mix(in srgb, var(--accent) 4%, var(--card));
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 16px;
-  margin-top: 16px;
-}
-.modelEvidence h3 {
-  margin-top: 0;
-}
-
 .studio .valuationLead {
   padding: clamp(14px, 1.55vw, 23px);
   background: linear-gradient(
@@ -187,32 +180,12 @@
     var(--card) 61%
   );
 }
-.studio .valuationLead > header {
+.withHelp {
+  display: flex;
   align-items: center;
-  margin-bottom: 14px;
+  gap: 5px;
 }
-.valuationBody {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(16px, 2vw, 28px);
-  align-items: start;
-}
-.studio .valuationBody .modelEvidence {
-  margin: 0;
-  background: none;
-  border: 0;
-  padding: 0;
-}
-.valuationBody .scenarios {
-  min-width: 0;
-}
-.studio .valuationBody h3 {
-  margin: 0 0 12px;
-  font-size: 16px;
-}
-.studio .panel p,
-.studio .panel dd,
-.studio .ratios .metricNote {
+.studio .panel p {
   font-size: 13px;
   line-height: 1.55;
 }
@@ -259,7 +232,6 @@
   background: color-mix(in srgb, #14a78d 10%, var(--card));
 }
 @media (max-width: 840px) {
-  .valuationBody,
   .studio .history {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -282,52 +254,38 @@
   font-weight: 720;
   letter-spacing: -0.035em;
 }
-.studio .valuationLead > header b {
-  font-weight: 700;
-  color: var(--ink);
-  font-size: 15px;
-}
-.studio .valuationBody .modelEvidence p {
-  font-size: 14px;
-  line-height: 1.55;
-  max-width: 72ch;
-}
-.studio .valuationBody .scenarios h3,
-.studio .valuationBody .modelEvidence h3 {
-  font-weight: 720;
-  letter-spacing: -0.016em;
-}
-
 @media (max-width: 767px) {
   :global(#auryn-app main#content #research-content) .studio .panel {
     border-radius: 16px;
     background: var(--card);
     padding: 12px;
   }
-  .studio .valuationLead > header {
-    gap: 6px;
-    margin-bottom: 12px;
+  :global(#auryn-app main#content #research-content)
+    .studio
+    .panel
+    > header
+    h2 {
+    font-size: 16px;
+    font-weight: 680;
+    letter-spacing: -0.018em;
+    line-height: 1.3;
   }
-  .studio .valuationLead > header b {
-    display: inline-flex;
-    border-radius: 8px;
-    font-size: 13px;
-    padding: 5px 9px;
-    color: var(--signature-deep);
-    background: var(--signature-selection);
+  .studio .panel .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
-  .studio .valuationBody {
-    gap: 14px;
+  .studio .controls label {
+    grid-template-rows: 1fr auto;
+    align-items: end;
   }
-  .studio .valuationBody .modelEvidence p {
-    line-height: 1.5;
-    font-size: 13px;
-    text-wrap: pretty;
+  .studio .controls label:first-child {
+    grid-column: 1/-1;
   }
-  .studio .valuationBody .scenarios h3,
-  .studio .valuationBody .modelEvidence h3 {
-    margin: 0 0 8px;
-    font-size: 15px;
+  .studio .ratios > div:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
   }
   .studio .scroll td {
     white-space: nowrap;
@@ -335,6 +293,8 @@
   }
   .studio .ratios > div {
     border: 0;
+    grid-template-rows: 1fr auto;
+    align-content: stretch;
     border-radius: 10px;
     padding: 9px;
     background: color-mix(in srgb, var(--auryn-violet) 6%, var(--card));

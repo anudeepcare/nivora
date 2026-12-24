@@ -33,16 +33,42 @@ export default function InsiderAnalystEvidence({
           : "Revisions before recorded moves"
       }
     >
-      <h3>
-        {kind === "clusters"
-          ? "Insider purchase clusters"
-          : "Revisions before recorded moves"}
-      </h3>
-      <p>
-        {kind === "clusters"
-          ? "Reported purchases by at least three distinct insiders in a 90-day lookback. Delayed disclosures, not proof of future returns."
-          : "Selected historical large moves and firms that revised targets beforehand. This is not an analyst accuracy score, win rate or complete track record."}
-      </p>
+      <div data-evidence-heading>
+        <h3>
+          {kind === "clusters"
+            ? "Insider purchase clusters"
+            : "Revisions before recorded moves"}
+        </h3>
+        <details data-info-disclosure>
+          <summary
+            aria-label={
+              kind === "clusters"
+                ? "About purchase clusters"
+                : "About revisions"
+            }
+          >
+            ⓘ
+          </summary>
+          <p>
+            {kind === "clusters"
+              ? "Reported purchases by at least three distinct insiders in a 90-day lookback. Delayed disclosures, not proof of future returns."
+              : "Selected historical large moves and firms that revised targets beforehand. This is not an analyst accuracy score, win rate or complete track record."}
+          </p>
+          {kind === "calls" && (
+            <p>
+              The table lists same-direction calls. Counts include other firms.
+              Published targets may use different split adjustments or
+              currencies. Their differences do not measure realized returns.
+            </p>
+          )}
+          {data && (
+            <p data-source-ref={data.source}>
+              Retrieved {data.retrievedAt}. Filing and publication dates may
+              differ.
+            </p>
+          )}
+        </details>
+      </div>
       {!opened ? (
         <button className="button" onClick={() => setOpened(true)}>
           Load {kind === "clusters" ? "cluster evidence" : "revision evidence"}
@@ -81,11 +107,9 @@ export default function InsiderAnalystEvidence({
                       purchases · {number(row.totalShares)} shares · $
                       {number(row.totalValue)} USD
                     </p>
-                    <p>
-                      Purchase dates: {row.firstBuyDate} through{" "}
-                      {row.lastBuyDate}. Filing availability can lag these
-                      dates.
-                    </p>
+                    <small>
+                      Purchases · {row.firstBuyDate} – {row.lastBuyDate}
+                    </small>
                   </div>
                 ))
               )}
@@ -112,17 +136,20 @@ export default function InsiderAnalystEvidence({
                     {number(move.movePct)}% observed price change
                   </h4>
                   <p>
-                    Firms: {move.revisedWithMove} revised with the move ·{" "}
-                    {move.revisedAgainstMove} against · {move.leftUnchanged}{" "}
-                    unchanged · {move.coveringFirms} covered.
+                    {move.revisedWithMove} with move · {move.revisedAgainstMove}{" "}
+                    against · {move.leftUnchanged} unchanged ·{" "}
+                    {move.coveringFirms} firms
                   </p>
                   <div
                     className={s.tableScroll}
                     role="region"
                     tabIndex={0}
-                    aria-label="Published target revisions"
+                    aria-label="Same-direction target revisions"
                   >
                     <table className={s.table}>
+                      <caption>
+                        Same-direction revisions · currency unspecified
+                      </caption>
                       <thead>
                         <tr>
                           <th>Attribution</th>
@@ -149,20 +176,10 @@ export default function InsiderAnalystEvidence({
                       </tbody>
                     </table>
                   </div>
-                  <p>
-                    Only same-direction calls are listed; other firms remain
-                    counted above. Targets are as published; quote currency and
-                    split-comparable basis are not supplied here. Do not
-                    interpret target differences as realized returns.
-                  </p>
                 </section>
               ))}
             </>
           )}
-          <p>
-            Source: {data.source} · retrieved {data.retrievedAt}. Retrieval is
-            not the transaction or publication time.
-          </p>
         </>
       ) : null}
     </section>

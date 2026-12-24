@@ -1,4 +1,5 @@
 "use client";
+import { Help } from "./Ui";
 import styles from "./AnalystTargets.module.css";
 import type { Research } from "@/lib/types";
 import { consensusOutlook } from "@/lib/outlook";
@@ -19,9 +20,6 @@ export default function AnalystTargets({
       >
         <span className="analyst-target-kicker">Wall Street consensus</span>
         <p>No dated target for {r.company.symbol}.</p>
-        <small>
-          Atlas estimates are available separately in Valuation when supported.
-        </small>
       </section>
     ) : null;
   const count = r.evidence?.consensus?.targetAnalysts;
@@ -51,7 +49,21 @@ export default function AnalystTargets({
       className={`analyst-target-fallback ${styles.root}`}
       aria-label="Analyst price targets"
     >
-      <span className="analyst-target-kicker">Wall Street consensus</span>
+      <span className="analyst-target-kicker">
+        Wall Street consensus
+        <Help label="analyst price targets">
+          <p>
+            Analyst opinion. Atlas fair value is calculated separately. The
+            target horizon is unspecified.
+          </p>
+          {targets && (
+            <p>
+              The dots show the low, consensus and high targets. The vertical
+              mark shows the comparison price when available.
+            </p>
+          )}
+        </Help>
+      </span>
       {targets ? (
         <div className="analyst-target-range">
           <div
@@ -116,10 +128,7 @@ export default function AnalystTargets({
               />
             )}
           </svg>
-          <small>
-            Analyst low · consensus · high
-            {reference == null ? " · Comparison unavailable" : ""}
-          </small>
+          {reference == null && <small>Comparison unavailable</small>}
         </div>
       ) : (
         <div className="analyst-target-main">
@@ -162,8 +171,7 @@ export default function AnalystTargets({
         {count && count > 0
           ? count + (count === 1 ? " analyst" : " analysts")
           : "Analyst opinion"}{" "}
-        · {dateLabel(c.asOf)} · Horizon unspecified. Atlas fair value is
-        calculated separately.
+        · {dateLabel(c.asOf)}
       </p>
       {reference != null && c.referenceAsOf && (
         <small>

@@ -1,4 +1,5 @@
 "use client";
+import { Help } from "./Ui";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import type { PriceRiskScenarios } from "@/lib/price-risk-scenarios";
 import { amount, percent, dateLabel } from "@/lib/format";
@@ -10,15 +11,7 @@ export default function PriceRiskCases({
   scenarios: Extract<PriceRiskScenarios, { available: true }>;
   compact?: boolean;
 }) {
-  const cases = s.cases.map((c) => ({
-    ...c,
-    name:
-      c.percentile === 50
-        ? "Historical midpoint · 50th percentile"
-        : c.percentile < 50
-          ? `Historical downside · ${c.percentile}th percentile`
-          : `Historical upside · ${c.percentile}th percentile`,
-  }));
+  const cases = s.cases;
   const extent = [...cases.map((c) => c.target), s.reference].filter(
     Number.isFinite,
   );
@@ -28,7 +21,25 @@ export default function PriceRiskCases({
   return (
     <div className={`price-risk-cases ${styles.root}`} data-compact={compact}>
       <div className="price-risk-label">
-        <b>Historical price-risk cases</b>
+        <b>
+          Historical price-risk cases{" "}
+          <Help label="historical price risk">
+            <p>
+              Historical returns, not forecasts or fair value. The midpoint is
+              the median. Prices can move beyond either bound.
+            </p>
+            <p>
+              {s.samples.toLocaleString("en-US")} historical windows ·{" "}
+              {dateLabel(s.from)} – {dateLabel(s.through)}
+            </p>
+            <p>{s.caveat}</p>
+            <p>
+              These percentiles apply past returns to the reference price. They
+              are independent of analyst targets and can all fall on the same
+              side of the reference.
+            </p>
+          </Help>
+        </b>
         <span>{s.horizon} sessions · not fair value</span>
       </div>
       <div
@@ -49,24 +60,28 @@ export default function PriceRiskCases({
                 ? ArrowUpRight
                 : Minus;
           return (
-            <article key={c.percentile} data-case={side}>
+            <article
+              key={c.percentile}
+              data-case={side}
+              aria-label={`Historical ${side}`}
+            >
               <div className={styles.caseHeading}>
                 <span className={styles.caseIcon}>
                   <Icon size={17} aria-hidden="true" />
                 </span>
                 <span>
                   {side === "midpoint"
-                    ? "Historical midpoint"
+                    ? "Midpoint"
                     : side === "downside"
-                      ? "Historical downside"
-                      : "Historical upside"}
+                      ? "Downside"
+                      : "Upside"}
                 </span>
               </div>
               <span className={styles.percentile}>
                 {c.percentile}th percentile
               </span>
               <strong>{amount(c.target, s.currency)}</strong>
-              <small>{percent(c.change, true)} vs reference</small>
+              <small>{percent(c.change, true)}</small>
             </article>
           );
         })}
@@ -112,28 +127,9 @@ export default function PriceRiskCases({
       </svg>
       <p className="price-risk-selected">
         Reference {amount(s.reference, s.currency)} ·{" "}
-        {dateLabel(s.referenceDate)}. Historical returns, not forecasts or fair
-        value.
+        {dateLabel(s.referenceDate)}
+        {s.referenceBasis === "settled-close" ? " · settled close" : ""}
       </p>
-      <details>
-        <summary>Basis &amp; limits · {s.samples} historical windows</summary>
-        <p>{s.caveat}</p>
-        <p>
-          The midpoint is the historical median, not the expected future price.
-          Predictive accuracy has not been validated; outcomes can fall outside
-          this range. These percentiles describe past returns, not probabilities
-          of future prices.
-        </p>
-        <p>
-          Observed history {dateLabel(s.from)}–{dateLabel(s.through)}. Reference{" "}
-          {amount(s.reference, s.currency)} · {dateLabel(s.referenceDate)}
-          {s.referenceBasis === "settled-close"
-            ? " · quote unavailable; latest settled history close used."
-            : "."}{" "}
-          These cases do not depend on analyst consensus and can all be above or
-          below the reference price.
-        </p>
-      </details>
     </div>
   );
 }

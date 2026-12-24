@@ -68,3 +68,21 @@
 .panel details .coverage {
   margin-block: 4px 10px;
 }
+
+.panel header details[open] {
+  flex-basis: 100%;
+}
+.panel header details summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  list-style: none;
+}
+.panel header {
+  justify-content: flex-start;
+  gap: 4px;
+}
+.panel header button {
+  margin-inline-start: auto;
+}
