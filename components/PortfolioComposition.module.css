@@ -197,6 +197,11 @@
     flex-wrap: wrap;
     font-weight: 550;
   }
+  .phoneValue small > span:nth-child(3) {
+    padding: 1px 5px;
+    border-radius: 6px;
+    background-color: color-mix(in srgb, currentColor 9%, transparent);
+  }
   .phoneValue small > span {
     white-space: nowrap;
   }
@@ -237,6 +242,9 @@
     max-width: 58px;
     margin-inline-start: auto;
   }
+  .phoneFacts :global(.weight-line) i {
+    background: var(--signature-cta) !important;
+  }
   .phoneFacts[data-long="true"] {
     grid-template-columns: minmax(0, 1fr);
     gap: 5px;
@@ -254,6 +262,12 @@
   .phoneEvidence {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 12px;
+  }
+  .phoneEvidence > div + div {
+    text-align: end;
+  }
+  .phoneEvidence > div + div dd > span {
+    justify-content: flex-end;
   }
   .phoneEvidence > div:only-child {
     grid-column: 1 / -1;

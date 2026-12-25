@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { Help } from "./Ui";
 import layout from "./FinancialExplorer.module.css";
 import { useEffect, useMemo, useState, useRef } from "react";
@@ -509,31 +510,34 @@ export default function FinancialExplorer({
               role="region"
               aria-label="Reported observations"
             >
-              <table>
-                <caption>
-                  {series.definition?.label} · {series.currency ?? series.unit}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Period end</th>
-                    <th scope="col">Value</th>
-                    <th scope="col">
-                      Change{series.unit === "percent" ? " (pp)" : ""}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {points.map((p, i) => (
-                    <tr key={p.end}>
-                      <th scope="row">{dateLabel(p.end)}</th>
-                      <td>{format(p.value)}</td>
-                      <td data-sign={Math.sign(changes[i] ?? 0)}>
-                        {changeLabel(i)}
-                      </td>
+              <RecordTable title="financial history">
+                <table>
+                  <caption>
+                    {series.definition?.label} ·{" "}
+                    {series.currency ?? series.unit}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Period end</th>
+                      <th scope="col">Value</th>
+                      <th scope="col">
+                        Change{series.unit === "percent" ? " (pp)" : ""}
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {points.map((p, i) => (
+                      <tr key={p.end}>
+                        <th scope="row">{dateLabel(p.end)}</th>
+                        <td>{format(p.value)}</td>
+                        <td data-sign={Math.sign(changes[i] ?? 0)}>
+                          {changeLabel(i)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </RecordTable>
             </div>
           </details>
         </div>

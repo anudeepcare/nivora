@@ -1,3 +1,4 @@
+import ListingMark from "./helpers/listing-mark.mjs";
 import { providerFixtureFunction } from "./helpers/sentisense-transport.mjs";
 import { dateLabel } from "../lib/format.ts";
 import { marketTime } from "../lib/market-time.ts";
@@ -71,6 +72,7 @@ function render(data) {
   }).outputText;
   const b = {
     React,
+    ListingMark,
     dateLabel,
     marketTime,
     Link: ({ children, ...p }) => React.createElement("a", p, children),

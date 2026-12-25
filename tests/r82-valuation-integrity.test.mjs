@@ -205,7 +205,7 @@ test("a split-day close remains comparable and a later quote cannot replace it",
   assert.equal(atlasV2(r).price, 100);
   assert.equal(analystBand(r).reference, 100);
 });
-test("a very high earnings-based fair value is traceable, uncapped and independent of analyst targets", () => {
+test("an EPS jump uses a traceable partial normalization independent of analyst targets", () => {
   const r = sample();
   Object.assign(r.evidence.estimates[0], { eps: 22, epsLow: 18, epsHigh: 25 });
   const model = atlasV2(r);
@@ -213,7 +213,7 @@ test("a very high earnings-based fair value is traceable, uncapped and independe
   const years =
     (Date.parse("2027-06-30") - Date.parse(r.retrievedAt)) /
     (365.25 * 86400000);
-  assert.ok(Math.abs(model.cases[1] - (22 * 20) / 1.1 ** years) < 1e-8);
+  assert.ok(Math.abs(model.cases[1] - (22 * 20 * Math.sqrt(5/22)) / 1.1 ** years) < 1e-8);
   const other = structuredClone(r);
   other.evidence.consensus = { target: 120, low: 90, high: 140 };
   assert.deepEqual(atlasV2(other).cases, model.cases);

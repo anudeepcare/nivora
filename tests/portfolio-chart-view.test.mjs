@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -47,6 +48,7 @@ test("real component renders only holdings slot by default when account evidence
     Help: ({ label, children }) =>
       React.createElement("dialog", { "aria-label": label }, children),
     React,
+    RecordTable,
     accountHistoryWindow,
     styles: new Proxy({}, { get: (_, k) => k }),
     useEffect: () => {},

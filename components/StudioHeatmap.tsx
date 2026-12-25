@@ -1,4 +1,5 @@
 "use client";
+import ListingMark from "./ListingMark";
 import { Help } from "./Ui";
 import Link from "next/link";
 import { useState, useMemo } from "react";
@@ -384,6 +385,7 @@ export default function StudioHeatmap() {
           {inspectedTile ? (
             <>
               <strong>
+                <ListingMark symbol={inspectedTile.symbol} size={20} />
                 {inspectedTile.symbol} · {percent(inspectedTile.move, true)}
               </strong>
               <span>
@@ -542,6 +544,7 @@ export default function StudioHeatmap() {
                   <tr key={t.symbol}>
                     <td>
                       <Link href={researchLink(t.symbol, prefix)}>
+                        <ListingMark symbol={t.symbol} />
                         {t.symbol}
                       </Link>
                     </td>

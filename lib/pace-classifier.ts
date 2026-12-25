@@ -13,6 +13,12 @@ export function paceFeatures(
   cycleZ: number,
   cycleDistance: number,
 ) {
+  const at = preparePaceFeatures(bars);
+  return at ? at(bars.at(-1)!.close, cycleZ, cycleDistance) : null;
+}
+// Historical statistics remain fixed while the price boundary search varies
+// only the final close. Retain the exact original reduction order.
+export function preparePaceFeatures(bars: Candle[]) {
   if (bars.length < 252) return null;
   const closes = bars.map((b) => b.close);
   if (!closes.every((x) => Number.isFinite(x) && x > 0)) return null;
@@ -20,20 +26,12 @@ export function paceFeatures(
   for (const b of bars) months.set(b.time.slice(0, 7), b.close);
   const past = [...months.values()].slice(0, -1);
   if (past.length < 12) return null;
-  const current = closes.at(-1)!;
-  const values: number[] = [];
-  for (const n of [6, 12, 18, 24]) {
+  const monthly = [6, 12, 18, 24].map((n) => {
     const x = past.slice(-n),
       mu = mean(x),
       sd = Math.max(deviation(x, true), mu * 0.01);
-    values.push(
-      current / mu - 1,
-      (current - mu) / sd,
-      current / Math.max(...x) - 1,
-      (current - Math.min(...x)) /
-        Math.max(Math.max(...x) - Math.min(...x), mu * 0.01),
-      current / x[0] - 1,
-    );
+    const min = Math.min(...x),
+      max = Math.max(...x);
     const logs = x.map(Math.log),
       center = (x.length - 1) / 2,
       avg = mean(logs);
@@ -42,33 +40,61 @@ export function paceFeatures(
       logs.reduce((s, _, i) => s + (i - center) ** 2, 0);
     const intercept = avg - slope * center;
     const residuals = logs.map((y, i) => y - (intercept + slope * i));
-    values.push(
-      (Math.log(current) - (intercept + slope * x.length)) /
-        Math.max(deviation(residuals), 0.05),
-    );
-  }
-  for (const n of [20, 50, 100, 200, 252]) {
-    const x = closes.slice(-n),
+    return {
+      mu,
+      sd,
+      min,
+      max,
+      first: x[0],
+      trend: intercept + slope * x.length,
+      scale: Math.max(deviation(residuals), 0.05),
+    };
+  });
+  const daily = [20, 50, 100, 200, 252].map((n) => {
+    const x = closes.slice(-n, -1),
       logs = x.map(Math.log);
+    return {
+      n,
+      sum: x.reduce((a, b) => a + b, 0),
+      max: Math.max(...x),
+      prev: logs.at(-1)!,
+      returns: logs.slice(1).map((v, i) => v - logs[i]),
+    };
+  });
+  return (current: number, cycleZ: number, cycleDistance: number) => {
+    if (!Number.isFinite(current) || current <= 0) return null;
+    const values: number[] = [];
+    for (const { mu, sd, min, max, first, trend, scale } of monthly) {
+      values.push(
+        current / mu - 1,
+        (current - mu) / sd,
+        current / max - 1,
+        (current - min) / Math.max(max - min, mu * 0.01),
+        current / first - 1,
+        (Math.log(current) - trend) / scale,
+      );
+    }
+    for (const { n, sum, max, prev, returns } of daily) {
+      values.push(
+        current / ((sum + current) / n) - 1,
+        current / Math.max(max, current) - 1,
+        deviation([...returns, Math.log(current) - prev]),
+      );
+    }
+    const recent = [...closes.slice(-15, -1), current],
+      changes = recent.slice(1).map((v, i) => v - recent[i]);
+    const gain = mean(changes.map((x) => Math.max(x, 0))),
+      loss = mean(changes.map((x) => Math.max(-x, 0)));
     values.push(
-      current / mean(x) - 1,
-      current / Math.max(...x) - 1,
-      deviation(logs.slice(1).map((v, i) => v - logs[i])),
+      loss === 0 ? 100 : 100 - 100 / (1 + gain / loss),
+      cycleZ,
+      cycleDistance,
     );
-  }
-  const recent = closes.slice(-15),
-    changes = recent.slice(1).map((v, i) => v - recent[i]);
-  const gain = mean(changes.map((x) => Math.max(x, 0))),
-    loss = mean(changes.map((x) => Math.max(-x, 0)));
-  values.push(
-    loss === 0 ? 100 : 100 - 100 / (1 + gain / loss),
-    cycleZ,
-    cycleDistance,
-  );
-  return values.length === paceModel.features.length &&
-    values.every(Number.isFinite)
-    ? values
-    : null;
+    return values.length === paceModel.features.length &&
+      values.every(Number.isFinite)
+      ? values
+      : null;
+  };
 }
 /** Fixed exported trees: no ticker lookup, network requests, or fitting in the app. */
 export function classifyPace(features: number[]): 1 | 2 | 3 | 4 | null {

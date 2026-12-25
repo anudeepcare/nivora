@@ -134,6 +134,20 @@ export type DatasetCoverage = Record<
     asOf?: string;
   }
 >;
+/** Same-listing diluted EPS only. Never substitute this for a forward
+ * consensus estimate or for the EPS used to score an earnings surprise. */
+export type TrailingEps = {
+  value: number;
+  currency: "USD";
+  periodEnd: string;
+  source: "EODHD" | "SentiSense";
+  status: "single-source" | "aligned" | "divergent";
+  eodhd: number;
+  eodhdPeriodEnd: string;
+  sentisense: number | null;
+  sentiPeriodEnd: string | null;
+  fourQuarterSum: number | null;
+};
 export type Research = {
   coverage?: DatasetCoverage;
   company: Company;

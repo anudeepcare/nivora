@@ -406,7 +406,7 @@ export default function PublicPlaidOpening({ brand }: { brand: ReactNode }) {
         </Link>
         <Link href="/research?view=investors">
           <Crown size={17} aria-hidden="true" />
-          Super Investors
+          AURYN Investors
         </Link>
         <Link href="/options">
           <SlidersHorizontal size={17} aria-hidden="true" />

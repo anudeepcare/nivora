@@ -1,5 +1,10 @@
-import {cachedQuotes,publishQuotes,subscribeQuotes} from "../lib/shared-quotes.ts";
-import {readResource} from "../lib/resource-cache.ts";
+import RecordTable from "./helpers/record-table.mjs";
+import {
+  cachedQuotes,
+  publishQuotes,
+  subscribeQuotes,
+} from "../lib/shared-quotes.ts";
+import { readResource } from "../lib/resource-cache.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { valuationInputs, perspective } from "../lib/analysis.ts";
@@ -16,10 +21,39 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { workspaceSymbolBatches } from "../lib/workspace.ts";
 import { dateLabel } from "../lib/format.ts";
-import {mergePortfolioQuotes,refreshIntervals,usablePortfolioQuote} from "../lib/portfolio-quotes.ts";
+import {
+  mergePortfolioQuotes,
+  refreshIntervals,
+  usablePortfolioQuote,
+} from "../lib/portfolio-quotes.ts";
 
 function component(file, name, bindings) {
-  bindings = {useAccess:()=>({access:{features:Object.fromEntries(["overview","business","financials","value","technicals","analysts","news","advanced","portfolio","home","ai","longHistory"].map(k=>[k,true]))}}),FeatureGate:({children})=>children,FreeSnapshot:()=>null,...bindings};
+  bindings = {
+    RecordTable,
+    useAccess: () => ({
+      access: {
+        features: Object.fromEntries(
+          [
+            "overview",
+            "business",
+            "financials",
+            "value",
+            "technicals",
+            "analysts",
+            "news",
+            "advanced",
+            "portfolio",
+            "home",
+            "ai",
+            "longHistory",
+          ].map((k) => [k, true]),
+        ),
+      },
+    }),
+    FeatureGate: ({ children }) => children,
+    FreeSnapshot: () => null,
+    ...bindings,
+  };
   const ast = ts.createSourceFile(
     file,
     fs.readFileSync(file, "utf8"),
@@ -198,50 +232,59 @@ test("workspace quote refresh publishes progressive batches and settles loading"
     requests = [];
   let index = 0;
   const cache = new Map();
-  const hook = component("components/useWorkspaceQuotes.ts", "useWorkspaceQuotes", {
-    useProduct: () => ({
-      workspace: {
-        positions: symbols.map((symbol) => ({ symbol, assetType: "stock" })),
-        watchlist: [],
-      },
-      cache,
-      marketProvider: "eodhd",
-    }),
-    workspaceSymbolBatches,
-    cachedQuotes,publishQuotes,subscribeQuotes,readResource,
-    mergePortfolioQuotes,refreshIntervals,usablePortfolioQuote,
-    useState: (initial) => {
-      const i = index++;
-      state[i] = typeof initial === "function" ? initial() : initial;
-      return [
-        state[i],
-        (v) => {
-          state[i] = typeof v === "function" ? v(state[i]) : v;
+  const hook = component(
+    "components/useWorkspaceQuotes.ts",
+    "useWorkspaceQuotes",
+    {
+      useProduct: () => ({
+        workspace: {
+          positions: symbols.map((symbol) => ({ symbol, assetType: "stock" })),
+          watchlist: [],
         },
-      ];
+        cache,
+        marketProvider: "eodhd",
+      }),
+      workspaceSymbolBatches,
+      cachedQuotes,
+      publishQuotes,
+      subscribeQuotes,
+      readResource,
+      mergePortfolioQuotes,
+      refreshIntervals,
+      usablePortfolioQuote,
+      useState: (initial) => {
+        const i = index++;
+        state[i] = typeof initial === "function" ? initial() : initial;
+        return [
+          state[i],
+          (v) => {
+            state[i] = typeof v === "function" ? v(state[i]) : v;
+          },
+        ];
+      },
+      useCallback: (f) => f,
+      useMemo: (f) => f(),
+      useLivePrices: () => ({ ticks: {}, connected: false }),
+      useResearchPreferences: () => ({ preferences: { detail: "essential" } }),
+      ResearchModeSwitch: () => null,
+      mergePriceTick: (base) => base,
+      quoteHealth: (base) => base,
+      useRef: (value) => ({ current: value }),
+      useEffect: (f) => effects.push(f),
+      api: async (path) => {
+        requests.push(path);
+        const params = new URLSearchParams(path.split("?")[1]);
+        assert.equal(params.get("sessions"), "1");
+        const selected = params.get("symbols").split(",");
+        return Object.fromEntries(
+          selected.map((symbol) => [
+            symbol,
+            { quote: { price: 10, currency: "USD", stale: false } },
+          ]),
+        );
+      },
     },
-    useCallback: (f) => f,
-    useMemo: (f) => f(),
-    useLivePrices: () => ({ticks:{},connected:false}),
-    useResearchPreferences:()=>({preferences:{detail:"essential"}}),
-    ResearchModeSwitch:()=>null,
-    mergePriceTick: (base) => base,
-    quoteHealth: (base) => base,
-    useRef: (value) => ({current:value}),
-    useEffect: (f) => effects.push(f),
-    api: async (path) => {
-      requests.push(path);
-      const params = new URLSearchParams(path.split("?")[1]);
-      assert.equal(params.get("sessions"), "1");
-      const selected = params.get("symbols").split(",");
-      return Object.fromEntries(
-        selected.map((symbol) => [
-          symbol,
-          { quote: { price: 10, currency: "USD", stale: false } },
-        ]),
-      );
-    },
-  });
+  );
   hook("portfolio");
   const cleanup = effects[2]();
   await new Promise((resolve) => setImmediate(resolve));

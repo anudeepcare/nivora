@@ -425,16 +425,13 @@ html[data-theme="dark"]
     forced-color-adjust: none;
   }
 }
-/* The balance label and amount share a row on phones. Leave the amount clear. */
+/* Keep art outside the reading area of the balance. */
 #auryn-app
   .product
   main#content
   [data-auryn-banner="portfolio"]
   > div:first-child {
   --holdings-art: url("/auryn-holdings.svg");
-  @media (max-width: 767px) {
-    --holdings-art: none;
-  }
   background:
     var(--holdings-art) right bottom / min(41%, 128px) auto no-repeat,
     var(--signature-panel) !important;
@@ -1678,5 +1675,47 @@ html[data-theme="dark"]
     ) {
     background: Highlight !important;
     color: HighlightText !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [data-auryn-banner="portfolio"]
+    > [data-summary-metric]:first-child {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 14px 15px 15px !important;
+    background:
+      var(--holdings-art) right bottom / min(33%, 115px) auto no-repeat,
+      var(--signature-panel) !important;
+    min-height: 90px;
+    align-content: center;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [data-auryn-banner="portfolio"]
+    > [data-summary-metric]:first-child
+    > :is(span, strong, small) {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    justify-self: start !important;
+    text-align: start !important;
+    max-width: 78%;
+    font-variant-numeric: tabular-nums;
+  }
+  #auryn-app
+    .product[data-edition]
+    main#content
+    .approved-portfolio
+    [data-auryn-banner="portfolio"]
+    > [data-summary-metric]:first-child
+    > strong {
+    font-size: clamp(20px, 6.4vw, 28px) !important;
+    line-height: 1.25;
   }
 }

@@ -938,12 +938,12 @@ test("help and methodology show their publication date without internal release 
         assert.ok(html.includes(detail), detail);
       }
     }
-    assert.match(html, /Updated December 21, 2026/);
-    assert.match(html, /data-document-version="auryn-20261221"/);
+    assert.match(html, /Updated December 24, 2026/);
+    assert.match(html, /data-document-version="auryn-20261224"/);
     const visible = html.replace(/<[^>]*>/g, " ");
     assert.doesNotMatch(
       visible,
-      /auryn-20261221|continuation-20261104|evidence-lenses-v1|lib\/decision-research/,
+      /auryn-20261224|continuation-20261104|evidence-lenses-v1|lib\/decision-research/,
     );
   }
 });

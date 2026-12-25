@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -50,6 +51,7 @@ function render(durationRange = null, empty = false) {
   };
   const Component = new Function(
     "React",
+    "RecordTable",
     "useMemo",
     "useState",
     "reportPaceHistoryInsights",
@@ -57,6 +59,7 @@ function render(durationRange = null, empty = false) {
     js + ";return PaceHistoryInsights;",
   )(
     React,
+    RecordTable,
     (fn) => fn(),
     () => [2, () => {}],
     (input) => {

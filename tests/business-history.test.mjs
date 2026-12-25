@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -86,6 +87,7 @@ test("business-history colors separate no observations, zero profitable years, m
     },
   ).outputText;
   const bindings = {
+    RecordTable,
     React,
     useMemo: React.useMemo,
     Help: ({ label }) => React.createElement("button", { "aria-label": label }),

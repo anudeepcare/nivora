@@ -211,6 +211,11 @@ export default function AccumulationDesk({
             )}
           </dl>
 
+          {!weekly && (decision.entryReason || decision.context?.title) && (
+            <p className={detail.reason}>
+              {decision.entryReason ?? decision.context?.title}
+            </p>
+          )}
           <div className={detail.instrument} aria-live="polite">
             <PaceDial level={activeLevel} />
             <div className={detail.readings}>

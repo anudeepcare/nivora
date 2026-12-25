@@ -1,3 +1,5 @@
+import ListingMark from "./helpers/listing-mark.mjs";
+import RecordTable from "./helpers/record-table.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "typescript";
@@ -5,6 +7,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as jsx from "react/jsx-runtime";
 import * as icons from "lucide-react";
+import * as reference from "../lib/reference-atlas.ts";
 import * as accuracy from "../lib/research-accuracy.ts";
 import * as prices from "../lib/price-reference.ts";
 import * as atlas from "../lib/atlas-value-v2.ts";
@@ -15,10 +18,13 @@ import * as pace from "../lib/pace-presentation.ts";
 import * as format from "../lib/format.ts";
 import * as risk from "../lib/price-risk-scenarios.ts";
 const modules = {
+  "./ListingMark": { __esModule: true, default: ListingMark },
+  "./RecordTable": { __esModule: true, default: RecordTable },
   "@/lib/price-risk-scenarios":risk,
   react: React,
   "react/jsx-runtime": jsx,
   "lucide-react": icons,
+  "@/lib/reference-atlas": reference,
   "@/lib/research-accuracy": accuracy,
   "@/lib/atlas-value-v2": atlas,
   "@/lib/equity-scenario-display": scenarioDisplay,

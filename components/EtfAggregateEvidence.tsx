@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useState } from "react";
 import { useResource } from "./Session";
 import type {
@@ -124,28 +125,30 @@ export default function EtfAggregateEvidence({ symbol }: { symbol: string }) {
               <h4>Largest reported contributors</h4>
               {data.contributors.length ? (
                 <div className={s.table}>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Holding</th>
-                        <th>Fund weight %</th>
-                        <th>Stock net USD</th>
-                        <th>Weighted net USD</th>
-                        <th>Trades</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.contributors.map((row) => (
-                        <tr key={row.ticker}>
-                          <th scope="row">{row.ticker}</th>
-                          <td>{number(row.weightPct)}</td>
-                          <td>{number(row.netDollars)}</td>
-                          <td>{number(row.weightedNetDollars)}</td>
-                          <td>{number(row.tradeCount)}</td>
+                  <RecordTable title="fund holdings">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Holding</th>
+                          <th>Fund weight %</th>
+                          <th>Stock net USD</th>
+                          <th>Weighted net USD</th>
+                          <th>Trades</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {data.contributors.map((row) => (
+                          <tr key={row.ticker}>
+                            <th scope="row">{row.ticker}</th>
+                            <td>{number(row.weightPct)}</td>
+                            <td>{number(row.netDollars)}</td>
+                            <td>{number(row.weightedNetDollars)}</td>
+                            <td>{number(row.tradeCount)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </RecordTable>
                 </div>
               ) : (
                 <p>No contributors supplied.</p>

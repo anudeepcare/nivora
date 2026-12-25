@@ -1,0 +1,13 @@
+{
+  "n": 53,
+  "description": "Node CPU path wall clock for Atlas + decision + display + monthly thresholds. Same records, fresh copies, alternating order with 3 warmups, no network or UI. Exact R84 and R85 Pace history, zones and boundaries compared.",
+  "R84": {
+    "p50Ms": 249.29662000000008,
+    "p90Ms": 602.5268319999996
+  },
+  "R85": {
+    "p50Ms": 126.90206799999942,
+    "p90Ms": 238.66501400000197
+  },
+  "medianReductionPct": 49.095953246378
+}

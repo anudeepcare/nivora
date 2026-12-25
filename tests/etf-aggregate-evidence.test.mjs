@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import { providerFixtureFunction } from "./helpers/sentisense-transport.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -126,9 +127,10 @@ function load(file, bindings, name) {
       .join("\n"),
     { compilerOptions: { target: ts.ScriptTarget.ES2022 } },
   ).outputText;
-  return providerFixtureFunction(...Object.keys(bindings), code + ";return " + name)(
-    ...Object.values(bindings),
-  );
+  return providerFixtureFunction(
+    ...Object.keys(bindings),
+    code + ";return " + name,
+  )(...Object.values(bindings));
 }
 class HttpError extends Error {
   constructor(message, status) {
@@ -277,6 +279,7 @@ function ui(mode, data) {
     "useState",
     "useResource",
     "s",
+    "RecordTable",
     code + ";return EtfAggregateEvidence;",
   )(
     React,
@@ -286,6 +289,7 @@ function ui(mode, data) {
       return { data, error: null, loading: false, refresh: () => {} };
     },
     {},
+    RecordTable,
   );
   return {
     html: renderToStaticMarkup(

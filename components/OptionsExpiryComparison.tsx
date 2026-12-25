@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useState } from "react";
 import { expiryComparison } from "@/lib/options-expiry-comparison";
 import type { OptionContract } from "@/lib/options-analysis";
@@ -55,65 +56,69 @@ export default function OptionsExpiryComparison({
         aria-label="Loaded expirations table"
         tabIndex={0}
       >
-        <table>
-          <caption>
-            {commonDate
-              ? "Observed " + dateLabel(commonDate)
-              : "Select an expiration to inspect its contracts"}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Expiration</th>
-              <th scope="col">Contracts</th>
-              {columns.map(([key, label]) => (
-                <th scope="col" key={key}>
-                  {label}
-                </th>
-              ))}
-              {hasVolume && <th scope="col">Volume coverage</th>}
-              {!commonDate && <th scope="col">Observed</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((row) => (
-              <tr key={row.expiry} data-selected={active === row.expiry}>
-                <th scope="row">
-                  <button
-                    type="button"
-                    aria-pressed={active === row.expiry}
-                    onClick={() => onChoose(row.expiry)}
-                  >
-                    {dateLabel(row.expiry)}
-                    {active === row.expiry && <span>Selected</span>}
-                  </button>
-                </th>
-                <td data-label="Contracts">{row.contracts.toLocaleString()}</td>
+        <RecordTable page title="option expirations">
+          <table>
+            <caption>
+              {commonDate
+                ? "Observed " + dateLabel(commonDate)
+                : "Select an expiration to inspect its contracts"}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Expiration</th>
+                <th scope="col">Contracts</th>
                 {columns.map(([key, label]) => (
-                  <td key={key} data-label={label}>
-                    {row[key] === null ? (
-                      <span aria-label="Not supplied">—</span>
-                    ) : (
-                      row[key].toLocaleString()
-                    )}
-                  </td>
+                  <th scope="col" key={key}>
+                    {label}
+                  </th>
                 ))}
-                {hasVolume && (
-                  <td data-label="Volume coverage">
-                    {row.volumeCoverage}/{row.contracts}
-                  </td>
-                )}
-                {!commonDate && (
-                  <td data-label="Observed">
-                    {dateLabel(row.oldest)}
-                    {row.oldest !== row.newest
-                      ? ` – ${dateLabel(row.newest)}`
-                      : ""}
-                  </td>
-                )}
+                {hasVolume && <th scope="col">Volume coverage</th>}
+                {!commonDate && <th scope="col">Observed</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {visible.map((row) => (
+                <tr key={row.expiry} data-selected={active === row.expiry}>
+                  <th scope="row" data-sort-value={row.expiry}>
+                    <button
+                      type="button"
+                      aria-pressed={active === row.expiry}
+                      onClick={() => onChoose(row.expiry)}
+                    >
+                      {dateLabel(row.expiry)}
+                      {active === row.expiry && <span>Selected</span>}
+                    </button>
+                  </th>
+                  <td data-label="Contracts">
+                    {row.contracts.toLocaleString()}
+                  </td>
+                  {columns.map(([key, label]) => (
+                    <td key={key} data-label={label}>
+                      {row[key] === null ? (
+                        <span aria-label="Not supplied">—</span>
+                      ) : (
+                        row[key].toLocaleString()
+                      )}
+                    </td>
+                  ))}
+                  {hasVolume && (
+                    <td data-label="Volume coverage">
+                      {row.volumeCoverage}/{row.contracts}
+                    </td>
+                  )}
+                  {!commonDate && (
+                    <td data-label="Observed">
+                      {dateLabel(row.oldest)}
+                      {row.oldest !== row.newest
+                        ? ` – ${dateLabel(row.newest)}`
+                        : ""}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </RecordTable>
       </div>
       {pageCount > 1 && (
         <nav className={s.pages} aria-label="Expiration pages">

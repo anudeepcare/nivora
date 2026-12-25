@@ -1274,3 +1274,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+:global(#auryn-app) :global(#content) .desk .signal .reason {
+  margin: 2px 0 0;
+  color: #f0e9ff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
+}

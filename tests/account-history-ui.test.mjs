@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import {
   accountHistoryWindow,
   accountWindowChange,
@@ -39,6 +40,7 @@ test("history is explicit, confirmed, revision-bound and renders actual returned
     accountHistoryWindow,
     accountWindowChange,
     React,
+    RecordTable,
     styles: new Proxy({}, { get: (_, key) => key }),
     useEffect: (effect) => {
       effects.push(effect);

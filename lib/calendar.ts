@@ -1,6 +1,20 @@
 // US month-end schedule only. Exceptional closures are not inferred: missing expected closes withhold a signal.
 // Published holiday reference: https://www.nyse.com/trade/hours-calendars
+// Shared calendar facts only, never user or market observations.
+const sessions = new Map<string, string>();
 export function monthEndSession(
+  month: string,
+  market: "us-equity" | "crypto" = "us-equity",
+) {
+  const key = market + month;
+  const hit = sessions.get(key);
+  if (hit) return hit;
+  const day = computeSession(month, market);
+  if (sessions.size >= 512) sessions.clear();
+  sessions.set(key, day);
+  return day;
+}
+function computeSession(
   month: string,
   market: "us-equity" | "crypto" = "us-equity",
 ): string {

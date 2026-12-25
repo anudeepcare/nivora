@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -174,27 +175,29 @@ export default function ValueStudio({
                 color="teal"
               />
               <div className={layout.scroll}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Period</th>
-                      <th>Close date</th>
-                      <th>P/E</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {historic
-                      .slice(-8)
-                      .reverse()
-                      .map((x, i) => (
-                        <tr key={x.period + i}>
-                          <td>{x.period}</td>
-                          <td>{x.priceDate}</td>
-                          <td>{x.multiple.toFixed(1)}×</td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
+                <RecordTable title="historical multiples">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Period</th>
+                        <th>Close date</th>
+                        <th>P/E</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {historic
+                        .slice(-8)
+                        .reverse()
+                        .map((x, i) => (
+                          <tr key={x.period + i}>
+                            <td>{x.period}</td>
+                            <td>{x.priceDate}</td>
+                            <td>{x.multiple.toFixed(1)}×</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </RecordTable>
               </div>
             </div>
           </>

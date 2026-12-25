@@ -21,10 +21,21 @@ const finite = (n: unknown): n is number =>
   typeof n === "number" && Number.isFinite(n);
 const monthIndex = (s: string) =>
   Number(s.slice(0, 4)) * 12 + Number(s.slice(5, 7)) - 1;
-const validDate = (s: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(s) &&
-  Number.isFinite(Date.parse(s)) &&
-  new Date(s).toISOString().slice(0, 10) === s;
+// Financial statements repeat identical dates across many line items.
+const knownDates = new Set<string>();
+function validDate(s: string) {
+  if (knownDates.has(s)) return true;
+  const valid =
+    typeof s === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+    Number.isFinite(Date.parse(s)) &&
+    new Date(s).toISOString().slice(0, 10) === s;
+  if (valid) {
+    if (knownDates.size >= 2048) knownDates.clear();
+    knownDates.add(s);
+  }
+  return valid;
+}
 function computeAccumulation(
   bars: Candle[],
   asOf: string,
@@ -164,7 +175,9 @@ export function financialPeriods(
     if (scope === "annual" ? days < 330 || days > 400 : days < 60 || days > 110)
       continue;
     const key = [f.start, f.end, f.currency, f.basis].join("|");
-    groups.set(key, [...(groups.get(key) || []), f]);
+    const bucket = groups.get(key);
+    if (bucket) bucket.push(f);
+    else groups.set(key, [f]);
   }
   for (const bucket of byEndAndBasis.values())
     bucket.sort(compareFinancialFacts);

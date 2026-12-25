@@ -1,0 +1,33 @@
+47 built API checks passed: anonymous denial, private responses, trusted admin boundary, listing and logo identity, disabled AI without provider spend.
+3 account balance API checks passed: verified-owner read/write and invalid amount rejection. Total baseline checks: 50.
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+      "passed": true
+  "passed": 22,
+5 shared-market API checks passed: reservation/publish, shared hit, global cap, user quota and stream ownership.
+15 access API checks passed: owner spoofing, preview isolation, sample-data guard, feature gate, quota, grant/revoke and permanent Free admission.
+6 billing API checks passed: auth required, unsigned/tampered events rejected, mode isolation and irrelevant signed events ignored. No actual payment processed.
+4 options API checks passed for authorization, disabled access, instrument validation and provider isolation.
+2 additional Alpaca route checks passed: snapshot/metadata join and cached response. Synthetic transport only.
+3 owner expiry API checks passed: timezone rejection, exact saved expiry and member readback, mismatch withholding success. Synthetic database only.
+{"checks":4,"passed":4,"upstreamRequests":1,"liveProvider":false}
+Production file traces checked: 107; development fixture source excluded.

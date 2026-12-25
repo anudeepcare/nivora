@@ -30,7 +30,9 @@ export async function account(request: Request, options: { market: boolean }) {
     process.env.AURYN_ACCESS_ENABLED !== "false"
   ) {
     const { guardAccess } = await import("./access-server");
-    await guardAccess(request, data.user.id);
+    // Apply the deployment's data license to every vendor-backed request,
+    // including endpoints introduced after the original path allowlist.
+    await guardAccess(request, data.user.id, options.market);
   }
   if (options.market) {
     try {

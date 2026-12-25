@@ -1,5 +1,7 @@
 "use client";
+import RecordTable from "./RecordTable";
 import {
+  ListingMark,
   ScreenAmount,
   ScreenerRows,
   compactAmount,
@@ -184,52 +186,61 @@ function Activity({ days }: { days: number }) {
               role="region"
               aria-label="Insider activity table"
             >
-              <table>
-                <thead>
-                  <tr>
-                    <th>Company</th>
-                    <th>Reported value (USD)</th>
-                    <th>Shares</th>
-                    <th>Insiders / trades</th>
-                    <th>Latest transaction</th>
-                    <th>Latest insider / role</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((r) => (
-                    <tr key={r.ticker}>
-                      <td data-field="Company">
-                        <Link
-                          href={`/research/${encodeURIComponent(r.ticker)}?tab=Ownership`}
-                        >
-                          {r.ticker}
-                        </Link>
-                        <small title={r.companyName}>
-                          {issuerName(r.companyName)}
-                        </small>
-                      </td>
-                      <td data-field="Value (USD)">
-                        <ScreenAmount amount={r.totalValue} prefix="$" />
-                      </td>
-                      <td data-field="Shares">
-                        <ScreenAmount amount={r.totalShares} />
-                      </td>
-                      <td data-field="Insiders / trades">
-                        {r.insiderCount} / {r.tradeCount}
-                      </td>
-                      <td data-field="Latest transaction">
-                        <time dateTime={r.latestDate}>
-                          {dateLabel(r.latestDate)}
-                        </time>
-                      </td>
-                      <td data-field="Insider / role">
-                        {r.latestInsider || "Not supplied"}
-                        <small>{r.latestTitle}</small>
-                      </td>
+              <RecordTable page title="insider activity on this page" sortOnly>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Company</th>
+                      <th>Reported value (USD)</th>
+                      <th>Shares</th>
+                      <th>Insiders / trades</th>
+                      <th>Latest transaction</th>
+                      <th>Latest insider / role</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {visible.map((r) => (
+                      <tr key={r.ticker}>
+                        <td data-field="Company">
+                          <Link
+                            href={`/research/${encodeURIComponent(r.ticker)}?tab=Ownership`}
+                          >
+                            <ListingMark symbol={r.ticker} />
+                            {r.ticker}
+                          </Link>
+                          <small title={r.companyName}>
+                            {issuerName(r.companyName)}
+                          </small>
+                        </td>
+                        <td
+                          data-field="Value (USD)"
+                          data-sort-value={r.totalValue ?? undefined}
+                        >
+                          <ScreenAmount amount={r.totalValue} prefix="$" />
+                        </td>
+                        <td
+                          data-field="Shares"
+                          data-sort-value={r.totalShares ?? undefined}
+                        >
+                          <ScreenAmount amount={r.totalShares} />
+                        </td>
+                        <td data-field="Insiders / trades">
+                          {r.insiderCount} / {r.tradeCount}
+                        </td>
+                        <td data-field="Latest transaction">
+                          <time dateTime={r.latestDate}>
+                            {dateLabel(r.latestDate)}
+                          </time>
+                        </td>
+                        <td data-field="Insider / role">
+                          {r.latestInsider || "Not supplied"}
+                          <small>{r.latestTitle}</small>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </RecordTable>
             </div>
           </ScreenerRows>
           {rows.length > 25 && (

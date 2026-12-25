@@ -124,19 +124,29 @@ export function FeatureGate({
   fallback?: React.ReactNode;
 }) {
   const { access } = useAccess();
+  const availableOnPro =
+    access.plan === "free" &&
+    access.proFeatures?.includes(feature) &&
+    !access.sampleOnly;
   return access.features[feature] ? (
     children
   ) : fallback !== undefined ? (
     fallback
   ) : (
     <section className="feature-lock">
-      <span className="eyebrow">Included with Pro</span>
+      <span className="eyebrow">
+        {availableOnPro ? "Included with Pro" : "Unavailable"}
+      </span>
       <h3>{featureNames[feature]}</h3>
-      <p>
-        Go deeper with the complete research workspace. Your free Overview and
-        news remain available.
-      </p>
-      <Link href="/plans">Explore Pro →</Link>
+      {availableOnPro ? (
+        <Link href="/plans">Explore Pro →</Link>
+      ) : (
+        <p>
+          {access.sampleOnly
+            ? "Market data is unavailable for this account."
+            : "This feature is disabled for your account."}
+        </p>
+      )}
     </section>
   );
 }

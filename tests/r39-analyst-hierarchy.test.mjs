@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
@@ -32,6 +33,7 @@ test("forecast grid renders targets, ratings, firm actions and annual estimates 
     const fake = (name) => () => React.createElement("span", null, name);
     const bindings = {
       React,
+      RecordTable,
       styles: {},
       Help: ({ label }) =>
         React.createElement("button", { "aria-label": label }),

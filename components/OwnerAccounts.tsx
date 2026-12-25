@@ -185,7 +185,7 @@ export default function OwnerAccounts({
                       {r.owner ? (
                         "Full access"
                       ) : grant ? (
-                        <>Trial ends {stamp(grant.expires_at)}</>
+                        <>Pro until {stamp(grant.expires_at)}</>
                       ) : r.email && r.confirmed ? (
                         <button
                           type="button"

@@ -36,7 +36,7 @@ export default function InstitutionalActivists({
       {directoryOpen && (
         <header className={styles.heading}>
           <div>
-            <h1>Super Investors</h1>
+            <h1>AURYN Investors</h1>
             <p>Quarterly 13F holdings · filings can lag trades</p>
           </div>
           <div

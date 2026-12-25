@@ -690,23 +690,27 @@ export async function research(
     ],
   };
   if (options.analystFallback) {
-    const { needsAnalystFallback, fallbackAnalystEvidence } = await import(
-      "./analyst-forecast-fallback"
-    );
-    const { needsTargetBand, withTargetBand } = await import(
-      "./analyst-target-band"
-    );
+    const [
+      { needsAnalystFallback, fallbackAnalystEvidence },
+      { needsTargetBand, withTargetBand },
+      { needsEpsComparison, readSentiSenseEPS, withSentiSenseEPS },
+    ] = await Promise.all([
+      import("./analyst-forecast-fallback"),
+      import("./analyst-target-band"),
+      import("./eps-reconciliation"),
+    ]);
     const annual = needsAnalystFallback(output),
       band = needsTargetBand(output);
-    if (annual || band) {
+    if (annual || band || needsEpsComparison(output)) {
       const { sentisenseEnabled, sentisenseRead } = await import(
         "./sentisense-api"
       );
       if (sentisenseEnabled()) {
-        // Both reads are optional. A gap or failure in one must leave the other intact.
-        const [estimates, targets] = await Promise.allSettled([
+        // Each read is optional. A gap or failure leaves the others intact.
+        const [estimates, targets, eps] = await Promise.allSettled([
           annual ? sentisenseRead(symbol, "estimates") : null,
           band ? sentisenseRead(symbol, "consensus") : null,
+          readSentiSenseEPS(output, sentisenseRead),
         ]);
         const retrievedAt = new Date().toISOString();
         const snapshot = { ...output, retrievedAt };
@@ -715,10 +719,18 @@ export async function research(
             snapshot,
             estimates.value,
           );
-        const next =
+        const targetData =
           targets.status === "fulfilled" && targets.value
             ? withTargetBand(snapshot, targets.value)
             : snapshot;
+        const next =
+          eps.status === "fulfilled" && eps.value
+            ? withSentiSenseEPS(
+                targetData,
+                eps.value.current,
+                eps.value.quarters,
+              )
+            : targetData;
         if (next.evidence && next.evidence !== output.evidence) {
           output.evidence = next.evidence;
           output.retrievedAt = retrievedAt;

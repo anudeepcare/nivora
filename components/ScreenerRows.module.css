@@ -256,3 +256,24 @@
     background: var(--signature-over);
   }
 }
+.mobile .line > a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  gap: 0;
+  white-space: nowrap;
+  font-size: clamp(0.8rem, 3.6cqi, 0.91rem);
+}
+@container screen-results (max-width:340px) {
+  .mobile .line > a:has([data-listing-mark]) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding-block: 4px;
+  }
+  .mobile .line > a [data-listing-mark] {
+    margin-inline-end: 0;
+  }
+}

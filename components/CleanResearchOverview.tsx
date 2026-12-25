@@ -15,7 +15,7 @@ import { quarterFacts, ttmPeriods } from "@/lib/research-depth";
 import { PACE_LEVELS } from "@/lib/pace-presentation";
 import { amount, percent, dateLabel } from "@/lib/format";
 import type { Research, FinancialPeriod } from "@/lib/types";
-import type { AtlasTarget } from "@/lib/reference-atlas";
+import { datedAtlas, type AtlasTarget } from "@/lib/reference-atlas";
 import { Help } from "./Ui";
 import { MiniChart } from "./Charts";
 import s from "./CleanResearchOverview.module.css";
@@ -123,8 +123,14 @@ export function ScenarioHeading({
                 </p>
                 <p>
                   Atlas compares the base case with the dated{" "}
-                  {model.priceBasis === "quote" ? "quote" : "close"}. Analyst
-                  opinions appear separately in Forecasts.
+                  {model.priceBasis === "quote" ? "quote" : "close"}. Bear and
+                  bull use less and more favorable assumptions. Percentages
+                  compare each case with that price. Analyst targets appear
+                  separately in Forecasts.
+                </p>
+                <p>
+                  Pace also checks entry timing and business risk. A discount to
+                  the base case alone cannot qualify a purchase.
                 </p>
               </>
             ) : (
@@ -189,6 +195,9 @@ export function ScenarioHeading({
           </span>
         )}
       </div>
+      {isAtlas && !divergent && model.primaryMethod && (
+        <small className={s.methodName}>{model.primaryMethod}</small>
+      )}
       {display.observed && (
         <small className={s.sourceDate}>
           {display.analystCount
@@ -456,10 +465,12 @@ export default function CleanResearchOverview({
   fiscalEnd?: string;
   onTab: (tab: AtlasTarget) => void;
 } & PriceStress) {
-  const quality = useMemo(() => researchAccuracy(r, asOf), [r, asOf]);
+  // Switching tabs or inspecting a chart should not rerun the statement and
+  // valuation checks. Only Pace freshness depends on the current clock.
+  const quality = useMemo(() => researchAccuracy(r), [r]);
   const model = useMemo(() => atlasV2(r), [r]);
   const display = useMemo(() => equityScenarioDisplay(r, model), [r, model]);
-  const a = quality.atlas,
+  const a = datedAtlas(quality.atlas, asOf),
     p = quality.period,
     e = r.evidence;
   const crypto = r.company.assetType === "crypto";
@@ -503,12 +514,17 @@ export default function CleanResearchOverview({
     quality.cap ??
     (quality.listing.status !== "conflicting" ? quality.rawCap : null);
   const multiples = e?.multiples ?? {};
+  const trailing = e?.trailingEps;
   const rows = [
     [
       quality.cap == null ? "Reported market cap" : "Market cap",
       amount(cap, currency, true),
     ],
     ["Revenue growth", percent(growth, true)],
+    [
+      "Diluted EPS · TTM",
+      trailing ? amount(trailing.value, trailing.currency) : "—",
+    ],
     [
       "P/E",
       positive(multiples.TrailingPE)
@@ -587,7 +603,9 @@ export default function CleanResearchOverview({
               Pace · entry timing
             </span>
             <strong>{a.actionLabels.entry}</strong>
-            <small>{a.entryReason ?? a.brief.business.title}</small>
+            <small>
+              {a.entryReason ?? a.context?.title ?? a.brief.business.title}
+            </small>
             <span
               className={s.paceTrack}
               aria-label={
@@ -607,14 +625,22 @@ export default function CleanResearchOverview({
               ))}
             </span>
             <span className={s.paceMeta}>
-              <b>
-                {a.pace == null
-                  ? "No zone"
-                  : `Technical zone P${a.pace} · ${PACE_LEVELS[a.pace]}`}
-              </b>
-              {a.paceState === "forming" && <span>Provisional</span>}
+              <span>
+                {a.pace == null ? (
+                  "No current zone"
+                ) : (
+                  <>
+                    <b>
+                      P{a.pace} · {PACE_LEVELS[a.pace]}
+                    </b>
+                    {a.paceState === "forming"
+                      ? " · Provisional"
+                      : " · Confirmed"}
+                  </>
+                )}
+              </span>
               {a.eligiblePace != null && a.eligiblePace !== a.pace && (
-                <span>Eligible P{a.eligiblePace}</span>
+                <span className={s.eligible}>Eligible P{a.eligiblePace}</span>
               )}
               {a.actionLabels.holding !== a.actionLabels.entry && (
                 <span>Holder · {a.actionLabels.holding}</span>
@@ -710,6 +736,25 @@ export default function CleanResearchOverview({
                       Reported multiples may have different observation dates.
                       Revenue and margins use the indicated reporting period.
                     </p>
+                    {trailing && (
+                      <p>
+                        <strong>Diluted EPS · TTM</strong>
+                        <br />
+                        {trailing.source} · {dateLabel(trailing.periodEnd)} ·{" "}
+                        {amount(trailing.value, trailing.currency)}
+                        {trailing.status === "divergent" && (
+                          <>
+                            <br />
+                            {trailing.source === "SentiSense"
+                              ? "Four consecutive diluted quarters support this value. EODHD reported " +
+                                amount(trailing.eodhd, trailing.currency)
+                              : "Quarterly evidence is incomplete. SentiSense reported " +
+                                amount(trailing.sentisense, trailing.currency)}
+                            .
+                          </>
+                        )}
+                      </p>
+                    )}
                     {model.family === "infrastructure" && (
                       <p>Capital expenditure needs filing reconciliation.</p>
                     )}

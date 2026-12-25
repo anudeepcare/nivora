@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { ArrowRight, Activity, Layers, ChartNoAxesColumn } from "lucide-react";
 import { useState } from "react";
 import { useProduct, useResource } from "./Session";
@@ -173,24 +174,26 @@ export default function MarketMood() {
                   role="region"
                   aria-label="Mood signals"
                 >
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Component</th>
-                        <th>0–100 reading</th>
-                        <th>Weekly points</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.mood.signals.map((s) => (
-                        <tr key={s.key}>
-                          <th scope="row">{s.label || s.key}</th>
-                          <td>{show(s.value)}</td>
-                          <td>{show(s.change)}</td>
+                  <RecordTable title="sentiment signals">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Component</th>
+                          <th>0–100 reading</th>
+                          <th>Weekly points</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {data.mood.signals.map((s) => (
+                          <tr key={s.key}>
+                            <th scope="row">{s.label || s.key}</th>
+                            <td>{show(s.value)}</td>
+                            <td>{show(s.change)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </RecordTable>
                 </div>
               )}
               {(data.mood.history.length > 0 ||
@@ -218,26 +221,28 @@ export default function MarketMood() {
                   )}
                   {data.mood.sectors.length > 0 && (
                     <div className={styles.scroll}>
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>Sector</th>
-                            <th>Composite</th>
-                            <th>Phase</th>
-                            <th>Weekly points</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {data.mood.sectors.map((s) => (
-                            <tr key={s.name}>
-                              <th scope="row">{s.name}</th>
-                              <td>{show(s.score)}</td>
-                              <td>{s.phase || "Not supplied"}</td>
-                              <td>{show(s.weeklyChange)}</td>
+                      <RecordTable title="sector mood">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Sector</th>
+                              <th>Composite</th>
+                              <th>Phase</th>
+                              <th>Weekly points</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody>
+                            {data.mood.sectors.map((s) => (
+                              <tr key={s.name}>
+                                <th scope="row">{s.name}</th>
+                                <td>{show(s.score)}</td>
+                                <td>{s.phase || "Not supplied"}</td>
+                                <td>{show(s.weeklyChange)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </RecordTable>
                     </div>
                   )}
                 </details>
@@ -258,36 +263,38 @@ export default function MarketMood() {
                 role="region"
                 aria-label="Sector sentiment data"
               >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Sector</th>
-                      <th>Gap vs market</th>
-                      <th>Own consensus</th>
-                      <th>Polarity −1 to 1</th>
-                      <th>Score · open scale</th>
-                      <th>Stocks</th>
-                      <th>Mentions</th>
-                      <th>Bull mentions</th>
-                      <th>Bear mentions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.sectors.rows.map((s) => (
-                      <tr key={s.name}>
-                        <th scope="row">{s.name}</th>
-                        <td>{show(s.consensusVsMarket)}</td>
-                        <td>{show(s.consensusRatio)}</td>
-                        <td>{show(s.meanSentiment)}</td>
-                        <td>{show(s.meanScore)}</td>
-                        <td>{show(s.stockCount, 0)}</td>
-                        <td>{show(s.totalMentions, 0)}</td>
-                        <td>{show(s.bullMentions, 0)}</td>
-                        <td>{show(s.bearMentions, 0)}</td>
+                <RecordTable title="sector sentiment">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sector</th>
+                        <th>Gap vs market</th>
+                        <th>Own consensus</th>
+                        <th>Polarity −1 to 1</th>
+                        <th>Score · open scale</th>
+                        <th>Stocks</th>
+                        <th>Mentions</th>
+                        <th>Bull mentions</th>
+                        <th>Bear mentions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {data.sectors.rows.map((s) => (
+                        <tr key={s.name}>
+                          <th scope="row">{s.name}</th>
+                          <td>{show(s.consensusVsMarket)}</td>
+                          <td>{show(s.consensusRatio)}</td>
+                          <td>{show(s.meanSentiment)}</td>
+                          <td>{show(s.meanScore)}</td>
+                          <td>{show(s.stockCount, 0)}</td>
+                          <td>{show(s.totalMentions, 0)}</td>
+                          <td>{show(s.bullMentions, 0)}</td>
+                          <td>{show(s.bearMentions, 0)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </RecordTable>
               </div>
             </>
           )}
@@ -310,34 +317,36 @@ export default function MarketMood() {
                 role="region"
                 aria-label="Sentiment breadth history"
               >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Covered stocks</th>
-                      <th>Bullish stocks</th>
-                      <th>Neutral stocks</th>
-                      <th>Bearish stocks</th>
-                      <th>Net breadth</th>
-                      <th>Bullish mentions</th>
-                      <th>Neutral mentions</th>
-                      <th>Bearish mentions</th>
-                      <th>Total mentions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.breadth.latest && (
-                      <BreadthRow row={data.breadth.latest} />
-                    )}
-                    {data.breadth.series
-                      .filter((p) => p.date !== data.breadth?.latest?.date)
-                      .slice()
-                      .reverse()
-                      .map((p, i) => (
-                        <BreadthRow key={`${p.date}-${i}`} row={p} />
-                      ))}
-                  </tbody>
-                </table>
+                <RecordTable title="market breadth">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Covered stocks</th>
+                        <th>Bullish stocks</th>
+                        <th>Neutral stocks</th>
+                        <th>Bearish stocks</th>
+                        <th>Net breadth</th>
+                        <th>Bullish mentions</th>
+                        <th>Neutral mentions</th>
+                        <th>Bearish mentions</th>
+                        <th>Total mentions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.breadth.latest && (
+                        <BreadthRow row={data.breadth.latest} />
+                      )}
+                      {data.breadth.series
+                        .filter((p) => p.date !== data.breadth?.latest?.date)
+                        .slice()
+                        .reverse()
+                        .map((p, i) => (
+                          <BreadthRow key={`${p.date}-${i}`} row={p} />
+                        ))}
+                    </tbody>
+                  </table>
+                </RecordTable>
               </div>
               {data.breadth.latest && (
                 <p className={styles.note}>

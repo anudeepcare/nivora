@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -25,6 +26,7 @@ function render(name, props) {
     (name) => {
       if (name.endsWith(".css")) return { __esModule: true, default: {} };
       const deps = {
+        "./RecordTable": { default: RecordTable },
         react: React,
         "react/jsx-runtime": jsx,
         "lucide-react": icons,

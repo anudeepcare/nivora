@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { Help } from "./Ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Research } from "@/lib/types";
@@ -202,44 +203,48 @@ function RevisionRecord({
               role="region"
               aria-label="Saved and current annual estimates"
             >
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Fiscal period</th>
-                    <th scope="col">
-                      EPS<small>Saved → current</small>
-                    </th>
-                    <th scope="col">
-                      Revenue<small>Saved → current</small>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {comparisons.map((c) => (
-                    <tr key={`${c.row.period}-${c.row.date}-${c.row.currency}`}>
-                      <th scope="row">
-                        {c.row.period}
-                        <small>
-                          {dateLabel(c.row.date)} · {c.row.currency}
-                        </small>
+              <RecordTable title="estimate revisions">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Fiscal period</th>
+                      <th scope="col">
+                        EPS<small>Saved → current</small>
                       </th>
-                      <td>
-                        {amount(c.baseline?.eps, c.row.currency)} →{" "}
-                        {amount(c.row.eps, c.row.currency)}
-                        <small>{c.epsReason ?? c.epsChange}</small>
-                        {c.row.epsBasis && (
-                          <small>Current basis: {c.row.epsBasis}</small>
-                        )}
-                      </td>
-                      <td>
-                        {amount(c.baseline?.revenue, c.row.currency, true)} →{" "}
-                        {amount(c.row.revenue, c.row.currency, true)}
-                        <small>{c.revenueReason ?? c.revenueChange}</small>
-                      </td>
+                      <th scope="col">
+                        Revenue<small>Saved → current</small>
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {comparisons.map((c) => (
+                      <tr
+                        key={`${c.row.period}-${c.row.date}-${c.row.currency}`}
+                      >
+                        <th scope="row">
+                          {c.row.period}
+                          <small>
+                            {dateLabel(c.row.date)} · {c.row.currency}
+                          </small>
+                        </th>
+                        <td>
+                          {amount(c.baseline?.eps, c.row.currency)} →{" "}
+                          {amount(c.row.eps, c.row.currency)}
+                          <small>{c.epsReason ?? c.epsChange}</small>
+                          {c.row.epsBasis && (
+                            <small>Current basis: {c.row.epsBasis}</small>
+                          )}
+                        </td>
+                        <td>
+                          {amount(c.baseline?.revenue, c.row.currency, true)} →{" "}
+                          {amount(c.row.revenue, c.row.currency, true)}
+                          <small>{c.revenueReason ?? c.revenueChange}</small>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </RecordTable>
             </div>
           )}
         </>

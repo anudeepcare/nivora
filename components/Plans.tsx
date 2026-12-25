@@ -42,6 +42,7 @@ export function PricingCards({
   const included = (plan: "free" | "pro") =>
     (Object.keys(featureNames) as Feature[]).filter((k) => {
       const r = config.rules[k] ?? "pro";
+      if (k === "ai" && (plan === "free" || config.proAi === 0)) return false;
       return r === "free" || (plan === "pro" && r === "pro");
     });
   const owner = access?.owner;
@@ -82,7 +83,11 @@ export function PricingCards({
               </div>
               {!publicPage && access?.plan === plan && (
                 <span className="plan-pill">
-                  {owner ? "Included" : "Current plan"}
+                  {access.preview
+                    ? "Preview"
+                    : owner
+                      ? "Included"
+                      : "Current plan"}
                 </span>
               )}
             </div>
@@ -129,7 +134,9 @@ export function PricingCards({
                 {busy
                   ? "Opening…"
                   : owner
-                    ? "Included with owner access"
+                    ? access?.preview
+                      ? "Preview only"
+                      : "Included with owner access"
                     : access?.source === "complimentary" && ready
                       ? "Subscribe for $2.99/month"
                       : access?.plan === "pro"
@@ -149,6 +156,27 @@ export function PricingCards({
                 <li key={k}>{featureNames[k]}</li>
               ))}
             </ul>
+            {!publicPage && (
+              <dl
+                className={layout.limits}
+                aria-label={`${plan === "free" ? "Free" : "Pro"} limits`}
+              >
+                <div>
+                  <dt>Watchlist</dt>
+                  <dd>
+                    {plan === "free"
+                      ? config.freeWatchlist
+                      : config.proWatchlist}
+                  </dd>
+                </div>
+                {features.includes("ai") && (
+                  <div>
+                    <dt>AI requests per month</dt>
+                    <dd>{config.proAi}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
             {more.length > 0 && (
               <details className="tier-extras">
                 <summary>
@@ -242,7 +270,8 @@ function SignedInPlans() {
       setBusy(false);
     }
   }
-  const a = billing?.access ?? access,
+  const a =
+      access.owner && access.preview ? access : (billing?.access ?? access),
     owner = a.owner,
     sub = billing?.subscription;
   const date = (s: string) =>
@@ -270,15 +299,19 @@ function SignedInPlans() {
       >
         <div>
           <strong>
-            {owner
-              ? "Owner · Full access"
-              : a.source === "complimentary"
-                ? "Complimentary Pro"
-                : a.plan === "pro"
-                  ? "AURYN Pro"
-                  : "AURYN Free"}
+            {owner && a.preview
+              ? `Preview · ${a.preview === "free" ? "Free" : "Pro"}`
+              : owner
+                ? "Owner · Full access"
+                : a.source === "complimentary"
+                  ? "Complimentary Pro"
+                  : a.plan === "pro"
+                    ? "AURYN Pro"
+                    : "AURYN Free"}
           </strong>
-          {owner ? (
+          {owner && a.preview ? (
+            <p>Previewing member access. Billing is unchanged.</p>
+          ) : owner ? (
             <p>You have access to the full workspace.</p>
           ) : a.source === "complimentary" ? (
             <p>
@@ -306,7 +339,7 @@ function SignedInPlans() {
             Admin controls
           </Link>
         ) : null}
-        {billing?.canManage ? (
+        {billing?.canManage && !a.preview ? (
           <button
             className="button"
             disabled={busy || !billing.ready}
@@ -315,7 +348,7 @@ function SignedInPlans() {
             Manage or cancel subscription
           </button>
         ) : null}
-        {billing && (
+        {billing && !a.preview && (
           <details
             className="billing-notes"
             open={

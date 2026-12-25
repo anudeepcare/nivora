@@ -108,3 +108,38 @@
     text-align: left;
   }
 }
+
+.directory .filters button[aria-pressed="true"] {
+  background: var(--signature-selection);
+  box-shadow: none;
+  color: var(--ink);
+}
+.directory .list time {
+  font-variant-numeric: tabular-nums;
+}
+.directory .list .action {
+  font-size: 13px;
+}
+.directory .list li:nth-child(even) {
+  background: color-mix(in srgb, var(--hover-tint) 50%, var(--card));
+}
+.directory .list li {
+  padding-inline: clamp(8px, 1.2vw, 16px);
+}
+.directory .list li > div {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  .directory .filters button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .directory .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .directory .pager span {
+    grid-area: 1/1/2/3;
+    text-align: center;
+  }
+}

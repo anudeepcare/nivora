@@ -1,4 +1,6 @@
 "use client";
+import RecordTable from "./RecordTable";
+import ListingMark from "./ListingMark";
 import { useState } from "react";
 import Link from "next/link";
 import { useResource } from "./Session";
@@ -138,40 +140,47 @@ export default function OptionsMarketOverview({
               aria-label="Market options observations"
               tabIndex={0}
             >
-              <table className={picker.table}>
-                <caption className="sr-only">
-                  End-of-day options observations. Missing values are not
-                  supplied.
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Instrument</th>
-                    <th scope="col">Observed date</th>
-                    <th scope="col">ATM implied volatility</th>
-                    <th scope="col">Put/call volume</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pageRows.map((record, index) => (
-                    <tr key={`${record.ticker}:${index}`}>
-                      <th scope="row">
-                        <Link
-                          href={`/research/${encodeURIComponent(String(record.ticker))}?tab=Options`}
-                        >
-                          {String(record.ticker)} ↗
-                        </Link>
-                      </th>
-                      <td>
-                        {typeof record.asOf === "string"
-                          ? record.asOf
-                          : (data?.asOf ?? "Not supplied")}
-                      </td>
-                      <td>{finite(record.atmIv, true)}</td>
-                      <td>{finite(record.pcVol)}</td>
+              <RecordTable
+                page
+                title="option instruments on this page"
+                sortOnly
+              >
+                <table className={picker.table}>
+                  <caption className="sr-only">
+                    End-of-day options observations. Missing values are not
+                    supplied.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Instrument</th>
+                      <th scope="col">Observed date</th>
+                      <th scope="col">ATM implied volatility</th>
+                      <th scope="col">Put/call volume</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {pageRows.map((record, index) => (
+                      <tr key={`${record.ticker}:${index}`}>
+                        <th scope="row">
+                          <Link
+                            href={`/research/${encodeURIComponent(String(record.ticker))}?tab=Options`}
+                          >
+                            <ListingMark symbol={String(record.ticker)} />
+                            {String(record.ticker)} ↗
+                          </Link>
+                        </th>
+                        <td>
+                          {typeof record.asOf === "string"
+                            ? record.asOf
+                            : (data?.asOf ?? "Not supplied")}
+                        </td>
+                        <td>{finite(record.atmIv, true)}</td>
+                        <td>{finite(record.pcVol)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </RecordTable>
             </div>
           </>
         )}

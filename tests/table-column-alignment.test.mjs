@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -24,9 +25,11 @@ function table(rows) {
     ).outputText,
   )(
     (n) =>
-      n === "react/jsx-runtime"
-        ? jsx
-        : { default: new Proxy({}, { get: (_, k) => k }) },
+      n === "./RecordTable"
+        ? RecordTable
+        : n === "react/jsx-runtime"
+          ? jsx
+          : { default: new Proxy({}, { get: (_, k) => k }) },
     m,
     m.exports,
   );

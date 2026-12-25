@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useState } from "react";
 import EntityMetricBreakdown from "./EntityMetricBreakdown";
 import { useResource } from "./Session";
@@ -170,46 +171,48 @@ export default function EntityMetricHistory({
                 tabIndex={0}
                 aria-label="Reported dated metric readings"
               >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Observation (UTC)</th>
-                      <th>{entityMetrics[metric].label}</th>
-                      {metric === "sentisense" && (
-                        <>
-                          <th>Bull / bear mentions</th>
-                          <th>Directional sample</th>
-                        </>
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {points
-                      .slice()
-                      .reverse()
-                      .map((p) => (
-                        <tr key={p.timestamp}>
-                          <td>
-                            {p.at.replace("T", " ").replace(".000Z", " UTC")}
-                          </td>
-                          <td>{format(p.value)}</td>
-                          {metric === "sentisense" && (
-                            <>
-                              <td>
-                                {p.bull ?? "Unknown"} / {p.bear ?? "Unknown"}
-                              </td>
-                              <td>
-                                {p.directional ?? "Unknown"}
-                                {p.directional !== null && p.directional < 10
-                                  ? " · Thin sample"
-                                  : ""}
-                              </td>
-                            </>
-                          )}
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
+                <RecordTable title="metric history">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Observation (UTC)</th>
+                        <th>{entityMetrics[metric].label}</th>
+                        {metric === "sentisense" && (
+                          <>
+                            <th>Bull / bear mentions</th>
+                            <th>Directional sample</th>
+                          </>
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {points
+                        .slice()
+                        .reverse()
+                        .map((p) => (
+                          <tr key={p.timestamp}>
+                            <td>
+                              {p.at.replace("T", " ").replace(".000Z", " UTC")}
+                            </td>
+                            <td>{format(p.value)}</td>
+                            {metric === "sentisense" && (
+                              <>
+                                <td>
+                                  {p.bull ?? "Unknown"} / {p.bear ?? "Unknown"}
+                                </td>
+                                <td>
+                                  {p.directional ?? "Unknown"}
+                                  {p.directional !== null && p.directional < 10
+                                    ? " · Thin sample"
+                                    : ""}
+                                </td>
+                              </>
+                            )}
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </RecordTable>
               </div>
               <details>
                 <summary>Window, source &amp; interpretation</summary>

@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { Help } from "./Ui";
 import { useMemo, type ReactNode } from "react";
 import type { Research } from "@/lib/types";
@@ -150,45 +151,60 @@ export default function TargetsEstimates({
                 tabIndex={0}
                 aria-label="Annual consensus and ranges"
               >
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Period</th>
-                      <th scope="col">EPS</th>
-                      <th scope="col">Revenue</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {model.estimates.map((row) => (
-                      <tr key={`${row.date}-${row.currency}`}>
-                        <th scope="row">
-                          {row.period}
-                          <small>
-                            {dateLabel(row.date)} <span>{row.currency}</span>
-                          </small>
-                        </th>
-                        <td data-sign={Math.min(0, Math.sign(row.eps ?? 0))}>
-                          {amount(row.eps, row.currency!)}
-                          {row.epsRange && (
-                            <small>{`${amount(row.epsRange.low, row.currency!)} – ${amount(row.epsRange.high, row.currency!)}`}</small>
-                          )}
-                          {row.analysts != null && (
-                            <small>
-                              {row.analysts}{" "}
-                              {row.analysts === 1 ? "analyst" : "analysts"}
-                            </small>
-                          )}
-                        </td>
-                        <td>
-                          {amount(row.revenue, row.currency!, true)}
-                          {row.revenueRange && (
-                            <small>{`${amount(row.revenueRange.low, row.currency!, true)} – ${amount(row.revenueRange.high, row.currency!, true)}`}</small>
-                          )}
-                        </td>
+                <RecordTable title="annual estimates">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Period</th>
+                        <th scope="col">EPS</th>
+                        <th scope="col">Revenue</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {model.estimates.map((row) => (
+                        <tr key={`${row.date}-${row.currency}`}>
+                          <th scope="row" data-sort-value={row.date}>
+                            {row.period}
+                            <small>
+                              {dateLabel(row.date)} <span>{row.currency}</span>
+                            </small>
+                          </th>
+                          <td
+                            data-sort-value={
+                              row.eps == null
+                                ? "—"
+                                : row.currency + " " + row.eps
+                            }
+                            data-sign={Math.min(0, Math.sign(row.eps ?? 0))}
+                          >
+                            {amount(row.eps, row.currency!)}
+                            {row.epsRange && (
+                              <small>{`${amount(row.epsRange.low, row.currency!)} – ${amount(row.epsRange.high, row.currency!)}`}</small>
+                            )}
+                            {row.analysts != null && (
+                              <small>
+                                {row.analysts}{" "}
+                                {row.analysts === 1 ? "analyst" : "analysts"}
+                              </small>
+                            )}
+                          </td>
+                          <td
+                            data-sort-value={
+                              row.revenue == null
+                                ? "—"
+                                : row.currency + " " + row.revenue
+                            }
+                          >
+                            {amount(row.revenue, row.currency!, true)}
+                            {row.revenueRange && (
+                              <small>{`${amount(row.revenueRange.low, row.currency!, true)} – ${amount(row.revenueRange.high, row.currency!, true)}`}</small>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </RecordTable>
               </div>
             ) : (
               <p className={styles.empty}>No comparable annual estimates.</p>

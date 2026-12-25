@@ -1,3 +1,5 @@
+import ListingMark from "./helpers/listing-mark.mjs";
+import RecordTable from "./helpers/record-table.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -46,6 +48,8 @@ const source = ts.transpileModule(
 ).outputText;
 const mod = { exports: {} };
 const deps = {
+  "./ListingMark": ListingMark,
+  "./RecordTable": RecordTable,
   "lucide-react": { ArrowUpRight },
   "@/lib/format": format,
   "@/lib/market-time": marketTime,

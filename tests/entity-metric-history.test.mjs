@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import { providerFixtureFunction } from "./helpers/sentisense-transport.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -188,6 +189,7 @@ test("route-to-UI retains exact dates and scales; gates reject before provider",
     { renderToStaticMarkup } = await import("react-dom/server");
   let index = 0;
   const ui = compile("components/EntityMetricHistory.tsx", {
+    RecordTable,
     React,
     EntityMetricBreakdown: () => null,
     useState: () => [[true, "sentiment", 30][index++], () => {}],
@@ -211,6 +213,7 @@ test("metric UI stays opt-in and preview performs no request", async () => {
   for (const preview of [false, true]) {
     let index = 0;
     const ui = compile("components/EntityMetricHistory.tsx", {
+    RecordTable,
       React,
       EntityMetricBreakdown: () => null,
       useState: () => [[preview, "sentiment", 30][index++], () => {}],

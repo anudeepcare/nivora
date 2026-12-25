@@ -13,9 +13,16 @@ export const releases: Release[] = [
     status: "candidate",
     title: "From a daily alert to the full picture",
     groups: {
+      "R85 · Valuation and timing": [
+        "See the price behind each comparison and the condition behind Watch or Wait. Atlas separates model scenarios from analyst targets.",
+        "Inspect the historical inputs behind earnings and sales scenarios. A high-sensitivity range cannot confirm a valuation entry.",
+      ],
+      "AURYN Investors and tables": [
+        "Explore reported holdings in AURYN Investors. Filter and sort company rows, compare magnitudes and open the underlying research.",
+        "Updated company marks, compact phone holdings and matching controls across research and portfolio views.",
+      ],
       "Today & alerts": [
         "Find alerts and reviews on Today. Open a saved note or mark an alert as read for up to three highlighted companies.",
-        "Select Show all to see every update, including multiple alerts for the same company.",
       ],
       "Search & research": [
         "Exact ticker matches appear first. Reopen search to revisit companies from this session.",
@@ -23,19 +30,16 @@ export const releases: Release[] = [
       ],
       Portfolio: [
         "Compare today’s holdings with SPY and QQQ over one month to two years, where data is available. Select a date to inspect the difference.",
-        "Open Performance and choose Actual account to see how your balance changed after deposits and withdrawals.",
       ],
       "Settings & guardrails": [
         "Choose which research panels to show in Signals. Change the theme in Appearance.",
         "Review your position and cash limits under Guardrails. These checks do not execute or block trades.",
       ],
       "Research and Screener": [
-        "In Atlas, select Peers to compare revenue growth, operating margin and returns. Change companies or open the full comparison.",
-        "Open a section anywhere along its title row. Pace now explains when a zone has too little history for a return comparison.",
         "On phones, annual charts separate values from years. Earnings and insider activity group figures by company. Scheduled calls show Eastern time.",
       ],
       "Still being verified": [
-        "This is a release preview, not a deployment announcement. Live quote comparisons and installed app checks are still pending.",
+        "This is a release preview, not a deployment announcement. The private checks use completed sessions. Live streaming and installed app behavior still need device testing.",
       ],
     },
   },

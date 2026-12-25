@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import layout from "./OwnershipPicture.module.css";
 import { Help } from "./Ui";
 import type { Research } from "@/lib/types";
@@ -76,42 +77,44 @@ export default function OwnershipPicture({
               role="region"
               aria-label="Reported ownership positions"
             >
-              <table className={layout.table}>
-                <caption>Delayed positions by filing date</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Holder</th>
-                    <th scope="col">Reported date</th>
-                    <th scope="col">Shares</th>
-                    <th scope="col">Reported ownership</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {e.holders.map((h, i) => (
-                    <tr key={h.name + h.date + i}>
-                      <th scope="row">{h.name}</th>
-                      <td data-field="Reported">{dateLabel(h.date)}</td>
-                      <td data-field="Shares">
-                        {h.shares?.toLocaleString() ?? "—"}
-                      </td>
-                      <td data-field="Ownership">
-                        {h.percent != null &&
-                          h.percent >= 0 &&
-                          h.percent <= 100 && (
-                            <meter
-                              className="holder-share"
-                              min="0"
-                              max="100"
-                              value={h.percent}
-                              aria-label={h.name + " ownership percentage"}
-                            />
-                          )}{" "}
-                        {percent(h.percent)}
-                      </td>
+              <RecordTable title="reported holdings">
+                <table className={layout.table}>
+                  <caption>Delayed positions by filing date</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Holder</th>
+                      <th scope="col">Reported date</th>
+                      <th scope="col">Shares</th>
+                      <th scope="col">Reported ownership</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {e.holders.map((h, i) => (
+                      <tr key={h.name + h.date + i}>
+                        <th scope="row">{h.name}</th>
+                        <td data-field="Reported">{dateLabel(h.date)}</td>
+                        <td data-field="Shares">
+                          {h.shares?.toLocaleString() ?? "—"}
+                        </td>
+                        <td data-field="Ownership">
+                          {h.percent != null &&
+                            h.percent >= 0 &&
+                            h.percent <= 100 && (
+                              <meter
+                                className="holder-share"
+                                min="0"
+                                max="100"
+                                value={h.percent}
+                                aria-label={h.name + " ownership percentage"}
+                              />
+                            )}{" "}
+                          {percent(h.percent)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </RecordTable>
             </div>
           </details>
         )}
@@ -174,45 +177,47 @@ export default function OwnershipPicture({
           role="region"
           aria-label="Reported ownership positions"
         >
-          <table className={layout.table}>
-            <caption>
-              Reported positions are delayed disclosures, not live buying or
-              selling.
-            </caption>
-            <thead>
-              <tr>
-                <th>Holder</th>
-                <th>Reported date</th>
-                <th>Shares</th>
-                <th>Ownership</th>
-              </tr>
-            </thead>
-            <tbody>
-              {e.holders.slice(0, 8).map((h, i) => (
-                <tr key={h.name + i}>
-                  <th>{h.name}</th>
-                  <td data-field="Reported">{dateLabel(h.date)}</td>
-                  <td data-field="Shares">
-                    {h.shares?.toLocaleString() ?? "—"}
-                  </td>
-                  <td data-field="Ownership">
-                    {h.percent != null &&
-                      h.percent >= 0 &&
-                      h.percent <= 100 && (
-                        <meter
-                          className="holder-share"
-                          min="0"
-                          max="100"
-                          value={h.percent}
-                          aria-label={h.name + " ownership percentage"}
-                        />
-                      )}{" "}
-                    {percent(h.percent)}
-                  </td>
+          <RecordTable title="ownership positions">
+            <table className={layout.table}>
+              <caption>
+                Reported positions are delayed disclosures, not live buying or
+                selling.
+              </caption>
+              <thead>
+                <tr>
+                  <th>Holder</th>
+                  <th>Reported date</th>
+                  <th>Shares</th>
+                  <th>Ownership</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {e.holders.slice(0, 8).map((h, i) => (
+                  <tr key={h.name + i}>
+                    <th>{h.name}</th>
+                    <td data-field="Reported">{dateLabel(h.date)}</td>
+                    <td data-field="Shares">
+                      {h.shares?.toLocaleString() ?? "—"}
+                    </td>
+                    <td data-field="Ownership">
+                      {h.percent != null &&
+                        h.percent >= 0 &&
+                        h.percent <= 100 && (
+                          <meter
+                            className="holder-share"
+                            min="0"
+                            max="100"
+                            value={h.percent}
+                            aria-label={h.name + " ownership percentage"}
+                          />
+                        )}{" "}
+                      {percent(h.percent)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </RecordTable>
         </div>
       )}
     </section>

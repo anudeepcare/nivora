@@ -1,3 +1,5 @@
+import ListingMark from "./helpers/listing-mark.mjs";
+import RecordTable from "./helpers/record-table.mjs";
 import { analystRangePosition } from "../lib/analyst-range-geometry.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -181,6 +183,7 @@ test("market overview pages stock and ETF observations with exact units, search 
     "components/OptionsMarketOverview.tsx",
     "OptionsMarketOverview",
     {
+      RecordTable, ListingMark,
       React,
       Link: ({ children, ...p }) => React.createElement("a", p, children),
       picker: {},

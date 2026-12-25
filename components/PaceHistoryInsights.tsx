@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useMemo, useState } from "react";
 import type { Research } from "@/lib/types";
 import { reportPaceHistoryInsights } from "@/lib/pace-history-insights";
@@ -261,44 +262,50 @@ export default function PaceHistoryInsights({
           role="region"
           aria-label="Settled and temporary monthly readings"
         >
-          <table>
-            <caption>
-              {data.version} · available settled observations; earlier readings
-              retain their original policy
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col">Confirmed</th>
-                <th scope="col">Deepest daily-close reading</th>
-                <th scope="col">Deepest band touched</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows
-                .slice(-12)
-                .reverse()
-                .map((row) => (
-                  <tr key={row.month}>
-                    <th scope="row">{row.month}</th>
-                    <td>
-                      {row.confirmed === null
-                        ? `Forming P${row.forming}`
-                        : zoneLabel(row.confirmed)}
-                    </td>
-                    <td>
-                      {zoneLabel(row.strongest)}
-                      <small>{row.observations} observations</small>
-                    </td>
-                    <td>
-                      {row.touched === null
-                        ? "None observed"
-                        : `P${row.touched} band`}
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
+          <RecordTable title="monthly Pace">
+            <table>
+              <caption>
+                {data.version} · available settled observations; earlier
+                readings retain their original policy
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Month</th>
+                  <th scope="col">Confirmed</th>
+                  <th scope="col">Deepest daily-close reading</th>
+                  <th scope="col">Deepest band touched</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows
+                  .slice(-12)
+                  .reverse()
+                  .map((row) => (
+                    <tr key={row.month}>
+                      <th scope="row">{row.month}</th>
+                      <td>
+                        {row.confirmed === null
+                          ? `Forming P${row.forming}`
+                          : zoneLabel(row.confirmed)}
+                      </td>
+                      <td
+                        data-sort-value={
+                          row.strongest == null ? "—" : "P" + row.strongest
+                        }
+                      >
+                        {zoneLabel(row.strongest)}
+                        <small>{row.observations} observations</small>
+                      </td>
+                      <td>
+                        {row.touched === null
+                          ? "None observed"
+                          : `P${row.touched} band`}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </RecordTable>
         </div>
         <p className={styles.note}>
           Daily-close readings reconstruct the monthly policy using only prior

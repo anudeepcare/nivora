@@ -1,0 +1,3 @@
+Loopback home navigation timings [TTFB, DOMContentLoaded, load] ms, local Chromium, private build, no throttling, 3 navigations. Not live user speed. [ [ 244, 854, 1100 ], [ 72, 557, 851 ], [ 33, 273, 677 ] ]
+No locally decoded file [ 'MSFT', 'PATH' ]
+MSFT uses built-in vector. PATH uses ticker fallback.

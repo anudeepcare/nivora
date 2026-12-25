@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -24,14 +25,16 @@ function render() {
     ).outputText,
   )(
     (n) =>
-      n === "react/jsx-runtime"
-        ? jsx
-        : n === "@/lib/format"
-          ? format
-          : {
-              Help: ({ children }) =>
-                React.createElement("span", null, children),
-            },
+      n === "./RecordTable"
+        ? RecordTable
+        : n === "react/jsx-runtime"
+          ? jsx
+          : n === "@/lib/format"
+            ? format
+            : {
+                Help: ({ children }) =>
+                  React.createElement("span", null, children),
+              },
     m,
     m.exports,
   );

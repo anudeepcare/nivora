@@ -37,6 +37,7 @@ export type SentiSenseDataset =
   | "optionsIntraday"
   | "kpis"
   | "profile"
+  | "trailingPE"
   | "fundamentalsCurrent"
   | "fundamentalsQuarterly"
   | "fundamentalsAnnual"
@@ -87,6 +88,7 @@ const paths: Record<SentiSenseDataset, (ticker: string) => string> = {
   storyDetail: () => "", // Only callable through validated readStory.
   trackedStockCoverage: () => "/stocks",
   profile: (t) => `/stocks/${t}/profile`,
+  trailingPE: (t) => `/stocks/fundamentals/pe?ticker=${t}`,
   fundamentalsCurrent: (t) => `/stocks/fundamentals/current?ticker=${t}`,
   fundamentalsQuarterly: (t) =>
     `/stocks/fundamentals/history?ticker=${t}&timeframe=quarterly&limit=40`,
@@ -120,6 +122,7 @@ export const SENTISENSE_DATASETS = Object.freeze(
     (id) =>
       ![
         "storyDetail",
+        "trailingPE", // Internal evidence only, never expose raw history to clients.
         "trackedStockCoverage",
         "kpiCoverage",
         "optionsOverview",
@@ -176,6 +179,7 @@ const bareDatasets = new Set<SentiSenseDataset>([
   "trackedStockCoverage",
   "earningsReactions",
   "profile",
+  "trailingPE",
   "fundamentalsCurrent",
   "fundamentalsQuarterly",
   "fundamentalsAnnual",
@@ -388,6 +392,8 @@ function validPayload(dataset: SentiSenseDataset, data: unknown): boolean {
         Object.hasOwn(data, k),
       )
     );
+  if (dataset === "trailingPE")
+    return typeof data.ticker === "string" && object(data.trailing);
   if (dataset === "fundamentalsCurrent")
     return (
       typeof data.ticker === "string" && typeof data.available === "boolean"
@@ -551,7 +557,9 @@ export function createSentiSenseClient({
               "X-SentiSense-API-Key": key,
               Accept: "application/json",
             },
-            signal: AbortSignal.timeout(12_000),
+            signal: AbortSignal.timeout(
+              dataset === "trailingPE" ? 3000 : 12_000,
+            ),
             cache: "no-store",
           },
         );
@@ -694,7 +702,9 @@ export function createSentiSenseClient({
           "institutionalActivists",
         ].includes(dataset)
           ? 86400000
-          : ["optionsOverview", "institutionalFlows"].includes(dataset)
+          : ["optionsOverview", "institutionalFlows", "trailingPE"].includes(
+                dataset,
+              )
             ? 900000
             : ttlMs),
       value,

@@ -1,5 +1,6 @@
 "use client";
 
+import ListingMark from "./ListingMark";
 import { useId, useMemo, useState } from "react";
 import type { RadarResearch } from "../lib/market-radar";
 import {
@@ -260,7 +261,10 @@ export function MarketRadar({
                     <ul>
                       {group.members.map((item) => (
                         <li key={item.symbol}>
-                          <strong title={item.name}>{item.symbol}</strong>
+                          <strong title={item.name}>
+                            <ListingMark symbol={item.symbol} size={20} />
+                            {item.symbol}
+                          </strong>
                           <span>
                             20s {points(item.relative20)} · 60s{" "}
                             {points(item.relative60)}

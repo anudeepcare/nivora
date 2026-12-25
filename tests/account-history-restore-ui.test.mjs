@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import { accountHistoryWindow } from "../lib/account-history-window.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -54,6 +55,7 @@ for (const late of [false, true])
           React.createElement("dialog", { "aria-label": label }, children),
         accountHistoryWindow,
         React,
+        RecordTable,
         styles: new Proxy({}, { get: (_, key) => key }),
         amount: String,
         useEffect: (fn) => effects.push(fn),

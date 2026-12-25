@@ -1,0 +1,117 @@
+.tools.tools {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px 10px;
+  background: var(--surface);
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-align: left;
+}
+.tools.tools :is(input, select, button) {
+  margin: 0;
+  min-width: 0;
+  width: auto;
+  height: 36px;
+  min-height: 36px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  border-radius: 10px;
+  padding: 0 10px;
+  text-overflow: ellipsis;
+}
+.tools.tools input {
+  flex: 1 1 106px;
+  max-width: 230px;
+}
+.tools.tools select {
+  flex: 1 1 115px;
+  max-width: min(48%, 220px);
+  padding-inline-end: 24px;
+  cursor: pointer;
+}
+.tools.tools button {
+  flex: 0 0 36px;
+  font-size: 1.125rem;
+  color: var(--blue);
+  border: none;
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--blue) 14%, var(--surface)),
+    color-mix(in srgb, var(--teal, #1c908b) 12%, var(--surface))
+  );
+}
+.tools.tools span {
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.tools.tools :is(input, select, button):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 0;
+  box-shadow: none;
+}
+.tools.tools.tools + table tbody td[data-scale] {
+  --tint: var(--blue);
+  --fade: var(--teal, #1c908b);
+  background-image: linear-gradient(
+    95deg,
+    color-mix(in srgb, var(--tint) 8%, transparent),
+    color-mix(in srgb, var(--fade) 15%, transparent)
+  );
+  background-size: var(--magnitude) calc(100% - 8px);
+  background-position: right center;
+  background-repeat: no-repeat;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.tools.tools.tools + table tbody td[data-scale="negative"] {
+  --tint: var(--red, #af4159);
+  --fade: var(--red, #af4159);
+}
+.tools.tools + table th[aria-sort] {
+  color: var(--blue);
+}
+.empty.empty {
+  text-align: center;
+  padding: 18px;
+}
+@media (pointer: coarse), (max-width: 767px) {
+  .tools.tools :is(input, select, button) {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+  .tools.tools button {
+    flex-basis: 44px;
+  }
+}
+
+.tools.tools select:first-child {
+  max-width: min(65%, 260px);
+}
+@media (max-width: 600px) {
+  .tools.tools span[data-order] {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 600px) {
+  .tools.tools:has(button) :is(input, select:not(:first-child)) {
+    flex-basis: min(42%, calc((100% - 56px) / 2));
+  }
+}

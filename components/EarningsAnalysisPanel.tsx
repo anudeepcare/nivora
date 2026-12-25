@@ -1,4 +1,5 @@
 "use client";
+import ListingMark from "./ListingMark";
 import { dateLabel } from "@/lib/format";
 import { marketTime } from "@/lib/market-time";
 import Link from "next/link";
@@ -49,6 +50,7 @@ function EarningsRows({
                 <Link
                   href={`/research/${encodeURIComponent(r.ticker)}?tab=News`}
                 >
+                  <ListingMark symbol={r.ticker} />
                   {r.ticker}
                 </Link>
                 <time dateTime={r.date}>{dateLabel(r.date)}</time>

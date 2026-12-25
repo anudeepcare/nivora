@@ -1,3 +1,4 @@
+import ListingMark from "./listing-mark.mjs";
 import fs from "node:fs";
 import ts from "typescript";
 import * as React from "react";
@@ -15,6 +16,7 @@ const code = ts.transpileModule(
 export const screenerRows = {};
 new Function("require", "exports", "React", code)(
   (name) => {
+    if (name === "./ListingMark") return { default: ListingMark };
     if (name === "react") return React;
     if (name === "next/link")
       return {

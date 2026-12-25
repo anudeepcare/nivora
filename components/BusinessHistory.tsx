@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { Help } from "./Ui";
 import { useMemo } from "react";
 import type { Research } from "@/lib/types";
@@ -179,44 +180,48 @@ export default function BusinessHistory({
           role="region"
           aria-label="Annual figures"
         >
-          <table>
-            <caption>Annual reported evidence · {h.currency}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Period</th>
-                <th scope="col">Revenue</th>
-                <th scope="col">Operating margin</th>
-                <th scope="col">Cash after capex</th>
-                <th scope="col">Weighted shares</th>
-              </tr>
-            </thead>
-            <tbody>
-              {h.rows.map((x) => (
-                <tr key={x.end}>
-                  <th scope="row">{dateLabel(x.end)}</th>
-                  <td>{amount(x.revenue, h.currency ?? "USD", true)}</td>
-                  <td
-                    className={
-                      x.margin != null && x.margin < 0 ? "negative" : ""
-                    }
-                  >
-                    {percent(x.margin)}
-                  </td>
-                  <td className={x.fcf != null && x.fcf < 0 ? "negative" : ""}>
-                    {amount(x.fcf, h.currency ?? "USD", true)}
-                  </td>
-                  <td>
-                    {x.shares == null
-                      ? "—"
-                      : new Intl.NumberFormat(undefined, {
-                          notation: "compact",
-                          maximumFractionDigits: 1,
-                        }).format(x.shares)}
-                  </td>
+          <RecordTable title="business history">
+            <table>
+              <caption>Annual reported evidence · {h.currency}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Period</th>
+                  <th scope="col">Revenue</th>
+                  <th scope="col">Operating margin</th>
+                  <th scope="col">Cash after capex</th>
+                  <th scope="col">Weighted shares</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {h.rows.map((x) => (
+                  <tr key={x.end}>
+                    <th scope="row">{dateLabel(x.end)}</th>
+                    <td>{amount(x.revenue, h.currency ?? "USD", true)}</td>
+                    <td
+                      className={
+                        x.margin != null && x.margin < 0 ? "negative" : ""
+                      }
+                    >
+                      {percent(x.margin)}
+                    </td>
+                    <td
+                      className={x.fcf != null && x.fcf < 0 ? "negative" : ""}
+                    >
+                      {amount(x.fcf, h.currency ?? "USD", true)}
+                    </td>
+                    <td>
+                      {x.shares == null
+                        ? "—"
+                        : new Intl.NumberFormat(undefined, {
+                            notation: "compact",
+                            maximumFractionDigits: 1,
+                          }).format(x.shares)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </RecordTable>
         </div>
       </details>
     </section>

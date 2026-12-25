@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useState } from "react";
 import { useResource } from "./Session";
 import type { Evidence, EvidenceKind } from "@/lib/insider-analyst-evidence";
@@ -146,35 +147,37 @@ export default function InsiderAnalystEvidence({
                     tabIndex={0}
                     aria-label="Same-direction target revisions"
                   >
-                    <table className={s.table}>
-                      <caption>
-                        Same-direction revisions · currency unspecified
-                      </caption>
-                      <thead>
-                        <tr>
-                          <th>Attribution</th>
-                          <th>Published</th>
-                          <th>Prior target</th>
-                          <th>Revised target</th>
-                          <th>Days before move</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {move.calls.map((call, j) => (
-                          <tr key={j}>
-                            <th>
-                              {call.attribution === "analyst"
-                                ? `${call.analystName} · ${call.firm}`
-                                : call.firm}
-                            </th>
-                            <td>{call.publishedOn}</td>
-                            <td>{number(call.priorPriceTarget)}</td>
-                            <td>{number(call.priceTarget)}</td>
-                            <td>{call.daysBeforeMove}</td>
+                    <RecordTable title="analyst activity">
+                      <table className={s.table}>
+                        <caption>
+                          Same-direction revisions · currency unspecified
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th>Attribution</th>
+                            <th>Published</th>
+                            <th>Prior target</th>
+                            <th>Revised target</th>
+                            <th>Days before move</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {move.calls.map((call, j) => (
+                            <tr key={j}>
+                              <th>
+                                {call.attribution === "analyst"
+                                  ? `${call.analystName} · ${call.firm}`
+                                  : call.firm}
+                              </th>
+                              <td>{call.publishedOn}</td>
+                              <td>{number(call.priorPriceTarget)}</td>
+                              <td>{number(call.priceTarget)}</td>
+                              <td>{call.daysBeforeMove}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </RecordTable>
                   </div>
                 </section>
               ))}

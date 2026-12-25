@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import { reportIssue } from "../lib/report-availability.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -32,6 +33,7 @@ function loadComponent(name = "IntelligenceTable") {
     "layout",
     "ownershipLinks",
     "useState",
+    "RecordTable",
     code + ";return " + name + ";",
   )(
     React,
@@ -39,6 +41,7 @@ function loadComponent(name = "IntelligenceTable") {
     new Proxy({}, { get: (_, k) => k }),
     ownershipLinks,
     React.useState,
+    RecordTable,
   );
 }
 function harness(hiddenSignals = [], customResult) {

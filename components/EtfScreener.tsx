@@ -1,5 +1,6 @@
 "use client";
 import {
+  ListingMark,
   ScreenAmount,
   ResultOrder,
   orderResults,
@@ -365,6 +366,7 @@ export default function EtfScreener() {
                             <Link
                               href={`/research/${encodeURIComponent(r.ticker)}`}
                             >
+                              <ListingMark symbol={r.ticker} />
                               {r.ticker}
                             </Link>
                             <br />

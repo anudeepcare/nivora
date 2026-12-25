@@ -89,7 +89,7 @@ export default function Shell({
     ["charts", "Chart lab", ChartSpline],
     ["heatmap", "Heatmap", PanelsTopLeft],
     ["earnings", "Earnings calendar", CalendarDays],
-    ["investors", "Super Investors", Crown],
+    ["investors", "AURYN Investors", Crown],
   ] as const;
   const libraryActive =
     pathname ===

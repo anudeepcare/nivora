@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import evidenceScroll from "./EvidenceScroll.module.css";
 import { customerText } from "@/lib/customer-language";
 import { useMemo, useState, type ReactNode } from "react";
@@ -198,37 +199,39 @@ export function Forecasts({ research: r }: { research: Research }) {
       </header>
       {rows.length ? (
         <div className="table-scroll" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th>Period ending</th>
-                <th>Revenue estimate</th>
-                <th>EPS estimate</th>
-                <th>EPS range</th>
-                <th>Analysts</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((x) => (
-                <tr key={x.date + x.period}>
-                  <td>
-                    {dateLabel(x.date)}
-                    <small className="block">
-                      {x.currency ?? "Provider units"}
-                    </small>
-                  </td>
-                  <td>{estimateValue(x.revenue, x.currency, true)}</td>
-                  <td>{estimateValue(x.eps, x.currency)}</td>
-                  <td>
-                    {x.epsLow != null && x.epsHigh != null
-                      ? `${estimateValue(x.epsLow, x.currency)} – ${estimateValue(x.epsHigh, x.currency)}`
-                      : "—"}
-                  </td>
-                  <td>{x.analysts ?? "—"}</td>
+          <RecordTable title="forecast estimates">
+            <table>
+              <thead>
+                <tr>
+                  <th>Period ending</th>
+                  <th>Revenue estimate</th>
+                  <th>EPS estimate</th>
+                  <th>EPS range</th>
+                  <th>Analysts</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((x) => (
+                  <tr key={x.date + x.period}>
+                    <td data-sort-value={x.date}>
+                      {dateLabel(x.date)}
+                      <small className="block">
+                        {x.currency ?? "Provider units"}
+                      </small>
+                    </td>
+                    <td>{estimateValue(x.revenue, x.currency, true)}</td>
+                    <td>{estimateValue(x.eps, x.currency)}</td>
+                    <td>
+                      {x.epsLow != null && x.epsHigh != null
+                        ? `${estimateValue(x.epsLow, x.currency)} – ${estimateValue(x.epsHigh, x.currency)}`
+                        : "—"}
+                    </td>
+                    <td>{x.analysts ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </RecordTable>
         </div>
       ) : (
         <p className="au-caption">
@@ -349,29 +352,31 @@ function Ownership({ research: r }: { research: Research }) {
       {e.insiders.length > 0 && (
         <div className="table-scroll support">
           <h3>Reported insider transactions</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Person / reported date</th>
-                <th>Code</th>
-                <th>Shares</th>
-                <th>Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {e.insiders.slice(0, 6).map((x, i) => (
-                <tr key={x.date + x.name + i}>
-                  <td>
-                    {x.name}
-                    <small className="block">{dateLabel(x.date)}</small>
-                  </td>
-                  <td>{x.code}</td>
-                  <td>{x.change?.toLocaleString() ?? "—"}</td>
-                  <td>{amount(x.price, r.quote.currency)}</td>
+          <RecordTable title="insider transactions">
+            <table>
+              <thead>
+                <tr>
+                  <th>Person / reported date</th>
+                  <th>Code</th>
+                  <th>Shares</th>
+                  <th>Price</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {e.insiders.slice(0, 6).map((x, i) => (
+                  <tr key={x.date + x.name + i}>
+                    <td>
+                      {x.name}
+                      <small className="block">{dateLabel(x.date)}</small>
+                    </td>
+                    <td>{x.code}</td>
+                    <td>{x.change?.toLocaleString() ?? "—"}</td>
+                    <td>{amount(x.price, r.quote.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </RecordTable>
           <p className="au-caption">
             P: purchase · S: sale · A: award · M: exercise · F: withholding.
             Other codes require reviewing the filing.

@@ -1,0 +1,155 @@
+{
+  "tickers": 250,
+  "counts": {
+    "close": 250,
+    "SentiSense close within half cent": 250,
+    "SMA50": 250,
+    "SMA200": 250,
+    "Wilder RSI14": 250,
+    "126-day low": 250,
+    "126-day high": 250,
+    "Fibonacci level": 1500,
+    "WMA50 week": 250,
+    "WMA200 week": 250,
+    "Pace eligibility": 250,
+    "Atlas upside": 213,
+    "Atlas ordered cases": 213,
+    "Analyst displayed mean": 248,
+    "EODHD target within cent": 216,
+    "EODHD and SentiSense target pair": 248,
+    "EODHD target within 5%": 248,
+    "Revenue comparable": 211,
+    "Revenue within 1%": 209,
+    "Net income comparable": 211,
+    "Net income within 1%": 209,
+    "Operating income comparable": 164,
+    "Operating income within 1%": 162,
+    "Operating cash comparable": 209,
+    "Operating cash within 1%": 209,
+    "Total assets comparable": 211,
+    "Total assets within 1%": 210,
+    "EPS pair": 242,
+    "display maps to model": 630,
+    "Atlas close": 250
+  },
+  "errors": [],
+  "rawStatementGaps": [
+    {
+      "ticker": "AIG",
+      "metric": "Net income",
+      "sourceGapPercent": -301.53121319199056
+    },
+    {
+      "ticker": "AZN",
+      "metric": "Revenue",
+      "sourceGapPercent": -1.3316367450181943
+    },
+    {
+      "ticker": "AZN",
+      "metric": "Net income",
+      "sourceGapPercent": -1.3316329804298976
+    },
+    {
+      "ticker": "AZN",
+      "metric": "Operating income",
+      "sourceGapPercent": -1.5115568725780681
+    },
+    {
+      "ticker": "BAC",
+      "metric": "Revenue",
+      "sourceGapPercent": -39.93844994347444
+    },
+    {
+      "ticker": "BSX",
+      "metric": "Operating income",
+      "sourceGapPercent": 18.236714975845402
+    },
+    {
+      "ticker": "PGR",
+      "metric": "Total assets",
+      "sourceGapPercent": 1.2532878256513058
+    }
+  ],
+  "targetDifferences": [
+    "ABNB",
+    "ASML",
+    "AXP",
+    "BABA",
+    "BKNG",
+    "CEG",
+    "COP",
+    "FCX",
+    "GILD",
+    "INTU",
+    "JPM",
+    "LMT",
+    "MCD",
+    "MRK",
+    "NVO",
+    "PANW",
+    "PGR",
+    "PLTR",
+    "PNC",
+    "PSX",
+    "SCHW",
+    "SPOT",
+    "SYK",
+    "TJX",
+    "TXN",
+    "UBER",
+    "UNH",
+    "UNP",
+    "USB",
+    "VRTX",
+    "WELL",
+    "WFC"
+  ],
+  "technicalNotes": "Missing matched history is a valid null. Tolerances for paired vendor checks are half a cent for close and the larger of $1000 or 1% for comparable statements.",
+  "walkForward": [
+    {
+      "quarters": 1,
+      "cohort": "original",
+      "tickers": 29,
+      "observations": 106,
+      "medianAbsolutePercentageError": {
+        "before": 23.278,
+        "after": 16.679,
+        "unchanged": 13.609
+      }
+    },
+    {
+      "quarters": 1,
+      "cohort": "expansion",
+      "tickers": 160,
+      "observations": 606,
+      "medianAbsolutePercentageError": {
+        "before": 18.309,
+        "after": 13.423,
+        "unchanged": 10.66
+      }
+    },
+    {
+      "quarters": 4,
+      "cohort": "original",
+      "tickers": 24,
+      "observations": 89,
+      "medianAbsolutePercentageError": {
+        "before": 31.02,
+        "after": 24.975,
+        "unchanged": 26.697
+      }
+    },
+    {
+      "quarters": 4,
+      "cohort": "expansion",
+      "tickers": 147,
+      "observations": 570,
+      "medianAbsolutePercentageError": {
+        "before": 25.356,
+        "after": 22.833,
+        "unchanged": 21.351
+      }
+    }
+  ],
+  "limitations": "Positive historical earnings windows in the available data only. 2026 post-report closes, previous trailing EPS carried forward. Earlier provider records can be revised. Overlapping windows and current universe. No archived forward forecast or investment result. Before uses the R84 historical heuristic, after uses R85. Unchanged holds the prior price."
+}

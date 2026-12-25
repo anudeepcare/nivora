@@ -1,3 +1,4 @@
+import { eodTrailingEps } from "./eps-reconciliation.ts";
 import { eodLogoUrl } from "./logo-policy.ts";
 import type { Candle, Company, Fact, Metric, Quote } from "./types";
 import { numeric, normalizeBars } from "./market.ts";
@@ -187,6 +188,7 @@ export function normalizeEodBars(
   ).filter((x) => x.time.slice(0, 10) <= day);
 }
 export type EodEvidence = {
+  trailingEps?: import("./types").TrailingEps;
   updatedAt: string | null;
   estimateObservation?: {
     source: "EODHD calendar/trends" | "SentiSense analyst estimates";
@@ -471,6 +473,55 @@ function recoverEodDebt(row: Record<string, unknown>) {
     return null;
   return first;
 }
+// Some annual exports omit the aggregate income currency. Recover it only
+// for a verified fiscal year, never from the listing or an analyst estimate.
+// Each quarter must explicitly report in USD. Both annual totals must tie.
+function confirmedUsdYear(income: any, end: unknown, day: string) {
+  if (income?.currency_symbol != null || typeof end !== "string" || !date(end))
+    return false;
+  const ordered = (rows: unknown) =>
+    entries(rows)
+      .filter((r) => date(r?.date) && r.date <= end)
+      .sort((a, b) => b.date.localeCompare(a.date));
+  const quarters = ordered(income?.quarterly).slice(0, 4);
+  const [annual, prior] = ordered(income?.yearly);
+  if (
+    quarters.length !== 4 ||
+    annual?.date !== end ||
+    quarters[0].date !== end ||
+    (annual.currency_symbol != null && annual.currency_symbol !== "USD") ||
+    prior?.currency_symbol !== "USD"
+  )
+    return false;
+  const validPeriod = (r: any) => {
+    const filed = date(r.filing_date);
+    return (
+      new Date(r.date).toISOString().slice(0, 10) === r.date &&
+      filed &&
+      new Date(filed).toISOString().slice(0, 10) === filed &&
+      filed >= r.date &&
+      filed <= day
+    );
+  };
+  if (![...quarters, annual, prior].every(validPeriod)) return false;
+  if (
+    !quarters.every((q, i) => {
+      const gap =
+        (Date.parse(q.date) - Date.parse(quarters[i + 1]?.date ?? prior.date)) /
+        86400000;
+      return q.currency_symbol === "USD" && gap >= 65 && gap <= 115;
+    })
+  )
+    return false;
+  return ["totalRevenue", "netIncome"].every((key) => {
+    const target = numeric(annual[key]);
+    const xs = quarters.map((q) => numeric(q[key]));
+    if (target == null || !target || !xs.every((x): x is number => x != null))
+      return false;
+    return Math.abs(target - xs.reduce((a, b) => a + b, 0)) <= 0.01;
+  });
+}
+
 export function normalizeEodFundamentals(
   symbol: string,
   raw: any,
@@ -726,13 +777,27 @@ export function normalizeEodFundamentals(
         }
       : undefined;
   const observation = reportedShareObservation ?? proxyObservation;
+  const incomeStatement = raw.Financials?.Income_Statement;
+  const reportedIn =
+    text(incomeStatement?.currency_symbol) ||
+    (confirmedUsdYear(incomeStatement, raw.Highlights?.MostRecentQuarter, day)
+      ? "USD"
+      : null);
+  const trailingEps = eodTrailingEps(
+    numeric(raw.Highlights?.DilutedEpsTTM),
+    raw.Highlights?.MostRecentQuarter,
+    reportedIn,
+    g.CurrencyCode,
+    asOf,
+    split,
+  );
   const evidence: EodEvidence = {
+    ...(trailingEps ? { trailingEps } : {}),
     ...(observation ? { reportedShareObservation: observation } : {}),
     updatedAt: date(g.UpdatedAt),
     lastSplitDate: date(raw.SplitsDividends?.LastSplitDate),
     source: "EODHD",
-    reportingCurrency:
-      text(raw.Financials?.Income_Statement?.currency_symbol) || null,
+    reportingCurrency: reportedIn,
     highlights: values(raw.Highlights, [
       "MarketCapitalization",
       "EBITDA",

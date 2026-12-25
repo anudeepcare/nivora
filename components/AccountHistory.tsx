@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useEffect, useRef, useState } from "react";
 import { Help } from "./Ui";
 import { api } from "@/lib/client";
@@ -361,34 +362,36 @@ export default function AccountHistory({
                 aria-label="Saved transactions to confirm"
                 style={{ maxHeight: 360, overflow: "auto" }}
               >
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Account</th>
-                      <th>Type</th>
-                      <th>Symbol</th>
-                      <th>Quantity</th>
-                      <th>Price</th>
-                      <th>Amount</th>
-                      <th>Fee</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {reviewed.rows.map((t) => (
-                      <tr key={t.id}>
-                        <td>{t.date}</td>
-                        <td>{t.account}</td>
-                        <td>{t.type}</td>
-                        <td>{t.symbol}</td>
-                        <td>{t.quantity}</td>
-                        <td>{amount(t.price)}</td>
-                        <td>{amount(t.amount)}</td>
-                        <td>{amount(t.fee)}</td>
+                <RecordTable title="account transactions">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Account</th>
+                        <th>Type</th>
+                        <th>Symbol</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Amount</th>
+                        <th>Fee</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {reviewed.rows.map((t) => (
+                        <tr key={t.id}>
+                          <td>{t.date}</td>
+                          <td>{t.account}</td>
+                          <td>{t.type}</td>
+                          <td>{t.symbol}</td>
+                          <td>{t.quantity}</td>
+                          <td>{amount(t.price)}</td>
+                          <td>{amount(t.amount)}</td>
+                          <td>{amount(t.fee)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </RecordTable>
               </div>
             </details>
           )}
@@ -679,28 +682,30 @@ export default function AccountHistory({
               aria-label="Dated account equity"
               style={{ maxHeight: 440, overflow: "auto" }}
             >
-              <table>
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Equity</th>
-                    <th>Cash</th>
-                    <th>Contributions</th>
-                    <th>Gain/loss</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {points.map((p) => (
-                    <tr key={p.date}>
-                      <td>{p.date}</td>
-                      <td>{amount(p.equity)}</td>
-                      <td>{amount(p.cash)}</td>
-                      <td>{amount(p.netContributions)}</td>
-                      <td>{amount(p.gain)}</td>
+              <RecordTable title="daily equity">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Equity</th>
+                      <th>Cash</th>
+                      <th>Contributions</th>
+                      <th>Gain/loss</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {points.map((p) => (
+                      <tr key={p.date}>
+                        <td>{p.date}</td>
+                        <td>{amount(p.equity)}</td>
+                        <td>{amount(p.cash)}</td>
+                        <td>{amount(p.netContributions)}</td>
+                        <td>{amount(p.gain)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </RecordTable>
             </div>
           </details>
         </>

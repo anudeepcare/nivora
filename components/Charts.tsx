@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import {
   createChart,
   AreaSeries,
@@ -183,7 +183,12 @@ export function PriceChart({
     };
     const readCrosshair = (
       event: import("lightweight-charts").MouseEventParams<Time>,
-    ) => setHover(read(event));
+    ) => {
+      const next = read(event);
+      setHover((old) =>
+        old?.point === next?.point && old?.source === next?.source ? old : next,
+      );
+    };
     const pinReading = (
       event: import("lightweight-charts").MouseEventParams<Time>,
     ) => setSelected(read(event));
@@ -308,9 +313,13 @@ export function PriceChart({
         ? selected
         : null;
   const point = active?.point ?? bars.at(-1);
-  const prior = point
-    ? bars[bars.findIndex((bar) => bar.time === point.time) - 1]
-    : undefined;
+  // The crosshair emits on every pointer movement. Index bars once per series.
+  const byTime = useMemo(
+    () => new Map(bars.map((bar, i) => [bar.time, i])),
+    [bars],
+  );
+  const index = point && active ? byTime.get(point.time) : bars.length - 1;
+  const prior = index != null && index > 0 ? bars[index - 1] : undefined;
   const delta =
     prior && point && prior.close > 0
       ? (point.close / prior.close - 1) * 100
@@ -328,11 +337,19 @@ export function PriceChart({
     style === "candles"
       ? (["open", "high", "low", "close"] as const)
       : (["close"] as const);
-  const price = new Intl.NumberFormat("en-US", {
-    ...(/^[A-Z]{3}$/.test(currency ?? "") && { style: "currency", currency }),
-    minimumFractionDigits: 2,
-    maximumFractionDigits: point && Math.abs(point.close) < 1 ? 6 : 2,
-  });
+  const digits = point && Math.abs(point.close) < 1 ? 6 : 2;
+  const price = useMemo(
+    () =>
+      new Intl.NumberFormat("en-US", {
+        ...(/^[A-Z]{3}$/.test(currency ?? "") && {
+          style: "currency",
+          currency,
+        }),
+        minimumFractionDigits: 2,
+        maximumFractionDigits: digits,
+      }),
+    [currency, digits],
+  );
   return (
     <div
       className="chart-wrap"

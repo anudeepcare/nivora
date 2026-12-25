@@ -1,4 +1,6 @@
 "use client";
+import ListingMark from "./ListingMark";
+import RecordTable from "./RecordTable";
 import { ArrowUpRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -387,7 +389,10 @@ function CalendarWindow({
                         href={`/research/${encodeURIComponent(e.ticker)}?tab=News`}
                       >
                         <span className={s.identity}>
-                          <b>{e.ticker}</b>
+                          <b>
+                            <ListingMark symbol={e.ticker} />
+                            {e.ticker}
+                          </b>
                           {e.company && e.company !== e.ticker && (
                             <span>{e.company}</span>
                           )}
@@ -437,79 +442,90 @@ function CalendarWindow({
               role="region"
               aria-label="Upcoming earnings table"
             >
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Date / session</th>
-                    <th scope="col">Company</th>
-                    <th scope="col">Status / period</th>
-                    <th scope="col">EPS estimate</th>
-                    <th scope="col">Revenue estimate</th>
-                    <th scope="col">Call details</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map((e) => (
-                    <tr key={`${e.ticker}:${e.date}`}>
-                      <td data-field="Date / session">
-                        <time dateTime={e.date}>{dateLabel(e.date)}</time>
-                        <small>{sessions[e.session]}</small>
-                      </td>
-                      <td data-field="Company">
-                        <Link
-                          href={`/research/${encodeURIComponent(e.ticker)}?tab=News`}
-                        >
-                          {e.ticker}
-                        </Link>
-                        {e.company && e.company !== e.ticker && (
-                          <small>{e.company}</small>
-                        )}
-                      </td>
-                      <td data-field="Status / period">
-                        <span className={s.status} data-confirmed={e.confirmed}>
-                          {e.confirmed ? "Confirmed" : "Estimated"}
-                        </span>
-                        {e.quarter && <small>{e.quarter}</small>}
-                      </td>
-                      <td data-field="EPS estimate">
-                        <span
-                          className={e.eps === null ? s.missing : s.metricValue}
-                        >
-                          {figure(e.eps)}
-                        </span>
-                      </td>
-                      <td data-field="Revenue estimate">
-                        <span
-                          className={
-                            e.revenue === null ? s.missing : s.metricValue
-                          }
-                        >
-                          {figure(e.revenue)}
-                        </span>
-                      </td>
-                      <td data-field="Call details">
-                        {e.callTime ? (
-                          <time dateTime={e.callTime}>
-                            {marketTime(e.callTime, false, true)}
-                          </time>
-                        ) : (
-                          <span aria-label="Time not supplied">—</span>
-                        )}
-                        {e.webcast && (
-                          <a
-                            href={e.webcast}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Company webcast{" "}
-                            <ArrowUpRight size={14} aria-hidden="true" />
-                          </a>
-                        )}
-                      </td>
+              <RecordTable page title="upcoming earnings on this page" sortOnly>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Date / session</th>
+                      <th scope="col">Company</th>
+                      <th scope="col">Status / period</th>
+                      <th scope="col">EPS estimate</th>
+                      <th scope="col">Revenue estimate</th>
+                      <th scope="col">Call details</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {shown.map((e) => (
+                      <tr key={`${e.ticker}:${e.date}`}>
+                        <td
+                          data-field="Date / session"
+                          data-sort-value={e.date}
+                        >
+                          <time dateTime={e.date}>{dateLabel(e.date)}</time>
+                          <small>{sessions[e.session]}</small>
+                        </td>
+                        <td data-field="Company">
+                          <Link
+                            href={`/research/${encodeURIComponent(e.ticker)}?tab=News`}
+                          >
+                            <ListingMark symbol={e.ticker} />
+                            {e.ticker}
+                          </Link>
+                          {e.company && e.company !== e.ticker && (
+                            <small>{e.company}</small>
+                          )}
+                        </td>
+                        <td data-field="Status / period">
+                          <span
+                            className={s.status}
+                            data-confirmed={e.confirmed}
+                          >
+                            {e.confirmed ? "Confirmed" : "Estimated"}
+                          </span>
+                          {e.quarter && <small>{e.quarter}</small>}
+                        </td>
+                        <td data-field="EPS estimate">
+                          <span
+                            className={
+                              e.eps === null ? s.missing : s.metricValue
+                            }
+                          >
+                            {figure(e.eps)}
+                          </span>
+                        </td>
+                        <td data-field="Revenue estimate">
+                          <span
+                            className={
+                              e.revenue === null ? s.missing : s.metricValue
+                            }
+                          >
+                            {figure(e.revenue)}
+                          </span>
+                        </td>
+                        <td data-field="Call details">
+                          {e.callTime ? (
+                            <time dateTime={e.callTime}>
+                              {marketTime(e.callTime, false, true)}
+                            </time>
+                          ) : (
+                            <span aria-label="Time not supplied">—</span>
+                          )}
+                          {e.webcast && (
+                            <a
+                              href={e.webcast}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Company webcast{" "}
+                              <ArrowUpRight size={14} aria-hidden="true" />
+                            </a>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </RecordTable>
             </div>
           )}
           {layout === "table" && filtered.length > 25 && (

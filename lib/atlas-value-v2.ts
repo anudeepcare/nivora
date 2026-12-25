@@ -219,16 +219,28 @@ export function datedEarningsMultiples(
   }
   return out;
 }
+// Settled bars are ordered. A binary search avoids rescanning the
+// entire multi-year history for every dated filing on every stock.
+function afterFiling(history: Research["history"], filed: string) {
+  let lo = 0,
+    hi = history.length;
+  while (lo < hi) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (history[mid].time <= filed) lo = mid + 1;
+    else hi = mid;
+  }
+  return history[lo];
+}
 /** Use dated earnings history on the provider's reported basis.
  * Four consecutive reported quarters, each with a dated report. The next
  * settled close after the last report is the historical observation.
  * If the provider indicates a split, conservatively discard pre-split EPS.
  */
-export function historicalProviderEarningsMultiples(r: Research, day: string) {
-  const history = settledPriceBars(
-    r,
-    Date.parse(r.priceObservedAt ?? r.retrievedAt),
-  );
+export function historicalProviderEarningsMultiples(
+  r: Research,
+  day: string,
+  history = settledPriceBars(r, Date.parse(r.priceObservedAt ?? r.retrievedAt)),
+) {
   const split = r.evidence?.lastSplitDate;
   const unique = new Map<
     string,
@@ -287,8 +299,12 @@ export function historicalProviderEarningsMultiples(r: Research, day: string) {
       .map((x) => x.date)
       .sort()
       .at(-1)!;
-    const bar = history.find((x) => x.time > filed && x.time <= day);
-    if (!bar || Date.parse(bar.time) - Date.parse(filed) > 10 * 86400000)
+    const bar = afterFiling(history, filed);
+    if (
+      !bar ||
+      bar.time > day ||
+      Date.parse(bar.time) - Date.parse(filed) > 10 * 86400000
+    )
       continue;
     // Restatements can release several windows on the same day. Only the
     // newest trailing year was priced at that close.
@@ -304,6 +320,199 @@ export function historicalProviderEarningsMultiples(r: Research, day: string) {
       });
   }
   return out.slice(-16);
+}
+
+// Input rows run from oldest to newest. Normalize EPS and multiple as a
+// pair, so a trough multiple isn't blindly applied to peak projected EPS.
+// No current quote, analyst price target, ticker or direction enters the fit.
+export function cycleAdjustedMultiples(
+  rows: { multiple: number; eps: number }[],
+  forecast: number,
+) {
+  if (
+    rows.length < 4 ||
+    !positive(forecast) ||
+    rows.some((x) => !positive(x.eps) || !positive(x.multiple))
+  )
+    return null;
+  const median = quantile(
+    rows.slice(-8).map((x) => x.eps),
+    0.5,
+  );
+  const shift = Math.max(forecast / median, median / forecast);
+  const normalization = 0.5 * clamp((shift - 1.25) / 0.75, 0, 1);
+  const weights = rows.map((_, i) => 0.5 ** ((rows.length - i - 1) / 2));
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const mean = (values: number[]) =>
+    values.reduce((a, b, i) => a + b * weights[i], 0) / sum;
+  const logs = rows.map(
+    (x) => Math.log(x.multiple) + normalization * Math.log(x.eps / forecast),
+  );
+  const center = mean(logs);
+  const sigma = Math.sqrt(mean(logs.map((x) => (x - center) ** 2)));
+  const pe = [-1, 0, 1].map((sign) => Math.exp(center + sign * sigma));
+  if (!ordered(pe)) return null;
+  return {
+    pe,
+    normalization,
+    shift,
+    sigma,
+    effectiveSampleSize: sum ** 2 / weights.reduce((s, w) => s + w * w, 0),
+  };
+}
+type Forecast = ReturnType<typeof annualForecastIntegrity>["rows"][number];
+// Same-listing price/sales is a relative scenario. Restrict to operating
+// companies with dated, matching period-end shares and four-quarter sales.
+export function salesScenario(
+  r: Research,
+  forecast: Forecast,
+  history: Research["history"],
+  day: string,
+  split: string | null,
+  now: number,
+): Method | null {
+  const years = (Date.parse(forecast.date) - now) / (365.25 * 86400000);
+  const { revenueLow: lo, revenue: mid, revenueHigh: hi } = forecast;
+  if (
+    r.evidence?.source !== "EODHD" ||
+    r.company.foreignListing ||
+    forecast.currency !== "USD" ||
+    r.quote.currency !== "USD" ||
+    !positive(years) ||
+    years > 1.5 ||
+    years < 90 / 365.25 ||
+    !Number.isInteger(forecast.revenueAnalysts) ||
+    (forecast.revenueAnalysts ?? 0) < 3 ||
+    !positive(lo) ||
+    !positive(mid) ||
+    !positive(hi) ||
+    lo > mid ||
+    mid > hi
+  )
+    return null;
+  const rev = new Map<string, { value: number; filed: string }>(),
+    shares = new Map<string, { value: number; filed: string }>();
+  const invalid = new Set<string>();
+  for (const x of r.facts) {
+    const map =
+      // Keep the quarterly balance sheet series throughout. The separate
+      // annual series can carry a different denominator for the same FY.
+      x.metric === "shares" &&
+      x.scope === "instant" &&
+      x.unit === "shares" &&
+      x.id.includes(":Balance_Sheet:quarterly:")
+        ? shares
+        : x.metric === "revenue" &&
+            x.scope === "quarterly" &&
+            x.currency === "USD" &&
+            x.unit === "USD"
+          ? rev
+          : null;
+    if (
+      !map ||
+      !x.filed ||
+      !(Date.parse(x.filed) > Date.parse(x.end)) ||
+      x.filed > day
+    )
+      continue;
+    const previous = map.get(x.end);
+    if (!positive(x.value) || (previous && previous.value !== x.value)) {
+      invalid.add(x.end);
+      continue;
+    }
+    if (!previous || x.filed > previous.filed)
+      map.set(x.end, { value: x.value, filed: x.filed });
+  }
+  const ends = [...rev.keys()].sort(),
+    latest = ends.at(-1);
+  if (
+    !latest ||
+    now - Date.parse(latest) > 180 * 86400000 ||
+    invalid.has(latest)
+  )
+    return null;
+  const observations: {
+    multiple: number;
+    eps: number;
+    end: string;
+    shares: number;
+    date: string;
+  }[] = [];
+  for (let i = 3; i < ends.length; i++) {
+    const end = ends[i],
+      s = shares.get(end),
+      window = ends.slice(i - 3, i + 1);
+    if (
+      !s ||
+      (split && end < split) ||
+      window.some((d, j) => {
+        const delta = (Date.parse(d) - Date.parse(window[j - 1])) / 86400000;
+        return invalid.has(d) || (j > 0 && (delta < 65 || delta > 115));
+      })
+    )
+      continue;
+    const filed = [s.filed, ...window.map((d) => rev.get(d)!.filed)]
+      .sort()
+      .at(-1)!;
+    const bar = afterFiling(history, filed);
+    if (
+      !bar ||
+      bar.time >= day ||
+      !positive(bar.close) ||
+      Date.parse(bar.time) - Date.parse(filed) > 10 * 86400000
+    )
+      continue;
+    const sales = window.reduce((a, d) => a + rev.get(d)!.value, 0);
+    const perShare = sales / s.value;
+    while (observations.length && observations.at(-1)!.date >= bar.time)
+      observations.pop();
+    observations.push({
+      multiple: bar.close / perShare,
+      eps: perShare,
+      end,
+      shares: s.value,
+      date: bar.time,
+    });
+  }
+  const rows = observations.slice(-12),
+    last = rows.at(-1),
+    prior = rows.at(-5);
+  if (
+    !last ||
+    last.end !== latest ||
+    rows.length < 4 ||
+    rows.some(
+      (x, j) =>
+        j > 0 &&
+        Date.parse(x.end) - Date.parse(rows[j - 1].end) > 115 * 86400000,
+    )
+  )
+    return null;
+  const dilution = prior ? Math.max(0, last.shares / prior.shares - 1) : 0;
+  if (
+    dilution > 0.25 ||
+    rows.some(
+      (x, i) => i > 0 && Math.abs(x.shares / rows[i - 1].shares - 1) > 0.2,
+    )
+  )
+    return null;
+  const sharesAtEnd = last.shares * (1 + dilution) ** years;
+  const forecastSales = mid / sharesAtEnd;
+  if (forecastSales > last.eps * 2 || forecastSales < last.eps * 0.5)
+    return null;
+  const fit = cycleAdjustedMultiples(rows, forecastSales);
+  if (!fit) return null;
+  const values = [lo, mid, hi].map(
+    (sales, j) =>
+      ((sales / sharesAtEnd) * fit.pe[j]) / [1.13, 1.1, 1.09][j] ** years,
+  );
+  if (!ordered(values)) return null;
+  return {
+    name: "Sales model",
+    values,
+    basis: "present-value",
+    inputs: `FY ending ${forecast.date} · Low, mean and high revenue per projected share $${[lo, mid, hi].map((v) => (v / sharesAtEnd).toFixed(2)).join(" / $")}. ${rows.length} post-filing price/sales observations (${rows[0].date} to ${last.date}). Modeled P/S ${fit.pe.map((v) => v.toFixed(2)).join(" / ")}×. Quarterly balance-sheet share basis. Annual share growth ${(100 * dilution).toFixed(1)}%. Discount rates 13% / 10% / 9%. Relative sales sensitivity excludes a financing forecast.`,
+  };
 }
 
 function computeAtlasV2(r: Research) {
@@ -379,6 +588,7 @@ function computeAtlasV2(r: Research) {
       status:
         cases && price
           ? dislocated ||
+            methods.some((m) => m.name === "Sales model") ||
             (sectorEarnings && !!earnings) ||
             concentratedEarnings ||
             extrapolatedEarnings ||
@@ -415,7 +625,9 @@ function computeAtlasV2(r: Research) {
     now - Date.parse(p.end) > 550 * 86400000
   ) {
     reasons.push(
-      "A matching current close and dated company financials are required.",
+      p && p.currency !== r.quote.currency
+        ? "Reporting and quote currencies differ. A dated FX and listing conversion is needed."
+        : "A matching current close and dated company financials are required.",
     );
     return result();
   }
@@ -544,10 +756,10 @@ function computeAtlasV2(r: Research) {
   const history = settledPriceBars(r, now);
   // An observed historic earnings range is independent of today's price. The
   // multiple sample is taken only from same-currency reported statement periods.
-  const providerMultiples = historicalProviderEarningsMultiples(r, day);
+
   const multiples =
     r.evidence?.source === "EODHD"
-      ? providerMultiples
+      ? historicalProviderEarningsMultiples(r, day, history)
       : datedEarningsMultiples(
           split ? rows.filter((x) => x.end >= split) : rows,
           p,
@@ -595,7 +807,9 @@ function computeAtlasV2(r: Research) {
       reasons.push("The latest EPS forecast predates a stock split.");
     else if (multiples.length < 4)
       reasons.push(
-        "The earnings model needs four distinct post-report P/E observations on a comparable share basis after any trailing loss.",
+        "The earnings model needs four distinct post-report P/E observations on a comparable share basis after any trailing loss. Available " +
+          multiples.length +
+          ".",
       );
   }
   if (
@@ -623,23 +837,36 @@ function computeAtlasV2(r: Research) {
       (Date.parse(forecast.date) - now) / (365.25 * 86400000),
     );
     const latestEPS = multiples.at(-1)!.eps;
-    const regime = earningsRegimeMultiples(multiples, forecast.eps, latestEPS);
+    const regime = cycleAdjustedMultiples(multiples, forecast.eps);
+    if (!regime) {
+      reasons.push("No comparable multiple range.");
+      return result();
+    }
     extrapolatedEarnings =
-      forecast.eps / latestEPS > 2.5 || forecast.eps / latestEPS < 0.4;
+      forecast.eps / latestEPS > 2.5 ||
+      forecast.eps / latestEPS < 0.4 ||
+      regime.shift > 3;
     if (extrapolatedEarnings)
       reasons.push(
-        "Forecast earnings differ materially from the latest comparable trailing earnings. Check the earnings bridge before relying on this valuation for entry.",
+        "Forecast earnings differ materially from recent trailing earnings. Check the earnings bridge before relying on this valuation for entry.",
       );
     const { pe } = regime;
-    concentratedEarnings = regime.weighted && regime.effectiveSampleSize < 2.5;
+    concentratedEarnings =
+      regime.effectiveSampleSize < 3.5 || regime.sigma > Math.log(2);
     if (concentratedEarnings)
       reasons.push(
-        "The historical earnings-regime weights are concentrated; the earnings case is informative but not a high-confidence entry signal.",
+        "The historical multiple sample is thin or widely dispersed.",
       );
-    const low = forecast.epsLow ?? forecast.eps * 0.8;
+    const lowerInput = forecast.epsLow ?? forecast.eps * 0.8;
+    const low =
+      forecast.eps > latestEPS * 1.5
+        ? Math.min(lowerInput, latestEPS)
+        : lowerInput;
     const high = forecast.epsHigh ?? forecast.eps * 1.2;
     const stresses = [
-      forecast.epsLow == null && "low −20%",
+      low < lowerInput
+        ? "low stressed to trailing EPS"
+        : forecast.epsLow == null && "low −20%",
       forecast.epsHigh == null && "high +20%",
     ].filter(Boolean);
     const values = [
@@ -656,8 +883,38 @@ function computeAtlasV2(r: Research) {
         name: "Earnings model",
         values,
         basis: "present-value",
-        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Missing bounds use stress assumptions (" + stresses.join(", ") + ")." : ""} Applies the 25th, 50th and 75th ${regime.weighted ? "earnings-regime weighted" : "unweighted"} percentiles of ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}) to forecast EPS. ${regime.weighted ? "Reported EPS similarity weights; effective sample " + regime.effectiveSampleSize.toFixed(1) + ". " : ""}Trailing P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
+        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Scenario stress assumptions (" + stresses.join(", ") + ")." : ""} Uses ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}). Two-report half-life, effective sample ${regime.effectiveSampleSize.toFixed(1)}. Paired EPS adjustment ${(regime.normalization * 100).toFixed(0)}%. Geometric mean and one log standard deviation either side. Modeled P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
       });
+    }
+  }
+  if (
+    !methods.length &&
+    coverage.family === "operating-company" &&
+    r.evidence?.estimateObservation?.source !==
+      "SentiSense analyst estimates" &&
+    dated <= now + 60000 &&
+    now - dated <= 120 * 86400000 &&
+    (!split || dated >= Date.parse(split))
+  ) {
+    const sales = integrity.rows.find(
+      (x) => x.currency === p.currency && eligibleDate(x.date),
+    );
+    if (
+      sales &&
+      !integrity.conflicts.some(
+        (k) =>
+          k.endsWith("|" + p.currency) &&
+          eligibleDate(k.split("|")[0]) &&
+          k.split("|")[0] <= sales.date,
+      )
+    ) {
+      const candidate = salesScenario(r, sales, history, day, split, now);
+      if (candidate) {
+        methods.push(candidate);
+        reasons.push(
+          "Sales multiples are sensitive to margins and funding. Excluded from entry valuation.",
+        );
+      }
     }
   }
   if (integrity.conflicts.some((key) => key.endsWith("|" + p.currency)))

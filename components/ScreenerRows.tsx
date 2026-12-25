@@ -1,5 +1,6 @@
 "use client";
 
+import ListingMark from "./ListingMark";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import ui from "./ScreenerRows.module.css";
@@ -99,6 +100,7 @@ function CompactResult({ row }: { row: CompactRow }) {
           href={row.path ?? `/research/${encodeURIComponent(row.ticker)}`}
           aria-label={`Open ${row.ticker} research`}
         >
+          <ListingMark symbol={row.ticker} size={20} />
           {row.ticker}
         </Link>
         <button
@@ -225,3 +227,5 @@ export function ResultOrder({
     </label>
   );
 }
+
+export { ListingMark };

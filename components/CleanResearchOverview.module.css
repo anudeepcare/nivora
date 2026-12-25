@@ -229,6 +229,7 @@
   margin-top: 7px;
 }
 .caseStrip {
+  container: scenarios / inline-size;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
@@ -261,7 +262,8 @@
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.04em;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  color: var(--ink);
 }
 .caseStrip small {
   font-size: 12px;
@@ -273,12 +275,10 @@
   font-weight: 500;
   color: var(--muted);
 }
-.caseStrip [data-tone="up"] strong,
 .root [data-tone="up"],
 .caseStrip small[data-tone="up"] {
   color: var(--positive, var(--green, #187b68));
 }
-.caseStrip [data-tone="down"] strong,
 .root [data-tone="down"],
 .caseStrip small[data-tone="down"] {
   color: var(--negative, var(--red, #b54454));
@@ -1331,10 +1331,9 @@
   }
 }
 
-@media (max-width: 767px) {
+@container (max-width: 435px) {
   /* Keep the three estimates aligned as their surrounding panel narrows. */
   .caseStrip[data-wide-values] {
-    container: scenarios / inline-size;
     gap: 6px;
     overflow: visible;
   }
@@ -1377,7 +1376,8 @@
     grid-column: 2;
     text-align: right;
   }
-
+}
+@media (max-width: 767px) {
   :global(#auryn-app .product[data-shell][data-edition] main#content)
     .root
     :is(.factsPanel, .financialPanel, .scenarios) {
@@ -1575,4 +1575,21 @@ header.scenarioHead[data-scenario-basis] {
 }
 .caseStrip > div > strong {
   font-variant-numeric: tabular-nums;
+}
+
+.pace[data-pace-hero] .paceMeta .eligible {
+  color: #ffe3a1;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.scenarioHead .methodName {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.caseStrip[data-wide-values] > div[data-tone] > strong {
+  color: var(--ink);
+  overflow-wrap: normal;
+  font-size: clamp(14px, 4.95cqi, 23px);
 }

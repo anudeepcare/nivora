@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useMemo, useState } from "react";
 import type { Research } from "@/lib/types";
 import { financialTrend, csvRows } from "@/lib/research-workbench";
@@ -131,34 +132,36 @@ export default function ResearchWorkbench({
       <details className="research-data-table">
         <summary>Reported values</summary>
         <div className="table-scroll" tabIndex={0}>
-          <table>
-            <caption>
-              {scope === "annual" ? "Annual" : "Quarterly"} periods; currencies
-              shown per period. Cash after capex uses operating cash flow less
-              capital expenditure.
-            </caption>
-            <thead>
-              <tr>
-                <th>Period</th>
-                <th>Currency</th>
-                {fields.map((f) => (
-                  <th key={f[0]}>{f[1]}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {points.map((p) => (
-                <tr key={p.date}>
-                  <td>{p.date}</td>
-                  <td>{p.currency}</td>
-                  <td>{amount(p.revenue, p.currency, true)}</td>
-                  <td>{percent(p.margin)}</td>
-                  <td>{amount(p.fcf, p.currency, true)}</td>
-                  <td>{p.shares?.toLocaleString() ?? "—"}</td>
+          <RecordTable title="reported values">
+            <table>
+              <caption>
+                {scope === "annual" ? "Annual" : "Quarterly"} periods;
+                currencies shown per period. Cash after capex uses operating
+                cash flow less capital expenditure.
+              </caption>
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>Currency</th>
+                  {fields.map((f) => (
+                    <th key={f[0]}>{f[1]}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {points.map((p) => (
+                  <tr key={p.date}>
+                    <td>{p.date}</td>
+                    <td>{p.currency}</td>
+                    <td>{amount(p.revenue, p.currency, true)}</td>
+                    <td>{percent(p.margin)}</td>
+                    <td>{amount(p.fcf, p.currency, true)}</td>
+                    <td>{p.shares?.toLocaleString() ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </RecordTable>
         </div>
       </details>
     </section>

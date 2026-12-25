@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import ui from "./CompareReference.module.css";
 import ReportButton from "./ReportButton";
 import { DeviceBrief } from "./LocalInsight";
@@ -146,7 +147,7 @@ export default function ResearchCompare({
               disabled={busy || items.length >= 6}
               onClick={() => addSymbol(p.symbol)}
             >
-              + {p.symbol}
+              <SecurityLogo symbol={p.symbol} size={22} /> + {p.symbol}
               <small>{p.name}</small>
             </button>
           ))}
@@ -200,126 +201,128 @@ export default function ResearchCompare({
         aria-label="Peer comparison"
         tabIndex={0}
       >
-        <table>
-          <thead>
-            <tr>
-              <th>Measure</th>
-              {rows.map((row) => (
-                <th key={row.symbol}>
-                  <div className="comparison-identity">
-                    <SecurityLogo symbol={row.symbol} size={28} />
-                    {row.symbol}
-                  </div>
-                  {row.symbol !== r.company.symbol && (
-                    <button
-                      className="text-button small"
-                      aria-label={`Remove ${row.symbol}`}
-                      onClick={() =>
-                        setReports((old) =>
-                          old.filter((x) => x.company.symbol !== row.symbol),
-                        )
-                      }
-                    >
-                      Remove
-                    </button>
-                  )}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {(
-              [
-                "revenue",
-                "margin",
-                "fcfMargin",
-                "netDebt",
-                "forwardPE",
-                "atlasBear",
-                "atlasBase",
-                "atlasBull",
-                "atlasGap",
-                "atlasStatus",
-                "atlasDate",
-                "scope",
-                "basis",
-                "start",
-                "sector",
-                "end",
-                "currency",
-              ] as const
-            )
-              .filter(
-                (key) =>
-                  key.startsWith("atlas") ||
-                  rows.some((row) => row[key] != null),
-              )
-              .map((key) => (
-                <tr key={key}>
-                  <th>
-                    {
-                      {
-                        scope: "Period scope",
-                        basis: "Accounting basis",
-                        start: "Period start",
-                        sector: "Sector",
-                        end: "Period end",
-                        currency: "Reporting currency",
-                        revenue: "Revenue",
-                        margin: "Operating margin",
-                        fcfMargin: "FCF margin",
-                        netDebt: "Net debt",
-                        forwardPE: "Forward P/E",
-                        atlasBear: "Atlas bear",
-                        atlasBase: "Atlas base",
-                        atlasBull: "Atlas bull",
-                        atlasGap: "Atlas value vs close",
-                        atlasStatus: "Atlas valuation",
-                        atlasDate: "Atlas reference date",
-                      }[key]
-                    }
+        <RecordTable title="company comparison" matrix>
+          <table>
+            <thead>
+              <tr>
+                <th>Measure</th>
+                {rows.map((row) => (
+                  <th key={row.symbol}>
+                    <div className="comparison-identity">
+                      <SecurityLogo symbol={row.symbol} size={28} />
+                      {row.symbol}
+                    </div>
+                    {row.symbol !== r.company.symbol && (
+                      <button
+                        className="text-button small"
+                        aria-label={`Remove ${row.symbol}`}
+                        onClick={() =>
+                          setReports((old) =>
+                            old.filter((x) => x.company.symbol !== row.symbol),
+                          )
+                        }
+                      >
+                        Remove
+                      </button>
+                    )}
                   </th>
-                  {rows.map((row) => (
-                    <td key={row.symbol}>
-                      {key === "end" || key === "start" || key === "atlasDate"
-                        ? row[key]
-                          ? dateLabel(row[key])
-                          : "—"
-                        : key === "atlasBear" ||
-                            key === "atlasBase" ||
-                            key === "atlasBull"
-                          ? amount(row[key], row.atlasCurrency)
-                          : key === "atlasGap"
-                            ? percent(row[key], true)
-                            : key === "revenue" || key === "netDebt"
-                              ? amount(
-                                  row[key],
-                                  row.currency ?? undefined,
-                                  true,
-                                )
-                              : key === "margin" || key === "fcfMargin"
-                                ? percent(row[key])
-                                : key === "forwardPE"
-                                  ? row[key] == null
-                                    ? "—"
-                                    : row[key]! > 0
-                                      ? `${row[key]!.toFixed(1)}×`
-                                      : "N/M"
-                                  : (row[key] ?? "—")}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            <tr>
-              <th>Comparability</th>
-              {rows.map((row) => (
-                <td key={row.symbol}>
-                  {row.comparable ? "Aligned" : "Mixed or incomplete"}
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {(
+                [
+                  "revenue",
+                  "margin",
+                  "fcfMargin",
+                  "netDebt",
+                  "forwardPE",
+                  "atlasBear",
+                  "atlasBase",
+                  "atlasBull",
+                  "atlasGap",
+                  "atlasStatus",
+                  "atlasDate",
+                  "scope",
+                  "basis",
+                  "start",
+                  "sector",
+                  "end",
+                  "currency",
+                ] as const
+              )
+                .filter(
+                  (key) =>
+                    key.startsWith("atlas") ||
+                    rows.some((row) => row[key] != null),
+                )
+                .map((key) => (
+                  <tr key={key}>
+                    <th>
+                      {
+                        {
+                          scope: "Period scope",
+                          basis: "Accounting basis",
+                          start: "Period start",
+                          sector: "Sector",
+                          end: "Period end",
+                          currency: "Reporting currency",
+                          revenue: "Revenue",
+                          margin: "Operating margin",
+                          fcfMargin: "FCF margin",
+                          netDebt: "Net debt",
+                          forwardPE: "Forward P/E",
+                          atlasBear: "Atlas bear",
+                          atlasBase: "Atlas base",
+                          atlasBull: "Atlas bull",
+                          atlasGap: "Atlas value vs close",
+                          atlasStatus: "Atlas valuation",
+                          atlasDate: "Atlas reference date",
+                        }[key]
+                      }
+                    </th>
+                    {rows.map((row) => (
+                      <td key={row.symbol}>
+                        {key === "end" || key === "start" || key === "atlasDate"
+                          ? row[key]
+                            ? dateLabel(row[key])
+                            : "—"
+                          : key === "atlasBear" ||
+                              key === "atlasBase" ||
+                              key === "atlasBull"
+                            ? amount(row[key], row.atlasCurrency)
+                            : key === "atlasGap"
+                              ? percent(row[key], true)
+                              : key === "revenue" || key === "netDebt"
+                                ? amount(
+                                    row[key],
+                                    row.currency ?? undefined,
+                                    true,
+                                  )
+                                : key === "margin" || key === "fcfMargin"
+                                  ? percent(row[key])
+                                  : key === "forwardPE"
+                                    ? row[key] == null
+                                      ? "—"
+                                      : row[key]! > 0
+                                        ? `${row[key]!.toFixed(1)}×`
+                                        : "N/M"
+                                    : (row[key] ?? "—")}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              <tr>
+                <th>Comparability</th>
+                {rows.map((row) => (
+                  <td key={row.symbol}>
+                    {row.comparable ? "Aligned" : "Mixed or incomplete"}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </RecordTable>
       </div>
       <button
         className="text-button"

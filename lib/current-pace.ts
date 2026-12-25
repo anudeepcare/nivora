@@ -19,7 +19,21 @@ export function currentPace(
   const forming = recent(closing.forming) ? closing.forming : null;
   const reading = forming ?? (recent(closing) ? closing : null);
   const level = paceLevel(reading?.multiplier);
-  const historicalLevel = paceLevel(closing.multiplier);
+  const stamp = Date.parse(closing.date ?? "");
+  const month = (t: number) => {
+    const d = new Date(t);
+    return d.getUTCFullYear() * 12 + d.getUTCMonth();
+  };
+  const formingTime = Date.parse(forming?.date ?? "");
+  // Missing completed months cannot authorize a new provisional addition.
+  const staleConfirmation =
+    !!forming &&
+    (!Number.isFinite(stamp) ||
+      stamp > formingTime ||
+      month(formingTime) - month(stamp) > 1);
+  const historicalLevel = staleConfirmation
+    ? null
+    : paceLevel(closing.multiplier);
   // A developing deeper zone cannot increase an established plan. A shallower
   // current zone immediately limits it: October P4 + November P1 is not Buy.
   const eligibleLevel =

@@ -2,6 +2,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Help } from "./Ui";
 import {
+  ListingMark,
   ScreenAmount,
   ResultOrder,
   orderResults,
@@ -625,6 +626,7 @@ export default function StockScreener({
                           <Link
                             href={`/research/${encodeURIComponent(r.ticker)}`}
                           >
+                            <ListingMark symbol={r.ticker} />
                             {r.ticker}{" "}
                             <ArrowUpRight size={14} aria-hidden="true" />
                           </Link>

@@ -2,8 +2,8 @@ import { SUPPORT_EMAIL } from "./site-metadata.ts";
 export const legalConfiguration = {
   operator: process.env.NEXT_PUBLIC_AURYN_OPERATOR || "AURYN",
   contact: process.env.NEXT_PUBLIC_AURYN_SUPPORT_EMAIL || SUPPORT_EMAIL,
-  updated: "December 21, 2026",
-  version: "auryn-20261221",
+  updated: "December 24, 2026",
+  version: "auryn-20261224",
 };
 export type DocumentId =
   | "terms"
@@ -283,7 +283,15 @@ documents.methodology.sections.unshift({
 });
 documents.methodology.sections.splice(1, 0, {
   title: "Atlas earnings scenarios",
-  text: "Atlas uses the nearest comparable annual EPS forecast ending at least 90 days ahead, plus dated post-report P/E observations. Where reported earnings have materially shifted but the forecast remains near the latest trailing earnings regime, historical multiples are weighted by EPS similarity. Otherwise ordinary percentiles apply. Bear, base and bull use the 25th, 50th and 75th percentiles, explicit forecast EPS assumptions, and discount rates of 13%, 10% and 9% over the actual remaining fiscal horizon. Concentrated or extrapolated earnings evidence is marked high sensitivity, not a valuation-based entry signal. Analyst price targets are separate opinions, never Atlas model inputs.",
+  text: "Atlas pairs comparable EPS and P/E at the first settled close after each report. At least four observations are required. Recent observations have a two-report half-life. As annual forecast EPS moves 1.25 to 2 times away from the recent median in either direction, the model progressively offsets up to half the log change in EPS. Bear and bull multiples sit one log standard deviation either side of the geometric mean. Low, central and high earnings use the nearest eligible annual forecast at least 90 days ahead. Missing bounds use 20% stresses. If forecast EPS exceeds 1.5 times the latest trailing EPS, the low case uses the lower of trailing EPS and the low assumption. Discount rates are 13%, 10% and 9% over the remaining fiscal horizon. A separate sales model can use quarterly shares and post-filing price-to-sales ratios when earnings and cash flow do not qualify. This sensitivity cannot confirm an entry. Analyst price targets remain separate.",
+});
+documents.terms.sections.push({
+  title: "Research and access limits",
+  text: "Model scenarios depend on assumptions and can change with vendor corrections. You may use licensed data within your authorized account and plan. A trial or complimentary grant can expire without changing an existing paid subscription. Research access does not grant redistribution rights or permission to transact.",
+});
+documents.privacy.sections.push({
+  title: "Research data and plan checks",
+  text: "The service uses requested symbols to retrieve prices, company marks, financial statements and estimates from EODHD and SentiSense where available. Account identifiers, plan status, usage and grant dates support access checks. Authorized administrators can review and change feature availability and complimentary access. A device may cache public company marks.",
 });
 documents.privacy.sections.push({
   title: "Support requests",

@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useMemo, useState } from "react";
 import type { Research } from "@/lib/types";
 import { fibOverlay, reportTrendMarkers } from "@/lib/technical-depth";
@@ -149,29 +150,31 @@ export default function TechnicalLevels({
       </header>
       {markers.length ? (
         <div className="table-scroll trend-table">
-          <table>
-            <thead>
-              <tr>
-                <th>Signal date</th>
-                <th>Price</th>
-                <th>50-day average</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...markers].reverse().map((m) => (
-                <tr key={m.time}>
-                  <td>
-                    <span className="blue" aria-hidden="true">
-                      ◆{" "}
-                    </span>
-                    {dateLabel(m.time)}
-                  </td>
-                  <td>{amount(m.price, r.quote.currency)}</td>
-                  <td>{amount(m.invalidation, r.quote.currency)}</td>
+          <RecordTable title="trend signals">
+            <table>
+              <thead>
+                <tr>
+                  <th>Signal date</th>
+                  <th>Price</th>
+                  <th>50-day average</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {[...markers].reverse().map((m) => (
+                  <tr key={m.time}>
+                    <td>
+                      <span className="blue" aria-hidden="true">
+                        ◆{" "}
+                      </span>
+                      {dateLabel(m.time)}
+                    </td>
+                    <td>{amount(m.price, r.quote.currency)}</td>
+                    <td>{amount(m.invalidation, r.quote.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </RecordTable>
         </div>
       ) : (
         <p className="muted">

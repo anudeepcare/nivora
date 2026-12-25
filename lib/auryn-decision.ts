@@ -305,7 +305,7 @@ export function cashFlowValuation(x: {
     : null;
 }
 export type DecisionValuation = {
-  basis: "cash-flow" | "earnings" | "combined";
+  basis: "cash-flow" | "earnings" | "sales" | "combined";
   label: string;
   bear: number;
   base: number;
@@ -587,7 +587,9 @@ export function aurynDecision(
           ? "combined"
           : atlas.primaryMethod === "Earnings model"
             ? "earnings"
-            : "cash-flow",
+            : atlas.primaryMethod === "Sales model"
+              ? "sales"
+              : "cash-flow",
       label: "Atlas present value",
       bear,
       base,
@@ -716,7 +718,29 @@ export function aurynDecision(
           : "")
       : assessment.code === "valuation"
         ? "Price above Atlas fair value"
-        : null;
+        : assessment.code === "zone"
+          ? record?.business !== "pass"
+            ? "P1 · Business screen incomplete"
+            : !record.uptrend
+              ? "P1 · Needs a close above the 200-day average"
+              : extended
+                ? "P1 · RSI at or above 75"
+                : value === "expensive"
+                  ? "P1 · Above Atlas fair value"
+                  : "P1 · Valuation unconfirmed"
+          : assessment.code === "pace"
+            ? "P0 · Outside accumulation zones"
+            : assessment.code === "accumulation" && value === "unassessed"
+              ? "Pace only · Valuation unconfirmed"
+              : assessment.code === "history"
+                ? pace.awaitingClose
+                  ? "Awaiting monthly confirmation"
+                  : "Insufficient price history"
+                : assessment.code === "price"
+                  ? "Current price required"
+                  : assessment.code === "financials"
+                    ? "Current statements required"
+                    : null;
   let headline = "The price needs a stronger margin of safety.";
   if (assessment.code === "valuation")
     headline =
@@ -925,7 +949,7 @@ export function aurynDecision(
       detail: headline,
     },
     trend: {
-      label: `${actionLabel} · trend positive`,
+      label: "Above the 200-day average",
       detail: odds
         ? `The business check passes and the price is above its 200-day average. ${odds.detail} Add at your planned pace; no extra size for a deeper zone.`
         : "The business check passes and the price is above its 200-day average.",

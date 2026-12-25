@@ -1,0 +1,2838 @@
+{
+  "asOf": "2026-12-25T01:15:00.000Z",
+  "toleranceUsd": 1e-06,
+  "counts": {
+    "closedPriceChecked": 250,
+    "trailingSnapshotChecked": 238,
+    "checkedModels": 213,
+    "Sales model": 16,
+    "methodTriples": 322,
+    "combined": 84,
+    "Cash-flow proxy": 122,
+    "Earnings model": 184,
+    "emptyOutputChecked": 37,
+    "sample": 250
+  },
+  "maxAbsError": 2.2737367544323206e-12,
+  "scope": [
+    "Python arithmetic replay uses recorded method membership, sector family, reporting end and normalized statement facts. It does not independently qualify eligibility or validate the model policy.",
+    "Earnings and sales forecasts come from EODHD annual trends. P/E observations use EODHD report history on its reported earnings basis and the next raw post-report close after the last split. Sales multiples use quarterly revenue and quarter-end shares.",
+    "Recalculation covers log-space cycle adjustment, annual discounting, diluted ten-year cash-flow paths, method selection, blend, close-relative upside and internal sensitivity status.",
+    "The SentiSense GAAP diluted trailing snapshot is checked separately where reconciled. Analyst targets and SentiSense TTM earnings do not drive the historical provider P/E fit.",
+    "Withheld rows are checked for absent cases only. The figures measure numerical implementation consistency, never predictive accuracy, publication coverage or future investment performance."
+  ],
+  "rows": [
+    {
+      "symbol": "AAL",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 3.552713678800501e-15
+    },
+    {
+      "symbol": "AAPL",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-09-30",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 7.389644451905042e-13
+    },
+    {
+      "symbol": "ABBV",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "ABNB",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "ABT",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "ACN",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-08-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 4.263256414560601e-13
+    },
+    {
+      "symbol": "ADI",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 9.663381206337363e-13
+    },
+    {
+      "symbol": "ADSK",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.1368683772161603e-12
+    },
+    {
+      "symbol": "AEP",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "AFRM",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 7,
+      "forecastEnd": "2027-06-30",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.4210854715202004e-14
+    },
+    {
+      "symbol": "AIG",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "ALL",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 11,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "ALNY",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 4,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "AMAT",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-10-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 3.410605131648481e-13
+    },
+    {
+      "symbol": "AMD",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080801e-13
+    },
+    {
+      "symbol": "AMGN",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "AMT",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "AMZN",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 13,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "ANET",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 5,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "APD",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-09-30",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "APP",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 14,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.547473508864641e-13
+    },
+    {
+      "symbol": "ARM",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 5,
+      "forecastEnd": "2027-03-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.4210854715202004e-13
+    },
+    {
+      "symbol": "ASML",
+      "status": "Model not established"
+    },
+    {
+      "symbol": "ASTS",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "AVGO",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 7,
+      "forecastEnd": "2027-10-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 3.410605131648481e-13
+    },
+    {
+      "symbol": "AXP",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "AZN",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "BA",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "BABA",
+      "status": "Model not established"
+    },
+    {
+      "symbol": "BAC",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 7.105427357601002e-15
+    },
+    {
+      "symbol": "BIIB",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "BKNG",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 4.263256414560601e-13
+    },
+    {
+      "symbol": "BLK",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 6.821210263296962e-13
+    },
+    {
+      "symbol": "BMNR",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "BMY",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 6.394884621840902e-14
+    },
+    {
+      "symbol": "BNY",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.4210854715202004e-14
+    },
+    {
+      "symbol": "BSX",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 4.263256414560601e-14
+    },
+    {
+      "symbol": "BX",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "C",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "CAT",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.2737367544323206e-13
+    },
+    {
+      "symbol": "CB",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "CBOE",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "CBRS",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "CCL",
+      "status": "Near fair value",
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 7.815970093361102e-14
+    },
+    {
+      "symbol": "CDNS",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.263256414560601e-13
+    },
+    {
+      "symbol": "CEG",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "CHTR",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.2737367544323206e-13
+    },
+    {
+      "symbol": "CI",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "CIFR",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "CMCSA",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 7.815970093361102e-14
+    },
+    {
+      "symbol": "CME",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "CMG",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 7,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.1316282072803006e-14
+    },
+    {
+      "symbol": "COF",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "COIN",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "COP",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "COST",
+      "status": "High sensitivity",
+      "observations": 14,
+      "forecastEnd": "2027-08-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-12
+    },
+    {
+      "symbol": "CRDO",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 4,
+      "forecastEnd": "2027-04-30",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "CRSP",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "CRWD",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "CRWV",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "CSCO",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-07-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.4210854715202004e-13
+    },
+    {
+      "symbol": "CVNA",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "CVS",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "DAL",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.4210854715202004e-13
+    },
+    {
+      "symbol": "DASH",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 9,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "DDOG",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "DE",
+      "status": "Overvalued",
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 3.979039320256561e-13
+    },
+    {
+      "symbol": "DECK",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 6,
+      "forecastEnd": "2027-03-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 7.105427357601002e-14
+    },
+    {
+      "symbol": "DELL",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "DG",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 9.947598300641403e-14
+    },
+    {
+      "symbol": "DHR",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 9,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "DIS",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-09-30",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.1316282072803006e-13
+    },
+    {
+      "symbol": "DLR",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "DOCU",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 3.126388037344441e-13
+    },
+    {
+      "symbol": "DOW",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 3.552713678800501e-15
+    },
+    {
+      "symbol": "DUK",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 9.947598300641403e-14
+    },
+    {
+      "symbol": "ELV",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "EMR",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-09-30",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 3.694822225952521e-13
+    },
+    {
+      "symbol": "EOG",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 3.410605131648481e-13
+    },
+    {
+      "symbol": "EQIX",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "ETN",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "EXC",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 7.105427357601002e-15
+    },
+    {
+      "symbol": "EXPE",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 6.821210263296962e-13
+    },
+    {
+      "symbol": "F",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.7763568394002505e-15
+    },
+    {
+      "symbol": "FCX",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.263256414560601e-14
+    },
+    {
+      "symbol": "FDX",
+      "status": "Undervalued",
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 1.3642420526593924e-12
+    },
+    {
+      "symbol": "FPS",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "FTNT",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 15,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 8.526512829121202e-14
+    },
+    {
+      "symbol": "GE",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 7,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "GEV",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 4,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.3642420526593924e-12
+    },
+    {
+      "symbol": "GILD",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 1.4210854715202004e-14
+    },
+    {
+      "symbol": "GM",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 3.410605131648481e-13
+    },
+    {
+      "symbol": "GOOGL",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 14,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "GS",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.2737367544323206e-13
+    },
+    {
+      "symbol": "HAL",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.4210854715202004e-14
+    },
+    {
+      "symbol": "HCA",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "HD",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 4.831690603168681e-13
+    },
+    {
+      "symbol": "HIMS",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 2.1316282072803006e-14
+    },
+    {
+      "symbol": "HLT",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "HON",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 3.552713678800501e-14
+    },
+    {
+      "symbol": "HOOD",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 13,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.4210854715202004e-14
+    },
+    {
+      "symbol": "HPQ",
+      "status": "High sensitivity",
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 2.7000623958883807e-13
+    },
+    {
+      "symbol": "HUBS",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 9,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.2737367544323206e-13
+    },
+    {
+      "symbol": "HUM",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "IBKR",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "IBM",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 6.252776074688882e-13
+    },
+    {
+      "symbol": "ICE",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.4210854715202004e-13
+    },
+    {
+      "symbol": "INTC",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "INTU",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-07-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.0463630789890885e-12
+    },
+    {
+      "symbol": "IREN",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "ISRG",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 3.410605131648481e-13
+    },
+    {
+      "symbol": "JNJ",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "JPM",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "KKR",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 15,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "KLAC",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 9.947598300641403e-14
+    },
+    {
+      "symbol": "KMI",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "KTOS",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 13,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "LIN",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.547473508864641e-13
+    },
+    {
+      "symbol": "LLY",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 14,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.3642420526593924e-12
+    },
+    {
+      "symbol": "LMT",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 9.094947017729282e-13
+    },
+    {
+      "symbol": "LOW",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 5.115907697472721e-13
+    },
+    {
+      "symbol": "LRCX",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 5,
+      "forecastEnd": "2027-06-30",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "LULU",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 4.547473508864641e-13
+    },
+    {
+      "symbol": "LUV",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "MA",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.547473508864641e-13
+    },
+    {
+      "symbol": "MAR",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 3.410605131648481e-13
+    },
+    {
+      "symbol": "MCD",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "MCHP",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-03-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "MCO",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 3.979039320256561e-13
+    },
+    {
+      "symbol": "MDB",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 9,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 6.821210263296962e-13
+    },
+    {
+      "symbol": "MDT",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-04-30",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 3.410605131648481e-13
+    },
+    {
+      "symbol": "MELI",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 15,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.547473508864641e-13
+    },
+    {
+      "symbol": "MET",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.263256414560601e-14
+    },
+    {
+      "symbol": "META",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 7.958078640513122e-13
+    },
+    {
+      "symbol": "MP",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "MPC",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.2737367544323206e-12
+    },
+    {
+      "symbol": "MRK",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "MRNA",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "MRVL",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.4210854715202004e-13
+    },
+    {
+      "symbol": "MS",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "MSFT",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-06-30",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080801e-13
+    },
+    {
+      "symbol": "MSTR",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "MU",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 10,
+      "forecastEnd": "2027-08-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.547473508864641e-13
+    },
+    {
+      "symbol": "NBIS",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "NCLH",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.7763568394002505e-15
+    },
+    {
+      "symbol": "NEE",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 8.526512829121202e-14
+    },
+    {
+      "symbol": "NEM",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.2737367544323206e-13
+    },
+    {
+      "symbol": "NET",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "NFLX",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 1.2789769243681803e-13
+    },
+    {
+      "symbol": "NKE",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-05-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "NOC",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 7.958078640513122e-13
+    },
+    {
+      "symbol": "NOW",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 1.9895196601282805e-13
+    },
+    {
+      "symbol": "NU",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 7.105427357601002e-15
+    },
+    {
+      "symbol": "NUE",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "NVDA",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 7,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "NVO",
+      "status": "Model not established"
+    },
+    {
+      "symbol": "NXPI",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.2737367544323206e-13
+    },
+    {
+      "symbol": "O",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "OKLO",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "OKTA",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 13,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 3.410605131648481e-13
+    },
+    {
+      "symbol": "ON",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "ORCL",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-05-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "OSCR",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "OXY",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "PANW",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "methods": [
+        "Cash-flow proxy"
+      ],
+      "primary": "Cash-flow proxy",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "PATH",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 15,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 3.907985046680551e-14
+    },
+    {
+      "symbol": "PFE",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 4.973799150320701e-14
+    },
+    {
+      "symbol": "PGR",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "PGY",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 8,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 7.105427357601002e-15
+    },
+    {
+      "symbol": "PINS",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 3.552713678800501e-14
+    },
+    {
+      "symbol": "PLD",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "PLTR",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 4,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "PNC",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "PSA",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "PSX",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 6.821210263296962e-13
+    },
+    {
+      "symbol": "PWR",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 6.821210263296962e-13
+    },
+    {
+      "symbol": "PYPL",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.4210854715202004e-14
+    },
+    {
+      "symbol": "QCOM",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-09-30",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.0658141036401503e-13
+    },
+    {
+      "symbol": "RBLX",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 4.263256414560601e-14
+    },
+    {
+      "symbol": "RCL",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 13,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.2737367544323206e-13
+    },
+    {
+      "symbol": "RDDT",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 7,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "REGN",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 4.547473508864641e-13
+    },
+    {
+      "symbol": "RKLB",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "ROST",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 5.115907697472721e-13
+    },
+    {
+      "symbol": "RTX",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 9.663381206337363e-13
+    },
+    {
+      "symbol": "RXRX",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 2.6645352591003757e-15
+    },
+    {
+      "symbol": "SAP",
+      "status": "Model not established"
+    },
+    {
+      "symbol": "SBET",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "SBUX",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-09-30",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "SCHW",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.263256414560601e-14
+    },
+    {
+      "symbol": "SE",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 13,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "SHOP",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 10,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.9895196601282805e-13
+    },
+    {
+      "symbol": "SLB",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 3.197442310920451e-14
+    },
+    {
+      "symbol": "SMCI",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 5,
+      "forecastEnd": "2027-06-30",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.4210854715202004e-14
+    },
+    {
+      "symbol": "SNAP",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 1.7763568394002505e-15
+    },
+    {
+      "symbol": "SNOW",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "SNPS",
+      "status": "Model not established"
+    },
+    {
+      "symbol": "SO",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 8.526512829121202e-14
+    },
+    {
+      "symbol": "SOFI",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 7,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.1316282072803006e-14
+    },
+    {
+      "symbol": "SPG",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "SPGI",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "SPOT",
+      "status": "Model not established"
+    },
+    {
+      "symbol": "SRE",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 10,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "STLD",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "STX",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 10,
+      "forecastEnd": "2027-06-30",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.2737367544323206e-13
+    },
+    {
+      "symbol": "SYK",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.2737367544323206e-13
+    },
+    {
+      "symbol": "T",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 15,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.4210854715202004e-14
+    },
+    {
+      "symbol": "TDOC",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 1.7763568394002505e-15
+    },
+    {
+      "symbol": "TEAM",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 13,
+      "forecastEnd": "2027-06-30",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "TEM",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 7,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 4.263256414560601e-14
+    },
+    {
+      "symbol": "TER",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "TGT",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 4.547473508864641e-13
+    },
+    {
+      "symbol": "TJX",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.5579538487363607e-13
+    },
+    {
+      "symbol": "TMO",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 3.410605131648481e-13
+    },
+    {
+      "symbol": "TMUS",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "TRV",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "TSLA",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 5,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 3.979039320256561e-13
+    },
+    {
+      "symbol": "TSM",
+      "status": "Model not established"
+    },
+    {
+      "symbol": "TTD",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 4.263256414560601e-14
+    },
+    {
+      "symbol": "TTWO",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 4,
+      "forecastEnd": "2027-03-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.2737367544323206e-13
+    },
+    {
+      "symbol": "TWLO",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 14,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "TXN",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "U",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 12,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Sales model"
+      ],
+      "primary": "Sales model",
+      "maxAbsError": 1.4210854715202004e-14
+    },
+    {
+      "symbol": "UAL",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.263256414560601e-14
+    },
+    {
+      "symbol": "UBER",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 15,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.4210854715202004e-13
+    },
+    {
+      "symbol": "UNH",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "UNP",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "UPS",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 9.663381206337363e-13
+    },
+    {
+      "symbol": "UPST",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 6,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 7.105427357601002e-15
+    },
+    {
+      "symbol": "USAR",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "USB",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "V",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "VLO",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.1368683772161603e-12
+    },
+    {
+      "symbol": "VRT",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "VRTX",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 6,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "VST",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 14,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.1368683772161603e-13
+    },
+    {
+      "symbol": "VZ",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 5.684341886080802e-14
+    },
+    {
+      "symbol": "WDAY",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 6.536993168992922e-13
+    },
+    {
+      "symbol": "WDC",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 4,
+      "forecastEnd": "2027-06-30",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 3.410605131648481e-13
+    },
+    {
+      "symbol": "WELL",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "WFC",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.842170943040401e-14
+    },
+    {
+      "symbol": "WM",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "WMB",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 1.4210854715202004e-14
+    },
+    {
+      "symbol": "WMT",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 8,
+      "forecastEnd": "2028-01-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 4.263256414560601e-14
+    },
+    {
+      "symbol": "WYFI",
+      "status": "Model not established",
+      "trailingCheck": true
+    },
+    {
+      "symbol": "XOM",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 2.8421709430404007e-13
+    },
+    {
+      "symbol": "XYZ",
+      "status": "Undervalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 1.7053025658242404e-13
+    },
+    {
+      "symbol": "YUM",
+      "status": "Overvalued",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Cash-flow proxy",
+        "Earnings model"
+      ],
+      "primary": "Combined present value",
+      "maxAbsError": 8.526512829121202e-14
+    },
+    {
+      "symbol": "ZETA",
+      "status": "High sensitivity",
+      "trailingCheck": true,
+      "observations": 16,
+      "forecastEnd": "2027-12-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 7.105427357601002e-15
+    },
+    {
+      "symbol": "ZS",
+      "status": "Near fair value",
+      "trailingCheck": true,
+      "observations": 14,
+      "forecastEnd": "2027-07-31",
+      "methods": [
+        "Earnings model"
+      ],
+      "primary": "Earnings model",
+      "maxAbsError": 2.2737367544323206e-13
+    }
+  ]
+}

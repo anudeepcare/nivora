@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useId, useState } from "react";
 import { companyKpiSeries } from "@/lib/company-kpi-chart";
 import s from "./CompanyKpiChart.module.css";
@@ -142,37 +143,39 @@ export default function CompanyKpiChart({ data }: { data: unknown }) {
           quality.
         </p>
         <div className={s.table}>
-          <table>
-            <caption>
-              {selected.name} · {selected.unit ?? "unit not supplied"}
-            </caption>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Period</th>
-                <th>Value</th>
-                <th>Basis</th>
-              </tr>
-            </thead>
-            <tbody>
-              {points.map((p) => (
-                <tr key={p.date}>
-                  <td>{p.date}</td>
-                  <td>{p.period ?? "—"}</td>
-                  <td>
-                    {p.value.toLocaleString("en-US", {
-                      maximumSignificantDigits: 15,
-                    })}
-                  </td>
-                  <td>
-                    {p.estimate
-                      ? "Estimate / preliminary"
-                      : "Provider-reported"}
-                  </td>
+          <RecordTable title="company metrics">
+            <table>
+              <caption>
+                {selected.name} · {selected.unit ?? "unit not supplied"}
+              </caption>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Period</th>
+                  <th>Value</th>
+                  <th>Basis</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {points.map((p) => (
+                  <tr key={p.date}>
+                    <td>{p.date}</td>
+                    <td>{p.period ?? "—"}</td>
+                    <td>
+                      {p.value.toLocaleString("en-US", {
+                        maximumSignificantDigits: 15,
+                      })}
+                    </td>
+                    <td>
+                      {p.estimate
+                        ? "Estimate / preliminary"
+                        : "Provider-reported"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </RecordTable>
         </div>
       </details>
     </section>

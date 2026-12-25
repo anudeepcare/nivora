@@ -77,7 +77,8 @@ export async function getAccess(
   }
   if (
     !owner &&
-    (!c.data.enforced || c.data.owner_id !== process.env.AURYN_OWNER_USER_ID)
+    (c.data.enforced !== true ||
+      c.data.owner_id !== process.env.AURYN_OWNER_USER_ID)
   )
     throw new HttpError(
       "The owner must save access settings before beta testing.",
@@ -98,17 +99,23 @@ export async function getAccess(
       : null,
   });
 }
-const requestChecks = new WeakMap<Request, Promise<Access>>();
+const requestChecks = new WeakMap<
+  Request,
+  { id: string; result: Promise<Access> }
+>();
 export function requestAccess(request: Request, id: string) {
   let check = requestChecks.get(request);
-  if (!check) {
-    check = getAccess(id, request.headers.get("x-auryn-preview-plan"));
+  if (check?.id !== id) {
+    check = {
+      id,
+      result: getAccess(id, request.headers.get("x-auryn-preview-plan")),
+    };
     requestChecks.set(request, check);
   }
-  return check;
+  return check.result;
 }
 export function requireFeature(a: Access, feature: Feature) {
-  if (!a.features[feature])
+  if (a.features[feature] !== true)
     throw new HttpError(
       "This feature is not included in your current access. Open Plans to see your options.",
       403,
@@ -137,18 +144,23 @@ export async function reserveAccess(
       "Your allowance could not be checked. Please try again.",
       503,
     );
-  if (!r.data?.allowed)
+  if (r.data?.allowed !== true)
     throw new HttpError(
       `Your monthly ${bucket === "research" ? "company research" : "AI"} allowance is reached. Reopen a company already counted this month or review your plan.`,
       429,
     );
 }
-export async function guardAccess(request: Request, id: string) {
+export async function guardAccess(
+  request: Request,
+  id: string,
+  vendorRequest = false,
+) {
   if (!accessEnabled()) return;
   const url = new URL(request.url),
     path = url.pathname;
   // Every vendor-bearing route must pass here; merely hiding a client tab is insufficient.
   const market =
+    vendorRequest ||
     /^\/api\/(congress|options|quotes|research|research-context|chart|search|home-feed|company-data|enrichment|logos|price-stream|news|filings|sector-performance|analyst|observations|alerts|paper-plans)(?:\/|$)/.test(
       path,
     );
@@ -159,21 +171,25 @@ export async function guardAccess(request: Request, id: string) {
       "Market data is not enabled for this deployment. Your saved account data remains available.",
       403,
     );
-  const feature: Feature | null = /\/options\//.test(path)
-    ? "options"
-    : /\/analyst\//.test(path)
-      ? "ai"
-      : /\/research-context\//.test(path)
-        ? "advanced"
-        : /\/(company-data|filings)(?:\/|$)/.test(path)
-          ? "financials"
-          : /\/(congress|enrichment|news)(?:\/|$)/.test(path)
-            ? "news"
-            : /\/(sector-performance)(?:\/|$)/.test(path)
-              ? "portfolio"
-              : /\/(observations|alerts|paper-plans)(?:\/|$)/.test(path)
-                ? "advanced"
-                : null;
+  const feature: Feature | null = /^\/api\/valuation(?:\/|$)/.test(path)
+    ? "value"
+    : /^\/api\/home-feed(?:\/|$)/.test(path)
+      ? "home"
+      : /\/options\//.test(path)
+        ? "options"
+        : /\/analyst\//.test(path)
+          ? "ai"
+          : /\/research-context\//.test(path)
+            ? "advanced"
+            : /\/(company-data|filings)(?:\/|$)/.test(path)
+              ? "financials"
+              : /\/(congress|enrichment|news)(?:\/|$)/.test(path)
+                ? "news"
+                : /\/(sector-performance)(?:\/|$)/.test(path)
+                  ? "portfolio"
+                  : /\/(observations|alerts|paper-plans)(?:\/|$)/.test(path)
+                    ? "advanced"
+                    : null;
   if (feature) requireFeature(a, feature);
   if (/^\/api\/chart\//.test(path) && url.searchParams.get("range") === "5Y")
     requireFeature(a, "longHistory");

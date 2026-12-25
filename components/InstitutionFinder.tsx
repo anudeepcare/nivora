@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { ArrowUpRight } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useResource } from "./Session";
@@ -199,80 +200,88 @@ export default function InstitutionFinder({
                     role="region"
                     aria-label="Institution search results"
                   >
-                    <table>
-                      <thead>
-                        <tr>
-                          <th scope="col">Institution</th>
-                          <th scope="col">Reported equity</th>
-                          <th scope="col">Holdings</th>
-                          <th>
-                            <span className="sr-only">Open</span>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {r.data.institutions.map((i, index) => (
-                          <tr key={i.cik} data-selected={selected === i.cik}>
-                            <th scope="row">
-                              <button
-                                className={styles.name}
-                                onClick={() => setSelected(i.cik)}
-                                aria-pressed={selected === i.cik}
-                              >
-                                <span
-                                  className={styles.ordinal}
-                                  aria-hidden="true"
-                                >
-                                  {query.offset + index + 1}
-                                </span>
-                                <span>{i.displayName}</span>
-                              </button>
+                    <RecordTable
+                      page
+                      title="institutions on this page"
+                      sortOnly
+                    >
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Institution</th>
+                            <th scope="col">Reported equity</th>
+                            <th scope="col">Holdings</th>
+                            <th>
+                              <span className="sr-only">Open</span>
                             </th>
-                            <td>
-                              {i.totalValueUsd === null ? (
-                                "—"
-                              ) : (
-                                <>
-                                  {amount(i.totalValueUsd, "USD", true)}
-                                  {maxEquity > 0 &&
-                                    r.data!.institutions.length > 1 && (
-                                      <span
-                                        aria-hidden="true"
-                                        className={styles.equityTrack}
-                                      >
-                                        <i
-                                          style={{
-                                            width:
-                                              Math.min(
-                                                100,
-                                                Math.max(
-                                                  0,
-                                                  (i.totalValueUsd /
-                                                    maxEquity) *
-                                                    100,
-                                                ),
-                                              ) + "%",
-                                          }}
-                                        />
-                                      </span>
-                                    )}
-                                </>
-                              )}
-                            </td>
-                            <td>{i.holdingsCount?.toLocaleString() ?? "—"}</td>
-                            <td>
-                              <button
-                                className={styles.open}
-                                aria-label={"View holdings: " + i.displayName}
-                                onClick={() => setSelected(i.cik)}
-                              >
-                                <ArrowUpRight size={16} aria-hidden="true" />
-                              </button>
-                            </td>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {r.data.institutions.map((i, index) => (
+                            <tr key={i.cik} data-selected={selected === i.cik}>
+                              <th scope="row">
+                                <button
+                                  className={styles.name}
+                                  onClick={() => setSelected(i.cik)}
+                                  aria-pressed={selected === i.cik}
+                                >
+                                  <span
+                                    className={styles.ordinal}
+                                    aria-hidden="true"
+                                  >
+                                    {query.offset + index + 1}
+                                  </span>
+                                  <span>{i.displayName}</span>
+                                </button>
+                              </th>
+                              <td>
+                                {i.totalValueUsd === null ? (
+                                  "—"
+                                ) : (
+                                  <>
+                                    {amount(i.totalValueUsd, "USD", true)}
+                                    {maxEquity > 0 &&
+                                      r.data!.institutions.length > 1 && (
+                                        <span
+                                          aria-hidden="true"
+                                          className={styles.equityTrack}
+                                        >
+                                          <i
+                                            style={{
+                                              width:
+                                                Math.min(
+                                                  100,
+                                                  Math.max(
+                                                    0,
+                                                    (i.totalValueUsd /
+                                                      maxEquity) *
+                                                      100,
+                                                  ),
+                                                ) + "%",
+                                            }}
+                                          />
+                                        </span>
+                                      )}
+                                  </>
+                                )}
+                              </td>
+                              <td>
+                                {i.holdingsCount?.toLocaleString() ?? "—"}
+                              </td>
+                              <td>
+                                <button
+                                  className={styles.open}
+                                  aria-label={"View holdings: " + i.displayName}
+                                  onClick={() => setSelected(i.cik)}
+                                >
+                                  <ArrowUpRight size={16} aria-hidden="true" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </RecordTable>
                   </div>
                 )}
                 {maxEquity > 0 && r.data.institutions.length > 1 && (

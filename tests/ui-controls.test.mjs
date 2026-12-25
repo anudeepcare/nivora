@@ -1,10 +1,14 @@
+import RecordTable from "./helpers/record-table.mjs";
 import * as icons from "lucide-react";
 import { aurynDecision } from "../lib/auryn-decision.ts";
 import {
   searchHighlightIndex,
   searchListingKey,
 } from "../lib/search-selection.ts";
-import { selectedScenarioProjection, extremeProjection } from "../lib/scenario-projection.ts";
+import {
+  selectedScenarioProjection,
+  extremeProjection,
+} from "../lib/scenario-projection.ts";
 import { scenarioResearchInput } from "../lib/scenario-reference.ts";
 import { earningsCalendar } from "../lib/earnings-calendar.ts";
 import { modelCoverage } from "../lib/research-depth.ts";
@@ -46,7 +50,11 @@ import {
   paceUnavailableColour,
   paceExtensionColour,
 } from "../lib/pace-chart-levels.ts";
-import { paceCode, pacePeriods, PACE_LEVELS } from "../lib/pace-presentation.ts";
+import {
+  paceCode,
+  pacePeriods,
+  PACE_LEVELS,
+} from "../lib/pace-presentation.ts";
 import * as format from "../lib/format.ts";
 import { homeComposition } from "../lib/home-presentation.ts";
 import { homeDay } from "../lib/home-day.ts";
@@ -56,6 +64,7 @@ import { demoData } from "./fixtures/demo.ts";
 
 function loadComponent(file, name, bindings) {
   bindings = {
+    RecordTable,
     businessLayout: { root: "business-root" },
     revenueSensitivity: () => ({ available: false }),
     RevenueSensitivityCases: () => null,
@@ -76,7 +85,8 @@ function loadComponent(file, name, bindings) {
     dateLabel: format.dateLabel,
     latestFinancialEvidence,
     scenarioResearchInput,
-    selectedScenarioProjection, extremeProjection,
+    selectedScenarioProjection,
+    extremeProjection,
     modelCoverage,
     operatingScenarioSupported,
     headerBusinessMetrics,
@@ -257,11 +267,15 @@ test("Financials avoids duplicate overview tiles and retains statement rows with
     "SBC / revenue",
   ])
     assert(html.includes(label));
-  const snapshot = html.match(/<dl[^>]*aria-label="Income statement snapshot"[\s\S]*?<\/dl>/)?.[0];
+  const snapshot = html.match(
+    /<dl[^>]*aria-label="Income statement snapshot"[\s\S]*?<\/dl>/,
+  )?.[0];
   assert.ok(snapshot);
   assert.equal((snapshot.match(/<dt>/g) || []).length, 4);
   assert.equal((snapshot.match(/<dd class="num">/g) || []).length, 4);
-  const highlights = html.match(/<dl[^>]*aria-label="Selected period highlights"[\s\S]*?<\/dl>/)?.[0];
+  const highlights = html.match(
+    /<dl[^>]*aria-label="Selected period highlights"[\s\S]*?<\/dl>/,
+  )?.[0];
   assert.ok(highlights);
   assert.equal((highlights.match(/<dt>/g) || []).length, 4);
   assert.match(highlights, /Growth YoY/);
@@ -1095,11 +1109,15 @@ test("change tracking stays invisible until there are actual observed changes", 
 
 test("technical desk separates four evidence groups and formats missing data safely", async () => {
   const { reportAdvancedStudies } = await import("../lib/advanced-research.ts"),
-    { reportProfessionalStudies } = await import("../lib/professional-studies.ts"),
+    { reportProfessionalStudies } = await import(
+      "../lib/professional-studies.ts"
+    ),
     { reportExpandedStudies } = await import("../lib/technical-expanded.ts"),
     { reportPriceStudies } = await import("../lib/price-studies.ts"),
     { perspective } = await import("../lib/analysis.ts");
-  const { reportTechnicalContext } = await import("../lib/technical-context.ts");
+  const { reportTechnicalContext } = await import(
+    "../lib/technical-context.ts"
+  );
   const TechnicalDashboard = loadComponent(
     "components/TechnicalDashboard.tsx",
     "TechnicalDashboard",
@@ -2022,7 +2040,8 @@ test("approved Home keeps account companies, real quotes and missing history sep
     watchlist: [],
   };
   const Home = loadComponent("components/HomeBriefing.tsx", "HomeBriefing", {
-    DeviceBrief: () => null, DailyDesk: () => null,
+    DeviceBrief: () => null,
+    DailyDesk: () => null,
     React,
     useMemo: React.useMemo,
     useState: React.useState,
@@ -2072,7 +2091,8 @@ test("approved Home renders an honest empty account without fabricated companies
   );
   const { relevantHoldingHeadlines } = await import("../lib/home-feed.ts");
   const Home = loadComponent("components/HomeBriefing.tsx", "HomeBriefing", {
-    DeviceBrief: () => null, DailyDesk: () => null,
+    DeviceBrief: () => null,
+    DailyDesk: () => null,
     React,
     useMemo: React.useMemo,
     useState: React.useState,
@@ -2118,7 +2138,10 @@ test("analyst range requires both ordered reported bounds and never manufactures
   const html = renderToStaticMarkup(React.createElement(View, { research: r }));
   assert.match(html, /\$50\.00/);
   assert.match(html, /\$150\.00/);
-  assert.match(html, /data-target="Low"[\s\S]*data-target="Consensus"[\s\S]*data-target="High"/);
+  assert.match(
+    html,
+    /data-target="Low"[\s\S]*data-target="Consensus"[\s\S]*data-target="High"/,
+  );
   assert.doesNotMatch(html, /Analyst low · consensus · high/);
   assert.match(html, /Wall Street consensus/);
   assert.doesNotMatch(html, /Bear scenario|Base scenario|Bull scenario/);
@@ -2258,7 +2281,7 @@ test("shared scenario surface keeps conditional horizons visible and all views u
       subscribe: () => () => {},
       selectedEnds: new Map(),
       listeners: new Set(),
-      aurynDecision: () => ({...d,publishedValuation:d.valuation}),
+      aurynDecision: () => ({ ...d, publishedValuation: d.valuation }),
       researchOutlook: () => ({
         available: false,
         reason: "Matching dated cash/debt evidence is required.",
@@ -2295,10 +2318,16 @@ test("shared scenario surface keeps conditional horizons visible and all views u
   assert.doesNotMatch(html, /\$0\.00/);
   for (const file of ["ValueStudio", "CleanResearchOverview"]) {
     const actual = fs.readFileSync(`components/${file}.tsx`, "utf8");
-    assert.equal((actual.match(/<ScenarioStrip\s+research=\{r\}/g) || []).length,1);
+    assert.equal(
+      (actual.match(/<ScenarioStrip\s+research=\{r\}/g) || []).length,
+      1,
+    );
     assert.match(actual, /equityScenarioDisplay\(r,/);
   }
-  assert.doesNotMatch(fs.readFileSync("components/TargetsEstimates.tsx", "utf8"), /<ScenarioStrip|<SelectedValuation/);
+  assert.doesNotMatch(
+    fs.readFileSync("components/TargetsEstimates.tsx", "utf8"),
+    /<ScenarioStrip|<SelectedValuation/,
+  );
   // Owner request, 10 Nov 2026: Overview shows bear/base/bull once, beside the
   // call in the plain-words panel, which reads the same shared cases.
   const overview = fs.readFileSync("components/IntegratedResearch.tsx", "utf8");
@@ -2348,7 +2377,8 @@ test("Home exposes complete matching-news count and expands past three companies
     let state = 0;
     const keys = [];
     const Home = loadComponent("components/HomeBriefing.tsx", "HomeBriefing", {
-    DeviceBrief: () => null, DailyDesk: () => null,
+      DeviceBrief: () => null,
+      DailyDesk: () => null,
       React,
       useMemo: React.useMemo,
       useState: (v) => [state++ === 1 ? expanded : v, () => {}],
@@ -2405,7 +2435,8 @@ test("adaptive Home keeps missing moves neutral, shares current contributor data
   };
   const keys = [];
   const Home = loadComponent("components/HomeBriefing.tsx", "HomeBriefing", {
-    DeviceBrief: () => null, DailyDesk: () => null,
+    DeviceBrief: () => null,
+    DailyDesk: () => null,
     React,
     useMemo: React.useMemo,
     useState: React.useState,
@@ -2495,7 +2526,10 @@ test("Overview renders the actual analyst range beside separately labelled AURYN
   assert.match(html, /\$100\.00/);
   assert.match(html, /\$120\.00/);
   assert.match(html, /AURYN scenarios/);
-  assert.match(html, /data-target="Low"[\s\S]*data-target="Consensus"[\s\S]*data-target="High"/);
+  assert.match(
+    html,
+    /data-target="Low"[\s\S]*data-target="Consensus"[\s\S]*data-target="High"/,
+  );
   assert.doesNotMatch(html, /Analyst low · consensus · high/);
 });
 
@@ -2505,7 +2539,8 @@ test("Home has a compact evidence pulse without a large decorative hero", async 
   );
   const { relevantHoldingHeadlines } = await import("../lib/home-feed.ts");
   const Home = loadComponent("components/HomeBriefing.tsx", "HomeBriefing", {
-    DeviceBrief: () => null, DailyDesk: () => null,
+    DeviceBrief: () => null,
+    DailyDesk: () => null,
     React,
     useMemo: React.useMemo,
     useState: React.useState,
@@ -3159,7 +3194,8 @@ test("overview restores production historical fallback without replacing qualifi
       selectedEnds: new Map(),
       listeners: new Set(),
       aurynDecision: () => ({
-        valuation, publishedValuation: valuation,
+        valuation,
+        publishedValuation: valuation,
         reference: {
           price: 120,
           currency: "USD",

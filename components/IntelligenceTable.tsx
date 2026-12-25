@@ -1,3 +1,4 @@
+import RecordTable from "./RecordTable";
 import type { IntelligenceRow } from "@/lib/sentisense-view";
 import layout from "./IntelligenceTable.module.css";
 import s from "./SentiSensePanels.module.css";
@@ -68,54 +69,56 @@ export default function IntelligenceTable({
         role="region"
         aria-label={`${title} records`}
       >
-        <table className={`${s.table} ${layout.table}`}>
-          <caption className={layout.assistive}>
-            {title}. A dash indicates a missing value.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Measure</th>
-              {records.map(({ row }, index) => (
-                <th scope="col" key={index}>
-                  {recordLabel(row)}
-                  {present(row.date) && (
-                    <span className={layout.periodDate}>
-                      <span className={layout.assistive}>{dateHeading} </span>
-                      {row.date}
-                    </span>
-                  )}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {columns.map((label) => (
-              <tr key={label}>
-                <th scope="row">{label}</th>
-                {records.map(({ values }, index) => (
-                  <td key={index} data-numeric={numeric.get(label)}>
-                    {values.get(label) ?? missing}
-                  </td>
-                ))}
-              </tr>
-            ))}
-            {hasSummaries && records.length === 1 && (
+        <RecordTable title={title} matrix>
+          <table className={`${s.table} ${layout.table}`}>
+            <caption className={layout.assistive}>
+              {title}. A dash indicates a missing value.
+            </caption>
+            <thead>
               <tr>
-                <td colSpan={2} className={layout.overview}>
-                  {summaryCell(records[0].row)}
-                </td>
-              </tr>
-            )}
-            {hasSummaries && records.length > 1 && (
-              <tr>
-                <th scope="row">Overview</th>
+                <th scope="col">Measure</th>
                 {records.map(({ row }, index) => (
-                  <td key={index}>{summaryCell(row)}</td>
+                  <th scope="col" key={index}>
+                    {recordLabel(row)}
+                    {present(row.date) && (
+                      <span className={layout.periodDate}>
+                        <span className={layout.assistive}>{dateHeading} </span>
+                        {row.date}
+                      </span>
+                    )}
+                  </th>
                 ))}
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {columns.map((label) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {records.map(({ values }, index) => (
+                    <td key={index} data-numeric={numeric.get(label)}>
+                      {values.get(label) ?? missing}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              {hasSummaries && records.length === 1 && (
+                <tr>
+                  <td colSpan={2} className={layout.overview}>
+                    {summaryCell(records[0].row)}
+                  </td>
+                </tr>
+              )}
+              {hasSummaries && records.length > 1 && (
+                <tr>
+                  <th scope="row">Overview</th>
+                  {records.map(({ row }, index) => (
+                    <td key={index}>{summaryCell(row)}</td>
+                  ))}
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </RecordTable>
       </div>
     );
   }
@@ -132,75 +135,80 @@ export default function IntelligenceTable({
         role="region"
         aria-label={`${title} records`}
       >
-        <table className={`${s.table} ${layout.table}`}>
-          <caption className={layout.assistive}>
-            {title}. A dash indicates a missing value.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Record</th>
-              {hasDates && (
-                <th className={layout.dateColumn} scope="col">
-                  {dateHeading}
-                </th>
-              )}
-              {columns.map((label) => (
-                <th scope="col" key={label} data-numeric={numeric.get(label)}>
-                  {label}
-                </th>
-              ))}
-              {hasSummaries && <th scope="col">Provider summary</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {records.map(({ row, values }, i) => (
-              <tr key={`${row.label}:${row.date}:${i}`}>
-                <th scope="row">
-                  {recordLabel(row)}
-                  {hasDates && present(row.date) && (
-                    <span className={layout.rowDate}>
-                      {dateHeading !== "Date" && <span>{dateHeading} </span>}
-                      {row.date}
-                    </span>
-                  )}
-                </th>
+        <RecordTable title={title}>
+          <table className={`${s.table} ${layout.table}`}>
+            <caption className={layout.assistive}>
+              {title}. A dash indicates a missing value.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Record</th>
                 {hasDates && (
-                  <td data-date-column="" className={layout.atomic}>
-                    {present(row.date) ? row.date : missing}
-                  </td>
+                  <th className={layout.dateColumn} scope="col">
+                    {dateHeading}
+                  </th>
                 )}
-                {columns.map((label) => {
-                  const value = values.get(label);
-                  return (
-                    <td
-                      key={label}
-                      data-numeric={numeric.get(label)}
-                      className={
-                        value && number.test(value) ? layout.atomic : undefined
-                      }
-                    >
-                      {!value ? (
-                        missing
-                      ) : value.length > 150 || label === "Source citation" ? (
-                        <details className={s.cellDetails}>
-                          <summary>
-                            {label === "Source citation"
-                              ? "View source citation"
-                              : "Read full detail"}
-                          </summary>
-                          <p>{value}</p>
-                        </details>
-                      ) : (
-                        value
-                      )}
-                    </td>
-                  );
-                })}
-                {hasSummaries && <td>{summaryCell(row)}</td>}
+                {columns.map((label) => (
+                  <th scope="col" key={label} data-numeric={numeric.get(label)}>
+                    {label}
+                  </th>
+                ))}
+                {hasSummaries && <th scope="col">Provider summary</th>}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {records.map(({ row, values }, i) => (
+                <tr key={`${row.label}:${row.date}:${i}`}>
+                  <th scope="row">
+                    {recordLabel(row)}
+                    {hasDates && present(row.date) && (
+                      <span className={layout.rowDate}>
+                        {dateHeading !== "Date" && <span>{dateHeading} </span>}
+                        {row.date}
+                      </span>
+                    )}
+                  </th>
+                  {hasDates && (
+                    <td data-date-column="" className={layout.atomic}>
+                      {present(row.date) ? row.date : missing}
+                    </td>
+                  )}
+                  {columns.map((label) => {
+                    const value = values.get(label);
+                    return (
+                      <td
+                        key={label}
+                        data-numeric={numeric.get(label)}
+                        className={
+                          value && number.test(value)
+                            ? layout.atomic
+                            : undefined
+                        }
+                      >
+                        {!value ? (
+                          missing
+                        ) : value.length > 150 ||
+                          label === "Source citation" ? (
+                          <details className={s.cellDetails}>
+                            <summary>
+                              {label === "Source citation"
+                                ? "View source citation"
+                                : "Read full detail"}
+                            </summary>
+                            <p>{value}</p>
+                          </details>
+                        ) : (
+                          value
+                        )}
+                      </td>
+                    );
+                  })}
+                  {hasSummaries && <td>{summaryCell(row)}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </RecordTable>
       </div>
     </>
   );

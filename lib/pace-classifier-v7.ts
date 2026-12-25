@@ -10,8 +10,10 @@ export function classifyPaceV7(input: number[]): number | null {
     let node = tree[0];
     while (node[2] !== -1)
       node = tree[Math.fround(input[node[0]]) <= node[1] ? node[2] : node[3]];
-    const total = node[4].reduce((a, b) => a + b, 0);
-    node[4].forEach((v, i) => (scores[i] += v / total));
+    const leaf = node[4];
+    let total = 0;
+    for (let i = 0; i < leaf.length; i++) total += leaf[i];
+    for (let i = 0; i < leaf.length; i++) scores[i] += leaf[i] / total;
   }
   return model.classes[scores.indexOf(Math.max(...scores))];
 }

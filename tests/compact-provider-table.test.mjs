@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -16,7 +17,7 @@ const { outputText } = ts.transpileModule(source, {
 const exported = {};
 const styles = new Proxy({}, { get: (_, name) => name });
 new Function("require", "exports", "React", outputText)(
-  () => ({ default: styles }),
+  (n) => ({ default: n === "./RecordTable" ? RecordTable : styles }),
   exported,
   React,
 );

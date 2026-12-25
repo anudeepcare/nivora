@@ -1,4 +1,5 @@
 "use client";
+import RecordTable from "./RecordTable";
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -82,7 +83,7 @@ export function ResearchHome() {
           ["charts", "Chart lab"],
           ["heatmap", "Heatmap"],
           ["earnings", "Earnings calendar"],
-          ["investors", "Super Investors"],
+          ["investors", "AURYN Investors"],
         ].map(([key, label]) => (
           <Link
             key={key}
@@ -215,67 +216,69 @@ function SavedCompanyList({
       {quotes.error && <p role="status">{quotes.error}</p>}
       {filtered.length ? (
         <div className="studio-table-wrap">
-          <table className="studio-table" aria-label="Saved companies">
-            <thead>
-              <tr>
-                <th>Company</th>
-                <th>Latest price</th>
-                <th>Day change</th>
-                <th>Quote status</th>
-                <th>Timing</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((symbol) => {
-                const row = quotes.data[symbol];
-                const change = visibleMove(symbol, row?.quote);
-                return (
-                  <tr key={symbol}>
-                    <th scope="row">
-                      <Link
-                        className="studio-company-link"
-                        href={researchLink(symbol, prefix)}
+          <RecordTable title="saved companies" sortOnly>
+            <table className="studio-table" aria-label="Saved companies">
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Latest price</th>
+                  <th>Day change</th>
+                  <th>Quote status</th>
+                  <th>Timing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((symbol) => {
+                  const row = quotes.data[symbol];
+                  const change = visibleMove(symbol, row?.quote);
+                  return (
+                    <tr key={symbol}>
+                      <th scope="row">
+                        <Link
+                          className="studio-company-link"
+                          href={researchLink(symbol, prefix)}
+                        >
+                          <SecurityLogo symbol={symbol} size={28} />
+                          <span>
+                            <b>{symbol}</b>
+                            <small>{row?.company?.name}</small>
+                          </span>
+                        </Link>
+                      </th>
+                      <td className={styles.price}>
+                        {amount(row?.quote?.price, row?.quote?.currency)}
+                      </td>
+                      <td
+                        data-move={
+                          change == null || change === 0
+                            ? "flat"
+                            : change > 0
+                              ? "up"
+                              : "down"
+                        }
                       >
-                        <SecurityLogo symbol={symbol} size={28} />
-                        <span>
-                          <b>{symbol}</b>
-                          <small>{row?.company?.name}</small>
-                        </span>
-                      </Link>
-                    </th>
-                    <td className={styles.price}>
-                      {amount(row?.quote?.price, row?.quote?.currency)}
-                    </td>
-                    <td
-                      data-move={
-                        change == null || change === 0
-                          ? "flat"
-                          : change > 0
-                            ? "up"
-                            : "down"
-                      }
-                    >
-                      {percent(change, true)}
-                    </td>
-                    <td className={styles.status}>
-                      {row?.quote
-                        ? quoteLabel(symbol, row.quote)
-                        : "Unavailable"}
-                    </td>
-                    <td>
-                      <Link
-                        className={styles.pace}
-                        aria-label={`Pace for ${symbol}`}
-                        href={researchLink(symbol, prefix) + "?tab=Pace"}
-                      >
-                        Pace
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                        {percent(change, true)}
+                      </td>
+                      <td className={styles.status}>
+                        {row?.quote
+                          ? quoteLabel(symbol, row.quote)
+                          : "Unavailable"}
+                      </td>
+                      <td>
+                        <Link
+                          className={styles.pace}
+                          aria-label={`Pace for ${symbol}`}
+                          href={researchLink(symbol, prefix) + "?tab=Pace"}
+                        >
+                          Pace
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </RecordTable>
         </div>
       ) : (
         <Empty

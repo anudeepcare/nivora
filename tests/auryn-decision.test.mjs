@@ -197,16 +197,16 @@ test("lower prices preserve a supported earnings entry when business inputs do n
       },
     ],
   };
-  // Seven quarters support four rolling P/E observations, each 220 / 10 = 22.
+  // Eight quarters support five rolling P/E observations, each 220 / 10 = 22.
   // The snapshot multiple (20) must never substitute for these observations.
   r.facts = r.facts.filter(f => !["shares", "weightedShares"].includes(f.metric));
   r.evidence.source = "EODHD";
   const after = (day, days) => new Date(Date.parse(day) + days * 86400000).toISOString().slice(0, 10);
   r.evidence.earnings = [
-    "2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30",
+    "2024-09-30", "2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30",
     "2025-12-31", "2026-03-31", "2026-06-30"
   ].map(period => ({period, date: after(period, 30), currency: "USD", actual: 2.5}));
-  r.history = r.evidence.earnings.slice(-4).map(row => ({
+  r.history = r.evidence.earnings.slice(-5).map(row => ({
     time: after(row.date, 5), open: 220, high: 220, low: 220, close: 220, volume: 500,
   }));
   // The nearest fiscal year now qualifies 90 days before year end. The
@@ -233,6 +233,13 @@ test("lower prices preserve a supported earnings entry when business inputs do n
   );
   assert.equal(alternate.valuation, null);
   assert.equal(alternate.action, "Review");
+  r.history = r.history.slice(1);
+  const thin = aurynDecision(
+    { ...r, quote: { ...r.quote, price: 100 } },
+    { now: Date.parse(r.retrievedAt) },
+  );
+  assert.equal(thin.atlas.status, "High sensitivity");
+  assert.equal(thin.action, "Review");
   r.history = r.history.slice(1);
   const shortHistory = aurynDecision(
     { ...r, quote: { ...r.quote, price: 100 } },

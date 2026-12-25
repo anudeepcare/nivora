@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -21,6 +22,7 @@ test("manager directory shows featured firms and searchable holdings without ope
   ).outputText;
   const requested = [];
   const deps = {
+    "./RecordTable": RecordTable,
     "lucide-react": { ArrowUpRight },
     "@/lib/format": format,
     "react/jsx-runtime": jsx,

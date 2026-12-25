@@ -1,3 +1,4 @@
+import RecordTable from "./helpers/record-table.mjs";
 import {
   accountHistoryWindow,
   accountWindowChange,
@@ -33,6 +34,7 @@ function render(result, period = "ALL", restoring = false) {
     accountHistoryWindow,
     accountWindowChange,
     React,
+    RecordTable,
     useRef: (v) => ({ current: v }),
     useState: (v) => {
       const index = i++;

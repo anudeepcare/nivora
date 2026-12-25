@@ -35,6 +35,7 @@ type Grant = {
 type Data = {
   config: AccessConfig;
   grants: Grant[];
+  grantCount?: number | null;
   audit: { action: string; created_at: string; target: string | null }[];
   usage: number;
   enabled: boolean;
@@ -52,7 +53,9 @@ export default function OwnerAccess() {
     [panel, setPanel] = useState("people"),
     [duration, setDuration] = useState<number | null>(null),
     [memberSearch, setMemberSearch] = useState(""),
-    [memberFilter, setMemberFilter] = useState("active");
+    [memberFilter, setMemberFilter] = useState("active"),
+    [memberSort, setMemberSort] = useState("expiry"),
+    [endGroup, setEndGroup] = useState("");
   const load = async () => {
     const d = await api<Data>("owner/access");
     setData(d);
@@ -86,23 +89,37 @@ export default function OwnerAccess() {
     }
   }
   async function save(body: unknown) {
+    if (busy) return;
     setBusy(true);
     setMessage("");
+    let persisted = false;
     try {
       const result = await api<{ saved: boolean; grant?: Grant }>(
         "owner/access",
         body,
       );
+      if (result.saved !== true)
+        throw new Error(
+          "Save could not be confirmed. Refresh before retrying.",
+        );
+      persisted = true;
+      if (result.grant) grantDialog.current?.close();
+      setEndGroup("");
       await load();
       await refresh();
-      if (result.grant) grantDialog.current?.close();
       setMessage(
         result.grant
           ? `Pro access saved for ${result.grant.email} until ${new Date(result.grant.expires_at).toLocaleString()}.`
           : "Access updated. Payment subscriptions were not changed.",
       );
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Update failed.");
+      setMessage(
+        persisted
+          ? "Saved. Reload to see the updated records."
+          : e instanceof Error
+            ? e.message
+            : "Update failed.",
+      );
     } finally {
       setBusy(false);
     }
@@ -128,16 +145,46 @@ export default function OwnerAccess() {
     setPanel(id);
     setMessage("");
   }
-  const filteredMembers = (data?.grants ?? []).filter(
-    (g) =>
-      g.email.toLowerCase().includes(memberSearch.toLowerCase()) &&
-      (memberFilter === "all" ||
-        (g.revoked_at
-          ? "revoked"
-          : Date.parse(g.expires_at) <= Date.now()
-            ? "expired"
-            : "active") === memberFilter),
+  const grants = data?.grants ?? [];
+  const partial =
+    !!data &&
+    (data.grantCount != null
+      ? data.grantCount > grants.length
+      : grants.length >= 100);
+  const now = Date.now();
+  const statusOf = (g: Grant) =>
+    g.revoked_at
+      ? "revoked"
+      : Date.parse(g.expires_at) > now
+        ? "active"
+        : "expired";
+  const active = grants.filter((g) => statusOf(g) === "active");
+  const expiring = active.filter(
+    (g) => Date.parse(g.expires_at) <= now + 7 * 86400000,
   );
+  const search = memberSearch.trim().toLowerCase();
+  const filteredMembers = grants
+    .filter(
+      (g) =>
+        (g.email.toLowerCase().includes(search) ||
+          g.cohort.toLowerCase().includes(search)) &&
+        (memberFilter === "all" ||
+          (memberFilter === "soon"
+            ? expiring.includes(g)
+            : statusOf(g) === memberFilter)),
+    )
+    .sort((left, right) =>
+      memberSort === "email"
+        ? left.email.localeCompare(right.email)
+        : (Date.parse(left.expires_at) - Date.parse(right.expires_at)) *
+          (memberSort === "latest" ? -1 : 1),
+    );
+  function localDate(timestamp: number) {
+    const date = new Date(timestamp);
+    return new Date(timestamp - date.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 16);
+  }
   if (!access.owner)
     return (
       <section className="membership-state">
@@ -154,22 +201,19 @@ export default function OwnerAccess() {
         <div>
           <h1>Admin controls</h1>
           {data && (
-            <p>
-              {
-                data.grants.filter(
-                  (g) => !g.revoked_at && Date.parse(g.expires_at) > Date.now(),
-                ).length
-              }{" "}
-              active Pro grants ·{" "}
-              {
-                data.grants.filter(
-                  (g) =>
-                    !g.revoked_at &&
-                    Date.parse(g.expires_at) > Date.now() &&
-                    Date.parse(g.expires_at) <= Date.now() + 7 * 86400000,
-                ).length
-              }{" "}
-              expiring this week
+            <p className={styles.summary}>
+              <span>
+                <strong>{active.length}</strong> active Pro grants
+              </span>
+              <span>
+                <strong>{expiring.length}</strong> expire in 7 days
+              </span>
+              {partial && (
+                <span>
+                  Latest {grants.length}
+                  {data.grantCount ? ` of ${data.grantCount}` : ""} grants
+                </span>
+              )}
             </p>
           )}
         </div>
@@ -177,6 +221,7 @@ export default function OwnerAccess() {
           Preview access
           <select
             aria-label="Preview access"
+            disabled={busy}
             value={access.preview ?? "owner"}
             onChange={(e) => {
               try {
@@ -249,20 +294,21 @@ export default function OwnerAccess() {
           {message}
         </p>
       )}
+      {panel === "people" && partial && (
+        <p role="status">
+          Quick trials are unavailable while only part of the grant list is
+          loaded. Check existing access before using Grant access.
+        </p>
+      )}
       {panel === "people" && (
         <OwnerAccounts
           grants={data?.grants}
-          busy={busy}
+          busy={busy || partial}
           onGrant={(address) => {
             setEmail(address);
             setCohort("trial");
             setDuration(7);
-            const until = new Date(Date.now() + 7 * 86400000);
-            setExpiry(
-              new Date(until.getTime() - until.getTimezoneOffset() * 60000)
-                .toISOString()
-                .slice(0, 16),
-            );
+            setExpiry(localDate(Date.now() + 7 * 86400000));
             setMessage("");
             grantDialog.current?.showModal();
           }}
@@ -287,8 +333,8 @@ export default function OwnerAccess() {
                 <h2>Feature access</h2>
                 <p>
                   {data.enabled
-                    ? "Free/Pro controls are enabled."
-                    : "Controls are configured but not activated. Set AURYN_ACCESS_ENABLED=true after applying the migration."}
+                    ? "Rules apply to member accounts. The owner keeps full access."
+                    : "Controls are inactive on this deployment."}
                 </p>
               </div>
             </header>
@@ -299,12 +345,15 @@ export default function OwnerAccess() {
               }}
             >
               <div className="owner-field-grid">
-                <div className="admin-plan-defaults">
-                  <strong>Free: 100 companies / month</strong>
-                  <p>
-                    Pro: unlimited company research. Every new account starts on
-                    Free; invitations only grant complimentary Pro.
-                  </p>
+                <div className={styles.allowances}>
+                  <div>
+                    <span>Free · companies per month</span>
+                    <strong>{config.freeResearch}</strong>
+                  </div>
+                  <div>
+                    <span>Pro · company research</span>
+                    <strong>Unlimited</strong>
+                  </div>
                 </div>
                 {(["freeWatchlist", "proWatchlist", "proAi"] as const).map(
                   (k) => (
@@ -323,9 +372,10 @@ export default function OwnerAccess() {
                         min={0}
                         max={1000}
                         required
-                        value={config[k]}
+                        disabled={busy}
+                        value={Number.isFinite(config[k]) ? config[k] : ""}
                         onChange={(e) =>
-                          setConfig({ ...config, [k]: Number(e.target.value) })
+                          setConfig({ ...config, [k]: e.target.valueAsNumber })
                         }
                       />
                     </label>
@@ -336,8 +386,15 @@ export default function OwnerAccess() {
               <div className="owner-feature-grid">
                 {Object.entries(featureNames).map(([key, label]) => (
                   <label key={key}>
-                    <span>{label}</span>
+                    <span>
+                      {label}
+                      {key === "ai" && config.proAi === 0
+                        ? " · 0 requests"
+                        : ""}
+                    </span>
                     <select
+                      disabled={busy}
+                      data-access-rule={config.rules[key as Feature] ?? "pro"}
                       value={config.rules[key as Feature] ?? "pro"}
                       onChange={(e) =>
                         setConfig({
@@ -349,9 +406,15 @@ export default function OwnerAccess() {
                         })
                       }
                     >
-                      <option value="free">Everyone</option>
-                      <option value="pro">Pro</option>
-                      <option value="beta">Complimentary members</option>
+                      {key !== "ai" ? (
+                        <option value="free">Everyone</option>
+                      ) : config.rules.ai === "free" ? (
+                        <option value="free" disabled>
+                          Pro quota only
+                        </option>
+                      ) : null}
+                      <option value="pro">All Pro</option>
+                      <option value="beta">Complimentary only</option>
                       <option value="off">Off</option>
                     </select>
                   </label>
@@ -369,12 +432,15 @@ export default function OwnerAccess() {
           >
             <header className={styles.sectionHeading}>
               <div>
-                <h2>Members</h2>
-                <p>Complimentary Pro access</p>
+                <h2>Complimentary Pro</h2>
+                <p role="status">
+                  {filteredMembers.length} of {grants.length} grants shown
+                </p>
               </div>
               <button
                 type="button"
                 className="button primary"
+                disabled={busy}
                 onClick={() => {
                   setEmail("");
                   setCohort("friends");
@@ -389,6 +455,12 @@ export default function OwnerAccess() {
               </button>
             </header>
 
+            {partial && (
+              <p role="status">
+                Counts and filters cover the {grants.length} most recently
+                updated grants. Ending group access affects the entire group.
+              </p>
+            )}
             <div className="admin-member-tools">
               <label>
                 Find a member
@@ -396,7 +468,7 @@ export default function OwnerAccess() {
                   type="search"
                   value={memberSearch}
                   onChange={(e) => setMemberSearch(e.target.value)}
-                  placeholder="Search email"
+                  placeholder="Email or group"
                 />
               </label>
               <label>
@@ -406,9 +478,21 @@ export default function OwnerAccess() {
                   onChange={(e) => setMemberFilter(e.target.value)}
                 >
                   <option value="active">Active</option>
+                  <option value="soon">Ends ≤7d</option>
                   <option value="expired">Expired</option>
                   <option value="revoked">Revoked</option>
-                  <option value="all">All members</option>
+                  <option value="all">All grants</option>
+                </select>
+              </label>
+              <label>
+                Sort by
+                <select
+                  value={memberSort}
+                  onChange={(e) => setMemberSort(e.target.value)}
+                >
+                  <option value="expiry">Ending first</option>
+                  <option value="latest">Ending last</option>
+                  <option value="email">Email A–Z</option>
                 </select>
               </label>
             </div>
@@ -426,10 +510,10 @@ export default function OwnerAccess() {
                   </caption>
                   <thead>
                     <tr>
-                      <th>Member</th>
-                      <th>Group</th>
-                      <th>Access</th>
-                      <th>Actions</th>
+                      <th scope="col">Member</th>
+                      <th scope="col">Group</th>
+                      <th scope="col">Access · local time</th>
+                      <th scope="col">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -440,12 +524,30 @@ export default function OwnerAccess() {
                         </td>
                         <td data-label="Group">{g.cohort}</td>
                         <td data-label="Access">
+                          <span
+                            className={styles.grantStatus}
+                            data-status={statusOf(g)}
+                          >
+                            {statusOf(g) === "active"
+                              ? "Active"
+                              : g.revoked_at
+                                ? "Revoked"
+                                : "Expired"}
+                          </span>
                           <small>
                             {g.revoked_at
-                              ? "Revoked"
-                              : Date.parse(g.expires_at) < Date.now()
-                                ? "Expired"
-                                : `Until ${new Date(g.expires_at).toLocaleString()} · ${Math.max(0, Math.ceil((Date.parse(g.expires_at) - Date.now()) / 86400000))} days left`}
+                              ? "Ended"
+                              : statusOf(g) === "active"
+                                ? "Until"
+                                : "Expired on"}{" "}
+                            <time dateTime={g.revoked_at ?? g.expires_at}>
+                              {new Date(
+                                g.revoked_at ?? g.expires_at,
+                              ).toLocaleString(undefined, {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                              })}
+                            </time>
                           </small>
                         </td>
                         <td
@@ -459,18 +561,11 @@ export default function OwnerAccess() {
                             onClick={() => {
                               setEmail(g.email);
                               setCohort(g.cohort);
-                              setExpiry(
-                                new Date(
-                                  Math.max(
-                                    Date.now(),
-                                    Date.parse(g.expires_at),
-                                  ) +
-                                    30 * 86400000 -
-                                    new Date().getTimezoneOffset() * 60000,
-                                )
-                                  .toISOString()
-                                  .slice(0, 16),
-                              );
+                              const start =
+                                statusOf(g) === "active"
+                                  ? Date.parse(g.expires_at)
+                                  : Date.now();
+                              setExpiry(localDate(start + 30 * 86400000));
                               setDuration(null);
                               setMessage(
                                 `Review the new date for ${g.email}, then give access to save.`,
@@ -482,13 +577,18 @@ export default function OwnerAccess() {
                           </button>
                           <button
                             className="button"
-                            disabled={busy || !!g.revoked_at}
-                            onClick={() =>
-                              void save({
-                                action: "revoke",
-                                userId: g.user_id,
-                              })
-                            }
+                            disabled={busy || statusOf(g) !== "active"}
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  `End complimentary Pro for ${g.email}? Paid subscriptions stay active.`,
+                                )
+                              )
+                                void save({
+                                  action: "revoke",
+                                  userId: g.user_id,
+                                });
+                            }}
                           >
                             Revoke
                           </button>
@@ -508,21 +608,25 @@ export default function OwnerAccess() {
               <label>
                 Group name
                 <input
-                  value={cohort}
-                  onChange={(e) => setCohort(e.target.value)}
+                  value={endGroup}
+                  autoComplete="off"
+                  onChange={(e) => setEndGroup(e.target.value)}
                   maxLength={40}
                 />
               </label>
               <button
                 className="button"
-                disabled={busy || !cohort.trim()}
+                disabled={busy || !endGroup.trim()}
                 onClick={() => {
                   if (
                     window.confirm(
-                      `Revoke complimentary access for group “${cohort}”?`,
+                      `Revoke complimentary access for all members of group “${endGroup.trim()}”?`,
                     )
                   )
-                    void save({ action: "revoke-cohort", cohort });
+                    void save({
+                      action: "revoke-cohort",
+                      cohort: endGroup.trim(),
+                    });
                 }}
               >
                 Revoke this group
@@ -622,12 +726,7 @@ export default function OwnerAccess() {
               onClick={() => {
                 setDuration(days);
                 setMessage("");
-                const d = new Date(Date.now() + days * 86400000);
-                setExpiry(
-                  new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-                    .toISOString()
-                    .slice(0, 16),
-                );
+                setExpiry(localDate(Date.now() + days * 86400000));
               }}
             >
               {days} days
@@ -638,11 +737,25 @@ export default function OwnerAccess() {
           className="owner-grant-form"
           onSubmit={(e) => {
             e.preventDefault();
+            const end = Date.parse(expiry);
+            if (
+              !Number.isFinite(end) ||
+              end <= Date.now() ||
+              end > Date.now() + 366 * 86400000 ||
+              localDate(end) !== expiry.slice(0, 16)
+            ) {
+              setMessage("Choose a valid local time within the next year.");
+              return;
+            }
+            if (!cohort.trim()) {
+              setMessage("Enter a group name.");
+              return;
+            }
             void save({
               action: "grant",
-              email,
-              expiresAt: new Date(expiry).toISOString(),
-              cohort,
+              email: email.trim(),
+              expiresAt: new Date(end).toISOString(),
+              cohort: cohort.trim(),
             });
           }}
         >

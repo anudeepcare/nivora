@@ -34,10 +34,14 @@ export const defaultAccessConfig: AccessConfig = {
   proAi: 10,
   rules: { overview: "free", news: "free", home: "free" },
 };
+function plainObject(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
 export function cleanAccessConfig(value: unknown): AccessConfig {
-  if (!value || typeof value !== "object" || Array.isArray(value))
-    throw Error("Invalid access settings.");
-  const v = value as Record<string, unknown>;
+  if (!plainObject(value)) throw Error("Invalid access settings.");
+  const v = value;
   const allowed = [
     "mode",
     "freeResearch",
@@ -78,12 +82,12 @@ export function cleanAccessConfig(value: unknown): AccessConfig {
     }
   }
   if (v.rules !== undefined) {
-    if (!v.rules || typeof v.rules !== "object" || Array.isArray(v.rules))
-      throw Error("Invalid feature rules.");
+    if (!plainObject(v.rules)) throw Error("Invalid feature rules.");
     for (const [k, r] of Object.entries(v.rules)) {
       if (
         !Object.hasOwn(featureNames, k) ||
-        !["free", "pro", "beta", "off"].includes(String(r))
+        typeof r !== "string" ||
+        !["free", "pro", "beta", "off"].includes(r)
       )
         throw Error("Invalid feature rule.");
       result.rules[k as Feature] = r as Rule;
@@ -94,6 +98,23 @@ export function cleanAccessConfig(value: unknown): AccessConfig {
   result.freeResearch = 100;
   result.proResearch = -1;
   return result;
+}
+// Postgres returns timestamps with offsets. Accept legacy date-only records as
+// UTC midnight but never let Date.parse silently roll an invalid day forward.
+export function accessTime(value: unknown, allowDateOnly = true) {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d\d-\d\d(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/.test(
+      value,
+    ) ||
+    (!allowDateOnly && value.length === 10)
+  )
+    return NaN;
+  const day = value.slice(0, 10),
+    date = new Date(day);
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(day)
+    ? Date.parse(value)
+    : NaN;
 }
 type Input = {
   enabled: boolean;
@@ -106,31 +127,41 @@ type Input = {
   subscription?: { status: string; paidUntil: string } | null;
 };
 export function resolveAccess(i: Input) {
+  if (
+    typeof i.owner !== "boolean" ||
+    typeof i.enabled !== "boolean" ||
+    typeof i.licensed !== "boolean"
+  )
+    throw Error("Invalid access context.");
   const config = cleanAccessConfig(i.config ?? {}),
-    now = Date.parse(i.now);
+    now = accessTime(i.now);
+  const preview =
+    i.owner && (i.preview === "free" || i.preview === "pro") ? i.preview : null;
   const beta =
-    !!i.grant && !i.grant.revoked && Date.parse(i.grant.expiresAt) > now;
+    !preview &&
+    !!i.grant &&
+    (i.grant.revoked === undefined || i.grant.revoked === false) &&
+    accessTime(i.grant.expiresAt) > now;
   const paid =
+    !preview &&
     !!i.subscription &&
     ["active", "trialing", "past_due"].includes(i.subscription.status) &&
-    Date.parse(i.subscription.paidUntil) > now;
-  const preview =
-    i.owner && ["free", "pro"].includes(i.preview ?? "")
-      ? (i.preview as "free" | "pro")
-      : null;
+    accessTime(i.subscription.paidUntil) > now;
   const plan =
     preview ?? (!i.enabled || i.owner || beta || paid ? "pro" : "free");
   const admitted = true;
   const features = Object.fromEntries(
     (Object.keys(featureNames) as Feature[]).map((k) => {
       const rule = config.rules[k] ?? "pro";
+      const quotaAvailable = k !== "ai" || (plan === "pro" && config.proAi > 0);
       return [
         k,
-        !i.enabled ||
+        (!i.enabled && !preview) ||
           (i.owner && !preview) ||
-          rule === "free" ||
-          (rule === "pro" && plan === "pro") ||
-          (rule === "beta" && beta),
+          (quotaAvailable &&
+            (rule === "free" ||
+              (rule === "pro" && plan === "pro") ||
+              (rule === "beta" && beta))),
       ];
     }),
   ) as Record<Feature, boolean>;
@@ -152,6 +183,12 @@ export function resolveAccess(i: Input) {
               ? "personal"
               : "free",
     features,
+    proFeatures: (Object.keys(featureNames) as Feature[]).filter(
+      (key) =>
+        ((config.rules[key] ?? "pro") === "pro" ||
+          (key === "ai" && config.rules.ai === "free")) &&
+        (key !== "ai" || config.proAi > 0),
+    ),
     limits: {
       research: plan === "pro" ? config.proResearch : config.freeResearch,
       watchlist: plan === "pro" ? config.proWatchlist : config.freeWatchlist,
@@ -165,7 +202,7 @@ export function resolveAccess(i: Input) {
 export type Access = ReturnType<typeof resolveAccess>;
 /** Never return locked raw evidence in an otherwise cached full research payload. */
 export function projectResearch<T extends Research>(r: T, a: Access): T {
-  if (!a.enabled || (a.owner && !a.preview)) return r;
+  if ((!a.enabled || a.owner) && !a.preview) return r;
   const rich =
     a.features.overview ||
     a.features.business ||
@@ -192,6 +229,12 @@ export function projectResearch<T extends Research>(r: T, a: Access): T {
       ? {
           ...e,
           highlights: rich ? e.highlights : {},
+          trailingEps: rich ? e.trailingEps : undefined,
+          reportedShareObservation: rich
+            ? e.reportedShareObservation
+            : undefined,
+          listingObservations: rich ? e.listingObservations : undefined,
+          estimateObservation: rich ? e.estimateObservation : undefined,
           multiples: rich ? e.multiples : {},
           consensus: analyst
             ? e.consensus
