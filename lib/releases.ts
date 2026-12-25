@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.1.0-rc.1";
+export const APP_VERSION = "1.1.0-rc.2";
 export type Release = {
   version: string;
   date: string;
@@ -9,7 +9,7 @@ export type Release = {
 export const releases: Release[] = [
   {
     version: APP_VERSION,
-    date: "2026-12-13",
+    date: "2026-12-24",
     status: "candidate",
     title: "From a daily alert to the full picture",
     groups: {

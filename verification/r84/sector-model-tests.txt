@@ -1,0 +1,23 @@
+✔ a profitable sequence uses post-report closes and discloses actual P/E observation dates (92.445909ms)
+✔ loss and rebound do not reuse pre-loss P/E to qualify earnings (134.349773ms)
+✔ reported losses, invalid ranges and contradictory fiscal labels never become fabricated positive cases (347.163545ms)
+✔ a later profitable year cannot silently replace a nearer loss year (88.289223ms)
+✔ P/E observations cannot count the same report price four times (53.531575ms)
+✔ an explicit EPS loss cannot be replaced with positive net income per share (1.385735ms)
+✔ pre-split estimates and pre-split share denominators cannot value post-split stock (89.986318ms)
+✔ post-split targets retain their values but never compare against a pre-split close or quote (63.197835ms)
+✔ a split-day close remains comparable and a later quote cannot replace it (32.04224ms)
+✔ a very high earnings-based fair value is traceable, uncapped and independent of analyst targets (44.534398ms)
+✔ a conflicting nearer year cannot silently shift earnings to the next year's multiple (12.309397ms)
+✔ the same extreme base check covers both projection types without capping genuine 100% moves (0.334273ms)
+✔ automatic long-horizon earnings stress cannot turn a near-zero EPS denominator into a headline (31.840116ms)
+✔ R83 uses the nearest fiscal year 90–179 days away and does not skip a loss (31.071418ms)
+✔ R84 financial sector earnings cases never use consolidated cash flow or qualify as a high-confidence valuation (152.615953ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2994.218455

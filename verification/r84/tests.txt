@@ -1,0 +1,10 @@
+npm run verify: exit 0
+Data audit, ESLint, format check, typecheck, production build passed.
+3,251 tests passed; 0 failed.
+80 static pages. Next.js ESLint plugin warning (non-fatal); independent ESLint command passed.
+106/106 populated isolated Overview and Valuation renders.
+53/53 cross-platform shared calculation parity.
+Native CheckModels.cjs passed; Xcode/physical devices not available.
+160/160 local route checks (40 paths, 4 widths).
+Mobile interaction suite: exit 0; holding cards, sorting, dialogs, quote range and nav separation, 9 research tabs, focus return.
+Full native JSON entrypoint: 53/53 scenario values and display basis, zero reported model problems.

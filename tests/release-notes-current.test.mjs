@@ -5,7 +5,7 @@ import fs from "node:fs";
 test("Current concise notes remain a review candidate, not a live announcement", () => {
   const r = releases[0];
   assert.equal(r.version, APP_VERSION);
-  assert.equal(r.date, "2026-12-13");
+  assert.equal(r.date, "2026-12-24");
   assert.equal(r.status, "candidate");
   assert.equal(latestPublished(), null);
   assert.ok(r.groups["Still being verified"]);

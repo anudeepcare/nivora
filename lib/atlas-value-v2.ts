@@ -329,6 +329,13 @@ function computeAtlasV2(r: Research) {
     sector: r.evidence?.profile?.sector ?? r.company.sector,
     industry: r.evidence?.profile?.industry,
   });
+  const sectorEarnings = [
+    "financial",
+    "insurance",
+    "specialized-financial",
+  ].includes(coverage.family);
+  const eligibleEarnings =
+    coverage.family === "operating-company" || sectorEarnings;
   const methods: Method[] = [];
   const reasons: string[] = [];
   let concentratedEarnings = false;
@@ -372,6 +379,7 @@ function computeAtlasV2(r: Research) {
       status:
         cases && price
           ? dislocated ||
+            (sectorEarnings && !!earnings) ||
             concentratedEarnings ||
             extrapolatedEarnings ||
             outsideAtlasRange(cases[1], price)
@@ -576,7 +584,7 @@ function computeAtlasV2(r: Research) {
     forecast &&
     (!fiscal ||
       Math.abs(Number(fiscal[1]) - Number(forecast.date.slice(0, 4))) <= 1);
-  if (forecast && coverage.family === "operating-company") {
+  if (forecast && eligibleEarnings) {
     if (!validRange)
       reasons.push(
         "The nearest annual earnings range includes a loss or inconsistent estimates.",
@@ -591,7 +599,7 @@ function computeAtlasV2(r: Research) {
       );
   }
   if (
-    coverage.family === "operating-company" &&
+    eligibleEarnings &&
     !r.company.foreignListing &&
     // Alternate annual EPS lacks a comparable accounting-basis tag. Keep
     // those estimates for conditional cases, outside the entry decision.
@@ -639,13 +647,18 @@ function computeAtlasV2(r: Research) {
       (forecast.eps * pe[1]) / 1.1 ** years,
       (high * pe[2]) / 1.09 ** years,
     ];
-    if (ordered(values))
+    if (ordered(values)) {
+      if (sectorEarnings)
+        reasons.push(
+          "Sector earnings sensitivity: capital, credit and reserve requirements are not modeled; not an entry valuation. Consolidated cash flow is excluded.",
+        );
       methods.push({
         name: "Earnings model",
         values,
         basis: "present-value",
         inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Missing bounds use stress assumptions (" + stresses.join(", ") + ")." : ""} Applies the 25th, 50th and 75th ${regime.weighted ? "earnings-regime weighted" : "unweighted"} percentiles of ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}) to forecast EPS. ${regime.weighted ? "Reported EPS similarity weights; effective sample " + regime.effectiveSampleSize.toFixed(1) + ". " : ""}Trailing P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
       });
+    }
   }
   if (integrity.conflicts.some((key) => key.endsWith("|" + p.currency)))
     reasons.push(

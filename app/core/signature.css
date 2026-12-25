@@ -1608,3 +1608,75 @@ html[data-theme="dark"]
     }
   }
 }
+
+/* R84: destination hierarchy is a filled, stable surface. No transient edge
+   marks on hover/selection. Data toggles retain the quieter prism wash. */
+#auryn-app .product[data-shell][data-edition][data-rail] main#content {
+  &
+    :is(
+      nav[data-research-nav="primary"],
+      .brief-switch,
+      .studio-tabs,
+      .portfolio-view-tabs
+    )
+    > :is(button, a):is(
+      [aria-current="page"],
+      [aria-pressed="true"],
+      [aria-selected="true"],
+      .active
+    ) {
+    background: var(--signature-action) !important;
+    color: white !important;
+    & > svg {
+      color: white !important;
+    }
+  }
+  &
+    :is(
+      [data-research-nav],
+      .auryn-view-tabs,
+      .auryn-detail-tabs,
+      .brief-switch,
+      .studio-tabs,
+      .portfolio-view-tabs
+    )
+    > :is(button, a)::after {
+    content: none !important;
+  }
+  & :is(td, th)[data-numeric="true"] {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  @media (max-width: 767px) {
+    & nav[data-research-nav="primary"] {
+      isolation: isolate;
+      margin-block-end: 16px !important;
+    }
+    &
+      :is([data-research-nav="detail"], [data-research-nav="secondary"])
+      > button {
+      min-height: 44px;
+    }
+  }
+}
+@media (forced-colors: active) {
+  #auryn-app
+    .product[data-shell][data-edition][data-rail]
+    main#content
+    :is(
+      nav[data-research-nav="primary"],
+      .brief-switch,
+      .studio-tabs,
+      .portfolio-view-tabs
+    )
+    > :is(button, a):is(
+      [aria-current="page"],
+      [aria-pressed="true"],
+      [aria-selected="true"],
+      .active
+    ) {
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+}

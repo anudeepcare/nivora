@@ -283,3 +283,23 @@ test("R83 uses the nearest fiscal year 90–179 days away and does not skip a lo
   Object.assign(loss.evidence.estimates[0], { eps: -1, epsLow: -2, epsHigh: 1 });
   assert.equal(atlasV2(loss).cases, null);
 });
+
+test("R84 financial sector earnings cases never use consolidated cash flow or qualify as a high-confidence valuation", () => {
+  for (const profile of [
+    {sector:"Financial Services",industry:"Banks - Diversified"},
+    {sector:"Healthcare",industry:"Healthcare Plans"},
+    {sector:"Financial Services",industry:"Capital Markets"},
+  ]) {
+    const r=sample();
+    r.evidence.profile=profile;
+    const m=atlasV2(r);
+    assert.equal(m.methods.length,1);
+    assert.equal(m.primaryMethod,"Earnings model");
+    assert.equal(m.status,"High sensitivity");
+    assert.match(m.reasons.join(" "),/capital, credit and reserve/);
+    assert.ok(m.cases[0]<m.cases[2]);
+    const missing=structuredClone(r);
+    missing.evidence.estimates=[];
+    assert.equal(atlasV2(missing).cases,null);
+  }
+});

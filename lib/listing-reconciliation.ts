@@ -38,14 +38,13 @@ export function listingReconciliation(r: Research): {
     const proxy =
       reported?.sourceField ===
       "outstandingShares.quarterly.weightedDilutedProxy";
-    const sourceValid = (() => {
-      try {
-        const u = new URL(reported?.sourceUrl ?? "");
-        return u.protocol === "https:" && !u.username && !u.password;
-      } catch {
-        return false;
-      }
-    })();
+    // Shared by the browser and native JavaScriptCore (no WHATWG URL global).
+    // Accept a conservative absolute HTTPS hostname; reject userinfo, escaped
+    // authority, whitespace, backslashes and non-HTTPS schemes.
+    const sourceValid =
+      /^https:\/\/[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::[0-9]{1,5})?(?:[/?#][^\s\\]*)?$/i.test(
+        reported?.sourceUrl ?? "",
+      );
     if (
       reported &&
       reported.securityType === "ordinary-common" &&
