@@ -1,0 +1,82 @@
+{
+  "baseline": {
+    "unit": "USD",
+    "coverage": "Latest quarter per listing with aligned USD trailing EPS period anchors, dates within 14 days, matching issuer and available dated statements. No older-quarter substitution.",
+    "comparison": "Signed amounts. Exact and withinTolerance are disjoint. Absolute difference up to the larger of 1,000,000 USD and 1% of the larger absolute amount qualifies. FCF compares EODHD operating cash less absolute capex on the same filing with SentiSense freeCashFlow.",
+    "limitations": "Agreement between two feeds does not establish accuracy or independent provenance. Definitions can differ. Missing values are excluded from comparisons.",
+    "listings": 664,
+    "excluded": {
+      "noAlignedTrailingAnchor": 69,
+      "missingPacketOrPeriod": 85,
+      "currency": 5
+    },
+    "eligible": 505,
+    "identicalPeriodDates": 438,
+    "withAnyComparison": 505,
+    "withAllFiveComparisons": 407,
+    "withAnyException": 13,
+    "metrics": {
+      "revenue": {
+        "compared": 505,
+        "exact": 502,
+        "withinTolerance": 1,
+        "exception": 2,
+        "missingEodhd": 0,
+        "missingSentiSense": 0,
+        "missingBoth": 0
+      },
+      "operatingIncome": {
+        "compared": 410,
+        "exact": 403,
+        "withinTolerance": 0,
+        "exception": 7,
+        "missingEodhd": 0,
+        "missingSentiSense": 95,
+        "missingBoth": 0
+      },
+      "netIncome": {
+        "compared": 505,
+        "exact": 504,
+        "withinTolerance": 0,
+        "exception": 1,
+        "missingEodhd": 0,
+        "missingSentiSense": 0,
+        "missingBoth": 0
+      },
+      "operatingCashFlow": {
+        "compared": 502,
+        "exact": 500,
+        "withinTolerance": 2,
+        "exception": 0,
+        "missingEodhd": 1,
+        "missingSentiSense": 0,
+        "missingBoth": 2
+      },
+      "freeCashFlow": {
+        "compared": 502,
+        "exact": 494,
+        "withinTolerance": 2,
+        "exception": 6,
+        "missingEodhd": 1,
+        "missingSentiSense": 0,
+        "missingBoth": 2
+      }
+    },
+    "allFields": {
+      "compared": 2424,
+      "exact": 2403,
+      "withinTolerance": 5,
+      "exception": 16,
+      "missingEodhd": 2,
+      "missingSentiSense": 95,
+      "missingBoth": 4
+    }
+  },
+  "selected": {
+    "compared": 2424,
+    "exact": 2414,
+    "withinTolerance": 5,
+    "exception": 5
+  },
+  "qualification": "Post-selection counts include direct substitution from the comparison source. Never interpret them as independent validation or as fair-value accuracy."
+}

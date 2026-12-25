@@ -13,9 +13,9 @@ export const releases: Release[] = [
     status: "candidate",
     title: "From a daily alert to the full picture",
     groups: {
-      "R86.8 · Market expectations": [
-        "Open Atlas details to see the growth or return on equity implied by the price when the inputs support it.",
-        "Check how stock awards affect cash flow and whether earnings are newer than the cash statement.",
+      "R86.9 · Sources and assumptions": [
+        "Ask AURYN can check recent company headlines and SEC filing records for one question. Open the dated links to review the sources.",
+        "Review statement differences in Financials. See how dividend payments, the timing of cash flow and forward sales affect Atlas.",
       ],
       "Research and accounts": [
         "Monthly plans combine fractional lots before rounding. Switching accounts clears prior results and separates saved comparisons.",

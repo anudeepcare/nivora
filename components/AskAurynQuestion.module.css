@@ -445,3 +445,84 @@
 .ask form[hidden] {
   display: none;
 }
+.webChoice,
+.context {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.ask .webChoice button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  justify-self: start;
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--card);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+}
+.ask .webChoice button[aria-pressed="true"] {
+  color: var(--blue);
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 8%, var(--card));
+}
+.webChoice button span {
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 12px;
+}
+.context {
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.ask .context > a {
+  display: grid;
+  gap: 3px;
+  color: var(--blue);
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  min-height: 44px;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ask .context > a:hover span,
+  .ask .cite:hover {
+    text-decoration: underline;
+  }
+}
+.ask .cite {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  margin-inline-end: 6px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
+  gap: 8px;
+  margin: 4px 0 0;
+}
+.cards > div {
+  padding: 12px;
+  background: color-mix(in srgb, var(--blue) 6%, var(--card));
+  border-radius: 14px;
+}
+.cards dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.cards dd {
+  margin: 4px 0;
+  font-weight: 650;
+  color: var(--ink);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}

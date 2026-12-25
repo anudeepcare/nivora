@@ -738,6 +738,7 @@ export async function research(
             : targetData;
         if (next.evidence && next.evidence !== output.evidence) {
           output.evidence = next.evidence;
+          output.facts = next.facts;
           output.retrievedAt = retrievedAt;
         }
       }

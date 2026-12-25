@@ -3,12 +3,72 @@ import businessLayout from "./FinancialPicture.module.css";
 import MarketCapHistory from "./MarketCapHistory";
 import layout from "./ResearchMetrics.module.css";
 import { useMemo, useState } from "react";
+import type { StatementReview } from "@/lib/statement-review";
 import type { Research } from "@/lib/types";
 import { researchPeriods, type FinancialScope } from "@/lib/financial-catalog";
 import { amount, percent, dateLabel } from "@/lib/format";
 import FinancialDetailTable from "./FinancialDetailTable";
 import FinancialExplorer from "./FinancialExplorer";
 import { Help, DataStamp, Empty } from "./Ui";
+
+function QuarterlySourceReview({ review }: { review: StatementReview }) {
+  if (!review.differences.length) return null;
+  const names = {
+    revenue: "Revenue",
+    operatingIncome: "Operating income",
+    netIncome: "Net income",
+    operatingCashFlow: "Operating cash flow",
+    freeCashFlow: "Free cash flow",
+  };
+  const decisions = {
+    reported: "Uses SentiSense",
+    "cash-proxy": "Uses the SentiSense cash estimate",
+    separate: "Keeps the EODHD basis",
+    review: "Keeps EODHD pending review",
+  };
+  return (
+    <Help label="Quarterly source differences">
+      <p>
+        Latest comparable quarter · USD. These amounts are for one quarter, even
+        when viewing annual or trailing results.
+      </p>
+      {review.differences.map((d) => {
+        const cash = d.metric === "freeCashFlow";
+        const bank = d.metric === "revenue" && d.resolution === "separate";
+        return (
+          <section key={d.metric} aria-label={names[d.metric]}>
+            <h3>{names[d.metric]}</h3>
+            <p>
+              EODHD · {dateLabel(review.period)}
+              <br />
+              <strong>{amount(d.original)}</strong> ·{" "}
+              {cash
+                ? "Operating cash less capital spending"
+                : bank
+                  ? "Revenue after costs"
+                  : "Normalized statement"}
+            </p>
+            <p>
+              SentiSense · {dateLabel(review.reportedPeriod)}
+              <br />
+              <strong>{amount(d.alternative)}</strong> ·{" "}
+              {cash
+                ? "Provider free cash flow"
+                : bank
+                  ? "Gross revenue"
+                  : "Quarterly statement"}
+            </p>
+            <p>
+              <strong>{decisions[d.resolution]}</strong>
+              <br />
+              {d.reason}
+            </p>
+          </section>
+        );
+      })}
+    </Help>
+  );
+}
 
 export default function FinancialPicture({
   research: r,
@@ -25,13 +85,13 @@ export default function FinancialPicture({
     "SBC / revenue":
       "Stock-based employee compensation as a percentage of revenue. It is non-cash but may dilute shareholders.",
     "Cash after capex":
-      "Operating cash flow less reported capital expenditure. This is not cash available to shareholders after all financing needs.",
+      "Operating cash flow less capital spending. When spending is inferred, the source comparison explains the estimate.",
     "Cash after capex / revenue":
-      "Cash after reported capital expenditure divided by revenue for the same period.",
+      "Cash after capital expenditure divided by revenue for the same period.",
     "Operating cash flow":
       "Cash generated or used by operating activities, including working-capital changes.",
     "Capital expenditure":
-      "Reported spending on capital assets. Accounting treatment can vary by company.",
+      "Spending on capital assets. The quarterly source comparison identifies inferred amounts when available.",
     "Net debt":
       "Reported debt less cash. A negative value indicates more cash than debt under this definition.",
     "Current ratio":
@@ -157,7 +217,7 @@ export default function FinancialPicture({
     if (label === "Cash-flow margin")
       return value < 0
         ? "Investment and operating cash needs exceeded operating cash generation."
-        : "Cash remaining after reported capital expenditure, before financing.";
+        : "Cash remaining after capital expenditure, before financing.";
     if (label === "Current ratio")
       return value >= 1
         ? "Current assets exceed current liabilities; timing and asset quality still matter."
@@ -215,7 +275,15 @@ export default function FinancialPicture({
       <div data-atlas="business">
         <header className="section-head">
           <div>
-            <h2>Business performance</h2>
+            <h2>
+              Business performance
+              {r.evidence?.statementReview && (
+                <>
+                  {" "}
+                  <QuarterlySourceReview review={r.evidence.statementReview} />
+                </>
+              )}
+            </h2>
             <p>
               {p
                 ? `${dateLabel(p.end)} · ${p.currency}`

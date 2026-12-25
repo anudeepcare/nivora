@@ -1,0 +1,310 @@
+{
+  "strict": [
+    {
+      "model": "feed",
+      "mean": 28.12773522273064,
+      "median": 20.895786029229313,
+      "closer": 47,
+      "wider": 24
+    },
+    {
+      "model": "timing",
+      "mean": 27.832114859625467,
+      "median": 21.320308193619375,
+      "closer": 25,
+      "wider": 10
+    },
+    {
+      "model": "sales",
+      "mean": 27.825292223220917,
+      "median": 22.060168060214448,
+      "closer": 13,
+      "wider": 11
+    },
+    {
+      "model": "book",
+      "mean": 27.662596021125367,
+      "median": 21.521421397155727,
+      "closer": 1,
+      "wider": 2
+    },
+    {
+      "model": "dps",
+      "mean": 27.781520687510422,
+      "median": 21.089313129132847,
+      "closer": 32,
+      "wider": 15
+    },
+    {
+      "model": "raw",
+      "mean": 27.63712929580211,
+      "median": 21.521421397155727,
+      "closer": 0,
+      "wider": 0
+    }
+  ],
+  "dated": [
+    {
+      "model": "feed",
+      "mean": 25.977297587970284,
+      "median": 21.086736441038347,
+      "closer": 84,
+      "wider": 51
+    },
+    {
+      "model": "timing",
+      "mean": 25.825452825729457,
+      "median": 21.206793132215402,
+      "closer": 47,
+      "wider": 21
+    },
+    {
+      "model": "sales",
+      "mean": 25.65621166188718,
+      "median": 21.10185593583824,
+      "closer": 24,
+      "wider": 34
+    },
+    {
+      "model": "book",
+      "mean": 25.720360774515054,
+      "median": 21.10185593583824,
+      "closer": 2,
+      "wider": 3
+    },
+    {
+      "model": "dps",
+      "mean": 25.898631670593403,
+      "median": 21.060046963016575,
+      "closer": 61,
+      "wider": 30
+    },
+    {
+      "model": "raw",
+      "mean": 25.697172053292856,
+      "median": 21.10185593583824,
+      "closer": 0,
+      "wider": 0
+    }
+  ],
+  "match": [
+    {
+      "model": "feed",
+      "mean": 23.5813420886531,
+      "median": 20.098690008159593,
+      "closer": 86,
+      "wider": 47
+    },
+    {
+      "model": "timing",
+      "mean": 23.446403952068284,
+      "median": 19.675795906913173,
+      "closer": 49,
+      "wider": 19
+    },
+    {
+      "model": "sales",
+      "mean": 23.21998214893072,
+      "median": 18.784671987744936,
+      "closer": 25,
+      "wider": 34
+    },
+    {
+      "model": "book",
+      "mean": 23.33001395122803,
+      "median": 18.85118531666882,
+      "closer": 1,
+      "wider": 2
+    },
+    {
+      "model": "dps",
+      "mean": 23.528607674421796,
+      "median": 19.27200139015015,
+      "closer": 63,
+      "wider": 26
+    },
+    {
+      "model": "raw",
+      "mean": 23.27961161986505,
+      "median": 18.85118531666882,
+      "closer": 0,
+      "wider": 0
+    }
+  ],
+  "six": [
+    {
+      "model": "feed",
+      "mean": 21.251869309153825,
+      "median": 18.671905364162242,
+      "closer": 12,
+      "wider": 10
+    },
+    {
+      "model": "timing",
+      "mean": 21.197834397019903,
+      "median": 19.853227450510346,
+      "closer": 7,
+      "wider": 5
+    },
+    {
+      "model": "sales",
+      "mean": 21.484310286530977,
+      "median": 21.30071409156119,
+      "closer": 4,
+      "wider": 4
+    },
+    {
+      "model": "book",
+      "mean": 21.37600130007971,
+      "median": 21.30071409156119,
+      "closer": 0,
+      "wider": 0
+    },
+    {
+      "model": "dps",
+      "mean": 21.360822306206916,
+      "median": 21.016330427731894,
+      "closer": 7,
+      "wider": 5
+    },
+    {
+      "model": "raw",
+      "mean": 21.37600130007971,
+      "median": 21.30071409156119,
+      "closer": 0,
+      "wider": 0
+    }
+  ],
+  "broad": [
+    {
+      "model": "feed",
+      "mean": 23.729807691808993,
+      "median": 19.07611945291019,
+      "closer": 80,
+      "wider": 58
+    },
+    {
+      "model": "timing",
+      "mean": 23.689602918544427,
+      "median": 19.0776139956111,
+      "closer": 50,
+      "wider": 20
+    },
+    {
+      "model": "sales",
+      "mean": 23.38776003296378,
+      "median": 18.52593383942032,
+      "closer": 25,
+      "wider": 37
+    },
+    {
+      "model": "book",
+      "mean": 23.570163410400017,
+      "median": 18.783937757001578,
+      "closer": 2,
+      "wider": 3
+    },
+    {
+      "model": "dps",
+      "mean": 23.72070138468665,
+      "median": 18.908233804978302,
+      "closer": 57,
+      "wider": 36
+    },
+    {
+      "model": "raw",
+      "mean": 23.516547751538216,
+      "median": 18.783937757001578,
+      "closer": 0,
+      "wider": 0
+    }
+  ],
+  "robust": [
+    {
+      "model": "feed",
+      "mean": 26.067706879722536,
+      "median": 21.044504218595648,
+      "closer": 83,
+      "wider": 49
+    },
+    {
+      "model": "timing",
+      "mean": 25.881632309421406,
+      "median": 21.044504218595648,
+      "closer": 45,
+      "wider": 21
+    },
+    {
+      "model": "sales",
+      "mean": 25.75324518392061,
+      "median": 21.044504218595648,
+      "closer": 24,
+      "wider": 32
+    },
+    {
+      "model": "book",
+      "mean": 25.7894911149105,
+      "median": 21.044504218595648,
+      "closer": 2,
+      "wider": 3
+    },
+    {
+      "model": "dps",
+      "mean": 25.97410059978506,
+      "median": 20.97505078144203,
+      "closer": 61,
+      "wider": 29
+    },
+    {
+      "model": "raw",
+      "mean": 25.765443552161557,
+      "median": 21.044504218595648,
+      "closer": 0,
+      "wider": 0
+    }
+  ],
+  "fresh": [
+    {
+      "model": "feed",
+      "mean": 25.75136961941604,
+      "median": 20.287243595249716,
+      "closer": 2,
+      "wider": 0
+    },
+    {
+      "model": "timing",
+      "mean": 25.05513164156474,
+      "median": 18.793248856359558,
+      "closer": 1,
+      "wider": 0
+    },
+    {
+      "model": "sales",
+      "mean": 24.569864014638668,
+      "median": 17.337445975581346,
+      "closer": 0,
+      "wider": 0
+    },
+    {
+      "model": "book",
+      "mean": 24.569864014638668,
+      "median": 17.337445975581346,
+      "closer": 0,
+      "wider": 0
+    },
+    {
+      "model": "dps",
+      "mean": 25.26610199248997,
+      "median": 18.831440714471505,
+      "closer": 2,
+      "wider": 0
+    },
+    {
+      "model": "raw",
+      "mean": 24.569864014638668,
+      "median": 17.337445975581346,
+      "closer": 0,
+      "wider": 0
+    }
+  ]
+}

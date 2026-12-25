@@ -1,3 +1,4 @@
+import { reviewStatements } from "./statement-review.ts";
 import { reconcileFiledEps, type FiledEps } from "./filing-eps.ts";
 import type { Research, TrailingEps } from "./types.ts";
 import type { SentiSenseResult } from "./sentisense-api.ts";
@@ -281,8 +282,12 @@ export function withSentiSenseEPS(
   else delete trailingEps.ntm;
   const next = { ...r, evidence: { ...r.evidence, trailingEps } };
   delete next.evidence.filedEps;
+  delete next.evidence.statementReview;
   const quarter = reconcileFiledEps(next, statements ? input : quarters);
-  return withEarningsChecks(next, quarter);
+  return reviewStatements(
+    withEarningsChecks(next, quarter),
+    statements ? input : quarters,
+  );
 }
 
 // Preserve the shared rate limiter, retry/cooldown and in-flight cache. Only

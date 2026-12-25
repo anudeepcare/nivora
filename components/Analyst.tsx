@@ -24,9 +24,11 @@ type Report = {
 export default function Analyst({
   research,
   compact = false,
+  allowWeb = false,
 }: {
   research: Research;
   compact?: boolean;
+  allowWeb?: boolean;
 }) {
   const { demo } = useProduct(),
     [mode, setMode] = useState<"snapshot" | "deep-dive" | "swot">("snapshot"),
@@ -132,6 +134,7 @@ export default function Analyst({
   );
   const questionPane = aiAvailable ? (
     <AskAurynQuestion
+      allowWeb={allowWeb}
       key={research.company.symbol}
       symbol={research.company.symbol}
     />

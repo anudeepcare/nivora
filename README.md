@@ -1,14 +1,14 @@
-# AURYN Web and PWA · R86.8
+# AURYN Web and PWA · R86.9
 
-Private source for local review, 25 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261225-hotfix8-r86-8`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
+Private source for local review, 25 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261225-hotfix9-r86-9`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
 
-## R86.8
+## R86.9
 
-Read the [current changes and checks](verification/r86.8/README.md). Use this API alongside iOS build 56.
+Read the [current changes and checks](verification/r86.9/README.md). Use this API alongside iOS build 57.
 
 ## Private build
 
-Open the [R86.3 connected-provider audit](verification/r86.3/README.md). R86.3 screenshots are in `verification/r86.3/screens`. Older review folders may reference historical screenshots omitted from the compact ZIP. Verify the extracted files before installing packages with `shasum -a 256 -c R86.8-SHA256.txt` on macOS or `sha256sum -c R86.8-SHA256.txt` on Linux.
+Open the [R86.3 connected-provider audit](verification/r86.3/README.md). R86.3 screenshots are in `verification/r86.3/screens`. Older review folders may reference historical screenshots omitted from the compact ZIP. Verify the extracted files before installing packages with `shasum -a 256 -c R86.9-SHA256.txt` on macOS or `sha256sum -c R86.9-SHA256.txt` on Linux.
 
 ## See the workspace
 

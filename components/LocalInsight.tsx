@@ -322,6 +322,7 @@ export default function LocalInsight({
         <div className={styles.inner}>
           {eligible && !reportOnly && (
             <CloudAsk
+              allowWeb={!!(features.news && features.financials)}
               key={r.company.symbol}
               symbol={r.company.symbol}
               screen={screen}

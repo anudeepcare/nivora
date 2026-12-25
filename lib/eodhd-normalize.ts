@@ -188,6 +188,15 @@ export function normalizeEodBars(
   ).filter((x) => x.time.slice(0, 10) <= day);
 }
 export type EodEvidence = {
+  statementReview?: import("./statement-review").StatementReview;
+  statementInputs?: {
+    period: string;
+    cashFiled: string;
+    incomeFiled: string;
+    investing: number;
+    parentBridge: number | null;
+    interestBridge?: number;
+  };
   filedEps?: import("./filing-eps").FiledEps;
   trailingEps?: import("./types").TrailingEps;
   updatedAt: string | null;
@@ -1019,7 +1028,52 @@ export function normalizeEodFundamentals(
     asOf,
     split,
   );
+  const observationPeriod = trailingEps?.eodhdPeriodEnd;
+  const one = (rows: any) => {
+    const found = entries(rows).filter((q) => q?.date === observationPeriod);
+    const row = found[0];
+    return found.length === 1 &&
+      row?.currency_symbol === "USD" &&
+      date(row.filing_date) === row.filing_date &&
+      row.filing_date >= row.date &&
+      row.filing_date <= day
+      ? row
+      : null;
+  };
+  const inc = one(incomeStatement?.quarterly),
+    cash = one(raw.Financials?.Cash_Flow?.quarterly);
+  const investing = numeric(cash?.totalCashflowsFromInvestingActivities),
+    continued = numeric(inc?.netIncomeFromContinuingOps),
+    minority = numeric(inc?.minorityInterest);
+  const parentBridge =
+    continued != null && minority != null && !inc?.discontinuedOperations
+      ? continued + minority
+      : null;
+  const interestIncome = numeric(inc?.interestIncome),
+    netInterest = numeric(inc?.netInterestIncome),
+    expense = numeric(inc?.interestExpense);
+  const interestBridge =
+    interestIncome != null &&
+    netInterest != null &&
+    expense != null &&
+    expense > 0 &&
+    interestIncome > expense &&
+    Math.abs(interestIncome - expense - netInterest) <= 1
+      ? expense
+      : null;
+  const statementInputs =
+    observationPeriod && cash && inc && investing != null
+      ? {
+          period: observationPeriod,
+          cashFiled: cash.filing_date,
+          incomeFiled: inc.filing_date,
+          investing,
+          parentBridge,
+          ...(interestBridge != null ? { interestBridge } : {}),
+        }
+      : undefined;
   const evidence: EodEvidence = {
+    ...(statementInputs ? { statementInputs } : {}),
     ...(trailingEps ? { trailingEps } : {}),
     ...(observation ? { reportedShareObservation: observation } : {}),
     updatedAt: date(g.UpdatedAt),
@@ -1039,6 +1093,7 @@ export function normalizeEodFundamentals(
       "ReturnOnAssetsTTM",
       "ReturnOnEquityTTM",
       "DividendYield",
+      "DividendShare",
       "BookValue",
     ]),
     multiples: values(raw.Valuation, [

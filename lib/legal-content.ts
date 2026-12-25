@@ -190,6 +190,10 @@ export const documents: Record<
         text: "The interactive tool starts from a reconciled OCF-less-capex proxy per current share. Growth fades to terminal growth across ten years. It discounts each cash flow plus the terminal perpetuity. It is not a full enterprise DCF or a claim that reported FCF is distributable equity cash flow. Defaults are assumptions; no calculated WACC is implied.",
       },
       {
+        title: "Timing and distributions",
+        text: "When four consecutive quarters in the prior comparable year show distributed sales and operating cash flow, Atlas assumes midyear receipts for eligible businesses. Rapid changes and incomplete histories keep year-end timing. Comparable forward sales ranges can support a rolling forecast. Each growth rate is limited to ±25% before blending historical and projected growth with equal log weights, subject to a sales range ceiling. The earnings approach can include interim dividends up to projected EPS when two years of payments support the indicated rate. Future distributions can change. For eligible banks and insurers, the exit price uses the geometric mean of the earnings estimate and a historical price-to-book estimate on projected book value. A separate residual income check assumes excess returns fade to zero over ten years. It does not set the valuation.",
+      },
+      {
         title: "What the price implies",
         text: "Atlas uses a reverse cash-flow calculation for eligible operating companies. Initial growth fades to 2.5% over ten years. The price test keeps the same margin path and share growth as the cash model. For eligible financial companies, the required return on book equity equals 2.5% plus price to book times the difference between the required return and 2.5%. Total equity can include preferred claims. Neither calculation affects the valuation. The separate stock pay check assumes compensation in cash when net issuance is zero. Missing cash statements or a change of valuation band can prevent an entry signal.",
       },

@@ -1,0 +1,155 @@
+{
+  "metrics": {
+    "stocks": 664,
+    "originalPublished": 500,
+    "published": 500,
+    "numeric": 506,
+    "paired": 500,
+    "withheld": 6,
+    "sensitive": 378,
+    "combBefore": 305,
+    "combNow": 305,
+    "oldWide": 154,
+    "newWide": 149,
+    "wideFirmBefore": 0,
+    "wideFirmNow": 0,
+    "changed10": 11,
+    "oldOver": 45,
+    "overToSens": 4,
+    "oldClearToSens": 7,
+    "clock": 0,
+    "oldclock": 0,
+    "payTest": 188,
+    "payChange": 24,
+    "currentLag": 7,
+    "reverse": 328,
+    "roe": 64,
+    "high": 378,
+    "restored": 0
+  },
+  "benchmarks": {
+    "strict": {
+      "count": 101,
+      "pairs": 101,
+      "old": {
+        "median": 20.895786029229313,
+        "mean": 28.12773522273064,
+        "above": 15
+      },
+      "new": {
+        "median": 21.521421397155727,
+        "mean": 27.63712929580211,
+        "above": 15
+      },
+      "narrower": 47,
+      "wider": 24
+    },
+    "dated": {
+      "count": 199,
+      "pairs": 196,
+      "old": {
+        "median": 21.086736441038347,
+        "mean": 25.977297587970284,
+        "above": 22
+      },
+      "new": {
+        "median": 21.10185593583824,
+        "mean": 25.697172053292856,
+        "above": 21
+      },
+      "narrower": 84,
+      "wider": 51
+    },
+    "match": {
+      "count": 191,
+      "pairs": 188,
+      "old": {
+        "median": 20.098690008159593,
+        "mean": 23.5813420886531,
+        "above": 18
+      },
+      "new": {
+        "median": 18.85118531666882,
+        "mean": 23.27961161986505,
+        "above": 18
+      },
+      "narrower": 86,
+      "wider": 47
+    },
+    "six": {
+      "count": 30,
+      "pairs": 30,
+      "old": {
+        "median": 18.671905364162242,
+        "mean": 21.251869309153825,
+        "above": 1
+      },
+      "new": {
+        "median": 21.30071409156119,
+        "mean": 21.37600130007971,
+        "above": 1
+      },
+      "narrower": 12,
+      "wider": 10
+    },
+    "broad": {
+      "count": 210,
+      "pairs": 207,
+      "old": {
+        "median": 19.07611945291019,
+        "mean": 23.729807691808993,
+        "above": 21
+      },
+      "new": {
+        "median": 18.783937757001578,
+        "mean": 23.516547751538216,
+        "above": 19
+      },
+      "narrower": 80,
+      "wider": 58
+    },
+    "robust": {
+      "count": 192,
+      "pairs": 189,
+      "old": {
+        "median": 21.044504218595648,
+        "mean": 26.067706879722536,
+        "above": 21
+      },
+      "new": {
+        "median": 21.044504218595648,
+        "mean": 25.765443552161557,
+        "above": 20
+      },
+      "narrower": 83,
+      "wider": 49
+    },
+    "fresh": {
+      "count": 3,
+      "pairs": 3,
+      "old": {
+        "median": 20.287243595249716,
+        "mean": 25.75136961941604,
+        "above": 0
+      },
+      "new": {
+        "median": 17.337445975581346,
+        "mean": 24.569864014638668,
+        "above": 0
+      },
+      "narrower": 2,
+      "wider": 0
+    }
+  },
+  "sources": {
+    "Alpha Spread": 204,
+    "Equity Rank": 166,
+    "GuruFocus": 96,
+    "Intrinsic Alpha": 202,
+    "InvestingPro": 8,
+    "Morningstar": 31,
+    "Simply Wall St": 209,
+    "ValueInvesting.io": 181,
+    "MarketFairValue": 59
+  }
+}

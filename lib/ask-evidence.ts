@@ -731,3 +731,5 @@ export function freeCashComparison(rows: Evidence[]) {
       ". Calculated as operating cash flow minus capital spending.",
   };
 }
+
+export { collectWebResearch, askMetricCards } from "./ask-web.ts";

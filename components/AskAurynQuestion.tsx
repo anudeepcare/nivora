@@ -4,7 +4,10 @@ import { api } from "@/lib/client";
 import { useProduct } from "./Session";
 import type { Evidence } from "@/lib/report";
 import styles from "./AskAurynQuestion.module.css";
+import type { WebResearch, AskMetric } from "@/lib/ask-web";
 type Answer = {
+  webResearch?: WebResearch;
+  metricCards?: AskMetric[];
   insights?: string[];
   move?: { delta: number; currency: string };
   recordsOnly?: boolean;
@@ -33,10 +36,12 @@ function readableLabel(label: string) {
 }
 export default function AskAurynQuestion({
   symbol,
+  allowWeb = false,
   initialQuestion = "",
   screen = "Research",
 }: {
   symbol: string;
+  allowWeb?: boolean;
   initialQuestion?: string;
   screen?: string;
 }) {
@@ -55,6 +60,44 @@ export default function AskAurynQuestion({
     thread.symbol === symbol && thread.owner === owner ? thread.questions : [];
   const [follow, setFollow] = useState("");
   const [reveal, setReveal] = useState(false);
+  const [includeWeb, setIncludeWeb] = useState(false);
+  const canCheck = allowWeb && !demo && !symbol.includes("/");
+  const web = answer?.webResearch;
+  const sources =
+    answer?.sources.filter((s) => !web || !s.id.startsWith("W-")) ?? [];
+  const citeIds = new Set(answer?.claims.flatMap((c) => c.evidenceIds));
+  const webChoice = canCheck && (
+    <div className={styles.webChoice}>
+      <button
+        type="button"
+        aria-pressed={includeWeb}
+        disabled={busy}
+        onClick={() => setIncludeWeb(!includeWeb)}
+      >
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          fill="none"
+          strokeWidth="1.7"
+        >
+          <circle cx="12" cy="12" r="9.5" />
+          <ellipse cx="12" cy="12" rx="4.6" ry="9.5" />
+          <path d="M2.5 12h19" />
+        </svg>
+        Check web sources
+        <span>{includeWeb ? "On" : "Off"}</span>
+      </button>
+      {includeWeb && (
+        <small>
+          Only {symbol} goes to the data provider for headlines and SEC filing
+          records.
+        </small>
+      )}
+    </div>
+  );
   const move = answer?.move;
   const lots =
     move && reveal
@@ -102,7 +145,17 @@ export default function AskAurynQuestion({
               ? context
               : q,
         ...(history.length ? { previous: history } : {}),
+        ...(includeWeb && canCheck ? { webResearch: true } : {}),
       });
+      if (
+        result.webResearch &&
+        (!includeWeb ||
+          !canCheck ||
+          result.webResearch.symbol !== symbol.toUpperCase())
+      )
+        throw new Error(
+          "The source check did not match this company. Please retry.",
+        );
       setLast(JSON.stringify([symbol, q.trim().toLowerCase()]));
       setThread({ symbol, owner, questions: history });
       setQuestion(q);
@@ -152,6 +205,8 @@ export default function AskAurynQuestion({
               "Buy or wait?": "Buy now or wait?",
               [screen === "Research" ? "Cash flow" : "Explain " + screen]:
                 context,
+              "Fair value":
+                "What supports Atlas fair value and what could change it?",
               Compare: "Compare " + symbol + " with ",
               Risks: "What is the main balance sheet risk for " + symbol + "?",
             }).map(([label, q]) => (
@@ -168,6 +223,7 @@ export default function AskAurynQuestion({
             ))}
           </div>
         )}
+        {!answered && webChoice}
         <div className={styles.actions}>
           <small>
             OpenAI receives your question and public sources.{" "}
@@ -203,6 +259,7 @@ export default function AskAurynQuestion({
               <button
                 type="button"
                 onClick={() => {
+                  setIncludeWeb(false);
                   setThread({ symbol, owner, questions: [] });
                   setFollow("");
                   setError("");
@@ -297,7 +354,22 @@ export default function AskAurynQuestion({
                       : "Key takeaway"}
                 </strong>
               )}
-              <p>{claim.text}</p>
+              <p>
+                {claim.text}{" "}
+                {web?.items
+                  .filter((item) => claim.evidenceIds.includes(item.id))
+                  .map((item) => (
+                    <a
+                      className={styles.cite}
+                      key={item.id}
+                      href={item.url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      {item.label.split(" · ")[0]} ↗
+                    </a>
+                  ))}
+              </p>
               <div className={styles.highlights}>
                 {claim.evidenceIds
                   .map((id) => answer.sources.find((s) => s.id === id))
@@ -349,11 +421,63 @@ export default function AskAurynQuestion({
               </div>
             </div>
           ))}
-          {!!answer.sources.length && (
+          {!!answer.metricCards?.length && (
+            <section className={styles.context}>
+              <strong>{symbol} · AURYN metrics</strong>
+              <dl className={styles.cards}>
+                {answer.metricCards.map((card) => (
+                  <div key={card.label}>
+                    <dt>{card.label}</dt>
+                    <dd>{card.value}</dd>
+                    <small>{card.detail}</small>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {web && (
+            <section className={styles.context}>
+              <strong>Web sources · {web.symbol}</strong>
+              <small>
+                Checked {new Date(web.checkedAt).toLocaleString()} ·{" "}
+                {web.items.length} records
+              </small>
+              {web.status !== "available" && (
+                <p role="status">
+                  {web.status === "partial"
+                    ? "Some sources were unavailable."
+                    : web.status === "empty"
+                      ? "No recent eligible headlines or filings were found."
+                      : "Web sources could not be checked."}
+                </p>
+              )}
+              {web.items.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <small>
+                    {item.label} · {item.period}
+                    {citeIds.has(item.id) ? " · Cited" : ""}
+                  </small>
+                  <span>{item.passage} ↗</span>
+                </a>
+              ))}
+              {!!web.items.length && (
+                <small>
+                  Headlines and filing records only. Open a source for the full
+                  text.
+                </small>
+              )}
+            </section>
+          )}
+          {!!sources.length && (
             <details>
-              <summary>Sources ({answer.sources.length})</summary>
+              <summary>Sources ({sources.length})</summary>
               <dl className={styles.facts}>
-                {answer.sources.map((f) => (
+                {sources.map((f) => (
                   <div key={f.id}>
                     <dt>
                       <a href={f.url} target="_blank" rel="noopener noreferrer">
@@ -394,6 +518,8 @@ export default function AskAurynQuestion({
           {!answer.paceNote &&
             !answer.insights?.length &&
             !answer.claims.length &&
+            !answer.metricCards?.length &&
+            !web?.items.length &&
             !answer.facts.length && (
               <p>No eligible evidence was available to answer this question.</p>
             )}
@@ -423,6 +549,7 @@ export default function AskAurynQuestion({
               <small>
                 OpenAI gets up to two earlier questions with this follow-up.
               </small>
+              {webChoice}
               <button type="submit" disabled={busy || follow.trim().length < 3}>
                 {busy ? "Checking…" : "Ask follow-up"}
               </button>
