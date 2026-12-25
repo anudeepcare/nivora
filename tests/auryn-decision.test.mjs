@@ -209,7 +209,15 @@ test("lower prices preserve a supported earnings entry when business inputs do n
   r.history = r.evidence.earnings.slice(-4).map(row => ({
     time: after(row.date, 5), open: 220, high: 220, low: 220, close: 220, volume: 500,
   }));
-  for (const price of [160, 150, 100]) {
+  // The nearest fiscal year now qualifies 90 days before year end. The
+  // distant FY2029 cannot make $160 look cheap when FY2027 EPS is only $6.50.
+  const tooHigh = aurynDecision(
+    { ...r, quote: { ...r.quote, price: 160 } },
+    { now: Date.parse(r.retrievedAt) },
+  );
+  assert.equal(tooHigh.action, "Review");
+  assert.match(tooHigh.atlas.methods[0].inputs, /FY ending 2027-03-31/);
+  for (const price of [100, 95, 90]) {
     const d = aurynDecision(
       { ...r, quote: { ...r.quote, price } },
       { now: Date.parse(r.retrievedAt) },

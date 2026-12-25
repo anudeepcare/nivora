@@ -696,7 +696,10 @@ export function aurynDecision(
     !financialsUsable ||
     (pace.historicalLevel !== null && pace.level === null);
   const missingChecks = [
-    pace.eligibleLevel === 2 && "P3 or P4 confirmation",
+    pace.eligibleLevel === 2 &&
+      (pace.awaitingClose && pace.level != null && pace.level >= 3
+        ? "P3+ month-end confirmation (P2 eligible)"
+        : "P3 or P4 confirmation"),
     record?.business !== "pass" && "a passing business record",
     !record?.uptrend && "a close above the 200-day average",
     extended && "RSI below 75",

@@ -1,6 +1,6 @@
-# AURYN Web and PWA · R82
+# AURYN Web and PWA · R83
 
-See the [current setup and scenario guide](README.md) and [verification report](verification/r82/README.md).
+See the [current setup and scenario guide](README.md) and [verification report](verification/r83/README.md).
 
 ---
 

@@ -1,5 +1,5 @@
-/* AURYN R82: network-first navigation, no account/API/market-response caching. */
-const OFFLINE_CACHE = "auryn-offline-v5";
+/* AURYN R83: network-first navigation, no account/API/market-response caching. */
+const OFFLINE_CACHE = "auryn-offline-v6";
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -11,7 +11,13 @@ self.addEventListener("message", event => {
   if(event.data?.type === "ACTIVATE_UPDATE") self.skipWaiting();
 });
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith("auryn-offline-") && key !== OFFLINE_CACHE)
+        await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
 });
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || event.request.mode !== "navigate")

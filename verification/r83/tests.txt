@@ -1,0 +1,5 @@
+npm run verify: exit 0
+Data audit, ESLint, format check, typecheck, production build passed.
+3,250 tests passed; 0 failed.
+80 static pages. Next ESLint plugin warning (non-fatal).
+106/106 populated isolated overview and valuation renders.

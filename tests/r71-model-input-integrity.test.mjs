@@ -96,6 +96,7 @@ test("the historical sample counts one financial period once and does not depend
         filed: "2025-07-30",
         priceDate: "2025-07-31",
         multiple: 30,
+        eps: 5,
       },
     ],
   );

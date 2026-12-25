@@ -34,6 +34,54 @@ const quantile = (values: number[], q: number) => {
     (sorted[Math.ceil(i)] - sorted[Math.floor(i)]) * (i % 1)
   );
 };
+/** Regime-weight the same historical observations, never the current price or
+ * analyst price targets. In a cyclical earnings expansion, old low-EPS/high-P/E
+ * quarters are a poor reference for the current forecast earnings regime. */
+export function earningsRegimeMultiples(
+  rows: { multiple: number; eps: number }[],
+  forecast: number,
+  latestEPS: number,
+) {
+  const observations = rows.filter(
+    (x) => positive(x.multiple) && positive(x.eps),
+  );
+  const mult = observations.map((x) => x.multiple);
+  const eps = observations.map((x) => x.eps);
+  const median = quantile(eps, 0.5);
+  const ratio = forecast / median;
+  const weighted =
+    observations.length >= 6 &&
+    positive(forecast) &&
+    positive(latestEPS) &&
+    forecast / latestEPS >= 0.5 &&
+    forecast / latestEPS <= 2 &&
+    Math.max(...eps) / Math.min(...eps) >= 2 &&
+    (ratio < 0.67 || ratio > 1.5) &&
+    ratio >= 0.5 &&
+    forecast <= 2 * Math.max(...eps);
+  if (!weighted)
+    return {
+      pe: [0.25, 0.5, 0.75].map((q) => quantile(mult, q)),
+      weighted: false,
+      effectiveSampleSize: observations.length,
+    };
+  const sorted = observations
+    .map((x) => ({
+      multiple: x.multiple,
+      weight: 1 / (Math.abs(Math.log(forecast / x.eps)) + 0.2) ** 2,
+    }))
+    .sort((a, b) => a.multiple - b.multiple);
+  const total = sorted.reduce((n, x) => n + x.weight, 0);
+  return {
+    pe: [0.25, 0.5, 0.75].map((q) => {
+      let sum = 0;
+      return sorted.find((x) => (sum += x.weight) >= total * q)!.multiple;
+    }),
+    weighted: true,
+    effectiveSampleSize:
+      total ** 2 / sorted.reduce((n, x) => n + x.weight ** 2, 0),
+  };
+}
 function ordered(values: number[]): values is Triple {
   return (
     values.length === 3 &&
@@ -106,6 +154,7 @@ export function datedEarningsMultiples(
     filed: string;
     priceDate: string;
     multiple: number;
+    eps: number;
   }[] = [];
   if (!positive(current.weightedShares)) return out;
   const eligible = new Map<string, FinancialPeriod>();
@@ -165,6 +214,7 @@ export function datedEarningsMultiples(
         filed: row.filed,
         priceDate: bar.time,
         multiple,
+        eps,
       });
   }
   return out;
@@ -210,6 +260,7 @@ export function historicalProviderEarningsMultiples(r: Research, day: string) {
     filed: string;
     priceDate: string;
     multiple: number;
+    eps: number;
   }[] = [];
   for (let i = 3; i < rows.length; i++) {
     const window = rows.slice(i - 3, i + 1),
@@ -244,7 +295,13 @@ export function historicalProviderEarningsMultiples(r: Research, day: string) {
     while (out.length && out.at(-1)!.priceDate >= bar.time) out.pop();
     const multiple = bar.close / eps;
     if (multiple >= 3 && multiple <= 100)
-      out.push({ period: last.period, filed, priceDate: bar.time, multiple });
+      out.push({
+        period: last.period,
+        filed,
+        priceDate: bar.time,
+        multiple,
+        eps,
+      });
   }
   return out.slice(-16);
 }
@@ -274,6 +331,8 @@ function computeAtlasV2(r: Research) {
   });
   const methods: Method[] = [];
   const reasons: string[] = [];
+  let concentratedEarnings = false;
+  let extrapolatedEarnings = false;
   const result = () => {
     const earnings = methods.find((m) => m.name === "Earnings model");
     const cashFlow = methods.find((m) => m.name === "Cash-flow proxy");
@@ -312,7 +371,10 @@ function computeAtlasV2(r: Research) {
       cases,
       status:
         cases && price
-          ? dislocated || outsideAtlasRange(cases[1], price)
+          ? dislocated ||
+            concentratedEarnings ||
+            extrapolatedEarnings ||
+            outsideAtlasRange(cases[1], price)
             ? "High sensitivity"
             : cases[1] / price > 1.1
               ? "Undervalued"
@@ -489,7 +551,7 @@ function computeAtlasV2(r: Research) {
   // the first profitable year instead biases loss/recovery cases upward.
   const eligibleDate = (date: string) => {
     const days = (Date.parse(date) - now) / 86400000;
-    return days >= 180 && days <= 4 * 365.25;
+    return days >= 90 && days <= 4 * 365.25;
   };
   const forecast = integrity.rows.find(
     (x) => x.currency === p.currency && x.eps != null && eligibleDate(x.date),
@@ -549,15 +611,23 @@ function computeAtlasV2(r: Research) {
     now - dated <= 120 * 86400000
   ) {
     const years = Math.max(
-      0.5,
+      90 / 365.25,
       (Date.parse(forecast.date) - now) / (365.25 * 86400000),
     );
-    const mult = multiples.map((x) => x.multiple);
-    const pe = [
-      quantile(mult, 0.25),
-      quantile(mult, 0.5),
-      quantile(mult, 0.75),
-    ];
+    const latestEPS = multiples.at(-1)!.eps;
+    const regime = earningsRegimeMultiples(multiples, forecast.eps, latestEPS);
+    extrapolatedEarnings =
+      forecast.eps / latestEPS > 2.5 || forecast.eps / latestEPS < 0.4;
+    if (extrapolatedEarnings)
+      reasons.push(
+        "Forecast earnings differ materially from the latest comparable trailing earnings. Check the earnings bridge before relying on this valuation for entry.",
+      );
+    const { pe } = regime;
+    concentratedEarnings = regime.weighted && regime.effectiveSampleSize < 2.5;
+    if (concentratedEarnings)
+      reasons.push(
+        "The historical earnings-regime weights are concentrated; the earnings case is informative but not a high-confidence entry signal.",
+      );
     const low = forecast.epsLow ?? forecast.eps * 0.8;
     const high = forecast.epsHigh ?? forecast.eps * 1.2;
     const stresses = [
@@ -574,7 +644,7 @@ function computeAtlasV2(r: Research) {
         name: "Earnings model",
         values,
         basis: "present-value",
-        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Missing bounds use stress assumptions (" + stresses.join(", ") + ")." : ""} Applies the 25th, 50th and 75th percentiles of ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}) to forecast EPS. Trailing P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
+        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Missing bounds use stress assumptions (" + stresses.join(", ") + ")." : ""} Applies the 25th, 50th and 75th ${regime.weighted ? "earnings-regime weighted" : "unweighted"} percentiles of ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}) to forecast EPS. ${regime.weighted ? "Reported EPS similarity weights; effective sample " + regime.effectiveSampleSize.toFixed(1) + ". " : ""}Trailing P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
       });
   }
   if (integrity.conflicts.some((key) => key.endsWith("|" + p.currency)))

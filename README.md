@@ -1,10 +1,10 @@
-# AURYN Web and PWA · R82
+# AURYN Web and PWA · R83
 
-Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r82`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
+Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r83`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
 
 ## Private build
 
-Open the [R82 review](verification/r82/README.md) and [screen gallery](verification/r82/screens.html). The [route checks](verification/r82/routes.json), [file changes](verification/r82/changes.tsv) and [stock checks](verification/r82/stocks.json) cover this release. Verify the extracted files before installing packages with `shasum -a 256 -c R82-SHA256.txt` on macOS or `sha256sum -c R82-SHA256.txt` on Linux.
+Open the [R83 connected-provider audit](verification/r83/README.md). Earlier design and route-check evidence remains in the [R82 review](verification/r82/README.md) and [screen gallery](verification/r82/screens.html). The [route checks](verification/r82/routes.json), [file changes](verification/r82/changes.tsv) and [stock checks](verification/r82/stocks.json) cover the earlier design release. Verify the extracted files before installing packages with `shasum -a 256 -c R83-SHA256.txt` on macOS or `sha256sum -c R83-SHA256.txt` on Linux.
 
 ## See the workspace
 
@@ -50,7 +50,7 @@ node --experimental-strip-types scripts/verify-r82.mjs
 node --experimental-transform-types scripts/audit-r82.mjs
 ```
 
-The [review](verification/r82/README.md) distinguishes local samples, archived checks and optional connected testing. The last command produces a private diagnostic report in the current directory. Exclude that report and all credentials from any redistributed copy.
+The [R83 audit](verification/r83/README.md) and [historical R82 review](verification/r82/README.md) distinguish local samples, archived checks and optional connected testing. The last command produces a private diagnostic report in the current directory. Exclude that report and all credentials from any redistributed copy.
 
 ---
 

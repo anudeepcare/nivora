@@ -374,3 +374,19 @@ test("the shared valuation info dialog retains real assumptions and missing-inpu
     if (display.basis === "unavailable") assert.match(dialog, /illustration only/i);
   }
 });
+
+test("high sensitivity does not incorrectly relabel a combined valuation as earnings only", () => {
+  const { ScenarioHeading } = load("CleanResearchOverview");
+  const r = demoData.research.MSFT;
+  const model = atlas.atlasV2(r);
+  const display = scenarioDisplay.equityScenarioDisplay(r, model);
+  const methods = [{name:"Earnings model",inputs:"EPS"},{name:"Cash-flow proxy",inputs:"FCF"}];
+  for (const primaryMethod of ["Earnings model","Combined present value"]) {
+    const html=renderToStaticMarkup(React.createElement(ScenarioHeading, {
+      model:{...model,status:"High sensitivity",primaryMethod,methods},
+      display:{...display,basis:"atlas"},currency:"USD",
+    }));
+    assert.equal(html.includes("Atlas · Earnings model"),primaryMethod==="Earnings model");
+    assert.match(html, /High sensitivity/);
+  }
+});

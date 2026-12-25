@@ -264,3 +264,22 @@ test("automatic long-horizon earnings stress cannot turn a near-zero EPS denomin
     assert.equal(conditionalProjection(r, "2027-06-30").cases[1].target, 100);
   }
 });
+test("R83 uses the nearest fiscal year 90–179 days away and does not skip a loss", () => {
+  const r = sample();
+  const near = {
+    ...r.evidence.estimates[0],
+    date: "2027-03-01",
+    period: "FY2027",
+    eps: 4,
+    epsLow: 3,
+    epsHigh: 5,
+  };
+  r.evidence.estimates.unshift(near);
+  const m = atlasV2(r);
+  assert.match(m.methods[0].inputs, /FY ending 2027-03-01/);
+  const years = (Date.parse(near.date) - Date.parse(r.retrievedAt)) / (365.25 * 86400000);
+  assert.ok(Math.abs(m.cases[1] - 80 / 1.1 ** years) < 1e-8);
+  const loss = structuredClone(r);
+  Object.assign(loss.evidence.estimates[0], { eps: -1, epsLow: -2, epsHigh: 1 });
+  assert.equal(atlasV2(loss).cases, null);
+});

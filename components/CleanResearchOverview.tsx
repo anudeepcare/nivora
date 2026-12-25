@@ -97,7 +97,10 @@ export function ScenarioHeading({
 }) {
   const isAtlas = display.basis === "atlas";
   const divergent =
-    isAtlas && model.status === "High sensitivity" && model.methods.length > 1;
+    isAtlas &&
+    model.status === "High sensitivity" &&
+    model.primaryMethod === "Earnings model" &&
+    model.methods.length > 1;
   const title = isAtlas
     ? divergent
       ? "Atlas · Earnings model"
