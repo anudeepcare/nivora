@@ -1,0 +1,5 @@
+R85 worker in control on loopback
+Upgrade prompt { x: 33, y: 713, width: 129.140625, height: 44 }
+Accepted and reloaded auryn-studio-20261224-r86
+Cached resources [ '/icon.svg', '/offline.html' ]
+Offline fallback passed. Browser exceptions 0

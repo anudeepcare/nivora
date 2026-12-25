@@ -307,3 +307,198 @@
   list-style: none;
   color: var(--plaid-focus, var(--blue));
 }
+
+:global(#auryn-app main#content) .overview {
+  & .marketBar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin: 0 0 12px;
+  }
+  & .marketBar > :global(.auryn-view-tabs) {
+    flex: none;
+    width: auto;
+    margin: 0;
+  }
+  & .marketBar .resultCount {
+    font-weight: 550;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--muted);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  & .coverage {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  & .coverage[open] {
+    flex: 1 1 100%;
+    display: flex;
+    gap: 10px;
+  }
+  & .coverage summary {
+    display: inline-grid;
+    place-items: center;
+    min-width: 38px;
+    min-height: 40px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--accent-text);
+  }
+  & .coverage summary::-webkit-details-marker {
+    display: none;
+  }
+  & .coverage summary::after {
+    display: none;
+  }
+  & .marketBar .search {
+    margin: 0;
+    flex: 1 1 12rem;
+    max-width: 21rem;
+  }
+  & .marketBar .search input {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    margin: 0;
+    min-height: 42px;
+  }
+  & .marketBar .pagination {
+    margin: 0 0 0 auto;
+    gap: 8px;
+  }
+  & .pagination button {
+    padding: 0;
+    width: 44px;
+    font-size: 1.35rem;
+    background: color-mix(in srgb, var(--blue) 8%, var(--card));
+    color: var(--accent-text);
+    border: 0;
+    border-radius: 10px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  & .pagination span {
+    font-size: 0.875rem;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  & .tableScroll {
+    border-color: color-mix(in srgb, var(--line) 65%, transparent);
+  }
+  & table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+  }
+  & table thead tr th {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--blue) 7%, var(--card));
+    padding-block: 2px;
+    text-align: right;
+  }
+  & table thead tr th:first-child {
+    text-align: left;
+  }
+  & table thead th button {
+    min-height: 44px;
+    padding: 0;
+    font-size: 0.8125rem;
+    font-weight: 630;
+    background: none;
+    border: none;
+    text-align: inherit;
+    color: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  & table span[aria-hidden="true"]:not([data-listing-mark]) {
+    margin-inline-start: 5px;
+    color: var(--accent-text);
+  }
+  & table thead th[aria-sort] button {
+    color: var(--accent-text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    & table thead th:hover button {
+      color: var(--accent-text);
+    }
+    & table tbody tr:hover > :is(th, td) {
+      background-color: color-mix(in srgb, var(--blue) 6%, var(--card));
+    }
+  }
+  & table tbody tr > :is(th, td) {
+    padding-block: 4px;
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 570;
+    background-color: var(--card);
+    vertical-align: middle;
+  }
+  & table tbody tr > td[data-field="asOf"] {
+    color: var(--muted);
+    font-weight: 480;
+  }
+  & table tbody tr > td[data-field="atmIv"] {
+    color: var(--accent-text);
+  }
+  & table tbody tr:focus-within > :is(th, td) {
+    background-color: color-mix(in srgb, var(--blue) 6%, var(--card));
+  }
+  & table tbody tr th a {
+    font-weight: 660;
+    min-height: 44px;
+  }
+  & .shortLabel {
+    display: none;
+  }
+  & :global(.sr-only) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (max-width: 650px) {
+    & .shortLabel {
+      display: inline;
+    }
+    & .longLabel {
+      display: none;
+    }
+    & .marketBar {
+      gap: 4px 8px;
+    }
+    & .marketBar .search {
+      max-width: none;
+      flex-basis: 100%;
+    }
+    & .marketBar .search input {
+      font-size: 1rem;
+    }
+    & .marketBar .resultCount {
+      font-size: 0.8125rem;
+    }
+    & table tr > :is(td, th) {
+      padding-inline: 8px;
+      white-space: nowrap;
+    }
+    & table tr > :first-child {
+      position: sticky;
+      left: 0;
+      box-shadow: 1px 0 var(--line);
+      z-index: 1;
+    }
+  }
+}

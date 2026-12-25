@@ -1,9 +1,9 @@
 "use client";
 import { Help } from "./Ui";
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import type { PriceRiskScenarios } from "@/lib/price-risk-scenarios";
 import { amount, percent, dateLabel } from "@/lib/format";
 import styles from "./PriceRiskCases.module.css";
+
 export default function PriceRiskCases({
   scenarios: s,
   compact = false,
@@ -11,13 +11,34 @@ export default function PriceRiskCases({
   scenarios: Extract<PriceRiskScenarios, { available: true }>;
   compact?: boolean;
 }) {
-  const cases = s.cases;
+  const cases = s.cases.map((c) => ({
+    ...c,
+    side:
+      c.percentile < 50
+        ? "downside"
+        : c.percentile > 50
+          ? "upside"
+          : "midpoint",
+    label:
+      c.percentile < 50
+        ? c.change < 0
+          ? "Downside"
+          : "Lower"
+        : c.percentile > 50
+          ? c.change > 0
+            ? "Upside"
+            : "Upper"
+          : "Midpoint",
+    formatted: amount(c.target, s.currency),
+  }));
   const extent = [...cases.map((c) => c.target), s.reference].filter(
     Number.isFinite,
   );
   const lo = Math.min(...extent),
     hi = Math.max(...extent);
-  const position = (value: number) => 5 + (90 * (value - lo)) / (hi - lo || 1);
+  const position = (value: number) =>
+    hi === lo ? 50 : (100 * (value - lo)) / (hi - lo);
+  const reference = amount(s.reference, s.currency);
   return (
     <div className={`price-risk-cases ${styles.root}`} data-compact={compact}>
       <div className="price-risk-label">
@@ -46,89 +67,49 @@ export default function PriceRiskCases({
         className={styles.cases}
         aria-label="Historical return percentile cases"
       >
-        {cases.map((c) => {
-          const side =
-            c.percentile < 50
-              ? "downside"
-              : c.percentile > 50
-                ? "upside"
-                : "midpoint";
-          const Icon =
-            side === "downside"
-              ? ArrowDownRight
-              : side === "upside"
-                ? ArrowUpRight
-                : Minus;
-          return (
-            <article
-              key={c.percentile}
-              data-case={side}
-              aria-label={`Historical ${side}`}
-            >
-              <div className={styles.caseHeading}>
-                <span className={styles.caseIcon}>
-                  <Icon size={17} aria-hidden="true" />
-                </span>
-                <span>
-                  {side === "midpoint"
-                    ? "Midpoint"
-                    : side === "downside"
-                      ? "Downside"
-                      : "Upside"}
-                </span>
-              </div>
-              <span className={styles.percentile}>
-                {c.percentile}th percentile
-              </span>
-              <strong>{amount(c.target, s.currency)}</strong>
-              <small>{percent(c.change, true)}</small>
-            </article>
-          );
-        })}
-      </div>
-      <svg
-        className={styles.rangeGraphic}
-        viewBox="0 0 100 12"
-        role="img"
-        aria-label="Historical downside, midpoint and upside on a common price scale; vertical tick marks the reference price"
-      >
-        <line
-          x1="5"
-          x2="95"
-          y1="5"
-          y2="5"
-          stroke="currentColor"
-          strokeOpacity=".2"
-          strokeWidth=".6"
-        />
         {cases.map((c) => (
-          <circle
+          <article
             key={c.percentile}
-            cx={position(c.target)}
-            cy="5"
-            r="1"
-            fill={
-              c.percentile < 50
-                ? "#c65050"
-                : c.percentile > 50
-                  ? "#00866b"
-                  : "#a38232"
-            }
-          />
+            data-case={c.side}
+            aria-label={`Historical ${c.side}`}
+          >
+            <div className={styles.caseHeading}>{c.label}</div>
+            <span className={styles.percentile}>
+              {c.percentile}th percentile
+            </span>
+            <strong>{c.formatted}</strong>
+            <small
+              data-move={c.change < 0 ? "down" : c.change > 0 ? "up" : "flat"}
+            >
+              {percent(c.change, true)}
+            </small>
+          </article>
         ))}
-        <line
-          x1={position(s.reference)}
-          x2={position(s.reference)}
-          y1="2.5"
-          y2="7.5"
-          stroke="currentColor"
-          strokeWidth=".4"
-        />
-      </svg>
+      </div>
+      {hi > lo && (
+        <div
+          className={styles.rangeGraphic}
+          role="img"
+          aria-label="Historical percentile prices on one scale. The vertical line marks the reference price."
+        >
+          {cases.map((c) => (
+            <i
+              key={c.percentile}
+              data-case={c.side}
+              style={{ left: position(c.target) + "%" }}
+            />
+          ))}
+          <span style={{ left: position(s.reference) + "%" }} />
+        </div>
+      )}
       <p className="price-risk-selected">
-        Reference {amount(s.reference, s.currency)} ·{" "}
-        {dateLabel(s.referenceDate)}
-        {s.referenceBasis === "settled-close" ? " · settled close" : ""}
+        <span>
+          Reference <strong>{reference}</strong>
+        </span>
+        <span>
+          {s.referenceBasis === "settled-close" ? "Settled close" : "Quote"} ·{" "}
+          {dateLabel(s.referenceDate)}
+        </span>
       </p>
     </div>
   );

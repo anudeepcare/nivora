@@ -128,9 +128,17 @@ export function ScenarioHeading({
                   compare each case with that price. Analyst targets appear
                   separately in Forecasts.
                 </p>
+                {model.status === "Near fair value" && (
+                  <p>
+                    Near fair value means the Atlas base is within 10% of the
+                    reference price.
+                  </p>
+                )}
                 <p>
                   Pace also checks entry timing and business risk. A discount to
-                  the base case alone cannot qualify a purchase.
+                  the base case alone cannot qualify a purchase. A P1 trend
+                  entry can qualify within the fair-value range when business
+                  and momentum checks pass.
                 </p>
               </>
             ) : (
@@ -574,6 +582,15 @@ export default function CleanResearchOverview({
   );
   const reportedMetrics = rows.filter(([, value]) => value && value !== "—");
   const analyst = quality.analyst;
+  // The P1 trend exception and the technical zone describe different things.
+  // Use only published Atlas cases here. A target or a what-if is never a discount.
+  const trendEntry =
+    a.eligiblePace === 1 && a.actionLabels.entry === "Buy · trend";
+  const noDiscount =
+    display.basis === "atlas" &&
+    display.values &&
+    display.reference != null &&
+    display.values[1] <= display.reference;
   const fmt = (v: unknown, m: (typeof metrics)[number]) =>
     !finite(v)
       ? "—"
@@ -604,7 +621,12 @@ export default function CleanResearchOverview({
             </span>
             <strong>{a.actionLabels.entry}</strong>
             <small>
-              {a.entryReason ?? a.context?.title ?? a.brief.business.title}
+              {a.entryReason ??
+                (trendEntry
+                  ? noDiscount
+                    ? "Above 200-day average · No Atlas discount"
+                    : "Above 200-day average · Business checks pass"
+                  : (a.context?.title ?? a.brief.business.title))}
             </small>
             <span
               className={s.paceTrack}
@@ -631,7 +653,13 @@ export default function CleanResearchOverview({
                 ) : (
                   <>
                     <b>
-                      P{a.pace} · {PACE_LEVELS[a.pace]}
+                      {trendEntry && a.pace === 1 ? (
+                        "Price zone · P1"
+                      ) : (
+                        <>
+                          P{a.pace} · {PACE_LEVELS[a.pace]}
+                        </>
+                      )}
                     </b>
                     {a.paceState === "forming"
                       ? " · Provisional"
@@ -643,7 +671,9 @@ export default function CleanResearchOverview({
                 <span className={s.eligible}>Eligible P{a.eligiblePace}</span>
               )}
               {a.actionLabels.holding !== a.actionLabels.entry && (
-                <span>Holder · {a.actionLabels.holding}</span>
+                <span className={s.holder}>
+                  If owned · <b>{a.actionLabels.holding}</b>
+                </span>
               )}
             </span>
             <span className={s.paceDate}>

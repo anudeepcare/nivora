@@ -21,21 +21,29 @@ const median = (values: number[]) => {
 };
 const monthIndex = (m: string) =>
   Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1;
+const clocks = {
+  "us-equity": new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }),
+  crypto: new Intl.DateTimeFormat("en-CA", {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }),
+};
 function settlement(asOf: string, market: "us-equity" | "crypto") {
   const at = new Date(asOf);
   if (!Number.isFinite(at.getTime())) return null;
-  const timeZone = market === "crypto" ? "UTC" : "America/New_York";
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      hourCycle: "h23",
-    })
-      .formatToParts(at)
-      .map((x) => [x.type, x.value]),
+    clocks[market].formatToParts(at).map((x) => [x.type, x.value]),
   );
   const day = `${parts.year}-${parts.month}-${parts.day}`;
   return {
@@ -43,6 +51,24 @@ function settlement(asOf: string, market: "us-equity" | "crypto") {
     month: day.slice(0, 7),
     includeDay: market === "us-equity" && Number(parts.hour) >= 17,
   };
+}
+// Only public calendar dates are cached. OHLC and amendments are always
+// checked on the incoming candle. Bound memory even for arbitrary dates.
+const weekdays = new Map<string, number>();
+function calendarWeekday(day: string) {
+  const saved = weekdays.get(day);
+  if (saved !== undefined) return saved;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return -1;
+  const date = new Date(day);
+  if (
+    !Number.isFinite(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== day
+  )
+    return -1;
+  const weekday = date.getUTCDay();
+  if (weekdays.size >= 8192) weekdays.clear();
+  weekdays.set(day, weekday);
+  return weekday;
 }
 export function adaptiveSettledBars(
   bars: Candle[],
@@ -53,10 +79,10 @@ export function adaptiveSettledBars(
   if (!cutoff) return [];
   const seen = new Map<string, Candle>();
   for (const b of bars) {
+    const weekday = calendarWeekday(b.time);
     if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(b.time) ||
-      !Number.isFinite(Date.parse(b.time)) ||
-      new Date(b.time).toISOString().slice(0, 10) !== b.time ||
+      weekday < 0 ||
+      (market === "us-equity" && (weekday === 0 || weekday === 6)) ||
       b.time > cutoff.day ||
       (!cutoff.includeDay && b.time === cutoff.day) ||
       ![b.open, b.high, b.low, b.close].every(
@@ -64,11 +90,6 @@ export function adaptiveSettledBars(
       ) ||
       b.high < Math.max(b.open, b.close, b.low) ||
       b.low > Math.min(b.open, b.close, b.high)
-    )
-      continue;
-    if (
-      market === "us-equity" &&
-      [0, 6].includes(new Date(b.time + "T12:00:00Z").getUTCDay())
     )
       continue;
     const previous = seen.get(b.time);
@@ -91,6 +112,15 @@ export function trendAccumulationReading(
   bar: Candle,
   cadence: "monthly" | "weekly" = "monthly",
 ): AdaptiveSignal {
+  return prepareTrendReading(previous, cadence)(bar);
+}
+
+// A price sweep changes only the last candle. Fit the robust slope and
+// residuals once for its fixed history, including when probing boundaries.
+export function prepareTrendReading(
+  previous: Candle[],
+  cadence: "monthly" | "weekly" = "monthly",
+) {
   const logs = previous.map((b) => Math.log(b.close)),
     slopes: number[] = [];
   for (let i = 0; i < logs.length; i++)
@@ -111,50 +141,52 @@ export function trendAccumulationReading(
   );
   const trend = Math.exp(intercept + slope * logs.length + centre),
     peak = Math.max(...previous.map((b) => b.close));
-  const z = Math.log(bar.close / trend) / scale,
-    drawdown = Math.min(0, (bar.close / peak - 1) * 100),
-    deviation = (bar.close / trend - 1) * 100;
-  const multiplier: Signal["multiplier"] =
-    z >= 2 && bar.close / trend >= 1.25
-      ? 0
-      : drawdown <= -40 && z <= -2
-        ? 4
-        : drawdown <= -25 && z <= -1.35
-          ? 3
-          : drawdown <= -12 && z <= -0.7
-            ? 2
-            : 1;
-  const last3 =
-    [...previous.slice(-2), bar].reduce((s, b) => s + b.close, 0) / 3;
-  const last6 =
-    [...previous.slice(-5), bar].reduce((s, b) => s + b.close, 0) / 6;
-  const falling = bar.close < last3 && last3 < last6;
-  return {
-    month: bar.time.slice(0, 7),
-    date: bar.time,
-    close: bar.close,
-    multiplier,
-    drawdown,
-    deviation,
-    trend,
-    z,
-    scale,
-    buy2: Math.min(peak * 0.88, trend * Math.exp(-0.7 * scale)),
-    buy3: Math.min(peak * 0.75, trend * Math.exp(-1.35 * scale)),
-    buy4: Math.min(peak * 0.6, trend * Math.exp(-2 * scale)),
-    pauseAbove: Math.max(trend * 1.25, trend * Math.exp(2 * scale)),
-    trimReview:
-      z >= 3 &&
-      bar.close / previous.at(cadence === "weekly" ? -26 : -12)!.close >= 1.5,
-    risk: falling
-      ? "Downtrend persists; the zone does not confirm support."
-      : "Price condition only; check business, funding and position risk.",
-    reason:
-      multiplier === 0
-        ? `${deviation.toFixed(1)}% above its prior fitted trend; an extension condition.`
-        : multiplier === 1
-          ? "A stronger pullback condition is not established."
-          : `${Math.abs(drawdown).toFixed(1)}% below the prior ${cadence} high and ${Math.abs(z).toFixed(1)} robust deviations below trend.`,
+  return (bar: Candle): AdaptiveSignal => {
+    const z = Math.log(bar.close / trend) / scale,
+      drawdown = Math.min(0, (bar.close / peak - 1) * 100),
+      deviation = (bar.close / trend - 1) * 100;
+    const multiplier: Signal["multiplier"] =
+      z >= 2 && bar.close / trend >= 1.25
+        ? 0
+        : drawdown <= -40 && z <= -2
+          ? 4
+          : drawdown <= -25 && z <= -1.35
+            ? 3
+            : drawdown <= -12 && z <= -0.7
+              ? 2
+              : 1;
+    const last3 =
+      [...previous.slice(-2), bar].reduce((s, b) => s + b.close, 0) / 3;
+    const last6 =
+      [...previous.slice(-5), bar].reduce((s, b) => s + b.close, 0) / 6;
+    const falling = bar.close < last3 && last3 < last6;
+    return {
+      month: bar.time.slice(0, 7),
+      date: bar.time,
+      close: bar.close,
+      multiplier,
+      drawdown,
+      deviation,
+      trend,
+      z,
+      scale,
+      buy2: Math.min(peak * 0.88, trend * Math.exp(-0.7 * scale)),
+      buy3: Math.min(peak * 0.75, trend * Math.exp(-1.35 * scale)),
+      buy4: Math.min(peak * 0.6, trend * Math.exp(-2 * scale)),
+      pauseAbove: Math.max(trend * 1.25, trend * Math.exp(2 * scale)),
+      trimReview:
+        z >= 3 &&
+        bar.close / previous.at(cadence === "weekly" ? -26 : -12)!.close >= 1.5,
+      risk: falling
+        ? "Downtrend persists; the zone does not confirm support."
+        : "Price condition only; check business, funding and position risk.",
+      reason:
+        multiplier === 0
+          ? `${deviation.toFixed(1)}% above its prior fitted trend; an extension condition.`
+          : multiplier === 1
+            ? "A stronger pullback condition is not established."
+            : `${Math.abs(drawdown).toFixed(1)}% below the prior ${cadence} high and ${Math.abs(z).toFixed(1)} robust deviations below trend.`,
+    };
   };
 }
 function compute(bars: Candle[], asOf: string, market: "us-equity" | "crypto") {

@@ -1593,3 +1593,52 @@ header.scenarioHead[data-scenario-basis] {
   overflow-wrap: normal;
   font-size: clamp(14px, 4.95cqi, 23px);
 }
+
+/* Keep the timing decision separate from the holding action and Atlas status. */
+.insightPanel .pace[data-pace-hero] .paceMeta {
+  justify-content: space-between;
+  gap: 4px 10px;
+  text-wrap: initial;
+}
+.pace[data-pace-hero] .paceMeta .holder {
+  display: inline-block;
+}
+.pace[data-pace-hero] .paceMeta .holder b {
+  color: #bdf6eb;
+}
+.insightPanel .pace[data-pace-hero] > small {
+  font-weight: 540;
+  color: #fcf8ff;
+}
+.scenarioHead .withHelp h2 {
+  color: var(--ink);
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+.scenarioHead .headingLine small {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.caseStrip[data-wide-values] > div[data-tone] > span,
+.caseStrip[data-wide-values] > div[data-tone] > small {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.caseStrip[data-wide-values] > div[data-tone="neutral"] > span {
+  color: var(--signature-deep);
+}
+.caseStrip[data-wide-values] > div[data-tone] > strong {
+  font-weight: 690;
+  line-height: 1.2;
+}
+@container scenarios (width < 320px) {
+  .scenarioHead .headingLine small {
+    flex: 1 1 145px;
+    min-width: 0;
+    text-wrap: balance;
+  }
+  .caseStrip[data-wide-values] > div[data-tone] > small {
+    font-size: 12px;
+  }
+}

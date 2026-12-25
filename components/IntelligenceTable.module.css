@@ -93,11 +93,6 @@
     padding-block: 12px;
   }
 }
-@media (hover: hover) and (pointer: fine) {
-  .table.table.table tbody tr:hover > :is(th, td) {
-    background: color-mix(in srgb, var(--blue) 7%, var(--surface));
-  }
-}
 
 .table.table.table :is(.dateColumn, [data-date-column]) {
   white-space: nowrap;
@@ -154,4 +149,45 @@
   font-weight: 450;
   white-space: nowrap;
   color: var(--muted);
+}
+
+:global(#auryn-app main#content) .viewport.viewport {
+  max-height: none;
+  border-color: color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: 14px;
+}
+:global(#auryn-app main#content) .viewport .table.table {
+  border-collapse: separate;
+  border-spacing: 0;
+  @media (hover: hover) and (pointer: fine) {
+    & tbody tr:hover > :is(th, td) {
+      background-color: color-mix(in srgb, var(--blue) 7%, var(--surface));
+    }
+  }
+  & tbody tr > :is(th, td) {
+    background-color: var(--card);
+    color: var(--ink);
+  }
+  & tbody th {
+    font-weight: 600;
+  }
+  & thead th {
+    color: var(--ink);
+    font-weight: 630;
+    background-color: color-mix(in srgb, var(--blue) 7%, var(--card));
+  }
+  & :is(td, th) {
+    padding-block: 12px;
+  }
+  & :is(td, th)[data-numeric="true"] {
+    text-align: right;
+  }
+  & tbody td[data-numeric="true"] {
+    font-weight: 530;
+  }
+  & .security {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
 }

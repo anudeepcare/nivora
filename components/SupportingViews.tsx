@@ -441,15 +441,52 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
       setSaving(false);
     }
   }
+  const selected = draft.split(/[\s,]+/).filter(Boolean);
+  const picks = useMemo(() => {
+    if (!editing || !workspace) return [];
+    const items: string[] = [];
+    for (const { symbol } of [
+      ...(workspace.watchlist ?? []),
+      ...(workspace.positions ?? []).filter(
+        (p) => p.assetType === "stock" && p.quantity > 0,
+      ),
+    ]) {
+      if (
+        symbol.includes("/") ||
+        items.some((s) => sameProviderSymbol(s, symbol))
+      )
+        continue;
+      if (demo && !demo.research[symbol]) continue;
+      items.push(symbol);
+      if (items.length === 6) break;
+    }
+    return items;
+  }, [editing, workspace, demo]);
+  function changeSelection(symbol: string, toggle = false) {
+    const remaining = selected.filter((s) => !sameProviderSymbol(s, symbol));
+    if (remaining.length !== selected.length) {
+      if (toggle) setDraft(remaining.join(", "));
+    } else if (selected.length < 4) {
+      setDraft([...selected, symbol].join(", "));
+    } else {
+      setError("Remove a company before adding another.");
+      return;
+    }
+    setError("");
+  }
   function submit(e: React.FormEvent) {
     e.preventDefault();
     try {
-      const list = [
-        ...new Set(draft.split(/[ ,]+/).filter(Boolean).map(symbolInput)),
-      ];
+      const list = selected
+        .map(symbolInput)
+        .filter(
+          (s, i, all) =>
+            all.findIndex((other) => sameProviderSymbol(other, s)) === i,
+        );
       if (list.length < 2 || list.length > 4)
         throw Error("Choose two to four companies.");
       setSuccess("");
+      setDraft(list.join(", "));
       setSymbols(list.join(","));
       setEditing(false);
       setReferenceSymbol(list[0]);
@@ -458,17 +495,23 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
       setError(e instanceof Error ? e.message : "Check the symbols");
     }
   }
-  const values = rows.map((r) => ({
-    r,
-    p: perspective(r),
-    edge: researchEdge(
-      r,
-      !!workspace?.positions.some(
-        (p) => sameProviderSymbol(p.symbol, r.company.symbol) && p.quantity > 0,
-      ),
-      demo ? Date.parse(r.retrievedAt) : Date.now(),
-    ),
-  }));
+  // Keep the comparison stable while editing tickers or switching the highlighted column.
+  const values = useMemo(
+    () =>
+      rows.map((r) => ({
+        r,
+        p: perspective(r),
+        edge: researchEdge(
+          r,
+          !!workspace?.positions.some(
+            (p) =>
+              sameProviderSymbol(p.symbol, r.company.symbol) && p.quantity > 0,
+          ),
+          demo ? Date.parse(r.retrievedAt) : Date.now(),
+        ),
+      })),
+    [rows, workspace?.positions, demo],
+  );
   const compatibility = comparisonCompatibility(
     values.map(({ p }) => ({
       currency: p.last?.currency,
@@ -577,36 +620,63 @@ export function Compare({ initialSymbols = "" }: { initialSymbols?: string }) {
             </button>
           ))}
         </div>
-        <details className={decisionStyles.lookup}>
-          <summary>Find companies by name</summary>
-          <div className="compare-picker">
-            <Search
-              onSelect={(symbol) =>
-                setDraft((current) =>
-                  [
-                    ...new Set([
-                      ...current.split(/[ ,]+/).filter(Boolean),
-                      symbol,
-                    ]),
-                  ]
-                    .slice(0, 4)
-                    .join(", "),
-                )
-              }
-            />
-          </div>
-        </details>
+        <div className={compareStyles.prompt}>
+          <label htmlFor="compare-symbols">Choose 2–4 tickers</label>
+          <span aria-live="polite">{selected.length} of 4</span>
+        </div>
         <form className="compare-search" onSubmit={submit}>
           <input
+            maxLength={100}
+            id="compare-symbols"
             aria-label="Companies to compare"
-            placeholder="MSFT, AAPL — up to four tickers"
+            placeholder="MSFT, AAPL"
+            autoCapitalize="characters"
+            spellCheck={false}
+            autoComplete="off"
             value={draft}
-            onChange={(e) => setDraft(e.target.value.toUpperCase())}
+            onChange={(e) => {
+              setError("");
+              setDraft(e.target.value.toUpperCase());
+            }}
           />
           <button className="button primary" disabled={loading}>
             {loading ? "Loading evidence…" : "Compare companies"}
           </button>
         </form>
+        <div className={compareStyles.helpers}>
+          <details className={decisionStyles.lookup}>
+            <summary>Find companies by name</summary>
+            <div className="compare-picker">
+              <Search onSelect={changeSelection} />
+            </div>
+          </details>
+          {picks.length > 0 && (
+            <div
+              className={compareStyles.picks}
+              role="group"
+              aria-label="Watchlist and holdings"
+            >
+              <span>Your stocks</span>
+              {picks.map((symbol) => {
+                const active = selected.some((s) =>
+                  sameProviderSymbol(s, symbol),
+                );
+                return (
+                  <button
+                    type="button"
+                    key={symbol}
+                    aria-pressed={active}
+                    onClick={() => changeSelection(symbol, true)}
+                  >
+                    <SecurityLogo symbol={symbol} size={22} />
+                    {symbol}
+                    <span aria-hidden="true">{active ? "✓" : "+"}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
       {error && <Notice error>{error}</Notice>}
       {success && <Notice>{success}</Notice>}

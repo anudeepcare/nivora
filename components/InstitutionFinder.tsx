@@ -202,6 +202,7 @@ export default function InstitutionFinder({
                   >
                     <RecordTable
                       page
+                      headerSort
                       title="institutions on this page"
                       sortOnly
                     >
@@ -234,7 +235,10 @@ export default function InstitutionFinder({
                                   <span>{i.displayName}</span>
                                 </button>
                               </th>
-                              <td>
+                              <td
+                                data-sort-value={i.totalValueUsd ?? "—"}
+                                data-magnitude="custom"
+                              >
                                 {i.totalValueUsd === null ? (
                                   "—"
                                 ) : (
@@ -286,7 +290,7 @@ export default function InstitutionFinder({
                 )}
                 {maxEquity > 0 && r.data.institutions.length > 1 && (
                   <small className={styles.basis}>
-                    Bars compare equity with the largest filing on this page.
+                    Sorting and equity bars compare the current page.
                   </small>
                 )}
                 {(r.data.canNext || query.offset > 0) && (

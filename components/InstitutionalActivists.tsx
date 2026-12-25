@@ -11,7 +11,9 @@ import {
 import { useState } from "react";
 import { useResource } from "./Session";
 import type { SentiSenseResult } from "@/lib/sentisense-api";
-import IntelligenceTable from "./IntelligenceTable";
+import RecordTable from "./RecordTable";
+import ListingMark from "./ListingMark";
+import Link from "next/link";
 const num = (v: unknown) =>
   typeof v === "number" && Number.isFinite(v)
     ? v.toLocaleString("en-US")
@@ -96,10 +98,7 @@ export default function InstitutionalActivists({
               <>
                 <div className={styles.subhead}>
                   <div className="number-first-title">
-                    <strong>
-                      {rows.length} of {r.data?.totalCount ?? rows.length}{" "}
-                      positions
-                    </strong>
+                    <strong>Quarter ended {r.data?.asOf ?? "—"}</strong>
                     <Help label="Activist positions">
                       <p>
                         New or increased holdings in the latest completed filing
@@ -113,81 +112,168 @@ export default function InstitutionalActivists({
                       <p>Retrieved {r.data?.retrievedAt}.</p>
                     </Help>
                   </div>
-                  <span>Quarter ended {r.data?.asOf ?? "not supplied"}</span>
-                </div>
-                {r.data?.isPreview && <p>Limited subscription preview.</p>}
-                <label>
-                  Inspect a reported institution{" "}
-                  <select
-                    value={selected}
-                    onChange={(e) => setSelected(e.target.value)}
-                  >
-                    <option value="">Choose an institution</option>
-                    {[
-                      ...new Map(
-                        rows
-                          .filter(
-                            (x) =>
-                              typeof x.filerCik === "string" &&
-                              /^\d{1,10}$/.test(x.filerCik),
-                          )
-                          .map((x) => [String(x.filerCik), x]),
-                      ).values(),
-                    ].map((x) => (
-                      <option
-                        key={String(x.filerCik)}
-                        value={String(x.filerCik)}
+                  {r.data?.totalCount != null &&
+                    r.data.totalCount > rows.length && (
+                      <span>
+                        First {rows.length} of {r.data.totalCount} positions
+                      </span>
+                    )}
+                  {r.data?.isPreview && (
+                    <span>Limited subscription preview</span>
+                  )}
+                  {!!rows.length && (
+                    <label className={styles.inspect}>
+                      <span className="sr-only">
+                        Inspect a reported institution
+                      </span>
+                      <select
+                        value={selected}
+                        onChange={(e) => setSelected(e.target.value)}
                       >
-                        {String(x.filerName)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                        <option value="">View an institution…</option>
+                        {[
+                          ...new Map(
+                            rows
+                              .filter(
+                                (x) =>
+                                  typeof x.filerCik === "string" &&
+                                  /^\d{1,10}$/.test(x.filerCik),
+                              )
+                              .map((x) => [String(x.filerCik), x]),
+                          ).values(),
+                        ].map((x) => (
+                          <option
+                            key={String(x.filerCik)}
+                            value={String(x.filerCik)}
+                          >
+                            {String(x.filerName)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </div>
                 {selected && (
                   <InstitutionDetail key={selected} cik={selected} />
                 )}
-                {!selected && (
-                  <IntelligenceTable
-                    title="Activist positions"
-                    dateHeading="Filed"
-                    rows={rows.map((x) => ({
-                      label: String(x.filerName),
-                      date:
-                        typeof x.filedDate === "string" ? x.filedDate : null,
-                      href: null,
-                      cells: [
-                        {
-                          label: "Company",
-                          value: String(x.companyName ?? x.ticker),
-                        },
-                        ...(x.companyName && x.companyName !== x.ticker
-                          ? [{ label: "Ticker", value: String(x.ticker) }]
-                          : []),
-                        {
-                          label: "Change",
-                          value:
-                            x.changeType === "NEW"
-                              ? "New position"
-                              : "Increased position",
-                        },
-                        { label: "Shares held", value: num(x.shares) },
-                        {
-                          label: "Reported value (USD)",
-                          value: num(x.valueUsd),
-                        },
-                        { label: "Shares added", value: num(x.sharesChange) },
-                        {
-                          label: "Change %",
-                          value:
-                            x.changeType === "NEW"
-                              ? "New position · no prior basis"
-                              : typeof x.sharesChangePct === "number"
-                                ? `${num(x.sharesChangePct)}%`
-                                : "Not supplied",
-                        },
-                      ],
-                    }))}
-                  />
+                {!selected && rows.length > 0 && (
+                  <div
+                    className={styles.filings}
+                    role="region"
+                    aria-label="Activist positions"
+                    tabIndex={0}
+                  >
+                    <RecordTable
+                      title="activist positions"
+                      pageSize={10}
+                      headerSort
+                    >
+                      <table>
+                        <caption className="sr-only">
+                          Quarterly positions in US dollars. New positions have
+                          no prior percentage basis.
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Ticker</th>
+                            <th scope="col">Institution</th>
+                            <th scope="col">Filed</th>
+                            <th scope="col">Change</th>
+                            <th scope="col">Shares held</th>
+                            <th scope="col">Value (USD)</th>
+                            <th scope="col">Shares added</th>
+                            <th scope="col">Change %</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rows.map((x, index) => {
+                            const symbol = String(x.ticker);
+                            const fresh = x.changeType === "NEW";
+                            const cik = String(x.filerCik ?? "");
+                            return (
+                              <tr key={`${cik}-${symbol}-${index}`}>
+                                <th scope="row" data-sort-value={symbol}>
+                                  <Link
+                                    href={`/research/${encodeURIComponent(symbol)}`}
+                                  >
+                                    <ListingMark symbol={symbol} size={28} />
+                                    <span>
+                                      {symbol}
+                                      {x.companyName &&
+                                      x.companyName !== symbol ? (
+                                        <small>{String(x.companyName)}</small>
+                                      ) : null}
+                                    </span>
+                                  </Link>
+                                </th>
+                                <td>
+                                  {/^\d{1,10}$/.test(cik) ? (
+                                    <button
+                                      type="button"
+                                      className={styles.inspectName}
+                                      onClick={() => setSelected(cik)}
+                                    >
+                                      {String(x.filerName)}
+                                    </button>
+                                  ) : (
+                                    String(x.filerName)
+                                  )}
+                                </td>
+                                <td>
+                                  {typeof x.filedDate === "string"
+                                    ? x.filedDate
+                                    : "—"}
+                                </td>
+                                <td>
+                                  <span
+                                    className={styles.position}
+                                    data-new={fresh}
+                                  >
+                                    {fresh ? "New" : "Increased"}
+                                  </span>
+                                </td>
+                                <td data-magnitude="off">{num(x.shares)}</td>
+                                <td>
+                                  {typeof x.valueUsd === "number"
+                                    ? `$${num(x.valueUsd)}`
+                                    : "—"}
+                                </td>
+                                <td data-magnitude="off">
+                                  {num(x.sharesChange)}
+                                </td>
+                                <td
+                                  data-magnitude="off"
+                                  data-sort-value={
+                                    fresh
+                                      ? "—"
+                                      : typeof x.sharesChangePct === "number"
+                                        ? x.sharesChangePct
+                                        : "—"
+                                  }
+                                >
+                                  {fresh ? (
+                                    <span
+                                      aria-label="New position · no prior basis"
+                                      title="New position · no prior basis"
+                                    >
+                                      —
+                                    </span>
+                                  ) : typeof x.sharesChangePct === "number" ? (
+                                    <strong>
+                                      {x.sharesChangePct > 0 ? "+" : ""}
+                                      {num(x.sharesChangePct)}%
+                                    </strong>
+                                  ) : (
+                                    "—"
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </RecordTable>
+                  </div>
                 )}
                 {!rows.length && (
                   <p>No qualifying positions returned for this quarter.</p>

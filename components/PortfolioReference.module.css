@@ -613,7 +613,7 @@
 }
 :global(#auryn-app main#content) .page .scenarios {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   min-width: 0;
 }
@@ -621,7 +621,14 @@
   .page
   .scenarios
   > [aria-label="Portfolio impact"],
-:global(#auryn-app main#content) .page .scenarios > details[open] {
+:global(#auryn-app main#content)
+  .page
+  .scenarios
+  > details:is([open], :last-child),
+:global(#auryn-app main#content)
+  .page
+  .scenarios:has(> details[open])
+  > details {
   grid-column: 1 / -1;
   margin: 0;
   min-width: 0;
@@ -727,4 +734,16 @@
   padding: 0;
   box-shadow: none;
   background: transparent;
+}
+
+:global(#auryn-app main#content)
+  .page
+  > .history:global(#portfolio-account-history) {
+  margin-block: var(--workspace-gap, 16px);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--journal-accent) 4%, var(--card)),
+    var(--card) 45%,
+    color-mix(in srgb, var(--green) 4%, var(--card))
+  );
 }

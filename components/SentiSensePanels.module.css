@@ -520,23 +520,6 @@
 .datasetToolbar .provider[open] > p {
   max-width: 65ch;
 }
-.rowToggle:has(input:checked) + .tableRegion {
-  max-height: none;
-}
-.rowToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  color: var(--accent-text);
-  font-size: 14px;
-  background: var(--rail);
-  border: 0;
-  border-radius: 9px;
-  min-height: 38px;
-  padding: 6px 12px;
-  margin-bottom: 8px;
-}
 .tableRegion .table thead th {
   background: var(--rail);
   color: var(--ink);
@@ -550,12 +533,6 @@
     background: color-mix(in srgb, var(--auryn-teal) 8%, var(--card));
   }
 }
-.rowToggle input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--auryn-violet);
-}
-
 .reportSelect,
 .datasetSelect select {
   min-width: 0;
@@ -600,8 +577,7 @@
     width: 100%;
     margin-block: 6px 10px;
   }
-  .provider.provider > summary,
-  .rowToggle {
+  .provider.provider > summary {
     min-height: 44px;
   }
 }

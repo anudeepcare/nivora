@@ -1432,7 +1432,7 @@
   :global(#auryn-app) .shell[data-rail] .content {
     width: 100% !important;
     max-width: 1590px !important;
-    padding: 22px clamp(22px, 2.2vw, 40px) 54px !important;
+    padding: 22px clamp(22px, 2.2vw, 40px) env(safe-area-inset-bottom, 0px) !important;
     margin-inline: auto !important;
   }
   :global(#auryn-app) .shell[data-rail] .rail {
@@ -1610,5 +1610,66 @@
     padding-inline: max(14px, env(safe-area-inset-left, 0px))
       max(14px, env(safe-area-inset-right, 0px)) !important;
     padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Let the actual header and safe area determine the remaining height. Research
+   already has an independent scrollport and keeps its height and flex basis. */
+:global(#auryn-app)
+  .shell[data-edition][data-rail]:not([data-page="research"]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+:global(#auryn-app)
+  .shell[data-edition][data-rail]:not([data-page="research"])
+  > .workspace {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+:global(#auryn-app)
+  .shell[data-edition][data-rail]:not([data-page="research"])
+  > .workspace
+  > .content:global(#content) {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+/* Preserve a minimum gap on long pages. Free space above the footer absorbs
+   resizing, so no footer overlay or page-height measurement is needed. */
+:global(#auryn-app)
+  .shell[data-shell][data-edition][data-rail]
+  main.content:global(#content)::after {
+  content: "";
+  flex: 0 0 20px;
+  order: 1;
+}
+:global(#auryn-app)
+  .shell[data-shell][data-edition][data-rail]
+  main.content:global(#content)
+  > footer[data-auryn-footer] {
+  order: 2;
+  margin-block: auto 0;
+  flex: none;
+}
+@media (min-width: 768px) {
+  :global(#auryn-app)
+    .shell[data-shell][data-edition][data-rail]
+    main.content:global(#content) {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  :global(#auryn-app)
+    .shell[data-shell][data-edition][data-rail]
+    main.content:global(#content)
+    > footer[data-auryn-footer] {
+    padding-block: 10px;
+  }
+}
+@media (max-width: 767px) {
+  /* The research workspace already reserves the dock, including the inset. */
+  :global(#auryn-app)
+    .shell[data-shell][data-edition][data-rail][data-page="research"]
+    main.content:global(#content) {
+    padding-bottom: 12px;
   }
 }

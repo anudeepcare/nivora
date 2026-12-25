@@ -4,7 +4,6 @@ import { useResource } from "./Session";
 import type { QuarterlyResult } from "@/lib/institution-quarterly";
 import IntelligenceTable from "./IntelligenceTable";
 export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
-  const [page, setPage] = useState(0);
   const r = useResource<QuarterlyResult>(
     `institution-quarterly?view=${view}`,
     undefined,
@@ -22,11 +21,7 @@ export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
         <button onClick={r.refresh}>Retry</button>
       </p>
     );
-  const current = Math.min(
-    page,
-    Math.max(0, Math.ceil(d.rows.length / 25) - 1),
-  );
-  const rows = d.rows.slice(current * 25, (current + 1) * 25);
+  const rows = d.rows;
   return (
     <section aria-label="Quarterly institutional positions">
       <h4>
@@ -35,11 +30,14 @@ export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
           : "Reported call and put positions"}
       </h4>
       <p>
-        Quarter ended {d.reportDate} · {d.rows.length} of {d.returnedCount} rows
+        Quarter ended {d.reportDate}
+        {d.omitted > 0 && ` · ${d.rows.length} of ${d.returnedCount} rows`}
         {d.omitted > 0 && ` · ${d.omitted} omitted`}
         {d.isPreview && " · Limited subscription preview"}
       </p>
       <IntelligenceTable
+        tickerRows
+        pageSize={25}
         title={
           view === "bonds"
             ? "Convertible bonds by underlying"
@@ -69,28 +67,6 @@ export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
           No usable positions returned for this quarter. This is not proof of no
           market-wide exposure.
         </p>
-      )}
-      {!d.isPreview && d.rows.length > 25 && (
-        <nav aria-label="Returned quarterly rows">
-          <button
-            className="btn"
-            disabled={current === 0}
-            onClick={() => setPage(current - 1)}
-          >
-            Previous rows
-          </button>
-          <span>
-            {" "}
-            Page {current + 1} of {Math.ceil(d.rows.length / 25)}{" "}
-          </span>
-          <button
-            className="btn"
-            disabled={(current + 1) * 25 >= d.rows.length}
-            onClick={() => setPage(current + 1)}
-          >
-            Next rows
-          </button>
-        </nav>
       )}
       <details>
         <summary>Source and coverage</summary>

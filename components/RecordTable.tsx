@@ -22,6 +22,7 @@ type Part = ReactElement<{
   "aria-sort"?: "ascending" | "descending";
   "data-sort-value"?: string | number;
   "data-scale"?: string;
+  "data-magnitude"?: string;
 }>;
 const parts = (node: ReactNode) =>
   Children.toArray(node).filter((item): item is Part => isValidElement(item));
@@ -182,12 +183,13 @@ function readTable(table: Part, matrix: boolean) {
       const extent = matrix ? limit : max[i];
       if (
         i === 0 ||
-        parts(cell.props.children).some(
-          (el) => "data-magnitude" in el.props || el.type === "meter",
-        ) ||
+        cell.props["data-magnitude"] !== undefined ||
         n == null ||
         !extent ||
-        (matrix ? values.length < 4 : records.length < 3)
+        (matrix ? values.length < 4 : records.length < 3) ||
+        parts(cell.props.children).some(
+          (el) => "data-magnitude" in el.props || el.type === "meter",
+        )
       )
         return cell;
       return cloneElement(cell, {
@@ -218,14 +220,22 @@ export default function RecordTable({
   matrix = false,
   sortOnly = false,
   page = false,
+  pageSize = 0,
+  headerSort = false,
+  hideCount = false,
 }: {
   children: Part;
   title: string;
   matrix?: boolean;
   sortOnly?: boolean;
   page?: boolean;
+  pageSize?: number;
+  headerSort?: boolean;
+  hideCount?: boolean;
 }) {
   const [query, filter] = useState("");
+  const [offset, move] = useState(0);
+  const [showAll, expand] = useState(false);
   const [order, sort] = useState("");
   const [descending, reverse] = useState(false);
   const table = useMemo(() => readTable(children, matrix), [children, matrix]);
@@ -234,18 +244,29 @@ export default function RecordTable({
     table;
   const column = choices.find((c) => c.name === order)?.i ?? -1;
   const words = searchText(query).split(/\s+/);
-  const rows = data.filter((r) => words.every((w) => r.search.includes(w)));
+  const rows = query.trim()
+    ? data.filter((r) => words.every((w) => r.search.includes(w)))
+    : column === -1
+      ? data
+      : data.slice();
   if (column !== -1)
     rows.sort((a, b) =>
       compareValues(a.values[column], b.values[column], descending),
     );
+  const paged = pageSize > 0 && rows.length > pageSize;
+  const start =
+    paged && !showAll
+      ? Math.min(offset, Math.floor((rows.length - 1) / pageSize) * pageSize)
+      : 0;
+  const visible =
+    paged && !showAll ? rows.slice(start, start + pageSize) : rows;
   const rendered = sections.map((el) => {
     if (el === body)
       return cloneElement(
         body,
         {},
         rows.length ? (
-          [...rows.map((r) => r.row), ...notes.map((r) => r.row)]
+          [...visible.map((r) => r.row), ...notes.map((r) => r.row)]
         ) : (
           <tr>
             <td colSpan={headers.length} className={s.empty}>
@@ -254,86 +275,161 @@ export default function RecordTable({
           </tr>
         ),
       );
-    if (el === head && column !== -1)
+    if (el === head && (headerSort || column !== -1))
       return cloneElement(
         head,
         {},
         cloneElement(
           headerRow,
           {},
-          headers.map((header, i) =>
-            i === column
+          headers.map((header, i) => {
+            const current = column === i;
+            const marked = current
               ? cloneElement(header, {
                   "aria-sort": descending ? "descending" : "ascending",
                 })
-              : header,
-          ),
+              : header;
+            const choice = headerSort && choices.find((item) => item.i === i);
+            if (!choice) return marked;
+            return cloneElement(
+              marked,
+              {},
+              <button
+                type="button"
+                className={s.sortHeading}
+                aria-label={
+                  current && descending
+                    ? `Restore original order after sorting by ${choice.name}`
+                    : `Sort ${page ? "this page by " : "by "}${choice.name} ${current ? "descending" : "ascending"}`
+                }
+                onClick={() => {
+                  sort(current && descending ? "" : choice.name);
+                  reverse(current && !descending);
+                  move(0);
+                }}
+              >
+                {header.props.children}
+                <span aria-hidden="true">
+                  {current ? (descending ? "↓" : "↑") : "↕"}
+                </span>
+              </button>,
+            );
+          }),
         ),
       );
     return el;
   });
   return (
     <>
-      <div
-        className={s.tools}
-        role="group"
-        aria-label={title + " table controls"}
-      >
-        {!sortOnly && (
-          <input
-            type="search"
-            aria-label={"Filter " + title}
-            value={query}
-            onChange={(e) => filter(e.target.value)}
-            placeholder={matrix ? "Metric" : page ? "Filter page" : "Filter"}
-          />
-        )}
-        {choices.length > 0 && (
-          <select
-            aria-label={"Sort " + title}
-            value={column === -1 ? "" : order}
-            onChange={(e) => {
-              sort(e.target.value);
-              reverse(false);
-            }}
-          >
-            <option value="">
-              {column === -1
-                ? page
-                  ? "Sort page"
-                  : "Sort by"
-                : "Original order"}
-            </option>
-            {choices.map(({ name, i }) => (
-              <option key={i} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        )}
-        {column !== -1 && (
-          <button
-            type="button"
-            aria-label={descending ? "Sort ascending" : "Sort descending"}
-            title={descending ? "Sort ascending" : "Sort descending"}
-            onClick={() => reverse(!descending)}
-          >
-            {descending ? "↓" : "↑"}
-          </button>
-        )}
-        <span
-          role="status"
-          data-order={column !== -1 && !query ? order : undefined}
+      {(!headerSort || !sortOnly || paged) && (
+        <div
+          data-table-tools=""
+          className={s.tools}
+          role="group"
+          aria-label={title + " table controls"}
         >
-          {query
-            ? rows.length + " / " + data.length
-            : column !== -1
-              ? descending
-                ? "Descending"
-                : "Ascending"
-              : data.length + " rows"}
-        </span>
-      </div>
+          {!sortOnly && (
+            <input
+              type="search"
+              aria-label={"Filter " + title}
+              value={query}
+              onChange={(e) => {
+                filter(e.target.value);
+                move(0);
+              }}
+              placeholder={matrix ? "Metric" : page ? "Filter page" : "Filter"}
+            />
+          )}
+          {!headerSort && choices.length > 0 && (
+            <select
+              aria-label={"Sort " + title}
+              value={column === -1 ? "" : order}
+              onChange={(e) => {
+                sort(e.target.value);
+                reverse(false);
+                move(0);
+              }}
+            >
+              <option value="">
+                {column === -1
+                  ? page
+                    ? "Sort page"
+                    : "Sort by"
+                  : "Original order"}
+              </option>
+              {choices.map(({ name, i }) => (
+                <option key={i} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
+          {!headerSort && column !== -1 && (
+            <button
+              type="button"
+              aria-label={descending ? "Sort ascending" : "Sort descending"}
+              title={descending ? "Sort ascending" : "Sort descending"}
+              onClick={() => reverse(!descending)}
+            >
+              {descending ? "↓" : "↑"}
+            </button>
+          )}
+          {paged ? (
+            <div className={s.pager}>
+              {!showAll && (
+                <button
+                  type="button"
+                  disabled={start === 0}
+                  onClick={() => move(start - pageSize)}
+                  aria-label={`Previous ${title} rows`}
+                >
+                  ‹
+                </button>
+              )}
+              <span role="status">
+                {showAll
+                  ? rows.length + " rows"
+                  : `${start + 1}–${start + visible.length} of ${rows.length}`}
+              </span>
+              {!showAll && (
+                <button
+                  type="button"
+                  disabled={start + pageSize >= rows.length}
+                  onClick={() => move(start + pageSize)}
+                  aria-label={`Next ${title} rows`}
+                >
+                  ›
+                </button>
+              )}
+              <button
+                type="button"
+                aria-pressed={showAll}
+                onClick={() => {
+                  expand(!showAll);
+                  move(0);
+                }}
+              >
+                {showAll ? "Paginate" : "Show all"}
+              </button>
+            </div>
+          ) : (
+            (!hideCount || !!query || column !== -1) && (
+              <span
+                role="status"
+                data-order={column !== -1 && !query ? order : undefined}
+              >
+                {query
+                  ? rows.length + " / " + data.length
+                  : column !== -1
+                    ? descending
+                      ? "Descending"
+                      : "Ascending"
+                    : data.length + " rows"}
+              </span>
+            )
+          )}
+        </div>
+      )}
       {cloneElement(children, {}, rendered)}
     </>
   );

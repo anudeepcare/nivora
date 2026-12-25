@@ -71,7 +71,20 @@ for (const late of [false, true])
         },
         api: async (path, body, signal) => {
           calls.push([path, body]);
-          if (path === "transactions") return { revision: 8, rows: [] };
+          if (path === "transactions")
+            return {
+              revision: 8,
+              rows: [
+                {
+                  id: "i",
+                  account: "A",
+                  date: "2026-01-02",
+                  type: "deposit",
+                  amount: 1000,
+                  fee: 0,
+                },
+              ],
+            };
           restoreSignal = signal;
           if (late)
             return new Promise((resolve) => {

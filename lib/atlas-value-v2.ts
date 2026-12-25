@@ -208,7 +208,7 @@ export function datedEarningsMultiples(
       continue;
     while (out.length && out.at(-1)!.priceDate >= bar.time) out.pop();
     const multiple = bar.close / eps;
-    if (multiple >= 3 && multiple <= 100)
+    if (positive(multiple))
       out.push({
         period: row.end,
         filed: row.filed,
@@ -247,7 +247,33 @@ export function historicalProviderEarningsMultiples(
     NonNullable<Research["evidence"]>["earnings"][number]
   >();
   const conflicted = new Set<string>();
-  for (const row of r.evidence?.earnings ?? []) {
+  for (const raw of r.evidence?.earnings ?? []) {
+    let row = raw;
+    // A reporting week can end before a provider's standardized month end.
+    // Only an actual, same-period filing can establish later availability.
+    // Do not move prices earlier, change EPS or infer a filing by adding days.
+    if (
+      raw.period > raw.date &&
+      Date.parse(raw.period) - Date.parse(raw.date) <= 7 * 86400000
+    ) {
+      const filing = r.facts
+        ?.filter(
+          (f) =>
+            f.scope === "quarterly" &&
+            f.end === raw.period &&
+            f.currency === r.quote.currency &&
+            f.id.startsWith(
+              "eodhd:" + r.company.symbol + ":Income_Statement:quarterly:",
+            ) &&
+            f.filed >= raw.period &&
+            f.filed < day &&
+            Number.isFinite(Date.parse(f.filed)),
+        )
+        .map((f) => f.filed)
+        .sort()
+        .at(-1);
+      if (filing) row = { ...raw, date: filing };
+    }
     if (
       !row.period ||
       row.period > row.date ||
@@ -310,7 +336,10 @@ export function historicalProviderEarningsMultiples(
     // newest trailing year was priced at that close.
     while (out.length && out.at(-1)!.priceDate >= bar.time) out.pop();
     const multiple = bar.close / eps;
-    if (multiple >= 3 && multiple <= 100)
+    // Do not censor the latest reported EPS because the price implies a high
+    // or low multiple. Keep the real observation, bound its influence during
+    // the fit and flag unusual levels separately at the decision gate.
+    if (positive(multiple))
       out.push({
         period: last.period,
         filed,
@@ -328,8 +357,11 @@ export function historicalProviderEarningsMultiples(
 export function cycleAdjustedMultiples(
   rows: { multiple: number; eps: number }[],
   forecast: number,
+  basis: "earnings" | "sales" = "earnings",
+  years = 1,
 ) {
   if (
+    !positive(years) ||
     rows.length < 4 ||
     !positive(forecast) ||
     rows.some((x) => !positive(x.eps) || !positive(x.multiple))
@@ -341,19 +373,52 @@ export function cycleAdjustedMultiples(
   );
   const shift = Math.max(forecast / median, median / forecast);
   const normalization = 0.5 * clamp((shift - 1.25) / 0.75, 0, 1);
-  const weights = rows.map((_, i) => 0.5 ** ((rows.length - i - 1) / 2));
+  // Separate the earnings level already reported from the forecast change.
+  // Pair historical multiples with a geometric blend of the contemporaneous
+  // and latest denominator. A single low EPS cannot dominate through a huge P/E.
+  const latest = rows.at(-1)!.eps;
+  const logs = rows.map(
+    (x) =>
+      Math.log(x.multiple) +
+      0.5 * Math.log(x.eps / latest) +
+      normalization * Math.log(latest / forecast),
+  );
+  if (!logs.every(Number.isFinite)) return null;
+  const recent = logs.slice(-8);
+  const pivot = quantile(recent, 0.5);
+  const mad = quantile(
+    recent.map((v) => Math.abs(v - pivot)),
+    0.5,
+  );
+  // Bound isolated observations, never clamp price targets or model upside.
+  // A nonzero tolerance preserves small changes when a sample has many ties.
+  const radius = 2.5 * Math.max(Math.log(1.1), 1.4826 * mad);
+  const robust = logs.map((v) => clamp(v, pivot - radius, pivot + radius));
+  const weights = rows.map((_, i) => 0.5 ** ((rows.length - i - 1) / 1.5));
   const sum = weights.reduce((a, b) => a + b, 0);
   const mean = (values: number[]) =>
     values.reduce((a, b, i) => a + b * weights[i], 0) / sum;
-  const logs = rows.map(
-    (x) => Math.log(x.multiple) + normalization * Math.log(x.eps / forecast),
-  );
-  const center = mean(logs);
-  const sigma = Math.sqrt(mean(logs.map((x) => (x - center) ** 2)));
+  const historical = mean(robust);
+  // Preserve historical spread independently of the persistence estimate.
+  const sigma = Math.sqrt(mean(robust.map((v) => (v - historical) ** 2)));
+  // Pre-2026 earnings observations support a persistence blend. Its influence
+  // declines outside the robust band. Sales has no corresponding calibration.
+  const persistenceLimit = 1 - 0.25 * clamp((years - 0.25) / 0.75, 0, 1);
+  const persistence =
+    basis === "earnings"
+      ? (persistenceLimit * radius) /
+        Math.max(radius, Math.abs(logs.at(-1)! - pivot))
+      : 0;
+  const center = historical + persistence * (robust.at(-1)! - historical);
+  const clipped = robust.filter((v, i) => v !== logs[i]).length;
+  const latestOutlier = robust.at(-1) !== logs.at(-1);
   const pe = [-1, 0, 1].map((sign) => Math.exp(center + sign * sigma));
   if (!ordered(pe)) return null;
   return {
     pe,
+    clipped,
+    persistence,
+    latestOutlier,
     normalization,
     shift,
     sigma,
@@ -500,7 +565,7 @@ export function salesScenario(
   const forecastSales = mid / sharesAtEnd;
   if (forecastSales > last.eps * 2 || forecastSales < last.eps * 0.5)
     return null;
-  const fit = cycleAdjustedMultiples(rows, forecastSales);
+  const fit = cycleAdjustedMultiples(rows, forecastSales, "sales");
   if (!fit) return null;
   const values = [lo, mid, hi].map(
     (sales, j) =>
@@ -511,14 +576,15 @@ export function salesScenario(
     name: "Sales model",
     values,
     basis: "present-value",
-    inputs: `FY ending ${forecast.date} · Low, mean and high revenue per projected share $${[lo, mid, hi].map((v) => (v / sharesAtEnd).toFixed(2)).join(" / $")}. ${rows.length} post-filing price/sales observations (${rows[0].date} to ${last.date}). Modeled P/S ${fit.pe.map((v) => v.toFixed(2)).join(" / ")}×. Quarterly balance-sheet share basis. Annual share growth ${(100 * dilution).toFixed(1)}%. Discount rates 13% / 10% / 9%. Relative sales sensitivity excludes a financing forecast.`,
+    inputs: `FY ending ${forecast.date} · Low, mean and high revenue per projected share $${[lo, mid, hi].map((v) => (v / sharesAtEnd).toFixed(2)).join(" / $")}. ${rows.length} post-filing price/sales observations (${rows[0].date} to ${last.date}). Modeled P/S ${fit.pe.map((v) => v.toFixed(2)).join(" / ")}×. Quarterly balance-sheet share basis. Robust geometric fit, 1.5-report half-life, ${fit.clipped} outliers limited. Annual share growth ${(100 * dilution).toFixed(1)}%. Discount rates 13% / 10% / 9%. Relative sales sensitivity excludes a financing forecast.`,
   };
 }
 
 function computeAtlasV2(r: Research) {
   const now = Date.parse(r.priceObservedAt ?? r.retrievedAt),
     day = new Date(Number.isFinite(now) ? now : 0).toISOString().slice(0, 10);
-  const close = settledPriceBars(r, now).at(-1);
+  const history = settledPriceBars(r, now);
+  const close = history.at(-1);
   const preSplitClose = close && predatesSplit(r, Date.parse(close.time), now);
   const closingReference =
     close &&
@@ -753,7 +819,6 @@ function computeAtlasV2(r: Research) {
   const dated = Date.parse(
     r.evidence?.estimateObservation?.observedAt ?? r.evidence?.updatedAt ?? "",
   );
-  const history = settledPriceBars(r, now);
   // An observed historic earnings range is independent of today's price. The
   // multiple sample is taken only from same-currency reported statement periods.
 
@@ -766,6 +831,18 @@ function computeAtlasV2(r: Research) {
           history,
           day,
         );
+  const recentReport = multiples.at(-1);
+  const outdated =
+    r.evidence?.source === "EODHD" &&
+    !!recentReport &&
+    (now - Date.parse(recentReport.priceDate) > 185 * 86400000 ||
+      (r.evidence.earnings ?? []).some(
+        (q) =>
+          q.period > recentReport.period &&
+          q.date < day &&
+          q.period <= day &&
+          finite(q.actual),
+      ));
   const integrity = annualForecastIntegrity(r.evidence?.estimates ?? []);
   // Select the nearest fiscal year *before* validating EPS. Searching for
   // the first profitable year instead biases loss/recovery cases upward.
@@ -805,6 +882,10 @@ function computeAtlasV2(r: Research) {
       reasons.push("The forecast year and fiscal end disagree.");
     else if (split && dated < Date.parse(split))
       reasons.push("The latest EPS forecast predates a stock split.");
+    else if (outdated)
+      reasons.push(
+        "A current trailing earnings window with a matching post-report close is required.",
+      );
     else if (multiples.length < 4)
       reasons.push(
         "The earnings model needs four distinct post-report P/E observations on a comparable share basis after any trailing loss. Available " +
@@ -819,6 +900,7 @@ function computeAtlasV2(r: Research) {
     // those estimates for conditional cases, outside the entry decision.
     r.evidence?.estimateObservation?.source !==
       "SentiSense analyst estimates" &&
+    !outdated &&
     multiples.length >= 4 &&
     forecast &&
     validPeriod &&
@@ -837,7 +919,12 @@ function computeAtlasV2(r: Research) {
       (Date.parse(forecast.date) - now) / (365.25 * 86400000),
     );
     const latestEPS = multiples.at(-1)!.eps;
-    const regime = cycleAdjustedMultiples(multiples, forecast.eps);
+    const regime = cycleAdjustedMultiples(
+      multiples,
+      forecast.eps,
+      "earnings",
+      years,
+    );
     if (!regime) {
       reasons.push("No comparable multiple range.");
       return result();
@@ -852,10 +939,15 @@ function computeAtlasV2(r: Research) {
       );
     const { pe } = regime;
     concentratedEarnings =
-      regime.effectiveSampleSize < 3.5 || regime.sigma > Math.log(2);
+      regime.effectiveSampleSize < 3.5 ||
+      regime.sigma > Math.log(2) ||
+      regime.latestOutlier ||
+      multiples.at(-1)!.multiple < 3 ||
+      multiples.at(-1)!.multiple > 100 ||
+      multiples.filter((x) => x.multiple >= 3 && x.multiple <= 100).length < 4;
     if (concentratedEarnings)
       reasons.push(
-        "The historical multiple sample is thin or widely dispersed.",
+        "The multiple sample is thin, widely dispersed or includes an unusual latest reading.",
       );
     const lowerInput = forecast.epsLow ?? forecast.eps * 0.8;
     const low =
@@ -883,7 +975,7 @@ function computeAtlasV2(r: Research) {
         name: "Earnings model",
         values,
         basis: "present-value",
-        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Scenario stress assumptions (" + stresses.join(", ") + ")." : ""} Uses ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}). Two-report half-life, effective sample ${regime.effectiveSampleSize.toFixed(1)}. Paired EPS adjustment ${(regime.normalization * 100).toFixed(0)}%. Geometric mean and one log standard deviation either side. Modeled P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
+        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Scenario stress assumptions (" + stresses.join(", ") + ")." : ""} Uses ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}). Latest trailing EPS ${latestEPS.toFixed(2)}. 1.5-report half-life, historical effective sample ${regime.effectiveSampleSize.toFixed(1)}. Half of each historical EPS gap is normalized to the latest trailing year. Forecast adjustment ${(regime.normalization * 100).toFixed(0)}%. The latest adjusted post-report P/E receives a ${(regime.persistence * 100).toFixed(1)}% blend with the robust historical center in log space. Limited outliers ${regime.clipped}. Bear and bull use one historical log standard deviation either side. Modeled P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
       });
     }
   }

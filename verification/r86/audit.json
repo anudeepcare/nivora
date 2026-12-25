@@ -1,0 +1,237 @@
+{
+  "tickers": 250,
+  "counts": {
+    "close": 250,
+    "SentiSense close within half cent": 250,
+    "SMA50": 250,
+    "SMA200": 250,
+    "Wilder RSI14": 250,
+    "126-day low": 250,
+    "126-day high": 250,
+    "Fibonacci level": 1500,
+    "WMA50 week": 250,
+    "WMA200 week": 250,
+    "Pace eligibility": 250,
+    "Atlas upside": 213,
+    "Atlas ordered cases": 213,
+    "Analyst displayed mean": 248,
+    "EODHD target within cent": 216,
+    "EODHD and SentiSense target pair": 248,
+    "EODHD target within 5%": 248,
+    "Revenue comparable": 211,
+    "Revenue within 1%": 209,
+    "Net income comparable": 211,
+    "Net income within 1%": 209,
+    "Operating income comparable": 164,
+    "Operating income within 1%": 162,
+    "Operating cash comparable": 209,
+    "Operating cash within 1%": 209,
+    "Total assets comparable": 211,
+    "Total assets within 1%": 210,
+    "EPS pair": 242,
+    "display maps to model": 630,
+    "Atlas close": 250
+  },
+  "errors": [],
+  "rawStatementGaps": [
+    {
+      "ticker": "AIG",
+      "metric": "Net income",
+      "sourceGapPercent": -301.53121319199056
+    },
+    {
+      "ticker": "AZN",
+      "metric": "Revenue",
+      "sourceGapPercent": -1.3316367450181943
+    },
+    {
+      "ticker": "AZN",
+      "metric": "Net income",
+      "sourceGapPercent": -1.3316329804298976
+    },
+    {
+      "ticker": "AZN",
+      "metric": "Operating income",
+      "sourceGapPercent": -1.5115568725780681
+    },
+    {
+      "ticker": "BAC",
+      "metric": "Revenue",
+      "sourceGapPercent": -39.93844994347444
+    },
+    {
+      "ticker": "BSX",
+      "metric": "Operating income",
+      "sourceGapPercent": 18.236714975845402
+    },
+    {
+      "ticker": "PGR",
+      "metric": "Total assets",
+      "sourceGapPercent": 1.2532878256513058
+    }
+  ],
+  "targetDifferences": [
+    "ABNB",
+    "ASML",
+    "AXP",
+    "BABA",
+    "BKNG",
+    "CEG",
+    "COP",
+    "FCX",
+    "GILD",
+    "INTU",
+    "JPM",
+    "LMT",
+    "MCD",
+    "MRK",
+    "NVO",
+    "PANW",
+    "PGR",
+    "PLTR",
+    "PNC",
+    "PSX",
+    "SCHW",
+    "SPOT",
+    "SYK",
+    "TJX",
+    "TXN",
+    "UBER",
+    "UNH",
+    "UNP",
+    "USB",
+    "VRTX",
+    "WELL",
+    "WFC"
+  ],
+  "technicalNotes": "Missing matched history is a valid null. Tolerances for paired vendor checks are half a cent for close and the larger of $1000 or 1% for comparable statements.",
+  "walkForward": [
+    {
+      "tiedWithUnchanged": 99,
+      "improvedOverUnchanged": 3,
+      "improvedOverInitial": 69,
+      "quarters": 1,
+      "cohort": "original",
+      "tickers": 29,
+      "observations": 109,
+      "medianAbsolutePercentageError": {
+        "before": 16.211,
+        "initial": 14.785,
+        "after": 13.697,
+        "unchanged": 13.119
+      },
+      "p90": {
+        "before": 54.347,
+        "initial": 47.567,
+        "after": 41.954,
+        "unchanged": 41.954
+      }
+    },
+    {
+      "tiedWithUnchanged": 558,
+      "improvedOverUnchanged": 22,
+      "improvedOverInitial": 378,
+      "quarters": 1,
+      "cohort": "expansion",
+      "tickers": 162,
+      "observations": 610,
+      "medianAbsolutePercentageError": {
+        "before": 13.482,
+        "initial": 12.883,
+        "after": 10.802,
+        "unchanged": 10.784
+      },
+      "p90": {
+        "before": 42.438,
+        "initial": 39.746,
+        "after": 30.936,
+        "unchanged": 28.755
+      }
+    },
+    {
+      "tiedWithUnchanged": 657,
+      "improvedOverUnchanged": 25,
+      "improvedOverInitial": 447,
+      "quarters": 1,
+      "cohort": "all",
+      "tickers": 191,
+      "observations": 719,
+      "medianAbsolutePercentageError": {
+        "before": 14.196,
+        "initial": 13.135,
+        "after": 11.068,
+        "unchanged": 10.935
+      },
+      "p90": {
+        "before": 44.658,
+        "initial": 41.423,
+        "after": 31.696,
+        "unchanged": 29.91
+      }
+    },
+    {
+      "tiedWithUnchanged": 0,
+      "improvedOverUnchanged": 46,
+      "improvedOverInitial": 58,
+      "quarters": 4,
+      "cohort": "original",
+      "tickers": 26,
+      "observations": 97,
+      "medianAbsolutePercentageError": {
+        "before": 24.014,
+        "initial": 24.428,
+        "after": 25.026,
+        "unchanged": 25.504
+      },
+      "p90": {
+        "before": 65.239,
+        "initial": 66.555,
+        "after": 68.634,
+        "unchanged": 70.856
+      }
+    },
+    {
+      "tiedWithUnchanged": 0,
+      "improvedOverUnchanged": 277,
+      "improvedOverInitial": 327,
+      "quarters": 4,
+      "cohort": "expansion",
+      "tickers": 150,
+      "observations": 579,
+      "medianAbsolutePercentageError": {
+        "before": 22.811,
+        "initial": 22.16,
+        "after": 21.455,
+        "unchanged": 21.292
+      },
+      "p90": {
+        "before": 58.061,
+        "initial": 55.312,
+        "after": 55.626,
+        "unchanged": 53.893
+      }
+    },
+    {
+      "tiedWithUnchanged": 0,
+      "improvedOverUnchanged": 323,
+      "improvedOverInitial": 385,
+      "quarters": 4,
+      "cohort": "all",
+      "tickers": 176,
+      "observations": 676,
+      "medianAbsolutePercentageError": {
+        "before": 22.833,
+        "initial": 22.672,
+        "after": 21.847,
+        "unchanged": 22.108
+      },
+      "p90": {
+        "before": 59.076,
+        "initial": 57.281,
+        "after": 57.509,
+        "unchanged": 58.431
+      }
+    }
+  ],
+  "limitations": "Positive historical earnings windows in the available data only. 2026 post-report closes, previous trailing EPS carried forward. Earlier provider records can be revised. Overlapping windows and current universe. No archived forward forecast or investment result. Common starting windows only. Before uses R85. Initial uses the first R86 fit. After uses the R86 persistence-adjusted fit. Unchanged holds the prior price."
+}

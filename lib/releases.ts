@@ -13,13 +13,13 @@ export const releases: Release[] = [
     status: "candidate",
     title: "From a daily alert to the full picture",
     groups: {
-      "R85 · Valuation and timing": [
+      "R86 · Valuation and timing": [
         "See the price behind each comparison and the condition behind Watch or Wait. Atlas separates model scenarios from analyst targets.",
-        "Inspect the historical inputs behind earnings and sales scenarios. A high-sensitivity range cannot confirm a valuation entry.",
+        "Atlas keeps the latest reported earnings in view and reduces the influence of isolated multiples. A high-sensitivity range cannot confirm a valuation entry.",
       ],
       "AURYN Investors and tables": [
         "Explore reported holdings in AURYN Investors. Filter and sort company rows, compare magnitudes and open the underlying research.",
-        "Updated company marks, compact phone holdings and matching controls across research and portfolio views.",
+        "Sort across matching options before paging. Compare has a bottom-aligned footer. Portfolio history now guides empty accounts to transactions.",
       ],
       "Today & alerts": [
         "Find alerts and reviews on Today. Open a saved note or mark an alert as read for up to three highlighted companies.",

@@ -1,0 +1,9 @@
+lag4 98
+lag1 22
+beat4 78
+analyst 40
+short 2
+original 53
+divergent 23
+prior 20
+250 rows checked, ticker details, sorting, filter counts and 8 widths passed.

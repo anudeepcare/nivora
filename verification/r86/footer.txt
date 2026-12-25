@@ -1,0 +1,12 @@
+R86 compiled Next.js preview · Chromium · isolated fixture routes · no live account actions
+Positions measured in CSS pixels from viewport top. Bottom compared with viewport or visible dock top.
+PASS compare 1440×940 · footer bottom 940.0 · short page · Enter/Tab/Escape and focus return
+PASS compare 820×940 · footer bottom 940.0 · short page · Enter/Tab/Escape and focus return
+PASS compare 390×940 · footer bottom 864.0 · dock gap 16.0 · short page · Enter/Tab/Escape and focus return
+PASS portfolio 1440×940 · footer bottom 939.5 · after scrolling · Enter/Tab/Escape and focus return
+PASS portfolio 820×940 · footer bottom 939.8 · after scrolling · Enter/Tab/Escape and focus return
+PASS portfolio 390×940 · footer bottom 863.9 · dock gap 16.1 · after scrolling · Enter/Tab/Escape and focus return
+PASS research 1440×940 · footer bottom 940.2 · after scrolling · Enter/Tab/Escape and focus return
+PASS research 820×940 · footer bottom 939.9 · after scrolling · Enter/Tab/Escape and focus return
+PASS research 390×940 · footer bottom 868.5 · dock gap 11.5 · after scrolling · Enter/Tab/Escape and focus return
+No virtual keyboard, hardware iOS or browser chrome emulation. Desktop and phone dimensions use Chromium viewport resizing.

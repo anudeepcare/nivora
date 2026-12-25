@@ -1,14 +1,14 @@
-# AURYN Web and PWA · R85
+# AURYN Web and PWA · R86
 
-Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r85`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
+Private source for local review, 24 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261224-r86`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
 
 ## Private build
 
-Open the [R85 connected-provider audit](verification/r85/README.md). Earlier design and route-check evidence remains in the [R82 review](verification/r82/README.md) and [screen gallery](verification/r82/screens.html). The [route checks](verification/r82/routes.json), [file changes](verification/r82/changes.tsv) and [stock checks](verification/r82/stocks.json) cover the earlier design release. Verify the extracted files before installing packages with `shasum -a 256 -c R85-SHA256.txt` on macOS or `sha256sum -c R85-SHA256.txt` on Linux.
+Open the [R86 connected-provider audit](verification/r86/README.md). R86 screenshots are in `verification/r86/screens`. Older review folders may reference historical screenshots omitted from the compact ZIP. Verify the extracted files before installing packages with `shasum -a 256 -c R86-SHA256.txt` on macOS or `sha256sum -c R86-SHA256.txt` on Linux.
 
 ## See the workspace
 
-The [R80 to R81 comparison](verification/r81/screens.html) documents the earlier design changes. The R82 captures use local demo data. The stock checks use separate stored observations.
+The R86 screenshots use local demo data. Provider checks use separate stored observations.
 
 The company summary shows the range once. The marker and distance from the high share the same completed daily prices. Use the arrow for other available facts and the information icons for calculation details, assumptions and dates. The main research rail uses a stronger selection fill than local filters. Account comparisons, custom watchlist conditions and research notes remain available on demand.
 
@@ -50,7 +50,7 @@ node --experimental-strip-types scripts/verify-r82.mjs
 node --experimental-transform-types scripts/audit-r82.mjs
 ```
 
-The [R85 audit](verification/r85/README.md) and [historical R82 review](verification/r82/README.md) distinguish local samples, archived checks and optional connected testing. The last command produces a private diagnostic report in the current directory. Exclude that report and all credentials from any redistributed copy.
+The [R86 audit](verification/r86/README.md) and [historical R82 review](verification/r82/README.md) distinguish local samples, archived checks and optional connected testing. The last command produces a private diagnostic report in the current directory. Exclude that report and all credentials from any redistributed copy.
 
 ---
 

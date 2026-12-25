@@ -76,7 +76,22 @@ test("history is explicit, confirmed, revision-bound and renders actual returned
           retry: false,
         };
       return path === "transactions"
-        ? { revision: serverRevision, rows: [] }
+        ? {
+            revision: serverRevision,
+            rows:
+              serverRevision === 9
+                ? []
+                : [
+                    {
+                      id: "i",
+                      account: "A",
+                      date: "2026-01-02",
+                      type: "deposit",
+                      amount: 1000,
+                      fee: 0,
+                    },
+                  ],
+          }
         : {
             id: "job1",
             completed: 2,
@@ -122,6 +137,7 @@ test("history is explicit, confirmed, revision-bound and renders actual returned
     ...Object.keys(bindings),
     code + ";return AccountHistory;",
   )(...Object.values(bindings));
+  let recordRequests = 0;
   const nodes = () => {
     cursor = 0;
     const out = [];
@@ -130,7 +146,13 @@ test("history is explicit, confirmed, revision-bound and renders actual returned
       out.push(n);
       React.Children.forEach(n.props?.children, walk);
     };
-    walk(View());
+    walk(
+      View({
+        onReviewRecords: () => {
+          recordRequests++;
+        },
+      }),
+    );
     return out;
   };
   let tree = nodes();
@@ -238,4 +260,24 @@ test("history is explicit, confirmed, revision-bound and renders actual returned
     nodes().find((n) => n.props.type === "range").props["aria-valuetext"] ?? "",
     /2026-01-02.*1100/,
   );
+
+  // An empty ledger has no dated observations and cannot be certified or built.
+  serverRevision = 9;
+  await buttons()[0].props.onClick();
+  tree = nodes();
+  assert.ok(
+    tree.some((n) => n.props.children === "No saved transactions yet."),
+  );
+  assert.ok(
+    !tree.some(
+      (n) =>
+        n.type === "table" ||
+        n.props.type === "checkbox" ||
+        n.props["aria-label"] === "Account history period" ||
+        n.props.onClick?.name === "calculate",
+    ),
+  );
+  tree.find((n) => n.props.children === "Record transaction").props.onClick();
+  assert.equal(recordRequests, 1);
+  assert.deepEqual(calls.at(-1), ["transactions", undefined]);
 });

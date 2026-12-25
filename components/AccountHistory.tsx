@@ -97,7 +97,7 @@ export default function AccountHistory({
     }
   }
   async function calculate() {
-    if (!confirmed || !reviewed) return;
+    if (!confirmed || !reviewed?.rows.length || busy) return;
     setInspection(null);
     setBusy(true);
     setError("");
@@ -140,6 +140,8 @@ export default function AccountHistory({
         throw new Error(
           "History progress is saved. Review and build again to resume.",
         );
+      setConfirmed(false);
+      setReviewed(null);
       setResult(job.result);
       setProgress("");
     } catch (e) {
@@ -204,6 +206,7 @@ export default function AccountHistory({
     points
       .map((p) => `${x(p.date)},${180 - ((p[key] - low) / span) * 160}`)
       .join(" ");
+  const emptyLedger = reviewed?.rows.length === 0;
   const viewChoice = currentHoldingsHistory ? (
     <div
       className={styles.lenses}
@@ -273,66 +276,81 @@ export default function AccountHistory({
       data-read-only={readOnly && !currentHoldingsHistory ? true : undefined}
     >
       <header className={styles.historyToolbar}>
-        <h2>Portfolio history</h2>
-        {viewChoice}
-      </header>
-      <header className={styles.chartHeader}>
-        <div className={styles.periods} aria-label="Account history period">
-          {["1M", "3M", "6M", "YTD", "1Y", "ALL"].map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={period === value}
-              onClick={() => {
-                setPeriod(value);
-                setInspection(null);
-              }}
-            >
-              {value}
-            </button>
-          ))}
+        <div className={styles.title}>
+          <h2>Portfolio history</h2>
+          {viewChoice}
         </div>
+        {hasAccountHistory && (
+          <div className={styles.periods} aria-label="Account history period">
+            {["1M", "3M", "6M", "YTD", "1Y", "ALL"].map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={period === value}
+                onClick={() => {
+                  setPeriod(value);
+                  setInspection(null);
+                }}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
-      <div className={styles.intro}>
-        <strong>SPY · QQQ</strong>
-        <span>Hypothetical balances</span>
-        <Help label="Account comparison">
-          <p>
-            Benchmarks are hypothetical balances, not percentage returns. They
-            use the same dated deposits and withdrawals as your account.{" "}
-            {"No current-holdings backcast."}
-          </p>
-          <p>
-            The comparison requires a complete USD ledger from inception, up to
-            one year and 50 US-listed instruments. Crypto and non-US instruments
-            are not supported. Confirmation leaves your records unchanged.
-          </p>
-          <p>
-            Gain and loss figures start at inception, so{" "}
-            {"changing the window does not calculate a period return."}
-          </p>
-          {coverage.requestedStart && (
+      <div className={styles.basis}>
+        <div className={styles.intro}>
+          <strong>SPY · QQQ</strong>
+          <span>Hypothetical balances</span>
+          <Help label="Account comparison">
             <p>
-              Requested from {coverage.requestedStart}. The chart ends at the
-              latest validated close.
+              Benchmarks are hypothetical balances, not percentage returns. They
+              use the same dated deposits and withdrawals as your account.{" "}
+              {"No current-holdings backcast."}
             </p>
-          )}
-        </Help>
+            <p>
+              You need a complete USD ledger from inception, covering up to one
+              year and 50 US listings.{" "}
+              {"Crypto and non-US instruments are not supported."} Confirmation
+              leaves your records unchanged.
+            </p>
+            <p>
+              Gain and loss figures start at inception, so{" "}
+              {"changing the window does not calculate a period return."}
+            </p>
+            {coverage.requestedStart && (
+              <p>
+                Requested from {coverage.requestedStart}. The chart ends at the
+                latest validated close.
+              </p>
+            )}
+          </Help>
+        </div>
+        {(!readOnly || currentHoldingsHistory) && (
+          <div className={styles.actions}>
+            <button className="btn" disabled={busy} onClick={review}>
+              {busy
+                ? progress
+                  ? "Building…"
+                  : "Checking…"
+                : result
+                  ? "Review ledger & rebuild"
+                  : reviewed
+                    ? "Refresh ledger"
+                    : "Review transactions"}
+            </button>
+            {(emptyLedger || currentHoldingsHistory) &&
+              !result &&
+              onReviewRecords && (
+                <button type="button" className="btn" onClick={onReviewRecords}>
+                  Record transaction
+                </button>
+              )}
+          </div>
+        )}
       </div>
       {(!readOnly || currentHoldingsHistory) && (
         <>
-          <div className={styles.actions}>
-            <button className="btn" disabled={busy} onClick={review}>
-              {result
-                ? "Review ledger & rebuild"
-                : "Review ledger to build comparison"}
-            </button>
-            {currentHoldingsHistory && !result && onReviewRecords && (
-              <button type="button" className="btn" onClick={onReviewRecords}>
-                Record transaction
-              </button>
-            )}
-          </div>
           {restoring && (
             <p role="status" className={styles.scope}>
               Checking for your saved comparison…
@@ -343,17 +361,24 @@ export default function AccountHistory({
               {restoreNotice}
             </p>
           )}
-          {!result && !reviewed && !restoring && (
+          {!result && !reviewed && !restoring && !busy && !error && (
             <p className={styles.scope}>
               Requires a complete USD ledger · Up to 50 US listings · 1 year
             </p>
           )}
           {progress && <p role="status">{progress}</p>}
-          {reviewed && (
+          {emptyLedger && (
+            <p role="status" className={styles.emptyNote}>
+              <strong>No saved transactions yet.</strong> Record your deposits
+              and trades to compare your account with SPY and QQQ.
+            </p>
+          )}
+          {reviewed && !emptyLedger && (
             <details open>
               <summary>
-                Review saved revision {reviewed.revision} ·{" "}
-                {reviewed.rows.length} transactions
+                {reviewed.rows.length}{" "}
+                {reviewed.rows.length === 1 ? "transaction" : "transactions"} ·
+                Revision {reviewed.revision}
               </summary>
               <div
                 className="table-scroll"
@@ -395,7 +420,7 @@ export default function AccountHistory({
               </div>
             </details>
           )}
-          {reviewed && (
+          {reviewed && !emptyLedger && (
             <div className={styles.setup}>
               <label className={styles.confirmation}>
                 <input
@@ -408,9 +433,9 @@ export default function AccountHistory({
                   }}
                 />
                 <span>
-                  I have reviewed this saved revision: it contains every
-                  deposit, withdrawal, trade, dividend, fee and split for these
-                  accounts from inception.
+                  I reviewed this revision and confirm it includes all deposits,
+                  withdrawals, trades, dividends, fees and splits since each
+                  account opened.
                 </span>
               </label>
               <button
@@ -721,21 +746,27 @@ export default function AccountHistory({
             );
             const matchedDates =
               benchmark?.status === "available"
-                ? points
-                    .filter(
-                      (point) =>
-                        Number.isFinite(point.equity) &&
-                        benchmark.points.some(
-                          (candidate) =>
-                            candidate.date === point.date &&
-                            Number.isFinite(candidate.value),
-                        ),
-                    )
-                    .map((point) => point.date)
+                ? (() => {
+                    const pricedDates = new Set(
+                      benchmark.points
+                        .filter((candidate) => Number.isFinite(candidate.value))
+                        .map((candidate) => candidate.date),
+                    );
+                    return points
+                      .filter(
+                        (point) =>
+                          Number.isFinite(point.equity) &&
+                          pricedDates.has(point.date),
+                      )
+                      .map((point) => point.date);
+                  })()
                 : [];
             const end =
               benchmark?.status === "available"
-                ? benchmark.points.find((point) => point.date === last?.date)
+                ? benchmark.points.find(
+                    (point) =>
+                      point.date === last?.date && Number.isFinite(point.value),
+                  )
                 : undefined;
             return (
               <div key={symbol}>

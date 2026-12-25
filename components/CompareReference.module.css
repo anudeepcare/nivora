@@ -470,3 +470,101 @@
 .page .matrix table td:not([data-numeric]) {
   font-family: var(--font-ui);
 }
+
+/* The editor is one surface with keyboard entry and optional saved symbols. */
+:global(#auryn-app main#content) .page .editor {
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 18px;
+  background: linear-gradient(
+    124deg,
+    color-mix(in srgb, var(--journal-accent) 5%, var(--card)),
+    var(--card) 52%,
+    color-mix(in srgb, var(--green) 6%, var(--card))
+  );
+}
+.prompt,
+.helpers,
+.picks,
+.picks button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.prompt,
+.helpers {
+  justify-content: space-between;
+  gap: 8px 18px;
+}
+.editor .prompt label {
+  margin: 0;
+  font: 640 1rem/1.4 var(--font-ui);
+  color: var(--ink);
+}
+.prompt > span,
+.picks > span {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.editor .helpers details > summary {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--journal-accent);
+}
+.helpers details[open] {
+  width: 100%;
+}
+.helpers details,
+.picks {
+  min-width: 0;
+}
+:global(#auryn-app main#content) .page .editor :global(.compare-search) {
+  margin: 10px 0;
+}
+:global(#auryn-app main#content) .page .editor :global(.compare-search) input {
+  flex: 1 1 auto;
+  background: var(--card);
+  min-height: 46px;
+  font-size: 1rem;
+}
+:global(#auryn-app main#content) .page .picks button {
+  flex-wrap: nowrap;
+  min-height: 44px;
+  min-width: 0;
+  gap: 6px;
+  font: 620 0.85rem/1.3 var(--font-ui);
+  padding: 5px 10px;
+  border: 0;
+  background: color-mix(in srgb, var(--journal-accent) 6%, var(--card));
+  color: var(--ink);
+  cursor: pointer;
+  border-radius: 12px;
+}
+.picks button > span:last-child {
+  font-size: 1rem;
+  color: var(--journal-accent);
+}
+:global(#auryn-app main#content)
+  .page
+  .picks
+  button:is([aria-pressed="true"], :focus-visible) {
+  color: var(--signature-deep);
+  background: var(--signature-selection);
+  box-shadow: inset 0 0 0 1px var(--journal-accent);
+}
+@media (max-width: 700px) {
+  .helpers {
+    gap: 4px;
+  }
+  .picks > span {
+    width: 100%;
+  }
+  .editor :global(.compare-search) > button {
+    width: 100%;
+  }
+  .picks {
+    column-gap: 6px;
+  }
+}

@@ -1,3 +1,4 @@
+import ListingMark from "./ListingMark";
 import RecordTable from "./RecordTable";
 import type { IntelligenceRow } from "@/lib/sentisense-view";
 import layout from "./IntelligenceTable.module.css";
@@ -8,11 +9,15 @@ export default function IntelligenceTable({
   title,
   dateHeading = "Date",
   measuresAsRows = false,
+  tickerRows = false,
+  pageSize = 10,
 }: {
   rows: IntelligenceRow[];
   title: string;
   dateHeading?: string;
   measuresAsRows?: boolean;
+  tickerRows?: boolean;
+  pageSize?: number;
 }) {
   if (!rows.length) return null;
   const present = (value?: string | null) =>
@@ -124,25 +129,20 @@ export default function IntelligenceTable({
   }
   return (
     <>
-      {rows.length > 7 && (
-        <label className={s.rowToggle}>
-          <input type="checkbox" /> Show all {rows.length} rows
-        </label>
-      )}
       <div
         className={`${s.tableRegion} ${layout.viewport}`}
         tabIndex={0}
         role="region"
         aria-label={`${title} records`}
       >
-        <RecordTable title={title}>
+        <RecordTable title={title} pageSize={pageSize}>
           <table className={`${s.table} ${layout.table}`}>
             <caption className={layout.assistive}>
               {title}. A dash indicates a missing value.
             </caption>
             <thead>
               <tr>
-                <th scope="col">Record</th>
+                <th scope="col">{tickerRows ? "Ticker" : "Record"}</th>
                 {hasDates && (
                   <th className={layout.dateColumn} scope="col">
                     {dateHeading}
@@ -160,7 +160,14 @@ export default function IntelligenceTable({
               {records.map(({ row, values }, i) => (
                 <tr key={`${row.label}:${row.date}:${i}`}>
                   <th scope="row">
-                    {recordLabel(row)}
+                    {tickerRows ? (
+                      <span className={layout.security}>
+                        <ListingMark symbol={row.label} />
+                        {recordLabel(row)}
+                      </span>
+                    ) : (
+                      recordLabel(row)
+                    )}
                     {hasDates && present(row.date) && (
                       <span className={layout.rowDate}>
                         {dateHeading !== "Date" && <span>{dateHeading} </span>}

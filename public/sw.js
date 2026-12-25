@@ -1,5 +1,5 @@
-/* AURYN R85: network-first navigation, no account/API/market-response caching. */
-const OFFLINE_CACHE = "auryn-offline-v8";
+/* AURYN R86: network-first navigation, no account/API/market-response caching. */
+const OFFLINE_CACHE = "auryn-offline-v9";
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
