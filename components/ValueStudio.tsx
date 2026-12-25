@@ -88,12 +88,14 @@ export default function ValueStudio({
           m.status !== "High sensitivity" &&
           m.methods.length > 1 && (
             <div className={layout.scroll}>
-              <table>
+              <table aria-label="Atlas valuation methods">
                 <thead>
                   <tr>
-                    <th>Method</th>
+                    <th scope="col">Method</th>
                     {labels.map((l) => (
-                      <th key={l}>{l}</th>
+                      <th scope="col" key={l}>
+                        {l}
+                      </th>
                     ))}
                   </tr>
                 </thead>
@@ -110,7 +112,59 @@ export default function ValueStudio({
               </table>
             </div>
           )}
+        {display.basis === "atlas" && display.values && (
+          <CompareEstimate
+            key={r.company.symbol}
+            values={display.values}
+            currency={currency}
+          />
+        )}
       </section>
+      {!!display.fundamentals?.rows.length && (
+        <section className={`${layout.panel} ${layout.fundamentals}`}>
+          <div>
+            <div className={layout.withHelp}>
+              <h2>Next four quarters</h2>
+              <Help label="Next four quarters">
+                <p>
+                  Compare the four quarters through{" "}
+                  {dateLabel(display.fundamentals.end)} with the four that
+                  follow.
+                </p>
+                {display.fundamentals.rows.map((row) => (
+                  <p key={row.label}>
+                    <strong>{row.label}</strong>
+                    <br />
+                    {row.explanation}
+                  </p>
+                ))}
+              </Help>
+            </div>
+            <p>
+              Trends use results through {dateLabel(display.fundamentals.end)}.
+              Analyst consensus and fair value are separate.
+            </p>
+          </div>
+          <table aria-label="Past four quarters and next four estimated quarters">
+            <thead>
+              <tr>
+                <th scope="col">{display.fundamentals.currency}</th>
+                <th scope="col">Past 4</th>
+                <th scope="col">Next 4</th>
+              </tr>
+            </thead>
+            <tbody>
+              {display.fundamentals.rows.map((row) => (
+                <tr key={row.label}>
+                  <th scope="row">{row.label}</th>
+                  <td>{row.actual}</td>
+                  <td>{row.estimate}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       <section className={layout.panel} data-pricing="market">
         <header>
           <div className={layout.withHelp}>
@@ -213,6 +267,58 @@ export default function ValueStudio({
     </div>
   );
 }
+function CompareEstimate({
+  values: [bear, base, bull],
+  currency,
+}: {
+  values: [number, number, number];
+  currency: string;
+}) {
+  const [input, setInput] = useState("");
+  const text = input.trim();
+  const value = /^(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(text)
+    ? Number(text.replaceAll(",", ""))
+    : 0;
+  const gap = value > 0 ? 100 * (base / value - 1) : null;
+  const valid = gap != null && Number.isFinite(gap) && Number.isFinite(value);
+  return (
+    <details className={layout.comparison}>
+      <summary>Compare another estimate</summary>
+      <div>
+        <label>
+          Fair value per share ({currency})
+          <input
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="0.00"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            aria-invalid={!!text && !valid}
+          />
+        </label>
+        <output aria-live="polite">
+          {valid ? (
+            <>
+              <strong>
+                Atlas base {amount(base, currency)} · {gap > 0 ? "+" : ""}
+                {gap.toFixed(1)}% vs your estimate
+              </strong>
+              Your estimate is{" "}
+              {value < bear ? "below" : value > bull ? "above" : "within"} the
+              Atlas range of {amount(bear, currency)} to{" "}
+              {amount(bull, currency)}.
+            </>
+          ) : text ? (
+            "Enter a positive amount per share."
+          ) : (
+            "Compare with the Atlas base and bear-to-bull range. Your input stays on this device."
+          )}
+        </output>
+      </div>
+    </details>
+  );
+}
+
 function ProjectionCalculator({ research: r }: { research: Research }) {
   const [kind, setKind] = useState("earnings");
   const [start, setStart] = useState("");

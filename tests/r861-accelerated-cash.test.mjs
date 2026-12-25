@@ -86,7 +86,7 @@ function withForecast(rate, growth = 0.6) {
   return r;
 }
 
-test("fast growth adds a corroborated cash model once, with capped growth and a per-case mean", () => {
+test("fast growth uses corroborated cash exactly once, respecting the blend limit for every case", () => {
   const projected = atlasV2(withForecast(0.65));
   const cash = projected.methods.find((m) => m.name === "Cash-flow proxy");
   const earnings = projected.methods.find((m) => m.name === "Earnings model");
@@ -95,7 +95,9 @@ test("fast growth adds a corroborated cash model once, with capped growth and a 
   assert.ok(Math.abs(cash.values[1] - expectedBase(0.5)) < 1e-8);
   assert.deepEqual(
     projected.cases,
-    earnings.values.map((v, i) => (v + cash.values[i]) / 2),
+    earnings.values.map(
+      (v, i) => (v + Math.min(v * 1.6, Math.max(v * 0.4, cash.values[i]))) / 2,
+    ),
   );
   assert.deepEqual(atlasV2(withForecast(0.65, 2)).cases, projected.cases);
 });
@@ -145,15 +147,26 @@ test("fast growth still requires positive cash and earnings in both periods", ()
   }
 });
 
-test("divergent fast-growth cash on either side stays a sensitivity without shifting the earnings case", () => {
+test("divergent cash stays visible and cannot move any case by more than 30% from earnings", () => {
   for (const annualCash of [0.1, 10]) {
     const model = atlasV2(sample({ annualCash }));
     assert.equal(model.methods.length, 2);
-    assert.equal(model.primaryMethod, "Earnings model");
+    assert.equal(model.primaryMethod, "Combined present value");
     assert.equal(model.status, "High sensitivity");
-    assert.deepEqual(
-      model.cases,
-      model.methods.find((m) => m.name === "Earnings model").values,
+    const e = model.methods.find((m) => m.name === "Earnings model");
+    const c = model.methods.find((m) => m.name === "Cash-flow proxy");
+    assert.ok(
+      annualCash === 0.1
+        ? c.values[1] < 0.4 * e.values[1]
+        : c.values[1] > 1.6 * e.values[1],
     );
+    assert.ok(
+      Math.abs(
+        model.cases[1] / e.values[1] - (annualCash === 0.1 ? 0.7 : 1.3),
+      ) < 1e-12,
+    );
+    for (const [i, v] of model.cases.entries())
+      assert.ok(Math.abs(v / e.values[i] - 1) < 0.30000001);
+    assert.ok(model.reasons.some((x) => x.includes("30%")));
   }
 });

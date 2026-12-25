@@ -40,7 +40,25 @@ export function fundedScenario(x: FundedInputs):
       fundingGap: 0;
     } {
   if (
-    !Object.values(x).every(Number.isFinite) ||
+    !x ||
+    ![
+      x.startRevenue,
+      x.terminalRevenue,
+      x.years,
+      x.cash,
+      x.debt,
+      x.shares,
+      x.ocfMargin,
+      x.ebitdaMargin,
+      x.totalCapex,
+      x.newDebt,
+      x.equityRaised,
+      x.issuePrice,
+      x.annualDilution,
+      x.debtRate,
+      x.exitEbitdaMultiple,
+      x.discountRate,
+    ].every(Number.isFinite) ||
     !Number.isInteger(x.years) ||
     x.years < 1 ||
     x.years > 10 ||
@@ -83,6 +101,12 @@ export function fundedScenario(x: FundedInputs):
     operatingCash += ocf;
     interest += debtInterest;
     cash += ocf - x.totalCapex / x.years - debtInterest;
+    if (!Number.isFinite(cash))
+      return {
+        available: false,
+        code: "invalid-input",
+        reason: "The financing amounts exceed the supported range.",
+      };
     if (cash < 0)
       return {
         available: false,

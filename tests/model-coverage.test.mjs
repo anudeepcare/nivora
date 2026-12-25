@@ -121,16 +121,26 @@ test("ordinary provider sectors do not trigger unrelated specialty models", () =
   }
 });
 
-test("explicit frontier and infrastructure exceptions retain priority over broad provider labels", () => {
+test("business evidence outranks broad labels while symbols have no influence", () => {
   const profile = { sector: "Financial Services", industry: "Capital Markets" };
   for (const symbol of ["IREN", "CIFR", "CORZ", "CRWV", "NBIS"]) {
-    const coverage = modelCoverage(symbol, "stock", profile);
+    const coverage = modelCoverage(symbol, "stock", {
+      ...profile,
+      description: "Operates data centers for high-performance computing.",
+    });
+    assert.deepEqual(
+      modelCoverage(symbol, "stock", profile),
+      modelCoverage("OTHER", "stock", profile),
+    );
     assert.equal(coverage.family, "infrastructure", symbol);
-    assert.equal(coverage.classificationSource, "known-symbol");
+    assert.equal(coverage.classificationSource, "provider-profile");
   }
   for (const symbol of ["ASTS", "RKLB", "JOBY", "ACHR"])
     assert.equal(
-      modelCoverage(symbol, "stock", profile).family,
+      modelCoverage(symbol, "stock", {
+        ...profile,
+        description: "Builds a constellation of satellites",
+      }).family,
       "frontier",
       symbol,
     );
@@ -145,6 +155,7 @@ test("missing classification preserves compatibility but marks the fallback prov
     assert.match(coverage.method, /provisional|classification.*unavailable/i);
   }
   const legacy = modelCoverage("NU", "stock");
-  assert.equal(legacy.family, "financial");
-  assert.equal(legacy.classificationSource, "known-symbol");
+  assert.deepEqual(legacy, modelCoverage("UNLISTED", "stock"));
+  for (const symbol of ["IREN", "ASTS", "SOFI", "JPM", "NU", "NBIS", "COIN"])
+    assert.deepEqual(modelCoverage(symbol, "stock"), legacy);
 });

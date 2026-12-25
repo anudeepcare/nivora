@@ -368,6 +368,7 @@ test("an explicit P/E wins over price anchoring in both calculations and provena
 test("frontier and infrastructure failures offer a sourced funding path without automatic targets", () => {
   for (const symbol of ["ASTS", "NBIS", "IREN"]) {
     const r = research();
+    r.evidence.profile = { description: symbol === "ASTS" ? "Develops a constellation of satellites." : "Builds data centers for high-performance computing." };
     r.company.symbol = symbol;
     const result = outlook.researchOutlook(r);
     assert.equal(result.available, false);

@@ -5,7 +5,13 @@ import fs from "node:fs";
 test("Current concise notes remain a review candidate, not a live announcement", () => {
   const r = releases[0];
   assert.equal(r.version, APP_VERSION);
-  assert.equal(r.date, "2026-12-24");
+  const layout = JSON.parse(
+    fs.readFileSync("public/auryn-release.json", "utf8"),
+  ).layoutRelease;
+  const stamp = layout.match(/^auryn-studio-(\d{4})(\d{2})(\d{2})-/);
+  assert.ok(stamp);
+  assert.equal(r.date, stamp.slice(1).join("-"));
+  assert.equal(new Date(r.date).toISOString().slice(0, 10), r.date);
   assert.equal(r.status, "candidate");
   assert.equal(latestPublished(), null);
   assert.ok(r.groups["Still being verified"]);

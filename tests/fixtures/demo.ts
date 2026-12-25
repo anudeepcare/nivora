@@ -7,6 +7,8 @@ function sample(
   name: string,
   price: number,
   scale: number,
+  sector: string,
+  description: string,
 ): Research {
   const history: Candle[] = [];
   const end = Date.parse("2026-10-16"),
@@ -39,7 +41,12 @@ function sample(
   // Keep the preview's daily return identical in Today, Research and Portfolio.
   // These illustrative moves match the six bundled iOS examples.
   const moves: Record<string, number> = {
-    MSFT: 1.2, AAPL: 0.62, NVDA: 1.05, APP: -1.8, IREN: -0.37, ASTS: 0,
+    MSFT: 1.2,
+    AAPL: 0.62,
+    NVDA: 1.05,
+    APP: -1.8,
+    IREN: -0.37,
+    ASTS: 0,
   };
   const prior = history.at(-2)!;
   const final = history.at(-1)!;
@@ -119,6 +126,8 @@ function sample(
   });
   return {
     company: {
+      sector,
+      description,
       symbol,
       name,
       exchange: "NASDAQ",
@@ -144,12 +153,54 @@ function sample(
 }
 const research = Object.fromEntries(
   [
-    sample("MSFT", "Microsoft", 428.6, 1),
-    sample("AAPL", "Apple", 226.4, 1.25),
-    sample("NVDA", "NVIDIA", 182.4, 0.6),
-    sample("APP", "AppLovin", 270.87, 0.025),
-    sample("IREN", "IREN", 42.8, 0.005),
-    sample("ASTS", "AST SpaceMobile", 74.79, 0.001),
+    sample(
+      "MSFT",
+      "Microsoft",
+      428.6,
+      1,
+      "Technology",
+      "Developer of enterprise software.",
+    ),
+    sample(
+      "AAPL",
+      "Apple",
+      226.4,
+      1.25,
+      "Technology",
+      "Consumer electronics and services.",
+    ),
+    sample(
+      "NVDA",
+      "NVIDIA",
+      182.4,
+      0.6,
+      "Technology",
+      "Computing hardware and software.",
+    ),
+    sample(
+      "APP",
+      "AppLovin",
+      270.87,
+      0.025,
+      "Technology",
+      "Mobile advertising software.",
+    ),
+    sample(
+      "IREN",
+      "IREN",
+      42.8,
+      0.005,
+      "Technology",
+      "Operates data centers for high-performance computing.",
+    ),
+    sample(
+      "ASTS",
+      "AST SpaceMobile",
+      74.79,
+      0.001,
+      "Communications",
+      "Develops a constellation of satellites.",
+    ),
   ].map((r) => [r.company.symbol, r]),
 );
 const workspace: Workspace = {

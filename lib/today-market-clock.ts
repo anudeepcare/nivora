@@ -5,13 +5,28 @@ export function watchMarketDay(
   onDay: (day: string) => void,
   {
     now = Date.now,
+    onLocalDay = undefined as ((day: string) => void) | undefined,
     timer = window as Pick<Window, "setInterval" | "clearInterval">,
     resume = document as EventTarget,
   } = {},
 ) {
   let previous: string | undefined;
+  let priorDeviceDay = "";
   const update = () => {
-    const next = marketDay(now());
+    const at = now();
+    const next = marketDay(at);
+    if (onLocalDay && Number.isFinite(at)) {
+      const d = new Date(at);
+      const key = [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, "0"),
+        String(d.getDate()).padStart(2, "0"),
+      ].join("-");
+      if (key !== priorDeviceDay) {
+        priorDeviceDay = key;
+        onLocalDay(key);
+      }
+    }
     if (next === previous) return;
     previous = next;
     onDay(next);

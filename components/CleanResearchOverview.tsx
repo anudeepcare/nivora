@@ -122,7 +122,7 @@ export function ScenarioHeading({
             {isAtlas ? (
               <>
                 <p>
-                  {display.detail} · {display.label}
+                  {display.detail} · {display.label} · Atlas R86.8
                 </p>
                 <p>
                   Atlas compares the base case with the dated{" "}
@@ -131,6 +131,67 @@ export function ScenarioHeading({
                   compare each case with that price. Analyst targets appear
                   separately in Forecasts.
                 </p>
+                {display.rates && (
+                  <p data-rate-test="">
+                    <strong>What changes with the discount rate?</strong>
+                    <br />
+                    9% · {amount(display.rates.at9, currency)}
+                    <br />
+                    10% · {amount(display.rates.at10, currency)} (base)
+                    <br />
+                    11% · {amount(display.rates.at11, currency)}
+                    <br />
+                    All other assumptions stay fixed.{" "}
+                    {display.rates.changesSide
+                      ? "The estimates span the reference price."
+                      : "All three estimates stay on the same side of the reference price."}
+                  </p>
+                )}
+                {display.expectations && (
+                  <div data-price-expectations="">
+                    <strong>{display.expectations.title}</strong>
+                    <p>{display.expectations.explanation}</p>
+                    <table
+                      style={{
+                        width: "100%",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
+                      <thead>
+                        <tr>
+                          <th style={{ textAlign: "left" }}>Required return</th>
+                          <th style={{ textAlign: "right" }}>Implied rate</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(
+                          [
+                            ["9%", display.expectations.at9],
+                            ["10%", display.expectations.at10],
+                            ["11%", display.expectations.at11],
+                          ] as const
+                        ).map(([r, n]) => (
+                          <tr key={r}>
+                            <td>{r}</td>
+                            <td style={{ textAlign: "right" }}>
+                              {(n * 100).toFixed(1)}%
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {display.expectations.comparison && (
+                      <p>{display.expectations.comparison}</p>
+                    )}
+                  </div>
+                )}
+                {display.checks && (
+                  <p data-model-checks="">
+                    <strong>Evidence check</strong>
+                    <br />
+                    {display.checks}
+                  </p>
+                )}
                 {model.status === "Near fair value" && (
                   <p>
                     Near fair value means the Atlas base is within 10% of the
@@ -208,16 +269,23 @@ export function ScenarioHeading({
           </span>
         )}
       </div>
-      {isAtlas && !divergent && model.primaryMethod && (
-        <small className={s.methodName}>
-          {display.methodBases ? (
-            <>
-              Earnings {amount(display.methodBases.earnings, currency)} · Cash
-              flow {amount(display.methodBases.cash, currency)}
-            </>
-          ) : (
-            model.primaryMethod
-          )}
+      {isAtlas &&
+        (!divergent || display.methodBases) &&
+        model.primaryMethod && (
+          <small className={s.methodName}>
+            {display.methodBases ? (
+              <>
+                Earnings {amount(display.methodBases.earnings, currency)} · Cash
+                flow {amount(display.methodBases.cash, currency)}
+              </>
+            ) : (
+              model.primaryMethod
+            )}
+          </small>
+        )}
+      {isAtlas && display.methodNote && (
+        <small className={s.sourceDate} data-method-comparison="true">
+          {display.methodNote}
         </small>
       )}
       {display.observed && (
@@ -537,6 +605,15 @@ export default function CleanResearchOverview({
     (quality.listing.status !== "conflicting" ? quality.rawCap : null);
   const multiples = e?.multiples ?? {};
   const trailing = e?.trailingEps;
+  const filed = e?.filedEps;
+  const matchingEps =
+    filed &&
+    e?.earnings?.find(
+      (row) =>
+        row.period === filed.period &&
+        row.date <= r.retrievedAt.slice(0, 10) &&
+        row.actual != null,
+    );
   const closeRatios = useMemo(() => settledEarningsRatios(r), [r]);
   const rows = [
     [
@@ -544,6 +621,9 @@ export default function CleanResearchOverview({
       amount(cap, currency, true),
     ],
     ["Revenue growth", percent(growth, true)],
+    ...(filed
+      ? [["GAAP diluted EPS · quarter", amount(filed.value, filed.currency)]]
+      : []),
     [
       "Diluted EPS · TTM",
       trailing ? amount(trailing.value, trailing.currency) : "—",
@@ -615,6 +695,14 @@ export default function CleanResearchOverview({
   const checks = a.entryReason?.startsWith("Needs ")
     ? a.entryReason.slice(6).split(" · ")
     : [];
+  const recovery = checks.map((check) =>
+    check
+      .replace("P3+ at month-end", "P3 or P4 at month-end")
+      .replace("(200D)", "(200-day average)")
+      .replace("above 200D", "above the 200-day average"),
+  );
+  const nextCheck =
+    recovery.find((check) => check.startsWith("Close above ")) ?? recovery[0];
   const timingReason =
     a.entryReason === "P1 · Above Atlas fair value"
       ? "The price is above Atlas fair value."
@@ -637,96 +725,93 @@ export default function CleanResearchOverview({
           {chart}
         </section>
         <aside className={s.insightPanel} aria-label="AURYN decision summary">
-          <button
-            type="button"
-            className={s.pace}
-            data-pace-hero=""
-            onClick={() => onTab("Pace")}
-          >
-            <span className={s.paceCaption}>
-              <i aria-hidden="true" />
-              Pace · entry timing
-            </span>
-            <strong>{a.actionLabels.entry}</strong>
-            {checks.length ? (
-              <small className={s.recovery}>
-                <span className={s.timingTitle}>
-                  {display.basis === "atlas" && model.status === "Undervalued"
-                    ? "Below fair value. Still needed"
-                    : "Before a new entry"}
-                </span>
-                {checks.map((check) => (
-                  <span key={check}>
-                    <span>
-                      {check
-                        .replace("P3+ at month-end", "P3 or P4 at month-end")
-                        .replace("(200D)", "(200-day average)")
-                        .replace("above 200D", "above the 200-day average")}
-                    </span>
-                  </span>
-                ))}
-              </small>
-            ) : (
+          <div className={s.paceCard}>
+            <button
+              type="button"
+              className={s.pace}
+              data-pace-hero=""
+              onClick={() => onTab("Pace")}
+            >
+              <span className={s.paceCaption}>
+                <i aria-hidden="true" />
+                Pace · entry timing
+              </span>
+              <strong>{a.actionLabels.entry}</strong>
               <small>
-                {timingReason ??
+                {nextCheck ??
+                  timingReason ??
                   (trendEntry
                     ? noDiscount
-                      ? "Above 200-day average · No Atlas discount"
+                      ? "Trend entry above the 200-day average, without a discount."
                       : "Above 200-day average · Business checks pass"
                     : (a.context?.title ?? a.brief.business.title))}
               </small>
-            )}
-            <span
-              className={s.paceTrack}
-              aria-label={
-                a.pace == null
-                  ? "Pace zone unavailable"
-                  : `Current technical zone P${a.pace}`
-              }
-            >
-              {[0, 1, 2, 3, 4].map((level) => (
-                <span
-                  key={level}
-                  data-active={a.pace === level}
-                  data-level={level}
-                >
-                  <i aria-hidden="true" /> P{level}
-                </span>
-              ))}
-            </span>
-            <span className={s.paceMeta}>
-              <span>
-                {a.pace == null ? (
-                  "No current zone"
-                ) : (
-                  <>
-                    <b>
-                      {trendEntry && a.pace === 1 ? (
-                        "Price zone · P1"
-                      ) : (
-                        <>
-                          P{a.pace} · {PACE_LEVELS[a.pace]}
-                        </>
-                      )}
+              <span
+                className={s.paceTrack}
+                aria-label={
+                  a.pace == null
+                    ? "Pace zone unavailable"
+                    : `Current technical zone P${a.pace}`
+                }
+              >
+                {[0, 1, 2, 3, 4].map((level) => (
+                  <span
+                    key={level}
+                    data-active={a.pace === level}
+                    data-level={level}
+                  >
+                    <i aria-hidden="true" /> P{level}
+                  </span>
+                ))}
+              </span>
+              <span className={s.paceMeta}>
+                <span>
+                  {a.pace == null ? (
+                    "No current zone"
+                  ) : (
+                    <b title={PACE_LEVELS[a.pace]}>
+                      P{a.pace}{" "}
+                      {a.paceState === "forming" ? "forming" : "confirmed"}
                     </b>
-                    {a.paceState === "forming" ? " · Forming" : " · Confirmed"}
-                  </>
+                  )}
+                </span>
+                {a.eligiblePace != null && a.eligiblePace !== a.pace && (
+                  <span className={s.eligible}>
+                    Confirmed P{a.eligiblePace}
+                  </span>
+                )}
+                {a.actionLabels.holding !== a.actionLabels.entry && (
+                  <span className={s.holder}>
+                    If owned · <b>{a.actionLabels.holding}</b>
+                  </span>
                 )}
               </span>
-              {a.eligiblePace != null && a.eligiblePace !== a.pace && (
-                <span className={s.eligible}>Confirmed P{a.eligiblePace}</span>
-              )}
-              {a.actionLabels.holding !== a.actionLabels.entry && (
-                <span className={s.holder}>
-                  If owned · <b>{a.actionLabels.holding}</b>
-                </span>
-              )}
-            </span>
-            <span className={s.paceDate}>
-              {a.paceDate && dateLabel(a.paceDate)}
-              <ArrowUpRight size={19} aria-hidden="true" />
-            </span>
-          </button>
+              <span className={s.paceDate}>
+                {a.paceDate && dateLabel(a.paceDate)}
+                <ArrowUpRight size={19} aria-hidden="true" />
+              </span>
+            </button>
+            {recovery.length > 0 && (
+              <details className={s.recovery} key={r.company.symbol}>
+                <summary>
+                  {display.basis === "atlas" && model.status === "Undervalued"
+                    ? "Below fair value. Still needed"
+                    : recovery.length === 1
+                      ? "What this check means"
+                      : `${recovery.length} checks before entry`}
+                </summary>
+                <ul>
+                  {recovery.map((check) => (
+                    <li key={check}>{check}</li>
+                  ))}
+                </ul>
+                <p>
+                  Recheck Pace when these conditions are met. A price threshold
+                  alone does not confirm an entry.
+                </p>
+              </details>
+            )}
+          </div>
           {!crypto && (
             <>
               <section
@@ -826,6 +911,28 @@ export default function CleanResearchOverview({
                       Reported multiples may have different observation dates.
                       Revenue and margins use the indicated reporting period.
                     </p>
+                    {filed && (
+                      <p>
+                        <strong>
+                          GAAP diluted EPS {amount(filed.value, filed.currency)}
+                        </strong>
+                        <br />
+                        Quarter ended {dateLabel(filed.period)} · {filed.source}
+                        {filed.quarterCheck === "cross-checked" &&
+                          " · Q4 · statement cross-check"}
+                        {matchingEps && (
+                          <>
+                            <br />
+                            Provider EPS {matchingEps.actual?.toFixed(2)} ·
+                            Estimate{" "}
+                            {matchingEps.estimate?.toFixed(2) ?? "unavailable"}.
+                            {matchingEps.basisReview
+                              ? " The accounting bases may differ."
+                              : " Provider figures may include adjustments."}
+                          </>
+                        )}
+                      </p>
+                    )}
                     {trailing && (
                       <p>
                         <strong>Diluted EPS · TTM</strong>

@@ -12,6 +12,7 @@ export default function BusinessMap({
 }) {
   const profile = r.evidence?.profile;
   const classification = companyClassification({
+    description: r.evidence?.profile?.description ?? r.company.description,
     symbol: r.company.symbol,
     assetType: r.company.assetType,
     sector: profile?.sector || r.company.sector,

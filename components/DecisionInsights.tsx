@@ -439,19 +439,38 @@ function Insights({
       {tab === 2 && (
         <div className={s.panel}>
           <h3>Did the evidence change the case?</h3>
+          {r.evidence?.filedEps && (
+            <p>
+              <b>
+                GAAP diluted EPS{" "}
+                {amount(
+                  r.evidence.filedEps.value,
+                  r.evidence.filedEps.currency,
+                )}
+              </b>{" "}
+              · Quarter ended {dateLabel(r.evidence.filedEps.period)} ·{" "}
+              {r.evidence.filedEps.source}
+              {r.evidence.filedEps.quarterCheck === "cross-checked" &&
+                " · Q4 · statement cross-check"}
+            </p>
+          )}
           {e.report ? (
             <p>
-              <b>{e.report.label}</b> · {dateLabel(e.report.date)}. EPS{" "}
-              {e.report.actual ?? "pending"} versus estimate{" "}
-              {e.report.estimate ?? "unavailable"}.
+              <b>{e.report.label}</b> · {dateLabel(e.report.date)}. Provider EPS{" "}
+              {e.report.actual?.toFixed(2) ?? "pending"} · Estimate{" "}
+              {e.report.estimate?.toFixed(2) ?? "unavailable"}
+              {e.report.period && (
+                <> · Period ended {dateLabel(e.report.period)}</>
+              )}
+              .
             </p>
           ) : (
-            <p>No reported earnings result is available in this snapshot.</p>
+            <p>No dated provider EPS pair is available.</p>
           )}
           <p>
             Financial comparisons through {dateLabel(e.period)} may predate the
-            earnings release. An EPS beat alone does not confirm guidance or
-            your investment case.
+            earnings release. Check the company’s guidance and operating
+            results.
           </p>
           {e.changes.length > 0 && (
             <ul className={s.checklist}>

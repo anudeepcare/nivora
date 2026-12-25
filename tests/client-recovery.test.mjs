@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import * as accounts from "../lib/account-cache.ts";
 import ts from "typescript";
 import { settleWithDeadline } from "../lib/request-deadline.ts";
 function setup(statuses, mode = "normal") {
@@ -41,16 +42,18 @@ function setup(statuses, mode = "normal") {
       },
     },
     require: (name) =>
-      name.includes("request-deadline")
-        ? {
-            settleWithDeadline: (task) => settleWithDeadline(task, 20),
-            fetchWithDeadline: (url, options) => context.fetch(url, options),
-          }
-        : name === "@supabase/ssr"
-          ? { createBrowserClient: () => ({ auth }) }
-          : name.includes("customer-language")
-            ? { customerText: (x) => x }
-            : {},
+      name.includes("account-cache")
+        ? accounts
+        : name.includes("request-deadline")
+          ? {
+              settleWithDeadline: (task) => settleWithDeadline(task, 20),
+              fetchWithDeadline: (url, options) => context.fetch(url, options),
+            }
+          : name === "@supabase/ssr"
+            ? { createBrowserClient: () => ({ auth }) }
+            : name.includes("customer-language")
+              ? { customerText: (x) => x }
+              : {},
     fetch: async (url, options) => {
       requests++;
       const status = statuses(options.headers.Authorization);
@@ -124,4 +127,32 @@ test("stale alert views cannot mutate another user's preferences", async () => {
     (e) => e.status === 401,
   );
   assert.deepEqual(x.counts(), { requests: 0, refreshes: 0 });
+});
+
+test("a workspace call cannot use another login, even while waiting on getSession", async (t) => {
+  t.after(accounts.clearAccountCache);
+  const x = setup(() => 200);
+  accounts.accountCache("bob");
+  await assert.rejects(
+    x.api("workspace", { action: "save" }),
+    (e) => e.status === 401,
+  );
+  accounts.accountCache("alice");
+  const inFlight = x.api("workspace", { action: "save" });
+  accounts.accountCache("carla");
+  await assert.rejects(inFlight, (e) => e.status === 401);
+  assert.equal(x.counts().requests, 0);
+});
+test("late responses from a signed-out account cannot supply access to a new login", async (t) => {
+  t.after(accounts.clearAccountCache);
+  for (const next of ["bob", "carla", "alice", null]) {
+    accounts.accountCache("alice");
+    const x = setup(() => {
+      accounts.clearAccountCache();
+      if (next) accounts.accountCache(next);
+      return 200;
+    });
+    await assert.rejects(x.api("access"), (e) => e.status === 401);
+    assert.equal(x.counts().requests, 1);
+  }
 });

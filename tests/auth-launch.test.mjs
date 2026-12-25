@@ -131,7 +131,7 @@ test("email confirmation and recovery accept only explicit token types and fixed
     "/login?auth_error=callback",
   );
 });
-test("real session boundary ignores an initial session response arriving after sign-out", async () => {
+test("session boundary ignores late startup and back-forward cache reads after switching accounts or signing out", async () => {
   const ts = (await import("typescript")).default,
     React = (await import("react")).default;
   const source = fs.readFileSync("components/Session.tsx", "utf8"),
@@ -219,7 +219,13 @@ test("real session boundary ignores an initial session response arriving after s
     return Boundary({ children: "private" });
   };
   const previous = globalThis.window;
-  globalThis.window = { addEventListener() {}, removeEventListener() {} };
+  let restored;
+  globalThis.window = {
+    addEventListener(name, handler) {
+      if (name === "pageshow") restored = handler;
+    },
+    removeEventListener() {},
+  };
   try {
     render();
     while (effects.length) effects.shift()();
@@ -233,6 +239,26 @@ test("real session boundary ignores an initial session response arriving after s
     assert.equal(tree.type, "LaunchSequence");
     assert.equal(tree.props.children.type, "LaunchScreen");
     assert.equal(states[1], null);
+    const signed = (id) => ({ user: { id } });
+    listener("SIGNED_IN", signed("alice"));
+    for (const [previous, next] of [
+      ["alice", "bob"],
+      ["bob", "carla"],
+      ["carla", null],
+    ]) {
+      restored({ persisted: true });
+      listener(next ? "SIGNED_IN" : "SIGNED_OUT", next ? signed(next) : null);
+      settle({ data: { session: signed(previous) }, error: null });
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(states[1]?.user.id ?? null, next);
+    }
+    restored({ persisted: true });
+    const firstRestore = settle;
+    restored({ persisted: true });
+    settle({ data: { session: signed("dora") }, error: null });
+    firstRestore({ data: { session: signed("alice") }, error: null });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(states[1].user.id, "dora");
   } finally {
     globalThis.window = previous;
   }

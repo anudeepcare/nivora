@@ -29,27 +29,12 @@ export default function OptionsMarketPage() {
       aria-labelledby="market-options-title"
       data-market-workspace=""
     >
-      <header
-        className={layout.pageHeader}
-        data-workspace-heading
-        data-plaid-tone="teal"
-      >
-        <h1 id="market-options-title">Explore the market</h1>
-        <p>
-          Screen stocks and ETFs, or explore market-wide options and events.
-        </p>
-        <p>
-          <Link href={`${prefix}/research`}>
-            Research a ticker <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
-        </p>
-      </header>
-      {demo ? (
-        <StockScreener preview />
-      ) : (
-        <>
+      <header className={layout.explorer}>
+        <h1 id="market-options-title">
+          {demo ? "Stock screener" : "Screener"}
+        </h1>
+        {!demo && (
           <label className={layout.mobileViewChoice}>
-            Market view
             <select
               aria-label="Market research view"
               value={view}
@@ -66,6 +51,15 @@ export default function OptionsMarketPage() {
               <option value="etfs">ETF screener</option>
             </select>
           </label>
+        )}
+        <Link href={`${prefix}/research`} aria-label="Research a ticker">
+          Research <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
+      </header>
+      {demo ? (
+        <StockScreener preview />
+      ) : (
+        <>
           <div className={layout.viewSwitch}>
             <div
               className="auryn-view-tabs"
@@ -73,58 +67,67 @@ export default function OptionsMarketPage() {
               aria-label="Market research views"
             >
               <button
+                aria-label="Market options"
                 aria-pressed={view === "options"}
                 onClick={() => setView("options")}
               >
-                Market options
+                Options
               </button>
               <button
+                aria-label="Stock screener"
                 aria-pressed={view === "stocks"}
                 onClick={() => setView("stocks")}
               >
-                Stock screener
+                Stocks
               </button>
               <button
+                aria-label="Market trackers"
                 aria-pressed={view === "trackers"}
                 onClick={() => setView("trackers")}
               >
-                Market trackers
+                Trackers
               </button>
               <button
+                aria-label="Mood &amp; breadth"
                 aria-pressed={view === "mood"}
                 onClick={() => setView("mood")}
               >
                 Mood & breadth
               </button>
               <button
+                aria-label="Alternative indexes"
                 aria-pressed={view === "indexes"}
                 onClick={() => setView("indexes")}
               >
-                Alternative indexes
+                Indexes
               </button>
               <button
+                aria-label="Earnings calendar"
                 aria-pressed={view === "earnings"}
                 onClick={() => setView("earnings")}
               >
-                Earnings calendar
+                Earnings
               </button>
               <button
+                aria-label="Insider activity"
                 aria-pressed={view === "insiders"}
                 onClick={() => setView("insiders")}
               >
-                Insider activity
+                Insiders
               </button>
               <button
+                aria-label="Market summary"
                 aria-pressed={view === "summary"}
                 onClick={() => setView("summary")}
               >
-                Market summary
+                Summary
               </button>
               <button
+                aria-label="ETF screener"
                 aria-pressed={view === "etfs"}
                 onClick={() => setView("etfs")}
               >
-                ETF screener
+                ETFs
               </button>
             </div>
           </div>

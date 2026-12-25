@@ -9,7 +9,7 @@ import {
 import Link from "next/link";
 import LaunchScreen from "./LaunchScreen";
 import { api, ApiError, signOutAndRedirect } from "@/lib/client";
-import { clearAccountCache } from "@/lib/account-cache";
+import { invalidateAccountResources } from "@/lib/account-cache";
 import {
   resolveAccess,
   featureNames,
@@ -36,7 +36,7 @@ export function AccessBoundary({ children }: { children: React.ReactNode }) {
     [error, setError] = useState(""),
     [revision, setRevision] = useState(0);
   const refresh = useCallback(() => {
-    clearAccountCache();
+    invalidateAccountResources();
     setError("");
     setRevision((r) => r + 1);
   }, []);
@@ -58,7 +58,7 @@ export function AccessBoundary({ children }: { children: React.ReactNode }) {
               JSON.stringify({ ...old, researchUsed: a.researchUsed }) !==
               JSON.stringify(a)
             )
-              clearAccountCache();
+              invalidateAccountResources();
           }
           return a;
         });
@@ -69,7 +69,7 @@ export function AccessBoundary({ children }: { children: React.ReactNode }) {
           // server authorization remains authoritative for every request.
           if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
             setAccess(null);
-            clearAccountCache();
+            invalidateAccountResources();
           }
           setError(e instanceof Error ? e.message : "Access unavailable.");
         }

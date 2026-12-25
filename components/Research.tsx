@@ -1,7 +1,6 @@
 "use client";
 import PanelProgress from "./PanelProgress";
 import {
-  ChevronLeft,
   ChevronRight,
   PanelsTopLeft,
   Gauge,
@@ -105,7 +104,6 @@ import {
   useMemo,
   useState,
   useRef,
-  useCallback,
   useEffect,
   useSyncExternalStore,
 } from "react";
@@ -413,41 +411,6 @@ export default function Research({ symbol }: { symbol: string }) {
     };
   }
   const primaryRail = useRef<HTMLElement | null>(null);
-  const railStep = (side: "before" | "after") => {
-    const forward = side === "after";
-    const Arrow = forward ? ChevronRight : ChevronLeft;
-    return (
-      <span data-rail-edge={side}>
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={
-            forward
-              ? "Show later research sections"
-              : "Show earlier research sections"
-          }
-          onClick={() => {
-            const rail = primaryRail.current;
-            if (!rail) return;
-            // Overlap by a full label. Panning back from the first page
-            // must return to zero even when the labels differ in width.
-            const step = Math.max(44, rail.clientWidth - 144);
-            rail.scrollLeft += forward ? step : -step;
-          }}
-        >
-          <Arrow aria-hidden="true" size={17} />
-        </button>
-      </span>
-    );
-  };
-  const researchNavigation = useCallback((rail: HTMLElement | null) => {
-    primaryRail.current = rail;
-    const release = observeResearchRail(rail);
-    return () => {
-      primaryRail.current = null;
-      release?.();
-    };
-  }, []);
   // Keep chart instances and their zoom intact. Only the latest selection can
   // reposition the desk, even on rapid taps.
   const scrollFrame = useRef<number | undefined>(undefined);
@@ -1109,22 +1072,21 @@ export default function Research({ symbol }: { symbol: string }) {
       <nav
         className={clean.nav}
         aria-label="Research sections"
-        ref={researchNavigation}
+        ref={primaryRail}
         data-research-nav="primary"
         data-selection-navigation=""
         onKeyDown={(event) => navigateSelection(event)}
       >
-        {railStep("before")}
         {(
           [
             ["Snapshot", "Overview"],
             ["Pace", "Pace"],
-            ["Analysts", "Forecasts"],
-            ["Financials", "Financials"],
             ["Valuation", "Valuation"],
+            ["Financials", "Financials"],
+            ["Analysts", "Forecasts"],
+            ["Technicals", "Charts"],
             ["Thesis", "Ownership"],
             ["News", "Activity"],
-            ["Technicals", "Charts"],
             ["Options", "Options"],
           ] as const
         )
@@ -1161,7 +1123,6 @@ export default function Research({ symbol }: { symbol: string }) {
               {label}
             </button>
           ))}
-        {railStep("after")}
       </nav>
       {(tab === "Technicals" || tab === "Advanced") &&
         visible.includes("Technicals") &&

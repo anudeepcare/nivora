@@ -4,6 +4,7 @@ export function companyClassification(input: {
   symbol: string;
   assetType: string;
   sector?: string | null;
+  description?: string | null;
   industry?: string | null;
 }) {
   const coverage = modelCoverage(input.symbol, input.assetType, input),

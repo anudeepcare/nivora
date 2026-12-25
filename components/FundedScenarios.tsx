@@ -1,4 +1,5 @@
 "use client";
+import { selectPriceReference } from "@/lib/price-reference";
 import { useState } from "react";
 import type { Research } from "@/lib/types";
 import {
@@ -6,7 +7,7 @@ import {
   impliedFundedMultiple,
   type FundedInputs,
 } from "@/lib/funded-scenarios";
-import { amount, dateLabel, percent, referenceCaption } from "@/lib/format";
+import { amount, dateLabel, percent } from "@/lib/format";
 import { latestFinancialEvidence } from "@/lib/analysis";
 import {
   scenarioStartingValues,
@@ -42,6 +43,10 @@ export default function FundedScenarios({
 }: {
   research: Research;
 }) {
+  const reference = selectPriceReference(
+    r,
+    Date.parse(r.priceObservedAt ?? r.retrievedAt),
+  );
   const [financial] = useState(() => latestFinancialEvidence(r));
   const [shareObservation] = useState(
     () => r.evidence?.listingObservations?.shares.asOf,
@@ -96,15 +101,18 @@ export default function FundedScenarios({
           step={key === "years" ? "1" : "any"}
           value={values[key] ?? ""}
           placeholder="Explicit assumption"
-          onChange={(e) =>
-            shared
-              ? setCommon({ ...common, [key]: e.target.value })
-              : setCases(
-                  cases.map((v, i) =>
-                    i === caseIndex ? { ...v, [key]: e.target.value } : v,
-                  ),
-                )
-          }
+          onChange={(e) => {
+            if (shared) {
+              if (["startRevenue", "shares", "cash", "debt"].includes(key))
+                setConfirmed(false);
+              setCommon({ ...common, [key]: e.target.value });
+            } else
+              setCases(
+                cases.map((v, i) =>
+                  i === caseIndex ? { ...v, [key]: e.target.value } : v,
+                ),
+              );
+          }}
         />
       </label>
     );
@@ -138,17 +146,16 @@ export default function FundedScenarios({
               distributions. Terminal EBITDA must be positive. Future equity
               value is discounted to today.
             </p>
-            {r.quote.price != null && (
+            {reference ? (
               <p>
                 The implied terminal multiple holds each funded path fixed and
-                solves for the multiple supporting the reference quote of{" "}
-                {amount(r.quote.price, currency)} on {dateLabel(r.quote.asOf)}
-                {r.quote.stale
-                  ? " (" +
-                    referenceCaption(r.company.symbol, r.quote).toLowerCase() +
-                    ")"
-                  : ""}
-                . It leaves the scenario value unchanged.
+                solves for the multiple supporting{" "}
+                {amount(reference.price, currency)} on{" "}
+                {dateLabel(reference.asOf)}. The scenario value stays unchanged.
+              </p>
+            ) : (
+              <p>
+                A current price is required to calculate the implied multiple.
               </p>
             )}
           </Help>
@@ -161,8 +168,8 @@ export default function FundedScenarios({
             const result = results[i];
             const inputs = inputsByCase[i];
             const implied =
-              inputs && r.quote.price != null
-                ? impliedFundedMultiple(inputs, r.quote.price)
+              inputs && reference
+                ? impliedFundedMultiple(inputs, reference.price)
                 : null;
             return (
               <article key={name} data-case={name}>

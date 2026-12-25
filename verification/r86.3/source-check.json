@@ -1,0 +1,2565 @@
+{
+  "date": "2026-12-24",
+  "basis": "Regular close in USD. Indexed closing headers without an explicit year use the December 2026 retrieval context. Same-day historical rows with an explicit open-market label are excluded. Earlier exceptions retained as notes.",
+  "counts": {
+    "Google Finance": 159,
+    "Yahoo Finance": 133,
+    "Perplexity Finance": 6,
+    "Stock Analysis": 1,
+    "MarketWatch": 1,
+    "Walmart IR": 1
+  },
+  "atLeastTwo": 91,
+  "rows": {
+    "AAPL": {
+      "sources": {
+        "Google Finance": {
+          "price": 345.67,
+          "url": "https://www.google.com/finance/quote/AAPL%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "ABBV": {
+      "sources": {
+        "Google Finance": {
+          "price": 292.62,
+          "url": "https://www.google.com/finance/quote/ABBV%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 292.62,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/ABBV/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "ABNB": {
+      "sources": {
+        "Google Finance": {
+          "price": 184.62,
+          "url": "https://www.google.com/finance/quote/ABNB%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "ABT": {
+      "sources": {
+        "Google Finance": {
+          "price": 108.03,
+          "url": "https://www.google.com/finance/quote/ABT%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 108.03,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/ABT/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "ACN": {
+      "sources": {
+        "Google Finance": {
+          "price": 225.76,
+          "url": "https://www.google.com/finance/quote/ACN%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 225.76,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/ACN/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "ADI": {
+      "sources": {
+        "Google Finance": {
+          "price": 359.32,
+          "url": "https://www.google.com/finance/quote/ADI%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 359.32,
+          "url": "https://finance.yahoo.com/quote/ADI/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "ADSK": {
+      "sources": {
+        "Google Finance": {
+          "price": 218.67,
+          "url": "https://www.google.com/finance/quote/ADSK%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 218.67,
+          "url": "https://finance.yahoo.com/quote/ADSK/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "AEP": {
+      "sources": {
+        "Google Finance": {
+          "price": 126.73,
+          "url": "https://www.google.com/finance/quote/AEP%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "AFRM": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 68.82,
+          "url": "https://finance.yahoo.com/quote/AFRM/history/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "AIG": {
+      "sources": {
+        "Google Finance": {
+          "price": 77.43,
+          "url": "https://www.google.com/finance/quote/AIG%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "ALL": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 264.27,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/ALL/community/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "ALNY": {
+      "sources": {
+        "Google Finance": {
+          "price": 172,
+          "url": "https://www.google.com/finance/quote/ALNY%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 172,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/ALNY/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "AMAT": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 297.52,
+          "url": "https://finance.yahoo.com/quote/AMAT/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "AMD": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 481.1,
+          "url": "https://finance.yahoo.com/quote/AMD/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "AMGN": {
+      "sources": {
+        "Google Finance": {
+          "price": 476.44,
+          "url": "https://www.google.com/finance/quote/AMGN%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "AMZN": {
+      "sources": {
+        "Google Finance": {
+          "price": 274.21,
+          "url": "https://www.google.com/finance/quote/AMZN%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 274.21,
+          "url": "https://finance.yahoo.com/quote/AMZN/?ltr=1",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "ANET": {
+      "sources": {
+        "Google Finance": {
+          "price": 234.54,
+          "url": "https://www.google.com/finance/quote/ANET%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 234.54,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/ANET/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "APD": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 296.16,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/APD/financials/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "APP": {
+      "sources": {
+        "Google Finance": {
+          "price": 505.65,
+          "url": "https://www.google.com/finance/quote/APP%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 505.65,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/APP/history/",
+          "basis": "history"
+        },
+        "Perplexity Finance": {
+          "price": 505.65,
+          "url": "https://www.perplexity.ai/finance/APP/historical-data",
+          "basis": "historical close"
+        }
+      },
+      "flags": []
+    },
+    "ARM": {
+      "sources": {
+        "Google Finance": {
+          "price": 184.79,
+          "url": "https://www.google.com/finance/quote/ARM%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 184.79,
+          "url": "https://finance.yahoo.com/quote/ARM/history/?frequency=1mo",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "AVGO": {
+      "sources": {
+        "Google Finance": {
+          "price": 398.38,
+          "url": "https://www.google.com/finance/quote/AVGO%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 398.38,
+          "url": "https://finance.yahoo.com/quote/AVGO/history/?period1=1792972800&period2=1793836800",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "AXP": {
+      "sources": {
+        "Google Finance": {
+          "price": 306.66,
+          "url": "https://www.google.com/finance/quote/AXP%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 306.66,
+          "url": "https://finance.yahoo.com/quote/AXP/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "BA": {
+      "sources": {
+        "Google Finance": {
+          "price": 162.22,
+          "url": "https://www.google.com/finance/quote/BA%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 162.22,
+          "url": "https://finance.yahoo.com/quote/BA/history/?p=BA",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "BAC": {
+      "sources": {
+        "Google Finance": {
+          "price": 47.45,
+          "url": "https://www.google.com/finance/quote/BAC%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "BIIB": {
+      "sources": {
+        "Google Finance": {
+          "price": 304.43,
+          "url": "https://www.google.com/finance/quote/BIIB%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "BKNG": {
+      "sources": {
+        "Google Finance": {
+          "price": 153,
+          "url": "https://www.google.com/finance/quote/BKNG%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "BLK": {
+      "sources": {
+        "Google Finance": {
+          "price": 1142.03,
+          "url": "https://www.google.com/finance/quote/BLK%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 1142.03,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/BLK/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "BMY": {
+      "sources": {
+        "Google Finance": {
+          "price": 56.53,
+          "url": "https://www.google.com/finance/quote/BMY%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "BNY": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 142.04,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/BNY/analyst-insights/?ratingsScoreType=fin_score",
+          "basis": "follow-up close"
+        }
+      },
+      "flags": [
+        "An earlier history excerpt showed $142.14. The dated closing header agreed with the primary price."
+      ]
+    },
+    "BSX": {
+      "sources": {
+        "Google Finance": {
+          "price": 47.05,
+          "url": "https://www.google.com/finance/quote/BSX%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 47.05,
+          "url": "https://finance.yahoo.com/quote/BSX/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "BX": {
+      "sources": {
+        "Google Finance": {
+          "price": 115.67,
+          "url": "https://www.google.com/finance/quote/BX%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "C": {
+      "sources": {
+        "Google Finance": {
+          "price": 112.22,
+          "url": "https://www.google.com/finance/quote/C%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "CAT": {
+      "sources": {
+        "Google Finance": {
+          "price": 588.78,
+          "url": "https://www.google.com/finance/quote/CAT%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 588.78,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/CAT/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "CB": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 362.98,
+          "url": "https://finance.yahoo.com/quote/CB/history/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "CCL": {
+      "sources": {
+        "Google Finance": {
+          "price": 30.51,
+          "url": "https://www.google.com/finance/quote/CCL%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "CDNS": {
+      "sources": {
+        "Google Finance": {
+          "price": 279.62,
+          "url": "https://www.google.com/finance/quote/CDNS%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 279.62,
+          "url": "https://finance.yahoo.com/quote/CDNS/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "CEG": {
+      "sources": {
+        "Google Finance": {
+          "price": 280.66,
+          "url": "https://www.google.com/finance/quote/CEG%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 280.66,
+          "url": "https://finance.yahoo.com/quote/CEG/history/",
+          "basis": "header"
+        }
+      },
+      "flags": [
+        "The underlying price of $280.655 sits on a half-cent boundary. Public displays can differ by $0.005."
+      ]
+    },
+    "CHTR": {
+      "sources": {
+        "Google Finance": {
+          "price": 184.47,
+          "url": "https://www.google.com/finance/quote/CHTR%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "CI": {
+      "sources": {
+        "Google Finance": {
+          "price": 264.71,
+          "url": "https://www.google.com/finance/quote/CI%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "CMCSA": {
+      "sources": {
+        "Google Finance": {
+          "price": 27.36,
+          "url": "https://www.google.com/finance/quote/CMCSA%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 27.36,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/CMCSA/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "CME": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 321.96,
+          "url": "https://finance.yahoo.com/quote/CME/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "CMG": {
+      "sources": {
+        "Google Finance": {
+          "price": 37.17,
+          "url": "https://www.google.com/finance/quote/CMG%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "COF": {
+      "sources": {
+        "Google Finance": {
+          "price": 171.88,
+          "url": "https://www.google.com/finance/quote/COF%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 171.88,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/COF/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "COP": {
+      "sources": {
+        "Google Finance": {
+          "price": 136.24,
+          "url": "https://www.google.com/finance/quote/COP%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "COST": {
+      "sources": {
+        "Google Finance": {
+          "price": 1051.81,
+          "url": "https://www.google.com/finance/quote/COST%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 1051.81,
+          "url": "https://finance.yahoo.com/quote/COST/history/?ltr=1",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "CRDO": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 94.15,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/CRDO/history/",
+          "basis": "history"
+        },
+        "Perplexity Finance": {
+          "price": 94.15,
+          "url": "https://www.perplexity.ai/finance/CRDO/historical-data",
+          "basis": "historical close"
+        }
+      },
+      "flags": []
+    },
+    "CRWD": {
+      "sources": {
+        "Google Finance": {
+          "price": 259.64,
+          "url": "https://www.google.com/finance/quote/CRWD%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "CSCO": {
+      "sources": {
+        "Google Finance": {
+          "price": 133.23,
+          "url": "https://www.google.com/finance/quote/CSCO%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 133.23,
+          "url": "https://finance.yahoo.com/quote/CSCO/history/?frequency=1mo&trk=article-ssr-frontend-pulse_little-text-block",
+          "basis": "history"
+        }
+      },
+      "flags": [
+        "A Yahoo history row was captured while the market was open. The incomplete row was excluded."
+      ]
+    },
+    "CVS": {
+      "sources": {
+        "Google Finance": {
+          "price": 80.43,
+          "url": "https://www.google.com/finance/quote/CVS%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 80.43,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/CVS/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "DAL": {
+      "sources": {
+        "Google Finance": {
+          "price": 84.25,
+          "url": "https://www.google.com/finance/quote/DAL%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 84.25,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/DAL/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "DASH": {
+      "sources": {
+        "Google Finance": {
+          "price": 177.34,
+          "url": "https://www.google.com/finance/quote/DASH%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "DDOG": {
+      "sources": {
+        "Google Finance": {
+          "price": 196.83,
+          "url": "https://www.google.com/finance/quote/DDOG%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 196.83,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/DDOG/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "DE": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 641.24,
+          "url": "https://finance.yahoo.com/quote/DE/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "DECK": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 76.37,
+          "url": "https://finance.yahoo.com/quote/DECK/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "DELL": {
+      "sources": {
+        "Google Finance": {
+          "price": 369.71,
+          "url": "https://www.google.com/finance/quote/DELL%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "DG": {
+      "sources": {
+        "Google Finance": {
+          "price": 139.51,
+          "url": "https://www.google.com/finance/quote/DG%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 139.51,
+          "url": "https://finance.yahoo.com/quote/DG/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "DHR": {
+      "sources": {
+        "Google Finance": {
+          "price": 239.49,
+          "url": "https://www.google.com/finance/quote/DHR%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 239.49,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/DHR/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "DIS": {
+      "sources": {
+        "Google Finance": {
+          "price": 136.27,
+          "url": "https://www.google.com/finance/quote/DIS%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "DOCU": {
+      "sources": {
+        "Stock Analysis": {
+          "price": 80.84,
+          "url": "https://stockanalysis.com/stocks/docu/",
+          "basis": "follow-up close"
+        }
+      },
+      "flags": []
+    },
+    "DOW": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 26.06,
+          "url": "https://finance.yahoo.com/quote/DOW/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "DUK": {
+      "sources": {
+        "Google Finance": {
+          "price": 129.14,
+          "url": "https://www.google.com/finance/quote/DUK%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 129.14,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/DUK/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "ELV": {
+      "sources": {
+        "Google Finance": {
+          "price": 387.53,
+          "url": "https://www.google.com/finance/quote/ELV%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "EMR": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 164.39,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/EMR/options/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "EOG": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 147.72,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/EOG/history/",
+          "basis": "history_date_and_close"
+        }
+      },
+      "flags": []
+    },
+    "ETN": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 335.28,
+          "url": "https://finance.yahoo.com/quote/ETN/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "EXC": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 44.05,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/EXC/financials/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "EXPE": {
+      "sources": {
+        "Google Finance": {
+          "price": 235.88,
+          "url": "https://www.google.com/finance/quote/EXPE%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "F": {
+      "sources": {
+        "Google Finance": {
+          "price": 12.75,
+          "url": "https://www.google.com/finance/quote/F%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "FCX": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 51.18,
+          "url": "https://finance.yahoo.com/quote/FCX/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "FDX": {
+      "sources": {
+        "Google Finance": {
+          "price": 311.5,
+          "url": "https://www.google.com/finance/quote/FDX%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 311.5,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/FDX/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "FTNT": {
+      "sources": {
+        "Google Finance": {
+          "price": 202.14,
+          "url": "https://www.google.com/finance/quote/FTNT%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "GE": {
+      "sources": {
+        "Google Finance": {
+          "price": 360.12,
+          "url": "https://www.google.com/finance/quote/GE%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "GEV": {
+      "sources": {
+        "Google Finance": {
+          "price": 813.74,
+          "url": "https://www.google.com/finance/quote/GEV%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 813.74,
+          "url": "https://finance.yahoo.com/quote/GEV/?trk=article-ssr-frontend-pulse_little-text-block",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "GILD": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 163.33,
+          "url": "https://finance.yahoo.com/quote/GILD/community/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "GM": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 91.67,
+          "url": "https://finance.yahoo.com/quote/GM/history/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "GOOGL": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 292.91,
+          "url": "https://finance.yahoo.com/quote/GOOGL/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "GS": {
+      "sources": {
+        "Google Finance": {
+          "price": 819.19,
+          "url": "https://www.google.com/finance/quote/GS%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "HAL": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 31.01,
+          "url": "https://finance.yahoo.com/quote/HAL/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "HCA": {
+      "sources": {
+        "Google Finance": {
+          "price": 515.47,
+          "url": "https://www.google.com/finance/quote/HCA%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "HD": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 332.4,
+          "url": "https://finance.yahoo.com/quote/HD/chart/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "HIMS": {
+      "sources": {
+        "Google Finance": {
+          "price": 13.26,
+          "url": "https://www.google.com/finance/quote/HIMS%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 13.26,
+          "url": "https://finance.yahoo.com/quote/HIMS/?.tsrc=fin-srch&p=HIMS",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "HLT": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 357.28,
+          "url": "https://finance.yahoo.com/quote/HLT/history/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "HON": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 234.48,
+          "url": "https://finance.yahoo.com/quote/HON/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "HOOD": {
+      "sources": {
+        "Google Finance": {
+          "price": 76.64,
+          "url": "https://www.google.com/finance/quote/HOOD%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "HPQ": {
+      "sources": {
+        "Google Finance": {
+          "price": 32.94,
+          "url": "https://www.google.com/finance/quote/HPQ%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 32.94,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/HPQ/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "HUBS": {
+      "sources": {
+        "Google Finance": {
+          "price": 160.99,
+          "url": "https://www.google.com/finance/quote/HUBS%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "HUM": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 435.11,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/HUM/holders/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "IBM": {
+      "sources": {
+        "Google Finance": {
+          "price": 284.53,
+          "url": "https://www.google.com/finance/quote/IBM%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "ICE": {
+      "sources": {
+        "Google Finance": {
+          "price": 181.88,
+          "url": "https://www.google.com/finance/quote/ICE%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 181.88,
+          "url": "https://finance.yahoo.com/quote/ICE/history/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "INTC": {
+      "sources": {
+        "Google Finance": {
+          "price": 57.07,
+          "url": "https://www.google.com/finance/quote/INTC%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 57.07,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/INTC/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "INTU": {
+      "sources": {
+        "Google Finance": {
+          "price": 284.41,
+          "url": "https://www.google.com/finance/quote/INTU%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "ISRG": {
+      "sources": {
+        "Google Finance": {
+          "price": 438.28,
+          "url": "https://www.google.com/finance/quote/ISRG%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 438.28,
+          "url": "https://finance.yahoo.com/quote/ISRG/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "JNJ": {
+      "sources": {
+        "Google Finance": {
+          "price": 257.76,
+          "url": "https://www.google.com/finance/quote/JNJ%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "JPM": {
+      "sources": {
+        "Google Finance": {
+          "price": 311.5,
+          "url": "https://www.google.com/finance/quote/JPM%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 311.5,
+          "url": "https://finance.yahoo.com/quote/JPM/history/?.tsrc=fin-srch&p=JPM",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "KKR": {
+      "sources": {
+        "Google Finance": {
+          "price": 94.18,
+          "url": "https://www.google.com/finance/quote/KKR%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "KLAC": {
+      "sources": {
+        "Google Finance": {
+          "price": 138.6,
+          "url": "https://www.google.com/finance/quote/KLAC%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "KMI": {
+      "sources": {
+        "Google Finance": {
+          "price": 34.06,
+          "url": "https://www.google.com/finance/quote/KMI%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "KTOS": {
+      "sources": {
+        "Google Finance": {
+          "price": 33.6,
+          "url": "https://www.google.com/finance/quote/KTOS%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 33.61,
+          "url": "https://finance.yahoo.com/quote/KTOS/",
+          "basis": "header"
+        }
+      },
+      "flags": [
+        "The underlying price of $33.605 sits on a half-cent boundary. Public displays can differ by $0.005."
+      ]
+    },
+    "LIN": {
+      "sources": {
+        "Google Finance": {
+          "price": 508.25,
+          "url": "https://www.google.com/finance/quote/LIN%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "LLY": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 1349.81,
+          "url": "https://finance.yahoo.com/quote/LLY/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "LMT": {
+      "sources": {
+        "Google Finance": {
+          "price": 624.79,
+          "url": "https://www.google.com/finance/quote/LMT%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 624.79,
+          "url": "https://finance.yahoo.com/quote/LMT/?p=LMT",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "LOW": {
+      "sources": {
+        "Google Finance": {
+          "price": 219.4,
+          "url": "https://www.google.com/finance/quote/LOW%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 219.4,
+          "url": "https://finance.yahoo.com/quote/LOW/history/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "LRCX": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 179.05,
+          "url": "https://finance.yahoo.com/quote/LRCX/history/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "LULU": {
+      "sources": {
+        "Google Finance": {
+          "price": 96.18,
+          "url": "https://www.google.com/finance/quote/LULU%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 96.18,
+          "url": "https://finance.yahoo.com/quote/LULU/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "LUV": {
+      "sources": {
+        "Google Finance": {
+          "price": 43.65,
+          "url": "https://www.google.com/finance/quote/LUV%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "MA": {
+      "sources": {
+        "Google Finance": {
+          "price": 685.49,
+          "url": "https://www.google.com/finance/quote/MA%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 685.49,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/MA/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "MAR": {
+      "sources": {
+        "Google Finance": {
+          "price": 403.45,
+          "url": "https://www.google.com/finance/quote/MAR%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 403.45,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/MAR/history/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "MCD": {
+      "sources": {
+        "Google Finance": {
+          "price": 287.03,
+          "url": "https://www.google.com/finance/quote/MCD%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "MCHP": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 67.3,
+          "url": "https://finance.yahoo.com/quote/MCHP/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "MCO": {
+      "sources": {
+        "Google Finance": {
+          "price": 485.5,
+          "url": "https://www.google.com/finance/quote/MCO%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "MDB": {
+      "sources": {
+        "Google Finance": {
+          "price": 282.11,
+          "url": "https://www.google.com/finance/quote/MDB%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 282.11,
+          "url": "https://finance.yahoo.com/quote/MDB/?fr=sycsrp_catchall",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "MDT": {
+      "sources": {
+        "Google Finance": {
+          "price": 94.26,
+          "url": "https://www.google.com/finance/quote/MDT%3ANYSE?tab=earnings",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 94.26,
+          "url": "https://finance.yahoo.com/quote/MDT/history/?p=MDT",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "MELI": {
+      "sources": {
+        "Google Finance": {
+          "price": 1529.8,
+          "url": "https://www.google.com/finance/quote/MELI%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "MET": {
+      "sources": {
+        "Google Finance": {
+          "price": 92.18,
+          "url": "https://www.google.com/finance/quote/MET%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 92.18,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/MET/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "META": {
+      "sources": {
+        "Google Finance": {
+          "price": 736.89,
+          "url": "https://www.google.com/finance/quote/META%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 736.89,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/META/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "MPC": {
+      "sources": {
+        "Google Finance": {
+          "price": 366.14,
+          "url": "https://www.google.com/finance/quote/MPC%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "MRK": {
+      "sources": {
+        "Google Finance": {
+          "price": 138.86,
+          "url": "https://www.google.com/finance/quote/MRK%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 138.86,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/MRK/history/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "MRVL": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 160.61,
+          "url": "https://finance.yahoo.com/quote/MRVL/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "MS": {
+      "sources": {
+        "Google Finance": {
+          "price": 168.66,
+          "url": "https://www.google.com/finance/quote/MS%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 168.66,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/MS/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "MSFT": {
+      "sources": {
+        "Google Finance": {
+          "price": 466.63,
+          "url": "https://www.google.com/finance/quote/MSFT%3ANASDAQ",
+          "basis": "close"
+        },
+        "Perplexity Finance": {
+          "price": 466.63,
+          "url": "https://www.perplexity.ai/finance/MSFT/historical-data",
+          "basis": "historical close"
+        },
+        "Yahoo Finance": {
+          "price": 466.63,
+          "url": "https://finance.yahoo.com/quote/MSFT/history/?d=1213",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "MU": {
+      "sources": {
+        "Google Finance": {
+          "price": 760.19,
+          "url": "https://www.google.com/finance/quote/MU%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 760.19,
+          "url": "https://finance.yahoo.com/quote/MU/history/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "NCLH": {
+      "sources": {
+        "Google Finance": {
+          "price": 18.45,
+          "url": "https://www.google.com/finance/quote/NCLH%3ANYSE",
+          "basis": "close"
+        },
+        "Perplexity Finance": {
+          "price": 18.45,
+          "url": "https://www.perplexity.ai/finance/NCLH/historical-data",
+          "basis": "historical close"
+        }
+      },
+      "flags": []
+    },
+    "NEE": {
+      "sources": {
+        "Google Finance": {
+          "price": 83.95,
+          "url": "https://www.google.com/finance/quote/NEE%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 83.95,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/NEE/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "NEM": {
+      "sources": {
+        "Google Finance": {
+          "price": 108.69,
+          "url": "https://www.google.com/finance/quote/NEM%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "NET": {
+      "sources": {
+        "Google Finance": {
+          "price": 396.92,
+          "url": "https://www.google.com/finance/quote/NET%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 396.92,
+          "url": "https://finance.yahoo.com/quote/NET/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "NFLX": {
+      "sources": {
+        "Google Finance": {
+          "price": 65.59,
+          "url": "https://www.google.com/finance/quote/NFLX%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 65.59,
+          "url": "https://finance.yahoo.com/quote/NFLX/history/?.tsrc=fin-srch&p=NFLX",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "NKE": {
+      "sources": {
+        "Google Finance": {
+          "price": 33.29,
+          "url": "https://www.google.com/finance/quote/NKE%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 33.29,
+          "url": "https://finance.yahoo.com/quote/NKE/history/?d=1126",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "NOC": {
+      "sources": {
+        "Google Finance": {
+          "price": 582.24,
+          "url": "https://www.google.com/finance/quote/NOC%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 582.24,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/NOC/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "NOW": {
+      "sources": {
+        "Google Finance": {
+          "price": 80.26,
+          "url": "https://www.google.com/finance/quote/NOW%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 80.26,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/NOW/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "NU": {
+      "sources": {
+        "Google Finance": {
+          "price": 13.41,
+          "url": "https://www.google.com/finance/quote/NU%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "NUE": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 275.76,
+          "url": "https://finance.yahoo.com/quote/NUE/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "NVDA": {
+      "sources": {
+        "Google Finance": {
+          "price": 141.83,
+          "url": "https://www.google.com/finance/quote/NVDA%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 141.83,
+          "url": "https://finance.yahoo.com/quote/NVDA/history/?frequency=1wk",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "NXPI": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 267.52,
+          "url": "https://finance.yahoo.com/quote/NXPI/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "OKTA": {
+      "sources": {
+        "Google Finance": {
+          "price": 230.47,
+          "url": "https://www.google.com/finance/quote/OKTA%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 230.47,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/OKTA/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "ON": {
+      "sources": {
+        "Google Finance": {
+          "price": 68.99,
+          "url": "https://www.google.com/finance/quote/ON%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "ORCL": {
+      "sources": {
+        "Google Finance": {
+          "price": 120.04,
+          "url": "https://www.google.com/finance/quote/ORCL%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 120.04,
+          "url": "https://finance.yahoo.com/quote/ORCL/?p=ORCL",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "OXY": {
+      "sources": {
+        "Google Finance": {
+          "price": 52.54,
+          "url": "https://www.google.com/finance/quote/OXY%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "PANW": {
+      "sources": {
+        "Google Finance": {
+          "price": 500.95,
+          "url": "https://www.google.com/finance/quote/PANW%3ANASDAQ?tab=earnings",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 500.95,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/PANW/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "PATH": {
+      "sources": {
+        "Google Finance": {
+          "price": 9.28,
+          "url": "https://www.google.com/finance/quote/PATH%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 9.28,
+          "url": "https://finance.yahoo.com/quote/PATH/?trk=article-ssr-frontend-pulse_little-text-block",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "PFE": {
+      "sources": {
+        "Google Finance": {
+          "price": 26.71,
+          "url": "https://www.google.com/finance/quote/PFE%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 26.71,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/PFE/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "PGR": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 230.46,
+          "url": "https://finance.yahoo.com/quote/PGR/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "PGY": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 14.89,
+          "url": "https://finance.yahoo.com/quote/PGY/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "PINS": {
+      "sources": {
+        "Google Finance": {
+          "price": 20.61,
+          "url": "https://www.google.com/finance/quote/PINS%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 20.61,
+          "url": "https://finance.yahoo.com/quote/PINS/history/?.tsrc=fin-srch&p=PINS",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "PLTR": {
+      "sources": {
+        "Google Finance": {
+          "price": 208.16,
+          "url": "https://www.google.com/finance/quote/PLTR%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "PNC": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 203,
+          "url": "https://ca.finance.yahoo.com/quote/PNC/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "PSX": {
+      "sources": {
+        "Google Finance": {
+          "price": 252.81,
+          "url": "https://www.google.com/finance/quote/PSX%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "PWR": {
+      "sources": {
+        "Google Finance": {
+          "price": 667.85,
+          "url": "https://www.google.com/finance/quote/PWR%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 667.85,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/PWR/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "PYPL": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 57.17,
+          "url": "https://finance.yahoo.com/quote/PYPL/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "QCOM": {
+      "sources": {
+        "Google Finance": {
+          "price": 164.86,
+          "url": "https://www.google.com/finance/quote/QCOM%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 164.86,
+          "url": "https://finance.yahoo.com/quote/QCOM/?p=QCOM",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "RBLX": {
+      "sources": {
+        "Google Finance": {
+          "price": 77.61,
+          "url": "https://www.google.com/finance/quote/RBLX%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 77.61,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/RBLX/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "RCL": {
+      "sources": {
+        "Google Finance": {
+          "price": 309.44,
+          "url": "https://www.google.com/finance/quote/RCL%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "RDDT": {
+      "sources": {
+        "Google Finance": {
+          "price": 115.27,
+          "url": "https://www.google.com/finance/quote/RDDT%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 115.27,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/RDDT/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "REGN": {
+      "sources": {
+        "Google Finance": {
+          "price": 1049.51,
+          "url": "https://www.google.com/finance/quote/REGN%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 1049.51,
+          "url": "https://finance.yahoo.com/quote/REGN/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "ROST": {
+      "sources": {
+        "Google Finance": {
+          "price": 193.74,
+          "url": "https://www.google.com/finance/quote/ROST%3ANASDAQ/earnings?hl=ht",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "RTX": {
+      "sources": {
+        "Google Finance": {
+          "price": 211.38,
+          "url": "https://www.google.com/finance/quote/RTX%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 211.38,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/RTX/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "SBUX": {
+      "sources": {
+        "Google Finance": {
+          "price": 106.66,
+          "url": "https://www.google.com/finance/quote/SBUX%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "SCHW": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 95.54,
+          "url": "https://finance.yahoo.com/quote/SCHW/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "SE": {
+      "sources": {
+        "Google Finance": {
+          "price": 76.81,
+          "url": "https://www.google.com/finance/quote/SE%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "SHOP": {
+      "sources": {
+        "Google Finance": {
+          "price": 179.99,
+          "url": "https://www.google.com/finance/quote/SHOP%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 179.99,
+          "url": "https://finance.yahoo.com/quote/SHOP/?p=SHOP",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "SLB": {
+      "sources": {
+        "Google Finance": {
+          "price": 47.03,
+          "url": "https://www.google.com/finance/quote/SLB%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 47.03,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/SLB/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "SMCI": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 27.68,
+          "url": "https://finance.yahoo.com/quote/SMCI/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "SNAP": {
+      "sources": {
+        "Google Finance": {
+          "price": 5.85,
+          "url": "https://www.google.com/finance/quote/SNAP%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "SNOW": {
+      "sources": {
+        "Google Finance": {
+          "price": 298.45,
+          "url": "https://www.google.com/finance/quote/SNOW%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 298.45,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/SNOW/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "SO": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 94.38,
+          "url": "https://finance.yahoo.com/quote/SO/history/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "SOFI": {
+      "sources": {
+        "Google Finance": {
+          "price": 13.36,
+          "url": "https://www.google.com/finance/quote/SOFI%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 13.36,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/SOFI/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "SRE": {
+      "sources": {
+        "Perplexity Finance": {
+          "price": 79.34,
+          "url": "https://www.perplexity.ai/finance/SRE/historical-data",
+          "basis": "historical close"
+        },
+        "MarketWatch": {
+          "price": 79.34,
+          "url": "https://www.marketwatch.com/data-news/consolidated-edison-inc-stock-outperforms-competitors-on-strong-trading-day-0a027547-907fcce7b36c",
+          "basis": "follow-up close"
+        }
+      },
+      "flags": []
+    },
+    "STLD": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 222.76,
+          "url": "https://finance.yahoo.com/quote/STLD/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "STX": {
+      "sources": {
+        "Google Finance": {
+          "price": 601.03,
+          "url": "https://www.google.com/finance/quote/STX%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 601.03,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/STX/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "SYK": {
+      "sources": {
+        "Google Finance": {
+          "price": 298.98,
+          "url": "https://www.google.com/finance/quote/SYK%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 298.98,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/SYK/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "T": {
+      "sources": {
+        "Google Finance": {
+          "price": 24.44,
+          "url": "https://www.google.com/finance/quote/T%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "TDOC": {
+      "sources": {
+        "Google Finance": {
+          "price": 8.53,
+          "url": "https://www.google.com/finance/quote/TDOC%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "TEAM": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 128.68,
+          "url": "https://finance.yahoo.com/quote/TEAM/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "TER": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 220.35,
+          "url": "https://finance.yahoo.com/quote/TER/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "TGT": {
+      "sources": {
+        "Google Finance": {
+          "price": 157.95,
+          "url": "https://www.google.com/finance/quote/TGT%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 157.95,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/TGT/history/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "TJX": {
+      "sources": {
+        "Google Finance": {
+          "price": 139.58,
+          "url": "https://www.google.com/finance/quote/TJX%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "TMO": {
+      "sources": {
+        "Google Finance": {
+          "price": 728.27,
+          "url": "https://www.google.com/finance/quote/TMO%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "TMUS": {
+      "sources": {
+        "Google Finance": {
+          "price": 172.89,
+          "url": "https://www.google.com/finance/quote/TMUS%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 172.89,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/TMUS/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "TRV": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 385.98,
+          "url": "https://finance.yahoo.com/quote/TRV/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "TSLA": {
+      "sources": {
+        "Google Finance": {
+          "price": 393.52,
+          "url": "https://www.google.com/finance/quote/TSLA%3ANASDAQ",
+          "basis": "close"
+        },
+        "Perplexity Finance": {
+          "price": 393.52,
+          "url": "https://www.perplexity.ai/finance/TSLA/historical-data",
+          "basis": "historical close"
+        },
+        "Yahoo Finance": {
+          "price": 393.52,
+          "url": "https://finance.yahoo.com/quote/TSLA/history/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "TTD": {
+      "sources": {
+        "Google Finance": {
+          "price": 15.33,
+          "url": "https://www.google.com/finance/quote/TTD%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "TTWO": {
+      "sources": {
+        "Google Finance": {
+          "price": 211.25,
+          "url": "https://www.google.com/finance/quote/TTWO%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 211.25,
+          "url": "https://finance.yahoo.com/quote/TTWO/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "TWLO": {
+      "sources": {
+        "Google Finance": {
+          "price": 176.22,
+          "url": "https://www.google.com/finance/quote/TWLO%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "TXN": {
+      "sources": {
+        "Google Finance": {
+          "price": 293.69,
+          "url": "https://www.google.com/finance/quote/TXN%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 293.69,
+          "url": "https://finance.yahoo.com/quote/TXN/?p=TXN",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "U": {
+      "sources": {
+        "Google Finance": {
+          "price": 53.49,
+          "url": "https://www.google.com/finance/quote/U%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "UAL": {
+      "sources": {
+        "Google Finance": {
+          "price": 108.29,
+          "url": "https://www.google.com/finance/quote/UAL%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "UBER": {
+      "sources": {
+        "Google Finance": {
+          "price": 61.67,
+          "url": "https://www.google.com/finance/quote/UBER%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 61.67,
+          "url": "https://finance.yahoo.com/quote/UBER/?guccounter=1&guce_referrer=aHR0cHM6Ly93d3cuZ29vZ2xlLmNvbS8&guce_referrer_sig=AQAAAJNbbDXzpm1WSzr5RcwPmqNimtyn0B2Ppyl86rYl-A5P6VlxpARMbDoo3w_wOM-f2ANtQ3azpxmX0pef1cgikdcAY3RqS1msmGBns2T6F6Qf2xPbi5NlzmrmCIwwrwAkmphw7r241xvoJRTMQ0BCrBrUZ_8AEUbst6H5ynCr3qph",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "UNH": {
+      "sources": {
+        "Google Finance": {
+          "price": 350.35,
+          "url": "https://www.google.com/finance/quote/UNH%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "UNP": {
+      "sources": {
+        "Google Finance": {
+          "price": 290.1,
+          "url": "https://www.google.com/finance/quote/UNP%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 290.1,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/UNP/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "UPS": {
+      "sources": {
+        "Google Finance": {
+          "price": 115.13,
+          "url": "https://www.google.com/finance/quote/UPS%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 115.13,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/UPS/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "UPST": {
+      "sources": {
+        "Google Finance": {
+          "price": 18.38,
+          "url": "https://www.google.com/finance/quote/UPST%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "USB": {
+      "sources": {
+        "Google Finance": {
+          "price": 53.56,
+          "url": "https://www.google.com/finance/quote/USB%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "VLO": {
+      "sources": {
+        "Google Finance": {
+          "price": 365.52,
+          "url": "https://www.google.com/finance/quote/VLO%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "VRT": {
+      "sources": {
+        "Google Finance": {
+          "price": 185.55,
+          "url": "https://www.google.com/finance/quote/VRT%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 185.55,
+          "url": "https://finance.yahoo.com/quote/VRT/analysis/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "VRTX": {
+      "sources": {
+        "Google Finance": {
+          "price": 525.41,
+          "url": "https://www.google.com/finance/quote/VRTX%3ANASDAQ",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 525.41,
+          "url": "https://finance.yahoo.com/quote/VRTX/history/",
+          "basis": "header"
+        }
+      },
+      "flags": []
+    },
+    "VST": {
+      "sources": {
+        "Google Finance": {
+          "price": 148.74,
+          "url": "https://www.google.com/finance/quote/VST%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "VZ": {
+      "sources": {
+        "Google Finance": {
+          "price": 51.29,
+          "url": "https://www.google.com/finance/quote/VZ%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "WDAY": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 167.04,
+          "url": "https://finance.yahoo.com/quote/WDAY/latest-news/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "WDC": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 359.77,
+          "url": "https://finance.yahoo.com/quote/WDC/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "WFC": {
+      "sources": {
+        "Google Finance": {
+          "price": 79.84,
+          "url": "https://www.google.com/finance/quote/WFC%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "WM": {
+      "sources": {
+        "Google Finance": {
+          "price": 241.52,
+          "url": "https://www.google.com/finance/quote/WM%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 241.52,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/WM/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "WMB": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 74.81,
+          "url": "https://finance.yahoo.com/quote/WMB/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "WMT": {
+      "sources": {
+        "Google Finance": {
+          "price": 124.71,
+          "url": "https://www.google.com/finance/quote/WMT%3ANASDAQ",
+          "basis": "close"
+        },
+        "Walmart IR": {
+          "price": 124.71,
+          "url": "https://stock.walmart.com/stock-data/historical-data",
+          "basis": "follow-up close"
+        }
+      },
+      "flags": [
+        "A Yahoo history row was captured while the market was open. The incomplete row was excluded."
+      ]
+    },
+    "XOM": {
+      "sources": {
+        "Google Finance": {
+          "price": 160.16,
+          "url": "https://www.google.com/finance/quote/XOM%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "XYZ": {
+      "sources": {
+        "Google Finance": {
+          "price": 74.35,
+          "url": "https://www.google.com/finance/quote/XYZ%3ANYSE",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    },
+    "YUM": {
+      "sources": {
+        "Google Finance": {
+          "price": 167.88,
+          "url": "https://www.google.com/finance/quote/YUM%3ANYSE",
+          "basis": "close"
+        },
+        "Yahoo Finance": {
+          "price": 167.88,
+          "url": "https://finance-nimbus-production.finance.yahoo.com/quote/YUM/history/",
+          "basis": "history"
+        }
+      },
+      "flags": []
+    },
+    "ZETA": {
+      "sources": {
+        "Yahoo Finance": {
+          "price": 37.25,
+          "url": "https://finance.yahoo.com/quote/ZETA/",
+          "basis": "dated_close_header"
+        }
+      },
+      "flags": []
+    },
+    "ZS": {
+      "sources": {
+        "Google Finance": {
+          "price": 289.42,
+          "url": "https://www.google.com/finance/quote/ZS%3ANASDAQ",
+          "basis": "close"
+        }
+      },
+      "flags": []
+    }
+  }
+}

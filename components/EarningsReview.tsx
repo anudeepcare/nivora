@@ -2,7 +2,7 @@
 import "./ResearchEvidenceDisclosures.css";
 import type { Research } from "@/lib/types";
 import { earningsReview, annualThesisBridge } from "@/lib/earnings-review";
-import { dateLabel, percent } from "@/lib/format";
+import { amount, dateLabel, percent } from "@/lib/format";
 import { researchPeriods } from "@/lib/financial-catalog";
 import { Source } from "./Ui";
 import { earningsCalendar } from "@/lib/earnings-calendar";
@@ -59,6 +59,7 @@ export default function EarningsReview({
     r.evidence?.earnings ?? [],
     r.retrievedAt.slice(0, 10),
   );
+  const filed = r.evidence?.filedEps;
   const nextReport = earningsCalendar(r, now).next?.date;
   return (
     <section className="earnings-review card">
@@ -67,10 +68,23 @@ export default function EarningsReview({
           <h2>Earnings snapshot</h2>
         </div>
       </header>
+      {filed && (
+        <p>
+          <strong>
+            GAAP diluted EPS {amount(filed.value, filed.currency)}
+          </strong>{" "}
+          · Quarter ended {dateLabel(filed.period)} · {filed.source}
+          {filed.quarterCheck === "cross-checked" &&
+            " · Q4 · statement cross-check"}
+        </p>
+      )}
       {review ? (
         <>
           <h3>{review.label}</h3>
-          <p className="small muted">{dateLabel(review.date)} · Reported EPS</p>
+          <p className="small muted">
+            Provider EPS · {dateLabel(review.date)}
+            {review.period && <> · Period ended {dateLabel(review.period)}</>}
+          </p>
           <dl className="earnings-kpis">
             <div>
               <dt>Actual</dt>
@@ -80,24 +94,26 @@ export default function EarningsReview({
               <dt>Estimate</dt>
               <dd>{review.estimate?.toFixed(2) ?? "Unavailable"}</dd>
             </div>
-            <div>
-              <dt>Surprise</dt>
-              <dd
-                className={
-                  review.surprise !== null && review.surprise < 0
-                    ? "negative"
-                    : ""
-                }
-              >
-                {review.surprise !== null
-                  ? percent(review.surprise, true)
-                  : "Unavailable"}
-              </dd>
-            </div>
+            {!review.basisReview && (
+              <div>
+                <dt>Surprise</dt>
+                <dd
+                  className={
+                    review.surprise !== null && review.surprise < 0
+                      ? "negative"
+                      : ""
+                  }
+                >
+                  {review.surprise !== null
+                    ? percent(review.surprise, true)
+                    : "Unavailable"}
+                </dd>
+              </div>
+            )}
           </dl>
         </>
       ) : (
-        <p>Recent reported results are not available in this snapshot.</p>
+        <p>No recent provider EPS pair is available.</p>
       )}
       {businessChanges}
       {nextReport && (

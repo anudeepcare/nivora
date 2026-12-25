@@ -14,6 +14,7 @@ import {
 } from "./eodhd";
 import { normalizeGrow } from "./grow-data";
 import { normalizeEodSearch } from "./eodhd-normalize";
+import { closedSessionDay } from "./session-close";
 import { extendedWindow } from "./eodhd-session";
 import {
   fundamentalCoverage,
@@ -113,9 +114,13 @@ export async function quote(
     options?.sessions && !symbol.includes("/")
       ? extendedWindow(Date.now())
       : null;
+  const closed =
+    options?.sessions && !symbol.includes("/")
+      ? closedSessionDay(Date.now())
+      : null;
   return cached(
     `selected-quote:${sources.join(",")}:${symbol}` +
-      (window ? ":" + window : ""),
+      (window ? ":" + window : closed ? ":close:" + closed : ""),
     60000,
     async () => {
       const result = await readFreshQuote(
@@ -123,7 +128,7 @@ export async function quote(
         async (source) => {
           const value = await (source === "twelve"
             ? twelveQuote(symbol)
-            : eodQuote(symbol, !!window));
+            : eodQuote(symbol, !!window, closed));
           if (value.quote.price == null)
             throw new HttpError("The quote source returned no price.", 503);
           if (
@@ -737,6 +742,10 @@ export async function research(
         }
       }
     }
+  }
+  if (output.evidence) {
+    const { withEarningsChecks } = await import("./eps-reconciliation");
+    output.evidence = withEarningsChecks(output).evidence;
   }
   output.coverage = researchCoverage(
     output,

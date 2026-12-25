@@ -5,6 +5,7 @@ export function headerMarketContext(r: Research) {
   const cap = r.evidence?.highlights?.MarketCapitalization,
     rawSector = r.evidence?.profile?.sector || r.company.sector || null,
     classification = companyClassification({
+      description: r.evidence?.profile?.description ?? r.company.description,
       symbol: r.company.symbol,
       assetType: r.company.assetType,
       sector: rawSector,

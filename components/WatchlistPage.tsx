@@ -135,6 +135,11 @@ export function Watchlist() {
     },
     { up: 0, down: 0, flat: 0, missing: 0 },
   );
+  const hasMoves = moves.missing < all.length;
+  const priced = all.filter((symbol) => {
+    const price = quotes.data[symbol]?.quote?.price;
+    return typeof price === "number" && Number.isFinite(price) && price > 0;
+  }).length;
   const maxMove = all.reduce(
     (max, symbol) => Math.max(max, moveSize(symbol)),
     0,
@@ -220,21 +225,32 @@ export function Watchlist() {
         data-plaid-block="watch-queue"
         data-atlas="watchlist"
       >
-        {all.length > 0 && (
+        {all.length > 0 && !hasMoves && move === "all" && (
+          <p role="status" className={decisionStyles.moveNote}>
+            {quotes.loading
+              ? "Checking daily moves…"
+              : priced
+                ? `${priced} of ${all.length} priced · Daily changes need a comparable prior price.`
+                : "No quotes yet. Refresh to try again."}
+          </p>
+        )}
+        {all.length > 0 && (hasMoves || move !== "all") && (
           <div
             className={decisionStyles.moveSummary}
             aria-label="Latest quoted moves across all followed companies"
           >
             <strong>Latest moves</strong>
-            <div aria-hidden="true" className={decisionStyles.breadth}>
-              {(["up", "flat", "down", "missing"] as const).map((k) => (
-                <i
-                  key={k}
-                  data-direction={k}
-                  style={{ width: (100 * moves[k]) / all.length + "%" }}
-                />
-              ))}
-            </div>
+            {hasMoves && (
+              <div aria-hidden="true" className={decisionStyles.breadth}>
+                {(["up", "flat", "down", "missing"] as const).map((k) => (
+                  <i
+                    key={k}
+                    data-direction={k}
+                    style={{ width: (100 * moves[k]) / all.length + "%" }}
+                  />
+                ))}
+              </div>
+            )}
             <div
               role="group"
               aria-label="Filter by price movement"
@@ -263,7 +279,7 @@ export function Watchlist() {
                           up: "up",
                           down: "down",
                           flat: "flat",
-                          missing: "unavailable",
+                          missing: "no daily %",
                         }[key]
                       }
                     </button>
@@ -315,12 +331,20 @@ export function Watchlist() {
               onChange={(event) => setSortOverride(event.target.value)}
             >
               <option value="name" title="Alphabetical order">
-                Name · A–Z
+                A–Z
               </option>
-              <option value="magnitude">Biggest moves</option>
-              <option value="change">Latest quoted change · dates shown</option>
-              <option value="event">Next earnings</option>
-              <option value="review">Next review</option>
+              <option value="magnitude" title="Biggest moves by magnitude">
+                Movers
+              </option>
+              <option value="change" title="Latest quoted change · dates shown">
+                Day %
+              </option>
+              <option value="event" title="Next earnings">
+                Earnings
+              </option>
+              <option value="review" title="Next review">
+                Review
+              </option>
             </select>
             <label id="watch-query">
               <SearchIcon size={16} />
@@ -478,17 +502,19 @@ export function Watchlist() {
                       <strong>
                         {amount(row?.quote?.price, row?.quote?.currency)}
                       </strong>
-                      <span
-                        className={
-                          change == null || change === 0
-                            ? "muted"
-                            : change < 0
-                              ? "negative"
-                              : "green"
-                        }
-                      >
-                        {percent(change, true)}
-                      </span>
+                      {change != null && (
+                        <span
+                          className={
+                            change === 0
+                              ? "muted"
+                              : change < 0
+                                ? "negative"
+                                : "green"
+                          }
+                        >
+                          {percent(change, true)}
+                        </span>
+                      )}
                       {change != null &&
                         Number.isFinite(change) &&
                         maxMove > 0 && (

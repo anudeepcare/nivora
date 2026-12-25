@@ -17,6 +17,8 @@ import {
   normalizeEodCalendarTrends,
   type EodEvidence,
 } from "./eodhd-normalize";
+import { dailyCloseQuote } from "./session-close";
+import { previousUsSession } from "./quote-clock";
 import { normalizeSessionQuote } from "./eodhd-session";
 import { cryptoSearchSymbol } from "./search-selection";
 import type { Company, Filing } from "./types";
@@ -264,12 +266,55 @@ async function sessionQuote(symbol: string) {
   sessionMiss.set(ticker, Date.now() + 15 * 60000);
   return null;
 }
-export async function eodQuote(symbol: string, sessions = false) {
+export async function eodQuote(
+  symbol: string,
+  sessions = false,
+  closed: string | null = null,
+) {
   const [q, profile] = await Promise.all([
     (async () => {
       if (sessions && !symbol.includes("/")) {
         const observation = await sessionQuote(symbol);
         if (observation) return observation;
+      }
+      // Use the two specific trading dates, split-adjusted on one share basis.
+      // The date-keyed cache survives weekends and many workspace refreshes.
+      if (closed && !symbol.includes("/")) {
+        const from = previousUsSession(closed);
+        if (from) {
+          const ticker = eodTicker(symbol);
+          try {
+            const raw = await eodRequest(
+              `eod/${ticker}`,
+              { from, to: closed, period: "d", order: "a" },
+              1800000,
+            );
+            if (Array.isArray(raw) && raw.some((row) => row?.date === closed)) {
+              const splits = await eodRequest(
+                `splits/${ticker}`,
+                { from, to: closed },
+                21600000,
+              );
+              const at = Date.now();
+              if (Array.isArray(splits)) {
+                const settled = dailyCloseQuote(
+                  normalizeEodBars(
+                    raw,
+                    false,
+                    splits,
+                    new Date(at).toISOString(),
+                  ),
+                  at,
+                );
+                if (settled) return settled;
+              }
+            }
+          } catch (error) {
+            // No retry after a budget pause, invalid credentials or provider failure.
+            if (!(error instanceof HttpError && error.status === 404))
+              throw error;
+          }
+        }
       }
       const raw = await eodRequest(`real-time/${eodTicker(symbol)}`, {}, 60000);
       return normalizeEodQuote(symbol, raw);

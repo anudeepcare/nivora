@@ -3,7 +3,8 @@
   padding: 0;
   margin: 1rem 0;
   display: grid;
-  gap: 1rem;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 }
 .rows li {
   min-width: 0;
@@ -27,7 +28,7 @@
 .rows header span,
 .rows footer {
   font-size: 0.8rem;
-  color: var(--text-muted, var(--text));
+  color: var(--muted);
 }
 .rows p {
   line-height: 1.6;
@@ -61,4 +62,90 @@
 .actions details p {
   max-width: 48rem;
   line-height: 1.6;
+}
+
+:global(#auryn-app) .windows[aria-label] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0.25rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--accent, #5950bf) 8%, transparent);
+  gap: 0.25rem;
+}
+:global(#auryn-app) .windows[aria-label] button {
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  min-height: 46px;
+  padding: 0.4rem;
+  color: var(--ink);
+  border: 0;
+  border-radius: 0.8rem;
+  background: transparent;
+}
+:global(#auryn-app) .windows[aria-label] button[aria-pressed="true"] {
+  color: white;
+  background: linear-gradient(110deg, #533ca9, #086d76);
+}
+.rows li {
+  position: relative;
+  background: color-mix(in srgb, var(--accent, #5950bf) 3%, transparent);
+}
+.rows header {
+  padding-inline-end: 2.4rem;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.rows time,
+.kicker {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.55rem;
+}
+.more summary,
+.actions summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--accent, #5950bf);
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  font-size: 1.3rem;
+  border-radius: 50%;
+}
+.more summary {
+  position: absolute;
+  inset-inline-end: 0.4rem;
+  top: 0.35rem;
+}
+.more summary::-webkit-details-marker,
+.actions summary::-webkit-details-marker {
+  display: none;
+}
+.more[open] summary {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .more summary:hover,
+  .actions summary:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+.more[open] {
+  border-top: 1px solid var(--border);
+  margin-top: 0.75rem;
+  padding-top: 0.55rem;
+}
+.more nav a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+:global(#auryn-app) .windows[aria-label] button:focus-visible,
+.more summary:focus-visible,
+.actions summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }

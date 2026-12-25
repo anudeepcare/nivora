@@ -1,0 +1,76 @@
+{
+  "matched": [
+    {
+      "site": "Alpha Spread",
+      "pairs": 30,
+      "atlas": 19.2963178124526,
+      "other": 18.724672149019568,
+      "closer": 16
+    },
+    {
+      "site": "Equity Rank",
+      "pairs": 30,
+      "atlas": 21.434070329021324,
+      "other": 30.75977828559438,
+      "closer": 17
+    },
+    {
+      "site": "GuruFocus",
+      "pairs": 30,
+      "atlas": 20.616321952867317,
+      "other": 23.81054867191149,
+      "closer": 17
+    },
+    {
+      "site": "Intrinsic Alpha",
+      "pairs": 30,
+      "atlas": 20.691645481430914,
+      "other": 40.362973063809434,
+      "closer": 20
+    },
+    {
+      "site": "Simply Wall St",
+      "pairs": 30,
+      "atlas": 18.80795727985803,
+      "other": 42.49205952911813,
+      "closer": 21
+    },
+    {
+      "site": "ValueInvesting.io",
+      "pairs": 30,
+      "atlas": 21.155683230843476,
+      "other": 29.747497575386095,
+      "closer": 18
+    }
+  ],
+  "sameDay": [
+    {
+      "site": "Equity Rank",
+      "pairs": 17,
+      "atlas": 17.442894377289463,
+      "other": 31.134503264077694,
+      "closer": 12
+    },
+    {
+      "site": "GuruFocus",
+      "pairs": 17,
+      "atlas": 19.677057013912158,
+      "other": 22.051450260062786,
+      "closer": 10
+    },
+    {
+      "site": "Intrinsic Alpha",
+      "pairs": 17,
+      "atlas": 14.14831163524386,
+      "other": 24.35254803675856,
+      "closer": 11
+    },
+    {
+      "site": "Simply Wall St",
+      "pairs": 17,
+      "atlas": 10.117517998220272,
+      "other": 29.143372407574407,
+      "closer": 12
+    }
+  ]
+}

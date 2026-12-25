@@ -1,0 +1,107 @@
+{
+  "training": {
+    "n": 185,
+    "lastFiling": "2024-12-31",
+    "slope": 0.44425696704913975,
+    "intercept": 0.03201113777154822,
+    "minLogGrowth": -5.924400333823804,
+    "maxLogGrowth": 0.751541407744788
+  },
+  "limits": [
+    "Theil-Sen slope with median residual intercept. Fit on annual log revenue growth known by end 2024 in the first group. Each issuer contributes at most one training row. Clamp only the predictor to the training domain.",
+    "For each sample, compare next four quarters against the prior four, using latest eligible prediction per issuer after the time cut. Each uses two earlier four-quarter sales totals. Excludes negative or zero quarterly revenue, unmatched filings, financials and real estate. A prediction is after the latest starting filing and before the next quarter ends.",
+    "The fixed historical selection can be affected by restatements and survivor bias. Firm names are disjoint across groups. Distinct tickers can represent related issuers. Same-quarter results can be correlated. These are sales errors, not price errors."
+  ],
+  "laterPrimary": {
+    "count": 190,
+    "flat": {
+      "medianAbsPct": 12.166582219585472,
+      "meanAbsPct": 15.845933769390752,
+      "medianSignedPct": -11.908526746323084,
+      "beatsFlat": 0,
+      "beatsCap": 43
+    },
+    "repeat": {
+      "medianAbsPct": 5.23174798012469,
+      "meanAbsPct": 9.41648516421707,
+      "medianSignedPct": -3.329655622356531,
+      "beatsFlat": 145,
+      "beatsCap": 26
+    },
+    "cap25": {
+      "medianAbsPct": 5.956172940089771,
+      "meanAbsPct": 10.172071132480552,
+      "medianSignedPct": -4.6521947225666604,
+      "beatsFlat": 147,
+      "beatsCap": 0
+    },
+    "robust": {
+      "medianAbsPct": 6.325807007417422,
+      "meanAbsPct": 10.324965326486666,
+      "medianSignedPct": -5.471468480195895,
+      "beatsFlat": 162,
+      "beatsCap": 94
+    },
+    "halfBlend": {
+      "medianAbsPct": 6.289318988462039,
+      "meanAbsPct": 10.07951300286916,
+      "medianSignedPct": -4.754976986006632,
+      "beatsFlat": 158,
+      "beatsCap": 97
+    },
+    "filings": [
+      "2025-02-25",
+      "2025-12-18"
+    ],
+    "outcomeFilings": [
+      "2026-03-25",
+      "2026-12-16"
+    ]
+  },
+  "differentCompanies": {
+    "count": 266,
+    "flat": {
+      "medianAbsPct": 9.079717830180595,
+      "meanAbsPct": 21.589936966486647,
+      "medianSignedPct": -8.657184520167993,
+      "beatsFlat": 0,
+      "beatsCap": 65
+    },
+    "repeat": {
+      "medianAbsPct": 5.434347416632429,
+      "meanAbsPct": 85.62819063789092,
+      "medianSignedPct": -3.447259481096271,
+      "beatsFlat": 197,
+      "beatsCap": 23
+    },
+    "cap25": {
+      "medianAbsPct": 5.541052920737622,
+      "meanAbsPct": 19.69906210011347,
+      "medianSignedPct": -4.0878549373747575,
+      "beatsFlat": 201,
+      "beatsCap": 0
+    },
+    "robust": {
+      "medianAbsPct": 4.710915793692328,
+      "meanAbsPct": 21.029822901118198,
+      "medianSignedPct": -3.198280344978832,
+      "beatsFlat": 230,
+      "beatsCap": 141
+    },
+    "halfBlend": {
+      "medianAbsPct": 5.075225305614733,
+      "meanAbsPct": 20.2248347779961,
+      "medianSignedPct": -3.6907599891963128,
+      "beatsFlat": 221,
+      "beatsCap": 147
+    },
+    "filings": [
+      "2025-03-11",
+      "2026-01-15"
+    ],
+    "outcomeFilings": [
+      "2026-02-24",
+      "2026-12-21"
+    ]
+  }
+}

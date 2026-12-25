@@ -306,3 +306,137 @@
     font-size: 18px;
   }
 }
+
+.studio .comparison {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.studio .comparison summary {
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--signature-deep, var(--ink));
+  font-size: 14px;
+}
+.comparison > div,
+.fundamentals {
+  display: grid;
+  gap: 8px 24px;
+  align-items: center;
+}
+.comparison > div {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  padding-bottom: 6px;
+}
+.comparison label,
+.comparison output {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.comparison input {
+  display: block;
+  margin-top: 5px;
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--control-line, var(--line));
+  border-radius: 8px;
+}
+.comparison output strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--ink);
+}
+.studio .fundamentals {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+:global(#auryn-app main#content #research-content) .studio .fundamentals h2 {
+  margin: 0;
+  font-size: clamp(16px, 2vw, 19px);
+  font-weight: 680;
+  letter-spacing: -0.018em;
+}
+.fundamentals p,
+.comparison output strong {
+  text-wrap: balance;
+}
+.fundamentals table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+}
+:global(#auryn-app #research-content) .fundamentals {
+  & :is(th, td) {
+    text-align: right;
+    padding: 8px 2px 8px 6px;
+    font-size: 14px;
+    line-height: 1.4;
+    border-bottom: 0;
+    background: transparent;
+  }
+  & th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+  & thead th {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 550;
+  }
+  & tbody tr {
+    border-top: 1px solid var(--line);
+  }
+  & tbody th {
+    color: var(--ink);
+    font-weight: 550;
+    text-wrap: balance;
+  }
+  & tr > :last-child {
+    color: var(--signature-deep, var(--ink));
+    font-weight: 700;
+  }
+}
+@media (max-width: 420px) {
+  :global(#auryn-app #research-content) .fundamentals tbody :is(th, td) {
+    font-size: 13px;
+    letter-spacing: -0.012em;
+  }
+}
+.valuationLead > .scroll {
+  container-type: inline-size;
+}
+@container (width < 350px) {
+  :global(#auryn-app #research-content) .valuationLead .scroll {
+    & :is(table, tbody, thead) {
+      display: block;
+      min-width: 0;
+    }
+    & tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+    }
+    & :is(th, td) {
+      padding: 5px 2px;
+      background: transparent;
+      text-align: left;
+      border: 0;
+      font-size: 13px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    & thead th:first-child {
+      display: none;
+    }
+    & tbody th {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      padding-bottom: 0;
+    }
+  }
+}

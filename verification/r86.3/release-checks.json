@@ -1,0 +1,18 @@
+{
+  "webTests": 3315,
+  "renderChecks": 1328,
+  "webNativeComparisons": 664,
+  "symbolChanges": 0,
+  "financialTrends": 550,
+  "trendsByItem": {
+    "Sales": 445,
+    "EPS · report series": 515,
+    "Free cash flow": 336
+  },
+  "cases": {
+    "atlas": 502,
+    "analyst-band": 154,
+    "unavailable": 8
+  },
+  "pairedSHA256": "33f81813ccdecfc0f8cfeb187117852b736bf5badeb5f809845c65b2e475a67f"
+}

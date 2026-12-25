@@ -204,7 +204,7 @@ export function useWorkspaceQuotes(
             cache,
             path,
             revision ? 0 : 60000,
-            () => api<Quotes>(path),
+            () => api<Quotes>(path, undefined, undefined, owner),
           );
           if (!active) break;
           next = mergePortfolioQuotes(next, result, selected.flat());

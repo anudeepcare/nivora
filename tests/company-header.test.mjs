@@ -48,6 +48,16 @@ test("header uses the shared business classification for missing profiles and in
       company: { symbol: "JPM", assetType: "stock" },
       evidence: {},
     }),
+    headerBusinessFamily({
+      company: { symbol: "ANY", assetType: "stock" },
+      evidence: {},
+    }),
+  );
+  assert.equal(
+    headerBusinessFamily({
+      company: { symbol: "ANY", assetType: "stock" },
+      evidence: { profile: { industry: "Regional Banks" } },
+    }),
     "financial",
   );
   assert.equal(

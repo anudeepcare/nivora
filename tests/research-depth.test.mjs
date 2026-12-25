@@ -81,7 +81,15 @@ test("weekly averages exclude forming week and require actual history", () => {
   assert.equal(weeklyStudies(b.slice(-40), last).ma50, null);
 });
 test("coverage distinguishes business economics instead of forcing one DCF", () => {
-  assert.equal(modelCoverage("IREN", "stock").family, "infrastructure");
-  assert.equal(modelCoverage("ASTS", "stock").family, "frontier");
+  assert.equal(
+    modelCoverage("IREN", "stock", { industry: "Data centers" }).family,
+    "infrastructure",
+  );
+  assert.equal(
+    modelCoverage("ASTS", "stock", {
+      description: "Develops a constellation of satellites",
+    }).family,
+    "frontier",
+  );
   assert.equal(modelCoverage("BTC/USD", "crypto").family, "crypto");
 });

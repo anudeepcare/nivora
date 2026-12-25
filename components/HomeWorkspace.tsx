@@ -105,7 +105,7 @@ function EarningsNumbers({
   return (
     <small className={homeStyles.earningsNumbers}>
       <span>
-        {actual === null ? "" : "EPS "}
+        {actual === null ? "" : "Feed EPS "}
         <strong>{actual === null ? "" : actual.toFixed(2)}</strong>
       </span>
       <span>
@@ -122,7 +122,9 @@ type BriefingView = "week" | "quarter" | "compare" | "radar" | "note";
 
 function HomeOverview() {
   const [view, setView] = useState("News");
-  const [heldOnly, setHeldOnly] = useState(false);
+  const [heldOnly, setHeldOnly] = useState(true);
+  const [expandedMoves, setExpandedMoves] = useState(false);
+  const [localDay, setLocalDay] = useState("");
   const [picked, setPicked] = useState("");
   const [returnTop, setReturnTop] = useState(0);
   const [order, setOrder] = useState("Saved order");
@@ -140,10 +142,10 @@ function HomeOverview() {
   const state = useWorkspaceData("all", { scanPace: false }),
     { workspace, quotes, model, prefix, demo } = state;
   const preview = !!demo;
-  useEffect(
-    () => (preview ? undefined : watchMarketDay(setMarketDay)),
-    [preview],
-  );
+  useEffect(() => {
+    const options = { onLocalDay: setLocalDay };
+    return preview ? undefined : watchMarketDay(setMarketDay, options);
+  }, [preview]);
   const today = new Date(
     demo
       ? Object.values(demo.research)[0]?.retrievedAt || Date.now()
@@ -381,24 +383,54 @@ function HomeOverview() {
           ];
         })
       : [];
-  const latestDate = moves
+  // A rolling crypto move and a stock's session move have different clocks.
+  // A new crypto timestamp must never erase the last completed equity session.
+  const equities = moves.filter((m) => !m.symbol.includes("/"));
+  const coins = moves
+    .filter((m) => m.symbol.includes("/"))
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+  const universe = equities.length ? equities : coins;
+  const latestDate = universe
     .map((m) => m.sessionDate)
     .sort()
     .at(-1);
-  const breadth = moves
+  const breadth = universe
     .filter((m) => m.sessionDate === latestDate)
     .sort(
       (a, b) =>
         Math.abs(b.change) - Math.abs(a.change) ||
         a.symbol.localeCompare(b.symbol),
     );
+  const candidates = symbols.filter(
+    (s) => s.includes("/") === !equities.length,
+  );
   const heldMoves = breadth.filter((m) => heldSymbols.has(m.symbol));
-  const canFilter = heldMoves.length > 0 && heldMoves.length < breadth.length;
-  const filterActive = heldOnly && canFilter;
+  const canFilter =
+    heldMoves.length > 0 && candidates.some((s) => !heldSymbols.has(s));
+  const filterActive = heldOnly && heldMoves.length > 0;
   const sessionTotal = filterActive
-    ? symbols.filter((s) => heldSymbols.has(s)).length
-    : symbols.length;
+    ? candidates.filter((s) => heldSymbols.has(s)).length
+    : candidates.length;
   const sessionMoves = filterActive ? heldMoves : breadth;
+  const stockCount = symbols.filter((s) => !s.includes("/")).length;
+  const activeCoins = coins.filter(
+    (c) => !filterActive || heldSymbols.has(c.symbol),
+  );
+  const settled = sessionMoves.every(
+    (m) => quotes.data[m.symbol]?.quote?.session === "Regular close",
+  );
+  const sessionLabel = equities.length
+    ? settled
+      ? "Stock close"
+      : "Stocks"
+    : "Crypto";
+  const compactDay = latestDate
+    ? new Date(latestDate + "T12:00:00Z").toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      })
+    : "";
   const largestMove = Math.max(
     0,
     ...sessionMoves.slice(0, 3).map((m) => Math.abs(m.change)),
@@ -535,7 +567,7 @@ function HomeOverview() {
           height="72"
         />
         <h1>Today</h1>
-        <span>{dateLabel(day)}</span>
+        <span>{dateLabel(localDay || day)}</span>
       </header>
       <div className="brief-controls">
         <div
@@ -605,11 +637,7 @@ function HomeOverview() {
           >
             <div className={edition.session} data-session-brief="">
               <span>
-                {filterActive ? "Holdings" : "Your list"}
-                <span data-same-day={latestDate === day}>
-                  {" "}
-                  · {dateLabel(latestDate)}
-                </span>
+                {sessionLabel} · {compactDay}
               </span>
               <strong>
                 {advancing} up <em>/</em> {declining} down
@@ -630,13 +658,18 @@ function HomeOverview() {
                     ),
                 )}
               </div>
-              {(sessionMoves.length < sessionTotal ||
-                sessionMoves.length > advancing + declining) && (
+              {
                 <small data-move-coverage="">
-                  {sessionMoves.length} of {sessionTotal} priced for this
-                  session
+                  {sessionMoves.length} of {sessionTotal}{" "}
+                  {filterActive ? "held" : "tracked"}{" "}
+                  {equities.length ? "stocks" : "assets"}
                   {sessionMoves.length > advancing + declining &&
                     ` · ${sessionMoves.length - advancing - declining} unchanged`}
+                </small>
+              }
+              {!equities.length && stockCount > 0 && (
+                <small data-move-coverage="">
+                  Stock changes pending · {stockCount} tracked
                 </small>
               )}
             </div>
@@ -649,19 +682,33 @@ function HomeOverview() {
                   <button
                     type="button"
                     className={edition.held}
-                    aria-pressed={filterActive}
-                    onClick={() => setHeldOnly(!heldOnly)}
+                    aria-label={
+                      filterActive
+                        ? "Show all tracked companies"
+                        : "Show my holdings"
+                    }
+                    onClick={() => {
+                      setHeldOnly(!heldOnly);
+                      setExpandedMoves(false);
+                    }}
                   >
-                    My holdings
+                    {filterActive ? "All tracked" : "Holdings"}
                   </button>
                 )}
-                <button type="button" onClick={() => setView("Markets")}>
-                  See all <ArrowUpRight size={16} aria-hidden="true" />
-                </button>
+                {(sessionMoves.length > 3 ||
+                  (equities.length > 0 && activeCoins.length > 2)) && (
+                  <button
+                    type="button"
+                    aria-expanded={expandedMoves}
+                    onClick={() => setExpandedMoves(!expandedMoves)}
+                  >
+                    {expandedMoves ? "Show less" : "See all"}
+                  </button>
+                )}
               </header>
               <div data-reading-list="" className={edition.leaders}>
                 {sessionMoves
-                  .slice(0, 3)
+                  .slice(0, expandedMoves ? undefined : 3)
                   .map(({ symbol, change, price, currency, phase }) => {
                     const history = state.research(symbol)?.history ?? [];
                     const trend = pricePath(
@@ -737,6 +784,40 @@ function HomeOverview() {
                     );
                   })}
               </div>
+              {equities.length > 0 && activeCoins.length > 0 && (
+                <div
+                  className={edition.coinLine}
+                  aria-label="Crypto moves, separate from stocks"
+                >
+                  <span>Crypto</span>
+                  {activeCoins
+                    .slice(0, expandedMoves ? undefined : 2)
+                    .map((c) => (
+                      <Link
+                        key={c.symbol}
+                        prefetch={false}
+                        href={researchLink(c.symbol, prefix)}
+                        title={quoteLabel(
+                          c.symbol,
+                          quotes.data[c.symbol]!.quote!,
+                        )}
+                      >
+                        {c.symbol.split("/")[0]}{" "}
+                        <b
+                          className={
+                            c.change > 0
+                              ? "green"
+                              : c.change < 0
+                                ? "negative"
+                                : ""
+                          }
+                        >
+                          {percent(c.change, true)}
+                        </b>
+                      </Link>
+                    ))}
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -843,7 +924,7 @@ function HomeOverview() {
                         <>
                           <dl className={homeStyles.storyFacts}>
                             <div>
-                              <dt>Reported EPS</dt>
+                              <dt>Provider EPS</dt>
                               <dd>{story.report.actual?.toFixed(2)}</dd>
                             </div>
                             {typeof story.report.estimate === "number" &&
@@ -1064,9 +1145,9 @@ function HomeOverview() {
       </div>
       {currentView === "Markets" && !!breadth.length && latestDate && (
         <section className="market-breadth">
-          <h2>Moves across your list</h2>
+          <h2>{equities.length ? "Stock moves" : "Crypto moves"}</h2>
           <p>
-            {dateLabel(latestDate)} · {breadth.length} of {symbols.length}{" "}
+            {dateLabel(latestDate)} · {breadth.length} of {candidates.length}{" "}
             followed
           </p>
           <div className="breadth-distribution" aria-hidden="true">

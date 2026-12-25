@@ -358,47 +358,102 @@
     flex: 1 1 auto;
   }
 }
-.examples {
+:global(#auryn-app main#content) .root[data-atlas="stocks"] {
+  margin-top: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.quickTitle {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  gap: 2px;
+}
+:global(#auryn-app main#content) .root .quickTitle h2 {
+  font: 650 1.05rem/1.4 var(--font-ui);
+  margin: 0;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+.root .examples {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  margin-block: 16px;
+  margin: 4px 0 16px;
 }
-.examples strong {
-  font: 650 14px var(--font-ui);
-  margin-right: 6px;
-}
-.examples button {
-  font: 580 14px var(--font-ui);
+.root .examples button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  font: 580 0.875rem/1.35 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: normal;
+  color: var(--ink);
   border: 0;
-  border-radius: 10px;
-  padding: 10px 13px;
-  color: var(--plaid-focus);
-  background: var(--reading-soft);
-  min-height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--signature-context) 7%, var(--card)),
+    color-mix(in srgb, var(--auryn-violet) 6%, var(--card))
+  );
 }
-.examples button[aria-pressed="true"] {
-  background: var(--auryn-active);
-  color: white;
+.root .examples button::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  transform: rotate(45deg);
+  border: solid var(--signature-context);
+  border-width: 1.6px 1.6px 0 0;
+  flex: none;
+}
+.root .examples button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--signature-context);
+  color: var(--signature-context);
+}
+.root > details {
+  border-top: 1px solid var(--line);
+}
+.root > details summary {
+  min-height: 48px;
+  font: 600 0.875rem/1.4 var(--font-ui);
+  cursor: pointer;
+}
+.root .custom .form {
+  padding: 6px 0 14px;
+  border: 0;
+  box-shadow: none;
+  margin: 0;
+  background: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
-  .examples button:enabled:not([aria-pressed="true"]):hover {
-    background-color: var(--hover-tint);
-    box-shadow: inset 0 0 0 1px var(--hover-line);
+  .root .examples button:enabled:not([aria-pressed="true"]):hover {
+    box-shadow: inset 0 0 0 1px var(--signature-context);
+    color: var(--signature-context);
   }
 }
-@media (max-width: 620px) {
-  .examples {
-    display: grid;
+@media (max-width: 960px) {
+  .root .examples {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .examples strong {
-    grid-column: 1/-1;
+}
+@media (max-width: 600px) {
+  .root .examples button {
+    font-size: 0.8125rem;
+    padding: 9px;
+    gap: 4px;
   }
-  .examples button {
-    padding: 9px 7px;
-    min-height: 46px;
+}
+@media (max-width: 364px) {
+  .root .examples {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
 }
 :global(#auryn-app main#content) .root :is(.condition, .additional) > label {

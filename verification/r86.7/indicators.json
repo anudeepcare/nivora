@@ -1,0 +1,105 @@
+{
+  "stocks": 664,
+  "parityErrors": 0,
+  "checked": 10612,
+  "failures": 0,
+  "unavailable": 12,
+  "totals": {
+    "RSI14": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 4.263256414560601e-14
+    },
+    "SMA50": {
+      "checked": 663,
+      "unavailable": 1,
+      "failures": 0,
+      "maxAbsoluteDelta": 1.3642420526593924e-12
+    },
+    "SMA200": {
+      "checked": 655,
+      "unavailable": 9,
+      "failures": 0,
+      "maxAbsoluteDelta": 2.0463630789890885e-12
+    },
+    "EMA20": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 9.094947017729282e-13
+    },
+    "MACD": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 6.821210263296962e-13
+    },
+    "signal": {
+      "checked": 663,
+      "unavailable": 1,
+      "failures": 0,
+      "maxAbsoluteDelta": 7.37632177560954e-13
+    },
+    "histogram": {
+      "checked": 663,
+      "unavailable": 1,
+      "failures": 0,
+      "maxAbsoluteDelta": 3.836930773104541e-13
+    },
+    "band_low": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 6.821210263296962e-13
+    },
+    "band_mid": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 6.821210263296962e-13
+    },
+    "band_high": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 6.821210263296962e-13
+    },
+    "ATR_Wilder": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 7.105427357601002e-14
+    },
+    "ATR_simple_pct": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 1.7763568394002505e-15
+    },
+    "ROC20": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 1.4210854715202004e-14
+    },
+    "stochK": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 0
+    },
+    "stochD": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 2.842170943040401e-14
+    },
+    "relativeVolume": {
+      "checked": 664,
+      "unavailable": 0,
+      "failures": 0,
+      "maxAbsoluteDelta": 0
+    }
+  }
+}

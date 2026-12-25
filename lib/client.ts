@@ -9,7 +9,7 @@ import {
 } from "@supabase/ssr";
 import { completeSignOut } from "./auth-actions";
 import { installation, unlinkBrowser } from "./alert-browser";
-import { clearAccountCache } from "./account-cache";
+import { clearAccountCache, currentAccount } from "./account-cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 let client: SupabaseClient | null = null;
 export function authClient() {
@@ -71,22 +71,30 @@ export class ApiError extends Error {
     super(message);
   }
 }
-let refreshInFlight: ReturnType<
-  SupabaseClient["auth"]["refreshSession"]
-> | null = null;
+type TokenRefresh = ReturnType<SupabaseClient["auth"]["refreshSession"]>;
+const refreshes = new Map<object | string, TokenRefresh>();
 export async function api<T>(
   path: string,
   body?: unknown,
   signal?: AbortSignal,
   expectedOwner?: string,
 ): Promise<T> {
+  // Capture before the first await: the provider may change while getSession
+  // or the response body is pending, including a sign-out followed by re-login.
+  const account = currentAccount();
+  const assertCurrent = () => {
+    if (currentAccount() !== account)
+      throw new ApiError("Your session changed. Please try again.", 401);
+  };
   const { data, error } = await settleWithDeadline(
     authClient().auth.getSession(),
     10000,
   );
+  assertCurrent();
   if (
     error ||
     !data.session ||
+    (account && data.session.user.id !== account.owner) ||
     (expectedOwner && data.session.user.id !== expectedOwner)
   )
     throw new ApiError("Your session ended. Sign in again.", 401);
@@ -118,17 +126,20 @@ export async function api<T>(
   // A rejected token has not authorized a mutation. Refresh once, sharing the
   // refresh across concurrent requests, then retry with the replacement token.
   if (response.status === 401 && !signal?.aborted) {
-    refreshInFlight ??= settleWithDeadline(
-      authClient().auth.refreshSession(),
-      10000,
-    );
-    const pending = refreshInFlight;
+    assertCurrent();
+    const key = account ?? data.session.user.id;
+    let pending = refreshes.get(key);
+    if (!pending) {
+      pending = settleWithDeadline(authClient().auth.refreshSession(), 10000);
+      refreshes.set(key, pending);
+    }
     let refreshed;
     try {
       refreshed = await pending;
     } finally {
-      if (refreshInFlight === pending) refreshInFlight = null;
+      if (refreshes.get(key) === pending) refreshes.delete(key);
     }
+    assertCurrent();
     if (
       !refreshed.error &&
       refreshed.data.session &&
@@ -145,6 +156,7 @@ export async function api<T>(
       );
     return {};
   });
+  assertCurrent();
   if (!response.ok)
     throw new ApiError(
       customerText(value.error || "This request could not be completed."),

@@ -30,7 +30,11 @@ test("qualifying synthetic report produces finite ordered valuations independent
 });
 test("capital-intensive buildout without funded source inputs cannot display manufactured valuations",()=>{
   for(const ticker of ["NBIS","IREN","CIFR","CRWV"]){
-    const r=fixture();r.company.symbol=ticker;assert.equal(atlasV2(r).cases,null);assert.match(atlasV2(r).reasons[0],/capex/);
+    const r=fixture();r.company.symbol=ticker;
+    assert.deepEqual(atlasV2(r).cases,atlasV2(fixture()).cases);
+    const buildout=structuredClone(r);
+    buildout.company.description="Operates data centers for high-performance computing.";
+    assert.equal(atlasV2(buildout).cases,null);assert.match(atlasV2(buildout).reasons[0],/capex/);
   }
 });
 test("missing reports, cash flow, conflicting share counts and currency suppress valuation",()=>{

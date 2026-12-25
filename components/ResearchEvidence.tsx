@@ -263,6 +263,16 @@ function Earnings({ research: r }: { research: Research }) {
           reaction.
         </Help>
       </header>
+      {e.filedEps && (
+        <p>
+          <strong>
+            GAAP diluted EPS {amount(e.filedEps.value, e.filedEps.currency)}
+          </strong>{" "}
+          · Quarter ended {dateLabel(e.filedEps.period)} · {e.filedEps.source}
+          {e.filedEps.quarterCheck === "cross-checked" &&
+            " · Q4 · statement cross-check"}
+        </p>
+      )}
       {rows.length ? (
         <div className="earnings-rows">
           {rows.map((x) => (
@@ -282,12 +292,14 @@ function Earnings({ research: r }: { research: Research }) {
               </div>
               <span
                 className={
-                  x.surprise != null && x.surprise < 0
-                    ? "au-negative"
-                    : "au-positive"
+                  x.basisReview || x.surprise == null
+                    ? "muted"
+                    : x.surprise < 0
+                      ? "au-negative"
+                      : "au-positive"
                 }
               >
-                {percent(x.surprise, true)}
+                {x.basisReview ? "Review EPS basis" : percent(x.surprise, true)}
               </span>
             </div>
           ))}

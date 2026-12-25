@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { quoteHealth } from "@/lib/quote-health";
 import Link from "next/link";
 import { monthlyAllocation, usdCents } from "@/lib/monthly-allocation";
 import { providerIdentity } from "@/lib/provider-symbol";
@@ -12,15 +13,18 @@ const money = (cents: number) =>
 const weight = (value: number | null) =>
   value == null ? "—" : `${value.toFixed(2)}%`;
 export default function MonthlyPlan() {
-  const { workspace, workspaceError, demo, owner } = useProduct();
+  const { owner } = useProduct();
+  return <MonthlyDraft key={owner} />;
+}
+
+function MonthlyDraft() {
+  const { workspace, workspaceError, demo } = useProduct();
   const quotes = useWorkspaceQuotes();
   const [budget, setBudget] = useState("1000");
   const [cap, setCap] = useState("20");
   const [reason, setReason] = useState("");
-  const [selection, setSelection] = useState<{
-    owner: string;
-    symbols: string[];
-  } | null>(null);
+  const [selection, setSelection] = useState<string[] | null>(null);
+  const [priceNotice, setPriceNotice] = useState("");
   const options = [
     ...new Set([
       ...(workspace?.positions ?? [])
@@ -29,36 +33,46 @@ export default function MonthlyPlan() {
       ...(workspace?.watchlist ?? []).map((p) => providerIdentity(p.symbol)),
     ]),
   ].sort();
-  const selected =
-    selection?.owner === owner
-      ? selection.symbols.filter((symbol) => options.includes(symbol))
-      : [
-          ...new Set(
-            (workspace?.positions ?? [])
-              .filter((p) => p.assetType !== "cash")
-              .map((p) => providerIdentity(p.symbol)),
-          ),
-        ]
-          .sort()
-          .slice(0, 30);
-  const quoteData = Object.fromEntries(
-    // Demo quotes must use the same historical clock as demo research. The
-    // live hook applies today's quote health and would stale every sample.
-    Object.entries(demo?.research ?? quotes.data).flatMap(([symbol, row]) =>
-      row.quote ? [[symbol, row.quote]] : [],
-    ),
-  ) as Record<string, Quote>;
+  const selected = selection
+    ? selection.filter((symbol) => options.includes(symbol))
+    : [
+        ...new Set(
+          (workspace?.positions ?? [])
+            .filter((p) => p.assetType !== "cash")
+            .map((p) => providerIdentity(p.symbol)),
+        ),
+      ]
+        .sort()
+        .slice(0, 30);
   const demoDates = Object.values(demo?.research ?? {})
     .map((r) => Date.parse(r.retrievedAt))
     .filter(Number.isFinite);
-  const result = monthlyAllocation({
-    positions: workspace?.positions ?? [],
-    quotes: quoteData,
-    candidates: selected,
-    budgetCents: usdCents(budget) ?? 0,
-    capPercent: Number(cap),
-    now: demoDates.length ? Math.max(...demoDates) : Date.now(),
-  });
+  const budgetCents = usdCents(budget);
+  function calculate() {
+    const now = demoDates.length ? Math.max(...demoDates) : Date.now();
+    const quoteData = Object.fromEntries(
+      Object.entries(demo?.research ?? quotes.data).flatMap(([symbol, row]) => {
+        if (
+          row.company &&
+          providerIdentity(row.company.symbol) !== providerIdentity(symbol)
+        )
+          return [];
+        // Live quote health can expire while a tab sleeps. Sample quotes
+        // retain the historical clock used by the rest of the preview.
+        const q = demo ? row.quote : quoteHealth(row.quote, now);
+        return q ? [[symbol, q]] : [];
+      }),
+    ) as Record<string, Quote>;
+    return monthlyAllocation({
+      positions: workspace?.positions ?? [],
+      quotes: quoteData,
+      candidates: selected,
+      budgetCents: budgetCents ?? 0,
+      capPercent: Number(cap),
+      now,
+    });
+  }
+  const result = calculate();
   const available = !!workspace && !workspaceError && result.complete;
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   return (
@@ -115,12 +129,11 @@ export default function MonthlyPlan() {
                 checked={selected.includes(symbol)}
                 disabled={!selected.includes(symbol) && selected.length >= 30}
                 onChange={(e) =>
-                  setSelection({
-                    owner,
-                    symbols: e.target.checked
+                  setSelection(
+                    e.target.checked
                       ? [...selected, symbol]
                       : selected.filter((x) => x !== symbol),
-                  })
+                  )
                 }
               />
               <span>{symbol}</span>
@@ -137,6 +150,7 @@ export default function MonthlyPlan() {
       <button type="button" onClick={quotes.refresh} disabled={quotes.loading}>
         {quotes.loading ? "Refreshing prices…" : "Refresh prices"}
       </button>
+      {priceNotice && <p role="status">{priceNotice}</p>}
       {!available ? (
         <section className={s.notice} role="status">
           <h2>Draft is waiting for complete inputs</h2>
@@ -162,7 +176,7 @@ export default function MonthlyPlan() {
             <div>
               <span>Draft contribution allocated</span>
               <strong>
-                {money((usdCents(budget) ?? 0) - result.retainedCents!)}
+                {money((budgetCents ?? 0) - result.retainedCents!)}
               </strong>
             </div>
             <div>
@@ -172,10 +186,10 @@ export default function MonthlyPlan() {
           </section>
           <p>{result.retainedReason}</p>
           <p>
-            Current weights use priced investments only. After weights also
-            include your new cash. Existing positions already above the cap are
-            left unchanged; this draft never sells or borrows. Quotes must be
-            non-stale USD observations no older than four days.
+            We combine lots for each ticker before rounding to cents. Current
+            weights use priced investments. After weights include your new cash.
+            Holdings above the cap receive no addition. Prices must be current
+            USD quotes no more than four days old.
           </p>
           <ul className={s.rows}>
             {result.rows.map((row) => (
@@ -224,6 +238,15 @@ export default function MonthlyPlan() {
         <button
           type="button"
           onClick={() => {
+            // Never export a different allocation from the one just reviewed.
+            if (JSON.stringify(calculate()) !== JSON.stringify(result)) {
+              setPriceNotice(
+                "A price expired. Review the updated plan before downloading.",
+              );
+              quotes.refresh();
+              return;
+            }
+            setPriceNotice("");
             const blob = new Blob(
               [
                 JSON.stringify(
@@ -231,7 +254,7 @@ export default function MonthlyPlan() {
                     kind: "holdings-aware-research-draft",
                     createdAt: new Date().toISOString(),
                     currency: "USD",
-                    budgetCents: usdCents(budget),
+                    budgetCents,
                     capPercent: Number(cap),
                     method:
                       "Equal final dollar targets for user-selected positions; cap denominator includes retained contribution cash and excludes existing cash. Not a recommendation.",

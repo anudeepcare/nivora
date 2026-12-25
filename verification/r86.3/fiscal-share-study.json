@@ -1,0 +1,249 @@
+{
+  "cutoff": "2026-12-24",
+  "method": "Compare a fixed 1% dilution assumption with nonnegative annual growth in reported fiscal-end share counts. Annual share growth over 15% is outside the cash-model limit.",
+  "scope": [
+    "The primary check uses the latest complete window per issuer. Earlier overlapping windows are a separate sensitivity check.",
+    "Off-calendar quarters end outside March, June, September and December. They approximate companies where fiscal and calendar share dates do not align.",
+    "The predictor uses two prior fiscal-end share counts. The third, a year later, is solely the outcome. Cash flow, earnings and sales must be positive for the two completed years.",
+    "Licensed exports contain current revisions. The sample excludes non-USD or incomplete statements, financial and real estate sectors, and possible share-basis changes. The study does not reconstruct the full historical publication universe.",
+    "These are percentage-point errors for annual share growth. They do not establish future fair values, long-run dilution, or returns. The production fallback applies only when a comparable pair of weighted counts is missing."
+  ],
+  "primary": {
+    "issuerFiles": 250,
+    "latestPerIssuer": {
+      "count": 132,
+      "positiveDilution": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 1.0,
+          "fiscal": 0.656
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 1.0,
+          "fiscal": 0.0
+        },
+        "improved": 104,
+        "worse": 28,
+        "tied": 0
+      },
+      "signedShareGrowth": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 2.989,
+          "fiscal": 2.644
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 1.989,
+          "fiscal": 1.475
+        },
+        "improved": 104,
+        "worse": 28,
+        "tied": 0
+      }
+    },
+    "latestPerIssuerOffCalendar": {
+      "count": 28,
+      "positiveDilution": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 1.522,
+          "fiscal": 0.774
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 1.0,
+          "fiscal": 0.0
+        },
+        "improved": 24,
+        "worse": 4,
+        "tied": 0
+      },
+      "signedShareGrowth": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 3.403,
+          "fiscal": 2.655
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 1.725,
+          "fiscal": 0.991
+        },
+        "improved": 24,
+        "worse": 4,
+        "tied": 0
+      }
+    },
+    "overlappingWindows": {
+      "count": 1225,
+      "positiveDilution": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 1.016,
+          "fiscal": 0.531
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 1,
+          "fiscal": 0
+        },
+        "improved": 1015,
+        "worse": 210,
+        "tied": 0
+      },
+      "signedShareGrowth": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 2.823,
+          "fiscal": 2.338
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 2.097,
+          "fiscal": 1.41
+        },
+        "improved": 1015,
+        "worse": 210,
+        "tied": 0
+      }
+    },
+    "overlappingWindowsOffCalendar": {
+      "count": 267,
+      "positiveDilution": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 1.172,
+          "fiscal": 0.48
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 1,
+          "fiscal": 0
+        },
+        "improved": 238,
+        "worse": 29,
+        "tied": 0
+      },
+      "signedShareGrowth": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 2.63,
+          "fiscal": 1.938
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 2.069,
+          "fiscal": 1.222
+        },
+        "improved": 238,
+        "worse": 29,
+        "tied": 0
+      }
+    }
+  },
+  "additional": {
+    "issuerFiles": 414,
+    "latestPerIssuer": {
+      "count": 209,
+      "positiveDilution": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 4.051,
+          "fiscal": 3.662
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 1,
+          "fiscal": 0
+        },
+        "improved": 164,
+        "worse": 45,
+        "tied": 0
+      },
+      "signedShareGrowth": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 6.105,
+          "fiscal": 5.716
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 2.846,
+          "fiscal": 2.321
+        },
+        "improved": 164,
+        "worse": 45,
+        "tied": 0
+      }
+    },
+    "latestPerIssuerOffCalendar": {
+      "count": 26,
+      "positiveDilution": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 0.961,
+          "fiscal": 0.398
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 1.0,
+          "fiscal": 0.0
+        },
+        "improved": 22,
+        "worse": 4,
+        "tied": 0
+      },
+      "signedShareGrowth": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 3.703,
+          "fiscal": 3.14
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 2.989,
+          "fiscal": 2.532
+        },
+        "improved": 22,
+        "worse": 4,
+        "tied": 0
+      }
+    },
+    "overlappingWindows": {
+      "count": 2041,
+      "positiveDilution": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 2.074,
+          "fiscal": 1.502
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 1,
+          "fiscal": 0
+        },
+        "improved": 1729,
+        "worse": 312,
+        "tied": 0
+      },
+      "signedShareGrowth": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 3.968,
+          "fiscal": 3.397
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 2.422,
+          "fiscal": 1.678
+        },
+        "improved": 1729,
+        "worse": 312,
+        "tied": 0
+      }
+    },
+    "overlappingWindowsOffCalendar": {
+      "count": 253,
+      "positiveDilution": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 1.023,
+          "fiscal": 0.493
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 1,
+          "fiscal": 0
+        },
+        "improved": 208,
+        "worse": 45,
+        "tied": 0
+      },
+      "signedShareGrowth": {
+        "meanAbsoluteErrorPp": {
+          "fixed": 3.244,
+          "fiscal": 2.714
+        },
+        "medianAbsoluteErrorPp": {
+          "fixed": 2.523,
+          "fiscal": 1.832
+        },
+        "improved": 208,
+        "worse": 45,
+        "tied": 0
+      }
+    }
+  }
+}

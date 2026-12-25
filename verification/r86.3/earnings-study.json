@@ -1,0 +1,153 @@
+{
+  "cutoff": "2026-12-24",
+  "method": [
+    "The primary cohort is the 207 firms with paired gaps in the archived comparison. The additional cohort is separate. Neither comparison prices nor reference fair values enter the calculations.",
+    "The revision sweep tests 101 evenly spaced EPS forecasts inside each provider range. A missing side uses the original 20% stress. The sweep checks forecast times each fitted multiple with history and horizon fixed. It does not test the final blended valuation or simultaneous changes to other inputs.",
+    "The quarterly study uses dated USD actuals and the next raw close strictly after each release. A provider period up to seven days after release requires a later matching filing date. Periods before the last split are excluded. Four successive positive trailing-year P/E observations are required.",
+    "There is no timestamp for when each historical consensus estimate became available. The synthetic next-quarter EPS repeats the latest reported quarter. Add it to the three most recent published quarters. Only positive projections qualify.",
+    "At a fixed quarter-year horizon, compare the two undiscounted earnings projections and the unchanged starting close against exactly the same next-report closes. Errors use the next close as the denominator. Each matched outcome counts once.",
+    "This is a retrospective sensitivity check, with overlapping observations, current-cohort selection, possible revisions and survivor bias. It does not validate an analyst forecast, a live strategy or intrinsic value."
+  ],
+  "primary": {
+    "companies": 207,
+    "undatedQuarterlyEstimates": 4911,
+    "reversal": {
+      "earningsMethods": 187,
+      "otherOrNoMethod": 20,
+      "flatForecastRanges": 0,
+      "maxArchivedErrorUsd": 9.094947017729282e-13,
+      "oldReversals": 27,
+      "currentReversals": 0
+    },
+    "nextReport": {
+      "overall": {
+        "observations": 2606,
+        "issuers": 193,
+        "old": {
+          "medianAbsolutePct": 11.561238,
+          "p90AbsolutePct": 34.742596,
+          "meanAbsolutePct": 16.217495
+        },
+        "current": {
+          "medianAbsolutePct": 11.736469,
+          "p90AbsolutePct": 34.802835,
+          "meanAbsolutePct": 16.155833
+        },
+        "unchanged": {
+          "medianAbsolutePct": 10.178168,
+          "p90AbsolutePct": 28.186202,
+          "meanAbsolutePct": 13.434263
+        }
+      },
+      "before2026": {
+        "observations": 1881,
+        "issuers": 178,
+        "old": {
+          "medianAbsolutePct": 10.755394,
+          "p90AbsolutePct": 33.004575,
+          "meanAbsolutePct": 15.419456
+        },
+        "current": {
+          "medianAbsolutePct": 10.82727,
+          "p90AbsolutePct": 32.987526,
+          "meanAbsolutePct": 15.323752
+        },
+        "unchanged": {
+          "medianAbsolutePct": 9.641256,
+          "p90AbsolutePct": 26.684181,
+          "meanAbsolutePct": 12.53237
+        }
+      },
+      "during2026": {
+        "observations": 725,
+        "issuers": 192,
+        "old": {
+          "medianAbsolutePct": 13.301439,
+          "p90AbsolutePct": 40.414301,
+          "meanAbsolutePct": 18.287994
+        },
+        "current": {
+          "medianAbsolutePct": 13.424841,
+          "p90AbsolutePct": 40.414301,
+          "meanAbsolutePct": 18.314653
+        },
+        "unchanged": {
+          "medianAbsolutePct": 11.5946,
+          "p90AbsolutePct": 34.168898,
+          "meanAbsolutePct": 15.77421
+        }
+      }
+    }
+  },
+  "additional": {
+    "companies": 414,
+    "undatedQuarterlyEstimates": 9113,
+    "reversal": {
+      "earningsMethods": 262,
+      "otherOrNoMethod": 152,
+      "flatForecastRanges": 0,
+      "maxArchivedErrorUsd": 6.821210263296962e-13,
+      "oldReversals": 14,
+      "currentReversals": 0
+    },
+    "nextReport": {
+      "overall": {
+        "observations": 4238,
+        "issuers": 296,
+        "old": {
+          "medianAbsolutePct": 10.556567,
+          "p90AbsolutePct": 29.085941,
+          "meanAbsolutePct": 13.828172
+        },
+        "current": {
+          "medianAbsolutePct": 10.556567,
+          "p90AbsolutePct": 28.996345,
+          "meanAbsolutePct": 13.725016
+        },
+        "unchanged": {
+          "medianAbsolutePct": 8.712925,
+          "p90AbsolutePct": 23.437561,
+          "meanAbsolutePct": 11.132302
+        }
+      },
+      "before2026": {
+        "observations": 3121,
+        "issuers": 278,
+        "old": {
+          "medianAbsolutePct": 10.600742,
+          "p90AbsolutePct": 28.170614,
+          "meanAbsolutePct": 13.68137
+        },
+        "current": {
+          "medianAbsolutePct": 10.612268,
+          "p90AbsolutePct": 28.147341,
+          "meanAbsolutePct": 13.547889
+        },
+        "unchanged": {
+          "medianAbsolutePct": 8.51752,
+          "p90AbsolutePct": 22.856432,
+          "meanAbsolutePct": 10.829035
+        }
+      },
+      "during2026": {
+        "observations": 1117,
+        "issuers": 290,
+        "old": {
+          "medianAbsolutePct": 10.448497,
+          "p90AbsolutePct": 31.431155,
+          "meanAbsolutePct": 14.238349
+        },
+        "current": {
+          "medianAbsolutePct": 10.328559,
+          "p90AbsolutePct": 32.08644,
+          "meanAbsolutePct": 14.219926
+        },
+        "unchanged": {
+          "medianAbsolutePct": 9.117914,
+          "p90AbsolutePct": 26.161856,
+          "meanAbsolutePct": 11.979656
+        }
+      }
+    }
+  }
+}

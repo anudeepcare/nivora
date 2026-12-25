@@ -4,6 +4,8 @@ export function earningsReview(
     period: string;
     actual: number | null;
     estimate: number | null;
+    gaapDiluted?: number;
+    basisReview?: boolean;
   }[],
   day: string,
 ) {
@@ -25,7 +27,10 @@ export function earningsReview(
       ? latest.estimate
       : null;
   const surprise =
-    actual !== null && estimate !== null && estimate !== 0
+    !latest.basisReview &&
+    actual !== null &&
+    estimate !== null &&
+    estimate !== 0
       ? ((actual - estimate) / Math.abs(estimate)) * 100
       : null;
   return {
@@ -34,8 +39,9 @@ export function earningsReview(
     estimate,
     surprise,
     reported: actual !== null,
-    label:
-      actual === null
+    label: latest.basisReview
+      ? "EPS bases need review"
+      : actual === null
         ? "Results not confirmed"
         : estimate === null
           ? "Estimate unavailable"

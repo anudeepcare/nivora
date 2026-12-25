@@ -1,0 +1,1179 @@
+{
+  "cutoff": "2026-12-24",
+  "inputs": "C = operating cash flow less absolute capex over the latest four filed quarters. R = sales over those quarters. g = latest R / previous four-quarter sales - 1, capped at +/-25%.",
+  "models": {
+    "unchanged": "C",
+    "capped": "C * (1 + g)",
+    "fade": "C * (1 + g/2)",
+    "median3Fade": "R * (1 + g/2) * median(C_i/R_i), i = latest 3 completed nonoverlapping 4-quarter periods"
+  },
+  "target": "Sum of actual operating cash flow less absolute capex in the following four reported quarters, including negative totals.",
+  "units": "Pp is 100 * forecast error / latest historical sales. Signed error is forecast minus actual. sMAPE is 200 * absolute error / (absolute forecast + absolute actual). Paired wins use absolute error.",
+  "scope": [
+    "One latest eligible window per issuer, with a separate latest window per issuer within each outcome year. Annual views are not independent.",
+    "Two positive four-quarter totals of revenue, net income and FCF are required. The median variant also needs third-year positive sales. Excludes financial and real estate sectors.",
+    "Dated USD filings must precede the first forecast quarter end. Part of that quarter may have elapsed. Latest-vintage inputs may reflect retrospective revisions and selection effects.",
+    "The additional group is separate from the primary group. These fixed formulas have no fitted coefficients. The same issuers were studied previously under other rules.",
+    "This is a company cash-flow comparison without historical analyst overrides. It cannot establish per-share fair value or investment returns."
+  ],
+  "primary": {
+    "issuerFiles": 250,
+    "twoHistoricalYears": {
+      "latestPerIssuer": {
+        "issuers": 144,
+        "unchanged": {
+          "meanAbsolutePp": 8.6734,
+          "medianAbsolutePp": 3.6966,
+          "meanSignedPp": -3.8413,
+          "meanSmapePct": 49.155,
+          "medianSmapePct": 25.9493,
+          "vsCapped": {
+            "improved": 53,
+            "worse": 91,
+            "tied": 0
+          }
+        },
+        "capped": {
+          "meanAbsolutePp": 7.7293,
+          "medianAbsolutePp": 3.3114,
+          "meanSignedPp": -2.0559,
+          "meanSmapePct": 45.8221,
+          "medianSmapePct": 25.2689,
+          "vsUnchanged": {
+            "improved": 91,
+            "worse": 53,
+            "tied": 0
+          }
+        },
+        "fade": {
+          "meanAbsolutePp": 8.1161,
+          "medianAbsolutePp": 3.3129,
+          "meanSignedPp": -2.9486,
+          "meanSmapePct": 47.0558,
+          "medianSmapePct": 23.8661,
+          "vsCapped": {
+            "improved": 58,
+            "worse": 86,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 93,
+            "worse": 51,
+            "tied": 0
+          }
+        }
+      },
+      "latestPositiveGrowth": {
+        "issuers": 118,
+        "unchanged": {
+          "meanAbsolutePp": 9.2113,
+          "medianAbsolutePp": 3.6767,
+          "meanSignedPp": -4.3029,
+          "meanSmapePct": 45.7663,
+          "medianSmapePct": 23.9021,
+          "vsCapped": {
+            "improved": 35,
+            "worse": 83,
+            "tied": 0
+          }
+        },
+        "capped": {
+          "meanAbsolutePp": 8.0016,
+          "medianAbsolutePp": 2.9122,
+          "meanSignedPp": -1.9676,
+          "meanSmapePct": 41.1052,
+          "medianSmapePct": 16.3084,
+          "vsUnchanged": {
+            "improved": 83,
+            "worse": 35,
+            "tied": 0
+          }
+        },
+        "fade": {
+          "meanAbsolutePp": 8.5234,
+          "medianAbsolutePp": 3.1776,
+          "meanSignedPp": -3.1353,
+          "meanSmapePct": 43.0601,
+          "medianSmapePct": 21.1304,
+          "vsCapped": {
+            "improved": 39,
+            "worse": 79,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 84,
+            "worse": 34,
+            "tied": 0
+          }
+        }
+      },
+      "latestPerIssuerByOutcomeYear": {
+        "2023": {
+          "issuers": 112,
+          "unchanged": {
+            "meanAbsolutePp": 6.7048,
+            "medianAbsolutePp": 4.3231,
+            "meanSignedPp": -0.3085,
+            "meanSmapePct": 50.058,
+            "medianSmapePct": 29.9922,
+            "vsCapped": {
+              "improved": 55,
+              "worse": 57,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 7.3249,
+            "medianAbsolutePp": 5.0869,
+            "meanSignedPp": 1.7508,
+            "meanSmapePct": 51.1985,
+            "medianSmapePct": 32.1097,
+            "vsUnchanged": {
+              "improved": 57,
+              "worse": 55,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 6.7831,
+            "medianAbsolutePp": 4.4225,
+            "meanSignedPp": 0.7212,
+            "meanSmapePct": 50.0147,
+            "medianSmapePct": 30.2372,
+            "vsCapped": {
+              "improved": 61,
+              "worse": 51,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 59,
+              "worse": 53,
+              "tied": 0
+            }
+          }
+        },
+        "2024": {
+          "issuers": 116,
+          "unchanged": {
+            "meanAbsolutePp": 5.4019,
+            "medianAbsolutePp": 2.2573,
+            "meanSignedPp": -0.9244,
+            "meanSmapePct": 35.773,
+            "medianSmapePct": 19.0784,
+            "vsCapped": {
+              "improved": 60,
+              "worse": 56,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 5.1572,
+            "medianAbsolutePp": 2.2479,
+            "meanSignedPp": -0.1748,
+            "meanSmapePct": 35.7115,
+            "medianSmapePct": 19.0748,
+            "vsUnchanged": {
+              "improved": 56,
+              "worse": 60,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 5.1074,
+            "medianAbsolutePp": 2.2124,
+            "meanSignedPp": -0.5496,
+            "meanSmapePct": 34.9693,
+            "medianSmapePct": 17.4468,
+            "vsCapped": {
+              "improved": 66,
+              "worse": 50,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 61,
+              "worse": 55,
+              "tied": 0
+            }
+          }
+        },
+        "2025": {
+          "issuers": 132,
+          "unchanged": {
+            "meanAbsolutePp": 5.2865,
+            "medianAbsolutePp": 2.8172,
+            "meanSignedPp": -1.5643,
+            "meanSmapePct": 35.2761,
+            "medianSmapePct": 23.4476,
+            "vsCapped": {
+              "improved": 51,
+              "worse": 81,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 4.6114,
+            "medianAbsolutePp": 2.2043,
+            "meanSignedPp": -0.0461,
+            "meanSmapePct": 33.0722,
+            "medianSmapePct": 19.3923,
+            "vsUnchanged": {
+              "improved": 81,
+              "worse": 51,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 4.8659,
+            "medianAbsolutePp": 2.4653,
+            "meanSignedPp": -0.8052,
+            "meanSmapePct": 33.7432,
+            "medianSmapePct": 21.0337,
+            "vsCapped": {
+              "improved": 59,
+              "worse": 73,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 82,
+              "worse": 50,
+              "tied": 0
+            }
+          }
+        },
+        "2026": {
+          "issuers": 134,
+          "unchanged": {
+            "meanAbsolutePp": 8.3295,
+            "medianAbsolutePp": 3.6966,
+            "meanSignedPp": -5.0533,
+            "meanSmapePct": 42.506,
+            "medianSmapePct": 24.3668,
+            "vsCapped": {
+              "improved": 47,
+              "worse": 87,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 7.2979,
+            "medianAbsolutePp": 3.1735,
+            "meanSignedPp": -3.1193,
+            "meanSmapePct": 38.932,
+            "medianSmapePct": 18.8567,
+            "vsUnchanged": {
+              "improved": 87,
+              "worse": 47,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 7.7366,
+            "medianAbsolutePp": 3.2468,
+            "meanSignedPp": -4.0863,
+            "meanSmapePct": 40.3344,
+            "medianSmapePct": 23.6439,
+            "vsCapped": {
+              "improved": 51,
+              "worse": 83,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 89,
+              "worse": 45,
+              "tied": 0
+            }
+          }
+        }
+      }
+    },
+    "threeHistoricalYears": {
+      "latestPerIssuer": {
+        "issuers": 140,
+        "unchanged": {
+          "meanAbsolutePp": 8.1657,
+          "medianAbsolutePp": 3.652,
+          "meanSignedPp": -4.1512,
+          "meanSmapePct": 45.2059,
+          "medianSmapePct": 24.3668,
+          "vsCapped": {
+            "improved": 51,
+            "worse": 89,
+            "tied": 0
+          }
+        },
+        "capped": {
+          "meanAbsolutePp": 7.2046,
+          "medianAbsolutePp": 3.1735,
+          "meanSignedPp": -2.3137,
+          "meanSmapePct": 41.8071,
+          "medianSmapePct": 18.8567,
+          "vsUnchanged": {
+            "improved": 89,
+            "worse": 51,
+            "tied": 0
+          }
+        },
+        "fade": {
+          "meanAbsolutePp": 7.5975,
+          "medianAbsolutePp": 3.2228,
+          "meanSignedPp": -3.2325,
+          "meanSmapePct": 43.0614,
+          "medianSmapePct": 23.6439,
+          "vsCapped": {
+            "improved": 56,
+            "worse": 84,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 91,
+            "worse": 49,
+            "tied": 0
+          }
+        },
+        "median3Fade": {
+          "meanAbsolutePp": 8.4188,
+          "medianAbsolutePp": 3.4066,
+          "meanSignedPp": -3.5902,
+          "meanSmapePct": 45.2638,
+          "medianSmapePct": 25.2044,
+          "vsCapped": {
+            "improved": 57,
+            "worse": 83,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 80,
+            "worse": 60,
+            "tied": 0
+          }
+        }
+      },
+      "latestPositiveGrowth": {
+        "issuers": 115,
+        "unchanged": {
+          "meanAbsolutePp": 8.7841,
+          "medianAbsolutePp": 3.6516,
+          "meanSignedPp": -4.4066,
+          "meanSmapePct": 42.182,
+          "medianSmapePct": 22.1827,
+          "vsCapped": {
+            "improved": 33,
+            "worse": 82,
+            "tied": 0
+          }
+        },
+        "capped": {
+          "meanAbsolutePp": 7.5459,
+          "medianAbsolutePp": 2.6388,
+          "meanSignedPp": -2.0181,
+          "meanSmapePct": 37.435,
+          "medianSmapePct": 15.883,
+          "vsUnchanged": {
+            "improved": 82,
+            "worse": 33,
+            "tied": 0
+          }
+        },
+        "fade": {
+          "meanAbsolutePp": 8.0798,
+          "medianAbsolutePp": 3.0819,
+          "meanSignedPp": -3.2124,
+          "meanSmapePct": 39.4232,
+          "medianSmapePct": 20.0872,
+          "vsCapped": {
+            "improved": 37,
+            "worse": 78,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 83,
+            "worse": 32,
+            "tied": 0
+          }
+        },
+        "median3Fade": {
+          "meanAbsolutePp": 8.9671,
+          "medianAbsolutePp": 3.0933,
+          "meanSignedPp": -3.9167,
+          "meanSmapePct": 42.0374,
+          "medianSmapePct": 22.1084,
+          "vsCapped": {
+            "improved": 39,
+            "worse": 76,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 66,
+            "worse": 49,
+            "tied": 0
+          }
+        }
+      },
+      "latestPerIssuerByOutcomeYear": {
+        "2024": {
+          "issuers": 111,
+          "unchanged": {
+            "meanAbsolutePp": 5.1605,
+            "medianAbsolutePp": 2.2219,
+            "meanSignedPp": -1.38,
+            "meanSmapePct": 32.6689,
+            "medianSmapePct": 18.7382,
+            "vsCapped": {
+              "improved": 58,
+              "worse": 53,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 4.9142,
+            "medianAbsolutePp": 2.2215,
+            "meanSignedPp": -0.5974,
+            "meanSmapePct": 32.6218,
+            "medianSmapePct": 18.9585,
+            "vsUnchanged": {
+              "improved": 53,
+              "worse": 58,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 4.8584,
+            "medianAbsolutePp": 2.1564,
+            "meanSignedPp": -0.9887,
+            "meanSmapePct": 31.8794,
+            "medianSmapePct": 17.3469,
+            "vsCapped": {
+              "improved": 64,
+              "worse": 47,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 58,
+              "worse": 53,
+              "tied": 0
+            }
+          },
+          "median3Fade": {
+            "meanAbsolutePp": 5.6843,
+            "medianAbsolutePp": 3.0184,
+            "meanSignedPp": -0.6046,
+            "meanSmapePct": 35.642,
+            "medianSmapePct": 21.9469,
+            "vsCapped": {
+              "improved": 54,
+              "worse": 57,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 55,
+              "worse": 56,
+              "tied": 0
+            }
+          }
+        },
+        "2025": {
+          "issuers": 131,
+          "unchanged": {
+            "meanAbsolutePp": 5.2576,
+            "medianAbsolutePp": 2.8151,
+            "meanSignedPp": -1.507,
+            "meanSmapePct": 35.2295,
+            "medianSmapePct": 23.1444,
+            "vsCapped": {
+              "improved": 51,
+              "worse": 80,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 4.6106,
+            "medianAbsolutePp": 2.1936,
+            "meanSignedPp": -0.0104,
+            "meanSmapePct": 33.175,
+            "medianSmapePct": 19.1723,
+            "vsUnchanged": {
+              "improved": 80,
+              "worse": 51,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 4.8504,
+            "medianAbsolutePp": 2.3691,
+            "meanSignedPp": -0.7587,
+            "meanSmapePct": 33.7719,
+            "medianSmapePct": 20.9772,
+            "vsCapped": {
+              "improved": 59,
+              "worse": 72,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 81,
+              "worse": 50,
+              "tied": 0
+            }
+          },
+          "median3Fade": {
+            "meanAbsolutePp": 5.7915,
+            "medianAbsolutePp": 2.8177,
+            "meanSignedPp": -1.179,
+            "meanSmapePct": 38.8607,
+            "medianSmapePct": 22.5938,
+            "vsCapped": {
+              "improved": 58,
+              "worse": 73,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 63,
+              "worse": 68,
+              "tied": 0
+            }
+          }
+        },
+        "2026": {
+          "issuers": 133,
+          "unchanged": {
+            "meanAbsolutePp": 8.0998,
+            "medianAbsolutePp": 3.6922,
+            "meanSignedPp": -4.799,
+            "meanSmapePct": 41.7016,
+            "medianSmapePct": 24.1281,
+            "vsCapped": {
+              "improved": 47,
+              "worse": 86,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 7.0652,
+            "medianAbsolutePp": 3.1561,
+            "meanSignedPp": -2.8551,
+            "meanSmapePct": 38.1316,
+            "medianSmapePct": 18.703,
+            "vsUnchanged": {
+              "improved": 86,
+              "worse": 47,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 7.5048,
+            "medianAbsolutePp": 3.226,
+            "meanSignedPp": -3.8271,
+            "meanSmapePct": 39.5292,
+            "medianSmapePct": 23.6143,
+            "vsCapped": {
+              "improved": 51,
+              "worse": 82,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 88,
+              "worse": 45,
+              "tied": 0
+            }
+          },
+          "median3Fade": {
+            "meanAbsolutePp": 8.2432,
+            "medianAbsolutePp": 3.4038,
+            "meanSignedPp": -4.3298,
+            "meanSmapePct": 41.3986,
+            "medianSmapePct": 24.8995,
+            "vsCapped": {
+              "improved": 54,
+              "worse": 79,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 78,
+              "worse": 55,
+              "tied": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "additional": {
+    "issuerFiles": 414,
+    "twoHistoricalYears": {
+      "latestPerIssuer": {
+        "issuers": 223,
+        "unchanged": {
+          "meanAbsolutePp": 5.5187,
+          "medianAbsolutePp": 2.8315,
+          "meanSignedPp": -0.9715,
+          "meanSmapePct": 41.7969,
+          "medianSmapePct": 23.3645,
+          "vsCapped": {
+            "improved": 101,
+            "worse": 122,
+            "tied": 0
+          }
+        },
+        "capped": {
+          "meanAbsolutePp": 5.4285,
+          "medianAbsolutePp": 2.9138,
+          "meanSignedPp": 0.2019,
+          "meanSmapePct": 40.8012,
+          "medianSmapePct": 21.4798,
+          "vsUnchanged": {
+            "improved": 122,
+            "worse": 101,
+            "tied": 0
+          }
+        },
+        "fade": {
+          "meanAbsolutePp": 5.3741,
+          "medianAbsolutePp": 2.7484,
+          "meanSignedPp": -0.3848,
+          "meanSmapePct": 40.8548,
+          "medianSmapePct": 23.6615,
+          "vsCapped": {
+            "improved": 108,
+            "worse": 115,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 134,
+            "worse": 89,
+            "tied": 0
+          }
+        }
+      },
+      "latestPositiveGrowth": {
+        "issuers": 181,
+        "unchanged": {
+          "meanAbsolutePp": 5.4564,
+          "medianAbsolutePp": 2.7923,
+          "meanSignedPp": -0.9668,
+          "meanSmapePct": 38.2619,
+          "medianSmapePct": 19.345,
+          "vsCapped": {
+            "improved": 72,
+            "worse": 109,
+            "tied": 0
+          }
+        },
+        "capped": {
+          "meanAbsolutePp": 5.2993,
+          "medianAbsolutePp": 2.8238,
+          "meanSignedPp": 0.6469,
+          "meanSmapePct": 36.3802,
+          "medianSmapePct": 17.3731,
+          "vsUnchanged": {
+            "improved": 109,
+            "worse": 72,
+            "tied": 0
+          }
+        },
+        "fade": {
+          "meanAbsolutePp": 5.2594,
+          "medianAbsolutePp": 2.6304,
+          "meanSignedPp": -0.16,
+          "meanSmapePct": 36.8013,
+          "medianSmapePct": 18.9095,
+          "vsCapped": {
+            "improved": 79,
+            "worse": 102,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 120,
+            "worse": 61,
+            "tied": 0
+          }
+        }
+      },
+      "latestPerIssuerByOutcomeYear": {
+        "2023": {
+          "issuers": 185,
+          "unchanged": {
+            "meanAbsolutePp": 5.9171,
+            "medianAbsolutePp": 3.866,
+            "meanSignedPp": -1.0485,
+            "meanSmapePct": 48.6644,
+            "medianSmapePct": 36.3126,
+            "vsCapped": {
+              "improved": 71,
+              "worse": 114,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 5.8942,
+            "medianAbsolutePp": 3.8332,
+            "meanSignedPp": 0.2397,
+            "meanSmapePct": 46.4551,
+            "medianSmapePct": 30.8043,
+            "vsUnchanged": {
+              "improved": 114,
+              "worse": 71,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 5.8093,
+            "medianAbsolutePp": 3.8102,
+            "meanSignedPp": -0.4044,
+            "meanSmapePct": 47.1103,
+            "medianSmapePct": 34.3173,
+            "vsCapped": {
+              "improved": 79,
+              "worse": 106,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 116,
+              "worse": 69,
+              "tied": 0
+            }
+          }
+        },
+        "2024": {
+          "issuers": 200,
+          "unchanged": {
+            "meanAbsolutePp": 4.9945,
+            "medianAbsolutePp": 3.1812,
+            "meanSignedPp": -0.3908,
+            "meanSmapePct": 41.3423,
+            "medianSmapePct": 23.4359,
+            "vsCapped": {
+              "improved": 77,
+              "worse": 123,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 4.4627,
+            "medianAbsolutePp": 2.3492,
+            "meanSignedPp": 0.2003,
+            "meanSmapePct": 38.4811,
+            "medianSmapePct": 18.3606,
+            "vsUnchanged": {
+              "improved": 123,
+              "worse": 77,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 4.6847,
+            "medianAbsolutePp": 2.5231,
+            "meanSignedPp": -0.0953,
+            "meanSmapePct": 39.6386,
+            "medianSmapePct": 20.4719,
+            "vsCapped": {
+              "improved": 83,
+              "worse": 117,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 126,
+              "worse": 74,
+              "tied": 0
+            }
+          }
+        },
+        "2025": {
+          "issuers": 204,
+          "unchanged": {
+            "meanAbsolutePp": 5.7536,
+            "medianAbsolutePp": 2.471,
+            "meanSignedPp": -1.2041,
+            "meanSmapePct": 37.206,
+            "medianSmapePct": 21.1701,
+            "vsCapped": {
+              "improved": 82,
+              "worse": 122,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 5.553,
+            "medianAbsolutePp": 2.3092,
+            "meanSignedPp": -0.3759,
+            "meanSmapePct": 35.6931,
+            "medianSmapePct": 18.5669,
+            "vsUnchanged": {
+              "improved": 122,
+              "worse": 82,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 5.5994,
+            "medianAbsolutePp": 2.2453,
+            "meanSignedPp": -0.79,
+            "meanSmapePct": 36.1748,
+            "medianSmapePct": 19.864,
+            "vsCapped": {
+              "improved": 88,
+              "worse": 116,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 125,
+              "worse": 79,
+              "tied": 0
+            }
+          }
+        },
+        "2026": {
+          "issuers": 208,
+          "unchanged": {
+            "meanAbsolutePp": 4.6882,
+            "medianAbsolutePp": 2.7955,
+            "meanSignedPp": -1.9012,
+            "meanSmapePct": 36.1889,
+            "medianSmapePct": 21.8627,
+            "vsCapped": {
+              "improved": 95,
+              "worse": 113,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 4.597,
+            "medianAbsolutePp": 2.8788,
+            "meanSignedPp": -0.6505,
+            "meanSmapePct": 35.1815,
+            "medianSmapePct": 20.3958,
+            "vsUnchanged": {
+              "improved": 113,
+              "worse": 95,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 4.5389,
+            "medianAbsolutePp": 2.6703,
+            "meanSignedPp": -1.2758,
+            "meanSmapePct": 35.2232,
+            "medianSmapePct": 23.0996,
+            "vsCapped": {
+              "improved": 101,
+              "worse": 107,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 125,
+              "worse": 83,
+              "tied": 0
+            }
+          }
+        }
+      }
+    },
+    "threeHistoricalYears": {
+      "latestPerIssuer": {
+        "issuers": 213,
+        "unchanged": {
+          "meanAbsolutePp": 5.3125,
+          "medianAbsolutePp": 2.7923,
+          "meanSignedPp": -1.3682,
+          "meanSmapePct": 38.6905,
+          "medianSmapePct": 21.9409,
+          "vsCapped": {
+            "improved": 96,
+            "worse": 117,
+            "tied": 0
+          }
+        },
+        "capped": {
+          "meanAbsolutePp": 5.2339,
+          "medianAbsolutePp": 2.8846,
+          "meanSignedPp": -0.1446,
+          "meanSmapePct": 37.7355,
+          "medianSmapePct": 20.8068,
+          "vsUnchanged": {
+            "improved": 117,
+            "worse": 96,
+            "tied": 0
+          }
+        },
+        "fade": {
+          "meanAbsolutePp": 5.169,
+          "medianAbsolutePp": 2.6702,
+          "meanSignedPp": -0.7564,
+          "meanSmapePct": 37.749,
+          "medianSmapePct": 23.1952,
+          "vsCapped": {
+            "improved": 103,
+            "worse": 110,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 129,
+            "worse": 84,
+            "tied": 0
+          }
+        },
+        "median3Fade": {
+          "meanAbsolutePp": 5.7682,
+          "medianAbsolutePp": 3.0432,
+          "meanSignedPp": -1.4498,
+          "meanSmapePct": 39.192,
+          "medianSmapePct": 23.2707,
+          "vsCapped": {
+            "improved": 97,
+            "worse": 116,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 109,
+            "worse": 104,
+            "tied": 0
+          }
+        }
+      },
+      "latestPositiveGrowth": {
+        "issuers": 174,
+        "unchanged": {
+          "meanAbsolutePp": 5.3409,
+          "medianAbsolutePp": 2.7487,
+          "meanSignedPp": -1.2009,
+          "meanSmapePct": 35.9562,
+          "medianSmapePct": 19.2084,
+          "vsCapped": {
+            "improved": 67,
+            "worse": 107,
+            "tied": 0
+          }
+        },
+        "capped": {
+          "meanAbsolutePp": 5.1775,
+          "medianAbsolutePp": 2.7315,
+          "meanSignedPp": 0.4523,
+          "meanSmapePct": 34.0668,
+          "medianSmapePct": 16.4023,
+          "vsUnchanged": {
+            "improved": 107,
+            "worse": 67,
+            "tied": 0
+          }
+        },
+        "fade": {
+          "meanAbsolutePp": 5.1359,
+          "medianAbsolutePp": 2.5523,
+          "meanSignedPp": -0.3743,
+          "meanSmapePct": 34.4725,
+          "medianSmapePct": 18.6304,
+          "vsCapped": {
+            "improved": 74,
+            "worse": 100,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 118,
+            "worse": 56,
+            "tied": 0
+          }
+        },
+        "median3Fade": {
+          "meanAbsolutePp": 5.9428,
+          "medianAbsolutePp": 2.9224,
+          "meanSignedPp": -1.5109,
+          "meanSmapePct": 36.5741,
+          "medianSmapePct": 21.3351,
+          "vsCapped": {
+            "improved": 73,
+            "worse": 101,
+            "tied": 0
+          },
+          "vsUnchanged": {
+            "improved": 94,
+            "worse": 80,
+            "tied": 0
+          }
+        }
+      },
+      "latestPerIssuerByOutcomeYear": {
+        "2024": {
+          "issuers": 183,
+          "unchanged": {
+            "meanAbsolutePp": 4.7868,
+            "medianAbsolutePp": 3.0171,
+            "meanSignedPp": -0.8548,
+            "meanSmapePct": 36.3979,
+            "medianSmapePct": 22.4066,
+            "vsCapped": {
+              "improved": 70,
+              "worse": 113,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 4.2274,
+            "medianAbsolutePp": 2.3473,
+            "meanSignedPp": -0.194,
+            "meanSmapePct": 33.4839,
+            "medianSmapePct": 17.8826,
+            "vsUnchanged": {
+              "improved": 113,
+              "worse": 70,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 4.4592,
+            "medianAbsolutePp": 2.4629,
+            "meanSignedPp": -0.5244,
+            "meanSmapePct": 34.6405,
+            "medianSmapePct": 19.8252,
+            "vsCapped": {
+              "improved": 76,
+              "worse": 107,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 116,
+              "worse": 67,
+              "tied": 0
+            }
+          },
+          "median3Fade": {
+            "meanAbsolutePp": 4.9275,
+            "medianAbsolutePp": 3.0567,
+            "meanSignedPp": -1.0173,
+            "meanSmapePct": 38.2731,
+            "medianSmapePct": 24.7305,
+            "vsCapped": {
+              "improved": 71,
+              "worse": 112,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 97,
+              "worse": 86,
+              "tied": 0
+            }
+          }
+        },
+        "2025": {
+          "issuers": 202,
+          "unchanged": {
+            "meanAbsolutePp": 5.6977,
+            "medianAbsolutePp": 2.471,
+            "meanSignedPp": -1.103,
+            "meanSmapePct": 36.5116,
+            "medianSmapePct": 21.0986,
+            "vsCapped": {
+              "improved": 81,
+              "worse": 121,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 5.4945,
+            "medianAbsolutePp": 2.3092,
+            "meanSignedPp": -0.2662,
+            "meanSmapePct": 35.0351,
+            "medianSmapePct": 18.4897,
+            "vsUnchanged": {
+              "improved": 121,
+              "worse": 81,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 5.5416,
+            "medianAbsolutePp": 2.2453,
+            "meanSignedPp": -0.6846,
+            "meanSmapePct": 35.4978,
+            "medianSmapePct": 19.4258,
+            "vsCapped": {
+              "improved": 87,
+              "worse": 115,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 124,
+              "worse": 78,
+              "tied": 0
+            }
+          },
+          "median3Fade": {
+            "meanAbsolutePp": 6.2138,
+            "medianAbsolutePp": 2.8797,
+            "meanSignedPp": -1.5101,
+            "meanSmapePct": 37.9271,
+            "medianSmapePct": 23.4631,
+            "vsCapped": {
+              "improved": 77,
+              "worse": 125,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 92,
+              "worse": 110,
+              "tied": 0
+            }
+          }
+        },
+        "2026": {
+          "issuers": 205,
+          "unchanged": {
+            "meanAbsolutePp": 4.7094,
+            "medianAbsolutePp": 2.7923,
+            "meanSignedPp": -1.9108,
+            "meanSmapePct": 36.3258,
+            "medianSmapePct": 21.7845,
+            "vsCapped": {
+              "improved": 93,
+              "worse": 112,
+              "tied": 0
+            }
+          },
+          "capped": {
+            "meanAbsolutePp": 4.6255,
+            "medianAbsolutePp": 2.8846,
+            "meanSignedPp": -0.654,
+            "meanSmapePct": 35.3733,
+            "medianSmapePct": 19.9848,
+            "vsUnchanged": {
+              "improved": 112,
+              "worse": 93,
+              "tied": 0
+            }
+          },
+          "fade": {
+            "meanAbsolutePp": 4.5622,
+            "medianAbsolutePp": 2.6702,
+            "meanSignedPp": -1.2824,
+            "meanSmapePct": 35.3825,
+            "medianSmapePct": 23.004,
+            "vsCapped": {
+              "improved": 99,
+              "worse": 106,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 124,
+              "worse": 81,
+              "tied": 0
+            }
+          },
+          "median3Fade": {
+            "meanAbsolutePp": 5.2238,
+            "medianAbsolutePp": 2.9595,
+            "meanSignedPp": -2.1695,
+            "meanSmapePct": 37.3,
+            "medianSmapePct": 23.1952,
+            "vsCapped": {
+              "improved": 94,
+              "worse": 111,
+              "tied": 0
+            },
+            "vsUnchanged": {
+              "improved": 105,
+              "worse": 100,
+              "tied": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

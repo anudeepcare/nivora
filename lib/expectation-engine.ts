@@ -35,7 +35,20 @@ export type EnterpriseResult =
   | { available: false; reason: string };
 export function enterpriseExpectations(p: EnterpriseInputs): EnterpriseResult {
   if (
-    !Object.values(p).every(Number.isFinite) ||
+    !p ||
+    ![
+      p.revenue,
+      p.shares,
+      p.cash,
+      p.debt,
+      p.growth,
+      p.margin,
+      p.tax,
+      p.returnOnCapital,
+      p.discount,
+      p.terminalGrowth,
+      p.years,
+    ].every(Number.isFinite) ||
     p.revenue <= 0 ||
     p.shares <= 0 ||
     p.cash < 0 ||
@@ -73,6 +86,11 @@ export function enterpriseExpectations(p: EnterpriseInputs): EnterpriseResult {
     const reinvestment = (nopat * Math.max(0, p.growth)) / p.returnOnCapital;
     const fcff = nopat - reinvestment;
     buffer += fcff;
+    if (![revenue, nopat, reinvestment, fcff, buffer].every(Number.isFinite))
+      return {
+        available: false,
+        reason: "The operating amounts exceed the supported range.",
+      };
     rows.push({ year, revenue, nopat, reinvestment, fcff, cashBuffer: buffer });
     if (buffer < -1e-8)
       return {
@@ -96,12 +114,24 @@ export function enterpriseExpectations(p: EnterpriseInputs): EnterpriseResult {
       reason:
         "These assumptions leave no positive residual equity value after net debt.",
     };
+  const price = equity / p.shares;
+  const terminalShare = (discountedTerminal / enterpriseValue) * 100;
+  if (
+    enterpriseValue <= 0 ||
+    price <= 0 ||
+    ![price, terminalValue, terminalShare].every(Number.isFinite)
+  )
+    return {
+      available: false,
+      reason:
+        "A positive operating value and a finite per-share result are required. Check the funding and share assumptions.",
+    };
   return {
     available: true,
-    price: equity / p.shares,
+    price,
     enterpriseValue,
     terminalValue,
-    terminalShare: (discountedTerminal / enterpriseValue) * 100,
+    terminalShare,
     rows,
   };
 }

@@ -25,7 +25,8 @@ import {
 import type { OptionContract } from "@/lib/options-analysis";
 import { Help } from "./Ui";
 import s from "./ExposureBoard.module.css";
-const storageKey = "auryn-exposure-workspace-v1";
+import { useProduct } from "./Session";
+import { accountStorageKey } from "@/lib/account-cache";
 export default function ExposureBoard({
   contracts,
   spot,
@@ -56,6 +57,8 @@ export default function ExposureBoard({
   accountPresets?: BoardPreset[];
   onPresetsChanged?: (presets: BoardPreset[]) => void;
 }) {
+  const { owner } = useProduct();
+  const storageKey = accountStorageKey(owner, "exposure-workspace");
   const live = useMemo(() => exposureBoard(contracts, spot), [contracts, spot]);
   const [metric, setMetric] = useState<"gex" | "oi">("gex"),
     [range, setRange] = useState(12),
@@ -79,7 +82,7 @@ export default function ExposureBoard({
     } catch {
       setMessage("Device storage is unavailable. The live board still works.");
     }
-  }, []);
+  }, [storageKey]);
   useEffect(() => {
     setSnapshot("");
     setSelected(null);

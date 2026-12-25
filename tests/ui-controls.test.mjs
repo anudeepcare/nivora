@@ -17,6 +17,7 @@ import {
   operatingScenarioSupported,
 } from "../lib/scenario-inputs.ts";
 import { scenarioGeometry } from "../lib/scenario-geometry.ts";
+import { selectPriceReference } from "../lib/price-reference.ts";
 import { latestFinancialEvidence } from "../lib/analysis.ts";
 import {
   headerBusinessMetrics,
@@ -84,6 +85,7 @@ function loadComponent(file, name, bindings) {
       ),
     dateLabel: format.dateLabel,
     latestFinancialEvidence,
+    selectPriceReference,
     scenarioResearchInput,
     selectedScenarioProjection,
     extremeProjection,

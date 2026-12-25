@@ -229,6 +229,7 @@ export function projectResearch<T extends Research>(r: T, a: Access): T {
       ? {
           ...e,
           highlights: rich ? e.highlights : {},
+          filedEps: rich ? e.filedEps : undefined,
           trailingEps: rich ? e.trailingEps : undefined,
           reportedShareObservation: rich
             ? e.reportedShareObservation

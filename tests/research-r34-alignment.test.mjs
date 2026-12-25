@@ -87,15 +87,7 @@ test("all nine shipped research controls SSR with a unique active section and ma
   assert.ok(nav);
   assert.ok(ticker);
   const js = ts.transpileModule(
-    "const ChevronLeft=ChevronRight;" +
-      file.slice(
-        file.indexOf("const railStep ="),
-        file.indexOf("const researchNavigation ="),
-      ) +
-      "return <>" +
-      ticker.getText(ast) +
-      nav.getText(ast) +
-      "</>",
+    "return <>" + ticker.getText(ast) + nav.getText(ast) + "</>",
     {
       compilerOptions: {
         jsx: ts.JsxEmit.React,
@@ -106,7 +98,7 @@ test("all nine shipped research controls SSR with a unique active section and ma
   const render = new Function(
     "React",
     "clean",
-    "researchNavigation",
+    "primaryRail",
     "visible",
     "tab",
     "switchTab",
@@ -155,7 +147,11 @@ test("all nine shipped research controls SSR with a unique active section and ma
     assert.doesNotMatch(html, /value="CASH"/);
     assert.equal((html.match(/aria-current="page"/g) || []).length, 1);
     assert.equal((html.match(/<button [^>]*data-section=/g) || []).length, 9);
-    assert.equal((html.match(/data-rail-edge=/g) || []).length, 2);
+    assert.doesNotMatch(
+      html,
+      /data-rail-edge|Show (earlier|later) research sections/,
+    );
+    assert.equal((html.match(/<button /g) || []).length, 9);
     assert.equal((html.match(/<select /g) || []).length, 1);
     for (const [section, label] of Object.entries(labels)) {
       const button = html.match(

@@ -10,10 +10,19 @@ import Search from "./Search";
 import { useProduct } from "./Session";
 import { Empty, Notice, SecurityLogo } from "./Ui";
 import { useWorkspaceQuotes } from "./useWorkspaceQuotes";
-import { observeResearchRail } from "@/lib/selection-navigation";
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  CalendarDays,
+  ChartNoAxesCombined,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  UsersRound,
+} from "lucide-react";
 import { researchLink } from "@/lib/approved-workspace";
 import { amount, percent, visibleMove, quoteLabel } from "@/lib/format";
-import { Heading } from "./WorkspaceShared";
+
 const StudioChartLab = dynamic(() => import("./StudioChartLab"));
 const StudioHeatmap = dynamic(() => import("./StudioHeatmap"));
 const GlobalEarningsCalendar = dynamic(
@@ -55,51 +64,58 @@ export function ResearchHome() {
       className="approved-workspace studio-library"
       data-library-view={view}
     >
-      {!viewHasTitle && (
-        <Heading
-          title="Research"
-          subtitle=""
-          actions={
-            <Link className="btn" href={prefix + "/compare"}>
-              Compare companies
+      <div className={styles.intro}>
+        <header className={styles.top}>
+          {view === "companies" ? (
+            <h1>Research</h1>
+          ) : (
+            <Link
+              href={prefix + "/research"}
+              aria-label="Back to your companies"
+            >
+              <ArrowLeft size={17} aria-hidden="true" /> Saved companies
             </Link>
-          }
-        />
-      )}
-      {view === "companies" ? (
-        <div className="studio-search-lead">
-          <Search large />
-        </div>
-      ) : null}
-      <nav
-        ref={observeResearchRail}
-        data-research-nav="library"
-        data-selection-navigation=""
-        className="studio-tabs"
-        aria-label="Research library views"
-      >
-        {[
-          ["companies", "Your companies"],
-          ["charts", "Chart lab"],
-          ["heatmap", "Heatmap"],
-          ["earnings", "Earnings calendar"],
-          ["investors", "AURYN Investors"],
-        ].map(([key, label]) => (
-          <Link
-            key={key}
-            aria-current={view === key ? "page" : undefined}
-            scroll={false}
-            href={
-              prefix + "/research" + (key === "companies" ? "" : "?view=" + key)
-            }
-          >
-            {label}
+          )}
+          <Link href={prefix + "/compare"} aria-label="Compare companies">
+            <ArrowLeftRight size={17} aria-hidden="true" /> Compare
           </Link>
-        ))}
-        {viewHasTitle && (
-          <Link href={prefix + "/compare"}>Compare companies</Link>
-        )}
-      </nav>
+        </header>
+        {view === "companies" && <Search large />}
+        <nav
+          data-research-nav="library"
+          className={styles.tools}
+          aria-label="Research library views"
+        >
+          {(
+            [
+              ["charts", "Chart lab", "Chart lab", ChartNoAxesCombined],
+              ["heatmap", "Heatmap", "Heatmap", LayoutGrid],
+              ["earnings", "Earnings", "Earnings calendar", CalendarDays],
+              ["investors", "Investors", "AURYN Investors", UsersRound],
+            ] as const
+          ).map(([key, label, name, Icon]) => (
+            <Link
+              key={key}
+              aria-label={name}
+              aria-current={view === key ? "page" : undefined}
+              scroll={false}
+              href={prefix + "/research?view=" + key}
+            >
+              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      {view !== "companies" && !viewHasTitle && (
+        <h1 className={styles.subheading}>
+          {view === "charts"
+            ? "Research"
+            : view === "earnings"
+              ? "Earnings calendar"
+              : "AURYN Investors"}
+        </h1>
+      )}
       {workspaceError && <Notice error>{workspaceError}</Notice>}
       {view === "charts" ? (
         <StudioChartLab />
@@ -119,9 +135,9 @@ export function ResearchHome() {
         )
       ) : (
         <>
-          <div className={`studio-head ${styles.toolbar}`}>
+          <div className={styles.toolbar}>
             <div
-              className="studio-tabs"
+              className={styles.mode}
               role="group"
               aria-label="Saved companies display"
             >
@@ -129,32 +145,41 @@ export function ResearchHome() {
                 <button
                   type="button"
                   key={item}
+                  aria-label={
+                    item === "charts" ? "Price charts" : "All companies list"
+                  }
                   aria-pressed={format === item}
                   onClick={() => setFormat(item)}
                 >
-                  {item === "charts" ? "Price charts" : "All companies"}
+                  {item === "charts" ? "Charts" : "List"}
                 </button>
               ))}
             </div>
             {symbols.length > 4 && format !== "list" && (
-              <div className="inline-actions" aria-label="Company chart pages">
+              <div
+                className={styles.pages}
+                role="group"
+                aria-label="Saved chart pages"
+              >
                 <button
-                  className="btn"
+                  type="button"
+                  aria-label="Previous chart page"
                   disabled={page === 0}
                   onClick={() => setChartPage(page - 1)}
                 >
-                  Previous
+                  <ChevronLeft size={18} aria-hidden="true" />
                 </button>
                 <span aria-live="polite">
                   {page * 4 + 1}–{Math.min(symbols.length, page * 4 + 4)} of{" "}
                   {symbols.length}
                 </span>
                 <button
-                  className="btn"
+                  type="button"
+                  aria-label="Next chart page"
                   disabled={(page + 1) * 4 >= symbols.length}
                   onClick={() => setChartPage(page + 1)}
                 >
-                  Next
+                  <ChevronRight size={18} aria-hidden="true" />
                 </button>
               </div>
             )}

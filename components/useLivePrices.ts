@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useProduct } from "./Session";
 import { authClient } from "@/lib/client";
 import type { PriceTick } from "@/lib/live-price";
 export default function useLivePrices(symbols: string[], disabled = false) {
+  const { owner } = useProduct();
   const key = [...new Set(symbols)].slice(0, 30).sort().join(",");
   const [state, setState] = useState<{
     key: string;
@@ -33,7 +35,8 @@ export default function useLivePrices(symbols: string[], disabled = false) {
       controller = new AbortController();
       try {
         const { data } = await authClient().auth.getSession();
-        if (!data.session) return;
+        if (!active || run !== generation || data.session?.user.id !== owner)
+          return;
         const response = await fetch(
           `/api/price-stream?symbols=${encodeURIComponent(key)}`,
           {
@@ -114,7 +117,7 @@ export default function useLivePrices(symbols: string[], disabled = false) {
       clearInterval(age);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [key, disabled]);
+  }, [key, disabled, owner]);
   return !disabled && state.key === key
     ? state
     : { key, ticks: {}, connected: false };

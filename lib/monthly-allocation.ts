@@ -9,6 +9,33 @@ export function usdCents(value: string): number | null {
     : null;
 }
 
+// Use the reported decimal representations, including scientific notation.
+// Rounding individual lots, or multiplying 1.005 by 100 in binary, changes
+// the cap when the same quantity is split into smaller purchases.
+function decimal(value: number) {
+  const [mantissa, exponent = "0"] = String(value).split("e");
+  const [whole, fraction = ""] = mantissa.split(".");
+  return {
+    units: BigInt(whole + fraction),
+    scale: fraction.length - Number(exponent),
+  };
+}
+
+function holdingCents(quantities: number[], price: number) {
+  const lots = quantities.map(decimal);
+  const scale = lots.reduce((n, lot) => Math.max(n, lot.scale), 0);
+  const quantity = lots.reduce(
+    (sum, lot) => sum + lot.units * 10n ** BigInt(scale - lot.scale),
+    0n,
+  );
+  const quote = decimal(price);
+  const product = quantity * quote.units;
+  const shift = scale + quote.scale - 2;
+  if (shift <= 0) return Number(product * 10n ** BigInt(-shift));
+  const divisor = 10n ** BigInt(shift);
+  return Number((product + divisor / 2n) / divisor);
+}
+
 /** Dollar targets only: fractional execution, fees and price moves are not modeled.
  * Cap denominator includes the whole new contribution, including retained cash.
  * Existing cash is excluded so it cannot be counted again as deployable money. */
@@ -23,24 +50,29 @@ export function monthlyAllocation(input: {
   const { positions, quotes, budgetCents, capPercent, now } = input;
   const issues: string[] = [];
   const values = new Map<string, number>();
-  const quoteFor = (symbol: string) =>
-    Object.entries(quotes).find(
-      ([key]) => providerIdentity(key) === symbol,
-    )?.[1];
-  const usable = (q: Quote | undefined) => {
-    const at = Date.parse(q?.asOf ?? "");
-    return (
-      !!q &&
-      q.currency === "USD" &&
-      !q.stale &&
-      Number.isFinite(q.price) &&
-      q.price! > 0 &&
-      Number.isFinite(at) &&
-      Number.isFinite(now) &&
-      at <= now + 60_000 &&
-      now - at <= 4 * 86_400_000
-    );
-  };
+  // Share classes may arrive under both ticker spellings. Resolve the most
+  // recent usable price once, independently of object insertion order.
+  const prices = new Map<string, { at: number; price: number | null }>();
+  for (const [key, quote] of Object.entries(quotes)) {
+    const at = Date.parse(quote?.asOf ?? "");
+    if (
+      !quote ||
+      quote.currency !== "USD" ||
+      quote.stale !== false ||
+      quote.price === null ||
+      !Number.isFinite(quote.price) ||
+      quote.price <= 0 ||
+      !Number.isFinite(at) ||
+      !Number.isFinite(now) ||
+      at > now + 60_000 ||
+      now - at > 4 * 86_400_000
+    )
+      continue;
+    const symbol = providerIdentity(key);
+    const prior = prices.get(symbol);
+    if (!prior || at > prior.at) prices.set(symbol, { at, price: quote.price });
+    else if (at === prior.at && quote.price !== prior.price) prior.price = null;
+  }
   if (
     !Number.isSafeInteger(budgetCents) ||
     budgetCents <= 0 ||
@@ -51,24 +83,38 @@ export function monthlyAllocation(input: {
     );
   if (!Number.isInteger(capPercent) || capPercent < 1 || capPercent > 100)
     issues.push("Choose a whole-number position cap between 1% and 100%.");
+  const lots = new Map<string, number[]>();
   for (const p of positions) {
     if (p.assetType === "cash") continue;
     const symbol = providerIdentity(p.symbol);
-    const q = quoteFor(symbol);
-    const value = Math.round(p.quantity * (q?.price ?? NaN) * 100);
-    if (
-      !Number.isFinite(p.quantity) ||
-      p.quantity <= 0 ||
-      !usable(q) ||
-      !Number.isSafeInteger(value) ||
-      value <= 0
-    ) {
+    if (!symbol || !Number.isFinite(p.quantity) || p.quantity <= 0) {
       issues.push(
-        `${p.symbol}: holding needs a positive quantity and a recent, non-stale USD valuation.`,
+        `${p.symbol || "Holding"} needs a ticker and positive quantity.`,
       );
       continue;
     }
-    values.set(symbol, (values.get(symbol) ?? 0) + value);
+    const quantities = lots.get(symbol) ?? [];
+    quantities.push(p.quantity);
+    lots.set(symbol, quantities);
+  }
+  for (const [symbol, quantities] of lots) {
+    const price = prices.get(symbol)?.price;
+    if (price == null) {
+      issues.push(
+        price === null
+          ? `${symbol} has conflicting USD prices at the same time. Refresh prices.`
+          : `${symbol} needs a recent, non-stale USD valuation. Refresh prices.`,
+      );
+      continue;
+    }
+    const value = holdingCents(quantities, price);
+    if (!Number.isSafeInteger(value) || value <= 0) {
+      issues.push(
+        `${symbol} must be worth at least one cent after rounding and fit the supported calculation range.`,
+      );
+      continue;
+    }
+    values.set(symbol, value);
   }
   const total = [...values.values()].reduce((sum, value) => sum + value, 0);
   if (!Number.isSafeInteger(total + budgetCents))
@@ -95,7 +141,8 @@ export function monthlyAllocation(input: {
     .map((symbol) => {
       const currentCents = values.get(symbol) ?? 0;
       const selected = candidates.includes(symbol);
-      const eligible = selected && usable(quoteFor(symbol));
+      const price = prices.get(symbol)?.price;
+      const eligible = selected && price != null;
       return {
         symbol,
         currentCents,
@@ -106,11 +153,13 @@ export function monthlyAllocation(input: {
         capacity: eligible ? Math.max(0, ceiling - currentCents) : 0,
         reason: !selected
           ? "Not selected; no contribution."
-          : !eligible
-            ? "No recent, non-stale USD quote; no contribution."
-            : currentCents >= ceiling
-              ? "At or above the chosen cap; no contribution."
-              : "Equal-target allocation toward the smaller selected positions.",
+          : price === null
+            ? "Conflicting USD prices at the same time. Refresh prices to include this company."
+            : !eligible
+              ? "No recent, non-stale USD quote. No contribution."
+              : currentCents >= ceiling
+                ? "At or above the chosen cap; no contribution."
+                : "Equal-target allocation toward the smaller selected positions.",
       };
     });
   const eligible = rows.filter((row) => row.capacity > 0);

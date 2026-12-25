@@ -1,0 +1,246 @@
+{
+  "asOf": "2026-12-24",
+  "target": "Sum of provider EPS for the next four reported quarters, including losses. No future price is forecast.",
+  "method": [
+    "Use eight consecutive dated quarterly USD EPS releases, then match the next four. Period gaps must be 65 to 115 days and corresponding fiscal periods 330 to 400 days apart.",
+    "Exclude observations before the latest split to keep per-share amounts on one basis. For a report up to seven days before a normalized period end, require its matching later filing.",
+    "Scale absolute EPS error by 100 divided by the first raw closing price strictly after the eighth release, within ten days. No future price, fair value or analyst target enters a forecast.",
+    "The time split uses the release of the fourth outcome quarter. All rules share the same observations, including negative starting, projected and realized EPS.",
+    "MAE and median summarize the scaled absolute errors in percentage points of starting price. The issuer columns summarize each company's mean error with each issuer counted once."
+  ],
+  "rules": {
+    "flat": "Last four-quarter EPS total A.",
+    "repeatChange": "Add the full difference between A and the previous four-quarter total B to A.",
+    "halfChange": "Add half the difference between A and B to A.",
+    "normalized": "Annualize the median EPS of the last four quarters.",
+    "supportedHalfChange": "Let Q be four times the median of the four year-over-year quarterly EPS changes. Add half the median of zero, A minus B, and Q to A. Opposing signals cancel."
+  },
+  "limitations": [
+    "This retrospective study uses a current issuer sample and revised historical provider records. Missing histories, share-basis breaks and overlap between windows limit generalization.",
+    "The supported rule was explored after the simpler comparisons. Neither the time split nor the separate sample represents a prospective trial.",
+    "The supported rule reduced median error versus flat in both periods and cohorts. Its overall mean error remained slightly higher than flat in both cohorts.",
+    "These are fundamental forecast diagnostics. They do not test analyst EPS snapshots, intrinsic value, stock returns or a trading strategy."
+  ],
+  "primary": {
+    "sample": 250,
+    "overall": {
+      "companies": 212,
+      "windows": 2411,
+      "lossAtStart": 241,
+      "lossAtEnd": 183,
+      "flat": {
+        "mae": 2.330605,
+        "median": 0.842892,
+        "equalIssuerMae": 2.320777,
+        "medianIssuerMae": 1.068984
+      },
+      "repeatChange": {
+        "mae": 3.694485,
+        "median": 0.938869,
+        "equalIssuerMae": 3.652065,
+        "medianIssuerMae": 1.347768
+      },
+      "halfChange": {
+        "mae": 2.752611,
+        "median": 0.794464,
+        "equalIssuerMae": 2.729149,
+        "medianIssuerMae": 1.069053
+      },
+      "normalized": {
+        "mae": 2.141602,
+        "median": 0.861303,
+        "equalIssuerMae": 2.113997,
+        "medianIssuerMae": 1.084883
+      },
+      "supportedHalfChange": {
+        "mae": 2.395368,
+        "median": 0.767861,
+        "equalIssuerMae": 2.373257,
+        "medianIssuerMae": 1.078114
+      }
+    },
+    "through2025": {
+      "companies": 203,
+      "windows": 1592,
+      "lossAtStart": 181,
+      "lossAtEnd": 123,
+      "flat": {
+        "mae": 2.551059,
+        "median": 0.886655,
+        "equalIssuerMae": 2.513229,
+        "medianIssuerMae": 1.06681
+      },
+      "repeatChange": {
+        "mae": 4.318378,
+        "median": 1.034943,
+        "equalIssuerMae": 4.233914,
+        "medianIssuerMae": 1.291872
+      },
+      "halfChange": {
+        "mae": 3.098846,
+        "median": 0.864315,
+        "equalIssuerMae": 3.044469,
+        "medianIssuerMae": 1.010161
+      },
+      "normalized": {
+        "mae": 2.2435,
+        "median": 0.906941,
+        "equalIssuerMae": 2.207155,
+        "medianIssuerMae": 1.057839
+      },
+      "supportedHalfChange": {
+        "mae": 2.624599,
+        "median": 0.826173,
+        "equalIssuerMae": 2.57962,
+        "medianIssuerMae": 1.05306
+      }
+    },
+    "during2026": {
+      "companies": 212,
+      "windows": 819,
+      "lossAtStart": 60,
+      "lossAtEnd": 60,
+      "flat": {
+        "mae": 1.902081,
+        "median": 0.748087,
+        "equalIssuerMae": 1.894037,
+        "medianIssuerMae": 0.886316
+      },
+      "repeatChange": {
+        "mae": 2.481741,
+        "median": 0.798669,
+        "equalIssuerMae": 2.463027,
+        "medianIssuerMae": 0.849814
+      },
+      "halfChange": {
+        "mae": 2.079588,
+        "median": 0.687221,
+        "equalIssuerMae": 2.057532,
+        "medianIssuerMae": 0.813391
+      },
+      "normalized": {
+        "mae": 1.943531,
+        "median": 0.803126,
+        "equalIssuerMae": 1.940359,
+        "medianIssuerMae": 0.919839
+      },
+      "supportedHalfChange": {
+        "mae": 1.94978,
+        "median": 0.665631,
+        "equalIssuerMae": 1.931328,
+        "medianIssuerMae": 0.807444
+      }
+    }
+  },
+  "additional": {
+    "sample": 414,
+    "overall": {
+      "companies": 292,
+      "windows": 3342,
+      "lossAtStart": 167,
+      "lossAtEnd": 153,
+      "flat": {
+        "mae": 1.555627,
+        "median": 0.676572,
+        "equalIssuerMae": 1.525522,
+        "medianIssuerMae": 0.805373
+      },
+      "repeatChange": {
+        "mae": 2.058352,
+        "median": 0.613937,
+        "equalIssuerMae": 2.019686,
+        "medianIssuerMae": 0.768411
+      },
+      "halfChange": {
+        "mae": 1.645704,
+        "median": 0.586146,
+        "equalIssuerMae": 1.614649,
+        "medianIssuerMae": 0.754766
+      },
+      "normalized": {
+        "mae": 1.553033,
+        "median": 0.766828,
+        "equalIssuerMae": 1.530073,
+        "medianIssuerMae": 0.876041
+      },
+      "supportedHalfChange": {
+        "mae": 1.556742,
+        "median": 0.580477,
+        "equalIssuerMae": 1.529978,
+        "medianIssuerMae": 0.744725
+      }
+    },
+    "through2025": {
+      "companies": 281,
+      "windows": 2213,
+      "lossAtStart": 120,
+      "lossAtEnd": 106,
+      "flat": {
+        "mae": 1.655986,
+        "median": 0.678119,
+        "equalIssuerMae": 1.639562,
+        "medianIssuerMae": 0.803332
+      },
+      "repeatChange": {
+        "mae": 2.318158,
+        "median": 0.669108,
+        "equalIssuerMae": 2.288319,
+        "medianIssuerMae": 0.835902
+      },
+      "halfChange": {
+        "mae": 1.79577,
+        "median": 0.607262,
+        "equalIssuerMae": 1.775739,
+        "medianIssuerMae": 0.770694
+      },
+      "normalized": {
+        "mae": 1.645527,
+        "median": 0.765839,
+        "equalIssuerMae": 1.631672,
+        "medianIssuerMae": 0.867173
+      },
+      "supportedHalfChange": {
+        "mae": 1.697124,
+        "median": 0.602962,
+        "equalIssuerMae": 1.67921,
+        "medianIssuerMae": 0.78185
+      }
+    },
+    "during2026": {
+      "companies": 290,
+      "windows": 1129,
+      "lossAtStart": 47,
+      "lossAtEnd": 47,
+      "flat": {
+        "mae": 1.358909,
+        "median": 0.665399,
+        "equalIssuerMae": 1.357424,
+        "medianIssuerMae": 0.73356
+      },
+      "repeatChange": {
+        "mae": 1.549097,
+        "median": 0.503509,
+        "equalIssuerMae": 1.543801,
+        "medianIssuerMae": 0.548763
+      },
+      "halfChange": {
+        "mae": 1.351554,
+        "median": 0.543438,
+        "equalIssuerMae": 1.349614,
+        "medianIssuerMae": 0.584828
+      },
+      "normalized": {
+        "mae": 1.37173,
+        "median": 0.771105,
+        "equalIssuerMae": 1.37299,
+        "medianIssuerMae": 0.779738
+      },
+      "supportedHalfChange": {
+        "mae": 1.281572,
+        "median": 0.551297,
+        "equalIssuerMae": 1.282119,
+        "medianIssuerMae": 0.600939
+      }
+    }
+  }
+}

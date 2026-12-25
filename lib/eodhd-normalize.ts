@@ -188,6 +188,7 @@ export function normalizeEodBars(
   ).filter((x) => x.time.slice(0, 10) <= day);
 }
 export type EodEvidence = {
+  filedEps?: import("./filing-eps").FiledEps;
   trailingEps?: import("./types").TrailingEps;
   updatedAt: string | null;
   estimateObservation?: {
@@ -257,6 +258,9 @@ export type EodEvidence = {
     actual: number | null;
     estimate: number | null;
     surprise: number | null;
+    /** Statement figure for this specific quarter only. Never overwrites the provider pair. */
+    gaapDiluted?: number;
+    basisReview?: boolean;
   }[];
   estimates: {
     date: string;
@@ -522,6 +526,190 @@ function confirmedUsdYear(income: any, end: unknown, day: string) {
   });
 }
 
+// Some feeds lose the currency on both closing rows. Reconcile the missing
+// year and Q4 together, never from the listing currency, a quote or a forecast.
+// A reconstructed unit is only knowable once all supporting filings exist.
+function reconciledUsdClose(
+  financials: any,
+  end: unknown,
+  day: string,
+): string | null {
+  const iso = (s: unknown): s is string =>
+    typeof s === "string" &&
+    date(s) === s &&
+    new Date(s).toISOString().slice(0, 10) === s;
+  const income = financials?.Income_Statement;
+  if (!iso(end) || end > day || !income || income.currency_symbol != null)
+    return null;
+  const recent = (rows: unknown, n: number) =>
+    entries(rows)
+      .filter((r) => iso(r?.date) && r.date <= end)
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, n);
+  const [year, prior] = recent(income.yearly, 2);
+  if (
+    year?.date !== end ||
+    year.currency_symbol != null ||
+    prior?.currency_symbol !== "USD"
+  )
+    return null;
+  const days = (a: string, b: string) =>
+    (Date.parse(a) - Date.parse(b)) / 86400000;
+  if (days(end, prior.date) < 330 || days(end, prior.date) > 400) return null;
+  const calendar = recent(income.quarterly, 4).map((q) => q.date);
+  if (
+    calendar.length !== 4 ||
+    calendar[0] !== end ||
+    calendar.some((d, i) => {
+      const span = days(d, calendar[i + 1] ?? prior.date);
+      return span < 65 || span > 115;
+    })
+  )
+    return null;
+  let available = end;
+  for (const [block, fields] of [
+    [income, ["totalRevenue", "netIncome"]],
+    [
+      financials.Cash_Flow,
+      ["totalCashFromOperatingActivities", "capitalExpenditures"],
+    ],
+    [
+      financials.Balance_Sheet,
+      ["totalAssets", "totalLiab", "totalStockholderEquity"],
+    ],
+  ] as const) {
+    if (!block || block.currency_symbol != null) return null;
+    const [annual, previous] = recent(block.yearly, 2);
+    const quarters = recent(block.quarterly, 4);
+    if (
+      annual?.date !== end ||
+      previous?.date !== prior.date ||
+      annual.currency_symbol != null ||
+      previous.currency_symbol !== "USD" ||
+      quarters.length !== 4 ||
+      quarters.some(
+        (q, i) =>
+          q.date !== calendar[i] ||
+          (i === 0 ? q.currency_symbol != null : q.currency_symbol !== "USD"),
+      )
+    )
+      return null;
+    for (const row of [annual, previous, ...quarters]) {
+      if (
+        !iso(row.filing_date) ||
+        row.filing_date < row.date ||
+        row.filing_date > day
+      )
+        return null;
+      if (row.filing_date > available) available = row.filing_date;
+    }
+    for (const key of fields) {
+      const target = numeric(annual[key]);
+      const observations = (
+        block === financials.Balance_Sheet ? quarters.slice(0, 1) : quarters
+      ).map((q) => numeric(q[key]));
+      if (
+        target == null ||
+        target === 0 ||
+        !observations.every((x): x is number => x !== null) ||
+        Math.abs(target - observations.reduce((sum, x) => sum + x, 0)) > 0.01
+      )
+        return null;
+    }
+  }
+  return available;
+}
+
+// A missing cumulative number can become a fabricated quarterly loss when
+// the prior year-to-date sum is subtracted from zero. Require corroborating
+// statement lines from the same filing before using a different amount.
+// Each quarter is checked against only the filings available at that point.
+function reconciledQuarterProfit(financials: any, row: any, day: string) {
+  const end = row?.date;
+  const valid = (x: unknown): x is string =>
+    typeof x === "string" &&
+    date(x) === x &&
+    new Date(x).toISOString().slice(0, 10) === x;
+  if (!valid(end) || end > day) return;
+  const income = financials?.Income_Statement,
+    cash = financials?.Cash_Flow;
+  const reported = numeric(row.netIncome),
+    alternative = numeric(row.netIncomeFromContinuingOps);
+  if (
+    reported == null ||
+    alternative == null ||
+    reported === 0 ||
+    alternative === 0 ||
+    Math.sign(reported) === Math.sign(alternative) ||
+    [
+      row.discontinuedOperations,
+      row.extraordinaryItems,
+      row.preferredStockAndOtherAdjustments,
+    ].some((v) => v != null && numeric(v) !== 0) ||
+    (row.netIncomeApplicableToCommonShares != null &&
+      numeric(row.netIncomeApplicableToCommonShares) !== alternative)
+  )
+    return;
+  const timely = (r: any) =>
+    valid(r?.date) &&
+    valid(r.filing_date) &&
+    r.filing_date >= r.date &&
+    r.filing_date <= day &&
+    r.currency_symbol === "USD";
+  if (!timely(row)) return;
+  if (entries(income.quarterly).filter((r) => r?.date === end).length !== 1)
+    return;
+  const annuals = entries(income.yearly)
+    .filter((r) => valid(r?.date) && r.date < end)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const last = annuals[0];
+  if (
+    !timely(last) ||
+    last.date === annuals[1]?.date ||
+    last.filing_date > row.filing_date
+  )
+    return;
+  const periods = entries(income.quarterly)
+    .filter((r) => r?.date > last.date && r.date <= end)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (periods.length < 3 || periods.length > 4) return;
+  let prev = last.date,
+    total = 0;
+  for (const q of periods) {
+    const paired = entries(cash?.quarterly).filter((cf) => cf?.date === q.date);
+    const n = numeric(q.netIncome),
+      delta = (Date.parse(q.date) - Date.parse(prev)) / 86400000;
+    if (
+      !timely(q) ||
+      q.filing_date > row.filing_date ||
+      delta < 65 ||
+      delta > 115 ||
+      paired.length !== 1 ||
+      !timely(paired[0]) ||
+      paired[0].filing_date !== q.filing_date ||
+      n == null ||
+      !Number.isSafeInteger(n) ||
+      numeric(paired[0].netIncome) !== (q === row ? alternative : n)
+    )
+      return;
+    prev = q.date;
+    total += n;
+    if (!Number.isSafeInteger(total)) return;
+  }
+  if (total !== 0 || !Number.isSafeInteger(alternative)) return;
+  // A reported annual total, when available, must agree with the repair.
+  const closing = entries(income.yearly).filter((r) => r?.date === end);
+  if (
+    closing.length > 1 ||
+    (closing.length === 1 &&
+      (!timely(closing[0]) ||
+        closing[0].filing_date > row.filing_date ||
+        numeric(closing[0].netIncome) !== alternative - reported))
+  )
+    return;
+  return { value: alternative };
+}
+
 export function normalizeEodFundamentals(
   symbol: string,
   raw: any,
@@ -538,6 +726,11 @@ export function normalizeEodFundamentals(
     );
   const day = asOf.slice(0, 10),
     facts: Fact[] = [];
+  const closeFiled = reconciledUsdClose(
+    raw.Financials,
+    raw.Highlights?.MostRecentQuarter,
+    day,
+  );
   const maps: Record<string, Partial<Record<Metric, string[]>>> = {
     Income_Statement: {
       revenue: ["totalRevenue"],
@@ -579,22 +772,33 @@ export function normalizeEodFundamentals(
       const rows = entries(block?.[frequency])
         .filter((x) => date(x.date))
         .sort((a, b) => a.date.localeCompare(b.date));
-      for (let i = 0; i < rows.length; i++) {
-        const row = rows[i],
-          end = date(row.date)!;
+      const preceding = new Map<string, string>();
+      for (const row of rows) {
+        const end = date(row.date)!;
+        const closing =
+          closeFiled &&
+          row.date === raw.Highlights.MostRecentQuarter &&
+          row.currency_symbol == null &&
+          block.currency_symbol == null;
         // Missing filing dates use observation date, never invent historical availability.
-        const filed = date(row.filing_date) ?? day;
-        const currency = text(row.currency_symbol || block.currency_symbol);
+        const filed = closing ? closeFiled : (date(row.filing_date) ?? day);
+        const currency = closing
+          ? "USD"
+          : text(row.currency_symbol || block.currency_symbol);
         if (end > day || filed > day || !/^[A-Z]{3}$/.test(currency)) continue;
         const months = scope === "annual" ? 12 : 3;
         const next = new Date(Date.parse(end) + 86400000);
         next.setUTCMonth(next.getUTCMonth() - months);
         let start = next.toISOString().slice(0, 10);
-        const previous = rows[i - 1]?.date,
+        // An unusable duplicate row must not shorten the next valid period.
+        const previous = preceding.get(currency),
           gap = previous
             ? (Date.parse(end) - Date.parse(previous)) / 86400000
             : 0;
+        if (filed >= end && new Date(end).toISOString().slice(0, 10) === end)
+          preceding.set(currency, end);
         if (
+          previous &&
           gap >= (scope === "annual" ? 330 : 60) &&
           gap <= (scope === "annual" ? 400 : 110)
         )
@@ -619,6 +823,11 @@ export function normalizeEodFundamentals(
               new Date(end).toISOString().slice(0, 10) !== end)
           )
             continue;
+          const corrected =
+            metric === "netIncome" && frequency === "quarterly"
+              ? reconciledQuarterProfit(raw.Financials, row, day)
+              : undefined;
+          if (corrected) value = corrected.value;
           if (["capex", "dividends"].includes(metric)) value = Math.abs(value);
           facts.push({
             id: `eodhd:${symbol}:${statement}:${frequency}:${end}:${metric}`,
@@ -630,7 +839,25 @@ export function normalizeEodFundamentals(
             end,
             filed,
             accession: `eodhd:${symbol}:${frequency}:${end}:${filed}`,
-            form: recovered ? "EODHD calculated debt" : "EODHD normalized",
+            form:
+              (corrected
+                ? "EODHD reconciled net income"
+                : recovered
+                  ? "EODHD calculated debt"
+                  : "EODHD normalized") +
+              (closing ? " · USD reconciled from fiscal statements" : ""),
+            ...(corrected
+              ? {
+                  derivedFrom: [
+                    "Income_Statement:netIncome",
+                    "Income_Statement:netIncomeFromContinuingOps",
+                    "Cash_Flow:netIncome",
+                  ].map((path) => {
+                    const [block, field] = path.split(":");
+                    return `eodhd:${symbol}:${block}:${frequency}:${end}:${filed}:${field}`;
+                  }),
+                }
+              : {}),
             ...(recovered
               ? {
                   derivedFrom: recovered.fields.map(
@@ -780,7 +1007,8 @@ export function normalizeEodFundamentals(
   const incomeStatement = raw.Financials?.Income_Statement;
   const reportedIn =
     text(incomeStatement?.currency_symbol) ||
-    (confirmedUsdYear(incomeStatement, raw.Highlights?.MostRecentQuarter, day)
+    (closeFiled ||
+    confirmedUsdYear(incomeStatement, raw.Highlights?.MostRecentQuarter, day)
       ? "USD"
       : null);
   const trailingEps = eodTrailingEps(

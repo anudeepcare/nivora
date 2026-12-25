@@ -9,12 +9,8 @@ export default function MarketInsights() {
   return (
     <details>
       <summary>Explore dated market signals</summary>
-      <p className={s.note}>
-        Separate evidence patterns across the market and tracked companies, not
-        another session summary. AI-generated observations may be wrong or
-        stale; inspect the sources.
-      </p>
-      <div className={s.controls}>
+      <div className={s.aiLabel}>AI-generated signals</div>
+      <div className={s.windows}>
         <button
           type="button"
           aria-pressed={kind === "market"}
@@ -44,16 +40,19 @@ function InsightFeed({ kind }: { kind: "market" | "latest" }) {
     data = resource.data;
   return (
     <section className={s.root} aria-label="Dated market signals">
-      <p className={s.note}>
-        {kind === "market"
-          ? "Market-wide patterns and high-priority company signals, in provider urgency/confidence order."
-          : "Up to 50 signals across tracked companies, newest first. This is not your watchlist or a complete market feed."}
-      </p>
-      <p className={s.note}>
-        Confidence is the provider model’s score, not a probability of
-        investment success. Urgency is research priority, not a trade
-        instruction.
-      </p>
+      <details className={s.more}>
+        <summary aria-label="About market signals">ⓘ</summary>
+        <p className={s.note}>
+          {kind === "market"
+            ? "Market-wide patterns and high-priority company signals, in provider urgency/confidence order."
+            : "Up to 50 signals across tracked companies, newest first. This is not your watchlist or a complete market feed."}
+        </p>
+        <p className={s.note}>
+          Confidence is the provider model’s score, not a probability of
+          investment success. Urgency is research priority, not a trade
+          instruction.
+        </p>
+      </details>
       <div className={s.controls}>
         <button
           type="button"
@@ -90,47 +89,56 @@ function InsightFeed({ kind }: { kind: "market" | "latest" }) {
               activity occurred.
             </p>
           )}
-          {data.rows.slice(page * 10, (page + 1) * 10).map((r) => (
-            <article key={r.id}>
-              <h3>
-                {r.ticker ? (
-                  <Link href={`/research/${encodeURIComponent(r.ticker)}`}>
-                    {r.ticker}
-                  </Link>
-                ) : (
-                  "Market-wide"
-                )}{" "}
-                · {r.type.replaceAll("_", " ")}
-              </h3>
-              <p className={s.note}>
-                {r.category} · {r.urgency} priority · Generated {r.generatedAt}{" "}
-                · Confidence{" "}
-                {r.confidence === null
-                  ? "Not supplied"
-                  : `${Math.round(r.confidence * 100)}%`}
-              </p>
-              <p>
-                {r.text ?? "Description withheld in this provider preview."}
-              </p>
-              {r.sources.length ? (
-                <ul>
-                  {r.sources.map((ref, i) => (
-                    <li key={i}>
-                      <a
-                        href={ref.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {ref.type ?? "Source document"}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className={s.note}>No source documents supplied.</p>
-              )}
-            </article>
-          ))}
+          <div className={s.insights}>
+            {data.rows.slice(page * 10, (page + 1) * 10).map((r) => (
+              <article className={s.signalCard} key={r.id}>
+                <h3>
+                  {r.ticker ? (
+                    <Link href={`/research/${encodeURIComponent(r.ticker)}`}>
+                      {r.ticker}
+                    </Link>
+                  ) : (
+                    "Market-wide"
+                  )}{" "}
+                  · {r.type.replaceAll("_", " ")}
+                </h3>
+                <p className={s.note}>
+                  {r.category} · {r.urgency} priority · Generated{" "}
+                  {r.generatedAt} · Confidence{" "}
+                  {r.confidence === null
+                    ? "Not supplied"
+                    : `${Math.round(r.confidence * 100)}%`}
+                </p>
+                <details className={s.more}>
+                  <summary
+                    aria-label={`About ${r.type.replaceAll("_", " ")} for ${r.ticker ?? "the market"}`}
+                  >
+                    ⓘ
+                  </summary>
+                  <p>
+                    {r.text ?? "Description withheld in this provider preview."}
+                  </p>
+                  {r.sources.length ? (
+                    <ul>
+                      {r.sources.map((ref, i) => (
+                        <li key={i}>
+                          <a
+                            href={ref.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {ref.type ?? "Source document"}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className={s.note}>No source documents supplied.</p>
+                  )}
+                </details>
+              </article>
+            ))}
+          </div>
           <div className={s.controls}>
             <button
               type="button"
@@ -152,11 +160,11 @@ function InsightFeed({ kind }: { kind: "market" | "latest" }) {
           </div>
         </>
       ) : null}
-      <details>
-        <summary>Source and freshness</summary>
+      <details className={s.more}>
+        <summary aria-label="Source and freshness">ⓘ</summary>
         <p className={s.note}>
           SentiSense insights market/latest feeds. No personalized user feed is
-          requested. Server cache 15 minutes, client cache 5 minutes; a loaded
+          requested. Server cache 15 minutes, client cache 5 minutes. A loaded
           view can be older. Repeated IDs are rejected rather than shown as
           separate evidence. These signals may also appear in individual company
           research; they are not independent corroboration.

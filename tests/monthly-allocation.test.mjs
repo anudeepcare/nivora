@@ -68,6 +68,9 @@ test("withholds all totals for missing, stale, old, future, mismatched or negati
   for (const q of [
     undefined,
     { ...quote(), stale: true },
+    { ...quote(), stale: undefined },
+    { ...quote(), asOf: new Date(now - 4 * 86_400_000 - 1).toISOString() },
+    { ...quote(), asOf: new Date(now + 60_001).toISOString() },
     { ...quote(), currency: "EUR" },
     { ...quote(), asOf: "2020-01-01" },
     { ...quote(), asOf: new Date(now + 120000).toISOString() },
@@ -76,6 +79,11 @@ test("withholds all totals for missing, stale, old, future, mismatched or negati
     assert.equal(p.complete, false);
     assert.equal(p.totalCents, null);
     assert.deepEqual(p.rows, []);
+  }
+  for (const time of [now - 4 * 86_400_000, now + 60_000]) {
+    const q = { ...quote(), asOf: new Date(time).toISOString() };
+    const p = plan({ positions: [position("A", 1)], quotes: { A: q } });
+    assert.equal(p.totalCents, 100);
   }
   assert.equal(plan({ positions: [position("A", -1)] }).complete, false);
 });
@@ -158,4 +166,115 @@ test("share-class aliases coalesce and a one-cent capped budget remains cash", (
   assert.equal(p.rows.length, 1);
   assert.equal(p.totalCents, 300);
   assert.equal(plan({ budgetCents: 1, capPercent: 20 }).retainedCents, 1);
+});
+
+test("fractional lots are valued once per issuer and rounded only after aggregation", () => {
+  const quotes = { "BRK-B": quote(1), A: quote(1) };
+  const run = (lots) =>
+    plan({
+      positions: [...lots, position("A", 1)],
+      candidates: ["BRK-B", "A"],
+      quotes,
+      budgetCents: 101,
+      capPercent: 50,
+    });
+  const combined = run([position("BRK-B", 1.005)]);
+  // The half cent in 1.005 USD is exact in decimal, but not in binary.
+  assert.equal(combined.totalCents, 201);
+  for (const pieces of [
+    [position("BRK-B", 0.004), position("BRK.B", 1.001)],
+    [position("BRK.B", 1), position("BRK-B", 0.005)],
+    [position("BRK.B", 0.1), position("BRK-B", 0.905)],
+  ]) {
+    assert.deepEqual(run(pieces), combined);
+    assert.deepEqual(run(pieces.toReversed()), combined);
+  }
+  const lots = Array.from({ length: 100 }, () => position("BRK.B", 0.006));
+  assert.deepEqual(run(lots), run([position("BRK-B", 0.6)]));
+  assert.equal(run([...lots, position("BRK-B", -0.005)]).complete, false);
+});
+
+test("decimal prices and very small crypto units obey the same cent budget and caps", () => {
+  const quotes = { "BTC/USD": quote(100000), A: quote(10.075) };
+  const positions = [
+    position("A", 1),
+    ...Array.from({ length: 10 }, () => ({
+      ...position("BTC/USD", 1e-8),
+      assetType: "crypto",
+    })),
+  ];
+  for (const budgetCents of [1, 101, 10_000_000_000]) {
+    const result = plan({
+      positions,
+      quotes,
+      candidates: ["A", "BTC/USD"],
+      capPercent: 40,
+      budgetCents,
+    });
+    assert.equal(result.complete, true);
+    assert.equal(result.totalCents, 1009);
+    assert.equal(
+      result.rows.reduce(
+        (sum, r) => sum + r.contributionCents,
+        result.retainedCents,
+      ),
+      budgetCents,
+    );
+    for (const r of result.rows) {
+      if (r.contributionCents)
+        assert.ok(
+          (r.currentCents + r.contributionCents) * 100 <=
+            (result.totalCents + budgetCents) * 40,
+        );
+    }
+  }
+  assert.equal(
+    plan({ positions, quotes: { A: quote() }, candidates: ["A"] }).complete,
+    false,
+  );
+  assert.equal(
+    plan({ positions: [position("A", 1e250)], quotes: { A: quote(1e200) } })
+      .complete,
+    false,
+  );
+});
+
+test("share-class aliases use the latest usable observation regardless of key order", () => {
+  const holding = [position("BRK.B", 2)];
+  const current = quote(100);
+  for (const other of [
+    { ...quote(80), asOf: new Date(now - 60000).toISOString() },
+    { ...quote(80), stale: true },
+    { ...quote(80), currency: "EUR" },
+    { ...quote(80), asOf: new Date(now + 120000).toISOString() },
+  ]) {
+    for (const quotes of [
+      { "BRK.B": other, "BRK-B": current },
+      { "BRK-B": current, "BRK.B": other },
+    ]) {
+      const p = plan({ positions: holding, quotes, candidates: ["BRK-B"] });
+      assert.equal(p.totalCents, 20000);
+      assert.equal(p.rows[0].contributionCents, 10000);
+    }
+  }
+});
+
+test("same-time price conflicts block held assets and skip only an unheld candidate", () => {
+  for (const quotes of [
+    { "BRK-B": quote(100), "BRK.B": quote(80) },
+    { "BRK.B": quote(80), "BRK-B": quote(100) },
+  ]) {
+    const held = plan({
+      positions: [position("BRK.B", 1)],
+      quotes,
+      candidates: ["BRK-B"],
+    });
+    assert.equal(held.complete, false);
+    assert.equal(held.totalCents, null);
+    assert.match(held.issues.join(" "), /conflict/i);
+    const watch = plan({ quotes, candidates: ["BRK-B"] });
+    assert.equal(watch.complete, true);
+    assert.equal(watch.retainedCents, 10000);
+    assert.match(watch.rows[0].reason, /conflict/i);
+  }
 });

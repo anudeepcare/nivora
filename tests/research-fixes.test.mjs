@@ -13,7 +13,10 @@ test("Bitcoin and Ethereum input aliases resolve to USD crypto pairs", () => {
   assert.equal(symbolInput("BRK.B"), "BRK.B");
 });
 test("Nu uses bank research economics, not a generic cash-flow valuation", () => {
-  assert.equal(modelCoverage("NU", "stock").family, "financial");
+  assert.equal(
+    modelCoverage("NU", "stock", { industry: "Banks" }).family,
+    "financial",
+  );
 });
 
 test("ambiguous stock symbols remain distinct from crypto pairs", () => {

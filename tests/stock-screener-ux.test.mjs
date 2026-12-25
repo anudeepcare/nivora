@@ -23,10 +23,7 @@ test("stock screening preserves signed price observations without coloring analy
 
 test("rendered edited filter keeps original applied results and factual signed colors", async () => {
   const React = await import("react"),
-    ts = await import("typescript"),
-    { renderToStaticMarkup } = await import("react-dom/server"),
-    fields = await import("../lib/stock-screener.ts"),
-    time = await import("../lib/market-time.ts");
+    { renderToStaticMarkup } = await import("react-dom/server");
   const result = {
     withheld: [],
     matched: 1,
@@ -62,49 +59,8 @@ test("rendered edited filter keeps original applied results and factual signed c
     "",
     "",
   ];
-  let i = 0;
-  const js = ts.default.transpileModule(
-    fs.readFileSync("components/StockScreener.tsx", "utf8"),
-    {
-      compilerOptions: {
-        jsx: ts.default.JsxEmit.React,
-        module: ts.default.ModuleKind.CommonJS,
-        target: ts.default.ScriptTarget.ES2022,
-      },
-    },
-  ).outputText;
-  const out = {};
-  new Function("require", "exports", "React", js)(
-    (name) =>
-      name === "lucide-react"
-        ? { ArrowUpRight }
-        : name === "./Ui"
-          ? {
-              Help: ({ label }) =>
-                React.createElement("button", { "aria-label": label }),
-            }
-          : name === "@/lib/market-time"
-            ? time
-            : name === "./ScreenerRows"
-              ? screenerRows
-              : name === "react"
-                ? { useState: () => [states[i++], () => {}] }
-                : name === "next/link"
-                  ? {
-                      default: ({ children, ...props }) =>
-                        React.createElement("a", props, children),
-                    }
-                  : name === "next/dynamic"
-                    ? { default: () => () => null }
-                    : name.endsWith(".css")
-                      ? { default: new Proxy({}, { get: (_, key) => key }) }
-                      : name.includes("stock-screener")
-                        ? fields
-                        : {},
-    out,
-    React,
-  );
-  const html = renderToStaticMarkup(React.createElement(out.default));
+  const View = await loadScreener(states);
+  const html = renderToStaticMarkup(React.createElement(View));
   assert.match(
     html,
     /0 positive, 1 negative, 0 unchanged, 0 not supplied among returned stocks/,
@@ -121,4 +77,94 @@ test("rendered edited filter keeps original applied results and factual signed c
   assert.match(html, /Condition 1/);
   assert.match(html, /Time not supplied/);
   assert.match(html, /href="\/research\/TEST"/);
+});
+
+async function loadScreener(states, api) {
+  const React = await import("react"),
+    ts = await import("typescript"),
+    fields = await import("../lib/stock-screener.ts"),
+    time = await import("../lib/market-time.ts");
+  let i = 0;
+  const js = ts.default.transpileModule(
+    fs.readFileSync("components/StockScreener.tsx", "utf8"),
+    {
+      compilerOptions: {
+        jsx: ts.default.JsxEmit.React,
+        module: ts.default.ModuleKind.CommonJS,
+        target: ts.default.ScriptTarget.ES2022,
+      },
+    },
+  ).outputText;
+  const out = {};
+  new Function("require", "exports", "React", js)(
+    (name) =>
+      name === "@/lib/client"
+        ? { api }
+        : name === "lucide-react"
+          ? { ArrowUpRight }
+          : name === "./Ui"
+            ? {
+                Help: ({ label }) =>
+                  React.createElement("button", { "aria-label": label }),
+              }
+            : name === "@/lib/market-time"
+              ? time
+              : name === "./ScreenerRows"
+                ? screenerRows
+                : name === "react"
+                  ? {
+                      useState: (initial) => [
+                        i < states.length ? states[i++] : initial,
+                        () => {},
+                      ],
+                    }
+                  : name === "next/link"
+                    ? {
+                        default: ({ children, ...props }) =>
+                          React.createElement("a", props, children),
+                      }
+                    : name === "next/dynamic"
+                      ? { default: () => () => null }
+                      : name.endsWith(".css")
+                        ? { default: new Proxy({}, { get: (_, key) => key }) }
+                        : name.includes("stock-screener")
+                          ? fields
+                          : {},
+    out,
+    React,
+  );
+
+  return out.default;
+}
+
+test("quick screens submit only the chosen condition once, and preview stays offline", async () => {
+  const requests = [];
+  const View = await loadScreener([], async (path, body) =>
+    requests.push({ path, body }),
+  );
+  function buttons(element) {
+    if (!element || typeof element !== "object") return [];
+    if (Array.isArray(element)) return element.flatMap(buttons);
+    if (
+      element.type === "button" &&
+      element.props["aria-pressed"] !== undefined
+    )
+      return [element];
+    return buttons(element.props?.children);
+  }
+  const quick = buttons(View({}));
+  assert.equal(quick.length, 4);
+  assert.equal(requests.length, 0);
+  for (const button of buttons(View({ preview: true }))) button.props.onClick();
+  assert.equal(requests.length, 0);
+  for (const button of quick) button.props.onClick();
+  assert.deepEqual(
+    requests,
+    [
+      { field: "MARKET_CAP", op: "GTE", value: 10000000000 },
+      { field: "ANALYST_COUNT", op: "GTE", value: 10 },
+      { field: "VOLATILITY_30D", op: "LTE", value: 25 },
+      { field: "RETURN_1Y", op: "GTE", value: 10 },
+    ].map((body) => ({ path: "stock-screener", body })),
+  );
 });

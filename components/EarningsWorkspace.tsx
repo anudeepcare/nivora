@@ -13,16 +13,33 @@ export default function EarningsWorkspace({
       .filter((e) => e.date <= day && (e.actual != null || e.estimate != null))
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 8);
+  const filed = r.evidence?.filedEps;
   const future = (r.evidence?.estimates ?? [])
     .filter((e) => e.date > day)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 4);
-  if (!rows.length && !future.length) return null;
+  if (!rows.length && !future.length && !filed) return null;
   return (
     <section className="earnings-workspace">
       <header className="section-head">
         <div>
           <h3>Earnings</h3>
+          {filed && (
+            <p>
+              <strong>
+                GAAP diluted EPS {amount(filed.value, filed.currency)}
+              </strong>{" "}
+              · Quarter ended {dateLabel(filed.period)} · {filed.source}
+              {filed.quarterCheck === "cross-checked" &&
+                " · Q4 · statement cross-check"}
+            </p>
+          )}
+          {rows.some((e) => e.basisReview) && (
+            <p className="small muted">
+              Provider EPS may include adjustments. We hide the surprise when
+              the actual and estimate may use different accounting bases.
+            </p>
+          )}
         </div>
       </header>
       {rows.length > 0 && (
@@ -32,24 +49,34 @@ export default function EarningsWorkspace({
           role="region"
           aria-label="EPS results and surprise"
         >
-          <RecordTable title="reported EPS">
+          <RecordTable title="quarterly EPS">
             <table>
-              <caption>Reported EPS</caption>
+              <caption>Quarterly EPS</caption>
               <thead>
                 <tr>
                   <th>Reported</th>
                   <th>Period end</th>
-                  <th>Actual</th>
+                  <th>Provider EPS</th>
                   <th>Est.</th>
                   <th>Surprise</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((e, i) => {
-                  const surprise = earningsSurprise(e.actual, e.estimate);
+                  const surprise = e.basisReview
+                    ? null
+                    : earningsSurprise(e.actual, e.estimate);
                   return (
                     <tr key={e.date + e.period + i}>
-                      <td>{dateLabel(e.date)}</td>
+                      <td>
+                        {dateLabel(e.date)}
+                        {e.gaapDiluted != null &&
+                          e.period !== filed?.period && (
+                            <small className="block">
+                              GAAP diluted EPS {amount(e.gaapDiluted, "USD")}
+                            </small>
+                          )}
+                      </td>
                       <td>{e.period ? dateLabel(e.period) : "—"}</td>
                       <td>{e.actual?.toFixed(2) ?? "—"}</td>
                       <td>{e.estimate?.toFixed(2) ?? "—"}</td>
@@ -62,7 +89,7 @@ export default function EarningsWorkspace({
                               : "green"
                         }
                       >
-                        {percent(surprise, true)}
+                        {e.basisReview ? "Review" : percent(surprise, true)}
                       </td>
                     </tr>
                   );

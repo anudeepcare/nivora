@@ -9,15 +9,17 @@ export type Release = {
 export const releases: Release[] = [
   {
     version: APP_VERSION,
-    date: "2026-12-24",
+    date: "2026-12-25",
     status: "candidate",
     title: "From a daily alert to the full picture",
     groups: {
-      "R86.2 · Research and Investors": [
-        "Pace shows which conditions need to improve before buying. Its drawdown check uses the same 52-week window as the price header.",
-        "Atlas compares unusually high cash growth with forward sales estimates. A valuation that depends heavily on assumptions cannot trigger a buy.",
-        "Research now opens on Overview on iPhone. The tab bar includes Ask AURYN and more research tools.",
-        "Investor tables use distinct colors for increases, reductions and option types in both themes. You can sort all matching options before paging.",
+      "R86.8 · Market expectations": [
+        "Open Atlas details to see the growth or return on equity implied by the price when the inputs support it.",
+        "Check how stock awards affect cash flow and whether earnings are newer than the cash statement.",
+      ],
+      "Research and accounts": [
+        "Monthly plans combine fractional lots before rounding. Switching accounts clears prior results and separates saved comparisons.",
+        "Compare the operating model with a dated price and test how corporate cash taxes affect the estimate.",
       ],
       "Today & alerts": [
         "Find alerts and reviews on Today. Open a saved note or mark an alert as read for up to three highlighted companies.",

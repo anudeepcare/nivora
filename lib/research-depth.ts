@@ -228,7 +228,7 @@ export function weeklyStudies(
   };
 }
 export function modelCoverage(
-  symbol: string,
+  _symbol: string,
   assetType: string,
   profile?: {
     sector?: string | null;
@@ -239,11 +239,7 @@ export function modelCoverage(
   family: string;
   drivers: string[];
   method: string;
-  classificationSource:
-    | "asset-type"
-    | "provider-profile"
-    | "known-symbol"
-    | "fallback";
+  classificationSource: "asset-type" | "provider-profile" | "fallback";
 } {
   if (assetType === "crypto")
     return {
@@ -257,12 +253,9 @@ export function modelCoverage(
       ],
       method: "Corporate cash-flow valuation does not apply.",
     };
-  // Use operating evidence, including for issuers with misleading broad
-  // industry labels. Legacy sector tags are fallbacks for incomplete profiles.
+  // Listing identifiers are for data joins only. Equivalent businesses must
+  // have the same model eligibility, even with a partial provider profile.
   const business = profile?.description?.trim().toLowerCase() ?? "";
-  const fallback = !business;
-  const knownInfrastructure =
-    fallback && ["IREN", "CIFR", "CORZ", "CRWV", "NBIS"].includes(symbol);
   const buildsCapacity =
     /\b(?:operates?|owns?|develops?|builds?)\b[^.]{0,85}\bdata cent(?:er|re)s?\b/.test(
       business,
@@ -278,17 +271,10 @@ export function modelCoverage(
     /\bdata[ -]?cent(?:er|re)s?\b|\b(?:bitcoin|cryptocurrency|digital asset) mining\b/i.test(
       profile?.industry ?? "",
     );
-  if (
-    knownInfrastructure ||
-    infrastructureIndustry ||
-    buildsCapacity ||
-    aiCloud
-  )
+  if (infrastructureIndustry || buildsCapacity || aiCloud)
     return {
       family: "infrastructure",
-      classificationSource: knownInfrastructure
-        ? "known-symbol"
-        : "provider-profile",
+      classificationSource: "provider-profile",
       drivers: [
         "Contracted versus operating capacity",
         "Power and utilization",
@@ -300,14 +286,13 @@ export function modelCoverage(
         "Capacity and financing scenarios; a generic current-FCF extrapolation is insufficient.",
     };
   if (
-    (fallback && ["ASTS", "RKLB", "JOBY", "ACHR"].includes(symbol)) ||
     /(?:develops?|builds?) [^.]{0,70}constellation [^.]{0,40}satellites|provides launch services and space|electric vertical take.off and landing aircraft/.test(
       business,
     )
   )
     return {
       family: "frontier",
-      classificationSource: fallback ? "known-symbol" : "provider-profile",
+      classificationSource: "provider-profile",
       drivers: [
         "Deployment and usable capacity",
         "Commercial conversion",
@@ -319,16 +304,15 @@ export function modelCoverage(
         "Milestone and unit-economics scenarios; no automatic intrinsic value from current losses.",
     };
   if (
-    (fallback && ["MELI", "PGY", "SOFI", "HOOD", "COIN"].includes(symbol)) ||
-    (/financial (?:technology|services)/.test(business) &&
-      /(?:grants loans|originate loans|loan applications|funds deposited)/.test(
-        business,
-      ) &&
-      !/banks?|insurance/i.test(profile?.industry ?? ""))
+    /financial (?:technology|services)/.test(business) &&
+    /(?:grants loans|originate loans|loan applications|funds deposited)/.test(
+      business,
+    ) &&
+    !/banks?|insurance/i.test(profile?.industry ?? "")
   )
     return {
       family: "specialized-financial",
-      classificationSource: fallback ? "known-symbol" : "provider-profile",
+      classificationSource: "provider-profile",
       drivers: [
         "Credit exposure and customer funds",
         "Underlying segment earnings",
@@ -387,15 +371,11 @@ export function modelCoverage(
   if (
     (/\bbanks?\b|\bthrifts?\b|\bsavings (?:and )?loans?\b/.test(industry) &&
       !/\binvestment banks?\b/.test(industry)) ||
-    industry === "banking" ||
-    (!hasProfile &&
-      ["JPM", "BAC", "WFC", "C", "GS", "MS", "SCHW", "NU", "SOFI"].includes(
-        symbol,
-      ))
+    industry === "banking"
   )
     return {
       family: "financial",
-      classificationSource: hasProfile ? "provider-profile" : "known-symbol",
+      classificationSource: "provider-profile",
       drivers: [
         "Return on tangible equity",
         "Capital adequacy",

@@ -86,33 +86,57 @@ export function ProductSession({
   useEffect(() => {
     if (demo) return;
     let alive = true;
-    let authEventSeen = false;
+    let revision = 0;
+    let initialized = false;
     try {
       const client = authClient();
-      settleWithDeadline(client.auth.getSession(), 10000)
-        .then(({ data, error }) => {
-          if (!alive || authEventSeen) return;
-          if (error) setError("Your account session could not be loaded.");
-          setSession(data.session);
-          setLoading(false);
-        })
-        .catch(() => {
-          if (alive && !authEventSeen) {
-            setError("Your session could not be loaded. Please sign in again.");
-            setLoading(false);
-          }
-        });
-      const { data } = client.auth.onAuthStateChange((event, next) => {
-        authEventSeen = true;
-        if (event === "PASSWORD_RECOVERY") setRecovering(true);
+      const apply = (next: Session | null) => {
+        initialized = true;
         if (!next) clearAccountCache();
-        if (alive) {
-          setSession(next);
-          setLoading(false);
-        }
+        setSession(next);
+        setLoading(false);
+      };
+      // Startup, restored pages and auth notifications share a single order.
+      // An old snapshot must not revive a signed-out or replaced account.
+      const read = (initial: boolean) => {
+        const token = ++revision;
+        void settleWithDeadline(client.auth.getSession(), 10000)
+          .then(({ data, error }) => {
+            if (!alive || token !== revision) return;
+            if (error) {
+              if (!initial) return;
+              setError("Your account session could not be loaded.");
+              apply(null);
+              return;
+            }
+            setError("");
+            apply(data.session);
+          })
+          .catch(() => {
+            if (initial && alive && token === revision) {
+              setError(
+                "Your session could not be loaded. Please sign in again.",
+              );
+              setLoading(false);
+            }
+          });
+      };
+      read(true);
+      const { data } = client.auth.onAuthStateChange((event, next) => {
+        if (!alive) return;
+        ++revision;
+        if (event === "PASSWORD_RECOVERY") setRecovering(true);
+        else if (!next) setRecovering(false);
+        setError("");
+        apply(next);
       });
+      const restored = (event: PageTransitionEvent) => {
+        if (event.persisted) read(!initialized);
+      };
+      window.addEventListener("pageshow", restored);
       return () => {
         alive = false;
+        window.removeEventListener("pageshow", restored);
         data.subscription.unsubscribe();
       };
     } catch (e) {
@@ -120,29 +144,6 @@ export function ProductSession({
       setLoading(false);
     }
   }, [demo, router]);
-  useEffect(() => {
-    if (demo) return;
-    let active = true;
-    const restored = (event: PageTransitionEvent) => {
-      if (!event.persisted) return;
-      // Resume without discarding the mounted shell or replaying launch screens.
-      void settleWithDeadline(authClient().auth.getSession(), 10000)
-        .then(({ data, error }) => {
-          if (active && !error) {
-            if (!data.session) clearAccountCache();
-            setSession(data.session);
-          }
-        })
-        .catch(() => {
-          /* A transient outage must not force a sign-out. */
-        });
-    };
-    window.addEventListener("pageshow", restored);
-    return () => {
-      active = false;
-      window.removeEventListener("pageshow", restored);
-    };
-  }, [demo]);
   // A session can also change in another tab or expire without a sign-out click.
   const activeOwner = session?.user.id;
   useEffect(() => {
@@ -250,23 +251,30 @@ function StoreProvider({
     [reduceMotion, setReduceMotionState] = useState(false),
     [preferencesReady, setPreferencesReady] = useState(false);
   const alive = useRef(true);
+  const workspaceRead = useRef(0);
   const reloadWorkspace = useCallback(async () => {
     if (demo) return;
+    const read = ++workspaceRead.current;
     setWorkspaceError("");
     try {
-      const value = await api<Workspace>("workspace");
-      if (alive.current) {
+      const value = await api<Workspace>(
+        "workspace",
+        undefined,
+        undefined,
+        owner,
+      );
+      if (alive.current && read === workspaceRead.current) {
         cache.set("workspace", { at: Date.now(), value });
         setWorkspace(value);
         setWorkspaceError("");
       }
     } catch (e) {
-      if (alive.current)
+      if (alive.current && read === workspaceRead.current)
         setWorkspaceError(
           e instanceof Error ? e.message : "Saved investments unavailable",
         );
     }
-  }, [demo, cache]);
+  }, [demo, cache, owner]);
   useEffect(() => {
     alive.current = true;
     void reloadWorkspace();
@@ -345,10 +353,10 @@ function StoreProvider({
         throw Error(
           "This design preview is read-only. Your account is unchanged.",
         );
-      await api("workspace", body);
-      await reloadWorkspace();
+      await api("workspace", body, undefined, owner);
+      if (alive.current) await reloadWorkspace();
     },
-    [demo, reloadWorkspace],
+    [demo, owner, reloadWorkspace],
   );
   const value = useMemo(
     () => ({
@@ -396,7 +404,7 @@ export function useResource<T>(
   ttl = 60_000,
   deferFirstRead = false,
 ) {
-  const { cache, demo } = useProduct(),
+  const { cache, demo, owner } = useProduct(),
     [revision, setRevision] = useState(0),
     [state, setState] = useState<{
       key: string | null;
@@ -433,7 +441,9 @@ export function useResource<T>(
       loading: true,
       error: "",
     }));
-    readResource<T>(cache, key, ttl, () => api<T>(key))
+    readResource<T>(cache, key, ttl, () =>
+      api<T>(key, undefined, undefined, owner),
+    )
       .then((data) => {
         if (!active) return;
         setState({ key, data, loading: false, error: "" });
@@ -449,7 +459,7 @@ export function useResource<T>(
     return () => {
       active = false;
     };
-  }, [key, cache, demo, revision, ttl, deferFirstRead]);
+  }, [key, cache, demo, owner, revision, ttl, deferFirstRead]);
   const refresh = useCallback(() => {
     if (key) invalidateResource(cache, key);
     setRevision((r) => r + 1);

@@ -1,3 +1,4 @@
+import { reconcileFiledEps, type FiledEps } from "./filing-eps.ts";
 import type { Research, TrailingEps } from "./types.ts";
 import type { SentiSenseResult } from "./sentisense-api.ts";
 import { sameProviderSymbol, US_EXCHANGES } from "./provider-symbol.ts";
@@ -278,11 +279,15 @@ export function withSentiSenseEPS(
   };
   if (value.ntm) trailingEps.ntm = value.ntm;
   else delete trailingEps.ntm;
-  return { ...r, evidence: { ...r.evidence, trailingEps } };
+  const next = { ...r, evidence: { ...r.evidence, trailingEps } };
+  delete next.evidence.filedEps;
+  const quarter = reconcileFiledEps(next, statements ? input : quarters);
+  return withEarningsChecks(next, quarter);
 }
 
 // Preserve the shared rate limiter, retry/cooldown and in-flight cache. Only
-// materially different readings spend an extra request for quarterly rows.
+// material TTM conflicts or a recent earnings report need quarterly detail.
+// No second read for firms without an eligible provider report or TTM conflict.
 export async function readSentiSenseEPS(
   r: Research,
   read: (
@@ -308,14 +313,133 @@ export async function readSentiSenseEPS(
       current,
     );
     if (!value) return null;
-    const quarters = value.material
-      ? await Promise.race([
-          read(r.company.symbol, "fundamentalsQuarterly").catch(() => null),
-          timeout,
-        ])
-      : null;
+    const needsQuarter =
+      !r.company.foreignListing &&
+      !!r.evidence?.earnings?.some(
+        (x) =>
+          finite(x.actual) &&
+          isoDate(x.date) &&
+          x.date <= new Date(clock()).toISOString().slice(0, 10) &&
+          (x.period === value.end ||
+            x.period === r.evidence?.trailingEps?.eodhdPeriodEnd),
+      );
+    const quarters =
+      value.material || needsQuarter
+        ? await Promise.race([
+            read(r.company.symbol, "fundamentalsQuarterly").catch(() => null),
+            timeout,
+          ])
+        : null;
     return { current, quarters };
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Keep quarterly GAAP, provider earnings history and forecasts separate.
+// An estimate outside the same-period trend range can reflect a basis
+// difference or revision. Neither warrants a beat/miss comparison.
+export function withEarningsChecks(
+  r: Research,
+  filedEps: FiledEps | undefined = r.evidence?.filedEps,
+): Research {
+  const ev = r.evidence;
+  if (!ev || ev.source !== "EODHD" || !Array.isArray(ev.earnings)) return r;
+  const now = Date.parse(r.retrievedAt);
+  if (!finite(now)) return r;
+  const dayKey = r.retrievedAt.slice(0, 10);
+  const reported = ev.earnings.filter(
+    (x) =>
+      isoDate(x.date) &&
+      x.date <= dayKey &&
+      isoDate(x.period) &&
+      x.period <= dayKey &&
+      finite(x.actual),
+  );
+  const q =
+    filedEps ?? (Array.isArray(r.facts) ? reconcileFiledEps(r) : undefined);
+  if (!ev.earnings.length && !q && !ev.filedEps) return r;
+  const currency = r.quote.currency;
+  const inCurrency = (x: (typeof reported)[number]) =>
+    (x.currency ?? ev.reportingCurrency) === currency;
+  const same = reported.filter(
+    (x) =>
+      q &&
+      inCurrency(x) &&
+      currency === q.currency &&
+      (x.period === q.period ||
+        (ev.trailingEps?.periodEnd === q.period &&
+          x.period === ev.trailingEps.eodhdPeriodEnd &&
+          Math.abs(Date.parse(x.period) - Date.parse(q.period)) <= 14 * day)),
+  );
+  const earnings = ev.earnings.map((x) => {
+    const copy = { ...x };
+    delete copy.gaapDiluted;
+    delete copy.basisReview;
+    if (!finite(x.actual)) return { ...copy, surprise: null };
+    const duplicate = reported.some(
+      (y) =>
+        y !== x &&
+        y.period === x.period &&
+        (x.actual !== y.actual ||
+          x.estimate !== y.estimate ||
+          x.date !== y.date),
+    );
+    const valid =
+      reported.includes(x) &&
+      inCurrency(x) &&
+      (!ev.lastSplitDate ||
+        ev.lastSplitDate > dayKey ||
+        ev.lastSplitDate <= x.period);
+    let review = !valid || duplicate || x.date <= x.period;
+    if (q && valid && same.includes(x)) {
+      if (
+        same.length !== 1 ||
+        x.date < q.period ||
+        (ev.lastSplitDate &&
+          ev.lastSplitDate > q.period &&
+          ev.lastSplitDate <= dayKey)
+      )
+        review = true;
+      else {
+        copy.gaapDiluted = q.value;
+        if (Math.abs(x.actual - q.value) > 0.00500001) review = true;
+      }
+    }
+    const trends = (ev.estimates ?? []).filter(
+      (t) =>
+        t.date === x.period &&
+        /^quarterly$/i.test(t.frequency) &&
+        t.currency === currency,
+    );
+    if (trends.length > 1) review = true;
+    if (trends.length === 1 && finite(x.estimate)) {
+      const { epsLow: lo, epsHigh: hi, eps } = trends[0];
+      if (
+        finite(lo) &&
+        finite(hi) &&
+        finite(eps) &&
+        (lo > eps ||
+          hi < eps ||
+          x.estimate < lo - 0.00500001 ||
+          x.estimate > hi + 0.00500001)
+      )
+        review = true;
+    }
+    if (review) {
+      copy.basisReview = true;
+      copy.surprise = null;
+    } else {
+      const pct =
+        finite(x.estimate) && x.estimate !== 0
+          ? (100 * (x.actual - x.estimate)) / Math.abs(x.estimate)
+          : null;
+      copy.surprise = finite(pct) ? pct : null;
+    }
+    return copy;
+  });
+  const evidence = { ...ev, earnings };
+  if (q) evidence.filedEps = q;
+  else delete evidence.filedEps;
+  return { ...r, evidence };
 }

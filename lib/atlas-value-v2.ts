@@ -1,7 +1,7 @@
 import { outsideAtlasRange } from "./atlas-publication.ts";
 import { evidenceMemo } from "./evidence-memo.ts";
 import type { Research, FinancialPeriod } from "./types";
-import { latestFinancialEvidence } from "./analysis.ts";
+import { annualRows, latestFinancialEvidence } from "./analysis.ts";
 import { metricEvidence } from "./research-integrity.ts";
 import { reportedCashPerShare } from "./research-summary.ts";
 import {
@@ -17,6 +17,7 @@ type Triple = [number, number, number];
 type Method = {
   name: string;
   values: Triple;
+  discountTest?: Triple;
   inputs: string;
   basis: "present-value";
 };
@@ -91,6 +92,166 @@ function ordered(values: number[]): values is Triple {
   );
 }
 
+// A fixed bound on cash flow's influence preserves monotonicity. At the old
+// 1/2.5 threshold, equal weights already moved the base down by 30%. Apply
+// the same maximum movement in either direction. Nothing uses today's quote.
+export function blendedPresentValue(earnings: number, cash: number) {
+  if (!positive(earnings) || !positive(cash)) return NaN;
+  const effectiveCash = clamp(cash, 0.4 * earnings, 1.6 * earnings);
+  const sum = earnings + effectiveCash;
+  return finite(sum) ? sum / 2 : earnings / 2 + effectiveCash / 2;
+}
+function combineMethods(
+  methods: (Pick<Method, "values"> & { name?: string })[],
+  amounts: number[],
+) {
+  const e = methods.findIndex((m) => m.name === "Earnings model");
+  const c = methods.findIndex((m) => m.name === "Cash-flow proxy");
+  return methods.length === 2 && e >= 0 && c >= 0
+    ? blendedPresentValue(amounts[e], amounts[c])
+    : amounts.reduce((sum, v) => sum + v, 0) / amounts.length;
+}
+
+// Compare forecasts with forecasts, never classify an earnings miss as
+// incompatible data. A discrepancy can also reflect estimate revision timing.
+export function earningsBasisCheck(r: Research, period: string, day: string) {
+  const ev = r.evidence;
+  const currency = r.quote.currency;
+  if (
+    ev?.source !== "EODHD" ||
+    !realDay(period) ||
+    !realDay(day) ||
+    period >= day
+  )
+    return null;
+  const stamp = Date.parse(
+    ev.estimateObservation?.observedAt ?? ev.updatedAt ?? "",
+  );
+  const now = Date.parse(r.priceObservedAt ?? r.retrievedAt);
+  if (
+    !finite(now) ||
+    !finite(stamp) ||
+    stamp > now ||
+    now - stamp > 120 * 86400000 ||
+    ev.estimateObservation?.source === "SentiSense analyst estimates"
+  )
+    return null;
+  const rows = (ev.earnings ?? []).filter(
+    (x) =>
+      x.period <= period &&
+      finite(x.actual) &&
+      (x.currency ?? ev.reportingCurrency) === currency &&
+      earningsAvailability(r, x, day) &&
+      (!ev.lastSplitDate ||
+        ev.lastSplitDate > day ||
+        x.period >= ev.lastSplitDate),
+  );
+  const periods = [...new Set(rows.map((x) => x.period))].sort().slice(-4);
+  if (
+    periods.length !== 4 ||
+    periods.at(-1) !== period ||
+    periods.some((p, i) => {
+      if (!i) return false;
+      const delta = (Date.parse(p) - Date.parse(periods[i - 1])) / 86400000;
+      return delta < 65 || delta > 115;
+    })
+  )
+    return null;
+  let compared = 0,
+    outside = 0,
+    alignedMisses = 0;
+  for (const p of periods) {
+    const history = rows.filter((y) => y.period === p);
+    const trends = (ev.estimates ?? []).filter(
+      (y) =>
+        y.date === p &&
+        /^quarterly$/i.test(y.frequency) &&
+        y.currency === currency,
+    );
+    if (history.length !== 1 || trends.length !== 1) continue;
+    const { estimate, actual } = history[0];
+    const { epsLow: low, epsHigh: high, eps } = trends[0];
+    if (
+      !finite(actual) ||
+      !finite(estimate) ||
+      !finite(low) ||
+      !finite(high) ||
+      !finite(eps) ||
+      low > eps ||
+      eps > high
+    )
+      continue;
+    compared++;
+    // Allow half a cent of rounding between the two estimate feeds.
+    const below = estimate < low - 0.00500001,
+      above = estimate > high + 0.00500001;
+    if (below || above) {
+      outside++;
+      if (
+        (below && actual < low - 0.00500001) ||
+        (above && actual > high + 0.00500001)
+      )
+        alignedMisses++;
+    }
+  }
+  return { compared, outside, review: outside >= 2 || alignedMisses > 0 };
+}
+
+// Optimistic multiple at the forecast fiscal end for uncertain EPS bases.
+// A unit of EPS is treated as wholly distributable even during growth. Five
+// years at an upper sales path then five years fading to stable growth.
+// It is a plausibility check, not another independent model or a price cap.
+export function earningsSupport(recent: number, upper: number) {
+  if (!finite(recent) || !finite(upper) || recent <= -1 || upper <= -1)
+    return null;
+  const terminal = 0.03,
+    rate = 0.09;
+  const growth = clamp(Math.max(recent, upper), terminal, 0.25);
+  let cash = 1,
+    pv = 0;
+  for (let year = 1; year <= 10; year++) {
+    const g = growth + ((terminal - growth) * Math.max(0, year - 5)) / 5;
+    cash *= (1 + g) / (1 + rate);
+    pv += cash;
+  }
+  return { growth, multiple: pv + (cash * (1 + terminal)) / (rate - terminal) };
+}
+
+/** Reprice the same base assumptions at 9%, 10% and 11%. The band is
+ * ordered by increasing discount rate. No case or market price is a target. */
+export function rateSensitivity(
+  methods: (Pick<Method, "discountTest" | "values"> & { name?: string })[],
+  price: number | null,
+) {
+  if (
+    !methods.length ||
+    !methods.every(
+      (m) =>
+        m.discountTest &&
+        m.discountTest[1] === m.values[1] &&
+        ordered([...m.discountTest].reverse()),
+    )
+  )
+    return;
+  const [at9, at10, at11] = [0, 1, 2].map((i) =>
+    combineMethods(
+      methods,
+      methods.map((m) => m.discountTest![i]),
+    ),
+  );
+  if (!ordered([at11, at10, at9])) return;
+  const changesSide =
+    positive(price) && at11 <= price && price <= at9 && at9 > at11;
+  const fragile =
+    changesSide &&
+    positive(price) &&
+    (at10 / price > 1.1 || at10 / price < 0.9);
+  return { at9, at10, at11, changesSide, fragile };
+}
+function multipleTest(future: number, years: number, base: number): Triple {
+  return [future / 1.09 ** years, base, future / 1.11 ** years];
+}
+
 /** Explicit cash-to-equity present value. Percentages are decimal fractions.
  * Starting cash is reported trailing cash after capital expenditure, not a target-derived input.
  * Future share dilution is applied once, to company cash flows per existing share.
@@ -102,6 +263,7 @@ export function atlasDiscountedCashValue(
   terminalGrowth: number,
   dilution: number,
   firstYearGrowth = initialGrowth,
+  matureMarginRatio = 1,
 ): number | null {
   if (
     ![
@@ -111,8 +273,10 @@ export function atlasDiscountedCashValue(
       terminalGrowth,
       dilution,
       firstYearGrowth,
+      matureMarginRatio,
     ].every(finite) ||
     cashPerShare <= 0 ||
+    matureMarginRatio <= 0 ||
     firstYearGrowth <= -1 ||
     initialGrowth <= -1 ||
     terminalGrowth <= -1 ||
@@ -129,12 +293,20 @@ export function atlasDiscountedCashValue(
         ? firstYearGrowth
         : initialGrowth + ((terminalGrowth - initialGrowth) * (year - 1)) / 9;
     cash *= (1 + growth) / (1 + dilution);
-    present += cash / (1 + discount) ** year;
+    // Cash is still expressed at the starting margin. Apply the annual
+    // level once, without compounding margin changes into sales growth.
+    const shareOfFade = (year - 1) / 9;
+    present +=
+      (cash * (1 + shareOfFade * (matureMarginRatio - 1))) /
+      (1 + discount) ** year;
   }
   const g = (1 + terminalGrowth) / (1 + dilution) - 1;
   if (discount <= g) return null;
   const value =
-    present + (cash * (1 + g)) / (discount - g) / (1 + discount) ** 10;
+    present +
+    (cash * matureMarginRatio * (1 + g)) /
+      (discount - g) /
+      (1 + discount) ** 10;
   return positive(value) ? value : null;
 }
 
@@ -147,6 +319,42 @@ function comparableEarnings(p: FinancialPeriod) {
   return finite(p.netIncome) && positive(p.weightedShares)
     ? p.netIncome / p.weightedShares
     : null;
+}
+
+const realDay = (s: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+  finite(Date.parse(s)) &&
+  new Date(s).toISOString().slice(0, 10) === s;
+
+// Some feeds use the period end as a placeholder for the release date.
+// A later issuer-matched filing can establish availability. Never backdate.
+export function earningsAvailability(
+  r: Research,
+  row: { period: string; date: string },
+  day: string,
+) {
+  if (!realDay(row.period) || !realDay(row.date) || row.date >= day)
+    return null;
+  if (row.date > row.period) return row.date;
+  if (Date.parse(row.period) - Date.parse(row.date) > 7 * 86400000) return null;
+  return (
+    r.facts
+      ?.filter(
+        (f) =>
+          f.scope === "quarterly" &&
+          f.end === row.period &&
+          f.currency === r.quote.currency &&
+          f.id.startsWith(
+            "eodhd:" + r.company.symbol + ":Income_Statement:quarterly:",
+          ) &&
+          realDay(f.filed) &&
+          f.filed > row.period &&
+          f.filed < day,
+      )
+      .map((f) => f.filed)
+      .sort()
+      .at(-1) ?? null
+  );
 }
 
 /** Historical multiple observations use prices AFTER the statement was filed,
@@ -257,43 +465,15 @@ export function historicalProviderEarningsMultiples(
   >();
   const conflicted = new Set<string>();
   for (const raw of r.evidence?.earnings ?? []) {
-    let row = raw;
-    // A reporting week can end before a provider's standardized month end.
-    // Only an actual, same-period filing can establish later availability.
-    // Do not move prices earlier, change EPS or infer a filing by adding days.
+    const date = earningsAvailability(r, raw, day);
     if (
-      raw.period > raw.date &&
-      Date.parse(raw.period) - Date.parse(raw.date) <= 7 * 86400000
-    ) {
-      const filing = r.facts
-        ?.filter(
-          (f) =>
-            f.scope === "quarterly" &&
-            f.end === raw.period &&
-            f.currency === r.quote.currency &&
-            f.id.startsWith(
-              "eodhd:" + r.company.symbol + ":Income_Statement:quarterly:",
-            ) &&
-            f.filed >= raw.period &&
-            f.filed < day &&
-            Number.isFinite(Date.parse(f.filed)),
-        )
-        .map((f) => f.filed)
-        .sort()
-        .at(-1);
-      if (filing) row = { ...raw, date: filing };
-    }
-    if (
-      !row.period ||
-      row.period > row.date ||
-      row.date >= day ||
-      (split && row.period < split && split <= day) ||
-      (row.currency ?? r.evidence?.reportingCurrency) !== r.quote.currency ||
-      !finite(row.actual) ||
-      !Number.isFinite(Date.parse(row.period)) ||
-      !Number.isFinite(Date.parse(row.date))
+      !date ||
+      (split && raw.period < split && split <= day) ||
+      (raw.currency ?? r.evidence?.reportingCurrency) !== r.quote.currency ||
+      !finite(raw.actual)
     )
       continue;
+    const row = { ...raw, date };
     const previous = unique.get(row.period);
     if (previous && previous.actual !== row.actual) conflicted.add(row.period);
     // A revised report date cannot be treated as known at an earlier close.
@@ -312,7 +492,11 @@ export function historicalProviderEarningsMultiples(
   for (let i = 3; i < rows.length; i++) {
     const window = rows.slice(i - 3, i + 1),
       last = window[3];
+    const span =
+      (Date.parse(last.period) - Date.parse(window[0].period)) / 86400000;
     if (
+      span < 240 ||
+      span > 300 ||
       window.some(
         (x, j) =>
           j > 0 &&
@@ -321,8 +505,11 @@ export function historicalProviderEarningsMultiples(
             Date.parse(x.period) - Date.parse(window[j - 1].period) >
               115 * 86400000),
       )
-    )
+    ) {
+      // A missing or conflicting quarter breaks continuity just like a loss.
+      out.length = 0;
       continue;
+    }
     const eps = window.reduce((n, x) => n + x.actual!, 0);
     if (!positive(eps)) {
       // A negative trailing year breaks the positive P/E sample. The old
@@ -360,6 +547,26 @@ export function historicalProviderEarningsMultiples(
   return out.slice(-16);
 }
 
+// Keep historical regime shifts independent of forecast revisions. Between
+// 1.25x and 2x, interpolate the log adjustment, not the exponent. That keeps
+// forecast × fitted multiple increasing even when latest EPS is far from the
+// median. Above 2x use the geometric midpoint, symmetrically for declines.
+function forecastNormalization(
+  forecast: number,
+  latest: number,
+  median: number,
+) {
+  const regime = Math.max(latest / median, median / latest);
+  const historical = 0.5 * clamp((regime - 1.25) / 0.75, 0, 1);
+  const distance = Math.abs(Math.log(forecast / latest));
+  const start = Math.log(1.25);
+  const end = Math.log(2);
+  if (distance <= start) return historical;
+  if (distance >= end) return 0.5;
+  const adjustment = (0.5 * end * (distance - start)) / (end - start);
+  return Math.max(historical, adjustment / distance);
+}
+
 // Input rows run from oldest to newest. Normalize EPS and multiple as a
 // pair, so a trough multiple isn't blindly applied to peak projected EPS.
 // No current quote, analyst price target, ticker or direction enters the fit.
@@ -381,16 +588,15 @@ export function cycleAdjustedMultiples(
     0.5,
   );
   const shift = Math.max(forecast / median, median / forecast);
-  const normalization = 0.5 * clamp((shift - 1.25) / 0.75, 0, 1);
   // Separate the earnings level already reported from the forecast change.
   // Pair historical multiples with a geometric blend of the contemporaneous
   // and latest denominator. A single low EPS cannot dominate through a huge P/E.
   const latest = rows.at(-1)!.eps;
+  const normalization = forecastNormalization(forecast, latest, median);
+  // The forecast adjustment is common to all observations. Apply it once,
+  // after fitting, so revisions cannot change outliers or historical weights.
   const logs = rows.map(
-    (x) =>
-      Math.log(x.multiple) +
-      0.5 * Math.log(x.eps / latest) +
-      normalization * Math.log(latest / forecast),
+    (x) => Math.log(x.multiple) + 0.5 * Math.log(x.eps / latest),
   );
   if (!logs.every(Number.isFinite)) return null;
   const recent = logs.slice(-8);
@@ -418,7 +624,16 @@ export function cycleAdjustedMultiples(
       ? (persistenceLimit * radius) /
         Math.max(radius, Math.abs(logs.at(-1)! - pivot))
       : 0;
-  const center = historical + persistence * (robust.at(-1)! - historical);
+  const center =
+    historical +
+    persistence * (robust.at(-1)! - historical) +
+    normalization * Math.log(latest / forecast);
+  // Distinguish historical depth from concentration after persistence.
+  const finalWeights = weights.map(
+    (w, i) =>
+      ((1 - persistence) * w) / sum +
+      (i === weights.length - 1 ? persistence : 0),
+  );
   const clipped = robust.filter((v, i) => v !== logs[i]).length;
   const latestOutlier = robust.at(-1) !== logs.at(-1);
   const pe = [-1, 0, 1].map((sign) => Math.exp(center + sign * sigma));
@@ -432,11 +647,28 @@ export function cycleAdjustedMultiples(
     shift,
     sigma,
     effectiveSampleSize: sum ** 2 / weights.reduce((s, w) => s + w * w, 0),
+    finalEffectiveSampleSize: 1 / finalWeights.reduce((s, w) => s + w * w, 0),
+    latestWeight: finalWeights.at(-1)!,
   };
 }
 type Forecast = ReturnType<typeof annualForecastIntegrity>["rows"][number];
 // Same-listing price/sales is a relative scenario. Restrict to operating
 // companies with dated, matching period-end shares and four-quarter sales.
+// Discount on the same calendar basis as the displayed daily reference.
+// Keep the actual observation time for reporting availability and stale data.
+export function valuationDay(asOf: string | undefined, now: number) {
+  const day = asOf?.slice(0, 10);
+  return day && realDay(day) && Date.parse(day) <= now
+    ? Date.parse(day)
+    : Math.floor(now / 86400000) * 86400000;
+}
+export function methodsDisagree(cash: number, earnings: number) {
+  return (
+    positive(cash) &&
+    positive(earnings) &&
+    Math.max(cash, earnings) > 1.6 * Math.min(cash, earnings)
+  );
+}
 export function salesScenario(
   r: Research,
   forecast: Forecast,
@@ -444,8 +676,10 @@ export function salesScenario(
   day: string,
   split: string | null,
   now: number,
+  discountFrom = now,
 ): Method | null {
-  const years = (Date.parse(forecast.date) - now) / (365.25 * 86400000);
+  const years =
+    (Date.parse(forecast.date) - discountFrom) / (365.25 * 86400000);
   const { revenueLow: lo, revenue: mid, revenueHigh: hi } = forecast;
   if (
     r.evidence?.source !== "EODHD" ||
@@ -570,7 +804,12 @@ export function salesScenario(
     )
   )
     return null;
-  const sharesAtEnd = last.shares * (1 + dilution) ** years;
+  // The share count is a period-end observation. Advancing the valuation
+  // clock alone must not erase dilution between that date and today.
+  const shareYears =
+    (Date.parse(forecast.date) - Date.parse(last.end)) / (365.25 * 86400000);
+  if (!positive(shareYears)) return null;
+  const sharesAtEnd = last.shares * (1 + dilution) ** shareYears;
   const forecastSales = mid / sharesAtEnd;
   if (forecastSales > last.eps * 2 || forecastSales < last.eps * 0.5)
     return null;
@@ -584,8 +823,9 @@ export function salesScenario(
   return {
     name: "Sales model",
     values,
+    discountTest: multipleTest(forecastSales * fit.pe[1], years, values[1]),
     basis: "present-value",
-    inputs: `FY ending ${forecast.date} · Low, mean and high revenue per projected share $${[lo, mid, hi].map((v) => (v / sharesAtEnd).toFixed(2)).join(" / $")}. ${rows.length} post-filing price/sales observations (${rows[0].date} to ${last.date}). Modeled P/S ${fit.pe.map((v) => v.toFixed(2)).join(" / ")}×. Quarterly balance-sheet share basis. Robust geometric fit, 1.5-report half-life, ${fit.clipped} outliers limited. Annual share growth ${(100 * dilution).toFixed(1)}%. Discount rates 13% / 10% / 9%. Relative sales sensitivity excludes a financing forecast.`,
+    inputs: `FY ending ${forecast.date} · Low, mean and high revenue per projected share $${[lo, mid, hi].map((v) => (v / sharesAtEnd).toFixed(2)).join(" / $")}. ${rows.length} post-filing price/sales observations (${rows[0].date} to ${last.date}). Modeled P/S ${fit.pe.map((v) => v.toFixed(2)).join(" / ")}×. Quarterly balance-sheet share basis. Robust geometric fit, 1.5-report half-life, ${fit.clipped} outliers limited. Annual share growth ${(100 * dilution).toFixed(1)}% from ${last.end} to ${forecast.date}${prior ? "" : " (flat assumption without a prior-year comparison)"}. Discount rates 13% / 10% / 9%. Relative sales sensitivity excludes a financing forecast.`,
   };
 }
 
@@ -624,6 +864,8 @@ export function forwardSalesGrowth(r: Research, currency: string, now: number) {
   );
   const usable = (x: Forecast | undefined) =>
     x &&
+    (!/^FY\d{4}$/i.test(x.period) ||
+      Math.abs(Number(x.period.slice(2)) - Number(x.date.slice(0, 4))) <= 1) &&
     positive(x.revenue) &&
     Number.isInteger(x.revenueAnalysts) &&
     (x.revenueAnalysts ?? 0) >= 3 &&
@@ -642,7 +884,383 @@ export function forwardSalesGrowth(r: Research, currency: string, now: number) {
   const days = (Date.parse(b.date) - Date.parse(a.date)) / 86400000;
   if (days < 330 || days > 400) return null;
   const rate = b.revenue / a.revenue - 1;
-  return finite(rate) ? { rate, start: a.date, end: b.date } : null;
+  // Upper envelope, not a probability bound. Use all four endpoints or none.
+  const upper =
+    positive(a.revenueLow) &&
+    positive(a.revenueHigh) &&
+    positive(b.revenueLow) &&
+    positive(b.revenueHigh)
+      ? b.revenueHigh / a.revenueLow - 1
+      : null;
+  return finite(rate)
+    ? { rate, start: a.date, end: b.date, upper: finite(upper) ? upper : null }
+    : null;
+}
+
+/** Fiscal quarters do not always end on the calendar date carried by the
+ * provider's weighted-share series. Use two dated quarterly balance sheets
+ * only as a dilution proxy. Never mix them with average shares or infer EPS. */
+function fiscalShareDilution(
+  r: Research,
+  current: FinancialPeriod,
+  prior: FinancialPeriod | null | undefined,
+  now: number,
+  split: string | null,
+) {
+  if (
+    !prior ||
+    r.evidence?.source !== "EODHD" ||
+    r.company.foreignListing ||
+    current.basis !== "Provider" ||
+    prior.basis !== current.basis ||
+    prior.currency !== current.currency ||
+    (split && prior.end < split)
+  )
+    return null;
+  const span = (Date.parse(current.end) - Date.parse(prior.end)) / 86400000;
+  const age = (now - Date.parse(current.end)) / 86400000;
+  if (!(span >= 330 && span <= 400 && age >= 0 && age <= 180)) return null;
+  const count = (end: string) => {
+    const values = new Set<number>();
+    for (const fact of r.facts) {
+      if (
+        fact.metric !== "shares" ||
+        fact.end !== end ||
+        fact.scope !== "instant" ||
+        fact.unit !== "shares" ||
+        fact.currency != null ||
+        fact.basis !== current.basis ||
+        !fact.id?.includes(":Balance_Sheet:quarterly:") ||
+        !Number.isSafeInteger(fact.value) ||
+        fact.value <= 0
+      )
+        continue;
+      const filed = Date.parse(fact.filed);
+      if (filed >= Date.parse(end) && filed <= now) values.add(fact.value);
+    }
+    return values.size === 1 ? values.values().next().value : null;
+  };
+  const latest = count(current.end);
+  const previous = count(prior.end);
+  return positive(latest) && positive(previous)
+    ? Math.max(0, latest / previous - 1)
+    : null;
+}
+
+// A separate downside check. Include loss years and require contiguous,
+// non-overlapping, already filed annual accounts on the same monetary basis.
+function fiscalCashMargins(
+  periods: FinancialPeriod[],
+  current: FinancialPeriod,
+  day: string,
+) {
+  let next = current.start;
+  const margins: number[] = [];
+  const history = periods
+    .filter((x) => x.end < current.start)
+    .sort((a, b) => b.end.localeCompare(a.end));
+  for (const x of history) {
+    if (margins.length === 5) break;
+    const gap = (Date.parse(next) - Date.parse(x.end)) / 86400000;
+    const length = (Date.parse(x.end) - Date.parse(x.start)) / 86400000 + 1;
+    if (
+      x.currency !== current.currency ||
+      x.basis !== current.basis ||
+      !realDay(x.filed) ||
+      !realDay(x.end) ||
+      !realDay(x.start) ||
+      x.filed < x.end ||
+      x.filed > day ||
+      !(gap >= 1 && gap <= (margins.length ? 35 : 366)) ||
+      !(length >= 330 && length <= 400) ||
+      !positive(x.revenue) ||
+      !finite(x.fcf) ||
+      !finite(x.fcf / x.revenue)
+    )
+      return null;
+    margins.push(x.fcf / x.revenue);
+    next = x.start;
+  }
+  if (margins.length < 3) return null;
+  return margins;
+}
+export function precedingCashMargin(
+  periods: FinancialPeriod[],
+  current: FinancialPeriod,
+  day: string,
+) {
+  const margins = fiscalCashMargins(periods, current, day);
+  return margins
+    ? { median: quantile(margins, 0.5), years: margins.length }
+    : null;
+}
+// Avoid carrying an extreme trailing margin into perpetuity. Only use a
+// continuous range of positive, like-for-like earlier fiscal years. There
+// is no assumption of a recovery if earlier cash flows included losses.
+export function matureCashMargin(
+  periods: FinancialPeriod[],
+  current: FinancialPeriod,
+  day: string,
+) {
+  if (!positive(current.revenue) || !positive(current.fcf)) return null;
+  const margins = fiscalCashMargins(periods, current, day);
+  if (!margins?.every(positive)) return null;
+  const margin = current.fcf / current.revenue;
+  if (!finite(current.capex) || current.capex < 0) return null;
+  const capital = periods
+    .filter((x) => x.end < current.start)
+    .sort((a, b) => b.end.localeCompare(a.end))
+    .slice(0, margins.length)
+    .map((x) =>
+      positive(x.revenue) && finite(x.capex) && x.capex >= 0
+        ? x.capex / x.revenue
+        : NaN,
+    );
+  if (!capital.every(finite)) return null;
+  // Only normalize the part explained by investment intensity outside
+  // its observed range. Never mechanically reverse operating gains/losses.
+  const intensity = current.capex / current.revenue;
+  // Shifts within ordinary year-to-year variation are weak evidence for
+  // reversion. Require both a new extreme and a Tukey outlier. The excess
+  // is continuous at the boundary, so no sudden change in value occurs.
+  const low = quantile(capital, 0.25),
+    high = quantile(capital, 0.75);
+  const extension = 1.5 * (high - low);
+  const lower = Math.min(...capital, low - extension),
+    upper = Math.max(...capital, high + extension);
+  const excess = intensity - clamp(intensity, lower, upper);
+  const toward = clamp(
+    margin,
+    quantile(margins, 0.25),
+    quantile(margins, 0.75),
+  );
+  const target = clamp(
+    margin + excess,
+    Math.min(margin, toward),
+    Math.max(margin, toward),
+  );
+  const ratio = target / margin;
+  if (!positive(ratio) || Math.abs(ratio - 1) < 1e-10) return null;
+  return { ratio, target, margin, years: margins.length };
+}
+
+// For a questionable P/E history use the central sales path for the base
+// payout ceiling. Upper sales and optimistic rates belong in sensitivity.
+export function basePayoutMultiple(sales: number, discount = 0.1) {
+  if (!finite(sales) || sales <= -1) return null;
+  const growth = clamp(sales, 0, 0.25);
+  const multiple = atlasDiscountedCashValue(1, growth, discount, 0.025, 0);
+  return positive(multiple) ? { growth, multiple } : null;
+}
+
+// The optimistic payout boundary is allowed on up to the same 1.5×
+// earnings step as the existing stress case. Above that, a central path
+// can support more value. With other evidence fixed the future dollar cap
+// is max(central × forecast, optimistic × min(forecast,1.5 × trailing)),
+// capped by the old optimistic boundary. No cliff for an EPS revision.
+export function guardedPayoutMultiple(
+  upper: number,
+  sales: number,
+  latest: number,
+  forecast: number,
+  lossWithoutCash: boolean,
+  positiveBasis: boolean,
+  rate = 0.1,
+) {
+  if (![upper, latest, forecast].every(positive)) return null;
+  const core = basePayoutMultiple(sales, rate);
+  if (!core) return null;
+  const expansion = positiveBasis && forecast > 1.5 * latest;
+  const mode = lossWithoutCash ? "recovery" : expansion ? "expansion" : "upper";
+  const multiple = Math.min(
+    upper,
+    lossWithoutCash
+      ? core.multiple
+      : expansion
+        ? Math.max(core.multiple, upper * ((1.5 * latest) / forecast))
+        : upper,
+  );
+  return { multiple, mode, growth: core.growth };
+}
+
+// Reverse calculations are price diagnostics only. The forward model and
+// decision thresholds must not read the solved growth or return on equity.
+type PriceExpectations = {
+  title: string;
+  at9: number;
+  at10: number;
+  at11: number;
+  explanation: string;
+  comparison?: string;
+};
+export function requiredCashGrowth(
+  price: number,
+  cash: number,
+  discount: number,
+  dilution: number,
+  marginRatio = 1,
+) {
+  if (
+    !positive(price) ||
+    !positive(cash) ||
+    !positive(discount) ||
+    discount <= 0.025 ||
+    !finite(dilution) ||
+    dilution < 0 ||
+    !positive(marginRatio)
+  )
+    return null;
+  // With a positive starting margin the present value strictly increases in
+  // growth. Bracket it before solving. Never report the nearest bound as a root.
+  const value = (g: number) =>
+    atlasDiscountedCashValue(
+      cash,
+      g,
+      discount,
+      0.025,
+      dilution,
+      g,
+      marginRatio,
+    );
+  let lo = -0.9,
+    hi = 1;
+  const lower = value(lo),
+    upper = value(hi);
+  if (!positive(lower) || !positive(upper) || price < lower || price > upper)
+    return null;
+  for (let step = 0; step < 48; step++) {
+    const mid = (lo + hi) / 2,
+      pv = value(mid);
+    if (!positive(pv)) return null;
+    if (pv < price) lo = mid;
+    else hi = mid;
+  }
+  const root = (lo + hi) / 2,
+    check = value(root);
+  return positive(check) && Math.abs(check / price - 1) < 1e-9 ? root : null;
+}
+export function impliedBookReturn(
+  price: number,
+  book: number,
+  rate: number,
+  growth = 0.025,
+) {
+  if (
+    !positive(price) ||
+    !positive(book) ||
+    !positive(rate) ||
+    !finite(growth) ||
+    growth < 0 ||
+    rate <= growth
+  )
+    return null;
+  const roe = growth + (price / book) * (rate - growth);
+  return positive(roe) && roe > growth ? roe : null;
+}
+function priceTest(
+  title: string,
+  solve: (r: number) => number | null,
+  explanation: string,
+  comparison?: string,
+) {
+  const at9 = solve(0.09),
+    at10 = solve(0.1),
+    at11 = solve(0.11);
+  if (
+    !finite(at9) ||
+    !finite(at10) ||
+    !finite(at11) ||
+    at9 > at10 ||
+    at10 > at11
+  )
+    return;
+  return {
+    title,
+    at9,
+    at10,
+    at11,
+    explanation,
+    ...(comparison ? { comparison } : {}),
+  };
+}
+export function newerReportingPeriod(
+  r: Research,
+  p: FinancialPeriod,
+  day: string,
+) {
+  if (!realDay(day) || !realDay(p.end)) return;
+  const cut = Math.min(Date.parse(day), Date.parse(r.retrievedAt.slice(0, 10)));
+  // Only compare dates when a currency field is missing. Never use such a
+  // report to value earnings. An upcoming or estimated release is not evidence.
+  const valid = (period: string, date: string) =>
+    realDay(period) &&
+    realDay(date) &&
+    Date.parse(period) - Date.parse(p.end) >= 65 * 86400000 &&
+    date >= period &&
+    Date.parse(date) <= cut;
+  const dates = [
+    ...(r.evidence?.earnings ?? [])
+      .filter((x) => finite(x.actual) && valid(x.period, x.date))
+      .map((x) => x.period),
+    ...r.facts
+      .filter(
+        (f) =>
+          f.metric === "revenue" &&
+          (f.scope === "quarterly" || f.scope === "annual") &&
+          finite(f.value) &&
+          valid(f.end, f.filed),
+      )
+      .map((f) => f.end),
+  ];
+  return dates.sort().at(-1);
+}
+// If shares are flat or falling, buybacks can mask compensation paid in
+// equity. Model equivalent cash pay instead, with no additional issuance.
+// This scenario is deliberately independent of the primary valuation.
+export function cashPayCheck(
+  cashValue: number,
+  earnings: number | null,
+  fcf: number,
+  sbc: number,
+  sales: number,
+  price: number,
+  netDilution: number,
+) {
+  if (
+    ![cashValue, fcf, sbc, sales, price].every(positive) ||
+    netDilution !== 0 ||
+    (earnings !== null && !positive(earnings))
+  )
+    return null;
+  if (sbc > sales)
+    return {
+      warn: true,
+      note: "Reported stock pay exceeds sales. Verify the units and reporting period before using the cash estimate.",
+    };
+  if (sbc >= fcf)
+    return {
+      warn: true,
+      note: "Cash after capital spending would be exhausted if employee stock awards were paid in cash. Check the cost of replacing those awards.",
+    };
+  const blend = (v: number) =>
+    earnings == null ? v : blendedPresentValue(earnings, v);
+  const base = blend(cashValue),
+    alternative = blend(cashValue * (1 - sbc / fcf));
+  if (!positive(base) || !positive(alternative)) return null;
+  const band = (v: number) => (v / price < 0.9 ? -1 : v / price > 1.1 ? 1 : 0);
+  const warn = band(base) !== band(alternative);
+  const note =
+    "With flat shares, replacing stock awards with cash at " +
+    ((100 * sbc) / fcf).toFixed(1) +
+    "% of free cash flow gives " +
+    alternative.toFixed(2) +
+    " per share versus " +
+    base.toFixed(2) +
+    " in the base case. " +
+    (warn
+      ? "This changes the valuation band."
+      : "The valuation band is unchanged.");
+  return { warn, note, alternative };
 }
 
 function computeAtlasV2(r: Research) {
@@ -664,6 +1282,7 @@ function computeAtlasV2(r: Research) {
       : null;
   const reference = closingReference ?? selectPriceReference(r, now);
   const price = reference?.price ?? null;
+  const discountFrom = valuationDay(reference?.asOf, now);
   const { latest: p, prior: q, rows } = latestFinancialEvidence(r);
   const coverage = modelCoverage(r.company.symbol, r.company.assetType, {
     description: r.evidence?.profile?.description ?? r.company.description,
@@ -675,11 +1294,21 @@ function computeAtlasV2(r: Research) {
     "insurance",
     "specialized-financial",
   ].includes(coverage.family);
+  const uncertainFamily = coverage.classificationSource === "fallback";
   const eligibleEarnings =
     coverage.family === "operating-company" || sectorEarnings;
   const methods: Method[] = [];
   const reasons: string[] = [];
+  let expectations: PriceExpectations | undefined;
+  const checks: string[] = [];
+  let compensationAlternative: number | undefined;
+  let cashFade = 1;
   let concentratedEarnings = false;
+  let limitedGrowth = false;
+  let historicalCash: number | null = null;
+  let marginRisk = false;
+  let flatCashBase: number | null = null;
+  let basisRisk = false;
   let extrapolatedEarnings = false;
   const result = () => {
     const earnings = methods.find((m) => m.name === "Earnings model");
@@ -687,9 +1316,37 @@ function computeAtlasV2(r: Research) {
     const dislocated = !!(
       earnings &&
       cashFlow &&
-      (earnings.values[1] / cashFlow.values[1] > 2.5 ||
-        cashFlow.values[1] / earnings.values[1] > 2.5)
+      (cashFlow.values[1] < 0.4 * earnings.values[1] ||
+        cashFlow.values[1] > 1.6 * earnings.values[1])
     );
+    if (
+      earnings &&
+      cashFlow &&
+      methodsDisagree(cashFlow.values[1], earnings.values[1])
+    ) {
+      basisRisk = true;
+      const conflict =
+        "One method is more than 60% above the other. Check whether earnings convert into cash before relying on the midpoint.";
+      checks.unshift(conflict);
+      if (!dislocated) reasons.unshift(conflict);
+    }
+    if (
+      cashFlow &&
+      positive(flatCashBase) &&
+      Math.abs(cashFlow.values[1] / flatCashBase - 1) > 0.1
+    ) {
+      checks.unshift(
+        "If the current cash margin persists, cash flow alone supports " +
+          flatCashBase.toFixed(2) +
+          " per share versus " +
+          cashFlow.values[1].toFixed(2) +
+          " with the modeled margin change.",
+      );
+    }
+    if (dislocated)
+      reasons.unshift(
+        "Cash flow would move the earnings value by more than 30%. Atlas limits its effect in the blend and keeps both estimates visible. Review the gap before relying on it.",
+      );
     const opposed = !!(
       earnings &&
       cashFlow &&
@@ -701,39 +1358,53 @@ function computeAtlasV2(r: Research) {
       reasons.push(
         "Earnings and cash flow fall on opposite sides of the fair value band. Valuation cannot confirm entry.",
       );
-    const calculated =
-      dislocated && earnings
-        ? earnings.values
-        : methods.length
-          ? [0, 1, 2].map(
-              (i) =>
-                methods.reduce((sum, m) => sum + m.values[i], 0) /
-                methods.length,
-            )
-          : [];
+    if (uncertainFamily && methods.length)
+      reasons.push(
+        "The business classification is missing. Confirm that the model fits this company before using the estimate.",
+      );
+    const calculated = methods.length
+      ? [0, 1, 2].map((i) =>
+          combineMethods(
+            methods,
+            methods.map((m) => m.values[i]),
+          ),
+        )
+      : [];
     const cases = ordered(calculated) ? calculated : null;
+    const rates = cases ? rateSensitivity(methods, price) : undefined;
+    if (rates?.fragile)
+      reasons.unshift(
+        "A one-point change in the discount rate can reverse the valuation signal. Recheck the required return before relying on it.",
+      );
     return {
       price,
+      ...(expectations ? { expectations } : {}),
+      ...(checks.length ? { checks: checks.join(" ") } : {}),
+      ...(positive(compensationAlternative) ? { compensationAlternative } : {}),
       priceDate: reference?.asOf ?? null,
       priceBasis: reference?.basis ?? null,
       period: p?.end ?? null,
       currency: r.quote.currency,
       family: coverage.family,
       methods,
-      primaryMethod: dislocated
-        ? "Earnings model"
-        : methods.length === 1
+      primaryMethod:
+        methods.length === 1
           ? methods[0].name
           : methods.length > 1
             ? "Combined present value"
             : null,
       cases,
+      rates,
       status:
         cases && price
-          ? dislocated ||
+          ? rates?.fragile ||
+            dislocated ||
             opposed ||
+            uncertainFamily ||
             methods.some((m) => m.name === "Sales model") ||
             (sectorEarnings && !!earnings) ||
+            (marginRisk && !!cashFlow) ||
+            basisRisk ||
             concentratedEarnings ||
             extrapolatedEarnings ||
             outsideAtlasRange(cases[1], price)
@@ -745,12 +1416,7 @@ function computeAtlasV2(r: Research) {
                 : "Near fair value"
           : "Model not established",
       upside: cases && price ? (cases[1] / price - 1) * 100 : null,
-      reasons: dislocated
-        ? [
-            ...reasons,
-            "Cash-flow and earnings estimates diverge materially: the dated earnings model is the primary reference; cash-flow is a stress sensitivity, not an equal-weight blend.",
-          ]
-        : reasons,
+      reasons,
     };
   };
   if (
@@ -766,6 +1432,11 @@ function computeAtlasV2(r: Research) {
     !price ||
     p.currency !== r.quote.currency ||
     p.currency !== r.company.currency ||
+    !finite(now) ||
+    !realDay(p.end) ||
+    !realDay(p.filed) ||
+    p.end > p.filed ||
+    p.filed > day ||
     now - Date.parse(p.end) > 550 * 86400000
   ) {
     reasons.push(
@@ -798,6 +1469,10 @@ function computeAtlasV2(r: Research) {
     );
     return result();
   }
+  const datedSales =
+    coverage.family === "operating-company"
+      ? forwardSalesGrowth(r, p.currency, now)
+      : null;
   const revenueGrowth =
     positive(p.revenue) &&
     positive(q?.revenue) &&
@@ -848,7 +1523,15 @@ function computeAtlasV2(r: Research) {
     (!split || q.end >= split)
       ? Math.max(0, weighted / q.weightedShares - 1)
       : null;
-  const dilution = observedDilution ?? 0.01;
+  const fiscalDilution =
+    observedDilution == null ? fiscalShareDilution(r, p, q, now, split) : null;
+  const dilution = observedDilution ?? fiscalDilution ?? 0.01;
+  const dilutionBasis =
+    observedDilution != null
+      ? "observed"
+      : fiscalDilution != null
+        ? "year-over-year fiscal-end share proxy for"
+        : "assumed";
   const cashGrowth =
     positive(p.fcf) && positive(q?.fcf) ? p.fcf / q.fcf - 1 : null;
   // Fast growth alone should not discard observed free cash flow. For these
@@ -868,26 +1551,105 @@ function computeAtlasV2(r: Research) {
     positive(p.netIncome) &&
     dilution <= 0.15
   ) {
-    // Hold the current margin constant. A one-year step above the normal
+    // Start at the trailing cash margin. A one-year step above the normal
     // fade requires both sales and cash to have grown at least that fast.
     // An unusually strong first year never steepens years 2 through 10.
-    const growth = clamp(revenueGrowth, -0.25, 0.25);
+    const historical = clamp(revenueGrowth, -0.25, 0.25);
     const observedStep =
       positive(q?.netIncome) && cashGrowth !== null
-        ? Math.max(growth, Math.min(0.5, revenueGrowth, cashGrowth))
+        ? Math.max(historical, Math.min(0.5, revenueGrowth, cashGrowth))
+        : historical;
+    const outlook = historical > 0 ? datedSales : null;
+    // Do not project a boom faster than even the most favorable combination
+    // of the two fiscal-year sales ranges. Apply a decline only once.
+    const ceiling = outlook?.upper ?? null;
+    const bounded =
+      historical > 0 && ceiling !== null
+        ? Math.min(historical, Math.max(-0.25, ceiling))
+        : historical;
+    limitedGrowth = bounded < historical - 1e-9;
+    const growth = limitedGrowth ? Math.max(0, bounded) : historical;
+    const firstYear = limitedGrowth
+      ? bounded
+      : outlook
+        ? Math.max(growth, Math.min(observedStep, outlook.rate))
         : growth;
-    const outlook =
-      observedStep > growth ? forwardSalesGrowth(r, p.currency, now) : null;
-    const firstYear = outlook
-      ? Math.max(growth, Math.min(observedStep, outlook.rate))
-      : growth;
-    const stepEvidence =
-      observedStep > growth
-        ? outlook
-          ? ` Forward sales ${outlook.start} to ${outlook.end}: ${(100 * outlook.rate).toFixed(1)}%. Only corroborated growth above the normal cap enters year one.`
-          : " No comparable forward sales pair. No extra year-one growth."
-        : "";
+    let stepEvidence =
+      limitedGrowth && outlook && ceiling != null
+        ? ` Sales range check for ${outlook.start} to ${outlook.end}. Mean growth ${(100 * outlook.rate).toFixed(1)}%. Next high versus earlier low ${(100 * ceiling).toFixed(1)}%. Past growth ${(100 * revenueGrowth).toFixed(1)}% remains a bull assumption after limits.`
+        : observedStep > growth
+          ? outlook
+            ? ` Forward sales ${outlook.start} to ${outlook.end}: ${(100 * outlook.rate).toFixed(1)}%. Only corroborated growth above the normal cap enters year one.`
+            : " No comparable forward sales pair. No extra year-one growth."
+          : "";
+    if (outlook && outlook.rate < 0 && positive(p.revenue)) {
+      const historic = precedingCashMargin(annualRows(r), p, day);
+      const margin = p.fcf / p.revenue;
+      if (historic && historic.median < margin) {
+        const stress = positive(historic.median)
+          ? atlasDiscountedCashValue(
+              (cashPerShare * historic.median) / margin,
+              0,
+              0.1,
+              0.025,
+              dilution,
+              outlook.rate,
+            )
+          : null;
+        if (
+          !positive(stress) ||
+          (stress < price * 0.9 && margin > 2 * historic.median)
+        )
+          marginRisk = true;
+        stepEvidence +=
+          ` Cash margin stress only. Current ${(100 * margin).toFixed(1)}%, median of ${historic.years} previous years ${(100 * historic.median).toFixed(1)}%.` +
+          (positive(stress)
+            ? ` At the median margin and ${(100 * outlook.rate).toFixed(1)}% first-year sales growth, then a fade from zero, value is ${stress.toFixed(2)} per share at 10%.`
+            : " No positive normalized cash value.");
+      }
+    }
     const annualCash = cashPerShare;
+    const mature = matureCashMargin(annualRows(r), p, day);
+    const transition = mature?.ratio ?? 1;
+    cashFade = transition;
+    if (mature) {
+      const flat = atlasDiscountedCashValue(
+        annualCash,
+        growth,
+        0.1,
+        0.025,
+        dilution,
+        firstYear,
+      );
+      const adjusted = atlasDiscountedCashValue(
+        annualCash,
+        growth,
+        0.1,
+        0.025,
+        dilution,
+        firstYear,
+        transition,
+      );
+      if (positive(flat) && positive(adjusted)) {
+        flatCashBase = flat;
+        stepEvidence +=
+          " Cash margin fades from " +
+          (100 * mature.margin).toFixed(1) +
+          "% in year one to " +
+          (100 * mature.target).toFixed(1) +
+          "% in year ten, allowing only exceptional investment beyond the usual variation in " +
+          mature.years +
+          " prior cash-positive years to normalize toward the central margin range. Holding the current margin gives " +
+          flat.toFixed(2) +
+          " per share at 10%.";
+        if (Math.abs(adjusted / flat - 1) > 0.1) {
+          basisRisk = true;
+          reasons.push(
+            "The cash value changes by more than 10% if the margin stays flat. Check investment spending and operating cash flow.",
+          );
+        }
+      }
+    }
     const values = [
       atlasDiscountedCashValue(
         annualCash * 0.85,
@@ -895,6 +1657,8 @@ function computeAtlasV2(r: Research) {
         0.13,
         0.015,
         Math.min(0.2, dilution + 0.02),
+        clamp(firstYear - 0.08, -0.4, 0.15),
+        Math.min(1, transition),
       ),
       atlasDiscountedCashValue(
         annualCash,
@@ -903,23 +1667,59 @@ function computeAtlasV2(r: Research) {
         0.025,
         dilution,
         firstYear,
+        transition,
       ),
       atlasDiscountedCashValue(
         annualCash,
-        clamp(growth + 0.07, -0.2, 0.32),
+        clamp(historical + 0.07, -0.2, 0.32),
         0.09,
         0.03,
         dilution,
-        Math.max(-0.2, firstYear + 0.07),
+        Math.max(-0.2, Math.max(historical, firstYear) + 0.07),
+        Math.max(1, transition),
       ),
     ].map((n) => n ?? NaN);
     if (ordered(values)) {
       const cashModel: Method = {
         name: "Cash-flow proxy",
         values,
+        discountTest: [
+          atlasDiscountedCashValue(
+            annualCash,
+            growth,
+            0.09,
+            0.025,
+            dilution,
+            firstYear,
+            transition,
+          ) ?? NaN,
+          values[1],
+          atlasDiscountedCashValue(
+            annualCash,
+            growth,
+            0.11,
+            0.025,
+            dilution,
+            firstYear,
+            transition,
+          ) ?? NaN,
+        ],
         basis: "present-value",
-        inputs: `Trailing cash/share ${annualCash.toFixed(2)} (${denominator}); year one ${(firstYear * 100).toFixed(1)}% growth, 10-year fade based on ${(growth * 100).toFixed(1)}% sales growth after limits; assumed discount 13% / 10% / 9%; terminal growth 1.5% / 2.5% / 3%; ${observedDilution === null ? "assumed" : "observed"} base dilution ${(dilution * 100).toFixed(1)}%.${stepEvidence}${accelerated ? " Fast revenue growth. Used only alongside dated earnings." : ""}`,
+        inputs: `Trailing cash/share ${annualCash.toFixed(2)} (${denominator}); year one ${(firstYear * 100).toFixed(1)}% growth, 10-year fade based on ${(growth * 100).toFixed(1)}% sales growth after limits; assumed discount 13% / 10% / 9%; terminal growth 1.5% / 2.5% / 3%; ${dilutionBasis} base dilution ${(dilution * 100).toFixed(1)}%.${stepEvidence}${accelerated ? " Fast revenue growth. Used only alongside dated earnings." : ""}`,
       };
+      if (limitedGrowth) {
+        historicalCash = atlasDiscountedCashValue(
+          annualCash,
+          historical,
+          0.1,
+          0.025,
+          dilution,
+          historical,
+          transition,
+        );
+        if (positive(historicalCash))
+          cashModel.inputs += ` Before the sales range check the cash value was ${historicalCash.toFixed(2)} per share. Atlas applies the same blend rule before and after this check.`;
+      }
       if (accelerated) corroboratingCash = cashModel;
       else methods.push(cashModel);
     }
@@ -955,11 +1755,11 @@ function computeAtlasV2(r: Research) {
   // Select the nearest fiscal year *before* validating EPS. Searching for
   // the first profitable year instead biases loss/recovery cases upward.
   const eligibleDate = (date: string) => {
-    const days = (Date.parse(date) - now) / 86400000;
+    const days = (Date.parse(date) - discountFrom) / 86400000;
     return days >= 90 && days <= 4 * 365.25;
   };
   const forecast = integrity.rows.find(
-    (x) => x.currency === p.currency && x.eps != null && eligibleDate(x.date),
+    (x) => x.currency === p.currency && eligibleDate(x.date),
   );
   const nearerConflict =
     forecast &&
@@ -982,7 +1782,11 @@ function computeAtlasV2(r: Research) {
     (!fiscal ||
       Math.abs(Number(fiscal[1]) - Number(forecast.date.slice(0, 4))) <= 1);
   if (forecast && eligibleEarnings) {
-    if (!validRange)
+    if (forecast.eps == null)
+      reasons.push(
+        "The nearest eligible fiscal year has no EPS estimate. Later profits cannot fill that gap.",
+      );
+    else if (!validRange)
       reasons.push(
         "The nearest annual earnings range includes a loss or inconsistent estimates.",
       );
@@ -1024,7 +1828,7 @@ function computeAtlasV2(r: Research) {
   ) {
     const years = Math.max(
       90 / 365.25,
-      (Date.parse(forecast.date) - now) / (365.25 * 86400000),
+      (Date.parse(forecast.date) - discountFrom) / (365.25 * 86400000),
     );
     const latestEPS = multiples.at(-1)!.eps;
     const regime = cycleAdjustedMultiples(
@@ -1045,7 +1849,114 @@ function computeAtlasV2(r: Research) {
       reasons.push(
         "Forecast earnings differ materially from recent trailing earnings. Check the earnings bridge before relying on this valuation for entry.",
       );
-    const { pe } = regime;
+    const basis = earningsBasisCheck(r, recentReport!.period, day);
+    const lastYear = (r.evidence?.earnings ?? []).filter(
+      (x) =>
+        finite(x.actual) &&
+        x.period <= recentReport!.period &&
+        x.date < day &&
+        Date.parse(recentReport!.period) - Date.parse(x.period) <
+          330 * 86400000 &&
+        (x.currency ?? r.evidence?.reportingCurrency) === p.currency,
+    );
+    if (
+      lastYear.length === 4 &&
+      new Set(lastYear.map((x) => x.period)).size === 4 &&
+      lastYear.some((x) => x.actual! > latestEPS / 2)
+    ) {
+      basisRisk = true;
+      reasons.push(
+        "One quarter accounts for more than half of trailing earnings. Check seasonal or one-time items before carrying that result forward.",
+      );
+    }
+    if (lastYear.some((x) => x.basisReview)) {
+      reasons.push(
+        "A quarterly comparison needs review. Historical P/E uses the provider series. GAAP data, where available, appear separately.",
+      );
+    }
+    const diluted = r.evidence?.trailingEps;
+    const matchingPeriod =
+      diluted &&
+      (diluted.periodEnd === recentReport!.period ||
+        (diluted.source === "SentiSense" &&
+          diluted.status === "aligned" &&
+          diluted.eodhdPeriodEnd === recentReport!.period &&
+          Math.abs(
+            Date.parse(diluted.periodEnd) - Date.parse(recentReport!.period),
+          ) <=
+            14 * 86400000));
+    const signConflict = !!(
+      diluted &&
+      diluted.currency === p.currency &&
+      matchingPeriod &&
+      finite(diluted.value) &&
+      diluted.value <= 0
+    );
+    if (signConflict) {
+      basisRisk = true;
+      reasons.unshift(
+        "Diluted EPS is zero or negative for the same period as positive earnings on the report series. Reconcile the accounting basis before relying on this estimate.",
+      );
+    }
+    if (basis?.review) {
+      basisRisk = true;
+      reasons.unshift(
+        `The earnings history estimate was outside the quarterly consensus range in ${basis.outside} of ${basis.compared} matched quarters. Check adjusted versus diluted EPS and revision dates. The earnings basis is uncertain.`,
+      );
+    }
+    if (
+      !signConflict &&
+      diluted &&
+      diluted.currency === p.currency &&
+      matchingPeriod &&
+      positive(diluted.value) &&
+      Math.max(latestEPS / diluted.value, diluted.value / latestEPS) > 2.5
+    ) {
+      basisRisk = true;
+      reasons.unshift(
+        "Reported diluted EPS and the four quarterly earnings figures differ by more than 2.5×. Reconcile adjustments and one-time items before using this estimate.",
+      );
+    }
+    const upperCheck =
+      (basis?.review || signConflict) &&
+      datedSales?.upper != null &&
+      revenueGrowth !== null &&
+      (forecast.date === datedSales.start || forecast.date === datedSales.end)
+        ? earningsSupport(revenueGrowth, datedSales.upper)
+        : null;
+    const pe: Triple = [...regime.pe];
+    const lossWithoutCash = !!(
+      signConflict &&
+      finite(q?.fcf) &&
+      q.fcf <= 0 &&
+      finite(p.netIncome) &&
+      p.netIncome <= 0
+    );
+    const payoutCheck = (rate: number) =>
+      upperCheck && datedSales
+        ? guardedPayoutMultiple(
+            upperCheck.multiple,
+            datedSales.rate,
+            latestEPS,
+            forecast.eps!,
+            lossWithoutCash,
+            !!matchingPeriod && !!diluted && positive(diluted.value),
+            rate,
+          )
+        : null;
+    const support = payoutCheck(0.1);
+    let supportNote = "";
+    if (support && pe[1] > support.multiple) {
+      const original = pe[1];
+      pe[1] = support.multiple;
+      pe[0] = Math.min(pe[0], pe[1]);
+      basisRisk = true;
+      supportNote = ` Earnings basis check. Fitted P/E ${original.toFixed(1)}×. Base limited to ${pe[1].toFixed(1)}× under a full payout test. The optimistic limit is ${upperCheck!.multiple.toFixed(1)}×. ${support.mode === "recovery" ? "A reported loss with nonpositive prior cash flow requires the central sales path." : support.mode === "expansion" ? "EPS above 1.5× trailing earnings cannot compound at the full optimistic multiple." : "Upper sales growth is limited to 25% and fades to 3% by year ten at a 9% discount."} ${support.mode !== "upper" ? "Central sales growth " + (100 * support.growth).toFixed(1) + "% after limits fades to 2.5% by year ten at 10%." : ""} The bull multiple stays unchanged.`;
+      reasons.unshift(
+        `Uncertain EPS basis. The growth check lowers base P/E from ${original.toFixed(1)}× to ${pe[1].toFixed(1)}×. Treat this as a sensitivity only.`,
+      );
+    }
+
     concentratedEarnings =
       regime.effectiveSampleSize < 3.5 ||
       regime.sigma > Math.log(2) ||
@@ -1083,10 +1994,214 @@ function computeAtlasV2(r: Research) {
       methods.push({
         name: "Earnings model",
         values,
+        discountTest:
+          support && datedSales
+            ? ([0.09, 0.1, 0.11].map((rate) =>
+                rate === 0.1
+                  ? values[1]
+                  : (forecast.eps! *
+                      Math.min(
+                        regime.pe[1],
+                        payoutCheck(rate)?.multiple ?? NaN,
+                      )) /
+                    (1 + rate) ** years,
+              ) as Triple)
+            : multipleTest(forecast.eps * pe[1], years, values[1]),
         basis: "present-value",
-        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Scenario stress assumptions (" + stresses.join(", ") + ")." : ""} Uses ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}). Latest trailing EPS ${latestEPS.toFixed(2)} on the report series. The diluted EPS in Financials can use a different accounting basis. 1.5-report half-life, historical effective sample ${regime.effectiveSampleSize.toFixed(1)}. Half of each historical EPS gap is normalized to the latest trailing year. Forecast adjustment ${(regime.normalization * 100).toFixed(0)}%. The latest adjusted post-report P/E receives a ${(regime.persistence * 100).toFixed(1)}% blend with the robust historical center in log space. Limited outliers ${regime.clipped}. Bear and bull use one historical log standard deviation either side. Modeled P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
+        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Scenario stress assumptions (" + stresses.join(", ") + ")." : ""} Uses ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}). Latest trailing EPS ${latestEPS.toFixed(2)} on the report series. The diluted EPS in Financials can use a different accounting basis. 1.5-report half-life, historical effective sample ${regime.effectiveSampleSize.toFixed(1)}. Half of each historical EPS gap is normalized to the latest trailing year. Forecast adjustment ${(regime.normalization * 100).toFixed(0)}%. Blending the latest adjusted P/E with the historical center gives the latest observation ${(regime.latestWeight * 100).toFixed(1)}% of the final log weight. Effective sample after blending ${regime.finalEffectiveSampleSize.toFixed(1)}. Limited outliers ${regime.clipped}. Bear and bull start one historical log standard deviation either side before the earnings basis check. Modeled P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.${supportNote}`,
       });
     }
+  }
+  const includesCash = methods.some((m) => m.name === "Cash-flow proxy");
+  const includesEarnings = methods.some((m) => m.name === "Earnings model");
+  // Only dated history can support a price-implied narrative. It never
+  // selects the method, changes a multiple or qualifies an entry.
+  const newer =
+    includesCash || sectorEarnings
+      ? newerReportingPeriod(r, p, day)
+      : undefined;
+  if (includesCash && newer) {
+    basisRisk = true;
+    const lag =
+      "Cash flow ends " +
+      p.end +
+      " but newer results cover " +
+      newer +
+      ". Review the missing cash period before relying on this value.";
+    checks.push(lag);
+    reasons.unshift(lag);
+  }
+  if (
+    includesCash &&
+    positive(cashPerShare) &&
+    positive(p.fcf) &&
+    positive(p.revenue)
+  ) {
+    const cash = methods.find((m) => m.name === "Cash-flow proxy")!;
+    const earnings =
+      methods.find((m) => m.name === "Earnings model")?.values[1] ?? null;
+    if (!newer && now - Date.parse(p.end) <= 185 * 86400000) {
+      expectations = priceTest(
+        "Implied cash flow growth",
+        (rate) =>
+          requiredCashGrowth(price, cashPerShare, rate, dilution, cashFade),
+        "First-year growth before margin changes needed to support the reference price using cash after capital spending. Growth fades to 2.5% in year ten. Annual share growth is " +
+          (dilution * 100).toFixed(1) +
+          "%. " +
+          (cashFade === 1
+            ? "The cash margin stays flat."
+            : "The cash margin follows the Atlas recovery or decline assumption.") +
+          " This is a price test, not a forecast.",
+        cashGrowth == null
+          ? undefined
+          : "Reported free cash flow changed " +
+              (cashGrowth * 100).toFixed(1) +
+              "% over the last comparable year.",
+      );
+    }
+    if (dilution === 0 && positive(p.stockCompensation)) {
+      if (metricEvidence(r, ["stockCompensation"]).status === "Conflicting") {
+        basisRisk = true;
+        const msg =
+          "Stock compensation records disagree. Check the filing before using free cash flow.";
+        checks.push(msg);
+        reasons.unshift(msg);
+      } else {
+        const stress = cashPayCheck(
+          cash.values[1],
+          earnings,
+          p.fcf,
+          p.stockCompensation,
+          p.revenue,
+          price,
+          dilution,
+        );
+        if (stress) {
+          checks.push(stress.note);
+          if ("alternative" in stress)
+            compensationAlternative = stress.alternative;
+          if (stress.warn) {
+            basisRisk = true;
+            reasons.unshift(stress.note);
+          }
+        }
+      }
+    }
+  }
+  if (
+    sectorEarnings &&
+    includesEarnings &&
+    !newer &&
+    !r.company.foreignListing &&
+    positive(p.equity) &&
+    (!split || p.end >= split) &&
+    now - Date.parse(p.end) <= 185 * 86400000 &&
+    metricEvidence(r, ["equity"]).status !== "Conflicting"
+  ) {
+    const reported = r.facts.filter(
+      (f) =>
+        f.metric === "shares" &&
+        f.scope === "instant" &&
+        f.unit === "shares" &&
+        f.basis === p.basis &&
+        f.end === p.end &&
+        realDay(f.filed) &&
+        f.filed >= p.end &&
+        f.filed <= day &&
+        f.filed <= r.retrievedAt.slice(0, 10) &&
+        (f.currency == null || f.currency === p.currency) &&
+        positive(f.value),
+    );
+    const shares = reported[0]?.value;
+    const book = positive(shares) ? p.equity / shares : null;
+    const cross = r.evidence?.highlights?.BookValue;
+    if (
+      positive(book) &&
+      reported.every((f) => f.value === shares) &&
+      (!positive(cross) || Math.abs(book / cross - 1) <= 0.1)
+    ) {
+      const roe =
+        positive(q?.equity) && finite(p.netIncome)
+          ? p.netIncome / ((p.equity + q.equity) / 2)
+          : null;
+      expectations = priceTest(
+        "Implied return on equity",
+        (rate) => impliedBookReturn(price, book, rate),
+        "The sustained return on equity needed to support the price at 2.5% stable growth. Book value uses reported shareholder equity and period-end shares. Preferred claims and capital rules can affect this approximation.",
+        finite(roe)
+          ? "Recent return on average equity was " +
+              (roe * 100).toFixed(1) +
+              "%. A single year may be unusual."
+          : undefined,
+      );
+    }
+  }
+  if (includesCash && limitedGrowth && historicalCash) {
+    const cashIndex = methods.findIndex((m) => m.name === "Cash-flow proxy");
+    const adjusted = methods[cashIndex].values[1];
+    const old = historicalCash;
+    const earnings = methods.find((m) => m.name === "Earnings model")
+      ?.values[1];
+    const combined = (v: number) =>
+      earnings ? blendedPresentValue(earnings, v) : v;
+    const band = (v: number) =>
+      v < price * 0.9 ? -1 : v > price * 1.1 ? 1 : 0;
+    if (
+      combined(adjusted) < 0.9 * combined(old) ||
+      band(combined(adjusted)) !== band(combined(old)) ||
+      (earnings && (old < 0.4 * earnings || old > 1.6 * earnings))
+    )
+      basisRisk = true;
+    reasons.unshift(
+      "The sales range limits projected cash growth. The bull case keeps the faster path.",
+    );
+  }
+  if (
+    includesCash &&
+    positive(p.fcf) &&
+    positive(p.revenue) &&
+    !(positive(revenueGrowth) && datedSales && datedSales.rate < 0)
+  ) {
+    const normal = precedingCashMargin(annualRows(r), p, day);
+    const margin = p.fcf / p.revenue;
+    if (normal && margin > 2 * normal.median) {
+      const cash = methods.find((m) => m.name === "Cash-flow proxy")!;
+      const earnings = methods.find((m) => m.name === "Earnings model")
+        ?.values[1];
+      const blend = (v: number) =>
+        earnings ? blendedPresentValue(earnings, v) : v;
+      const estimate = blend(cash.values[1]);
+      const flatCash = flatCashBase ?? cash.values[1];
+      const stress =
+        normal.median > 0 ? blend((flatCash * normal.median) / margin) : null;
+      const stressCash = (flatCash * normal.median) / margin;
+      if (
+        estimate > price * 1.1 &&
+        (!positive(stress) ||
+          stress < price * 0.9 ||
+          (cash.values[1] > price * 1.1 && stressCash < price * 0.9))
+      )
+        marginRisk = true;
+      cash.inputs += ` Cash margin stress only. Current ${(100 * margin).toFixed(1)}%, median of ${normal.years} previous years ${(100 * normal.median).toFixed(1)}%. ${positive(stress) ? "At the prior margin with other assumptions fixed, the base would be " + stress.toFixed(2) + " per share." : "The historical margin cannot support a positive cash model."}`;
+      if (positive(stressCash))
+        cash.inputs += ` Cash alone at that margin is ${stressCash.toFixed(2)} per share.`;
+    }
+  }
+  if (marginRisk && includesCash)
+    reasons.unshift(
+      "The latest cash margin is unusually high relative to prior years. Review the lower-margin sensitivity before relying on this estimate.",
+    );
+  if (
+    includesCash &&
+    !includesEarnings &&
+    split &&
+    multiples.length < 4 &&
+    now - Date.parse(split) <= 2 * 365.25 * 86400000
+  ) {
+    basisRisk = true;
+    reasons.unshift(
+      "After the share split or other adjustment, fewer than four comparable P/E observations are available. Cash flow alone cannot confirm entry.",
+    );
   }
   if (
     !methods.length &&
@@ -1109,7 +2224,15 @@ function computeAtlasV2(r: Research) {
           k.split("|")[0] <= sales.date,
       )
     ) {
-      const candidate = salesScenario(r, sales, history, day, split, now);
+      const candidate = salesScenario(
+        r,
+        sales,
+        history,
+        day,
+        split,
+        now,
+        discountFrom,
+      );
       if (candidate) {
         methods.push(candidate);
         reasons.push(
@@ -1117,6 +2240,25 @@ function computeAtlasV2(r: Research) {
         );
       }
     }
+  }
+  const ends = integrity.rows.filter(
+    (x) =>
+      x.currency === p.currency &&
+      Date.parse(x.date) >= now - 86400000 &&
+      Date.parse(x.date) < now + 2 * 366 * 86400000,
+  );
+  if (
+    methods.length &&
+    ends.some(
+      (x, i) =>
+        i > 0 &&
+        Date.parse(x.date) - Date.parse(ends[i - 1].date) < 330 * 86400000,
+    )
+  ) {
+    basisRisk = true;
+    reasons.unshift(
+      "Annual forecasts have overlapping fiscal calendars or a short transition period. Reconcile the filing dates and trailing results before using this estimate.",
+    );
   }
   if (integrity.conflicts.some((key) => key.endsWith("|" + p.currency)))
     reasons.push(
@@ -1130,7 +2272,7 @@ function computeAtlasV2(r: Research) {
     );
   if (methods.length > 1)
     reasons.push(
-      "When the methods agree within 2.5×, their present values receive equal weight; wider disagreement uses the dated earnings reference and exposes the cash-flow stress case. This is an uncalibrated model policy, not a forecast guarantee.",
+      "Atlas averages earnings and cash flow in each scenario. The blend stays within 30% of earnings, including during the discount-rate test. Both original model values remain available.",
     );
   return result();
 }

@@ -71,7 +71,7 @@ function EarningsRows({
                   </>
                 ) : (
                   <>
-                    Reported EPS {figure(r.eps)} · Estimate {figure(r.estimate)}
+                    Provider EPS {figure(r.eps)} · Estimate {figure(r.estimate)}
                     <small>
                       {r.outcome}
                       {r.surprisePct !== null

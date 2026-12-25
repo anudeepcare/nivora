@@ -65,8 +65,13 @@ test("a profitable sequence uses post-report closes and discloses actual P/E obs
   assert.ok(hist.every((p) => p.multiple === 20 && p.priceDate > p.filed));
   const m = atlasV2(r);
   assert.equal(m.primaryMethod, "Earnings model");
+  // Discount from Friday's settled close regardless of the weekend refresh time.
+  assert.equal(m.priceDate, "2026-10-16");
+  const later = structuredClone(r);
+  later.retrievedAt = "2026-10-17T15:00:00Z";
+  assert.deepEqual(atlasV2(later).cases, m.cases);
   const years =
-    (Date.parse("2027-06-30") - Date.parse(r.retrievedAt)) /
+    (Date.parse("2027-06-30") - Date.parse("2026-10-16")) /
     (365.25 * 86400000);
   assert.ok(Math.abs(m.cases[1] - 100 / 1.1 ** years) < 1e-8);
   assert.ok(m.methods[0].inputs.includes(hist.at(-1).priceDate));
@@ -211,7 +216,7 @@ test("an EPS jump uses a traceable partial normalization independent of analyst 
   const model = atlasV2(r);
   assert.equal(model.status, "High sensitivity");
   const years =
-    (Date.parse("2027-06-30") - Date.parse(r.retrievedAt)) /
+    (Date.parse("2027-06-30") - Date.parse("2026-10-16")) /
     (365.25 * 86400000);
   assert.ok(Math.abs(model.cases[1] - (22 * 20 * Math.sqrt(5/22)) / 1.1 ** years) < 1e-8);
   const other = structuredClone(r);
@@ -277,7 +282,7 @@ test("R83 uses the nearest fiscal year 90–179 days away and does not skip a lo
   r.evidence.estimates.unshift(near);
   const m = atlasV2(r);
   assert.match(m.methods[0].inputs, /FY ending 2027-03-01/);
-  const years = (Date.parse(near.date) - Date.parse(r.retrievedAt)) / (365.25 * 86400000);
+  const years = (Date.parse(near.date) - Date.parse("2026-10-16")) / (365.25 * 86400000);
   assert.ok(Math.abs(m.cases[1] - 80 / 1.1 ** years) < 1e-8);
   const loss = structuredClone(r);
   Object.assign(loss.evidence.estimates[0], { eps: -1, epsLow: -2, epsHigh: 1 });

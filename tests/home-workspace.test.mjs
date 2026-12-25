@@ -57,6 +57,13 @@ function load(name, bindings) {
     homeQuarterHighlights: () => [],
     BookOpen: empty,
     CalendarDays: empty,
+    ArrowLeft: empty,
+    ArrowLeftRight: empty,
+    ChartNoAxesCombined: empty,
+    ChevronLeft: empty,
+    ChevronRight: empty,
+    LayoutGrid: empty,
+    UsersRound: empty,
     SlidersHorizontal: empty,
     Radar: empty,
     Layers3: empty,
@@ -195,6 +202,13 @@ test("Watchlist-only Home avoids an irrelevant zero-value portfolio summary", ()
     Empty: empty,
     ArrowUpRight: empty,
     CalendarDays: empty,
+    ArrowLeft: empty,
+    ArrowLeftRight: empty,
+    ChartNoAxesCombined: empty,
+    ChevronLeft: empty,
+    ChevronRight: empty,
+    LayoutGrid: empty,
+    UsersRound: empty,
     FileText: empty,
     RefreshCw: empty,
     Wallet: empty,
@@ -268,6 +282,13 @@ test("New account Home has research tools without empty personal feeds", () => {
     Empty: empty,
     ArrowUpRight: empty,
     CalendarDays: empty,
+    ArrowLeft: empty,
+    ArrowLeftRight: empty,
+    ChartNoAxesCombined: empty,
+    ChevronLeft: empty,
+    ChevronRight: empty,
+    LayoutGrid: empty,
+    UsersRound: empty,
     FileText: empty,
     RefreshCw: empty,
     Wallet: empty,
@@ -331,6 +352,13 @@ test("Home does not scan or present a second Pace workspace", () => {
     Empty: empty,
     ArrowUpRight: empty,
     CalendarDays: empty,
+    ArrowLeft: empty,
+    ArrowLeftRight: empty,
+    ChartNoAxesCombined: empty,
+    ChevronLeft: empty,
+    ChevronRight: empty,
+    LayoutGrid: empty,
+    UsersRound: empty,
     FileText: empty,
     RefreshCw: empty,
     Wallet: empty,
@@ -414,13 +442,30 @@ test("Research chart pages keep every saved company reachable with four bounded 
     const html = renderToStaticMarkup(React.createElement(View));
     assert.deepEqual(cards.symbols, expected);
     assert.equal(cards.total, 9);
+    for (const view of ["charts", "heatmap", "earnings", "investors"])
+      assert.ok(html.includes('href="/research?view=' + view + '"'));
+    for (const name of [
+      "Compare companies",
+      "Previous chart page",
+      "Next chart page",
+      "All companies list",
+      "Price charts",
+    ])
+      assert.ok(html.includes('aria-label="' + name + '"'));
     assert.equal(cards.context, "research");
     assert.equal(cards.prefix, "");
     assert.equal(
-      /<button[^>]*disabled=""[^>]*>Previous/.test(html),
+      /<button(?=[^>]*aria-label="Previous chart page")(?=[^>]*disabled="")/.test(
+        html,
+      ),
       previousDisabled,
     );
-    assert.equal(/<button[^>]*disabled=""[^>]*>Next/.test(html), nextDisabled);
+    assert.equal(
+      /<button(?=[^>]*aria-label="Next chart page")(?=[^>]*disabled="")/.test(
+        html,
+      ),
+      nextDisabled,
+    );
   }
 });
 
@@ -474,6 +519,13 @@ test("expanded Home headlines retain the same logo, timestamp and article layout
     Empty: empty,
     ArrowUpRight: empty,
     CalendarDays: empty,
+    ArrowLeft: empty,
+    ArrowLeftRight: empty,
+    ChartNoAxesCombined: empty,
+    ChevronLeft: empty,
+    ChevronRight: empty,
+    LayoutGrid: empty,
+    UsersRound: empty,
     FileText: empty,
     RefreshCw: empty,
     Bookmark: empty,
@@ -838,6 +890,13 @@ test("a dense Today feed retains every source URL and all company choices in one
     Empty: empty,
     ArrowUpRight: empty,
     CalendarDays: empty,
+    ArrowLeft: empty,
+    ArrowLeftRight: empty,
+    ChartNoAxesCombined: empty,
+    ChevronLeft: empty,
+    ChevronRight: empty,
+    LayoutGrid: empty,
+    UsersRound: empty,
     FileText: empty,
     RefreshCw: empty,
     Bookmark: empty,

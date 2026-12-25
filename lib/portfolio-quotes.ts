@@ -1,3 +1,4 @@
+import { preferDailyClose } from "./session-close.ts";
 import { preferredSessionTrade } from "./quote-clock.ts";
 import type { Company, Quote } from "./types";
 export type QuoteRows = Record<
@@ -43,7 +44,9 @@ export function mergePortfolioQuotes(
       nextTime = Date.parse(next?.quote?.asOf || "");
     if (
       oldGood &&
+      (!nextGood || !preferDailyClose(next!.quote!, old!.quote!)) &&
       (!nextGood ||
+        preferDailyClose(old!.quote!, next!.quote!) ||
         preferredSessionTrade(old!.quote!, next!.quote!) ||
         (Number.isFinite(oldTime) &&
           (!Number.isFinite(nextTime) || nextTime < oldTime) &&

@@ -125,7 +125,7 @@ export default function GrowCompanyEvents({ symbol }: { symbol: string }) {
               {latest && (
                 <div className={s.stats}>
                   {[
-                    ["Latest EPS", money(latest.actual)],
+                    ["Provider EPS", money(latest.actual)],
                     ["Estimate", money(latest.estimate)],
                     ["Surprise", percent(latest.surprise, true)],
                     ["Reported", dateLabel(latest.date)],
@@ -143,7 +143,7 @@ export default function GrowCompanyEvents({ symbol }: { symbol: string }) {
                     <thead>
                       <tr>
                         <th>Report date</th>
-                        <th>Actual EPS</th>
+                        <th>Provider EPS</th>
                         <th>Estimate</th>
                         <th>Surprise</th>
                       </tr>

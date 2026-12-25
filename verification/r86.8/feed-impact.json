@@ -1,0 +1,13 @@
+{
+  "counts": {
+    "listings": 664,
+    "comparable": 505,
+    "flagged": 13,
+    "fields": 16,
+    "unusable": 0,
+    "baseMoved": 4,
+    "publicationChanged": 0,
+    "statusChanged": 0,
+    "actionChanged": 0
+  }
+}

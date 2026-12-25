@@ -133,7 +133,7 @@ export default function StockScreener({
 }) {
   const [field, setField] = useState<ScreenField>("MARKET_CAP"),
     [op, setOp] = useState<"GTE" | "LTE">("GTE"),
-    [threshold, setThreshold] = useState("");
+    [threshold, setThreshold] = useState("10000000000");
   const [result, setResult] = useState<Result | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -144,47 +144,43 @@ export default function StockScreener({
     [secondThreshold, setSecondThreshold] = useState("");
   const examples: {
     label: string;
-    title: string;
-    value: string;
+    short: string;
     field: ScreenField;
     threshold: string;
     op: "GTE" | "LTE";
   }[] = [
     {
       label: "Market cap ≥ $10B",
-      title: "Market cap",
-      value: "≥ $10B",
+      short: "Market cap ≥ $10B",
       field: "MARKET_CAP",
       threshold: "10000000000",
       op: "GTE",
     },
     {
       label: "10+ analysts",
-      title: "Analyst coverage",
-      value: "10+ analysts",
+      short: "10+ analysts",
       field: "ANALYST_COUNT",
       threshold: "10",
       op: "GTE",
     },
     {
       label: "30-day volatility ≤ 25%",
-      title: "30-day volatility",
-      value: "≤ 25%",
+      short: "30D volatility ≤ 25%",
       field: "VOLATILITY_30D",
       threshold: "25",
       op: "LTE",
     },
     {
       label: "1-year return ≥ 10%",
-      title: "1-year return",
-      value: "≥ 10%",
+      short: "1Y return ≥ 10%",
       field: "RETURN_1Y",
       threshold: "10",
       op: "GTE",
     },
   ];
   const [order, setOrder] = useState("");
-  const run = async (event: React.FormEvent) => {
+  const [customOpen, setCustomOpen] = useState(false);
+  const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (busy || preview) return;
     const input =
@@ -204,6 +200,10 @@ export default function StockScreener({
               : {}),
           })
         : null;
+    void run(input);
+  };
+  const run = async (input: ScreenInput | null) => {
+    if (busy || preview) return;
     if (!input) {
       setError(
         "Check the values. For a range, set one minimum and one maximum. The minimum cannot exceed the maximum.",
@@ -272,12 +272,16 @@ export default function StockScreener({
       aria-labelledby="stock-screener-title"
       data-atlas="stocks"
     >
-      <div className="number-first-title">
-        <h2 id="stock-screener-title">Stock screener</h2>
+      <div className={ui.quickTitle}>
+        <h2 id="stock-screener-title">
+          {preview ? "Sample filters" : "Run a screen"}
+        </h2>
         <Help label="Screen coverage and sorting">
           <p>
-            Each tracked stock must meet every condition. Missing measurements
-            exclude a stock. The first measurement sets the initial order.
+            A quick screen runs one filter immediately. Use Custom screen to
+            combine two filters. Each tracked stock must meet every condition.
+            Missing measurements exclude a stock. The first measurement sets the
+            initial order.
           </p>
           {result && (
             <p>
@@ -295,94 +299,66 @@ export default function StockScreener({
 
       {preview && (
         <p role="status">
-          Live stock screening requires a connected data session.
+          Try a filter below. Live results require a connected account.
         </p>
       )}
       <div
         className={ui.examples}
         role="group"
-        aria-label="Examples for condition one"
+        aria-label={preview ? "Preview a filter" : "Run a stock screen"}
       >
-        <strong>Quick filters</strong>
         {examples.map((example) => (
           <button
             key={example.field}
-            aria-label={example.label}
+            aria-label={
+              (preview ? "Preview " : "Run screen for ") + example.label
+            }
             type="button"
             disabled={busy}
             aria-pressed={
-              field === example.field &&
-              threshold === example.threshold &&
-              op === example.op
+              !!result &&
+              !result.screen.second &&
+              result.screen.field === example.field &&
+              result.screen.value === Number(example.threshold) &&
+              result.screen.op === example.op
             }
             onClick={() => {
               setField(example.field);
               setThreshold(example.threshold);
               setOp(example.op);
+              setSecondEnabled(false);
+              setCustomOpen(preview);
               setError("");
+              if (!preview)
+                void run(
+                  screenInput({
+                    field: example.field,
+                    op: example.op,
+                    value: Number(example.threshold),
+                  }),
+                );
             }}
           >
-            <span>{example.title}</span>
-            <strong>{example.value}</strong>
+            {example.short}
           </button>
         ))}
       </div>
-      <form onSubmit={run} className={ui.form}>
-        <fieldset disabled={busy} className={ui.condition}>
-          <legend>Condition 1</legend>
-          <label className={s.search}>
-            Measurement
-            <select
-              value={field}
-              onChange={(e) => {
-                setField(e.target.value as ScreenField);
-                setThreshold("");
-              }}
-            >
-              {Object.entries(screenerFields).map(([key, v]) => (
-                <option key={key} value={key}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={s.search}>
-            Comparison
-            <select
-              value={op}
-              onChange={(e) => setOp(e.target.value as "GTE" | "LTE")}
-            >
-              <option value="GTE">At least</option>
-              <option value="LTE">At most</option>
-            </select>
-          </label>
-          <label className={s.search}>
-            Value · {units(field)}
-            <input
-              type="number"
-              required
-              min={screenerFields[field].min}
-              step={field === "ANALYST_COUNT" ? "1" : "any"}
-              value={threshold}
-              onChange={(e) => setThreshold(e.target.value)}
-            />
-          </label>
-        </fieldset>
-        {secondEnabled && (
-          <div
-            role="group"
-            aria-label="Additional condition"
-            className={ui.additional}
-          >
-            <span className={ui.conditionLabel}>Condition 2 · AND</span>
-            <label>
-              And measurement
+      <details
+        className={ui.custom}
+        open={customOpen}
+        onToggle={(event) => setCustomOpen(event.currentTarget.open)}
+      >
+        <summary>Custom screen</summary>
+        <form onSubmit={submit} className={ui.form}>
+          <fieldset disabled={busy} className={ui.condition}>
+            <legend>Condition 1</legend>
+            <label className={s.search}>
+              Measurement
               <select
-                value={secondField}
-                disabled={busy}
+                value={field}
                 onChange={(e) => {
-                  setSecondField(e.target.value as ScreenField);
-                  setSecondThreshold("");
+                  setField(e.target.value as ScreenField);
+                  setThreshold("");
                 }}
               >
                 {Object.entries(screenerFields).map(([key, v]) => (
@@ -392,59 +368,107 @@ export default function StockScreener({
                 ))}
               </select>
             </label>
-            <label>
-              And comparison
+            <label className={s.search}>
+              Comparison
               <select
-                value={secondOp}
-                disabled={busy}
-                onChange={(e) => setSecondOp(e.target.value as "GTE" | "LTE")}
+                value={op}
+                onChange={(e) => setOp(e.target.value as "GTE" | "LTE")}
               >
                 <option value="GTE">At least</option>
                 <option value="LTE">At most</option>
               </select>
             </label>
-            <label>
-              Value · {units(secondField)}
+            <label className={s.search}>
+              Value · {units(field)}
               <input
                 type="number"
                 required
-                disabled={busy}
-                min={screenerFields[secondField].min}
-                step={secondField === "ANALYST_COUNT" ? "1" : "any"}
-                value={secondThreshold}
-                onChange={(e) => setSecondThreshold(e.target.value)}
+                min={screenerFields[field].min}
+                step={field === "ANALYST_COUNT" ? "1" : "any"}
+                value={threshold}
+                onChange={(e) => setThreshold(e.target.value)}
               />
             </label>
+          </fieldset>
+          {secondEnabled && (
+            <div
+              role="group"
+              aria-label="Additional condition"
+              className={ui.additional}
+            >
+              <span className={ui.conditionLabel}>Condition 2 · AND</span>
+              <label>
+                And measurement
+                <select
+                  value={secondField}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setSecondField(e.target.value as ScreenField);
+                    setSecondThreshold("");
+                  }}
+                >
+                  {Object.entries(screenerFields).map(([key, v]) => (
+                    <option key={key} value={key}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                And comparison
+                <select
+                  value={secondOp}
+                  disabled={busy}
+                  onChange={(e) => setSecondOp(e.target.value as "GTE" | "LTE")}
+                >
+                  <option value="GTE">At least</option>
+                  <option value="LTE">At most</option>
+                </select>
+              </label>
+              <label>
+                Value · {units(secondField)}
+                <input
+                  type="number"
+                  required
+                  disabled={busy}
+                  min={screenerFields[secondField].min}
+                  step={secondField === "ANALYST_COUNT" ? "1" : "any"}
+                  value={secondThreshold}
+                  onChange={(e) => setSecondThreshold(e.target.value)}
+                />
+              </label>
+            </div>
+          )}
+          <div className={ui.formActions} data-screen-actions="">
+            <button
+              type="button"
+              disabled={busy}
+              aria-label={
+                secondEnabled
+                  ? "Remove additional condition"
+                  : "Add another condition"
+              }
+              onClick={() => setSecondEnabled(!secondEnabled)}
+            >
+              {secondEnabled ? "Remove condition" : "Add condition"}
+            </button>
+            <button
+              className={ui.run}
+              type="submit"
+              disabled={
+                preview ||
+                busy ||
+                threshold.trim() === "" ||
+                (secondEnabled && secondThreshold.trim() === "")
+              }
+            >
+              {busy ? "Running screen…" : "Run screen"}
+            </button>
           </div>
-        )}
-        <div className={ui.formActions} data-screen-actions="">
-          <button
-            type="button"
-            disabled={busy}
-            aria-label={
-              secondEnabled
-                ? "Remove additional condition"
-                : "Add another condition"
-            }
-            onClick={() => setSecondEnabled(!secondEnabled)}
-          >
-            {secondEnabled ? "Remove condition" : "Add condition"}
-          </button>
-          <button
-            className={ui.run}
-            type="submit"
-            disabled={
-              preview ||
-              busy ||
-              threshold.trim() === "" ||
-              (secondEnabled && secondThreshold.trim() === "")
-            }
-          >
-            {busy ? "Running screen…" : "Run screen"}
-          </button>
-        </div>
-      </form>
+        </form>
+      </details>
       <ScreenerCatalog universe="STOCK" />
+      {busy && !customOpen && <p role="status">Running screen…</p>}
       {edited && (
         <p className={ui.changed} role="status">
           Filters changed. Run the screen again to update these results.
@@ -466,13 +490,18 @@ export default function StockScreener({
                 : `${result.matched} matches`}
             </strong>
             {" · "}Applied: {screenerFields[result.screen.field].label}{" "}
-            {result.screen.op === "GTE" ? "≥" : "≤"} {result.screen.value}
+            {result.screen.op === "GTE" ? "≥" : "≤"}{" "}
+            {result.screen.value.toLocaleString("en-US", {
+              maximumSignificantDigits: 21,
+            })}
             {result.screen.second && (
               <>
                 {" "}
                 AND {screenerFields[result.screen.second.field].label}{" "}
                 {result.screen.second.op === "GTE" ? "≥" : "≤"}{" "}
-                {result.screen.second.value}
+                {result.screen.second.value.toLocaleString("en-US", {
+                  maximumSignificantDigits: 21,
+                })}
               </>
             )}
             {!order &&

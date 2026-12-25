@@ -15,6 +15,7 @@ export default function MarketContext({ research: r }: { research: Research }) {
         : "BTC/USD"
       : "SPY";
   const classification = companyClassification({
+    description: r.evidence?.profile?.description ?? r.company.description,
     symbol: r.company.symbol,
     assetType: r.company.assetType,
     sector: r.evidence?.profile?.sector || r.company.sector,

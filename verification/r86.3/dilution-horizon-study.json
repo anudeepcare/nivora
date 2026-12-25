@@ -1,0 +1,938 @@
+{
+  "cutoff": "2026-12-24",
+  "design": [
+    "Use d = max(0, current fiscal-end shares / same quarter last year - 1), up to 15%. Forecast cumulative dilution after h = 1, 3 or 5 years.",
+    "Constant = (1 + d)^h - 1. Fade = product of (1 + d/2^j) for j = 0 to h-1, minus 1. Zero assumes no net new shares.",
+    "Median4 uses the median of the four most recent quarterly year-over-year nonnegative changes held constant for h years, requiring all four to be valid.",
+    "Target is max(0, future shares / current shares - 1). Errors use cumulative percentage points. Better and worse counts compare absolute errors against constant. Dates refer to the last input quarter.",
+    "Exclude financials, real estate, non-USD, possible later splits, incomplete windows and companies lacking positive sales, earnings and free cash flow in both historical years.",
+    "Dated input statements precede the next quarter end. Off-calendar ends are outside March, June, September and December. Latest-vintage statements may reflect retrospective revisions.",
+    "Latest uses one eligible window per issuer. Overlapping windows are not independent. These tests concern fiscal-end shares, not weighted diluted shares, fair values or future returns."
+  ],
+  "primary": {
+    "files": 250,
+    "balanceSheetQuarters": {
+      "23": 204,
+      "24": 37,
+      "18": 1,
+      "20": 1,
+      "13": 1,
+      "12": 1,
+      "7": 1,
+      "15": 1,
+      "21": 1,
+      "22": 1,
+      "11": 1
+    },
+    "latest": {
+      "1": {
+        "all": {
+          "n": 132,
+          "constant": {
+            "meanAbsError": 0.6555,
+            "medianAbsError": 0.0,
+            "bias": 0.1472
+          },
+          "fade": {
+            "meanAbsError": 0.6555,
+            "medianAbsError": 0.0,
+            "bias": 0.1472,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 0.4277,
+            "medianAbsError": 0.0,
+            "bias": -0.4277,
+            "better": 21,
+            "worse": 22
+          }
+        },
+        "positiveRate": {
+          "n": 43,
+          "constant": {
+            "meanAbsError": 1.7838,
+            "medianAbsError": 0.6288,
+            "bias": 0.6805
+          },
+          "fade": {
+            "meanAbsError": 1.7838,
+            "medianAbsError": 0.6288,
+            "bias": 0.6805,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 1.0845,
+            "medianAbsError": 0.4759,
+            "bias": -1.0845,
+            "better": 21,
+            "worse": 22
+          }
+        },
+        "offCalendar": {
+          "n": 28,
+          "constant": {
+            "meanAbsError": 0.774,
+            "medianAbsError": 0.0,
+            "bias": -0.4358
+          },
+          "fade": {
+            "meanAbsError": 0.774,
+            "medianAbsError": 0.0,
+            "bias": -0.4358,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 0.8123,
+            "medianAbsError": 0.0,
+            "bias": -0.8123,
+            "better": 4,
+            "worse": 5
+          }
+        },
+        "robustEligible": {
+          "n": 126,
+          "constant": {
+            "meanAbsError": 0.6767,
+            "medianAbsError": 0.0,
+            "bias": 0.1442
+          },
+          "fade": {
+            "meanAbsError": 0.6767,
+            "medianAbsError": 0.0,
+            "bias": 0.1442,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 0.4481,
+            "medianAbsError": 0.0,
+            "bias": -0.4481,
+            "better": 20,
+            "worse": 22
+          },
+          "median4": {
+            "meanAbsError": 0.7669,
+            "medianAbsError": 0.0325,
+            "bias": 0.1697,
+            "better": 25,
+            "worse": 32
+          }
+        },
+        "dates": {
+          "2024": 5,
+          "2025": 123,
+          "2022": 1,
+          "2023": 3
+        }
+      },
+      "3": {
+        "all": {
+          "n": 102,
+          "constant": {
+            "meanAbsError": 0.9837,
+            "medianAbsError": 0.0,
+            "bias": -0.3206
+          },
+          "fade": {
+            "meanAbsError": 0.8449,
+            "medianAbsError": 0.0,
+            "bias": -0.5297,
+            "better": 15,
+            "worse": 4
+          },
+          "zero": {
+            "meanAbsError": 0.8164,
+            "medianAbsError": 0.0,
+            "bias": -0.8164,
+            "better": 13,
+            "worse": 6
+          }
+        },
+        "positiveRate": {
+          "n": 19,
+          "constant": {
+            "meanAbsError": 2.0785,
+            "medianAbsError": 1.2771,
+            "bias": 1.4815
+          },
+          "fade": {
+            "meanAbsError": 1.3332,
+            "medianAbsError": 0.7818,
+            "bias": 0.3589,
+            "better": 15,
+            "worse": 4
+          },
+          "zero": {
+            "meanAbsError": 1.1805,
+            "medianAbsError": 0.0,
+            "bias": -1.1805,
+            "better": 13,
+            "worse": 6
+          }
+        },
+        "offCalendar": {
+          "n": 22,
+          "constant": {
+            "meanAbsError": 1.4314,
+            "medianAbsError": 0.0,
+            "bias": -1.2258
+          },
+          "fade": {
+            "meanAbsError": 1.3905,
+            "medianAbsError": 0.0,
+            "bias": -1.3905,
+            "better": 1,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 1.6136,
+            "medianAbsError": 0.0,
+            "bias": -1.6136,
+            "better": 0,
+            "worse": 1
+          }
+        },
+        "robustEligible": {
+          "n": 96,
+          "constant": {
+            "meanAbsError": 0.9179,
+            "medianAbsError": 0.0,
+            "bias": -0.2301
+          },
+          "fade": {
+            "meanAbsError": 0.7744,
+            "medianAbsError": 0.0,
+            "bias": -0.4395,
+            "better": 14,
+            "worse": 3
+          },
+          "zero": {
+            "meanAbsError": 0.7265,
+            "medianAbsError": 0.0,
+            "bias": -0.7265,
+            "better": 13,
+            "worse": 4
+          },
+          "median4": {
+            "meanAbsError": 0.8408,
+            "medianAbsError": 0.0,
+            "bias": -0.2836,
+            "better": 13,
+            "worse": 9
+          }
+        },
+        "dates": {
+          "2023": 99,
+          "2022": 3
+        }
+      },
+      "5": {
+        "all": {
+          "n": 0
+        },
+        "positiveRate": {
+          "n": 0
+        },
+        "offCalendar": {
+          "n": 0
+        },
+        "robustEligible": {
+          "n": 0
+        },
+        "dates": {}
+      }
+    },
+    "overlap": {
+      "1": {
+        "all": {
+          "n": 1225,
+          "constant": {
+            "meanAbsError": 0.531,
+            "medianAbsError": 0,
+            "bias": 0.0099
+          },
+          "fade": {
+            "meanAbsError": 0.531,
+            "medianAbsError": 0.0,
+            "bias": 0.0099,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 0.363,
+            "medianAbsError": 0.0,
+            "bias": -0.363,
+            "better": 204,
+            "worse": 140
+          }
+        },
+        "positiveRate": {
+          "n": 344,
+          "constant": {
+            "meanAbsError": 1.3319,
+            "medianAbsError": 0.4536,
+            "bias": 0.5942
+          },
+          "fade": {
+            "meanAbsError": 1.3319,
+            "medianAbsError": 0.4536,
+            "bias": 0.5942,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 0.7337,
+            "medianAbsError": 0.1556,
+            "bias": -0.7337,
+            "better": 204,
+            "worse": 140
+          }
+        },
+        "offCalendar": {
+          "n": 267,
+          "constant": {
+            "meanAbsError": 0.4795,
+            "medianAbsError": 0,
+            "bias": -0.1748
+          },
+          "fade": {
+            "meanAbsError": 0.4795,
+            "medianAbsError": 0.0,
+            "bias": -0.1748,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 0.428,
+            "medianAbsError": 0.0,
+            "bias": -0.428,
+            "better": 29,
+            "worse": 28
+          }
+        },
+        "robustEligible": {
+          "n": 1183,
+          "constant": {
+            "meanAbsError": 0.5238,
+            "medianAbsError": 0,
+            "bias": -0.0044
+          },
+          "fade": {
+            "meanAbsError": 0.5238,
+            "medianAbsError": 0.0,
+            "bias": -0.0044,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 0.3642,
+            "medianAbsError": 0.0,
+            "bias": -0.3642,
+            "better": 197,
+            "worse": 134
+          },
+          "median4": {
+            "meanAbsError": 0.5378,
+            "medianAbsError": 0.0,
+            "bias": -0.0095,
+            "better": 205,
+            "worse": 219
+          }
+        },
+        "dates": {
+          "2024": 408,
+          "2022": 92,
+          "2023": 378,
+          "2025": 347
+        }
+      },
+      "3": {
+        "all": {
+          "n": 381,
+          "constant": {
+            "meanAbsError": 1.0692,
+            "medianAbsError": 0,
+            "bias": 0.1537
+          },
+          "fade": {
+            "meanAbsError": 0.8312,
+            "medianAbsError": 0.0,
+            "bias": -0.1745,
+            "better": 53,
+            "worse": 18
+          },
+          "zero": {
+            "meanAbsError": 0.6096,
+            "medianAbsError": 0.0,
+            "bias": -0.6096,
+            "better": 49,
+            "worse": 22
+          }
+        },
+        "positiveRate": {
+          "n": 71,
+          "constant": {
+            "meanAbsError": 3.6401,
+            "medianAbsError": 1.5464,
+            "bias": 2.9222
+          },
+          "fade": {
+            "meanAbsError": 2.3631,
+            "medianAbsError": 1.2411,
+            "bias": 1.1609,
+            "better": 53,
+            "worse": 18
+          },
+          "zero": {
+            "meanAbsError": 1.1736,
+            "medianAbsError": 0.0,
+            "bias": -1.1736,
+            "better": 49,
+            "worse": 22
+          }
+        },
+        "offCalendar": {
+          "n": 86,
+          "constant": {
+            "meanAbsError": 1.3326,
+            "medianAbsError": 0.0,
+            "bias": -0.6097
+          },
+          "fade": {
+            "meanAbsError": 1.2161,
+            "medianAbsError": 0.0,
+            "bias": -0.8573,
+            "better": 5,
+            "worse": 2
+          },
+          "zero": {
+            "meanAbsError": 1.1902,
+            "medianAbsError": 0.0,
+            "bias": -1.1902,
+            "better": 3,
+            "worse": 4
+          }
+        },
+        "robustEligible": {
+          "n": 357,
+          "constant": {
+            "meanAbsError": 0.9098,
+            "medianAbsError": 0,
+            "bias": 0.0179
+          },
+          "fade": {
+            "meanAbsError": 0.7324,
+            "medianAbsError": 0.0,
+            "bias": -0.231,
+            "better": 48,
+            "worse": 14
+          },
+          "zero": {
+            "meanAbsError": 0.5685,
+            "medianAbsError": 0.0,
+            "bias": -0.5685,
+            "better": 45,
+            "worse": 17
+          },
+          "median4": {
+            "meanAbsError": 1.0985,
+            "medianAbsError": 0.0,
+            "bias": 0.236,
+            "better": 36,
+            "worse": 50
+          }
+        },
+        "dates": {
+          "2022": 92,
+          "2023": 289
+        }
+      },
+      "5": {
+        "all": {
+          "n": 0
+        },
+        "positiveRate": {
+          "n": 0
+        },
+        "offCalendar": {
+          "n": 0
+        },
+        "robustEligible": {
+          "n": 0
+        },
+        "dates": {}
+      }
+    }
+  },
+  "additional": {
+    "files": 414,
+    "balanceSheetQuarters": {
+      "24": 33,
+      "23": 337,
+      "19": 4,
+      "12": 1,
+      "3": 1,
+      "21": 1,
+      "4": 2,
+      "17": 4,
+      "22": 4,
+      "18": 7,
+      "5": 2,
+      "9": 2,
+      "27": 1,
+      "15": 3,
+      "20": 1,
+      "7": 1,
+      "16": 5,
+      "11": 2,
+      "10": 1,
+      "14": 1,
+      "13": 1
+    },
+    "latest": {
+      "1": {
+        "all": {
+          "n": 209,
+          "constant": {
+            "meanAbsError": 3.6622,
+            "medianAbsError": 0,
+            "bias": -3.0347
+          },
+          "fade": {
+            "meanAbsError": 3.6622,
+            "medianAbsError": 0.0,
+            "bias": -3.0347,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 3.424,
+            "medianAbsError": 0.0,
+            "bias": -3.424,
+            "better": 35,
+            "worse": 17
+          }
+        },
+        "positiveRate": {
+          "n": 52,
+          "constant": {
+            "meanAbsError": 5.3904,
+            "medianAbsError": 0.6186,
+            "bias": -2.8681
+          },
+          "fade": {
+            "meanAbsError": 5.3904,
+            "medianAbsError": 0.6186,
+            "bias": -2.8681,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 4.4329,
+            "medianAbsError": 0.0878,
+            "bias": -4.4329,
+            "better": 35,
+            "worse": 17
+          }
+        },
+        "offCalendar": {
+          "n": 26,
+          "constant": {
+            "meanAbsError": 0.3983,
+            "medianAbsError": 0.0,
+            "bias": 0.134
+          },
+          "fade": {
+            "meanAbsError": 0.3983,
+            "medianAbsError": 0.0,
+            "bias": 0.134,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 0.2166,
+            "medianAbsError": 0.0,
+            "bias": -0.2166,
+            "better": 5,
+            "worse": 0
+          }
+        },
+        "robustEligible": {
+          "n": 202,
+          "constant": {
+            "meanAbsError": 3.5996,
+            "medianAbsError": 0.0,
+            "bias": -3.1
+          },
+          "fade": {
+            "meanAbsError": 3.5996,
+            "medianAbsError": 0.0,
+            "bias": -3.1,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 3.4227,
+            "medianAbsError": 0.0,
+            "bias": -3.4227,
+            "better": 33,
+            "worse": 16
+          },
+          "median4": {
+            "meanAbsError": 3.4641,
+            "medianAbsError": 0.0,
+            "bias": -3.1576,
+            "better": 38,
+            "worse": 29
+          }
+        },
+        "dates": {
+          "2025": 194,
+          "2022": 2,
+          "2024": 7,
+          "2023": 6
+        }
+      },
+      "3": {
+        "all": {
+          "n": 177,
+          "constant": {
+            "meanAbsError": 5.7726,
+            "medianAbsError": 0,
+            "bias": -4.0443
+          },
+          "fade": {
+            "meanAbsError": 5.4206,
+            "medianAbsError": 0.0,
+            "bias": -4.6031,
+            "better": 41,
+            "worse": 10
+          },
+          "zero": {
+            "meanAbsError": 5.3319,
+            "medianAbsError": 0.0,
+            "bias": -5.3319,
+            "better": 38,
+            "worse": 13
+          }
+        },
+        "positiveRate": {
+          "n": 51,
+          "constant": {
+            "meanAbsError": 5.7745,
+            "medianAbsError": 1.467,
+            "bias": 0.2238
+          },
+          "fade": {
+            "meanAbsError": 4.5526,
+            "medianAbsError": 0.8074,
+            "bias": -1.7156,
+            "better": 41,
+            "worse": 10
+          },
+          "zero": {
+            "meanAbsError": 4.2449,
+            "medianAbsError": 0.0,
+            "bias": -4.2449,
+            "better": 38,
+            "worse": 13
+          }
+        },
+        "offCalendar": {
+          "n": 21,
+          "constant": {
+            "meanAbsError": 0.5678,
+            "medianAbsError": 0,
+            "bias": -0.4
+          },
+          "fade": {
+            "meanAbsError": 0.5474,
+            "medianAbsError": 0.0,
+            "bias": -0.493,
+            "better": 3,
+            "worse": 1
+          },
+          "zero": {
+            "meanAbsError": 0.6223,
+            "medianAbsError": 0.0,
+            "bias": -0.6223,
+            "better": 2,
+            "worse": 2
+          }
+        },
+        "robustEligible": {
+          "n": 170,
+          "constant": {
+            "meanAbsError": 5.4777,
+            "medianAbsError": 0.0,
+            "bias": -4.0048
+          },
+          "fade": {
+            "meanAbsError": 5.1887,
+            "medianAbsError": 0.0,
+            "bias": -4.509,
+            "better": 38,
+            "worse": 10
+          },
+          "zero": {
+            "meanAbsError": 5.1693,
+            "medianAbsError": 0.0,
+            "bias": -5.1693,
+            "better": 35,
+            "worse": 13
+          },
+          "median4": {
+            "meanAbsError": 5.6102,
+            "medianAbsError": 0.0,
+            "bias": -4.0916,
+            "better": 31,
+            "worse": 21
+          }
+        },
+        "dates": {
+          "2023": 172,
+          "2022": 5
+        }
+      },
+      "5": {
+        "all": {
+          "n": 0
+        },
+        "positiveRate": {
+          "n": 0
+        },
+        "offCalendar": {
+          "n": 0
+        },
+        "robustEligible": {
+          "n": 0
+        },
+        "dates": {}
+      }
+    },
+    "overlap": {
+      "1": {
+        "all": {
+          "n": 2043,
+          "constant": {
+            "meanAbsError": 1.5005,
+            "medianAbsError": 0,
+            "bias": -1.0275
+          },
+          "fade": {
+            "meanAbsError": 1.5005,
+            "medianAbsError": 0.0,
+            "bias": -1.0275,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 1.3688,
+            "medianAbsError": 0.0,
+            "bias": -1.3688,
+            "better": 349,
+            "worse": 181
+          }
+        },
+        "positiveRate": {
+          "n": 530,
+          "constant": {
+            "meanAbsError": 2.6717,
+            "medianAbsError": 0.4656,
+            "bias": -0.8484
+          },
+          "fade": {
+            "meanAbsError": 2.6717,
+            "medianAbsError": 0.4656,
+            "bias": -0.8484,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 2.164,
+            "medianAbsError": 0.0783,
+            "bias": -2.164,
+            "better": 349,
+            "worse": 181
+          }
+        },
+        "offCalendar": {
+          "n": 253,
+          "constant": {
+            "meanAbsError": 0.493,
+            "medianAbsError": 0,
+            "bias": -0.0082
+          },
+          "fade": {
+            "meanAbsError": 0.493,
+            "medianAbsError": 0.0,
+            "bias": -0.0082,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 0.3562,
+            "medianAbsError": 0.0,
+            "bias": -0.3562,
+            "better": 44,
+            "worse": 22
+          }
+        },
+        "robustEligible": {
+          "n": 1986,
+          "constant": {
+            "meanAbsError": 1.4664,
+            "medianAbsError": 0.0,
+            "bias": -1.0354
+          },
+          "fade": {
+            "meanAbsError": 1.4664,
+            "medianAbsError": 0.0,
+            "bias": -1.0354,
+            "better": 0,
+            "worse": 0
+          },
+          "zero": {
+            "meanAbsError": 1.3542,
+            "medianAbsError": 0.0,
+            "bias": -1.3542,
+            "better": 328,
+            "worse": 176
+          },
+          "median4": {
+            "meanAbsError": 1.4691,
+            "medianAbsError": 0.0,
+            "bias": -1.0434,
+            "better": 304,
+            "worse": 326
+          }
+        },
+        "dates": {
+          "2022": 157,
+          "2023": 649,
+          "2024": 687,
+          "2025": 550
+        }
+      },
+      "3": {
+        "all": {
+          "n": 642,
+          "constant": {
+            "meanAbsError": 4.3324,
+            "medianAbsError": 0.0,
+            "bias": -2.6659
+          },
+          "fade": {
+            "meanAbsError": 3.9813,
+            "medianAbsError": 0.0,
+            "bias": -3.1347,
+            "better": 118,
+            "worse": 38
+          },
+          "zero": {
+            "meanAbsError": 3.7467,
+            "medianAbsError": 0.0,
+            "bias": -3.7467,
+            "better": 110,
+            "worse": 46
+          }
+        },
+        "positiveRate": {
+          "n": 156,
+          "constant": {
+            "meanAbsError": 8.2485,
+            "medianAbsError": 1.4927,
+            "bias": -1.3903
+          },
+          "fade": {
+            "meanAbsError": 6.8036,
+            "medianAbsError": 0.8332,
+            "bias": -3.3195,
+            "better": 118,
+            "worse": 38
+          },
+          "zero": {
+            "meanAbsError": 5.8381,
+            "medianAbsError": 0.0,
+            "bias": -5.8381,
+            "better": 110,
+            "worse": 46
+          }
+        },
+        "offCalendar": {
+          "n": 79,
+          "constant": {
+            "meanAbsError": 0.5843,
+            "medianAbsError": 0,
+            "bias": -0.4257
+          },
+          "fade": {
+            "meanAbsError": 0.5831,
+            "medianAbsError": 0.0,
+            "bias": -0.5023,
+            "better": 6,
+            "worse": 5
+          },
+          "zero": {
+            "meanAbsError": 0.6088,
+            "medianAbsError": 0.0,
+            "bias": -0.6088,
+            "better": 5,
+            "worse": 6
+          }
+        },
+        "robustEligible": {
+          "n": 624,
+          "constant": {
+            "meanAbsError": 4.141,
+            "medianAbsError": 0.0,
+            "bias": -2.6452
+          },
+          "fade": {
+            "meanAbsError": 3.8306,
+            "medianAbsError": 0.0,
+            "bias": -3.0766,
+            "better": 109,
+            "worse": 38
+          },
+          "zero": {
+            "meanAbsError": 3.6406,
+            "medianAbsError": 0.0,
+            "bias": -3.6406,
+            "better": 101,
+            "worse": 46
+          },
+          "median4": {
+            "meanAbsError": 4.1836,
+            "medianAbsError": 0.0,
+            "bias": -2.6172,
+            "better": 99,
+            "worse": 77
+          }
+        },
+        "dates": {
+          "2022": 157,
+          "2023": 485
+        }
+      },
+      "5": {
+        "all": {
+          "n": 0
+        },
+        "positiveRate": {
+          "n": 0
+        },
+        "offCalendar": {
+          "n": 0
+        },
+        "robustEligible": {
+          "n": 0
+        },
+        "dates": {}
+      }
+    }
+  }
+}

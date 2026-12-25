@@ -8,6 +8,8 @@ import {
   type ResearchChange,
   type VisitSnapshot,
 } from "@/lib/research-changes";
+import { useProduct } from "./Session";
+import { accountStorageKey } from "@/lib/account-cache";
 import { dateLabel } from "@/lib/format";
 import styles from "./ResearchChanges.module.css";
 export default function ResearchChanges({
@@ -21,6 +23,7 @@ export default function ResearchChanges({
   now: number;
   onOpen: (tab: "Technicals" | "Analysts") => void;
 }) {
+  const { owner } = useProduct();
   const [visit, setVisit] = useState<{
     symbol: string;
     date: string;
@@ -31,7 +34,11 @@ export default function ResearchChanges({
     baseline: VisitSnapshot | null;
   } | null>(null);
   useEffect(() => {
-    const key = `auryn:research-visit:v1:${research.company.symbol}`;
+    const key = accountStorageKey(
+      owner,
+      "research-visit",
+      research.company.symbol,
+    );
     try {
       if (captured.current?.symbol !== research.company.symbol) {
         const stored = parseVisitSnapshot(localStorage.getItem(key), now);
@@ -82,7 +89,7 @@ export default function ResearchChanges({
     } catch {
       /* Private browsing/storage limits do not block research. */
     }
-  }, [research, pace, now]);
+  }, [owner, research, pace, now]);
   if (!visit || visit.symbol !== research.company.symbol) return null;
   return (
     <aside className={styles.root} aria-label="Changes since your last visit">

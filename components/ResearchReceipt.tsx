@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Research } from "@/lib/types";
+import { amount } from "@/lib/format";
 import { latestFinancialEvidence } from "@/lib/analysis";
 import {
   periodReceipts,
@@ -40,6 +41,7 @@ export default function ResearchReceipt({
       earningsReview(r.evidence?.earnings ?? [], r.retrievedAt.slice(0, 10)),
     [r.evidence, r.retrievedAt],
   );
+  const filed = r.evidence?.filedEps;
   const checks = earningsThesisChecks(financial.latest, financial.prior);
   function download() {
     const blob = new Blob(
@@ -139,15 +141,27 @@ export default function ResearchReceipt({
       {tab === "review" && (
         <>
           <h3>Latest earnings evidence</h3>
+          {filed && (
+            <p>
+              <strong>
+                GAAP diluted EPS {amount(filed.value, filed.currency)}
+              </strong>{" "}
+              · Quarter ended {filed.period} · {filed.source}
+              {filed.quarterCheck === "cross-checked" &&
+                " · Q4 · statement cross-check"}
+              {filed.filed && <> · Filed {filed.filed}</>}
+              {filed.accession && <> · {filed.accession}</>}
+            </p>
+          )}
           {earnings ? (
             <p>
-              {earnings.date} · {earnings.label}. Actual EPS{" "}
-              {earnings.actual ?? "unavailable"}; estimate{" "}
-              {earnings.estimate ?? "unavailable"}. Reported and adjusted bases
-              are not reconciled.
+              {earnings.date} · {earnings.label}. Provider EPS{" "}
+              {earnings.actual?.toFixed(2) ?? "unavailable"} · Estimate{" "}
+              {earnings.estimate?.toFixed(2) ?? "unavailable"}
+              {earnings.period && <> · Period ended {earnings.period}</>}.
             </p>
           ) : (
-            <p>No dated earnings result is available.</p>
+            <p>No dated provider EPS pair is available.</p>
           )}
           <h3>Challenge the case</h3>
           <p>

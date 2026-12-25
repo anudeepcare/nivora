@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useResource } from "./Session";
 import type { StockInsightsData, InsightMode } from "@/lib/stock-insights";
-import s from "./SentiSensePanels.module.css";
 import styles from "./StockInsights.module.css";
 export default function StockInsights({ symbol }: { symbol: string }) {
   const [mode, setMode] = useState<InsightMode | null>(null);
@@ -31,7 +30,7 @@ export default function StockInsights({ symbol }: { symbol: string }) {
   return (
     <section aria-label={`${symbol} stock Insights`}>
       <nav
-        className={`${s.tabs} auryn-detail-tabs`}
+        className={`${styles.windows} auryn-detail-tabs`}
         aria-label="Insights window"
       >
         {(["current", "month"] as const).map((value) => (
@@ -44,13 +43,15 @@ export default function StockInsights({ symbol }: { symbol: string }) {
               setType("all");
             }}
           >
-            {value === "current" ? "Current insights" : "Last 30 days"}
+            {value === "current" ? "Latest insights" : "Last 30 days"}
           </button>
         ))}
       </nav>
-      <p>AI-generated observations</p>
+      <div className={styles.kicker}>AI-generated observations</div>
       {!mode ? (
-        <p>Select a window to load this stock’s insights.</p>
+        <p className="sr-only">
+          Select a window to load this stock’s insights.
+        </p>
       ) : resource.loading ? (
         <p role="status">Loading insights…</p>
       ) : resource.error ? (
@@ -72,24 +73,27 @@ export default function StockInsights({ symbol }: { symbol: string }) {
                 These observations are unverified. Provider confidence is not a
                 return probability or an Auryn score.
               </p>
+              <p>
+                {mode === "current"
+                  ? "Sorted by provider importance."
+                  : `Generated ${data.start}–${data.end}, inclusive US Eastern dates. Sorted by urgency and confidence.`}
+              </p>
               <p data-source-ref="SentiSense">
                 Fetched{" "}
                 {data.retrievedAt
                   ? new Date(data.retrievedAt).toLocaleString()
                   : "time unavailable"}
                 . Results are cached in this session for up to five minutes. An
-                open view can be older. Refresh to request a new window;
-                generation times below are provider observations, not retrieval
-                times.
+                open view can be older. Each card shows when the provider
+                generated it.
               </p>
             </details>
           </div>
           <p>
-            {data.rows.length} returned
-            {data.total !== null ? ` of ${data.total}` : ""}.{" "}
-            {mode === "current"
-              ? "Provider importance order."
-              : `Generated ${data.start}–${data.end}, inclusive US Eastern dates. Provider urgency/confidence order.`}
+            {data.rows.length} insights
+            {data.total !== null && data.total > data.rows.length
+              ? ` of ${data.total}`
+              : ""}
           </p>
           {data.preview && (
             <p role="note">
@@ -98,10 +102,7 @@ export default function StockInsights({ symbol }: { symbol: string }) {
             </p>
           )}
           {data.sampleCompany && (
-            <p role="note">
-              Provider sample-company access; this does not establish access for
-              other stocks.
-            </p>
+            <p role="note">This sample covers a single company.</p>
           )}
           {types.length > 1 && (
             <label>
@@ -132,34 +133,41 @@ export default function StockInsights({ symbol }: { symbol: string }) {
                       {row.category.toLowerCase()}
                     </span>
                   </header>
-                  <p>{row.text ?? "Description withheld by provider."}</p>
-                  <footer>
-                    <time dateTime={row.generatedAt}>
-                      Generated {new Date(row.generatedAt).toLocaleString()}
-                    </time>
-                    <span>
-                      Provider confidence:{" "}
-                      {row.confidence === null
-                        ? "Not supplied"
-                        : `${Math.round(row.confidence * 100)}%`}
-                    </span>
-                  </footer>
-                  {row.sources.length > 0 ? (
-                    <nav aria-label="Insight source documents">
-                      {row.sources.map((source, i) => (
-                        <a
-                          key={`${source.url}:${i}`}
-                          href={source.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {source.type ?? "Source document"} {i + 1} ↗
-                        </a>
-                      ))}
-                    </nav>
-                  ) : (
-                    <p>Source documents not supplied.</p>
-                  )}
+                  <details className={styles.more}>
+                    <summary
+                      aria-label={`About ${row.type.replaceAll("_", " ")} for ${symbol}`}
+                    >
+                      ⓘ
+                    </summary>
+                    <p>{row.text ?? "Description withheld by provider."}</p>
+                    <footer>
+                      <span>
+                        Provider confidence{" "}
+                        {row.confidence === null
+                          ? "Not supplied"
+                          : `${Math.round(row.confidence * 100)}%`}
+                      </span>
+                    </footer>
+                    {row.sources.length > 0 ? (
+                      <nav aria-label="Insight source documents">
+                        {row.sources.map((source, i) => (
+                          <a
+                            key={`${source.url}:${i}`}
+                            href={source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {source.type ?? "Source document"} {i + 1} ↗
+                          </a>
+                        ))}
+                      </nav>
+                    ) : (
+                      <p>Source documents not supplied.</p>
+                    )}
+                  </details>
+                  <time dateTime={row.generatedAt}>
+                    {new Date(row.generatedAt).toLocaleString()}
+                  </time>
                 </li>
               ))}
             </ul>

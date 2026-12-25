@@ -123,42 +123,32 @@
   margin: 0 auto;
   min-width: 0;
 }
-.pageHeader {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 6px 20px;
-  margin-bottom: 20px;
-}
-.pageHeader h1 {
-  font-size: clamp(26px, 3vw, 38px);
-  letter-spacing: -0.04em;
-  font-weight: 500;
-  margin: 0;
-}
-.pageHeader p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-.pageHeader p:first-of-type {
-  grid-column: 1;
-}
-.pageHeader p:last-of-type {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-.pageHeader a {
-  display: inline-flex;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--ink);
-  text-decoration: none;
-  min-height: 44px;
+:global(#auryn-app main#content) .page > .explorer {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+:global(#auryn-app main#content) .page .explorer h1 {
+  margin: 0;
+  font: 680 clamp(1.35rem, 2vw, 1.75rem) / 1.25 var(--font-ui);
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.explorer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  font: 600 0.875rem/1.3 var(--font-ui);
+  color: var(--signature-context);
+  text-decoration: none;
 }
 .viewSwitch {
   margin-bottom: 14px;
@@ -229,14 +219,6 @@
   }
 }
 @media (max-width: 650px) {
-  .pageHeader {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .pageHeader p:last-of-type {
-    grid-column: 1;
-    grid-row: auto;
-    margin-top: 6px;
-  }
   .overview {
     padding: 14px;
   }
@@ -244,48 +226,41 @@
     display: block;
     margin: 10px 0;
   }
-  .mobileViewChoice {
-    display: grid;
-    gap: 6px;
-    margin-bottom: 14px;
-    font-size: 14px;
-    color: var(--muted);
-  }
-  .mobileViewChoice select {
-    font-size: 16px;
-  }
   .viewSwitch {
     display: none;
   }
-  .viewSwitch button {
-    flex: 1;
-    padding-inline: 10px;
-  }
 }
-@media (max-width: 650px) {
-  :global(#auryn-app main#content) .page .mobileViewChoice {
-    margin: 0 0 10px;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 12px;
+@media (max-width: 960px) {
+  .page .viewSwitch {
+    display: none;
   }
-  :global(#auryn-app main#content)
-    .page:has(.mobileViewChoice)
-    :global(#stock-screener-title) {
+  .explorer:has(.mobileViewChoice) h1 {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-    margin: 0;
-    padding: 0;
   }
-  :global(#auryn-app main#content) .page .pageHeader {
-    margin-block: 0 6px !important;
-    padding-block: 0 !important;
+  .explorer .mobileViewChoice {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+  }
+  :global(#auryn-app main#content) .explorer .mobileViewChoice select {
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    background-color: transparent;
+    border: 0;
+    padding-inline: 0 28px;
+    font: 670 1.125rem/1.35 var(--font-ui);
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .explorer a {
+    font-size: 0.8125rem;
   }
 }
-
 .screener [data-evidence-heading] {
   display: flex;
   flex-wrap: wrap;

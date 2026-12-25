@@ -71,10 +71,21 @@ def fit(points, forecast, persistence=.75):
     assert len(points) >= 4
     center = median(x for x, px in points[-8:])
     change = max(forecast / center, center / forecast)
-    elasticity = bounded((change - 1.25) * 2/3, 0, .5)
+    last = points[-1][0]
+    history = bounded((max(last / center, center / last) - 1.25) * 2/3, 0, .5)
+    # The projected per-share input is piecewise linear in log2 space.
+    # It passes through log2(1.25) unmodified and 1 at half strength.
+    distance = abs(log(forecast / last, 2))
+    start = log(1.25, 2)
+    if distance <= start:
+        effective = distance
+    elif distance >= 1:
+        effective = .5 * distance
+    else:
+        effective = start + (distance - start) * (.5 - start) / (1 - start)
+    elasticity = max(history, 1 - effective / distance) if distance else history
     weights = [2**(i/1.5) for i in range(len(points))]
     weights = [w/fsum(weights) for w in weights]
-    last = points[-1][0]
     y = [log(px / sqrt(x*last) * (last / forecast)**elasticity, 2) for x, px in points]
     pivot = median(y[-8:])
     radius = 2.5 * max(log(1.1,2), 1.4826 * median(abs(v-pivot) for v in y[-8:]))
@@ -198,7 +209,34 @@ def cash_proxy(r, end, today):
     assert len(prior)==n and 330<=days(end,prior[0])<=400
     cash, rev, w = aggregate(current)
     ref_cash, ref_rev, ref_w = aggregate(prior)
-    dilution = max(0,w/ref_w-1) if w and ref_w else .01
+    def diluted_growth():
+        if w and ref_w:
+            return max(0, w / ref_w - 1)
+        # Quarter-end ordinary share counts are an alternate source only
+        # when two aligned diluted weighted averages are unavailable.
+        current_line = rows[end]["revenue"]
+        prior_line = rows[prior[0]]["revenue"]
+        if (r["company"]["assetType"] != "stock" or r["company"].get("foreignListing") or
+            r["evidence"].get("source") != "EODHD" or prior[0] < split or
+            not 0 <= days(today, end) <= 180 or
+            not 330 <= days(end, prior[0]) <= 400 or
+            any(current_line.get(k) != prior_line.get(k) for k in ["currency", "basis"])):
+            return .01
+        counts = []
+        for when in (end, prior[0]):
+            admissible = {f["value"] for f in facts
+                          if f.get("metric") == "shares" and f.get("scope") == "instant"
+                          and f.get("unit") == "shares" and f.get("currency") is None
+                          and f.get("basis") == "Provider" and f.get("end") == when
+                          and ":Balance_Sheet:quarterly:" in f.get("id", "")
+                          and when <= (f.get("filed") or "") <= today
+                          and type(f.get("value")) in (float, int)
+                          and 0 < f["value"] < 2**53 and float(f["value"]).is_integer()}
+            if len(admissible) != 1:
+                return .01
+            counts.append(admissible.pop())
+        return max(0, counts[0] / counts[1] - 1)
+    dilution = diluted_growth()
     growth = bounded(rev/ref_rev-1,-.25,.25)
     step = growth
     if all("netIncome" in rows[d] for d in prior) and fsum(rows[d]["netIncome"]["value"] for d in prior)>0:
@@ -331,7 +369,7 @@ def main():
         scope=[
         "Python arithmetic replay uses recorded method membership, sector family, reporting end and normalized statement facts. It does not independently qualify eligibility or validate the model policy.",
         "Earnings and sales forecasts come from EODHD annual trends. P/E observations use EODHD report history on its reported earnings basis and the next raw post-report close after the last split. Sales multiples use quarterly revenue and quarter-end shares.",
-        "Recalculation covers log-space cycle adjustment, annual discounting, diluted ten-year cash-flow paths, method selection, blend, close-relative upside and internal sensitivity status.",
+        "Recalculation covers monotone log-space cycle adjustment, annual discounting, diluted ten-year cash-flow paths with matched share-count fallback, method selection, blend, close-relative upside and internal sensitivity status.",
         "The SentiSense GAAP diluted trailing snapshot is checked separately where reconciled. Analyst targets and SentiSense TTM earnings do not drive the historical provider P/E fit.",
         "Withheld rows are checked for absent cases only. The figures measure numerical implementation consistency, never predictive accuracy, publication coverage or future investment performance."
         ],rows=outcomes)

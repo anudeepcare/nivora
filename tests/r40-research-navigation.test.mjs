@@ -37,6 +37,14 @@ test("Research separates major destinations from evidence rails without changing
   );
   assert.match(page, /aria-label="Research sections"/);
   assert.match(page, /aria-label="Chart and indicator views"/);
+  assert.match(
+    page,
+    /import\s*\{[^}]*\bobserveResearchRail\b[^}]*\}\s*from "@\/lib\/selection-navigation"/,
+  );
+  assert.match(
+    page,
+    /data-research-nav="secondary"\s*ref=\{observeResearchRail\}/,
+  );
   assert.match(page, /onClick=\{\(\) => switchTab\("Advanced"\)\}/);
   const primary = props(
     rules(
@@ -61,43 +69,55 @@ test("Research separates major destinations from evidence rails without changing
   assert.equal(secondary.border, "0");
 });
 
-test("narrow Research primary rail is a scrollable 44px-target row with visible focus and selection reveal", () => {
-  const mobile = rules(
-    root,
-    (r) =>
-      r.selector === ".root[data-active-lens] > .lenses" &&
-      r.parent.type === "atrule",
+test("company sections wrap as full labels with direct keyboard and touch access", () => {
+  const signature = postcss.parse(read("app/core/signature.css"));
+  const chooser = rules(
+    signature,
+    (rule) =>
+      rule.selector.includes(
+        'nav[data-research-nav="primary"][data-selection-navigation]',
+      ) && rule.nodes.some((n) => n.prop === "flex-wrap"),
   ).at(-1);
-  const layout = props(mobile);
-  assert.equal(layout["flex-wrap"], "nowrap");
-  assert.equal(layout["overflow-x"], "auto");
-  assert.equal(layout["min-width"], "0");
-  assert.equal(layout["max-width"], "100%");
-  assert.match(mobile.parent.params, /max-width:\s*767px/);
-  const buttons = props(
-    rules(
-      root,
-      (r) =>
-        r.selector === ".root[data-active-lens] > .lenses button" &&
-        r.parent === mobile.parent,
-    )[0],
+  const layout = props(chooser);
+  assert.equal(layout["flex-wrap"], "wrap");
+  assert.equal(layout.overflow, "visible");
+  const button = props(
+    rules(chooser, (r) => r.selector === "& > button[data-section]")[0],
   );
-  assert.equal(buttons["min-width"], "44px");
-  assert.equal(buttons["white-space"], "nowrap");
+  assert.equal(button["min-height"], "44px");
+  assert.equal(button["white-space"], "normal");
+  assert.ok(
+    rules(chooser, (r) => r.selector.includes(":focus-visible")).length,
+  );
+  const narrow = chooser.nodes.find(
+    (n) => n.type === "atrule" && n.params.includes("570px"),
+  );
+  assert.equal(
+    props(narrow)["grid-template-columns"],
+    "repeat(3, minmax(0, 1fr))",
+  );
   const page = read("components/Research.tsx");
-  assert.match(page, /observeResearchRail\(rail\)/);
-  assert.match(
-    read("lib/selection-navigation.ts"),
-    /navigation\.scrollLeft \+=/,
-  );
   assert.match(
     page,
-    /ref=\{researchNavigation\}[\s\S]{0,180}navigateSelection\(event\)/,
+    /ref=\{primaryRail\}[\s\S]{0,180}navigateSelection\(event\)/,
   );
-  assert.ok(
-    rules(root, (r) => r.selector.includes(".lenses button:focus-visible"))
-      .length,
+  assert.doesNotMatch(
+    page,
+    /data-rail-edge|railStep|Show later research sections/,
   );
+});
+
+test("company Ask uses the header without adding a sixth mobile destination", () => {
+  const shell = read("components/Shell.tsx");
+  const insight = read("components/LocalInsight.tsx");
+  assert.match(shell, /id="auryn-ask-header-slot"/);
+  assert.match(insight, /getElementById\("auryn-ask-header-slot"\)/);
+  assert.doesNotMatch(shell + insight, /auryn-ask-mobile-slot/);
+  const dock = shell
+    .slice(shell.indexOf('aria-label="Mobile navigation"'))
+    .split("</nav>")[0];
+  assert.match(dock, /mobileNavigation/);
+  assert.doesNotMatch(dock, /<button|[aA]sk/);
 });
 
 test("nested Research selectors stay labelled and visually quieter than the parent rail", () => {

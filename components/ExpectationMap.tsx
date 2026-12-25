@@ -1,4 +1,5 @@
 "use client";
+import { selectPriceReference } from "@/lib/price-reference";
 import { useState } from "react";
 import type { Research } from "@/lib/types";
 import { latestFinancialEvidence } from "@/lib/analysis";
@@ -27,6 +28,10 @@ export default function ExpectationMap({
 }: {
   research: Research;
 }) {
+  const reference = selectPriceReference(
+    r,
+    Date.parse(r.priceObservedAt ?? r.retrievedAt),
+  );
   const [financial] = useState(() => latestFinancialEvidence(r));
   const [shareObservation] = useState(
     () => r.evidence?.listingObservations?.shares.asOf,
@@ -57,15 +62,18 @@ export default function ExpectationMap({
   const complete = Object.values(draft).every((v) => v.trim() !== "");
   const result = complete && confirmed ? enterpriseExpectations(inputs) : null;
   const implied =
-    result?.available && r.quote.price != null
-      ? impliedOperatingMargin(inputs, r.quote.price)
+    result?.available && reference
+      ? impliedOperatingMargin(inputs, reference.price)
       : null;
   const coverage = modelCoverage(r.company.symbol, r.company.assetType, {
     sector: r.evidence?.profile?.sector || r.company.sector,
     industry: r.evidence?.profile?.industry,
   });
-  const edit = (key: keyof EnterpriseInputs, value: string) =>
+  const edit = (key: keyof EnterpriseInputs, value: string) => {
+    if (["revenue", "shares", "cash", "debt"].includes(key))
+      setConfirmed(false);
     setDraft((old) => ({ ...old, [key]: value }));
+  };
   if (!operatingScenarioSupported(r.company.assetType, coverage.family))
     return (
       <section className="workbench-empty">
@@ -171,11 +179,18 @@ export default function ExpectationMap({
               <strong>{amount(result.price, r.quote.currency)}</strong>
             </div>
             <div>
-              <span>Operating margin implied by the reference price</span>
+              <span>
+                Operating margin implied by the reference price
+                {reference
+                  ? ` · ${amount(reference.price, reference.currency)} · ${dateLabel(reference.asOf)}`
+                  : ""}
+              </span>
               <strong>
-                {implied == null
-                  ? "Outside supported bounds"
-                  : percent(implied)}
+                {!reference
+                  ? "Needs a current price"
+                  : implied == null
+                    ? "Outside supported bounds"
+                    : percent(implied)}
               </strong>
             </div>
             <div>
@@ -199,6 +214,53 @@ export default function ExpectationMap({
       </section>
       {result?.available && (
         <>
+          <details className="sensitivity-table">
+            <summary>How do company cash taxes affect value?</summary>
+            <p className="desk-footnote">
+              Only the tax on operating profit changes. Personal income and
+              capital gains taxes are excluded.
+            </p>
+            <div className="table-scroll" tabIndex={0}>
+              <table>
+                <caption>
+                  Company cash tax sensitivity · five percentage points either
+                  way
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Cash tax rate</th>
+                    <th scope="col">Year one after tax</th>
+                    <th scope="col">Equity / listed unit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[-5, 0, 5].map((delta) => {
+                    const tax = inputs.tax + delta;
+                    if (tax < 0 || tax > 60) return null;
+                    const calc = enterpriseExpectations({ ...inputs, tax });
+                    return (
+                      <tr key={delta}>
+                        <th scope="row">
+                          {percent(tax)}
+                          {delta === 0 ? " · Base" : ""}
+                        </th>
+                        <td>
+                          {calc.available
+                            ? amount(calc.rows[0].nopat, r.quote.currency, true)
+                            : "—"}
+                        </td>
+                        <td>
+                          {calc.available
+                            ? amount(calc.price, r.quote.currency)
+                            : "Not supported"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </details>
           <section className="sensitivity-table">
             <h4>How much does the conclusion depend on the margin?</h4>
             <div className="table-scroll" tabIndex={0}>
@@ -229,10 +291,11 @@ export default function ExpectationMap({
                             : "Not supported"}
                         </td>
                         <td>
-                          {x.available &&
-                          r.quote.price != null &&
-                          r.quote.price > 0
-                            ? percent((x.price / r.quote.price - 1) * 100, true)
+                          {x.available && reference
+                            ? percent(
+                                (x.price / reference.price - 1) * 100,
+                                true,
+                              )
                             : "—"}
                         </td>
                       </tr>

@@ -147,10 +147,8 @@ export default function LocalInsight({
     }
   }, []);
   const panel = useRef<HTMLDialogElement>(null);
-  const [mobileSlot, setMobileSlot] = useState<HTMLElement | null>(null);
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    setMobileSlot(document.getElementById("auryn-ask-mobile-slot"));
     setHeaderSlot(document.getElementById("auryn-ask-header-slot"));
   }, []);
   const clear = () => {
@@ -262,7 +260,6 @@ export default function LocalInsight({
         type="button"
         id="ask-auryn"
         className={styles.launcher}
-        data-docked={!!mobileSlot}
         data-in-header={!!headerSlot}
         aria-label={`Ask AURYN about ${r.company.symbol}`}
         onClick={() => {
@@ -276,6 +273,8 @@ export default function LocalInsight({
           <button
             type="button"
             className={styles.askHeader}
+            title={`Ask AURYN about ${r.company.symbol}`}
+            aria-haspopup="dialog"
             aria-label={`Ask AURYN about ${r.company.symbol}`}
             onClick={() => {
               if (panel.current && !panel.current.open)
@@ -285,22 +284,6 @@ export default function LocalInsight({
             <span aria-hidden="true">✦</span> Ask AURYN
           </button>,
           headerSlot,
-        )}
-      {mobileSlot &&
-        createPortal(
-          <button
-            type="button"
-            className={styles.dockAsk}
-            aria-label={`Ask AURYN about ${r.company.symbol}`}
-            onClick={() => {
-              if (panel.current && !panel.current.open)
-                panel.current.showModal();
-            }}
-          >
-            <span aria-hidden="true">✦</span>
-            <span>Ask</span>
-          </button>,
-          mobileSlot,
         )}
       <dialog
         ref={panel}

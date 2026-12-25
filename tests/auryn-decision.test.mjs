@@ -79,7 +79,7 @@ test("annual dilution is charged through all forecast years and terminal cash fl
 test("infrastructure and frontier businesses never inherit generic cash-flow valuation", () => {
   for (const symbol of ["IREN", "ASTS"]) {
     const r = structuredClone(demoData.research.MSFT);
-    r.company.symbol = symbol;
+    r.company = structuredClone(demoData.research[symbol].company);
     r.evidence = undefined;
     r.history = [];
     r.quote = { ...r.quote, price: 50, asOf: r.retrievedAt, stale: false };

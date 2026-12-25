@@ -1,0 +1,184 @@
+{
+  "issuers": 1,
+  "pass": true,
+  "datasets": [
+    {
+      "parity": {
+        "original": {
+          "checks": 1,
+          "rawAvailable": 1,
+          "publishedAvailable": 1,
+          "rawDifferences": 0,
+          "rawCaseDifferences": 0,
+          "methodDifferences": 0,
+          "statusDifferences": 0,
+          "publishedDifferences": 0,
+          "publishedCaseDifferences": 0,
+          "displayDifferences": 0,
+          "publicationInconsistencies": 0
+        },
+        "renamed": {
+          "checks": 1,
+          "rawAvailable": 1,
+          "publishedAvailable": 1,
+          "rawDifferences": 0,
+          "rawCaseDifferences": 0,
+          "methodDifferences": 0,
+          "statusDifferences": 0,
+          "publishedDifferences": 0,
+          "publishedCaseDifferences": 0,
+          "displayDifferences": 0,
+          "publicationInconsistencies": 0
+        },
+        "shocked": {
+          "checks": 0,
+          "rawAvailable": 0,
+          "publishedAvailable": 0,
+          "rawDifferences": 0,
+          "rawCaseDifferences": 0,
+          "methodDifferences": 0,
+          "statusDifferences": 0,
+          "publishedDifferences": 0,
+          "publishedCaseDifferences": 0,
+          "displayDifferences": 0,
+          "publicationInconsistencies": 0
+        }
+      },
+      "substitution": {
+        "web": {
+          "checks": 1,
+          "rawAvailable": 1,
+          "publishedAvailable": 1,
+          "rawDifferences": 0,
+          "rawCaseDifferences": 0,
+          "methodDifferences": 0,
+          "statusDifferences": 0,
+          "publishedDifferences": 0,
+          "publishedCaseDifferences": 0,
+          "displayDifferences": 0,
+          "publicationInconsistencies": 0
+        },
+        "ios": {
+          "checks": 1,
+          "rawAvailable": 1,
+          "publishedAvailable": 1,
+          "rawDifferences": 0,
+          "rawCaseDifferences": 0,
+          "methodDifferences": 0,
+          "statusDifferences": 0,
+          "publishedDifferences": 0,
+          "publishedCaseDifferences": 0,
+          "displayDifferences": 0,
+          "publicationInconsistencies": 0
+        }
+      },
+      "issuers": {
+        "dual": 0,
+        "rawReversals": 0,
+        "publishedReversals": 0,
+        "statusChanges": 0,
+        "publicationChanges": 0
+      },
+      "totals": {
+        "attempts": 0,
+        "unapplied": 0,
+        "methodLost": 0,
+        "earningsChanged": 0,
+        "cashUnchanged": 0,
+        "statusChanges": 0,
+        "primaryMethodChanges": 0,
+        "publicationChanges": 0,
+        "rawComparable": 0,
+        "rawReversals": 0,
+        "publishedComparable": 0,
+        "publishedReversals": 0
+      },
+      "byPercent": {
+        "2": {
+          "attempts": 0,
+          "unapplied": 0,
+          "methodLost": 0,
+          "earningsChanged": 0,
+          "cashUnchanged": 0,
+          "statusChanges": 0,
+          "primaryMethodChanges": 0,
+          "publicationChanges": 0,
+          "rawComparable": 0,
+          "rawReversals": 0,
+          "publishedComparable": 0,
+          "publishedReversals": 0
+        },
+        "5": {
+          "attempts": 0,
+          "unapplied": 0,
+          "methodLost": 0,
+          "earningsChanged": 0,
+          "cashUnchanged": 0,
+          "statusChanges": 0,
+          "primaryMethodChanges": 0,
+          "publicationChanges": 0,
+          "rawComparable": 0,
+          "rawReversals": 0,
+          "publishedComparable": 0,
+          "publishedReversals": 0
+        },
+        "10": {
+          "attempts": 0,
+          "unapplied": 0,
+          "methodLost": 0,
+          "earningsChanged": 0,
+          "cashUnchanged": 0,
+          "statusChanges": 0,
+          "primaryMethodChanges": 0,
+          "publicationChanges": 0,
+          "rawComparable": 0,
+          "rawReversals": 0,
+          "publishedComparable": 0,
+          "publishedReversals": 0
+        },
+        "-10": {
+          "attempts": 0,
+          "unapplied": 0,
+          "methodLost": 0,
+          "earningsChanged": 0,
+          "cashUnchanged": 0,
+          "statusChanges": 0,
+          "primaryMethodChanges": 0,
+          "publicationChanges": 0,
+          "rawComparable": 0,
+          "rawReversals": 0,
+          "publishedComparable": 0,
+          "publishedReversals": 0
+        },
+        "-5": {
+          "attempts": 0,
+          "unapplied": 0,
+          "methodLost": 0,
+          "earningsChanged": 0,
+          "cashUnchanged": 0,
+          "statusChanges": 0,
+          "primaryMethodChanges": 0,
+          "publicationChanges": 0,
+          "rawComparable": 0,
+          "rawReversals": 0,
+          "publishedComparable": 0,
+          "publishedReversals": 0
+        },
+        "-2": {
+          "attempts": 0,
+          "unapplied": 0,
+          "methodLost": 0,
+          "earningsChanged": 0,
+          "cashUnchanged": 0,
+          "statusChanges": 0,
+          "primaryMethodChanges": 0,
+          "publicationChanges": 0,
+          "rawComparable": 0,
+          "rawReversals": 0,
+          "publishedComparable": 0,
+          "publishedReversals": 0
+        }
+      }
+    }
+  ]
+}

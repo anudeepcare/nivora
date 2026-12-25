@@ -1,0 +1,15 @@
+{
+  "stocks": 250,
+  "holdings": 250,
+  "entries": 250,
+  "sensitive": 346,
+  "blocked": 6,
+  "independentActions": {
+    "Review": 64,
+    "Hold": 143,
+    "Watch": 95,
+    "Wait": 42,
+    "Reduce": 1,
+    "Avoid": 1
+  }
+}

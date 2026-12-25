@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-24",
+  "units": "USD per US-listed share. Percentages use 100-based scale.",
+  "source": "Manual public Footnte stock valuation and projection pages, no login. Same close across all five tickers.",
+  "publishedModel": "Average of displayed DCF and earnings outputs where both exist. NCLH and SRE show negative trailing free cash flow, no DCF line and an earnings-only verdict. Up or down percent = 100 × (fair / close − 1). Verdict cutoff is ±10%. The analyst target is separate.",
+  "projectionTools": {
+    "earnings": "https://footnte.com/tools/earnings",
+    "cashFlow": "https://footnte.com/tools/cashflow",
+    "settings": "Simple, five years, default inputs, required annual return 12%, dividends excluded. The starting EPS or free cash flow is trailing. EPS growth is the consensus. Positive cash flow examples use consensus revenue growth. Exit multiple is the shown P/E or 100 divided by the exit free cash flow yield percentage.",
+    "calculation": "Year 5 price = starting amount × (1 + growth/100)^5 × exit multiple. Entry = year 5 price / 1.12^5. Values over $1,000 display as whole dollars."
+  },
+  "result": "All five fair values reproduce from the displayed components within $0.005 per share. All five verdicts and percentages match. Eight of eight numeric projection outputs match at displayed precision and two negative cash flows have no projection. These calculator settings do not recreate the component fair values.",
+  "limits": "The read-only verdict tables and charts did not supply enough original growth, discount, terminal or share-count inputs to independently rebuild the underlying component values. The history section reports multiples with quarter-end dates before publication. No archive of model vintages was located. The CRDO analyst target has changed or uses another source, even though the close and fair value agree.",
+  "rows": [
+    {
+      "ticker": "APP",
+      "url": "https://footnte.com/stock/APP/valuation",
+      "financialsThrough": "Q3 2026",
+      "close": 505.65,
+      "dcfModel": 1071.75,
+      "earningsModel": 957.38,
+      "fairDisplayed": 1014.57,
+      "componentAverage": 1014.565,
+      "absoluteDifferenceUsd": 0.005,
+      "upsidePct": 100.6,
+      "verdict": "Undervalued",
+      "consensus12m": 484.57,
+      "analystCount": 23,
+      "savedConsensus12m": 484.57,
+      "savedTargetMatches": true,
+      "separateProjectionTools": {
+        "eps": {
+          "ttmUsdPerShare": 14.86,
+          "annualGrowthPct": 22.3,
+          "exitPE": 34.0,
+          "year5PriceDisplayed": 1382.0,
+          "year5PriceCalculated": 1382.39,
+          "entryDisplayed": 784.4,
+          "entryCalculated": 784.4
+        },
+        "cashFlow": {
+          "ttmUsdPerShare": 16.18,
+          "annualGrowthPct": 19.7,
+          "exitFcfYieldPct": 3.2,
+          "year5PriceDisplayed": 1243.0,
+          "year5PriceCalculated": 1242.51,
+          "entryDisplayed": 705.03,
+          "entryCalculated": 705.03
+        }
+      }
+    },
+    {
+      "ticker": "CRDO",
+      "url": "https://footnte.com/stock/CRDO/valuation",
+      "financialsThrough": "Fiscal Q2 2027 ended Oct 31, 2026",
+      "close": 94.15,
+      "dcfModel": 198.33,
+      "earningsModel": 180.21,
+      "fairDisplayed": 189.27,
+      "componentAverage": 189.27,
+      "absoluteDifferenceUsd": 0.0,
+      "upsidePct": 101.0,
+      "verdict": "Undervalued",
+      "consensus12m": 250.2,
+      "analystCount": 10,
+      "savedConsensus12m": 197.01,
+      "savedTargetMatches": false,
+      "separateProjectionTools": {
+        "eps": {
+          "ttmUsdPerShare": 3.17,
+          "annualGrowthPct": 20.8,
+          "exitPE": 29.7,
+          "year5PriceDisplayed": 242.19,
+          "year5PriceCalculated": 242.19,
+          "entryDisplayed": 137.42,
+          "entryCalculated": 137.42
+        },
+        "cashFlow": {
+          "ttmUsdPerShare": 2.76,
+          "annualGrowthPct": 25.3,
+          "exitFcfYieldPct": 2.93,
+          "year5PriceDisplayed": 290.94,
+          "year5PriceCalculated": 290.94,
+          "entryDisplayed": 165.08,
+          "entryCalculated": 165.08
+        }
+      }
+    },
+    {
+      "ticker": "TSLA",
+      "url": "https://footnte.com/stock/TSLA/valuation",
+      "financialsThrough": "Q3 2026",
+      "close": 393.52,
+      "dcfModel": 37.9,
+      "earningsModel": 10.21,
+      "fairDisplayed": 24.05,
+      "componentAverage": 24.055,
+      "absoluteDifferenceUsd": 0.005,
+      "upsidePct": -93.9,
+      "verdict": "Overvalued",
+      "consensus12m": 427.14,
+      "analystCount": 22,
+      "savedConsensus12m": 427.14,
+      "savedTargetMatches": true,
+      "separateProjectionTools": {
+        "eps": {
+          "ttmUsdPerShare": 0.91,
+          "annualGrowthPct": 45.7,
+          "exitPE": 432.4,
+          "year5PriceDisplayed": 2584.0,
+          "year5PriceCalculated": 2583.6,
+          "entryDisplayed": 1466.0,
+          "entryCalculated": 1466.0
+        },
+        "cashFlow": {
+          "ttmUsdPerShare": 0.84,
+          "annualGrowthPct": 20.3,
+          "exitFcfYieldPct": 0.21,
+          "year5PriceDisplayed": 1008.0,
+          "year5PriceCalculated": 1007.83,
+          "entryDisplayed": 571.87,
+          "entryCalculated": 571.87
+        }
+      }
+    },
+    {
+      "ticker": "NCLH",
+      "url": "https://footnte.com/stock/NCLH/valuation",
+      "financialsThrough": "Q3 2026",
+      "close": 18.45,
+      "dcfModel": null,
+      "earningsModel": 0.31,
+      "fairDisplayed": 0.31,
+      "componentAverage": 0.31,
+      "absoluteDifferenceUsd": 0.0,
+      "upsidePct": -98.3,
+      "verdict": "Overvalued",
+      "consensus12m": 18.89,
+      "analystCount": 18,
+      "savedConsensus12m": 18.89,
+      "savedTargetMatches": true,
+      "separateProjectionTools": {
+        "eps": {
+          "ttmUsdPerShare": 1.81,
+          "annualGrowthPct": -0.7,
+          "exitPE": 10.2,
+          "year5PriceDisplayed": 17.82,
+          "year5PriceCalculated": 17.82,
+          "entryDisplayed": 10.11,
+          "entryCalculated": 10.11
+        },
+        "cashFlow": {
+          "ttmUsdPerShare": -1.16,
+          "annualGrowthPct": 10.0,
+          "result": "No positive year-five cash flow, no projection"
+        }
+      }
+    },
+    {
+      "ticker": "SRE",
+      "url": "https://footnte.com/stock/SRE/valuation",
+      "financialsThrough": "Q3 2026",
+      "close": 79.34,
+      "dcfModel": null,
+      "earningsModel": 4.59,
+      "fairDisplayed": 4.59,
+      "componentAverage": 4.59,
+      "absoluteDifferenceUsd": 0.0,
+      "upsidePct": -94.2,
+      "verdict": "Overvalued",
+      "consensus12m": 94.83,
+      "analystCount": 9,
+      "savedConsensus12m": 94.83,
+      "savedTargetMatches": true,
+      "separateProjectionTools": {
+        "eps": {
+          "ttmUsdPerShare": 4.67,
+          "annualGrowthPct": 8.0,
+          "exitPE": 17.0,
+          "year5PriceDisplayed": 116.65,
+          "year5PriceCalculated": 116.65,
+          "entryDisplayed": 66.19,
+          "entryCalculated": 66.19
+        },
+        "cashFlow": {
+          "ttmUsdPerShare": -7.45,
+          "annualGrowthPct": 10.0,
+          "result": "No positive year-five cash flow, no projection"
+        }
+      }
+    }
+  ]
+}

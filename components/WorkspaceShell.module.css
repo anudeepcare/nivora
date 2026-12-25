@@ -1291,7 +1291,7 @@
   }
 }
 
-/* Keep all five destinations and the optional Ask action inside the same dock. */
+/* Keep the same five destinations on every page and reserve the inset once. */
 @media (max-width: 767px) {
   :global(#auryn-app)
     .shell[data-appearance="plaid"][data-edition]
@@ -1301,6 +1301,7 @@
     box-shadow: none;
     padding-inline: max(10px, env(safe-area-inset-left, 0px))
       max(10px, env(safe-area-inset-right, 0px));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     grid-template-rows: 54px;
     isolation: isolate;
     overflow: visible;
@@ -1350,41 +1351,31 @@
     background: transparent;
     color: var(--plaid-focus);
   }
-  @supports (backdrop-filter: blur(1px)) {
-    :global(#auryn-app)
-      .shell[data-appearance="plaid"][data-edition]
-      > nav.dock[aria-label="Mobile navigation"] {
-      background: linear-gradient(transparent, var(--nav-solid) 58px);
-    }
-    :global(#auryn-app)
-      .shell[data-appearance="plaid"][data-edition]
-      > nav.dock[aria-label="Mobile navigation"]::before {
-      background: color-mix(in srgb, var(--plaid-surface) 92%, transparent);
-      backdrop-filter: blur(20px) saturate(135%);
-    }
-  }
 }
 
+/* The company question opens in the header, leaving the main tabs stable. */
 @media (max-width: 767px) {
-  :global(#auryn-app)
-    .shell[data-edition]
-    > nav.dock
-    :global(#auryn-ask-mobile-slot)
-    > button {
-    height: 54px;
-    padding: 2px 0 4px;
-    font-size: clamp(10px, 2.78vw, 12px);
-    gap: 3px;
-    border-radius: 16px;
+  :global(#auryn-app) .shell[data-shell] > .header .askSlot:not(:empty) {
+    display: inline-flex;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
   }
-  .shell .dock:has(:global(#auryn-ask-mobile-slot) > button) {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  :global(#auryn-app) .shell[data-shell] > .header .askSlot button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    font-size: 0;
+    cursor: pointer;
   }
-  .shell .dock :global(#auryn-ask-mobile-slot):empty {
-    display: none;
-  }
-  .shell .dock :global(#auryn-ask-mobile-slot) {
-    min-width: 0;
+  .shell[data-shell] .header .askSlot button span {
+    font-size: 22px;
+    line-height: 1;
   }
 }
 

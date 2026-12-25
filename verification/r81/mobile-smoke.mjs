@@ -38,7 +38,7 @@ export async function verify(browser, port = 3000) {
         if (document.documentElement.scrollWidth > window.innerWidth + 1)
           faults.push("page overflow");
         for (const group of document.querySelectorAll(
-          '[data-position-detail],nav[aria-label="Mobile navigation"]',
+          '[data-position-detail],nav[aria-label="Mobile navigation"],[data-research-nav="primary"]',
         )) {
           const boxes = [];
           for (const node of group.querySelectorAll("dt,dd,button,a")) {
@@ -85,7 +85,9 @@ export async function verify(browser, port = 3000) {
             )
             ?.getBoundingClientRect();
           if (
-            nav.height > 56 ||
+            (group.dataset.researchNav === "primary"
+              ? nav.height > 152 || group.scrollWidth > group.clientWidth + 1
+              : nav.height > 56) ||
             (active &&
               (active.left < nav.left - 1 ||
                 active.right > nav.right + 1 ||
@@ -189,21 +191,27 @@ export async function verify(browser, port = 3000) {
     });
     const bar = page.locator('[data-research-nav="primary"]');
     await bar.waitFor();
-    const edge = (side) =>
-      bar.locator('[data-rail-edge="' + side + '"] button');
-    await edge("after").tap();
-    await edge("before").waitFor();
-    assert(await bar.evaluate((e) => e.scrollLeft > 20));
+    assert.equal(await bar.locator("button:visible").count(), 9);
+    assert.equal(await bar.locator("[data-rail-edge]").count(), 0);
     assert.equal(
       (await bar.locator('[aria-current="page"]').innerText()).trim(),
       "Overview",
     );
-    await edge("before").tap();
-    await page.waitForFunction(
-      () =>
-        document.querySelector('[data-research-nav="primary"]').scrollLeft <= 1,
+    const mobile = page.locator('nav[aria-label="Mobile navigation"]');
+    assert.equal(await mobile.locator("a:visible").count(), 5);
+    assert.equal(await mobile.locator("button").count(), 0);
+    const askCompany = page.locator(
+      '#auryn-ask-header-slot button[aria-label="Ask AURYN about APP"]',
     );
-    console.log("Research rail pans without changing the active page");
+    await askCompany.tap();
+    await page
+      .locator('dialog[open][aria-labelledby="ask-auryn-heading"]')
+      .waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator("dialog[open]").waitFor({ state: "hidden" });
+    console.log(
+      "All nine company destinations, five stable mobile tabs and company Ask passed",
+    );
     const mast = page.locator("[data-stock-summary]");
     const more = mast.getByRole("button", {
       name: "Quote details",
@@ -250,7 +258,7 @@ export async function verify(browser, port = 3000) {
         basis: await heading.getAttribute("data-scenario-basis"),
         status:
           (await heading.innerText()).match(
-            /Undervalued|Overvalued|Fairly valued/i,
+            /Undervalued|Overvalued|Fairly valued|Near fair value|High sensitivity/i,
           )?.[0] || null,
       };
     };
