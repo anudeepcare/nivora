@@ -28,6 +28,7 @@ export function overviewEvidence(
     p = financial.latest,
     prior = financial.prior;
   const coverage = modelCoverage(r.company.symbol, r.company.assetType, {
+    description: r.evidence?.profile?.description ?? r.company.description,
     sector: r.evidence?.profile?.sector || r.company.sector,
     industry: r.evidence?.profile?.industry,
   });

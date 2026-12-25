@@ -13,13 +13,11 @@ export const releases: Release[] = [
     status: "candidate",
     title: "From a daily alert to the full picture",
     groups: {
-      "R86 · Valuation and timing": [
-        "See the price behind each comparison and the condition behind Watch or Wait. Atlas separates model scenarios from analyst targets.",
-        "Atlas keeps the latest reported earnings in view and reduces the influence of isolated multiples. A high-sensitivity range cannot confirm a valuation entry.",
-      ],
-      "AURYN Investors and tables": [
-        "Explore reported holdings in AURYN Investors. Filter and sort company rows, compare magnitudes and open the underlying research.",
-        "Sort across matching options before paging. Compare has a bottom-aligned footer. Portfolio history now guides empty accounts to transactions.",
+      "R86.2 · Research and Investors": [
+        "Pace shows which conditions need to improve before buying. Its drawdown check uses the same 52-week window as the price header.",
+        "Atlas compares unusually high cash growth with forward sales estimates. A valuation that depends heavily on assumptions cannot trigger a buy.",
+        "Research now opens on Overview on iPhone. The tab bar includes Ask AURYN and more research tools.",
+        "Investor tables use distinct colors for increases, reductions and option types in both themes. You can sort all matching options before paging.",
       ],
       "Today & alerts": [
         "Find alerts and reviews on Today. Open a saved note or mark an alert as read for up to three highlighted companies.",

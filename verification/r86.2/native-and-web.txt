@@ -1,0 +1,81 @@
+MSFT research OK
+AAPL research OK
+NVDA research OK
+APP research OK
+IREN research OK
+ASTS research OK
+Funding, ownership, missing evidence and 19.99%, 20% and 25% growth boundaries passed.
+All-history chart ordering, duplicate removal and invalid dates passed.
+Atlas models, history, published ranges, missing evidence and 20/63/252-session risk OK
+Peer comparison, scenario models, import, DCA, benchmarks and allocation OK
+Completed and forming Pace levels, Atlas styles, expiry values and discounted cash flow OK
+Receipts, CSV quoting, spreadsheet formula protection and bounded filing comparison OK
+84 full decisions matched web, including forming and completed Pace, eligibility and contributions
+35 reports matched web Atlas and both risk calculations
+35 report receipts, 6 comparison rows, CSV and filing diff matched web
+Projection validation, baseline refresh, restore eligibility, year 1, 3 and 5, and discount parity OK
+MSFT research OK
+AAPL research OK
+NVDA research OK
+APP research OK
+IREN research OK
+ASTS research OK
+Funding, ownership, missing evidence and 19.99%, 20% and 25% growth boundaries passed.
+All-history chart ordering, duplicate removal and invalid dates passed.
+Atlas models, history, published ranges, missing evidence and 20/63/252-session risk OK
+Peer comparison, scenario models, import, DCA, benchmarks and allocation OK
+Completed and forming Pace levels, Atlas styles, expiry values and discounted cash flow OK
+Receipts, CSV quoting, spreadsheet formula protection and bounded filing comparison OK
+Projection validation, baseline refresh, restore eligibility, year 1, 3 and 5, and discount parity OK
+42 frozen reports, each with entry and holding contexts.
+
+<private workspace>/r86  auryn-decision-v9-atlas-aligned vs auryn-decision-v9-atlas-aligned
+Matches / checks    Comparison
+84 / 84             Decision version
+84 / 84             Decision except version
+84 / 84             Action
+84 / 84             Reason code
+84 / 84             Business and value labels
+84 / 84             Valuation scenarios
+84 / 84             Price reference
+84 / 84             Pace current and eligible levels
+84 / 84             Pace level, dates and eligibility
+84 / 84             Pace forming
+84 / 84             Pace completed
+84 / 84             Contribution multiple
+84 / 84             Contribution including explanation
+84 / 84             Atlas headline metrics
+42 / 42             Indicator series
+42 / 42             Professional studies
+42 / 42             Technical context
+42 / 42             Advanced studies
+42 / 42             Trend and volatility studies
+42 / 42             Trend markers
+42 / 42             Monthly Pace history
+42 / 42             Dashboard price studies
+42 / 42             Business history
+42 / 42             Header market context
+42 / 42             Scenario lenses
+42 / 42             Reference Atlas
+42 / 42             Atlas valuation cases
+42 / 42             Atlas reference range
+42 / 42             63 session risk
+42 / 42             252 session risk
+42 / 42             Price studies
+42 / 42             Technical inputs and studies
+42 / 42             Latest technical session
+42 / 42             Balanced score
+42 / 42             Full research lenses
+134 / 134           Reported lens numbers
+42 / 42             Financial metric definitions
+42 / 42             Statements annual
+6826 / 6826         Statement numbers
+42 / 42             Statements quarterly
+42 / 42             Statements ttm
+12 / 12             Pace price bands and ladder
+Exact JSON equality. Report-level comparisons include shared unavailable results. Numeric counts omit jointly absent values.
+{ tickers: 6, backtests: 54, rows: 594 }
+{ plans: 36, complete: 18, withheld: 18 }
+{ forecastComparisons: 9, rejectedBaselines: 2 }
+
+Follow-up checks are recorded in options-simulation.txt, javascriptcore.txt and metric-checks.txt.

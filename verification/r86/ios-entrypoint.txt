@@ -44,7 +44,7 @@ CBRS 0 analyst-band
 CCL 0 atlas
 CDNS 0 atlas
 CEG 0 atlas
-CHTR 0 atlas
+CHTR 0 analyst-band
 CI 0 atlas
 CIFR 0 analyst-band
 CMCSA 0 atlas
@@ -99,7 +99,7 @@ HIMS 0 atlas
 HLT 0 atlas
 HON 0 analyst-band
 HOOD 0 atlas
-HPQ 0 analyst-band
+HPQ 0 atlas
 HUBS 0 atlas
 HUM 0 atlas
 IBKR 0 analyst-band

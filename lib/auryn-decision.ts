@@ -23,6 +23,9 @@ export type DecisionAction =
   | "Review"
   | "Avoid";
 export type DecisionInput = {
+  /** A computed but unreliable valuation cannot affirm an entry. */
+  sensitiveValuation?: boolean;
+  awaitingFirstClose?: boolean;
   ownsPosition: boolean;
   growthEligible?: boolean;
   growthCandidate?: boolean;
@@ -152,6 +155,7 @@ export function assessDecision(x: DecisionInput): {
     | "growthReview"
     | "record"
     | "trend"
+    | "sensitivity"
     | "steady";
 } {
   if (!x.financialsUsable) return { action: "Review", code: "financials" };
@@ -192,6 +196,9 @@ export function assessDecision(x: DecisionInput): {
     return { action: "Review", code: "history" };
   if (x.confirmedPace === 0)
     return { action: x.ownsPosition ? "Hold" : "Wait", code: "pace" };
+  // The P1 trend exception cannot bypass the same drawdown that blocks P2.
+  if (x.confirmedPace === 1 && x.record?.deepFall)
+    return { action: x.ownsPosition ? "Hold" : "Wait", code: "steady" };
   if (
     x.confirmedPace === 1 &&
     x.record?.business === "pass" &&
@@ -226,6 +233,11 @@ export function assessDecision(x: DecisionInput): {
     x.confirmedPace! >= 2
   )
     return { action: x.ownsPosition ? "Hold" : "Wait", code: "steady" };
+  if (x.confirmedPace == null && x.awaitingFirstClose)
+    return { action: "Review", code: "history" };
+  // A published sensitivity scenario is not independent support for an entry.
+  if (x.sensitiveValuation && x.confirmedPace != null && x.confirmedPace >= 2)
+    return { action: x.ownsPosition ? "Hold" : "Review", code: "sensitivity" };
   // Confirmed accumulation zones require a supported business.
   // Do not let forming readings, RSI or a conservative model rewrite this plan.
   if (
@@ -662,6 +674,8 @@ export function aurynDecision(
     ownsPosition,
     growthEligible: growthAssessment.eligible,
     confirmedPace: pace.eligibleLevel,
+    sensitiveValuation: atlas.status === "High sensitivity",
+    awaitingFirstClose: pace.awaitingClose && pace.historicalLevel === null,
     priceUsable:
       !!reference && !(pace.historicalLevel !== null && pace.level === null),
     financialsUsable,
@@ -679,11 +693,16 @@ export function aurynDecision(
   };
   const action = ownsPosition ? actions.holding : actions.entry;
   const assessment = assessDecision(decisionInputs);
-  const actionLabel = pacePresentation(action, pace.eligibleLevel).actionLabel;
   const actionLabels = {
-    entry: pacePresentation(actions.entry, pace.eligibleLevel).actionLabel,
+    entry:
+      assessment.code === "steady"
+        ? "Wait · recovery"
+        : assessment.code === "sensitivity"
+          ? "Review valuation"
+          : pacePresentation(actions.entry, pace.eligibleLevel).actionLabel,
     holding: pacePresentation(actions.holding, pace.eligibleLevel).actionLabel,
   };
+  const actionLabel = ownsPosition ? actionLabels.holding : actionLabels.entry;
   if (assessment.code === "accumulation") {
     changeConditions.push(
       "Review the business after earnings and adjust the contribution pace when the next completed monthly reading changes. Stay within your planned cash budget and position limit.",
@@ -698,9 +717,9 @@ export function aurynDecision(
     !financialsUsable ||
     (pace.historicalLevel !== null && pace.level === null);
   const missingChecks = [
-    pace.eligibleLevel === 2 &&
+    (pace.eligibleLevel === 1 || pace.eligibleLevel === 2) &&
       (pace.awaitingClose && pace.level != null && pace.level >= 3
-        ? "P3+ month-end confirmation (P2 eligible)"
+        ? `P3+ month-end confirmation (P${pace.eligibleLevel} eligible)`
         : "P3 or P4 confirmation"),
     record?.business !== "pass" && "a passing business record",
     !record?.uptrend && "a close above the 200-day average",
@@ -709,40 +728,54 @@ export function aurynDecision(
       "a fair or attractive valuation",
   ].filter((s): s is string => typeof s === "string");
   const blockers = missingChecks.join(", ");
+  // Bind each visible condition to the exact check in assessDecision.
+  // Never imply that a forming P4 alone is authorization to add.
+  const recoveryChecks = [
+    (pace.eligibleLevel === 1 || pace.eligibleLevel === 2) &&
+      "P3+ at month-end",
+    record?.business !== "pass" && "Business check",
+    !record?.uptrend &&
+      (odds
+        ? "Close above " + amount(odds.average200, r.quote.currency) + " (200D)"
+        : "Close above 200D"),
+    extended && "RSI below 75",
+    value === "unassessed" && "Valuation confirmation",
+    value === "expensive" && "Price near fair value",
+  ].filter((item): item is string => typeof item === "string");
   const entryReason =
-    assessment.code === "steady" && missingChecks.length
-      ? "Needs " +
-        missingChecks[0] +
-        (missingChecks.length > 1
-          ? " · +" + (missingChecks.length - 1) + " more"
-          : "")
-      : assessment.code === "valuation"
-        ? "Price above Atlas fair value"
-        : assessment.code === "zone"
-          ? record?.business !== "pass"
-            ? "P1 · Business screen incomplete"
-            : !record.uptrend
-              ? "P1 · Needs a close above the 200-day average"
-              : extended
-                ? "P1 · RSI at or above 75"
-                : value === "expensive"
-                  ? "P1 · Above Atlas fair value"
-                  : "P1 · Valuation unconfirmed"
-          : assessment.code === "pace"
-            ? "P0 · Outside accumulation zones"
-            : assessment.code === "accumulation" && value === "unassessed"
-              ? "Pace only · Valuation unconfirmed"
-              : assessment.code === "history"
-                ? pace.awaitingClose
-                  ? "Awaiting monthly confirmation"
-                  : "Insufficient price history"
-                : assessment.code === "price"
-                  ? "Current price required"
-                  : assessment.code === "financials"
-                    ? "Current statements required"
-                    : null;
+    assessment.code === "steady" && recoveryChecks.length
+      ? "Needs " + recoveryChecks.join(" · ")
+      : assessment.code === "sensitivity"
+        ? "Atlas assumptions are sensitive"
+        : assessment.code === "valuation"
+          ? "Price above Atlas fair value"
+          : assessment.code === "zone"
+            ? record?.business !== "pass"
+              ? "P1 · Business screen incomplete"
+              : !record.uptrend
+                ? "P1 · Needs a close above the 200-day average"
+                : extended
+                  ? "P1 · RSI at or above 75"
+                  : value === "expensive"
+                    ? "P1 · Above Atlas fair value"
+                    : "P1 · Valuation unconfirmed"
+            : assessment.code === "pace"
+              ? "P0 · Outside accumulation zones"
+              : assessment.code === "accumulation" && value === "unassessed"
+                ? "Pace only · Valuation unconfirmed"
+                : assessment.code === "history"
+                  ? pace.awaitingClose
+                    ? "Awaiting monthly confirmation"
+                    : "Insufficient price history"
+                  : assessment.code === "price"
+                    ? "Current price required"
+                    : assessment.code === "financials"
+                      ? "Current statements required"
+                      : null;
   let headline = "The price needs a stronger margin of safety.";
-  if (assessment.code === "valuation")
+  if (assessment.code === "sensitivity")
+    headline = "The price zone qualifies, but Atlas cannot confirm an entry.";
+  else if (assessment.code === "valuation")
     headline =
       "Atlas indicates the price is above fair value. Wait for a better entry.";
   else if (assessment.code === "trend")
@@ -885,7 +918,9 @@ export function aurynDecision(
   if (assessment.code === "business") changeConditions.unshift(businessReview);
   if (family === "operating-company" && growth != null && growth > 40) {
     reasons.unshift(
-      "Revenue growth exceeds 40%. Atlas excludes its mature cash-flow model at this rate.",
+      atlas.methods.some((m) => m.name === "Cash-flow proxy")
+        ? "Revenue growth exceeds 40%. Cash flow is used alongside dated earnings."
+        : "Revenue growth exceeds 40%. A standalone cash-flow estimate is excluded.",
     );
   }
   if (!reasons.length && reference)
@@ -954,6 +989,12 @@ export function aurynDecision(
         ? `The business check passes and the price is above its 200-day average. ${odds.detail} Add at your planned pace; no extra size for a deeper zone.`
         : "The business check passes and the price is above its 200-day average.",
     },
+    sensitivity: {
+      label: "Valuation unconfirmed",
+      detail:
+        atlas.reasons[0] ??
+        "Review the range of Atlas estimates before adding.",
+    },
     steady: {
       label: "Deep fall · wait",
       detail: odds
@@ -990,63 +1031,70 @@ export function aurynDecision(
   };
   // Explain the binding rule independently of the displayed (possibly forming) price zone.
   const context =
-    assessment.code === "valuation"
+    assessment.code === "sensitivity"
       ? {
-          title: "Price above Atlas fair value",
-          why:
-            explanation.detail +
-            (odds?.offHigh != null && odds.offHigh >= drawdownThreshold
-              ? ` The decline also exceeds the ${drawdownThreshold}% drawdown threshold.`
-              : ""),
-          next: "Recheck the price against Atlas and the business outlook before adding.",
+          title: explanation.label,
+          why: explanation.detail,
+          next: "Check the next earnings and cash flow update.",
         }
-      : assessment.code === "steady" && odds
+      : assessment.code === "valuation"
         ? {
-            title: "Business passes · Deep drawdown",
-            why: `The latest close is ${odds.offHigh.toFixed(1)}% below the highest close in ${Math.min(252, r.history.filter((bar) => Number.isFinite(bar.close) && bar.close > 0).length)} sessions. The ${drawdownThreshold}% drawdown check is still active.`,
-            next: `This clears below ${drawdownThreshold}% drawdown. In completed P3/P4, recovery also qualifies above the 200-day average with a passing business record, fair or attractive value and no extension.`,
+            title: "Price above Atlas fair value",
+            why:
+              explanation.detail +
+              (odds?.offHigh != null && odds.offHigh >= drawdownThreshold
+                ? ` The decline also exceeds the ${drawdownThreshold}% drawdown threshold.`
+                : ""),
+            next: "Recheck the price against Atlas and the business outlook before adding.",
           }
-        : assessment.code === "growthReview"
+        : assessment.code === "steady" && odds
           ? {
-              title: explanation.label,
-              why: explanation.detail,
-              next: "Check cash runway, changes in share count and margin progress in the next report. Contributions stay paused until the business qualifies.",
+              title: "Business passes · Deep drawdown",
+              why: `The latest close is ${odds.offHigh.toFixed(1)}% below the highest close in ${odds.windowSessions} sessions. The ${drawdownThreshold}% drawdown check is still active.`,
+              next: `This clears below ${drawdownThreshold}% drawdown. In completed P3/P4, recovery also qualifies above the 200-day average with a passing business record, fair or attractive value and no extension.`,
             }
-          : assessment.code === "record"
+          : assessment.code === "growthReview"
             ? {
-                title: "Operating loss · Negative free cash flow",
-                why: operatingBurn
-                  ? "Both operating income and operating cash flow are negative. The cash deficit starts before capital spending."
-                  : p?.operatingCashFlow == null
-                    ? "Operating cash flow is unavailable. Check funding before interpreting negative free cash flow."
-                    : "Operating cash flow is nonnegative, but capital spending exceeds it. Review investment funding and dilution.",
-                next: "Check the next report for positive operating margin or free cash flow. Either would clear this specific test.",
+                title: explanation.label,
+                why: explanation.detail,
+                next: "Check cash runway, changes in share count and margin progress in the next report. Contributions stay paused until the business qualifies.",
               }
-            : assessment.code === "funding" || assessment.code === "insolvency"
+            : assessment.code === "record"
               ? {
-                  title: explanation.label,
-                  why: explanation.detail,
-                  next: "Track operating cash flow, cash reserves and debt in the next report.",
+                  title: "Operating loss · Negative free cash flow",
+                  why: operatingBurn
+                    ? "Both operating income and operating cash flow are negative. The cash deficit starts before capital spending."
+                    : p?.operatingCashFlow == null
+                      ? "Operating cash flow is unavailable. Check funding before interpreting negative free cash flow."
+                      : "Operating cash flow is nonnegative, but capital spending exceeds it. Review investment funding and dilution.",
+                  next: "Check the next report for positive operating margin or free cash flow. Either would clear this specific test.",
                 }
-              : assessment.code === "deterioration"
+              : assessment.code === "funding" ||
+                  assessment.code === "insolvency"
                 ? {
-                    title: "Revenue and cash flow under pressure",
+                    title: explanation.label,
                     why: explanation.detail,
-                    next: "Look for a smaller revenue decline, an operating profit or positive free cash flow.",
+                    next: "Track operating cash flow, cash reserves and debt in the next report.",
                   }
-                : assessment.code === "accumulation"
+                : assessment.code === "deterioration"
                   ? {
-                      title: "Business and price checks pass",
-                      why: "The business qualifies and the eligible price zone supports gradual accumulation.",
-                      next: "Recheck the business after earnings and the price zone at month-end.",
+                      title: "Revenue and cash flow under pressure",
+                      why: explanation.detail,
+                      next: "Look for a smaller revenue decline, an operating profit or positive free cash flow.",
                     }
-                  : assessment.code === "trend"
+                  : assessment.code === "accumulation"
                     ? {
-                        title: "Business passes · Positive trend",
-                        why: "The business qualifies and the latest close is above the 200-session average.",
-                        next: "Review the trend and valuation when prices or earnings change.",
+                        title: "Business and price checks pass",
+                        why: "The business qualifies and the eligible price zone supports gradual accumulation.",
+                        next: "Recheck the business after earnings and the price zone at month-end.",
                       }
-                    : null;
+                    : assessment.code === "trend"
+                      ? {
+                          title: "Business passes · Positive trend",
+                          why: "The business qualifies and the latest close is above the 200-session average.",
+                          next: "Review the trend and valuation when prices or earnings change.",
+                        }
+                      : null;
   const tone =
     action === "Buy" || action === "Add"
       ? "positive"
@@ -1068,6 +1116,7 @@ export function aurynDecision(
     actionLabel,
     actionLabels,
     entryReason,
+    recoveryChecks: assessment.code === "steady" ? recoveryChecks : [],
     tone,
     headline,
     reasons: reasons.slice(0, 4),

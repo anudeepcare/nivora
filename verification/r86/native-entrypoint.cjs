@@ -5,7 +5,9 @@ const records=JSON.parse(fs.readFileSync(process.argv[3])),audit=JSON.parse(fs.r
 let mismatches=[];
 for(const [symbol,r] of Object.entries(records)){
  const result=JSON.parse(c.calculateAuryn(JSON.stringify({r}))),expected=audit.find(t=>t.symbol===symbol).display;
+ assert.deepStrictEqual(result.valuationDisplay?.methodBases,expected?.methodBases,symbol + ' valuation inputs mismatch');
+ assert.deepStrictEqual(result.closeMultiples, audit.find(t=>t.symbol===symbol).closeMultiples, symbol + ' P/E mismatch');
  if(result.problems.length||result.valuationDisplay?.basis!==expected?.basis||JSON.stringify(result.valuationDisplay?.values)!==JSON.stringify(expected?.values))mismatches.push({symbol,problems:result.problems});
  console.log(symbol,result.problems.length,result.valuationDisplay?.basis);
 }
-assert.equal(Object.keys(records).length,250);console.log('Mismatches',JSON.stringify(mismatches));assert.equal(mismatches.length,0);
+assert.equal(Object.keys(records).length,Number(process.env.AURYN_EXPECTED_COUNT||250));console.log('Mismatches',JSON.stringify(mismatches));assert.equal(mismatches.length,0);

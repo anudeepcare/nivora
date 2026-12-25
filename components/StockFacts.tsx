@@ -241,7 +241,7 @@ export default function StockFacts({
         !financialBusiness
           ? [
               {
-                label: "Trailing P/E",
+                label: "Reported P/E",
                 value: `${trailing.toFixed(1)}×`,
                 date: `Dataset updated ${dateLabel(research.evidence?.updatedAt)}`,
                 help: "Reported share price divided by trailing earnings per share. Review accounting, share and period bases before comparing companies.",

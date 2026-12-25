@@ -95,6 +95,39 @@ export default function InstitutionDetail({ cik }: { cik: string }) {
             </p>
           )}
           <IntelligenceTable
+            headerSort
+            recordHeading={history ? "Quarter" : "Company"}
+            cellTone={(label, value) => {
+              if (label === "Change") {
+                switch (value.toUpperCase()) {
+                  case "NEW":
+                    return "new";
+                  case "INCREASED":
+                    return "increase";
+                  case "DECREASED":
+                  case "REDUCED":
+                  case "EXITED":
+                    return "decrease";
+                }
+              }
+              if (
+                label === "Share change %" ||
+                label === "Estimated net flow (USD)"
+              ) {
+                if (value.startsWith("+")) return "increase";
+                if (value.startsWith("-")) return "decrease";
+              }
+              if (
+                label === "Reported value (USD)" ||
+                label === "Reported equity (USD)"
+              )
+                return "value";
+              if (
+                label === "Portfolio weight %" ||
+                label === "Top10 concentration %"
+              )
+                return "weight";
+            }}
             title={
               history ? "Institution filing history" : "Institution holdings"
             }

@@ -8,6 +8,7 @@ import type { Research } from "./types.ts";
 
 type Triple = [number, number, number];
 export type ScenarioDisplay = {
+  methodBases?: { earnings: number; cash: number };
   basis:
     | "atlas"
     | "earnings-sensitivity"
@@ -74,7 +75,14 @@ export function equityScenarioDisplay(
 ): ScenarioDisplay {
   const review = atlasNeedsReview(m) ? reviewReason : undefined;
   if (!review && m.cases && triple(m.cases)) {
+    const cash = m.methods?.find((x) => x.name === "Cash-flow proxy")
+      ?.values[1];
+    const earnings = m.methods?.find((x) => x.name === "Earnings model")
+      ?.values[1];
     return {
+      ...(m.primaryMethod === "Combined present value" && cash && earnings
+        ? { methodBases: { earnings, cash } }
+        : {}),
       basis: "atlas",
       values: m.cases,
       reference: m.price,

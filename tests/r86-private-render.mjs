@@ -103,7 +103,7 @@ for(const [symbol,research] of Object.entries(records)){
    }catch(error){results.push({symbol,view,basis:display.basis,pass:false,error:error.message.slice(0,160)});}
  }
 }
-fs.writeFileSync("verification/r86/populated-render.json",JSON.stringify(results,null,2));
+fs.writeFileSync(process.env.AURYN_RENDER_OUT??"verification/r86/populated-render.json",JSON.stringify(results,null,2));
 console.log("Populated model renders",results.filter(x=>x.pass).length,"/",results.length);
 for(const r of results.filter(x=>!x.pass)) console.log(r.symbol,r.view,r.error);
 assert.equal(results.filter(x=>!x.pass).length,0);

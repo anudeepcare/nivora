@@ -554,13 +554,13 @@
   {
     "symbol": "CHTR",
     "view": "Overview",
-    "basis": "atlas",
+    "basis": "analyst-band",
     "pass": true
   },
   {
     "symbol": "CHTR",
     "view": "Valuation",
-    "basis": "atlas",
+    "basis": "analyst-band",
     "pass": true
   },
   {
@@ -1214,13 +1214,13 @@
   {
     "symbol": "HPQ",
     "view": "Overview",
-    "basis": "analyst-band",
+    "basis": "atlas",
     "pass": true
   },
   {
     "symbol": "HPQ",
     "view": "Valuation",
-    "basis": "analyst-band",
+    "basis": "atlas",
     "pass": true
   },
   {

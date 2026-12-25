@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {equityScenarioDisplay} from '../lib/equity-scenario-display.ts';
+import {settledEarningsRatios} from '../lib/price-reference.ts';
 import {atlasV2} from '../lib/atlas-value-v2.ts';
 import {aurynDecision} from '../lib/auryn-decision.ts';
 import {reportTechnicalContext} from '../lib/technical-context.ts';
@@ -13,6 +14,7 @@ let count=0;
 for(const [symbol,r] of Object.entries(fixture)){
  const webAtlas=atlasV2(r), nativeAtlas=load('lib/atlas-value-v2.ts').atlasV2(r);
  equal(webAtlas,nativeAtlas);
+ equal(settledEarningsRatios(r),load('lib/price-reference.ts').settledEarningsRatios(r));
  const webDisplay=equityScenarioDisplay(r), nativeDisplay=load('lib/equity-scenario-display.ts').equityScenarioDisplay(r);
  equal(webDisplay,nativeDisplay);
  for(const ownsPosition of [true,false]){
@@ -22,5 +24,6 @@ for(const [symbol,r] of Object.entries(fixture)){
  equal(reportTechnicalContext(r),load('lib/technical-context.ts').reportTechnicalContext(r));
  count++; console.log(symbol,'Atlas, display, Pace, owner/new entry, technical parity passed');
 }
-assert.equal(count,250);
-console.log(count+' of 250 stocks passed');
+const expected=Number(process.env.AURYN_EXPECTED_COUNT || 250);
+assert.equal(count,expected);
+console.log(count+' of '+expected+' stocks passed');

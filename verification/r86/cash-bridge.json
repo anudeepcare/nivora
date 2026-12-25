@@ -1,0 +1,507 @@
+{
+  "inputFiles": 250,
+  "cutoff": "2026-12-24",
+  "selection": {
+    "candidateWindows": 2972,
+    "nonpositiveHistorical": 1051,
+    "included": 1774,
+    "incompleteOrNonUsd": 125,
+    "badCadence": 22
+  },
+  "scope": [
+    "USD only. Twelve adjacent fiscal quarter ends, 65\u2013115 days apart and 330\u2013400 days over four quarters.",
+    "Positive prior and current four-quarter revenue, net income and FCF. FCF equals operating cash flow minus absolute capex. Positive realized next-year revenue required for oracle comparisons. Future cash losses retained.",
+    "R86 denotes the original cash trend under evaluation. It uses a bounded average of previous revenue growth and FCF growth clipped to -25% through +35%. All final predicted growth rates clipped to \u00b125%.",
+    "Oracle margin holds current TTM cash margin and uses realized next-year revenue growth with the same cap. Oracle half methods mix realized revenue growth with the named growth rate before applying final bounds. BothCapped bounds each input first.",
+    "jointFirstYear is the R86.1 base cash-growth assumption on this profitable cohort. Only year one can exceed 25% when both sales and cash growth agree, up to 50%.",
+    "Year refers to actual outcome period end. Rolling windows overlap. Latest-vintage statements may contain restatements. This is descriptive and does not validate point-in-time estimates, DCF values, price forecasts, or live signal quality.",
+    "Absolute growth error in percentage points equals absolute forecast error divided by current TTM FCF times 100. sMAPE is twice absolute error divided by the sum of absolute forecast and outcome. Ties excluded from wins and losses."
+  ],
+  "all": {
+    "windows": 1774,
+    "symbols": 183,
+    "nonpositiveFutureFCF": 59,
+    "medianActualGrowthPct": 8.666,
+    "methods": {
+      "r86": {
+        "medianAbsGrowthErrorPp": 25.823,
+        "meanAbsGrowthErrorPp": 68.546,
+        "medianSignedGrowthErrorPp": -0.393,
+        "medianOfTickerMedianAbsErrorPp": 28.216,
+        "medianSmapePct": 24.049,
+        "medianApePositiveOutcomePct": 22.615,
+        "betterThanR86": 0,
+        "worseThanR86": 0
+      },
+      "flat": {
+        "medianAbsGrowthErrorPp": 23.656,
+        "meanAbsGrowthErrorPp": 67.54,
+        "medianSignedGrowthErrorPp": -8.666,
+        "medianOfTickerMedianAbsErrorPp": 25.854,
+        "medianSmapePct": 23.034,
+        "medianApePositiveOutcomePct": 20.744,
+        "betterThanR86": 992,
+        "worseThanR86": 782
+      },
+      "laggedRevenue": {
+        "medianAbsGrowthErrorPp": 22.741,
+        "meanAbsGrowthErrorPp": 66.249,
+        "medianSignedGrowthErrorPp": -2.028,
+        "medianOfTickerMedianAbsErrorPp": 26.681,
+        "medianSmapePct": 21.187,
+        "medianApePositiveOutcomePct": 19.812,
+        "betterThanR86": 1012,
+        "worseThanR86": 628
+      },
+      "jointFirstYear": {
+        "medianAbsGrowthErrorPp": 22.741,
+        "meanAbsGrowthErrorPp": 66.291,
+        "medianSignedGrowthErrorPp": -1.592,
+        "medianOfTickerMedianAbsErrorPp": 28.487,
+        "medianSmapePct": 21.187,
+        "medianApePositiveOutcomePct": 19.811,
+        "betterThanR86": 1065,
+        "worseThanR86": 683
+      },
+      "oracleMargin": {
+        "medianAbsGrowthErrorPp": 20.522,
+        "meanAbsGrowthErrorPp": 64.197,
+        "medianSignedGrowthErrorPp": -1.083,
+        "medianOfTickerMedianAbsErrorPp": 24.447,
+        "medianSmapePct": 19.563,
+        "medianApePositiveOutcomePct": 17.845,
+        "betterThanR86": 1092,
+        "worseThanR86": 602
+      },
+      "oracleHalfR86": {
+        "medianAbsGrowthErrorPp": 22.432,
+        "meanAbsGrowthErrorPp": 65.828,
+        "medianSignedGrowthErrorPp": -0.364,
+        "medianOfTickerMedianAbsErrorPp": 24.873,
+        "medianSmapePct": 20.81,
+        "medianApePositiveOutcomePct": 19.65,
+        "betterThanR86": 1133,
+        "worseThanR86": 561
+      },
+      "oracleHalfLagged": {
+        "medianAbsGrowthErrorPp": 21.131,
+        "meanAbsGrowthErrorPp": 64.939,
+        "medianSignedGrowthErrorPp": -1.257,
+        "medianOfTickerMedianAbsErrorPp": 25.521,
+        "medianSmapePct": 19.722,
+        "medianApePositiveOutcomePct": 18.633,
+        "betterThanR86": 1081,
+        "worseThanR86": 596
+      },
+      "oracleHalfR86BothCapped": {
+        "medianAbsGrowthErrorPp": 22.394,
+        "meanAbsGrowthErrorPp": 65.903,
+        "medianSignedGrowthErrorPp": -0.488,
+        "medianOfTickerMedianAbsErrorPp": 24.592,
+        "medianSmapePct": 20.81,
+        "medianApePositiveOutcomePct": 19.793,
+        "betterThanR86": 1133,
+        "worseThanR86": 561
+      }
+    }
+  },
+  "before2026": {
+    "windows": 1291,
+    "symbols": 174,
+    "nonpositiveFutureFCF": 47,
+    "medianActualGrowthPct": 6.673,
+    "methods": {
+      "r86": {
+        "medianAbsGrowthErrorPp": 26.481,
+        "meanAbsGrowthErrorPp": 69.234,
+        "medianSignedGrowthErrorPp": 0.706,
+        "medianOfTickerMedianAbsErrorPp": 27.27,
+        "medianSmapePct": 24.689,
+        "medianApePositiveOutcomePct": 23.569,
+        "betterThanR86": 0,
+        "worseThanR86": 0
+      },
+      "flat": {
+        "medianAbsGrowthErrorPp": 23.895,
+        "meanAbsGrowthErrorPp": 67.62,
+        "medianSignedGrowthErrorPp": -6.673,
+        "medianOfTickerMedianAbsErrorPp": 25.959,
+        "medianSmapePct": 23.239,
+        "medianApePositiveOutcomePct": 20.967,
+        "betterThanR86": 740,
+        "worseThanR86": 551
+      },
+      "laggedRevenue": {
+        "medianAbsGrowthErrorPp": 23.396,
+        "meanAbsGrowthErrorPp": 66.886,
+        "medianSignedGrowthErrorPp": 0.158,
+        "medianOfTickerMedianAbsErrorPp": 23.942,
+        "medianSmapePct": 21.99,
+        "medianApePositiveOutcomePct": 20.319,
+        "betterThanR86": 727,
+        "worseThanR86": 469
+      },
+      "jointFirstYear": {
+        "medianAbsGrowthErrorPp": 23.47,
+        "meanAbsGrowthErrorPp": 67.101,
+        "medianSignedGrowthErrorPp": 0.472,
+        "medianOfTickerMedianAbsErrorPp": 24.715,
+        "medianSmapePct": 22.251,
+        "medianApePositiveOutcomePct": 20.399,
+        "betterThanR86": 757,
+        "worseThanR86": 515
+      },
+      "oracleMargin": {
+        "medianAbsGrowthErrorPp": 21.438,
+        "meanAbsGrowthErrorPp": 64.656,
+        "medianSignedGrowthErrorPp": 0.061,
+        "medianOfTickerMedianAbsErrorPp": 23.178,
+        "medianSmapePct": 20.277,
+        "medianApePositiveOutcomePct": 18.391,
+        "betterThanR86": 811,
+        "worseThanR86": 442
+      },
+      "oracleHalfR86": {
+        "medianAbsGrowthErrorPp": 22.765,
+        "meanAbsGrowthErrorPp": 66.411,
+        "medianSignedGrowthErrorPp": 1.036,
+        "medianOfTickerMedianAbsErrorPp": 22.818,
+        "medianSmapePct": 21.395,
+        "medianApePositiveOutcomePct": 20.58,
+        "betterThanR86": 837,
+        "worseThanR86": 416
+      },
+      "oracleHalfLagged": {
+        "medianAbsGrowthErrorPp": 21.834,
+        "meanAbsGrowthErrorPp": 65.577,
+        "medianSignedGrowthErrorPp": -0.117,
+        "medianOfTickerMedianAbsErrorPp": 22.871,
+        "medianSmapePct": 20.515,
+        "medianApePositiveOutcomePct": 19.337,
+        "betterThanR86": 790,
+        "worseThanR86": 445
+      },
+      "oracleHalfR86BothCapped": {
+        "medianAbsGrowthErrorPp": 22.758,
+        "meanAbsGrowthErrorPp": 66.482,
+        "medianSignedGrowthErrorPp": 0.872,
+        "medianOfTickerMedianAbsErrorPp": 22.501,
+        "medianSmapePct": 21.395,
+        "medianApePositiveOutcomePct": 20.58,
+        "betterThanR86": 837,
+        "worseThanR86": 416
+      }
+    }
+  },
+  "in2026": {
+    "windows": 483,
+    "symbols": 169,
+    "nonpositiveFutureFCF": 12,
+    "medianActualGrowthPct": 13.82,
+    "methods": {
+      "r86": {
+        "medianAbsGrowthErrorPp": 22.927,
+        "meanAbsGrowthErrorPp": 66.709,
+        "medianSignedGrowthErrorPp": -4.649,
+        "medianOfTickerMedianAbsErrorPp": 25.982,
+        "medianSmapePct": 21.17,
+        "medianApePositiveOutcomePct": 20.365,
+        "betterThanR86": 0,
+        "worseThanR86": 0
+      },
+      "flat": {
+        "medianAbsGrowthErrorPp": 23.149,
+        "meanAbsGrowthErrorPp": 67.324,
+        "medianSignedGrowthErrorPp": -13.82,
+        "medianOfTickerMedianAbsErrorPp": 24.571,
+        "medianSmapePct": 21.89,
+        "medianApePositiveOutcomePct": 19.968,
+        "betterThanR86": 252,
+        "worseThanR86": 231
+      },
+      "laggedRevenue": {
+        "medianAbsGrowthErrorPp": 20.378,
+        "meanAbsGrowthErrorPp": 64.545,
+        "medianSignedGrowthErrorPp": -5.222,
+        "medianOfTickerMedianAbsErrorPp": 26.198,
+        "medianSmapePct": 18.359,
+        "medianApePositiveOutcomePct": 17.104,
+        "betterThanR86": 285,
+        "worseThanR86": 159
+      },
+      "jointFirstYear": {
+        "medianAbsGrowthErrorPp": 19.509,
+        "meanAbsGrowthErrorPp": 64.126,
+        "medianSignedGrowthErrorPp": -4.312,
+        "medianOfTickerMedianAbsErrorPp": 24.697,
+        "medianSmapePct": 17.764,
+        "medianApePositiveOutcomePct": 16.958,
+        "betterThanR86": 308,
+        "worseThanR86": 168
+      },
+      "oracleMargin": {
+        "medianAbsGrowthErrorPp": 18.544,
+        "meanAbsGrowthErrorPp": 62.97,
+        "medianSignedGrowthErrorPp": -3.609,
+        "medianOfTickerMedianAbsErrorPp": 24.246,
+        "medianSmapePct": 16.467,
+        "medianApePositiveOutcomePct": 15.744,
+        "betterThanR86": 281,
+        "worseThanR86": 160
+      },
+      "oracleHalfR86": {
+        "medianAbsGrowthErrorPp": 20.8,
+        "meanAbsGrowthErrorPp": 64.268,
+        "medianSignedGrowthErrorPp": -3.229,
+        "medianOfTickerMedianAbsErrorPp": 23.293,
+        "medianSmapePct": 18.865,
+        "medianApePositiveOutcomePct": 18.247,
+        "betterThanR86": 296,
+        "worseThanR86": 145
+      },
+      "oracleHalfLagged": {
+        "medianAbsGrowthErrorPp": 19.027,
+        "meanAbsGrowthErrorPp": 63.234,
+        "medianSignedGrowthErrorPp": -3.524,
+        "medianOfTickerMedianAbsErrorPp": 24.491,
+        "medianSmapePct": 17.069,
+        "medianApePositiveOutcomePct": 16.258,
+        "betterThanR86": 291,
+        "worseThanR86": 151
+      },
+      "oracleHalfR86BothCapped": {
+        "medianAbsGrowthErrorPp": 20.862,
+        "meanAbsGrowthErrorPp": 64.358,
+        "medianSignedGrowthErrorPp": -3.229,
+        "medianOfTickerMedianAbsErrorPp": 23.293,
+        "medianSmapePct": 18.881,
+        "medianApePositiveOutcomePct": 18.328,
+        "betterThanR86": 296,
+        "worseThanR86": 145
+      }
+    }
+  },
+  "latestPerIssuer": {
+    "windows": 183,
+    "symbols": 183,
+    "nonpositiveFutureFCF": 17,
+    "medianActualGrowthPct": 11.378,
+    "methods": {
+      "r86": {
+        "medianAbsGrowthErrorPp": 32.011,
+        "meanAbsGrowthErrorPp": 145.354,
+        "medianSignedGrowthErrorPp": -1.451,
+        "medianOfTickerMedianAbsErrorPp": 32.011,
+        "medianSmapePct": 29.592,
+        "medianApePositiveOutcomePct": 21.557,
+        "betterThanR86": 0,
+        "worseThanR86": 0
+      },
+      "flat": {
+        "medianAbsGrowthErrorPp": 28.057,
+        "meanAbsGrowthErrorPp": 145.871,
+        "medianSignedGrowthErrorPp": -11.378,
+        "medianOfTickerMedianAbsErrorPp": 28.057,
+        "medianSmapePct": 27.136,
+        "medianApePositiveOutcomePct": 21.72,
+        "betterThanR86": 97,
+        "worseThanR86": 86
+      },
+      "laggedRevenue": {
+        "medianAbsGrowthErrorPp": 29.005,
+        "meanAbsGrowthErrorPp": 143.602,
+        "medianSignedGrowthErrorPp": -2.939,
+        "medianOfTickerMedianAbsErrorPp": 29.005,
+        "medianSmapePct": 25.823,
+        "medianApePositiveOutcomePct": 19.508,
+        "betterThanR86": 111,
+        "worseThanR86": 54
+      },
+      "jointFirstYear": {
+        "medianAbsGrowthErrorPp": 28.708,
+        "meanAbsGrowthErrorPp": 143.206,
+        "medianSignedGrowthErrorPp": -2.075,
+        "medianOfTickerMedianAbsErrorPp": 28.708,
+        "medianSmapePct": 25.704,
+        "medianApePositiveOutcomePct": 17.944,
+        "betterThanR86": 120,
+        "worseThanR86": 59
+      },
+      "oracleMargin": {
+        "medianAbsGrowthErrorPp": 27.178,
+        "meanAbsGrowthErrorPp": 142.125,
+        "medianSignedGrowthErrorPp": -1.637,
+        "medianOfTickerMedianAbsErrorPp": 27.178,
+        "medianSmapePct": 23.211,
+        "medianApePositiveOutcomePct": 19.476,
+        "betterThanR86": 106,
+        "worseThanR86": 58
+      },
+      "oracleHalfR86": {
+        "medianAbsGrowthErrorPp": 25.754,
+        "meanAbsGrowthErrorPp": 143.159,
+        "medianSignedGrowthErrorPp": -1.282,
+        "medianOfTickerMedianAbsErrorPp": 25.754,
+        "medianSmapePct": 25.288,
+        "medianApePositiveOutcomePct": 19.637,
+        "betterThanR86": 110,
+        "worseThanR86": 54
+      },
+      "oracleHalfLagged": {
+        "medianAbsGrowthErrorPp": 26.784,
+        "meanAbsGrowthErrorPp": 142.315,
+        "medianSignedGrowthErrorPp": -2.294,
+        "medianOfTickerMedianAbsErrorPp": 26.784,
+        "medianSmapePct": 23.966,
+        "medianApePositiveOutcomePct": 18.768,
+        "betterThanR86": 108,
+        "worseThanR86": 55
+      },
+      "oracleHalfR86BothCapped": {
+        "medianAbsGrowthErrorPp": 25.754,
+        "meanAbsGrowthErrorPp": 143.23,
+        "medianSignedGrowthErrorPp": -1.282,
+        "medianOfTickerMedianAbsErrorPp": 25.754,
+        "medianSmapePct": 25.288,
+        "medianApePositiveOutcomePct": 19.637,
+        "betterThanR86": 110,
+        "worseThanR86": 54
+      }
+    }
+  },
+  "APP": {
+    "windows": 6,
+    "symbols": 1,
+    "nonpositiveFutureFCF": 0,
+    "medianActualGrowthPct": 82.492,
+    "methods": {
+      "r86": {
+        "medianAbsGrowthErrorPp": 58.124,
+        "meanAbsGrowthErrorPp": 54.121,
+        "medianSignedGrowthErrorPp": -58.124,
+        "medianOfTickerMedianAbsErrorPp": 58.124,
+        "medianSmapePct": 37.793,
+        "medianApePositiveOutcomePct": 31.751,
+        "betterThanR86": 0,
+        "worseThanR86": 0
+      },
+      "flat": {
+        "medianAbsGrowthErrorPp": 82.492,
+        "meanAbsGrowthErrorPp": 78.91,
+        "medianSignedGrowthErrorPp": -82.492,
+        "medianOfTickerMedianAbsErrorPp": 82.492,
+        "medianSmapePct": 58.305,
+        "medianApePositiveOutcomePct": 45.112,
+        "betterThanR86": 0,
+        "worseThanR86": 6
+      },
+      "laggedRevenue": {
+        "medianAbsGrowthErrorPp": 65.687,
+        "meanAbsGrowthErrorPp": 58.005,
+        "medianSignedGrowthErrorPp": -65.687,
+        "medianOfTickerMedianAbsErrorPp": 65.687,
+        "medianSmapePct": 43.881,
+        "medianApePositiveOutcomePct": 35.985,
+        "betterThanR86": 0,
+        "worseThanR86": 4
+      },
+      "jointFirstYear": {
+        "medianAbsGrowthErrorPp": 65.687,
+        "meanAbsGrowthErrorPp": 54.139,
+        "medianSignedGrowthErrorPp": -65.687,
+        "medianOfTickerMedianAbsErrorPp": 65.687,
+        "medianSmapePct": 43.881,
+        "medianApePositiveOutcomePct": 35.985,
+        "betterThanR86": 2,
+        "worseThanR86": 4
+      },
+      "oracleMargin": {
+        "medianAbsGrowthErrorPp": 57.492,
+        "meanAbsGrowthErrorPp": 53.91,
+        "medianSignedGrowthErrorPp": -57.492,
+        "medianOfTickerMedianAbsErrorPp": 57.492,
+        "medianSmapePct": 37.299,
+        "medianApePositiveOutcomePct": 31.39,
+        "betterThanR86": 1,
+        "worseThanR86": 0
+      },
+      "oracleHalfR86": {
+        "medianAbsGrowthErrorPp": 57.492,
+        "meanAbsGrowthErrorPp": 53.91,
+        "medianSignedGrowthErrorPp": -57.492,
+        "medianOfTickerMedianAbsErrorPp": 57.492,
+        "medianSmapePct": 37.299,
+        "medianApePositiveOutcomePct": 31.39,
+        "betterThanR86": 1,
+        "worseThanR86": 0
+      },
+      "oracleHalfLagged": {
+        "medianAbsGrowthErrorPp": 57.492,
+        "meanAbsGrowthErrorPp": 53.91,
+        "medianSignedGrowthErrorPp": -57.492,
+        "medianOfTickerMedianAbsErrorPp": 57.492,
+        "medianSmapePct": 37.299,
+        "medianApePositiveOutcomePct": 31.39,
+        "betterThanR86": 1,
+        "worseThanR86": 0
+      },
+      "oracleHalfR86BothCapped": {
+        "medianAbsGrowthErrorPp": 57.808,
+        "meanAbsGrowthErrorPp": 54.016,
+        "medianSignedGrowthErrorPp": -57.808,
+        "medianOfTickerMedianAbsErrorPp": 57.808,
+        "medianSmapePct": 37.545,
+        "medianApePositiveOutcomePct": 31.57,
+        "betterThanR86": 1,
+        "worseThanR86": 0
+      }
+    }
+  },
+  "APPExamples": [
+    {
+      "origin": "2025-03-31",
+      "outcome": "2026-03-31",
+      "realizedFcfGrowthPct": 75.056,
+      "predictedGrowthPct": {
+        "r86": 23.735,
+        "flat": 0.0,
+        "laggedRevenue": 12.471,
+        "jointFirstYear": 12.471,
+        "oracleMargin": 25.0,
+        "oracleHalfR86": 25.0,
+        "oracleHalfLagged": 25.0,
+        "oracleHalfR86BothCapped": 24.368
+      }
+    },
+    {
+      "origin": "2025-06-30",
+      "outcome": "2026-06-30",
+      "realizedFcfGrowthPct": 57.998,
+      "predictedGrowthPct": {
+        "r86": 25.0,
+        "flat": 0.0,
+        "laggedRevenue": 25.0,
+        "jointFirstYear": 28.97,
+        "oracleMargin": 25.0,
+        "oracleHalfR86": 25.0,
+        "oracleHalfLagged": 25.0,
+        "oracleHalfR86BothCapped": 25.0
+      }
+    },
+    {
+      "origin": "2025-09-30",
+      "outcome": "2026-09-30",
+      "realizedFcfGrowthPct": 45.135,
+      "predictedGrowthPct": {
+        "r86": 25.0,
+        "flat": 0.0,
+        "laggedRevenue": 25.0,
+        "jointFirstYear": 46.042,
+        "oracleMargin": 25.0,
+        "oracleHalfR86": 25.0,
+        "oracleHalfLagged": 25.0,
+        "oracleHalfR86BothCapped": 25.0
+      }
+    }
+  ]
+}

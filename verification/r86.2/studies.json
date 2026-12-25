@@ -1,0 +1,45 @@
+{
+  "symbols": 664,
+  "numericPairs": {
+    "ema20": 664,
+    "macd": 664,
+    "signal": 663,
+    "macdHistogram": 663,
+    "lower": 664,
+    "upper": 664,
+    "atr": 664,
+    "atrPct": 664,
+    "plusDI": 664,
+    "minusDI": 664,
+    "adx": 663,
+    "k": 664,
+    "d": 664,
+    "roc": 664,
+    "relativeVolume": 664,
+    "drawdown": 664
+  },
+  "unavailablePairs": {
+    "signal": 1,
+    "macdHistogram": 1,
+    "adx": 1
+  },
+  "maxAbsoluteDifference": {
+    "ema20": 9.094947017729282e-13,
+    "macd": 6.821210263296962e-13,
+    "signal": 7.37632177560954e-13,
+    "macdHistogram": 3.836930773104541e-13,
+    "lower": 4.547473508864641e-13,
+    "upper": 4.547473508864641e-13,
+    "atr": 7.105427357601002e-14,
+    "atrPct": 1.5987211554602254e-14,
+    "plusDI": 3.552713678800501e-14,
+    "minusDI": 4.263256414560601e-14,
+    "adx": 4.263256414560601e-14,
+    "k": 0,
+    "d": 2.842170943040401e-14,
+    "roc": 0,
+    "relativeVolume": 0,
+    "drawdown": 0
+  },
+  "errors": []
+}

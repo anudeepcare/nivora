@@ -230,7 +230,11 @@ export function weeklyStudies(
 export function modelCoverage(
   symbol: string,
   assetType: string,
-  profile?: { sector?: string | null; industry?: string | null },
+  profile?: {
+    sector?: string | null;
+    industry?: string | null;
+    description?: string | null;
+  },
 ): {
   family: string;
   drivers: string[];
@@ -253,14 +257,33 @@ export function modelCoverage(
       ],
       method: "Corporate cash-flow valuation does not apply.",
     };
-  const knownInfrastructure = ["IREN", "CIFR", "CORZ", "CRWV", "NBIS"].includes(
-    symbol,
-  );
+  // Use operating evidence, including for issuers with misleading broad
+  // industry labels. Legacy sector tags are fallbacks for incomplete profiles.
+  const business = profile?.description?.trim().toLowerCase() ?? "";
+  const fallback = !business;
+  const knownInfrastructure =
+    fallback && ["IREN", "CIFR", "CORZ", "CRWV", "NBIS"].includes(symbol);
+  const buildsCapacity =
+    /\b(?:operates?|owns?|develops?|builds?)\b[^.]{0,85}\bdata cent(?:er|re)s?\b/.test(
+      business,
+    ) &&
+    /bitcoin mining|high.performance comput|ai cloud|gpu cluster/.test(
+      business,
+    );
+  const aiCloud =
+    /\b(?:cloud infrastructure|infrastructure for ai|ai infrastructure)\b/.test(
+      business,
+    ) && /\b(?:gpu clusters?|cloud platform|cloud services)\b/.test(business);
   const infrastructureIndustry =
     /\bdata[ -]?cent(?:er|re)s?\b|\b(?:bitcoin|cryptocurrency|digital asset) mining\b/i.test(
       profile?.industry ?? "",
     );
-  if (knownInfrastructure || infrastructureIndustry)
+  if (
+    knownInfrastructure ||
+    infrastructureIndustry ||
+    buildsCapacity ||
+    aiCloud
+  )
     return {
       family: "infrastructure",
       classificationSource: knownInfrastructure
@@ -276,10 +299,15 @@ export function modelCoverage(
       method:
         "Capacity and financing scenarios; a generic current-FCF extrapolation is insufficient.",
     };
-  if (["ASTS", "RKLB", "JOBY", "ACHR"].includes(symbol))
+  if (
+    (fallback && ["ASTS", "RKLB", "JOBY", "ACHR"].includes(symbol)) ||
+    /(?:develops?|builds?) [^.]{0,70}constellation [^.]{0,40}satellites|provides launch services and space|electric vertical take.off and landing aircraft/.test(
+      business,
+    )
+  )
     return {
       family: "frontier",
-      classificationSource: "known-symbol",
+      classificationSource: fallback ? "known-symbol" : "provider-profile",
       drivers: [
         "Deployment and usable capacity",
         "Commercial conversion",
@@ -290,10 +318,17 @@ export function modelCoverage(
       method:
         "Milestone and unit-economics scenarios; no automatic intrinsic value from current losses.",
     };
-  if (["MELI", "PGY", "SOFI", "HOOD", "COIN"].includes(symbol))
+  if (
+    (fallback && ["MELI", "PGY", "SOFI", "HOOD", "COIN"].includes(symbol)) ||
+    (/financial (?:technology|services)/.test(business) &&
+      /(?:grants loans|originate loans|loan applications|funds deposited)/.test(
+        business,
+      ) &&
+      !/banks?|insurance/i.test(profile?.industry ?? ""))
+  )
     return {
       family: "specialized-financial",
-      classificationSource: "known-symbol",
+      classificationSource: fallback ? "known-symbol" : "provider-profile",
       drivers: [
         "Credit exposure and customer funds",
         "Underlying segment earnings",

@@ -1,8 +1,15 @@
 .directory,
 .finder {
-  --choice: var(--signature-cta, #603bd1);
-  --link-ink: var(--signature, #5935bf);
-  --wash: color-mix(in srgb, #8074e8 8%, var(--card));
+  --choice: linear-gradient(108deg, #5631bc, #394fae 54%, #09616c);
+  --link-ink: #4a2cb4;
+  --wash: #ede9ff;
+  --equity: #154e9d;
+  --gold: #834500;
+  --gain: #00634e;
+  --loss: #ab1b40;
+  --gain-bg: #cdf5e8;
+  --field-line: #79849a;
+  --bar: linear-gradient(105deg, #6b46d7, #087b77);
   container-type: inline-size;
   min-width: 0;
 }
@@ -10,8 +17,15 @@
   padding: 6px 0 16px;
 }
 :global(html[data-theme="dark"]) :is(.directory, .finder) {
-  --link-ink: var(--signature, #cfbaff);
-  --wash: color-mix(in srgb, #8074e8 14%, var(--card));
+  --link-ink: #d0bcff;
+  --wash: #322e57;
+  --equity: #8dcaff;
+  --gold: #ffd18c;
+  --gain: #60efc3;
+  --loss: #ffa4b7;
+  --gain-bg: #103e3c;
+  --field-line: #8597b5;
+  --bar: linear-gradient(105deg, #af96ff, #52e8cc);
 }
 .finder > summary {
   padding: 10px 0;
@@ -19,7 +33,11 @@
   color: var(--ink);
   font-weight: 600;
 }
-:global(#auryn-app main#content) .directory {
+:global(
+    #auryn-app
+      :is(.product[data-shell][data-edition] main#content, main#content)
+  )
+  .directory {
   & details[open] {
     background: none;
     border: 0;
@@ -42,6 +60,9 @@
     border: 0;
   }
   & .heading h1 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     font-size: clamp(22px, 2.1vw, 30px);
     letter-spacing: -0.04em;
     line-height: 1.2;
@@ -58,6 +79,9 @@
     margin: 4px 0 0;
     color: var(--muted);
     font-size: 13px;
+  }
+  & .shortLabel {
+    display: none;
   }
   & .modes {
     padding: 3px !important;
@@ -78,11 +102,11 @@
     cursor: pointer;
     border-radius: 8px !important;
     font-size: 13px !important;
-    font-weight: 550 !important;
+    font-weight: 620 !important;
     line-height: 1.25;
     padding: 8px 12px !important;
     color: var(--ink) !important;
-    min-height: 34px !important;
+    min-height: 42px !important;
     height: auto !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -93,6 +117,10 @@
   & .modes button[aria-pressed="true"] {
     background: var(--choice) !important;
     color: white !important;
+    font-weight: 700 !important;
+  }
+  & .modes button span {
+    color: inherit !important;
   }
   & .modes button:focus-visible {
     outline: 2px solid var(--link-ink) !important;
@@ -120,6 +148,12 @@
     }
   }
   @container (max-width:580px) {
+    & .shortLabel {
+      display: inline;
+    }
+    & .longLabel {
+      display: none;
+    }
     & .modes {
       width: 100%;
       overflow-x: auto !important;
@@ -128,11 +162,17 @@
       scroll-snap-type: x proximity;
     }
     & .modes button {
-      padding-inline: 10px !important;
+      padding-inline: 4px !important;
       min-height: 44px !important;
-      flex: none;
+      flex: 1 0 auto;
       white-space: nowrap;
       scroll-snap-align: start;
+    }
+  }
+  @container (max-width: 320px) {
+    & .modes button {
+      font-size: 12px !important;
+      padding-inline: 3px !important;
     }
   }
 }
@@ -220,16 +260,15 @@
     line-height: 1;
     border-radius: 50%;
     font: 700 15px var(--font-ui);
-    color: #302568;
-    background: #e9e5fc;
+    color: white;
+    background: linear-gradient(130deg, #5b35c6, #443b9b);
   }
   & .initials:is([data-color="1"], [data-color="4"]) {
-    color: #124e4a;
-    background: #d8eeeb;
+    background: linear-gradient(130deg, #007362, #10565c);
   }
   & .initials:is([data-color="2"], [data-color="5"]) {
-    color: #684313;
-    background: #ffecd1;
+    color: #482607;
+    background: linear-gradient(130deg, #ffda83, #f0a640);
   }
   & .open svg,
   & .featured svg {
@@ -264,7 +303,7 @@
     display: block;
     margin: 5px 0 0 auto;
     width: min(110px, 100%);
-    height: 4px;
+    height: 6px;
     background: var(--wash);
     border-radius: 5px;
   }
@@ -272,7 +311,7 @@
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(100deg, #8074e8, #4f9f9b);
+    background: var(--bar);
   }
   & .basis {
     display: block;
@@ -296,8 +335,8 @@
   }
   & form input,
   & form button {
-    min-height: 40px !important;
-    height: 40px !important;
+    min-height: 44px !important;
+    height: 44px !important;
     border-radius: 10px !important;
     font-size: 14px !important;
     margin: 0 !important;
@@ -384,7 +423,8 @@
     }
   }
   & .results tbody td:nth-child(2) {
-    font-weight: 650;
+    font-weight: 690;
+    color: var(--equity);
   }
   & .results button {
     min-height: 44px;
@@ -400,8 +440,8 @@
     display: flex;
     gap: 10px;
     align-items: center;
-    font-weight: 620;
-    color: var(--ink);
+    font-weight: 650;
+    color: var(--link-ink);
     text-align: left;
   }
   & .ordinal {
@@ -546,7 +586,11 @@
   }
 }
 
-:global(#auryn-app main#content) .directory {
+:global(
+    #auryn-app
+      :is(.product[data-shell][data-edition] main#content, main#content)
+  )
+  .directory {
   & .subhead {
     display: flex;
     gap: 8px 14px;
@@ -577,26 +621,31 @@
     color: var(--ink) !important;
   }
   & [aria-label="Institution evidence"] button[aria-pressed="true"] {
-    background: linear-gradient(
-      110deg,
-      color-mix(in srgb, #8074e8 18%, var(--card)),
-      color-mix(in srgb, #55aaa5 15%, var(--card))
-    ) !important;
-    color: var(--link-ink) !important;
+    background: var(--choice) !important;
+    color: white !important;
   }
 }
 
-:global(#auryn-app main#content) .directory {
+:global(
+    #auryn-app
+      :is(.product[data-shell][data-edition] main#content, main#content)
+  )
+  .directory {
   & :is(.detail, [role="region"]:not(.results)) table thead th {
     word-break: normal !important;
     overflow-wrap: normal !important;
-    white-space: nowrap !important;
-    padding-block: 11px;
-    background: color-mix(in srgb, #8074e8 8%, var(--card)) !important;
+    white-space: normal !important;
+    padding-block: 4px;
+    background: var(--wash) !important;
+    color: var(--link-ink);
   }
 }
 
-:global(#auryn-app main#content) .directory {
+:global(
+    #auryn-app
+      :is(.product[data-shell][data-edition] main#content, main#content)
+  )
+  .directory {
   & .subhead {
     justify-content: flex-start;
     gap: 8px 14px;
@@ -618,8 +667,8 @@
   & .featured button {
     background: linear-gradient(
       117deg,
-      var(--card),
-      color-mix(in srgb, var(--blue) 5%, var(--card))
+      color-mix(in srgb, #8074e8 12%, var(--card)),
+      color-mix(in srgb, #58aaa2 10%, var(--card))
     ) !important;
   }
   & .featured button:is(:focus-visible, [aria-pressed="true"]) {
@@ -695,28 +744,21 @@
     font-size: 0.8125rem;
     font-weight: 640;
   }
-  & table tr > :nth-child(-n + 4) {
+  & table tr > :is(:first-child, :nth-child(2), :nth-child(4)) {
     text-align: left;
   }
   & table tr > :first-child {
     min-width: 12rem;
     max-width: 17rem;
   }
-  & table tr > :nth-child(2) {
+  & table tr > :nth-child(4) {
     min-width: 8rem;
     max-width: 13rem;
     white-space: normal;
   }
-  & table tbody tr > :nth-child(3) {
+  & table tbody tr > :last-child {
     color: var(--muted);
     font-size: 0.8125rem;
-  }
-  & table tbody tr > :nth-child(6) {
-    font-weight: 650;
-  }
-  & table tbody tr > :last-child strong {
-    color: var(--green);
-    font-weight: 625;
   }
   & table tbody tr:focus-within > :is(th, td) {
     background-color: color-mix(in srgb, #8074e8 6%, var(--card));
@@ -724,7 +766,7 @@
   & table tbody th a {
     display: flex;
     align-items: center;
-    color: var(--ink);
+    color: var(--link-ink);
     font-size: 0.9375rem;
     font-weight: 680;
     min-height: 44px;
@@ -765,14 +807,14 @@
     align-items: center;
     font-size: 0.78125rem;
     font-weight: 630;
-    color: var(--green);
+    color: var(--gain, var(--green));
     border-radius: 8px;
     padding: 4px 8px;
-    background: color-mix(in srgb, #419783 14%, var(--card));
+    background: var(--gain-bg, var(--card));
   }
   & .position[data-new="true"] {
-    color: var(--accent-text);
-    background: color-mix(in srgb, #8074e8 13%, var(--card));
+    color: var(--link-ink, var(--accent-text));
+    background: var(--wash, var(--card));
   }
   @container (min-width:26rem) {
     & table tr > :first-child {
@@ -784,11 +826,217 @@
   }
   @container (max-width:50rem) {
     & table tr > :first-child {
-      min-width: 8rem;
-      max-width: 11rem;
+      min-width: 7rem;
+      max-width: 9rem;
     }
     & table tr > :is(th, td) {
       padding-inline: 8px;
+    }
+  }
+}
+
+/* The same information hierarchy applies to the manager detail opened
+   from either the directory or an activist filing. */
+:global(
+    #auryn-app
+      :is(.product[data-shell][data-edition] main#content, main#content)
+  )
+  .directory {
+  & :is(.subhead strong, .directoryBar h3, .kicker h3, h4) {
+    color: var(--link-ink);
+  }
+  & h4 {
+    font-size: 1.125rem;
+    margin: 0;
+    font-weight: 670;
+  }
+  & [role="region"] table thead th {
+    color: var(--link-ink);
+    vertical-align: middle;
+  }
+  & [role="region"] table thead th button {
+    color: inherit;
+    min-height: 44px;
+  }
+  & [role="region"] table thead th[aria-sort] {
+    background: var(--choice) !important;
+    color: white;
+  }
+  & [role="region"] table thead th[aria-sort] button,
+  & [role="region"] table thead th[aria-sort] button span {
+    color: white !important;
+  }
+  & [role="region"]:not(.results, .filings) table tbody th {
+    color: var(--link-ink);
+    font-weight: 680;
+  }
+  & [role="region"]:not(.results, .filings) table :is(th, td) {
+    min-width: 6.75rem;
+    max-width: 14rem;
+    line-height: 1.4;
+  }
+  & [role="region"]:not(.results, .filings) table thead th {
+    white-space: normal !important;
+    text-wrap: balance;
+  }
+  &
+    [aria-label="Quarterly institutional positions"]
+    table
+    tbody
+    th:first-child {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  & [role="region"] table tbody [data-cell-tone] {
+    font-weight: 680;
+    font-variant-numeric: tabular-nums;
+    color: var(--measure) !important;
+  }
+  & [data-cell-tone="value"],
+  & [data-cell-tone="call"] {
+    --measure: var(--equity);
+  }
+  & [data-cell-tone="put"],
+  & [data-cell-tone="weight"] {
+    --measure: var(--gold);
+  }
+  & [data-cell-tone="new"] {
+    --measure: var(--link-ink);
+  }
+  & [data-cell-tone="increase"] {
+    --measure: var(--gain);
+  }
+  & [data-cell-tone="decrease"] {
+    --measure: var(--loss);
+  }
+  & [role="region"] table tbody td[data-scale] {
+    /* A shared row hover resets the background shorthand. Keep each bar below the digits. */
+    background-size: calc(var(--magnitude) * 0.68) 4px !important;
+    background-position: right 10px bottom 4px !important;
+    background-repeat: no-repeat !important;
+  }
+  & [role="region"] table tbody td[data-scale][data-cell-tone] {
+    background-image: linear-gradient(var(--measure), var(--measure));
+  }
+  & [data-table-tools] button:not(:disabled),
+  & nav[aria-label*="pages"] button:not(:disabled),
+  & .detailHead button {
+    background: var(--wash) !important;
+    color: var(--link-ink) !important;
+    font-weight: 650;
+    min-height: 44px;
+  }
+  & [data-table-tools] button[aria-pressed="true"] {
+    background: var(--choice) !important;
+    color: white !important;
+  }
+  & :is(.inspect select, [data-table-tools] input, form input) {
+    border: 1px solid var(--field-line) !important;
+    color: var(--ink) !important;
+    background-color: var(--card);
+    min-height: 44px;
+  }
+  & input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  & :is(input, select, a, button, [role="region"]):focus-visible {
+    outline: 2px solid var(--link-ink) !important;
+    outline-offset: -2px;
+  }
+  & :is([aria-pressed="true"], [aria-sort] button, form button):focus-visible {
+    outline-color: white !important;
+    outline-offset: -4px;
+  }
+  & [role="region"] {
+    scrollbar-color: var(--link-ink) var(--wash);
+    scrollbar-width: thin;
+  }
+  @container (max-width: 37rem) {
+    & [data-table-tools] > input:only-of-type {
+      max-width: 100% !important;
+    }
+    & [data-table-tools] > div {
+      width: 100%;
+      justify-content: space-between;
+      gap: 3px;
+    }
+    & [data-table-tools] > div button {
+      padding-inline: 7px;
+    }
+    & .filings table tr > :is(th, td) {
+      padding-inline: 6px;
+    }
+    & .filings table tr > :first-child {
+      max-width: 7rem;
+    }
+    & .position {
+      padding-inline: 6px;
+    }
+    & .filings table tr > :nth-child(3) {
+      min-width: 5.875rem;
+    }
+    & .filings table tr > :nth-child(4) {
+      min-width: 9rem;
+    }
+    & [role="region"]:not(.results, .filings) table :is(th, td) {
+      padding-inline: 6px;
+      min-width: 5.75rem;
+    }
+    &
+      [aria-label="Quarterly institutional positions"]
+      [role="region"]
+      table
+      tr
+      > th:first-child {
+      min-width: 5.875rem;
+    }
+    & .finder .detail {
+      padding-inline: 0;
+      background: transparent;
+      border: none;
+    }
+    & .finder .detailHead {
+      margin-bottom: 6px;
+    }
+  }
+  @container (max-width: 340px) {
+    & .results tr > :last-child {
+      display: none;
+    }
+    & .results tr > th:nth-child(2) {
+      width: 30%;
+    }
+    & .results .name {
+      overflow-wrap: anywhere;
+    }
+    & .filings table tr > :first-child {
+      min-width: 6.25rem;
+      max-width: 6.25rem;
+    }
+    & .filings table tbody th a {
+      flex-wrap: wrap;
+      font-size: 0.875rem;
+    }
+    & .filings table tbody th a > span:last-child {
+      display: contents;
+    }
+    & .filings table tbody th a small {
+      flex: 1 0 100%;
+    }
+    & .filings table tr > :is(th, td) {
+      padding-inline: 4px;
+    }
+    & .filings table tr > :nth-child(3) {
+      min-width: 5.375rem;
+    }
+    & .filings table thead button {
+      font-size: 0.75rem;
+    }
+    & [aria-label="Institution evidence"] button {
+      flex: 1;
+      padding: 4px;
     }
   }
 }

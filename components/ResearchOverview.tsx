@@ -32,8 +32,11 @@ export function ResearchOutlook({
         </header>
         <div className="grid3 valuation-metrics">
           {[
-            ["P/E · TTM", multiple(r.evidence?.multiples?.TrailingPE)],
-            ["Forward P/E", multiple(r.evidence?.multiples?.ForwardPE)],
+            ["Reported P/E", multiple(r.evidence?.multiples?.TrailingPE)],
+            [
+              "Reported forward P/E",
+              multiple(r.evidence?.multiples?.ForwardPE),
+            ],
             [
               "EV / revenue",
               multiple(r.evidence?.multiples?.EnterpriseValueRevenue),

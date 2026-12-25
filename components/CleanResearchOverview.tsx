@@ -2,7 +2,10 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
-import { selectPriceReference } from "@/lib/price-reference";
+import {
+  selectPriceReference,
+  settledEarningsRatios,
+} from "@/lib/price-reference";
 import { researchAccuracy } from "@/lib/research-accuracy";
 import { atlasV2 } from "@/lib/atlas-value-v2";
 import {
@@ -136,9 +139,11 @@ export function ScenarioHeading({
                 )}
                 <p>
                   Pace also checks entry timing and business risk. A discount to
-                  the base case alone cannot qualify a purchase. A P1 trend
-                  entry can qualify within the fair-value range when business
-                  and momentum checks pass.
+                  the base case alone cannot qualify a purchase. A recovery
+                  threshold is a reason to recheck the price and valuation,
+                  never an automatic buy target. A P1 trend entry can qualify
+                  within the fair-value range when business and momentum checks
+                  pass.
                 </p>
               </>
             ) : (
@@ -204,7 +209,16 @@ export function ScenarioHeading({
         )}
       </div>
       {isAtlas && !divergent && model.primaryMethod && (
-        <small className={s.methodName}>{model.primaryMethod}</small>
+        <small className={s.methodName}>
+          {display.methodBases ? (
+            <>
+              Earnings {amount(display.methodBases.earnings, currency)} · Cash
+              flow {amount(display.methodBases.cash, currency)}
+            </>
+          ) : (
+            model.primaryMethod
+          )}
+        </small>
       )}
       {display.observed && (
         <small className={s.sourceDate}>
@@ -523,6 +537,7 @@ export default function CleanResearchOverview({
     (quality.listing.status !== "conflicting" ? quality.rawCap : null);
   const multiples = e?.multiples ?? {};
   const trailing = e?.trailingEps;
+  const closeRatios = useMemo(() => settledEarningsRatios(r), [r]);
   const rows = [
     [
       quality.cap == null ? "Reported market cap" : "Market cap",
@@ -534,16 +549,20 @@ export default function CleanResearchOverview({
       trailing ? amount(trailing.value, trailing.currency) : "—",
     ],
     [
-      "P/E",
-      positive(multiples.TrailingPE)
-        ? multiples.TrailingPE.toFixed(1) + "×"
-        : "—",
+      closeRatios?.ttm != null ? "P/E · TTM" : "Reported P/E",
+      closeRatios?.ttm != null
+        ? closeRatios.ttm.toFixed(1) + "×"
+        : !trailing && positive(multiples.TrailingPE)
+          ? multiples.TrailingPE.toFixed(1) + "×"
+          : "—",
     ],
     [
-      "Forward P/E",
-      positive(multiples.ForwardPE)
-        ? multiples.ForwardPE.toFixed(1) + "×"
-        : "—",
+      closeRatios?.ntm != null ? "P/E · NTM" : "Reported forward P/E",
+      closeRatios?.ntm != null
+        ? closeRatios.ntm.toFixed(1) + "×"
+        : !trailing?.ntm && positive(multiples.ForwardPE)
+          ? multiples.ForwardPE.toFixed(1) + "×"
+          : "—",
     ],
     [
       positive(quality.cap) && positive(currentRevenue)
@@ -591,6 +610,15 @@ export default function CleanResearchOverview({
     display.values &&
     display.reference != null &&
     display.values[1] <= display.reference;
+  // Format the published reason only. Keep every condition and threshold
+  // from the shared decision, including any checks added in future.
+  const checks = a.entryReason?.startsWith("Needs ")
+    ? a.entryReason.slice(6).split(" · ")
+    : [];
+  const timingReason =
+    a.entryReason === "P1 · Above Atlas fair value"
+      ? "The price is above Atlas fair value."
+      : a.entryReason;
   const fmt = (v: unknown, m: (typeof metrics)[number]) =>
     !finite(v)
       ? "—"
@@ -615,19 +643,39 @@ export default function CleanResearchOverview({
             data-pace-hero=""
             onClick={() => onTab("Pace")}
           >
-            <span className={s.eyebrow}>
+            <span className={s.paceCaption}>
               <i aria-hidden="true" />
               Pace · entry timing
             </span>
             <strong>{a.actionLabels.entry}</strong>
-            <small>
-              {a.entryReason ??
-                (trendEntry
-                  ? noDiscount
-                    ? "Above 200-day average · No Atlas discount"
-                    : "Above 200-day average · Business checks pass"
-                  : (a.context?.title ?? a.brief.business.title))}
-            </small>
+            {checks.length ? (
+              <small className={s.recovery}>
+                <span className={s.timingTitle}>
+                  {display.basis === "atlas" && model.status === "Undervalued"
+                    ? "Below fair value. Still needed"
+                    : "Before a new entry"}
+                </span>
+                {checks.map((check) => (
+                  <span key={check}>
+                    <span>
+                      {check
+                        .replace("P3+ at month-end", "P3 or P4 at month-end")
+                        .replace("(200D)", "(200-day average)")
+                        .replace("above 200D", "above the 200-day average")}
+                    </span>
+                  </span>
+                ))}
+              </small>
+            ) : (
+              <small>
+                {timingReason ??
+                  (trendEntry
+                    ? noDiscount
+                      ? "Above 200-day average · No Atlas discount"
+                      : "Above 200-day average · Business checks pass"
+                    : (a.context?.title ?? a.brief.business.title))}
+              </small>
+            )}
             <span
               className={s.paceTrack}
               aria-label={
@@ -661,14 +709,12 @@ export default function CleanResearchOverview({
                         </>
                       )}
                     </b>
-                    {a.paceState === "forming"
-                      ? " · Provisional"
-                      : " · Confirmed"}
+                    {a.paceState === "forming" ? " · Forming" : " · Confirmed"}
                   </>
                 )}
               </span>
               {a.eligiblePace != null && a.eligiblePace !== a.pace && (
-                <span className={s.eligible}>Eligible P{a.eligiblePace}</span>
+                <span className={s.eligible}>Confirmed P{a.eligiblePace}</span>
               )}
               {a.actionLabels.holding !== a.actionLabels.entry && (
                 <span className={s.holder}>
@@ -730,6 +776,20 @@ export default function CleanResearchOverview({
                           " analysts"
                         : ""}
                     </small>
+                    {analyst.change != null &&
+                      analyst.referencePrice != null && (
+                        <small>
+                          Vs {amount(analyst.referencePrice, currency)}{" "}
+                          {analyst.referenceBasis === "settled-close"
+                            ? "close"
+                            : "quote"}
+                          {analyst.referenceAsOf &&
+                          analyst.referenceAsOf.slice(0, 10) !==
+                            analyst.asOf.slice(0, 10)
+                            ? " · " + dateLabel(analyst.referenceAsOf)
+                            : ""}
+                        </small>
+                      )}
                   </span>
                   <span className={s.inlineNumber}>
                     <strong>{amount(analyst.target, currency)}</strong>
@@ -781,6 +841,25 @@ export default function CleanResearchOverview({
                               : "Quarterly evidence is incomplete. SentiSense reported " +
                                 amount(trailing.sentisense, trailing.currency)}
                             .
+                          </>
+                        )}
+                      </p>
+                    )}
+                    {closeRatios && (
+                      <p>
+                        <strong>Closing price</strong>{" "}
+                        {amount(closeRatios.close, currency)} ·{" "}
+                        {dateLabel(closeRatios.date)}.
+                        {closeRatios.ttm != null &&
+                          " TTM uses the selected diluted EPS."}
+                        {closeRatios.ntm != null && trailing?.ntm && (
+                          <>
+                            {" "}
+                            NTM uses SentiSense adjusted EPS of{" "}
+                            {amount(trailing.ntm.value, currency)} for the next
+                            12 months, updated{" "}
+                            {dateLabel(trailing.ntm.refreshed)}. Atlas uses
+                            fiscal-year estimates separately.
                           </>
                         )}
                       </p>

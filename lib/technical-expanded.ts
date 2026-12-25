@@ -1,4 +1,4 @@
-import { settledResearch } from "./price-reference.ts";
+import { closingWindow, settledResearch } from "./price-reference.ts";
 import type { Candle, Research } from "./types";
 import { priceStudies } from "./price-studies.ts";
 export function expandedStudies(
@@ -69,7 +69,9 @@ export function expandedStudies(
       : 0;
   const bb = studies.bands,
     width = bb ? bb.high - bb.low : 0,
-    peak = rows.length ? Math.max(...rows.slice(-252).map((b) => b.close)) : 0;
+    peak = rows.length
+      ? Math.max(...closingWindow(rows).map((b) => b.close))
+      : 0;
   const benchmarkByDay = new Map(
     benchmark
       .filter((b) => b.time < asOf.slice(0, 10))

@@ -38,7 +38,10 @@ export default function InstitutionalActivists({
       {directoryOpen && (
         <header className={styles.heading}>
           <div>
-            <h1>AURYN Investors</h1>
+            <h1>
+              <img src="/icon.svg" alt="" width="30" height="32" />
+              AURYN Investors
+            </h1>
             <p>Quarterly 13F holdings · filings can lag trades</p>
           </div>
           <div
@@ -51,12 +54,20 @@ export default function InstitutionalActivists({
             {["Managers", "Activists", "Convertible bonds", "Calls & puts"].map(
               (x) => (
                 <button
+                  aria-label={x}
                   type="button"
                   key={x}
                   aria-pressed={mode === x}
                   onClick={() => setMode(x)}
                 >
-                  {x}
+                  <span className={styles.longLabel}>{x}</span>
+                  <span className={styles.shortLabel}>
+                    {x === "Convertible bonds"
+                      ? "Bonds"
+                      : x === "Calls & puts"
+                        ? "Options"
+                        : x}
+                  </span>
                 </button>
               ),
             )}
@@ -176,13 +187,13 @@ export default function InstitutionalActivists({
                         <thead>
                           <tr>
                             <th scope="col">Ticker</th>
-                            <th scope="col">Institution</th>
-                            <th scope="col">Filed</th>
                             <th scope="col">Change</th>
-                            <th scope="col">Shares held</th>
-                            <th scope="col">Value (USD)</th>
-                            <th scope="col">Shares added</th>
                             <th scope="col">Change %</th>
+                            <th scope="col">Institution</th>
+                            <th scope="col">Value (USD)</th>
+                            <th scope="col">Shares held</th>
+                            <th scope="col">Shares added</th>
+                            <th scope="col">Filed</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -207,39 +218,12 @@ export default function InstitutionalActivists({
                                   </Link>
                                 </th>
                                 <td>
-                                  {/^\d{1,10}$/.test(cik) ? (
-                                    <button
-                                      type="button"
-                                      className={styles.inspectName}
-                                      onClick={() => setSelected(cik)}
-                                    >
-                                      {String(x.filerName)}
-                                    </button>
-                                  ) : (
-                                    String(x.filerName)
-                                  )}
-                                </td>
-                                <td>
-                                  {typeof x.filedDate === "string"
-                                    ? x.filedDate
-                                    : "—"}
-                                </td>
-                                <td>
                                   <span
                                     className={styles.position}
                                     data-new={fresh}
                                   >
                                     {fresh ? "New" : "Increased"}
                                   </span>
-                                </td>
-                                <td data-magnitude="off">{num(x.shares)}</td>
-                                <td>
-                                  {typeof x.valueUsd === "number"
-                                    ? `$${num(x.valueUsd)}`
-                                    : "—"}
-                                </td>
-                                <td data-magnitude="off">
-                                  {num(x.sharesChange)}
                                 </td>
                                 <td
                                   data-magnitude="off"
@@ -259,13 +243,54 @@ export default function InstitutionalActivists({
                                       —
                                     </span>
                                   ) : typeof x.sharesChangePct === "number" ? (
-                                    <strong>
+                                    <strong
+                                      data-cell-tone={
+                                        x.sharesChangePct > 0
+                                          ? "increase"
+                                          : x.sharesChangePct < 0
+                                            ? "decrease"
+                                            : undefined
+                                      }
+                                    >
                                       {x.sharesChangePct > 0 ? "+" : ""}
                                       {num(x.sharesChangePct)}%
                                     </strong>
                                   ) : (
                                     "—"
                                   )}
+                                </td>
+                                <td>
+                                  {/^\d{1,10}$/.test(cik) ? (
+                                    <button
+                                      type="button"
+                                      className={styles.inspectName}
+                                      onClick={() => setSelected(cik)}
+                                    >
+                                      {String(x.filerName)}
+                                    </button>
+                                  ) : (
+                                    String(x.filerName)
+                                  )}
+                                </td>
+                                <td
+                                  data-cell-tone={
+                                    typeof x.valueUsd === "number"
+                                      ? "value"
+                                      : undefined
+                                  }
+                                >
+                                  {typeof x.valueUsd === "number"
+                                    ? `$${num(x.valueUsd)}`
+                                    : "—"}
+                                </td>
+                                <td data-magnitude="off">{num(x.shares)}</td>
+                                <td data-magnitude="off">
+                                  {num(x.sharesChange)}
+                                </td>
+                                <td>
+                                  {typeof x.filedDate === "string"
+                                    ? x.filedDate
+                                    : "—"}
                                 </td>
                               </tr>
                             );

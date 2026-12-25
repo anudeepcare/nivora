@@ -3,9 +3,9 @@ const obj = (v: unknown): Record<string, unknown> =>
   v && typeof v === "object" && !Array.isArray(v)
     ? (v as Record<string, unknown>)
     : {};
-const num = (v: unknown) =>
+const num = (v: unknown, signed = false) =>
   typeof v === "number" && Number.isFinite(v)
-    ? v.toLocaleString("en-US")
+    ? v.toLocaleString("en-US", { signDisplay: signed ? "exceptZero" : "auto" })
     : "Not supplied";
 export function institutionRows(
   input: unknown,
@@ -31,22 +31,18 @@ export function institutionRows(
         cells: history
           ? [
               { label: "Reported equity (USD)", value: num(r.totalValueUsd) },
+              {
+                label: "Estimated net flow (USD)",
+                value: comparable ? num(r.netFlowUsd, true) : "Not comparable",
+              },
               { label: "Positions held", value: num(r.positionsHeld) },
               { label: "Top10 concentration %", value: num(r.top10Pct) },
               {
                 label: "Filing state",
                 value: String(r.status ?? "Not supplied"),
               },
-              {
-                label: "Estimated net flow (USD)",
-                value: comparable ? num(r.netFlowUsd) : "Not comparable",
-              },
             ]
           : [
-              { label: "Ticker", value: String(r.ticker ?? "Not supplied") },
-              { label: "Shares", value: num(r.shares) },
-              { label: "Reported value (USD)", value: num(r.valueUsd) },
-              { label: "Portfolio weight %", value: num(r.portfolioWeight) },
               {
                 label: "Change",
                 value: comparable
@@ -59,8 +55,12 @@ export function institutionRows(
                   ? "Not comparable"
                   : r.changeType === "NEW"
                     ? "New position · no prior basis"
-                    : num(r.sharesChangePct),
+                    : num(r.sharesChangePct, true),
               },
+              { label: "Ticker", value: String(r.ticker ?? "Not supplied") },
+              { label: "Reported value (USD)", value: num(r.valueUsd) },
+              { label: "Portfolio weight %", value: num(r.portfolioWeight) },
+              { label: "Shares", value: num(r.shares) },
             ],
       };
     });

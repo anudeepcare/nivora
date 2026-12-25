@@ -1,6 +1,4 @@
-  "passed": 22,
-  "total": 22
-}
+Core API checks passed 22/22.
 5 shared-market API checks passed: reservation/publish, shared hit, global cap, user quota and stream ownership.
 15 access API checks passed: owner spoofing, preview isolation, sample-data guard, feature gate, quota, grant/revoke and permanent Free admission.
 6 billing API checks passed: auth required, unsigned/tampered events rejected, mode isolation and irrelevant signed events ignored. No actual payment processed.

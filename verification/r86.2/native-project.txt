@@ -1,0 +1,36 @@
+Both schemes, property lists and project references for 31 Swift files checked.
+269 PNG files checked, including 255 bundled company and coin marks.
+Swift compiler unavailable. Skipped compiler syntax checks.
+Swift runtime unavailable. Skipped table, Atlas and Pace Swift checks.
+For simulator compilation, use bash VERIFY.command on macOS with Xcode.
+Auryn/Account.swift 0
+Auryn/Administration.swift 0
+Auryn/Atlas.swift 0
+Auryn/AurynApp.swift 0
+Auryn/DecisionStudio.swift 0
+Auryn/Design.swift 0
+Auryn/Engine.swift 0
+Auryn/Entry.swift 0
+Auryn/Evidence.swift 0
+Auryn/Gate.swift 0
+Auryn/Journal.swift 0
+Auryn/Levels.swift 0
+Auryn/Library.swift 0
+Auryn/MarketBoards.swift 0
+Auryn/MarketStudio.swift 0
+Auryn/Overview.swift 0
+Auryn/PaceStudio.swift 0
+Auryn/Performance.swift 0
+Auryn/Portfolio.swift 0
+Auryn/Practice.swift 0
+Auryn/Records.swift 0
+Auryn/Research.swift 0
+Auryn/ResearchTools.swift 0
+Auryn/Screener.swift 0
+Auryn/Today.swift 0
+Auryn/Tools.swift 0
+Auryn/TrialCenter.swift 0
+Auryn/Visuals.swift 0
+Auryn/WelcomeArt.swift 0
+Auryn/Workbench.swift 0
+Auryn/Workspace.swift 0

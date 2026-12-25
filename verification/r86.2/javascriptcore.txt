@@ -1,0 +1,7 @@
+MSFT held, unheld, forming, completed and receipt OK
+AAPL held, unheld, forming, completed and receipt OK
+NVDA held, unheld, forming, completed and receipt OK
+APP held, unheld, forming, completed and receipt OK
+IREN held, unheld, forming, completed and receipt OK
+ASTS held, unheld, forming, completed and receipt OK
+JavaScriptCore simulation creation and absent quote handling OK

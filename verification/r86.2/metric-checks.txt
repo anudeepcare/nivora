@@ -1,0 +1,1 @@
+418 cases, 6 preview tickers, 384 generated instruments, 306 fiscal periods, 631 risk distributions, 0 failures

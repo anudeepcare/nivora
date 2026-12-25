@@ -70,7 +70,10 @@ test("a completed P2 and forming P4 keep their independent identities through de
   assert.equal(d.brief.accumulation.forming.multiplier, 4);
   // Evidence rule, 10 Nov 2026: the fixture is a deep fall, so the call waits; the
   // completed and forming zones keep their separate identities below.
-  assert.equal(d.actionLabel, "Wait before buying");
+  assert.equal(d.actionLabel, "Wait · recovery");
+  assert.match(d.entryReason, /P3\+ at month-end/);
+  assert.match(d.entryReason, /200D/);
+  assert.ok(!d.entryReason.includes(" more"));
 });
 test("P4 cannot bypass any business risk or essential data check", () => {
   for (const level of [0, 1, 2, 3, 4]) {
@@ -87,23 +90,49 @@ test("P4 cannot bypass any business risk or essential data check", () => {
   }
 });
 test("deep recovery requires all checks and a confirmed deep zone", () => {
-  for (const confirmedPace of [3,4]) {
-    const x = {...base, confirmedPace, value:"fair",record:{business:"pass",deepFall:true,uptrend:true}};
-    assert.equal(assessDecision(x).action,"Buy");
-    assert.equal(assessDecision({...x,ownsPosition:true}).action,"Add");
-    for (const change of [{extended:true},{value:"expensive"},{value:"unassessed"},{confirmedPace:2},{record:{...x.record,uptrend:false}},{record:{...x.record,business:"fail"}}])
-      assert.equal(assessDecision({...x,...change}).action,"Wait");
-    assert.equal(assessDecision({...x, distress:true}).action,"Avoid");
+  for (const confirmedPace of [3, 4]) {
+    const x = {
+      ...base,
+      confirmedPace,
+      value: "fair",
+      record: { business: "pass", deepFall: true, uptrend: true },
+    };
+    assert.equal(assessDecision(x).action, "Buy");
+    assert.equal(assessDecision({ ...x, ownsPosition: true }).action, "Add");
+    for (const change of [
+      { extended: true },
+      { value: "expensive" },
+      { value: "unassessed" },
+      { confirmedPace: 2 },
+      { record: { ...x.record, uptrend: false } },
+      { record: { ...x.record, business: "fail" } },
+    ])
+      assert.equal(assessDecision({ ...x, ...change }).action, "Wait");
+    assert.equal(assessDecision({ ...x, distress: true }).action, "Avoid");
   }
-  assert.equal(pacePresentation("Buy",1).actionLabel,"Buy · trend");
+  assert.equal(pacePresentation("Buy", 1).actionLabel, "Buy · trend");
 });
 
 test("invalid Pace readings cannot activate an entry and P1 trend requires observed value", () => {
-  for (const ownsPosition of [true,false]) {
-    for (const confirmedPace of [-1,1.5,5,NaN,Infinity,"4"])
-      assert.equal(assessDecision({...base,ownsPosition,confirmedPace}).action,"Review");
-    const trend = {...base, ownsPosition, confirmedPace:1, record:{business:"pass",uptrend:true,deepFall:false}};
-    assert.equal(assessDecision({...trend,value:"unassessed"}).action, ownsPosition?"Hold":"Watch");
-    assert.equal(assessDecision({...trend,value:"fair"}).action, ownsPosition?"Add":"Buy");
+  for (const ownsPosition of [true, false]) {
+    for (const confirmedPace of [-1, 1.5, 5, NaN, Infinity, "4"])
+      assert.equal(
+        assessDecision({ ...base, ownsPosition, confirmedPace }).action,
+        "Review",
+      );
+    const trend = {
+      ...base,
+      ownsPosition,
+      confirmedPace: 1,
+      record: { business: "pass", uptrend: true, deepFall: false },
+    };
+    assert.equal(
+      assessDecision({ ...trend, value: "unassessed" }).action,
+      ownsPosition ? "Hold" : "Watch",
+    );
+    assert.equal(
+      assessDecision({ ...trend, value: "fair" }).action,
+      ownsPosition ? "Add" : "Buy",
+    );
   }
 });

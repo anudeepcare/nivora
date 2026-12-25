@@ -1,6 +1,6 @@
 import type { Research } from "./types";
 import type { aurynDecision } from "./auryn-decision.ts";
-import { researchBrief } from "./research-brief.ts";
+import { settledResearch } from "./price-reference.ts";
 import { scenarioCases } from "./scenario-cases.ts";
 import { consensusOutlook } from "./outlook.ts";
 import { percent } from "./format.ts";
@@ -56,7 +56,8 @@ const num = (x: unknown): x is number =>
  * Fundamentals, expectations, timing and risk sit side by side so no single lens decides alone. */
 export function stockPillars(r: Research, d: Decision): StockPillars | null {
   if (r.company.assetType !== "stock") return null;
-  const b = researchBrief(r).businessNumbers;
+  r = settledResearch(r);
+  const b = d.brief.businessNumbers;
   const L = PILLAR_LIMITS;
   const pillars: Pillar[] = [];
   const g = b.revenueGrowth;
@@ -225,7 +226,13 @@ export function stockPillars(r: Research, d: Decision): StockPillars | null {
   });
   const level = d.pace?.level;
   const odds = evidenceOdds(r, b);
-  const zone = num(level) ? ` Pace reads P${level}.` : "";
+  const eligible = d.pace?.eligibleLevel;
+  const zone = num(level)
+    ? num(eligible) && eligible !== level
+      ? ` Current Pace is P${level}. P${eligible} is eligible.`
+      : ` Pace reads P${level}.`
+    : "";
+  const entryPermitted = d.action === "Buy" || d.action === "Add";
   pillars.push({
     id: "timing",
     question: "Is now a sensible time to add?",
@@ -238,14 +245,14 @@ export function stockPillars(r: Research, d: Decision): StockPillars | null {
       : odds.business === "fail"
         ? {
             status: "caution",
-            answer: "The record says wait",
+            answer: entryPermitted ? d.actionLabel : "Weak business record",
             why: `Stocks failing the business check were higher a year later only ${odds.cell.win.toFixed(0)}% of the time, whatever the price had done.${zone} A lower price did not improve those odds.`,
           }
         : odds.modifier && odds.offHigh >= 30
           ? {
-              status: "caution",
-              answer: "Deep fall: wait for it to steady",
-              why: `It is ${percent(odds.offHigh)} below its one-year high. Sound businesses that had fallen this far were higher a year later ${odds.modifier.cell.win.toFixed(0)}% of the time, against ${odds.cell.win.toFixed(0)}% for this group overall.${zone}`,
+              status: entryPermitted ? "mixed" : "caution",
+              answer: d.actionLabel,
+              why: `${d.headline} The close is ${percent(odds.offHigh)} below its one-year high.${zone}`,
             }
           : odds.trend === "up"
             ? {
@@ -275,7 +282,7 @@ export function stockPillars(r: Research, d: Decision): StockPillars | null {
       ) *
       Math.sqrt(252) *
       100;
-    off = (1 - closes.at(-1)! / Math.max(...closes)) * 100;
+    off = (1 - closes.at(-1)! / Math.max(...closes.slice(-252))) * 100;
   }
   pillars.push({
     id: "risk",

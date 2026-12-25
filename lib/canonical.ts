@@ -7,6 +7,7 @@ export function canonical(r: Research) {
   const p = perspective(r),
     crypto = r.company.assetType === "crypto",
     coverage = modelCoverage(r.company.symbol, r.company.assetType, {
+      description: r.evidence?.profile?.description ?? r.company.description,
       sector: r.evidence?.profile?.sector || r.company.sector,
       industry: r.evidence?.profile?.industry,
     }),

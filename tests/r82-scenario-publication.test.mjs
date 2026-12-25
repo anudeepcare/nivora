@@ -164,5 +164,10 @@ test("a deep decline can be undervalued while waiting for trend recovery", () =>
   assert.equal(d.atlas.status, "Undervalued");
   assert.equal(d.actions.entry, "Wait");
   assert.equal(d.pace.eligibleLevel, 4);
-  assert.match(d.entryReason, /200-day average/);
+  const average200 =
+    r.history.slice(-200).reduce((sum, bar) => sum + bar.close, 0) / 200;
+  assert.ok(
+    d.entryReason.includes(`Close above $${average200.toFixed(2)} (200D)`),
+    d.entryReason,
+  );
 });

@@ -35,12 +35,12 @@ export function ProviderMetrics({
       "Provider-reported market capitalization, as of the provider update.",
     ],
     [
-      "P/E · TTM",
+      "Reported P/E",
       earningsMultiple(e.multiples.TrailingPE),
       "Provider-reported trailing price/earnings ratio. A negative earnings base may make this unavailable.",
     ],
     [
-      "Forward P/E",
+      "Reported forward P/E",
       earningsMultiple(e.multiples.ForwardPE),
       "Provider-reported ratio based on estimated future earnings, not reported results.",
     ],

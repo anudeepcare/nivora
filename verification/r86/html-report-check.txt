@@ -6,4 +6,10 @@ short 2
 original 53
 divergent 23
 prior 20
+updated 106
+tension 28
+forecast 201
+closecheck 3
+opposite 27
+nofoot 19
 250 rows checked, ticker details, sorting, filter counts and 8 widths passed.

@@ -171,6 +171,7 @@ export function valuationInputs(r: Research) {
       "Reconcile listed shares or ADR units before using per-share valuation.",
     );
   const coverage = modelCoverage(r.company.symbol, r.company.assetType, {
+    description: r.evidence?.profile?.description ?? r.company.description,
     sector: r.evidence?.profile?.sector || r.company.sector,
     industry: r.evidence?.profile?.industry,
   });

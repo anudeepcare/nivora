@@ -165,7 +165,11 @@ import experience from "./IntegratedExperience.module.css";
 import tabVisuals from "./ResearchTabVisuals.module.css";
 import plaidResearch from "./ResearchPlaid.module.css";
 import deskLayout from "./ResearchDeskLayout.module.css";
-import { selectPriceReference, settledPriceBars } from "@/lib/price-reference";
+import {
+  closingWindow,
+  selectPriceReference,
+  settledPriceBars,
+} from "@/lib/price-reference";
 import { movementContext } from "@/lib/movement-context";
 import PaceHelp from "./PaceHelp";
 import { paceCode } from "@/lib/pace-presentation";
@@ -692,9 +696,7 @@ export default function Research({ symbol }: { symbol: string }) {
         .toISOString()
         .slice(0, 10)
     : null;
-  const mastYear = mastBoundary
-    ? mastBars.filter((b) => b.time >= mastBoundary)
-    : [];
+  const mastYear = closingWindow(mastBars);
   const fullMastYear = Boolean(
     mastBoundary &&
       mastBars[0]?.time <= mastBoundary &&

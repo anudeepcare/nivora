@@ -11,6 +11,9 @@ export default function IntelligenceTable({
   measuresAsRows = false,
   tickerRows = false,
   pageSize = 10,
+  headerSort = false,
+  recordHeading,
+  cellTone,
 }: {
   rows: IntelligenceRow[];
   title: string;
@@ -18,6 +21,9 @@ export default function IntelligenceTable({
   measuresAsRows?: boolean;
   tickerRows?: boolean;
   pageSize?: number;
+  headerSort?: boolean;
+  recordHeading?: string;
+  cellTone?: (label: string, value: string) => string | undefined;
 }) {
   if (!rows.length) return null;
   const present = (value?: string | null) =>
@@ -135,14 +141,16 @@ export default function IntelligenceTable({
         role="region"
         aria-label={`${title} records`}
       >
-        <RecordTable title={title} pageSize={pageSize}>
+        <RecordTable title={title} pageSize={pageSize} headerSort={headerSort}>
           <table className={`${s.table} ${layout.table}`}>
             <caption className={layout.assistive}>
               {title}. A dash indicates a missing value.
             </caption>
             <thead>
               <tr>
-                <th scope="col">{tickerRows ? "Ticker" : "Record"}</th>
+                <th scope="col">
+                  {recordHeading ?? (tickerRows ? "Ticker" : "Record")}
+                </th>
                 {hasDates && (
                   <th className={layout.dateColumn} scope="col">
                     {dateHeading}
@@ -185,6 +193,9 @@ export default function IntelligenceTable({
                     return (
                       <td
                         key={label}
+                        data-cell-tone={
+                          value ? cellTone?.(label, value) : undefined
+                        }
                         data-numeric={numeric.get(label)}
                         className={
                           value && number.test(value)

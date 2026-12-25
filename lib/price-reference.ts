@@ -9,6 +9,16 @@ export type PriceReference = {
   currency: string;
 };
 const DAY = 86400000;
+
+/** Same inclusive calendar window as the research header, even across holidays.
+ * Call with ordered, settled daily bars. Short histories keep their actual span.
+ */
+export function closingWindow<T extends { time: string }>(bars: readonly T[]) {
+  const last = bars.at(-1);
+  if (!last) return [];
+  const start = Date.parse(last.time.slice(0, 10)) - 364 * DAY;
+  return bars.filter((bar) => Date.parse(bar.time.slice(0, 10)) >= start);
+}
 const usExchange =
   /^(NASDAQ|NYSE|NYSE ARCA|NYSEARCA|ARCA|AMEX|NYSE AMERICAN|NYSEAMERICAN|BATS|CBOE|OTC|OTCQX|OTCQB|PINK|US)$/i;
 const newYorkClock = new Intl.DateTimeFormat("en-CA", {
@@ -129,6 +139,55 @@ export function settledResearch(r: Research): Research {
 export function predatesSplit(r: Research, observed: number, now: number) {
   const split = Date.parse(r.evidence?.lastSplitDate ?? "");
   return split <= now && observed < split;
+}
+
+/** Display-only. A live/extended quote never replaces the completed session.
+ * Annual forecasts and vendor multiples retain their original bases elsewhere. */
+export function settledEarningsRatios(r: Research) {
+  const eps = r.evidence?.trailingEps;
+  const now = Date.parse(r.priceObservedAt ?? r.retrievedAt);
+  if (
+    !eps ||
+    !Number.isFinite(now) ||
+    !r.history?.length ||
+    r.company.assetType !== "stock" ||
+    r.company.currency !== "USD" ||
+    r.quote.currency !== "USD" ||
+    r.evidence?.reportingCurrency !== "USD" ||
+    eps.currency !== "USD"
+  )
+    return null;
+  const last = settledPriceBars(r, now).at(-1);
+  if (!last || !(last.close > 0) || !Number.isFinite(last.close)) return null;
+  const current = (stamp: string, days: number) => {
+    const time = Date.parse(stamp);
+    return (
+      Number.isFinite(time) &&
+      new Date(time).toISOString().slice(0, 10) === stamp &&
+      stamp <= last.time &&
+      time <= now &&
+      now - time <= days * DAY &&
+      !predatesSplit(r, time, now)
+    );
+  };
+  if (!current(last.time, 4)) return null;
+  const ratio = (denominator: number) => {
+    if (!Number.isFinite(denominator) || denominator <= 0) return null;
+    const n = last.close / denominator;
+    return n > 0 && Number.isFinite(n) ? n : null;
+  };
+  const ttm = current(eps.periodEnd, 180) ? ratio(eps.value) : null;
+  const forward = eps.ntm;
+  const ntm =
+    forward?.currency === "USD" &&
+    forward.source === "SentiSense" &&
+    forward.basis === "ADJUSTED_CONSENSUS" &&
+    current(forward.refreshed, 120)
+      ? ratio(forward.value)
+      : null;
+  return ttm == null && ntm == null
+    ? null
+    : { ttm, ntm, close: last.close, date: last.time };
 }
 
 export function selectPriceReference(

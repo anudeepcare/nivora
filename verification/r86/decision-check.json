@@ -1,16 +1,15 @@
 {
   "coverage": 250,
   "entries": {
-    "Review": 62,
-    "Watch": 114,
-    "Buy": 35,
-    "Wait": 33,
+    "Review": 68,
+    "Watch": 109,
+    "Buy": 21,
+    "Wait": 46,
     "Avoid": 6
   },
   "buyByValuation": {
-    "fair": 21,
-    "unassessed": 5,
-    "attractive": 9
+    "fair": 18,
+    "attractive": 3
   },
   "rows": [
     {
@@ -165,7 +164,7 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3+ month-end confirmation (P2 eligible) \u00b7 +2 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $442.86 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "AMD",
@@ -180,14 +179,14 @@
     },
     {
       "ticker": "AMGN",
-      "model": "High sensitivity",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "unassessed",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
       "action": "Watch",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Valuation unconfirmed"
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "AMT",
@@ -253,7 +252,7 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +2 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $239.91 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "ASML",
@@ -262,9 +261,9 @@
       "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $1,591.43 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "ASTS",
@@ -319,7 +318,7 @@
       "eligible": 4,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average \u00b7 +1 more"
+      "reason": "Needs Close above $203.48 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "BABA",
@@ -339,9 +338,9 @@
       "value": "unassessed",
       "provisional": 4,
       "eligible": 2,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Pace only \u00b7 Valuation unconfirmed"
+      "action": "Review",
+      "holder": "Hold",
+      "reason": "Atlas assumptions are sensitive"
     },
     {
       "ticker": "BIIB",
@@ -363,7 +362,7 @@
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average"
+      "reason": "Needs Close above $171.46 (200D)"
     },
     {
       "ticker": "BLK",
@@ -389,9 +388,9 @@
     },
     {
       "ticker": "BMY",
-      "model": "Overvalued",
+      "model": "Near fair value",
       "display": "atlas",
-      "value": "expensive",
+      "value": "fair",
       "provisional": 1,
       "eligible": 1,
       "action": "Watch",
@@ -444,14 +443,14 @@
     },
     {
       "ticker": "CAT",
-      "model": "Undervalued",
+      "model": "Near fair value",
       "display": "atlas",
       "value": "fair",
       "provisional": 2,
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +1 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $783.56 (200D)"
     },
     {
       "ticker": "CB",
@@ -506,7 +505,7 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3+ month-end confirmation (P2 eligible) \u00b7 +2 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $329.38 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "CEG",
@@ -522,7 +521,7 @@
     {
       "ticker": "CHTR",
       "model": "High sensitivity",
-      "display": "atlas",
+      "display": "analyst-band",
       "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
@@ -556,7 +555,7 @@
       "ticker": "CMCSA",
       "model": "Undervalued",
       "display": "atlas",
-      "value": "fair",
+      "value": "attractive",
       "provisional": 1,
       "eligible": 1,
       "action": "Review",
@@ -594,7 +593,7 @@
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a passing business record \u00b7 +2 more"
+      "reason": "Needs Business check \u00b7 Close above $195.94 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "COIN",
@@ -611,7 +610,7 @@
       "ticker": "COP",
       "model": "Undervalued",
       "display": "atlas",
-      "value": "attractive",
+      "value": "fair",
       "provisional": 1,
       "eligible": 1,
       "action": "Buy",
@@ -633,12 +632,12 @@
       "ticker": "CRDO",
       "model": "Undervalued",
       "display": "atlas",
-      "value": "attractive",
+      "value": "fair",
       "provisional": 4,
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3+ month-end confirmation (P2 eligible) \u00b7 +1 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $179.04 (200D)"
     },
     {
       "ticker": "CRSP",
@@ -708,7 +707,7 @@
     },
     {
       "ticker": "DAL",
-      "model": "Near fair value",
+      "model": "Undervalued",
       "display": "atlas",
       "value": "fair",
       "provisional": 1,
@@ -719,9 +718,9 @@
     },
     {
       "ticker": "DASH",
-      "model": "Near fair value",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "fair",
+      "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
       "action": "Watch",
@@ -735,9 +734,9 @@
       "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $209.93 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "DE",
@@ -759,7 +758,7 @@
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average"
+      "reason": "Needs Close above $93.69 (200D)"
     },
     {
       "ticker": "DELL",
@@ -768,20 +767,20 @@
       "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $371.84 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "DG",
-      "model": "High sensitivity",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "unassessed",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
       "action": "Watch",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Valuation unconfirmed"
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "DHR",
@@ -834,9 +833,9 @@
       "value": "unassessed",
       "provisional": 2,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $32.36 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "DUK",
@@ -862,14 +861,14 @@
     },
     {
       "ticker": "EMR",
-      "model": "Near fair value",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "fair",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Above the 200-day average"
+      "action": "Watch",
+      "holder": "Hold",
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "EOG",
@@ -895,14 +894,14 @@
     },
     {
       "ticker": "ETN",
-      "model": "Near fair value",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "fair",
+      "value": "unassessed",
       "provisional": 2,
       "eligible": 2,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Buy small \u00b7 P2"
+      "action": "Review",
+      "holder": "Hold",
+      "reason": "Atlas assumptions are sensitive"
     },
     {
       "ticker": "EXC",
@@ -917,14 +916,14 @@
     },
     {
       "ticker": "EXPE",
-      "model": "High sensitivity",
+      "model": "Undervalued",
       "display": "atlas",
-      "value": "unassessed",
+      "value": "attractive",
       "provisional": 2,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $261.49 (200D)"
     },
     {
       "ticker": "F",
@@ -946,11 +945,11 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +2 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $63.45 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "FDX",
-      "model": "Undervalued",
+      "model": "Near fair value",
       "display": "atlas",
       "value": "fair",
       "provisional": 1,
@@ -999,9 +998,9 @@
       "value": "attractive",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $944.18 (200D)"
     },
     {
       "ticker": "GILD",
@@ -1032,9 +1031,9 @@
       "value": "unassessed",
       "provisional": 2,
       "eligible": 2,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Pace only \u00b7 Valuation unconfirmed"
+      "action": "Review",
+      "holder": "Hold",
+      "reason": "Atlas assumptions are sensitive"
     },
     {
       "ticker": "GS",
@@ -1049,9 +1048,9 @@
     },
     {
       "ticker": "HAL",
-      "model": "Overvalued",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "expensive",
+      "value": "unassessed",
       "provisional": 2,
       "eligible": 1,
       "action": "Watch",
@@ -1122,18 +1121,18 @@
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average \u00b7 +1 more"
+      "reason": "Needs Close above $90.11 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "HPQ",
-      "model": "High sensitivity",
-      "display": "analyst-band",
-      "value": "unassessed",
+      "model": "Undervalued",
+      "display": "atlas",
+      "value": "attractive",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
-      "holder": "Hold",
-      "reason": "P1 \u00b7 Valuation unconfirmed"
+      "action": "Buy",
+      "holder": "Add",
+      "reason": "Above the 200-day average"
     },
     {
       "ticker": "HUBS",
@@ -1144,7 +1143,7 @@
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average"
+      "reason": "Needs Close above $217.22 (200D)"
     },
     {
       "ticker": "HUM",
@@ -1170,14 +1169,14 @@
     },
     {
       "ticker": "IBM",
-      "model": "Near fair value",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "fair",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Above the 200-day average"
+      "action": "Watch",
+      "holder": "Hold",
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "ICE",
@@ -1199,18 +1198,18 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +3 more"
+      "reason": "Needs P3+ at month-end \u00b7 Business check \u00b7 Close above $88.81 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "INTU",
-      "model": "High sensitivity",
+      "model": "Undervalued",
       "display": "atlas",
-      "value": "unassessed",
+      "value": "attractive",
       "provisional": 3,
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average \u00b7 +1 more"
+      "reason": "Needs Close above $331.12 (200D)"
     },
     {
       "ticker": "IREN",
@@ -1265,7 +1264,7 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +2 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $96.78 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "KLAC",
@@ -1313,20 +1312,20 @@
     },
     {
       "ticker": "LLY",
-      "model": "Undervalued",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "fair",
+      "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Above the 200-day average"
+      "action": "Watch",
+      "holder": "Hold",
+      "reason": "P1 \u00b7 Valuation unconfirmed"
     },
     {
       "ticker": "LMT",
-      "model": "Undervalued",
+      "model": "Near fair value",
       "display": "atlas",
-      "value": "attractive",
+      "value": "fair",
       "provisional": 1,
       "eligible": 1,
       "action": "Buy",
@@ -1353,13 +1352,13 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +1 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $278.85 (200D)"
     },
     {
       "ticker": "LULU",
-      "model": "Undervalued",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "fair",
+      "value": "unassessed",
       "provisional": 4,
       "eligible": 4,
       "action": "Review",
@@ -1390,14 +1389,14 @@
     },
     {
       "ticker": "MAR",
-      "model": "Near fair value",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "fair",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Above the 200-day average"
+      "action": "Watch",
+      "holder": "Hold",
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "MCD",
@@ -1419,7 +1418,7 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +1 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $77.32 (200D)"
     },
     {
       "ticker": "MCO",
@@ -1439,15 +1438,15 @@
       "value": "unassessed",
       "provisional": 2,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $328.54 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "MDT",
-      "model": "Undervalued",
+      "model": "Near fair value",
       "display": "atlas",
-      "value": "attractive",
+      "value": "fair",
       "provisional": 1,
       "eligible": 1,
       "action": "Buy",
@@ -1463,7 +1462,7 @@
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average \u00b7 +1 more"
+      "reason": "Needs Close above $1,720.20 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "MET",
@@ -1478,14 +1477,14 @@
     },
     {
       "ticker": "META",
-      "model": "High sensitivity",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "unassessed",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
       "action": "Watch",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Valuation unconfirmed"
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "MP",
@@ -1538,9 +1537,9 @@
       "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $196.84 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "MS",
@@ -1549,9 +1548,9 @@
       "value": "unassessed",
       "provisional": 2,
       "eligible": 2,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Pace only \u00b7 Valuation unconfirmed"
+      "action": "Review",
+      "holder": "Hold",
+      "reason": "Atlas assumptions are sensitive"
     },
     {
       "ticker": "MSFT",
@@ -1582,9 +1581,9 @@
       "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $810.04 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "NBIS",
@@ -1643,14 +1642,14 @@
     },
     {
       "ticker": "NFLX",
-      "model": "Near fair value",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "fair",
+      "value": "expensive",
       "provisional": 3,
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average"
+      "reason": "Price above Atlas fair value"
     },
     {
       "ticker": "NKE",
@@ -1665,14 +1664,14 @@
     },
     {
       "ticker": "NOC",
-      "model": "Near fair value",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "fair",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Above the 200-day average"
+      "action": "Watch",
+      "holder": "Hold",
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "NOW",
@@ -1683,7 +1682,7 @@
       "eligible": 4,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average"
+      "reason": "Needs Close above $110.34 (200D)"
     },
     {
       "ticker": "NU",
@@ -1716,7 +1715,7 @@
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average \u00b7 +1 more"
+      "reason": "Needs Close above $198.07 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "NVO",
@@ -1727,13 +1726,13 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3+ month-end confirmation (P2 eligible) \u00b7 +2 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $42.57 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "NXPI",
       "model": "Undervalued",
       "display": "atlas",
-      "value": "attractive",
+      "value": "fair",
       "provisional": 1,
       "eligible": 1,
       "action": "Buy",
@@ -1775,14 +1774,14 @@
     },
     {
       "ticker": "ON",
-      "model": "Undervalued",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "fair",
+      "value": "unassessed",
       "provisional": 2,
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +1 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $82.92 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "ORCL",
@@ -1808,7 +1807,7 @@
     },
     {
       "ticker": "OXY",
-      "model": "Undervalued",
+      "model": "Near fair value",
       "display": "atlas",
       "value": "fair",
       "provisional": 1,
@@ -1832,16 +1831,16 @@
       "ticker": "PATH",
       "model": "Undervalued",
       "display": "atlas",
-      "value": "attractive",
+      "value": "fair",
       "provisional": 4,
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3+ month-end confirmation (P2 eligible) \u00b7 +1 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $12.19 (200D)"
     },
     {
       "ticker": "PFE",
-      "model": "Undervalued",
+      "model": "Near fair value",
       "display": "atlas",
       "value": "fair",
       "provisional": 1,
@@ -1870,7 +1869,7 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +3 more"
+      "reason": "Needs P3+ at month-end \u00b7 Business check \u00b7 Close above $16.49 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "PINS",
@@ -1962,9 +1961,9 @@
     },
     {
       "ticker": "QCOM",
-      "model": "High sensitivity",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "unassessed",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
       "action": "Review",
@@ -1995,25 +1994,25 @@
     },
     {
       "ticker": "RDDT",
-      "model": "Overvalued",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "expensive",
+      "value": "unassessed",
       "provisional": 3,
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Price above Atlas fair value"
+      "reason": "Needs Close above $146.79 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "REGN",
-      "model": "Overvalued",
+      "model": "Near fair value",
       "display": "atlas",
-      "value": "expensive",
+      "value": "fair",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
-      "holder": "Hold",
-      "reason": "P1 \u00b7 Above Atlas fair value"
+      "action": "Buy",
+      "holder": "Add",
+      "reason": "Above the 200-day average"
     },
     {
       "ticker": "RKLB",
@@ -2028,9 +2027,9 @@
     },
     {
       "ticker": "ROST",
-      "model": "Near fair value",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "fair",
+      "value": "unassessed",
       "provisional": 2,
       "eligible": 1,
       "action": "Watch",
@@ -2083,14 +2082,14 @@
     },
     {
       "ticker": "SBUX",
-      "model": "Overvalued",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "expensive",
+      "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
       "action": "Watch",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Above Atlas fair value"
+      "reason": "P1 \u00b7 Valuation unconfirmed"
     },
     {
       "ticker": "SCHW",
@@ -2112,7 +2111,7 @@
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average"
+      "reason": "Needs Close above $91.42 (200D)"
     },
     {
       "ticker": "SHOP",
@@ -2127,9 +2126,9 @@
     },
     {
       "ticker": "SLB",
-      "model": "Near fair value",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "fair",
+      "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
       "action": "Watch",
@@ -2264,9 +2263,9 @@
       "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $720.38 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "SYK",
@@ -2281,7 +2280,7 @@
     },
     {
       "ticker": "T",
-      "model": "Near fair value",
+      "model": "Undervalued",
       "display": "atlas",
       "value": "fair",
       "provisional": 1,
@@ -2308,9 +2307,9 @@
       "value": "attractive",
       "provisional": 1,
       "eligible": 1,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Above the 200-day average"
+      "action": "Wait",
+      "holder": "Hold",
+      "reason": "Needs P3+ at month-end"
     },
     {
       "ticker": "TEM",
@@ -2332,24 +2331,24 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +2 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $339.92 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "TGT",
-      "model": "Undervalued",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "fair",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Above the 200-day average"
+      "action": "Watch",
+      "holder": "Hold",
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "TJX",
-      "model": "Near fair value",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "fair",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
       "action": "Watch",
@@ -2374,9 +2373,9 @@
       "value": "unassessed",
       "provisional": 2,
       "eligible": 2,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Pace only \u00b7 Valuation unconfirmed"
+      "action": "Review",
+      "holder": "Hold",
+      "reason": "Atlas assumptions are sensitive"
     },
     {
       "ticker": "TRV",
@@ -2413,14 +2412,14 @@
     },
     {
       "ticker": "TTD",
-      "model": "High sensitivity",
+      "model": "Undervalued",
       "display": "atlas",
-      "value": "unassessed",
+      "value": "fair",
       "provisional": 3,
       "eligible": 3,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs a close above the 200-day average \u00b7 +1 more"
+      "reason": "Needs Close above $17.41 (200D)"
     },
     {
       "ticker": "TTWO",
@@ -2440,20 +2439,20 @@
       "value": "fair",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $201.97 (200D)"
     },
     {
       "ticker": "TXN",
-      "model": "Near fair value",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "fair",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Above the 200-day average"
+      "action": "Watch",
+      "holder": "Hold",
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "U",
@@ -2484,9 +2483,9 @@
       "value": "unassessed",
       "provisional": 4,
       "eligible": 3,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Pace only \u00b7 Valuation unconfirmed"
+      "action": "Review",
+      "holder": "Hold",
+      "reason": "Atlas assumptions are sensitive"
     },
     {
       "ticker": "UNH",
@@ -2512,9 +2511,9 @@
     },
     {
       "ticker": "UPS",
-      "model": "Undervalued",
+      "model": "Near fair value",
       "display": "atlas",
-      "value": "attractive",
+      "value": "fair",
       "provisional": 1,
       "eligible": 1,
       "action": "Buy",
@@ -2585,18 +2584,18 @@
       "eligible": 2,
       "action": "Wait",
       "holder": "Hold",
-      "reason": "Needs P3 or P4 confirmation \u00b7 +1 more"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $264.68 (200D)"
     },
     {
       "ticker": "VRTX",
-      "model": "High sensitivity",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "unassessed",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
       "action": "Watch",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Valuation unconfirmed"
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "VST",
@@ -2611,14 +2610,14 @@
     },
     {
       "ticker": "VZ",
-      "model": "Undervalued",
+      "model": "High sensitivity",
       "display": "atlas",
-      "value": "fair",
+      "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Above the 200-day average"
+      "action": "Watch",
+      "holder": "Hold",
+      "reason": "P1 \u00b7 Valuation unconfirmed"
     },
     {
       "ticker": "WDAY",
@@ -2638,9 +2637,9 @@
       "value": "unassessed",
       "provisional": 1,
       "eligible": 1,
-      "action": "Watch",
+      "action": "Wait",
       "holder": "Hold",
-      "reason": "P1 \u00b7 Needs a close above the 200-day average"
+      "reason": "Needs P3+ at month-end \u00b7 Close above $427.98 (200D) \u00b7 Valuation confirmation"
     },
     {
       "ticker": "WELL",
@@ -2666,14 +2665,14 @@
     },
     {
       "ticker": "WM",
-      "model": "Near fair value",
+      "model": "Overvalued",
       "display": "atlas",
-      "value": "fair",
+      "value": "expensive",
       "provisional": 1,
       "eligible": 1,
-      "action": "Buy",
-      "holder": "Add",
-      "reason": "Above the 200-day average"
+      "action": "Watch",
+      "holder": "Hold",
+      "reason": "P1 \u00b7 Above Atlas fair value"
     },
     {
       "ticker": "WMB",
@@ -2712,7 +2711,7 @@
       "ticker": "XOM",
       "model": "Undervalued",
       "display": "atlas",
-      "value": "attractive",
+      "value": "fair",
       "provisional": 1,
       "eligible": 1,
       "action": "Buy",

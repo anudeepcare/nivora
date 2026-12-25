@@ -1,0 +1,22 @@
+Screenshot 402 overview
+Screenshot 402 portfolio
+Screenshot 402 research
+Screenshot 402 today
+Screenshot 1440 overview
+Screenshot 1440 portfolio
+Screenshot 1440 research
+Screenshot 1440 today
+Search, Pace, sort and quote timing stay separate at six widths
+Mobile and desktop sorting passed
+Holding cards and both dialogs passed
+Research rail pans without changing the active page
+One range, distinct navigation and keyboard focus return passed
+Pace passed
+Forecasts passed
+Financials passed
+Valuation passed
+Ownership passed
+Activity passed
+Charts passed
+Options passed
+Overview passed

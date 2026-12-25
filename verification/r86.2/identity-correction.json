@@ -1,0 +1,46 @@
+{
+  "symbols": 1,
+  "method": "Each symbol is replaced with a unique alias. The second alias pass restores only the original model family. Both actions use the snapshot clock.",
+  "knownSymbolClassifications": 0,
+  "classificationSourceChanged": 0,
+  "familyTransitions": {},
+  "alias": {
+    "familyChanged": 0,
+    "anyOutputChanged": 0,
+    "changed": {
+      "pace": 0,
+      "business": 0,
+      "funding": 0,
+      "growth": 0,
+      "value": 0,
+      "atlasStatus": 0,
+      "atlasCases": 0,
+      "atlasMethods": 0,
+      "entryPrice": 0,
+      "entry": 0,
+      "holding": 0,
+      "labels": 0,
+      "reason": 0
+    }
+  },
+  "aliasWithOriginalFamily": {
+    "familyChanged": 0,
+    "anyOutputChanged": 0,
+    "changed": {
+      "pace": 0,
+      "business": 0,
+      "funding": 0,
+      "growth": 0,
+      "value": 0,
+      "atlasStatus": 0,
+      "atlasCases": 0,
+      "atlasMethods": 0,
+      "entryPrice": 0,
+      "entry": 0,
+      "holding": 0,
+      "labels": 0,
+      "reason": 0
+    }
+  },
+  "pass": true
+}

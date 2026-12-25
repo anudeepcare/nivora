@@ -942,7 +942,7 @@
   .insightPanel .pace.pace > strong {
     font-size: 20px;
   }
-  .insightPanel .pace.pace .eyebrow {
+  .insightPanel .pace.pace .paceCaption {
     font-size: 11px;
   }
   .insightPanel .scenarios {
@@ -1133,7 +1133,7 @@
   min-width: 0;
   overflow: hidden;
 }
-.insightPanel .pace[data-pace-hero] .eyebrow {
+.insightPanel .pace[data-pace-hero] .paceCaption {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1143,7 +1143,7 @@
   font-weight: 710;
   line-height: 20px;
 }
-.pace[data-pace-hero] .eyebrow > i {
+.pace[data-pace-hero] .paceCaption > i {
   display: block;
   width: 18px;
   height: 19px;
@@ -1162,7 +1162,7 @@
   font-size: 12px;
   font-weight: 580;
 }
-.insightPanel .pace[data-pace-hero] .eyebrow {
+.insightPanel .pace[data-pace-hero] .paceCaption {
   grid-area: 1/1;
   justify-self: start;
 }
@@ -1312,7 +1312,7 @@
   }
 }
 @container (max-width: 340px) {
-  .insightPanel .pace[data-pace-hero] .eyebrow {
+  .insightPanel .pace[data-pace-hero] .paceCaption {
     font-size: 12px;
     gap: 5px;
   }
@@ -1325,10 +1325,39 @@
   }
 }
 @container (max-width: 288px) {
-  .insightPanel .pace[data-pace-hero] .paceDate {
-    grid-area: auto;
-    justify-self: start;
+  .insightPanel .pace[data-pace-hero] .paceCaption > i {
+    display: none;
   }
+  .insightPanel .pace[data-pace-hero] .paceDate svg {
+    display: none;
+  }
+}
+.insightPanel .pace[data-pace-hero] > small.recovery {
+  display: grid;
+  gap: 3px;
+  max-width: none;
+  text-wrap: pretty;
+}
+.pace[data-pace-hero] .recovery .timingTitle {
+  max-width: 75%;
+  text-wrap: balance;
+}
+.insightPanel .pace[data-pace-hero] .recovery > span:not(.timingTitle) {
+  display: grid;
+  grid-template-columns: 6px 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+.insightPanel .pace[data-pace-hero] .recovery > span:not(.timingTitle) > span {
+  text-wrap: balance;
+}
+.insightPanel .pace[data-pace-hero] .recovery > span:not(.timingTitle)::before {
+  content: "";
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: #ffe3a1;
+  transform: translateY(-2px);
 }
 
 @container (max-width: 435px) {

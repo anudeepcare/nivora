@@ -1,0 +1,22 @@
+✔ Deployment contract publishes only the selected identity (6.448344ms)
+✔ No preview can inherit production project or targeting settings (7.18512ms)
+✔ iOS probe returns a no-store response and fails closed on deployment mismatch (170.259162ms)
+✔ Preview shares the app name and retains its own links and indexing rules; mail and alerts stay offline (10.117341ms)
+✔ Live account preview requires explicit branch, target and matching project (0.400112ms)
+✔ iOS install metadata presents AURYN as a focused standalone workspace (3.905569ms)
+✔ mobile shell has a distinct modern surface, safe areas and compact dock rules (6.550191ms)
+✔ mobile chrome keeps a brand-led glass header and reserves a tidy footer (58.382135ms)
+✔ shell markup exposes mobile-first semantics without removing desktop navigation (0.564924ms)
+✔ PWA syncs theme-color and preserves keyboard viewport behavior (0.321472ms)
+✔ Pace guidance keeps gated Review labels mapped to the business gate (1.09268ms)
+✔ installed status surface exists before account shell and cannot collapse at a zero safe-area inset (38.466074ms)
+✔ current shell reserves notch space and shares browser chrome colors in both themes (9.31134ms)
+✔ final mobile header cascade retains safe-area reservation after reference spacing (49.364149ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2087.365415

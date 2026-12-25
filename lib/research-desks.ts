@@ -1,4 +1,4 @@
-import { settledResearch } from "./price-reference.ts";
+import { settledResearch, settledEarningsRatios } from "./price-reference.ts";
 import type { Research } from "./types";
 import { reportProfessionalStudies } from "./professional-studies.ts";
 import { reportAdvancedStudies } from "./advanced-research.ts";
@@ -16,22 +16,32 @@ export function valueDesk(r: Research) {
     return { asOf: null, metrics: [] as DeskMetric[] };
   const m = r.evidence?.multiples ?? {},
     h = r.evidence?.highlights ?? {};
-  const trailing = positive(m.TrailingPE),
-    forward = positive(m.ForwardPE);
+  const ratios = settledEarningsRatios(r);
+  const eps = r.evidence?.trailingEps;
+  const trailing = eps ? (ratios?.ttm ?? null) : positive(m.TrailingPE),
+    forward = eps?.ntm ? (ratios?.ntm ?? null) : positive(m.ForwardPE);
   const metrics: DeskMetric[] = [
     {
       key: "trailingPE",
-      label: "Trailing P/E",
+      label: ratios?.ttm != null ? "P/E · TTM" : "Reported P/E",
       value: trailing,
       unit: "ratio",
-      note: "Quoted equity price relative to reported trailing earnings.",
+      note:
+        ratios?.ttm != null
+          ? "Close on " + ratios.date + " divided by diluted trailing EPS."
+          : "Provider-reported trailing P/E. Its price date may differ.",
     },
     {
       key: "forwardPE",
-      label: "Forward P/E",
+      label: ratios?.ntm != null ? "P/E · NTM" : "Reported forward P/E",
       value: forward,
       unit: "ratio",
-      note: "Price relative to estimated earnings; forecasts can change.",
+      note:
+        ratios?.ntm != null
+          ? "Close on " +
+            ratios.date +
+            " divided by SentiSense adjusted consensus EPS for the next 12 months."
+          : "Provider-reported forward P/E. Its forecast horizon may differ.",
     },
     {
       key: "earningsYield",

@@ -101,12 +101,19 @@ export function atlasDiscountedCashValue(
   discount: number,
   terminalGrowth: number,
   dilution: number,
+  firstYearGrowth = initialGrowth,
 ): number | null {
   if (
-    ![cashPerShare, initialGrowth, discount, terminalGrowth, dilution].every(
-      finite,
-    ) ||
+    ![
+      cashPerShare,
+      initialGrowth,
+      discount,
+      terminalGrowth,
+      dilution,
+      firstYearGrowth,
+    ].every(finite) ||
     cashPerShare <= 0 ||
+    firstYearGrowth <= -1 ||
     initialGrowth <= -1 ||
     terminalGrowth <= -1 ||
     discount <= 0 ||
@@ -118,7 +125,9 @@ export function atlasDiscountedCashValue(
     present = 0;
   for (let year = 1; year <= 10; year++) {
     const growth =
-      initialGrowth + ((terminalGrowth - initialGrowth) * (year - 1)) / 9;
+      year === 1
+        ? firstYearGrowth
+        : initialGrowth + ((terminalGrowth - initialGrowth) * (year - 1)) / 9;
     cash *= (1 + growth) / (1 + dilution);
     present += cash / (1 + discount) ** year;
   }
@@ -580,6 +589,62 @@ export function salesScenario(
   };
 }
 
+/** A step above the ordinary growth cap needs both historical and forward
+ * support. This is a ceiling on the exceptional year only. Revenue estimates
+ * are not substituted for cash flows or assumed to extend for ten years. */
+export function forwardSalesGrowth(r: Research, currency: string, now: number) {
+  const evidence = r.evidence;
+  if (
+    !evidence ||
+    evidence.source !== "EODHD" ||
+    evidence.estimateObservation?.source === "SentiSense analyst estimates"
+  )
+    return null;
+  const observed = Date.parse(
+    evidence.estimateObservation?.observedAt ?? evidence.updatedAt ?? "",
+  );
+  if (
+    !Number.isFinite(now) ||
+    !Number.isFinite(observed) ||
+    observed > now ||
+    now - observed > 120 * 86400000
+  )
+    return null;
+  const series = annualForecastIntegrity(evidence.estimates ?? []);
+  if (
+    series.conflicts.some(
+      (key) =>
+        key.endsWith("|" + currency) &&
+        Date.parse(key.split("|")[0]) >= now - 86400000,
+    )
+  )
+    return null;
+  const [a, b] = series.rows.filter(
+    (x) => x.currency === currency && Date.parse(x.date) >= now - 86400000,
+  );
+  const usable = (x: Forecast | undefined) =>
+    x &&
+    positive(x.revenue) &&
+    Number.isInteger(x.revenueAnalysts) &&
+    (x.revenueAnalysts ?? 0) >= 3 &&
+    (x.revenueLow == null ||
+      (positive(x.revenueLow) && x.revenueLow <= x.revenue)) &&
+    (x.revenueHigh == null ||
+      (positive(x.revenueHigh) && x.revenueHigh >= x.revenue));
+  if (
+    !usable(a) ||
+    !usable(b) ||
+    !positive(a.revenue) ||
+    !positive(b.revenue) ||
+    Date.parse(a.date) - now > 366 * 86400000
+  )
+    return null;
+  const days = (Date.parse(b.date) - Date.parse(a.date)) / 86400000;
+  if (days < 330 || days > 400) return null;
+  const rate = b.revenue / a.revenue - 1;
+  return finite(rate) ? { rate, start: a.date, end: b.date } : null;
+}
+
 function computeAtlasV2(r: Research) {
   const now = Date.parse(r.priceObservedAt ?? r.retrievedAt),
     day = new Date(Number.isFinite(now) ? now : 0).toISOString().slice(0, 10);
@@ -601,6 +666,7 @@ function computeAtlasV2(r: Research) {
   const price = reference?.price ?? null;
   const { latest: p, prior: q, rows } = latestFinancialEvidence(r);
   const coverage = modelCoverage(r.company.symbol, r.company.assetType, {
+    description: r.evidence?.profile?.description ?? r.company.description,
     sector: r.evidence?.profile?.sector ?? r.company.sector,
     industry: r.evidence?.profile?.industry,
   });
@@ -624,6 +690,17 @@ function computeAtlasV2(r: Research) {
       (earnings.values[1] / cashFlow.values[1] > 2.5 ||
         cashFlow.values[1] / earnings.values[1] > 2.5)
     );
+    const opposed = !!(
+      earnings &&
+      cashFlow &&
+      price &&
+      Math.min(earnings.values[1], cashFlow.values[1]) / price < 0.9 &&
+      Math.max(earnings.values[1], cashFlow.values[1]) / price > 1.1
+    );
+    if (opposed)
+      reasons.push(
+        "Earnings and cash flow fall on opposite sides of the fair value band. Valuation cannot confirm entry.",
+      );
     const calculated =
       dislocated && earnings
         ? earnings.values
@@ -654,6 +731,7 @@ function computeAtlasV2(r: Research) {
       status:
         cases && price
           ? dislocated ||
+            opposed ||
             methods.some((m) => m.name === "Sales model") ||
             (sectorEarnings && !!earnings) ||
             concentratedEarnings ||
@@ -773,6 +851,11 @@ function computeAtlasV2(r: Research) {
   const dilution = observedDilution ?? 0.01;
   const cashGrowth =
     positive(p.fcf) && positive(q?.fcf) ? p.fcf / q.fcf - 1 : null;
+  // Fast growth alone should not discard observed free cash flow. For these
+  // companies require a second eligible earnings method and two profitable,
+  // cash-positive periods. Keep the same growth, dilution and divergence guards.
+  let corroboratingCash: Method | null = null;
+  const accelerated = revenueGrowth !== null && revenueGrowth > 0.4;
   // Separate valuation policy from Pace. Avoid automatic DCF for capital-intensive
   // buildout, pre-revenue ventures, banks, REITs or unmatched listing bases.
   if (
@@ -781,15 +864,29 @@ function computeAtlasV2(r: Research) {
     positive(p.fcf) &&
     positive(q?.fcf) &&
     revenueGrowth !== null &&
-    revenueGrowth <= 0.4 &&
+    (!accelerated || positive(q?.netIncome)) &&
     positive(p.netIncome) &&
     dilution <= 0.15
   ) {
-    const growth = clamp(
-      (revenueGrowth + clamp(cashGrowth ?? revenueGrowth, -0.25, 0.35)) / 2,
-      -0.25,
-      0.25,
-    );
+    // Hold the current margin constant. A one-year step above the normal
+    // fade requires both sales and cash to have grown at least that fast.
+    // An unusually strong first year never steepens years 2 through 10.
+    const growth = clamp(revenueGrowth, -0.25, 0.25);
+    const observedStep =
+      positive(q?.netIncome) && cashGrowth !== null
+        ? Math.max(growth, Math.min(0.5, revenueGrowth, cashGrowth))
+        : growth;
+    const outlook =
+      observedStep > growth ? forwardSalesGrowth(r, p.currency, now) : null;
+    const firstYear = outlook
+      ? Math.max(growth, Math.min(observedStep, outlook.rate))
+      : growth;
+    const stepEvidence =
+      observedStep > growth
+        ? outlook
+          ? ` Forward sales ${outlook.start} to ${outlook.end}: ${(100 * outlook.rate).toFixed(1)}%. Only corroborated growth above the normal cap enters year one.`
+          : " No comparable forward sales pair. No extra year-one growth."
+        : "";
     const annualCash = cashPerShare;
     const values = [
       atlasDiscountedCashValue(
@@ -799,22 +896,33 @@ function computeAtlasV2(r: Research) {
         0.015,
         Math.min(0.2, dilution + 0.02),
       ),
-      atlasDiscountedCashValue(annualCash, growth, 0.1, 0.025, dilution),
+      atlasDiscountedCashValue(
+        annualCash,
+        growth,
+        0.1,
+        0.025,
+        dilution,
+        firstYear,
+      ),
       atlasDiscountedCashValue(
         annualCash,
         clamp(growth + 0.07, -0.2, 0.32),
         0.09,
         0.03,
         dilution,
+        Math.max(-0.2, firstYear + 0.07),
       ),
     ].map((n) => n ?? NaN);
-    if (ordered(values))
-      methods.push({
+    if (ordered(values)) {
+      const cashModel: Method = {
         name: "Cash-flow proxy",
         values,
         basis: "present-value",
-        inputs: `Trailing cash/share ${annualCash.toFixed(2)} (${denominator}); base initial growth ${(growth * 100).toFixed(1)}%; 10-year fade; assumed discount 13% / 10% / 9%; terminal growth 1.5% / 2.5% / 3%; ${observedDilution === null ? "assumed" : "observed"} base dilution ${(dilution * 100).toFixed(1)}%.`,
-      });
+        inputs: `Trailing cash/share ${annualCash.toFixed(2)} (${denominator}); year one ${(firstYear * 100).toFixed(1)}% growth, 10-year fade based on ${(growth * 100).toFixed(1)}% sales growth after limits; assumed discount 13% / 10% / 9%; terminal growth 1.5% / 2.5% / 3%; ${observedDilution === null ? "assumed" : "observed"} base dilution ${(dilution * 100).toFixed(1)}%.${stepEvidence}${accelerated ? " Fast revenue growth. Used only alongside dated earnings." : ""}`,
+      };
+      if (accelerated) corroboratingCash = cashModel;
+      else methods.push(cashModel);
+    }
   }
   const dated = Date.parse(
     r.evidence?.estimateObservation?.observedAt ?? r.evidence?.updatedAt ?? "",
@@ -967,6 +1075,7 @@ function computeAtlasV2(r: Research) {
       (high * pe[2]) / 1.09 ** years,
     ];
     if (ordered(values)) {
+      if (corroboratingCash) methods.push(corroboratingCash);
       if (sectorEarnings)
         reasons.push(
           "Sector earnings sensitivity: capital, credit and reserve requirements are not modeled; not an entry valuation. Consolidated cash flow is excluded.",
@@ -975,7 +1084,7 @@ function computeAtlasV2(r: Research) {
         name: "Earnings model",
         values,
         basis: "present-value",
-        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Scenario stress assumptions (" + stresses.join(", ") + ")." : ""} Uses ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}). Latest trailing EPS ${latestEPS.toFixed(2)}. 1.5-report half-life, historical effective sample ${regime.effectiveSampleSize.toFixed(1)}. Half of each historical EPS gap is normalized to the latest trailing year. Forecast adjustment ${(regime.normalization * 100).toFixed(0)}%. The latest adjusted post-report P/E receives a ${(regime.persistence * 100).toFixed(1)}% blend with the robust historical center in log space. Limited outliers ${regime.clipped}. Bear and bull use one historical log standard deviation either side. Modeled P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
+        inputs: `FY ending ${forecast.date} · EPS ${low.toFixed(2)} / ${forecast.eps.toFixed(2)} / ${high.toFixed(2)}.${stresses.length ? " Scenario stress assumptions (" + stresses.join(", ") + ")." : ""} Uses ${multiples.length} post-report historical P/E observations (${multiples[0].priceDate} to ${multiples.at(-1)!.priceDate}). Latest trailing EPS ${latestEPS.toFixed(2)} on the report series. The diluted EPS in Financials can use a different accounting basis. 1.5-report half-life, historical effective sample ${regime.effectiveSampleSize.toFixed(1)}. Half of each historical EPS gap is normalized to the latest trailing year. Forecast adjustment ${(regime.normalization * 100).toFixed(0)}%. The latest adjusted post-report P/E receives a ${(regime.persistence * 100).toFixed(1)}% blend with the robust historical center in log space. Limited outliers ${regime.clipped}. Bear and bull use one historical log standard deviation either side. Modeled P/E ${pe.map((x) => x.toFixed(1)).join(" / ")}×. Discount rates 13% / 10% / 9%.`,
       });
     }
   }

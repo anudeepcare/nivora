@@ -9,7 +9,8 @@ import type { Research } from "./types";
 import { adaptiveSettledBars } from "./accumulation-policy-v3.ts";
 import { earningsCalendar } from "./earnings-calendar.ts";
 import { researchBrief } from "./research-brief.ts";
-import { settledResearch } from "./price-reference.ts";
+import { closingWindow, settledResearch } from "./price-reference.ts";
+import { quoteHealth } from "./quote-health.ts";
 export type AtlasTarget =
   | "Snapshot"
   | "Financials"
@@ -49,11 +50,13 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
     (row) => row.name && Number.isFinite(Date.parse(row.date)),
   );
   const observedAt = research.priceObservedAt ?? research.retrievedAt;
-  const riskBars = adaptiveSettledBars(
-    research.history,
-    observedAt,
-    research.company.assetType === "crypto" ? "crypto" : "us-equity",
-  ).slice(-252);
+  const riskBars = closingWindow(
+    adaptiveSettledBars(
+      research.history,
+      observedAt,
+      research.company.assetType === "crypto" ? "crypto" : "us-equity",
+    ),
+  );
   const peak =
     riskBars.length >= 20
       ? Math.max(...riskBars.map((bar) => bar.close))
@@ -251,6 +254,11 @@ export function atlasEvidence(research: Research, fiscalEnd?: string) {
   return {
     brief,
     actionLabels: decision.actionLabels,
+    // Keep the quote's session and source so a reopened PWA can recheck
+    // freshness without rerunning the valuation or historical classifiers.
+    decisionQuote:
+      decision.reference?.basis === "quote" ? research.quote : undefined,
+    priceDependent: ["Buy", "Watch", "Wait"].includes(decision.actions.entry),
     entryReason: decision.entryReason,
     eligiblePace: decision.pace.eligibleLevel,
     context: decision.context,
@@ -282,8 +290,44 @@ export function datedAtlas(
   const completed =
     current.historicalLevel !== null &&
     Date.parse(current.historicalDate ?? "") <= asOf;
+  const { model, decisionQuote } = evidence;
+  const closeAge = asOf - Date.parse(model.priceDate ?? "");
+  // Match selectPriceReference's four-day decision window. The dated model
+  // itself can remain inspectable after that window closes.
+  const recentClose =
+    model.priceBasis === "settled-close" &&
+    model.price != null &&
+    model.priceDate &&
+    closeAge >= 0 &&
+    closeAge <= 4 * 86400000
+      ? {
+          basis: "settled-close" as const,
+          asOf: model.priceDate,
+          price: model.price,
+          currency: model.currency,
+        }
+      : null;
+  const reference =
+    Number.isFinite(asOf) &&
+    decisionQuote &&
+    !quoteHealth(decisionQuote, asOf)?.stale
+      ? evidence.reference
+      : recentClose;
+  const paused =
+    evidence.priceDependent &&
+    (!reference || current.eligibleLevel !== evidence.eligiblePace);
   return {
     ...evidence,
+    reference,
+    eligiblePace: current.eligibleLevel,
+    ...(paused
+      ? {
+          actionLabels: { entry: "Review", holding: "Review" },
+          entryReason: "Current price required",
+          context: null,
+          targetComparison: null,
+        }
+      : {}),
     pace:
       multiplier !== null &&
       Number.isInteger(multiplier) &&

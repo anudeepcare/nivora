@@ -40,6 +40,20 @@ export function contributionGuide(
           : 4
       : 0;
   if (multiple === 0) {
+    if (permitted && rawLevel === 1)
+      return {
+        multiple: 0,
+        label: "Trend entry",
+        meaning:
+          "P1 sets no contribution amount. Stay within your budget and position limit.",
+      } as const;
+    if (permitted && rawLevel === null)
+      return {
+        multiple: 0,
+        label: "No Pace amount",
+        meaning:
+          "Position size depends on your budget until monthly history is available.",
+      } as const;
     const gatedZone = action === "Review" && rawLevel != null;
     const label =
       rawLevel === 0
@@ -148,7 +162,11 @@ export function pacePresentation(
   eligible: number | null | undefined = multiplier,
 ) {
   const rawLevel = paceLevel(multiplier);
-  const eligibleLevel = paceLevel(eligible);
+  const candidate = paceLevel(eligible);
+  const eligibleLevel =
+    rawLevel == null || candidate == null
+      ? null
+      : Math.min(rawLevel, candidate);
   const blocked = ["Reduce", "Sell", "Avoid"].includes(action);
   const permitted = action === "Buy" || action === "Add";
   const gatedReview = action === "Review" && rawLevel != null;
@@ -167,9 +185,11 @@ export function pacePresentation(
         ? gatedReview
           ? `${paceCode(rawLevel)} business gate`
           : "Price context"
-        : rawLevel == null
+        : eligibleLevel == null
           ? "Building history"
-          : PACE_LEVELS[rawLevel];
+          : eligibleLevel === 1
+            ? "Trend entry"
+            : PACE_LEVELS[eligibleLevel];
   const detail = blocked
     ? `The AURYN View is ${action}. Review the business risk before adding; the price-only reading does not override it.`
     : action === "Hold"
@@ -184,24 +204,25 @@ export function pacePresentation(
           : "Review the stated business or data checks before adding. A price reading alone cannot complete the assessment or establish business quality."
         : !permitted
           ? "Entry conditions are not yet met. This reading explains the price setup; it is not an instruction to add."
-          : rawLevel == null
+          : eligibleLevel == null
             ? "The business and price case align; a contribution level needs enough completed price history."
-            : rawLevel === 0
+            : eligibleLevel === 0
               ? "The price policy pauses scheduled contributions. P0 is not a sell signal."
-              : rawLevel === 1
+              : eligibleLevel === 1
                 ? "Positive trend entry only. Stay within the existing position limit and budget."
-                : PACE_DESCRIPTIONS[rawLevel];
+                : PACE_DESCRIPTIONS[eligibleLevel];
   const effectiveCode =
-    permitted && rawLevel != null && rawLevel > 0 ? paceCode(rawLevel) : null;
-  const actionLevel = eligibleLevel;
+    permitted && eligibleLevel != null && eligibleLevel > 0
+      ? paceCode(eligibleLevel)
+      : null;
   const actionLabel = permitted
-    ? rawLevel === 0
+    ? eligibleLevel === 0
       ? "Pause new contributions"
-      : rawLevel === 1
+      : eligibleLevel === 1
         ? `${action} · trend`
-        : actionLevel === 2
+        : eligibleLevel === 2
           ? `${action} small`
-          : actionLevel === 4
+          : eligibleLevel === 4
             ? `${action} in stages`
             : `${action} gradually`
     : action === "Hold"
@@ -214,6 +235,7 @@ export function pacePresentation(
           ? "Review business"
           : action;
   return {
+    action,
     actionLabel,
     eligibleLevel,
     effectiveCode,

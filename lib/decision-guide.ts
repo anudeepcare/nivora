@@ -16,6 +16,7 @@ const step = (
 // intrinsic values, or an expected return. It has no demonstrated investing edge.
 export function decisionGuide(r: Research, p = perspective(r)) {
   const coverage = modelCoverage(r.company.symbol, r.company.assetType, {
+    description: r.evidence?.profile?.description ?? r.company.description,
     sector: r.evidence?.profile?.sector || r.company.sector,
     industry: r.evidence?.profile?.industry,
   });

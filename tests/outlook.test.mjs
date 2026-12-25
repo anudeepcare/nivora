@@ -249,6 +249,10 @@ test("headline policy prefers eligible earnings cases and uses analyst fallback 
     epsHigh: r.quote.price / 18,
     analysts: 10,
   });
+  // Relabeling a capacity business must not silently select a software model.
+  assert.equal(researchBrief(r).scenarioEligible, false);
+  r.company.description = r.evidence.profile.description =
+    "Develops and licenses enterprise software applications.";
   assert.equal(researchBrief(r).scenarioEligible, true);
   r.quote.stale = true;
   assert.equal(researchBrief(r).scenarioEligible, true);

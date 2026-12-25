@@ -134,6 +134,33 @@ test("real R65 Overview renders decision, model eligibility, analyst target and 
     );
   }
 });
+test("discounted recovery shows its real 200-day threshold and removes expired checks", () => {
+  const { default: Overview } = load("CleanResearchOverview");
+  const r = structuredClone(demoData.research.MSFT);
+  const start = r.history.length - 240;
+  for (const [i, bar] of r.history.entries()) {
+    if (i < start) continue;
+    for (const key of ["open", "high", "low", "close"])
+      bar[key] *= 1 - ((i - start) / 240) * 0.65;
+  }
+  r.quote.price = r.history.at(-1).close;
+  const mean = r.history.slice(-200).reduce((a, b) => a + b.close, 0) / 200;
+  const render = (days) =>
+    renderToStaticMarkup(
+      React.createElement(Overview, {
+        research: r,
+        asOf: Date.parse(r.retrievedAt) + days * 86400000,
+        onTab: () => {},
+      }),
+    );
+  const fresh = render(0);
+  assert.ok(fresh.includes("Below fair value. Still needed"));
+  assert.ok(fresh.includes(`Close above $${mean.toFixed(2)} (200-day average)`));
+  const stale = render(6);
+  assert.ok(stale.includes("Current price required"));
+  assert.doesNotMatch(stale, /Below fair value. Still needed|Close above/);
+});
+
 test("real public opening displays original brand and actionable sign-in/signup/product preview links", () => {
   const { default: Public } = load("PublicPlaidOpening");
   const html = renderToStaticMarkup(

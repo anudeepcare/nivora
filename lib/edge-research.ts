@@ -10,12 +10,16 @@ export function researchEdge(
   const d = aurynDecision(r, { ownsPosition, now }),
     brief = d.brief;
   const business = d.business === "developing" ? "mixed" : d.business;
+  // Atlas describes the price relative to the model. The separate, stricter
+  // margin-of-safety screen must not turn a model discount into a price warning.
   const value =
-    d.value === "attractive"
-      ? "supported"
-      : d.value === "unassessed"
-        ? "unestablished"
-        : "demanding";
+    d.value === "unassessed"
+      ? "unestablished"
+      : d.atlas.status === "Undervalued"
+        ? "supported"
+        : d.atlas.status === "Overvalued"
+          ? "demanding"
+          : "fair";
   const timing =
     brief.timing.rsi != null && brief.timing.rsi >= 75
       ? "extended"
@@ -45,13 +49,14 @@ export function researchEdge(
     d.pace.level,
     d.pace.eligibleLevel,
   );
-  const surfacedPaceView =
-    d.explanation.code === "business" || d.explanation.code === "financials"
-      ? {
-          ...paceView,
-          detail: d.explanation.detail,
-        }
-      : paceView;
+  const surfacedPaceView = {
+    ...paceView,
+    actionLabel: d.actionLabel,
+    detail:
+      d.explanation.code === "business" || d.explanation.code === "financials"
+        ? d.explanation.detail
+        : (d.context?.why ?? paceView.detail),
+  };
   const trajectory = brief.trajectory.filter(
       (t) => t.fcf != null && t.shares != null && t.shares > 0,
     ),
@@ -109,13 +114,9 @@ export function researchEdge(
             ? "Developing"
             : "Developing",
     valueLabel:
-      d.value === "attractive"
-        ? "Below model screen"
-        : d.value === "fair"
-          ? "Near model value"
-          : d.value === "expensive"
-            ? "Above model value"
-            : "Assumptions needed",
+      d.value === "unassessed" && d.atlas.status !== "High sensitivity"
+        ? "Assumptions needed"
+        : d.atlas.status,
     timingLabel:
       timing === "favorable"
         ? "Constructive"

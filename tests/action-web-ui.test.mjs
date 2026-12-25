@@ -72,6 +72,17 @@ test("Pace shows current context while contribution sizing stays capped by closi
   assert.match(html, /2026-10-26/);
   assert.match(html, /1× your planned contribution/);
   assert.match(html, /\$100 for a usual \$100 contribution/);
+  assert.match(visible, /Eligible P2/);
+  assert.doesNotMatch(html, /Deepest qualifying price zone/);
+});
+test("trend entries do not imply a scheduled amount or instruct the user to wait", () => {
+  for (const action of ["Buy", "Add"]) {
+    const html = show(action, 1, 4);
+    assert.match(html, new RegExp(action + " · trend"));
+    assert.match(html, /P1 sets no contribution amount/);
+    assert.doesNotMatch(html, /Wait before adding|[124]× your planned contribution/);
+  }
+  assert.match(show("Review", 2, 4), /Check business evidence/);
 });
 test("hold and risk actions keep the price Pace visible without authorising additions", () => {
   for (const action of ["Hold", "Wait", "Review", "Reduce", "Sell", "Avoid"]) {

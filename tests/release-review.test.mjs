@@ -16,6 +16,7 @@ import postcss from "postcss";
 import * as format from "../lib/format.ts";
 import { latestFinancialEvidence } from "../lib/analysis.ts";
 import {
+  closingWindow,
   selectPriceReference,
   settledPriceBars,
 } from "../lib/price-reference.ts";
@@ -252,6 +253,7 @@ function researchMarkup(issues = [], options = {}) {
     retainResearchQuote,
     headerMarketContext,
     latestFinancialEvidence,
+    closingWindow,
     selectPriceReference,
     settledPriceBars,
     movementContext,

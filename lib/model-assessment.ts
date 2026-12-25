@@ -4,6 +4,7 @@ import { researchDecision } from "./decision-research.ts";
 import { researchOutlook, consensusOutlook } from "./outlook.ts";
 export function modelAssessment(r: Research) {
   const coverage = modelCoverage(r.company.symbol, r.company.assetType, {
+    description: r.evidence?.profile?.description ?? r.company.description,
     sector: r.evidence?.profile?.sector || r.company.sector,
     industry: r.evidence?.profile?.industry,
   });

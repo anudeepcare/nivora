@@ -1,0 +1,4970 @@
+[
+  {
+    "symbol": "A",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "A",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ACGL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ACGL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ADBE",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ADBE",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ADDYY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ADDYY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ADM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ADM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ADP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ADP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AEE",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AEE",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AEM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AEM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AER",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AER",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AFL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AFL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AJG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AJG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ALAB",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ALAB",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ALC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ALC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AMBA",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AMBA",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AMCR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AMCR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AME",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AME",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AMP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AMP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AMRZ",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AMRZ",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AMX",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "AMX",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ANT",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ANT",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "AON",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AON",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "APG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "APG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "APH",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "APH",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "APO",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "APO",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ARES",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ARES",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ARGX",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ARGX",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ARXS",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ARXS",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "AS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ASMIY",
+    "view": "Overview",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "ASMIY",
+    "view": "Valuation",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "ASX",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ASX",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ATI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ATI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ATO",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ATO",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AU",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AU",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AWK",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AWK",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AXON",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AXON",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AZO",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "AZO",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "B",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "B",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BAESY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BAESY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BAM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BAM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BAP",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BAP",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BBD",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BBD",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BBY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BBY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BCE",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BCE",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BCS",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BCS",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BDX",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BDX",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BE",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BE",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BEKE",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BEKE",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BHP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BHP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BIDU",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BIDU",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BIP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BIP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BKR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BKR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BMO",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BMO",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BN",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BN",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BNPQY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BNPQY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BNS",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BNS",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BNTX",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BNTX",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BRO",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BRO",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BSP",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BSP",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BTI",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BTI",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "BUD",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "BUD",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CAH",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CAH",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CARR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CARR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CASY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CASY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CBRE",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CBRE",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CCEP",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CCEP",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CCI",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CCI",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CCJ",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CCJ",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CDW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CDW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CFG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CFG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CHD",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CHD",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CHKP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CHKP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CHT",
+    "view": "Overview",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "CHT",
+    "view": "Valuation",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "CIB",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CIB",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CIEN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CIEN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CINF",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CINF",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CLF",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CLF",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CLS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CLS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CM",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CM",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CMI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CMI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CMS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CMS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CNC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CNC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CNH",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CNH",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CNI",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CNI",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CNP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CNP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CNQ",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CNQ",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "COHR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "COHR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "COR",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "COR",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CP",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CP",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CPAY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CPAY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CPNG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CPNG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CPRT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CPRT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CRH",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CRH",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CRM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CRM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CSX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CSX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CTAS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CTAS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CTSH",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CTSH",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CVE",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CVE",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "CVX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CVX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "CW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "D",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "D",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DB",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "DB",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "DD",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "DD",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "DGX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DGX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DHI",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "DHI",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "DLTR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DLTR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DNNGY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "DNNGY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "DOV",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DOV",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DRI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DRI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DTE",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DTE",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DVN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DVN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DXCM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "DXCM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EADSY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "EADSY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "EBAY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EBAY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ECHO",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ECHO",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ECL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ECL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ED",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ED",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EFX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EFX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EIX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EIX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EME",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EME",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ENB",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ENB",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ENTG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ENTG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EPD",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EPD",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EQNR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EQNR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EQT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EQT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ERIC",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ERIC",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ES",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ES",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ESLT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ESLT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ESS",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ESS",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ET",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ET",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ETR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ETR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EVRG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EVRG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EXE",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EXE",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EXPD",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EXPD",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "EXR",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "EXR",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "FANG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FANG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FAST",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FAST",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FCNCA",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FCNCA",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FDXF",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "FDXF",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "FE",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FE",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FER",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "FER",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "FERG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FERG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FFIV",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FFIV",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FISV",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FISV",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FITB",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FITB",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FIX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FIX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FLEX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FLEX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FLS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FLS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FNV",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FNV",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FOX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FOX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FOXA",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FOXA",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FTAI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FTAI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FTI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FTI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FTS",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "FTS",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "FTV",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FTV",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FWONK",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "FWONK",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GAP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GAP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GD",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GD",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GEHC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GEHC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GEN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GEN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GFI",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "GFI",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "GFS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GFS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GH",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GH",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GLW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GLW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GMAB",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "GMAB",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "GOOG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GOOG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GPN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GPN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GRAB",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GRAB",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GRMN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GRMN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GSK",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "GSK",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "GWW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "GWW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HBAN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HBAN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HDB",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "HDB",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "HEI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HEI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HEINY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "HEINY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "HIG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HIG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HLN",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "HLN",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "HMC",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "HMC",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "HONA",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HONA",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HPE",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HPE",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HSBC",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "HSBC",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "HSY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HSY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HUBB",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HUBB",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HWM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "HWM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IBN",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "IBN",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "IDXX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IDXX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IFF",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IFF",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ILMN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ILMN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IMO",
+    "view": "Overview",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "IMO",
+    "view": "Valuation",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "INCY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "INCY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "INFY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "INFY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "INSM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "INSM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IOT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IOT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IQV",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IQV",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "IRM",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "IRM",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ITT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ITT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ITUB",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ITUB",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ITW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ITW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "JBHT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "JBHT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "JBL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "JBL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "JCI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "JCI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "JD",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "JD",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "KDP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KDP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KEY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KEY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KEYS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KEYS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KGC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KGC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KHC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KHC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KMB",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KMB",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KO",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KO",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "KR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "L",
+    "view": "Overview",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "L",
+    "view": "Valuation",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "LH",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LH",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LHX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LHX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LITE",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LITE",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LNG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LNG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LNT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LNT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LPLA",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LPLA",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LRLCY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "LRLCY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "LSCC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LSCC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LVMUY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "LVMUY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "LVS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LVS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "LYV",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "LYV",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "MCK",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MCK",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MDLN",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "MDLN",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "MDLZ",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MDLZ",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MEDP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MEDP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MFC",
+    "view": "Overview",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "MFC",
+    "view": "Valuation",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "MKL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MKL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MLM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MLM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MMM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MMM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MNST",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MNST",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MO",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MO",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MPLX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MPLX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MPWR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MPWR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MRSH",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MRSH",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MSCI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MSCI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MSI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MSI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MTB",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MTB",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MTD",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MTD",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MTSI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "MTSI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NBIX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NBIX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NDAQ",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NDAQ",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NDSN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NDSN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NOK",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "NOK",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "NRG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NRG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NSC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NSC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NSRGY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "NSRGY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "NTAP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NTAP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NTDOY",
+    "view": "Overview",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "NTDOY",
+    "view": "Valuation",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "NTES",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "NTES",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "NTNX",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "NTNX",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "NTR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NTR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NTRA",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NTRA",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NTRS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NTRS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NVS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NVS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NVT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "NVT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ODFL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ODFL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "OKE",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "OKE",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "OMC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "OMC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ONC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ONC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ORLY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ORLY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "OTIS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "OTIS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "P",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "P",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PAYX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PAYX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PBA",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "PBA",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "PBR",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "PBR",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "PCAR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PCAR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PCG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PCG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PDD",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "PDD",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "PEG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PEG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PEP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PEP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PFG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PFG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PFGC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PFGC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PH",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PH",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PHM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PHM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PKG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PKG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PPG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PPG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PPL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PPL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PRU",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PRU",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "PTC",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "PTC",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "Q",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "Q",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "QSR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "QSR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RACE",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RACE",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RBRK",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RBRK",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RCI",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RCI",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RELX",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RELX",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "REPYY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "REPYY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RF",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RF",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RGLD",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RGLD",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RHHBY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RHHBY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RIO",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RIO",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RIVN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RIVN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RJF",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RJF",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RKT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RKT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RMD",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RMD",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ROIV",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ROIV",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ROK",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ROK",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ROL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ROL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ROP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ROP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RPRX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RPRX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RSG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RSG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RVMD",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RVMD",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RVTY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RVTY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "RY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RYAAY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RYAAY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RYCEY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "RYCEY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SAFRY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SAFRY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SAN",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SAN",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SBAC",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SBAC",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SBGSY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SBGSY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SCCO",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SCCO",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SHEL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SHEL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SHW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SHW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SKHY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SKHY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SKYD",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SKYD",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SLF",
+    "view": "Overview",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "SLF",
+    "view": "Valuation",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "SMERY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SMERY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SMMT",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SMMT",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SMR",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SMR",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SNA",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SNA",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SNDK",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SNDK",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SNX",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SNX",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SNY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SNY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SONY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SONY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SPCX",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SPCX",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SSNC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SSNC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "STE",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "STE",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "STM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "STM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "STT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "STT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "STZ",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "STZ",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SU",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SU",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "SUNB",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SUNB",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SWKS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SWKS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SYF",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SYF",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SYY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "SYY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TAK",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TAK",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TCEHY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TCEHY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TCOM",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TCOM",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TD",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TD",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TDG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TDG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TDY",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TDY",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TECK",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TECK",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TEL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TEL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TEVA",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TEVA",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TFC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TFC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "THC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "THC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TLN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TLN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TM",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TM",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TOST",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TOST",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TPL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TPL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TPR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TPR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TRGP",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TRGP",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TRI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TRI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TROW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TROW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TRP",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TRP",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TSCO",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TSCO",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TSN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TSN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TTE",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TTE",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "TW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "TW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "UBS",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "UBS",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "UI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "UI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "UL",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "UL",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "ULTA",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ULTA",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "UMC",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "UMC",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "URI",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "URI",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "USFD",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "USFD",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "UTHR",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "UTHR",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VALE",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VALE",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VEEV",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VEEV",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VICI",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "VICI",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "VIK",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VIK",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VLTO",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VLTO",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VMC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VMC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VMRK",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "VMRK",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "VRSK",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VRSK",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VRSN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VRSN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VTR",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "VTR",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "VTRS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VTRS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "VWDRY",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "VWDRY",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "VYLR",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "VYLR",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "WAB",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WAB",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WAT",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WAT",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WCN",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WCN",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WEC",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WEC",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WIT",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "WIT",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "WMG",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WMG",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WPM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WPM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WRB",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WRB",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WSM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WSM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WST",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WST",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WTW",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WTW",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "WWD",
+    "view": "Overview",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "WWD",
+    "view": "Valuation",
+    "basis": "analyst-band",
+    "pass": true
+  },
+  {
+    "symbol": "XEL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "XEL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "XIACY",
+    "view": "Overview",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "XIACY",
+    "view": "Valuation",
+    "basis": "unavailable",
+    "pass": true
+  },
+  {
+    "symbol": "XPO",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "XPO",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "XYL",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "XYL",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ZBH",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ZBH",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ZM",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ZM",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ZTS",
+    "view": "Overview",
+    "basis": "atlas",
+    "pass": true
+  },
+  {
+    "symbol": "ZTS",
+    "view": "Valuation",
+    "basis": "atlas",
+    "pass": true
+  }
+]

@@ -147,6 +147,14 @@ export type TrailingEps = {
   sentisense: number | null;
   sentiPeriodEnd: string | null;
   fourQuarterSum: number | null;
+  /** Explicit adjusted next-twelve-month consensus, never a diluted trailing or fiscal-year input. */
+  ntm?: {
+    value: number;
+    currency: "USD";
+    source: "SentiSense";
+    basis: "ADJUSTED_CONSENSUS";
+    refreshed: string;
+  };
 };
 export type Research = {
   coverage?: DatasetCoverage;

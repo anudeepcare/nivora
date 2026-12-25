@@ -10,6 +10,10 @@ test("iOS install metadata presents AURYN as a focused standalone workspace", ()
   assert.equal(manifest.scope, "/");
   assert.match(JSON.stringify(manifest.display_override), /standalone/);
   assert.ok(Array.isArray(manifest.shortcuts));
+  assert.deepEqual(manifest.shortcuts.map(row=>row.url), ["/research", "/portfolio", "/watchlist", "/alerts"]);
+  for(const action of manifest.shortcuts) {
+    assert.ok(action.icons.every(icon=>fs.existsSync("public"+icon.src)));
+  }
 });
 
 test("mobile shell has a distinct modern surface, safe areas and compact dock rules", () => {
@@ -70,5 +74,6 @@ test("PWA syncs theme-color and preserves keyboard viewport behavior", () => {
 
 test("Pace guidance keeps gated Review labels mapped to the business gate", () => {
   const source = fs.readFileSync("components/PaceGuidance.tsx", "utf8");
-  assert.match(source, /view\.actionLabel\.startsWith\("Review"\)/);
+  assert.match(source, /view\.action === "Review"/);
+  assert.doesNotMatch(source, /view\.actionLabel\.startsWith/);
 });

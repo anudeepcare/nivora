@@ -199,7 +199,29 @@ def cash_proxy(r, end, today):
     cash, rev, w = aggregate(current)
     ref_cash, ref_rev, ref_w = aggregate(prior)
     dilution = max(0,w/ref_w-1) if w and ref_w else .01
-    growth = bounded((rev/ref_rev-1+bounded(cash/ref_cash-1,-.25,.35))/2,-.25,.25)
+    growth = bounded(rev/ref_rev-1,-.25,.25)
+    step = growth
+    if all("netIncome" in rows[d] for d in prior) and fsum(rows[d]["netIncome"]["value"] for d in prior)>0:
+        step = max(growth,min(rev/ref_rev,cash/ref_cash,1.5)-1)
+    if step > growth:
+        evidence=r['evidence']
+        obs=evidence.get("estimateObservation") or {}
+        dated=(obs.get("observedAt") or evidence.get("updatedAt",""))[:10]
+        forecasts={}
+        conflict=False
+        for x in evidence.get("estimates",[]):
+            if x.get("frequency","").lower() not in ("annual","year","yearly") or x.get("currency")!=r["quote"]["currency"] or x["date"]<today: continue
+            if x["date"] in forecasts and forecasts[x["date"]]!=x: conflict=True
+            forecasts[x["date"]]=x
+        ends=sorted(forecasts)
+        def valid(x):
+            rev=x.get("revenue") or 0
+            low=x.get("revenueLow")
+            high=x.get("revenueHigh")
+            return (rev>0 and (x.get("revenueAnalysts") or 0)>=3 and (low is None or 0<low<=rev) and (high is None or high>=rev))
+        if (evidence.get("source")=="EODHD" and obs.get("source")!="SentiSense analyst estimates" and dated and 0<=days(today,dated)<=120 and not conflict and len(ends)>=2 and days(ends[0],today)<=366 and 330<=days(ends[1],ends[0])<=400 and all(valid(forecasts[y]) for y in ends[:2])):
+            step=max(growth,min(step,forecasts[ends[1]]["revenue"]/forecasts[ends[0]]["revenue"]-1))
+        else: step=growth
     shares = sorted([(f["end"],f["filed"],f["value"]) for f in facts
                      if f['metric']=="shares" and split<=f["end"]<=today and f["filed"]<=today],reverse=True)
     value = None
@@ -219,8 +241,8 @@ def cash_proxy(r, end, today):
         return fsum(terms)+terms[-1]*q/(1-q)
     c = cash/count
     return [pv(.85*c,bounded(growth-.08,-.4,.15),.13,.015,min(.2,dilution+.02)),
-            pv(c,growth,.10,.025,dilution),
-            pv(c,bounded(growth+.07,-.2,.32),.09,.03,dilution)]
+            pv(c*(1+step)/(1+growth),growth,.10,.025,dilution),
+            pv(c*(1+max(-.2,step+.07))/(1+bounded(growth+.07,-.2,.32)),bounded(growth+.07,-.2,.32),.09,.03,dilution)]
 
 
 def audit_row(item,r,now):
@@ -262,6 +284,7 @@ def audit_row(item,r,now):
         primary, combined = next(iter(cases.items()))
     else:
         e,c = cases['Earnings model'],cases['Cash-flow proxy']
+        risk |= min(e[1],c[1]) < .9*close and max(e[1],c[1]) > 1.1*close
         if max(e[1]/c[1],c[1]/e[1]) > 2.5:
             primary,combined,risk = "Earnings model", e, True
         else:

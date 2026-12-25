@@ -146,7 +146,41 @@ function readTrailing(r: Research, input: unknown) {
   const material =
     Math.abs(value - prior.eodhd) > Math.max(0.1, Math.abs(value) * 0.05) ||
     Math.sign(value) !== Math.sign(prior.eodhd);
-  return { end, value, material, statements };
+  // The same validated packet can carry a separately dated NTM consensus.
+  // Never use the provider P/E, whose numerator has its own timestamp.
+  const forward =
+    exported && row(packet.pe) ? packet.pe.forward : packet.forward;
+  const observed = Date.parse(
+    String(exported ? input.generatedAt : input.retrievedAt),
+  );
+  const ntm: TrailingEps["ntm"] =
+    row(forward) &&
+    forward.basis === "ADJUSTED_CONSENSUS" &&
+    forward.unavailableReason == null &&
+    forward.notMeaningful === false &&
+    (forward.currency == null || forward.currency === currency) &&
+    (forward.reportedCurrency == null ||
+      forward.reportedCurrency === currency) &&
+    (forward.ticker == null ||
+      sameProviderSymbol(forward.ticker, r.company.symbol)) &&
+    (forward.symbol == null ||
+      sameProviderSymbol(forward.symbol, r.company.symbol)) &&
+    finite(forward.epsNTM) &&
+    forward.epsNTM > 0 &&
+    isoDate(forward.estimatesRefreshedOn) &&
+    Date.parse(forward.estimatesRefreshedOn) <= observed &&
+    now - Date.parse(forward.estimatesRefreshedOn) <= 120 * day &&
+    (!r.evidence?.lastSplitDate ||
+      forward.estimatesRefreshedOn >= r.evidence.lastSplitDate)
+      ? {
+          value: forward.epsNTM,
+          currency,
+          source: "SentiSense",
+          basis: "ADJUSTED_CONSENSUS",
+          refreshed: forward.estimatesRefreshedOn,
+        }
+      : undefined;
+  return { end, value, material, statements, ntm };
 }
 
 function fourQuarters(
@@ -242,6 +276,8 @@ export function withSentiSenseEPS(
     fourQuarterSum: sum,
     status: material ? "divergent" : "aligned",
   };
+  if (value.ntm) trailingEps.ntm = value.ntm;
+  else delete trailingEps.ntm;
   return { ...r, evidence: { ...r.evidence, trailingEps } };
 }
 

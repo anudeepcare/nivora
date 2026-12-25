@@ -1,0 +1,120 @@
+{
+  "asOf": "2026-12-25T01:15:00.000Z",
+  "matchedStocks": 250,
+  "description": "Paired replay of prior R86 and revised R86.1 on the same saved records. Relative changes compare methods, not subsequent stock returns.",
+  "allCashMethods": {
+    "cashReplayMaxErrorUsd": 6.366462912410498e-12,
+    "blendReplayMaxErrorUsd": 9.094947017729282e-13,
+    "policy": "Revenue growth drives the fade at a constant margin. First-year growth above 25% needs support from both reported cash and sales. Opposing estimates trigger high sensitivity.",
+    "statusChanges": {
+      "Overvalued → Near fair value": 3,
+      "High sensitivity → Overvalued": 5,
+      "Overvalued → High sensitivity": 4,
+      "Undervalued → Near fair value": 7,
+      "Near fair value → Undervalued": 2,
+      "Near fair value → High sensitivity": 4,
+      "Near fair value → Overvalued": 8,
+      "High sensitivity → Undervalued": 4,
+      "Undervalued → High sensitivity": 4,
+      "Undervalued → Overvalued": 1
+    },
+    "changedTriples": 106,
+    "unchangedTriples": 144
+  },
+  "sensitivityGuard": {
+    "opposedTotal": 28,
+    "combined": 17,
+    "stressOnly": 11,
+    "newlySensitive": 11,
+    "changedStatusWithoutChangedBase": 1
+  },
+  "before": {
+    "primaryMethods": {
+      "Sales model": 13,
+      "Combined present value": 77,
+      "Cash-flow proxy": 12,
+      "Earnings model": 111,
+      "None": 37
+    },
+    "allMethodTriples": 323,
+    "statuses": {
+      "High sensitivity": 108,
+      "Overvalued": 34,
+      "Near fair value": 34,
+      "Undervalued": 37,
+      "Model not established": 37
+    },
+    "entry": {
+      "Review": 62,
+      "Watch": 114,
+      "Buy": 35,
+      "Wait": 33,
+      "Avoid": 6
+    },
+    "holder": {
+      "Review": 62,
+      "Hold": 147,
+      "Add": 35,
+      "Reduce": 6
+    }
+  },
+  "after": {
+    "primaryMethods": {
+      "Sales model": 13,
+      "Combined present value": 98,
+      "Cash-flow proxy": 12,
+      "Earnings model": 90,
+      "None": 37
+    },
+    "allMethodTriples": 338,
+    "statuses": {
+      "High sensitivity": 111,
+      "Overvalued": 41,
+      "Near fair value": 30,
+      "Undervalued": 31,
+      "Model not established": 37
+    },
+    "entry": {
+      "Review": 62,
+      "Watch": 108,
+      "Buy": 27,
+      "Wait": 47,
+      "Avoid": 6
+    },
+    "holder": {
+      "Review": 62,
+      "Hold": 155,
+      "Add": 27,
+      "Reduce": 6
+    }
+  },
+  "acceleratedCash": {
+    "added": 15,
+    "blended": 12,
+    "stressOnly": 3,
+    "unchangedTriplesAmongAdditions": 3,
+    "baseIncreases": 3,
+    "baseDecreases": 9,
+    "medianAbsoluteShiftPercentagePoints": 20.265,
+    "largestAbsoluteShiftPercentagePoints": 46.196,
+    "opposingBaseCasesOutsideTenPercentBandAmongBlends": 5,
+    "statusChanges": {
+      "Overvalued → High sensitivity": 2,
+      "Undervalued → High sensitivity": 1
+    },
+    "cashReplayMaxErrorUsd": 6.366462912410498e-12,
+    "blendReplayMaxErrorUsd": 7.958078640513122e-13,
+    "validation": "For each added cash estimate checked fast growth, two positive net income and free cash flow periods, unchanged dated earnings and an independent Python cash-flow replay. Recomputed the 2.5× divergence test and averaging rule."
+  },
+  "allChanges": {
+    "close": 0,
+    "pace": 0,
+    "tech": 0,
+    "entry": 25,
+    "holder": 12,
+    "value": 42,
+    "display": 109,
+    "status": 42
+  },
+  "scope": "Entry and holder differences include separate decision-rule changes. These checks measure arithmetic and revised behavior only. They do not establish forecast accuracy or a preferred valuation policy."
+}

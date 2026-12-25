@@ -3,6 +3,9 @@ import { useState } from "react";
 import { useResource } from "./Session";
 import type { QuarterlyResult } from "@/lib/institution-quarterly";
 import IntelligenceTable from "./IntelligenceTable";
+const signedUnits = new Intl.NumberFormat("en-US", {
+  signDisplay: "exceptZero",
+});
 export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
   const r = useResource<QuarterlyResult>(
     `institution-quarterly?view=${view}`,
@@ -37,6 +40,18 @@ export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
       </p>
       <IntelligenceTable
         tickerRows
+        headerSort
+        cellTone={(label, value) => {
+          // Exposure types identify instruments. Only a signed change has a direction.
+          if (label.startsWith("Change in ")) {
+            if (value.startsWith("+")) return "increase";
+            if (value.startsWith("-")) return "decrease";
+            return;
+          }
+          if (/\bcall\b/i.test(label)) return "call";
+          if (/\bput\b/i.test(label)) return "put";
+          if (label === "Reported value (USD)") return "value";
+        }}
         pageSize={25}
         title={
           view === "bonds"
@@ -48,14 +63,23 @@ export function QuarterlyData({ view }: { view: "bonds" | "options" }) {
           date: null,
           href: null,
           cells: [
-            { label: "Company", value: x.companyName || "Not supplied" },
-            ...x.metrics.map((m) => ({
+            ...(view === "bonds"
+              ? [...x.metrics].sort(
+                  (a, b) =>
+                    Number(b.label === "Reported value (USD)") -
+                    Number(a.label === "Reported value (USD)"),
+                )
+              : x.metrics
+            ).map((m) => ({
               label: m.label,
               value:
                 m.value === null
                   ? "Not supplied"
-                  : m.value.toLocaleString("en-US"),
+                  : m.label.startsWith("Change in ")
+                    ? signedUnits.format(m.value)
+                    : m.value.toLocaleString("en-US"),
             })),
+            { label: "Company", value: x.companyName || "Not supplied" },
             ...(x.notation
               ? [{ label: "Reported bond notation", value: x.notation }]
               : []),

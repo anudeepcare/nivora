@@ -112,3 +112,14 @@ test("stale primary ranges are rejected consistently and trigger an independent 
   assert.equal(equityScenarioDisplay(x,none).values,null);
  }
 });
+
+test("a related share class cannot supply another listing's target range", () => {
+  const listing = { ...r, company: { ...r.company, symbol: "GOOG" } };
+  const own = { ...complete, symbol: "GOOG", data: { ...complete.data, ticker: "GOOG" } };
+  assert.equal(withTargetBand(listing, own).evidence.consensus.target, 114);
+  for (const other of [
+    { ...own, symbol: "GOOGL" },
+    { ...own, data: { ...own.data, ticker: "GOOGL" } },
+    { ...own, data: { ...own.data, symbol: "GOOGL" } },
+  ]) assert.equal(withTargetBand(listing, other), listing);
+});

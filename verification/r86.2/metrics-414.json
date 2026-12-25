@@ -1,0 +1,4376 @@
+{
+  "asOf": "2026-12-25T03:20:00.000Z",
+  "checked": 414,
+  "counts": {
+    "close": 414,
+    "SentiSense close within half cent": 399,
+    "SMA50": 414,
+    "SMA200": 414,
+    "Wilder RSI14": 414,
+    "126-day low": 414,
+    "126-day high": 414,
+    "Fibonacci level": 2484,
+    "WMA50 week": 414,
+    "WMA200 week": 414,
+    "Pace eligibility": 414,
+    "Analyst displayed mean": 404,
+    "EODHD target within cent": 356,
+    "EODHD and SentiSense target pair": 392,
+    "EODHD target within 5%": 391,
+    "Revenue comparable": 291,
+    "Revenue within 1%": 290,
+    "Net income comparable": 291,
+    "Net income within 1%": 290,
+    "Operating income comparable": 236,
+    "Operating income within 1%": 233,
+    "Operating cash comparable": 287,
+    "Operating cash within 1%": 286,
+    "Total assets comparable": 289,
+    "Total assets within 1%": 288,
+    "EPS pair": 326,
+    "Atlas close": 414,
+    "ttm P/E": 303,
+    "ntm P/E": 307,
+    "Atlas upside": 294,
+    "Atlas ordered cases": 294,
+    "display maps to model": 873,
+    "Analyst single target": 4,
+    "Valuation only (no Pace)": 1
+  },
+  "entries": {
+    "Review": 123,
+    "Wait": 52,
+    "Watch": 183,
+    "Buy": 49,
+    "Avoid": 7
+  },
+  "display": {
+    "analyst-band": 115,
+    "atlas": 291,
+    "unavailable": 8
+  },
+  "sourcePriceDifferences": [
+    [
+      "ADDYY",
+      87.81,
+      87.49
+    ],
+    [
+      "BAESY",
+      111.36,
+      111.27
+    ],
+    [
+      "EADSY",
+      56.73,
+      56.58
+    ],
+    [
+      "HEINY",
+      44.44,
+      44.5
+    ],
+    [
+      "LRLCY",
+      97.62,
+      97.72
+    ],
+    [
+      "LVMUY",
+      80.51,
+      80.66
+    ],
+    [
+      "NSRGY",
+      101.17,
+      101.3
+    ],
+    [
+      "NTDOY",
+      14.38,
+      14.35
+    ],
+    [
+      "REPYY",
+      30.2,
+      30.06
+    ],
+    [
+      "RHHBY",
+      59.86,
+      59.95
+    ],
+    [
+      "SAFRY",
+      89.54,
+      89.33
+    ],
+    [
+      "SBGSY",
+      50.7,
+      50.54
+    ],
+    [
+      "TCEHY",
+      45.91,
+      45.83
+    ],
+    [
+      "VWDRY",
+      8.07,
+      8.09
+    ]
+  ],
+  "sourceEPSDifferences": [
+    "AMRZ",
+    "APO",
+    "ARES",
+    "BDX",
+    "CCI",
+    "CLF",
+    "DD",
+    "DVN",
+    "FISV",
+    "FWONK",
+    "GPN",
+    "HEI",
+    "HIG",
+    "HONA",
+    "IFF",
+    "KMB",
+    "MDLN",
+    "MLM",
+    "OMC",
+    "ONC",
+    "QSR",
+    "RKT",
+    "ROIV",
+    "SKYD",
+    "SMR",
+    "SN",
+    "SPCX",
+    "SSNC",
+    "TRI",
+    "VMRK",
+    "WPM",
+    "ZM"
+  ],
+  "statementDifferences": [
+    {
+      "ticker": "AMCR",
+      "metric": "Operating income",
+      "sourceGapPercent": -1.3215859030836996
+    },
+    {
+      "ticker": "BBY",
+      "metric": "Operating income",
+      "sourceGapPercent": -1.5486725663716783
+    },
+    {
+      "ticker": "PKG",
+      "metric": "Operating income",
+      "sourceGapPercent": 9.317415001297679
+    },
+    {
+      "ticker": "VYLR",
+      "metric": "Revenue",
+      "sourceGapPercent": 171.6022099447514
+    },
+    {
+      "ticker": "VYLR",
+      "metric": "Net income",
+      "sourceGapPercent": 19.999999999999996
+    },
+    {
+      "ticker": "VYLR",
+      "metric": "Operating cash",
+      "sourceGapPercent": -248.1012658227848
+    },
+    {
+      "ticker": "VYLR",
+      "metric": "Total assets",
+      "sourceGapPercent": 80.0158969210174
+    }
+  ],
+  "sourceTargetDifferences": [
+    "BCE",
+    "BE",
+    "BEKE",
+    "BIDU",
+    "BKR",
+    "BNS",
+    "BNTX",
+    "CCEP",
+    "CCJ",
+    "CNI",
+    "CNQ",
+    "CSX",
+    "CVX",
+    "ENB",
+    "FER",
+    "FOX",
+    "IMO",
+    "MFC",
+    "NTES",
+    "PBA",
+    "PDD",
+    "RACE",
+    "RCI",
+    "RL",
+    "RY",
+    "SLF",
+    "SMMT",
+    "SPCX",
+    "SU",
+    "TAK",
+    "TD",
+    "TECK",
+    "TRP",
+    "TT",
+    "UL",
+    "VMRK"
+  ],
+  "errors": [],
+  "rows": [
+    {
+      "symbol": "A",
+      "rangeLow": 110.24,
+      "rangeHigh": 186.86,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ACGL",
+      "rangeLow": 87.62,
+      "rangeHigh": 110.89,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ADBE",
+      "rangeLow": 193.41,
+      "rangeHigh": 353.8,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 3,
+      "forming": 3
+    },
+    {
+      "symbol": "ADDYY",
+      "rangeLow": 75.74,
+      "rangeHigh": 106.91,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ADM",
+      "rangeLow": 57.49,
+      "rangeHigh": 88.09,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "ADP",
+      "rangeLow": 188.79,
+      "rangeHigh": 321.89,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AEE",
+      "rangeLow": 99.07,
+      "rangeHigh": 118.32,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AEM",
+      "rangeLow": 136.34,
+      "rangeHigh": 252.19,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AER",
+      "rangeLow": 131.6,
+      "rangeHigh": 177.62,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AFL",
+      "rangeLow": 106.2,
+      "rangeHigh": 129.55,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AJG",
+      "rangeLow": 192.0,
+      "rangeHigh": 292.5,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ALAB",
+      "rangeLow": 100.27,
+      "rangeHigh": 483.02,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "ALC",
+      "rangeLow": 62.02,
+      "rangeHigh": 87.18,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AMBA",
+      "rangeLow": 29.8,
+      "rangeHigh": 93.57,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "AMCR",
+      "rangeLow": 36.69,
+      "rangeHigh": 50.58,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AME",
+      "rangeLow": 205.31,
+      "rangeHigh": 258.52,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AMP",
+      "rangeLow": 430.4,
+      "rangeHigh": 570.68,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AMRZ",
+      "rangeLow": 36.09,
+      "rangeHigh": 65.86,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "AMX",
+      "rangeLow": 19.89,
+      "rangeHigh": 27.75,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ANT",
+      "rangeLow": 81.91,
+      "rangeHigh": 157.05,
+      "sessions": 26,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": null,
+      "forming": null
+    },
+    {
+      "symbol": "AON",
+      "rangeLow": 269.45,
+      "rangeHigh": 381.26,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "APG",
+      "rangeLow": 36.76,
+      "rangeHigh": 49.4,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "APH",
+      "rangeLow": 59.575,
+      "rangeHigh": 88.62,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "APO",
+      "rangeLow": 100.3,
+      "rangeHigh": 152.7,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "ARES",
+      "rangeLow": 96.5,
+      "rangeHigh": 176.0,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ARGX",
+      "rangeLow": 663.93,
+      "rangeHigh": 1195.23,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ARXS",
+      "rangeLow": 34.05,
+      "rangeHigh": 59.99,
+      "sessions": 176,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": null,
+      "forming": null
+    },
+    {
+      "symbol": "AS",
+      "rangeLow": 26.27,
+      "rangeHigh": 41.96,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "ASMIY",
+      "rangeLow": 603.43,
+      "rangeHigh": 1243.5,
+      "sessions": 251,
+      "display": "unavailable",
+      "entry": "Review",
+      "confirmed": 2,
+      "forming": 3
+    },
+    {
+      "symbol": "ASX",
+      "rangeLow": 15.72,
+      "rangeHigh": 47.6,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ATI",
+      "rangeLow": 114.76,
+      "rangeHigh": 231.78,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ATO",
+      "rangeLow": 156.24,
+      "rangeHigh": 192.29,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AU",
+      "rangeLow": 72.43,
+      "rangeHigh": 128.26,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "AWK",
+      "rangeLow": 121.13,
+      "rangeHigh": 159.0,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AXON",
+      "rangeLow": 291.14,
+      "rangeHigh": 645.72,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "AZO",
+      "rangeLow": 2792.03,
+      "rangeHigh": 3882.47,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "B",
+      "rangeLow": 31.54,
+      "rangeHigh": 52.98,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "BAESY",
+      "rangeLow": 92.88,
+      "rangeHigh": 124.37,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BAM",
+      "rangeLow": 42.87,
+      "rangeHigh": 55.86,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BAP",
+      "rangeLow": 286.41,
+      "rangeHigh": 402.27,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BBD",
+      "rangeLow": 2.23,
+      "rangeHigh": 4.51,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 4
+    },
+    {
+      "symbol": "BBY",
+      "rangeLow": 55.52,
+      "rangeHigh": 106.28,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BCE",
+      "rangeLow": 18.78,
+      "rangeHigh": 26.45,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 3
+    },
+    {
+      "symbol": "BCS",
+      "rangeLow": 19.74,
+      "rangeHigh": 28.56,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "BDX",
+      "rangeLow": 140.71,
+      "rangeHigh": 221.24,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BE",
+      "rangeLow": 86.89,
+      "rangeHigh": 345.85,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BEKE",
+      "rangeLow": 14.26,
+      "rangeHigh": 19.59,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BHP",
+      "rangeLow": 60.37,
+      "rangeHigh": 98.69,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BIDU",
+      "rangeLow": 61.44,
+      "rangeHigh": 162.52,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "BIP",
+      "rangeLow": 33.41,
+      "rangeHigh": 50.94,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BKR",
+      "rangeLow": 43.62,
+      "rangeHigh": 69.67,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "BMO",
+      "rangeLow": 129.79,
+      "rangeHigh": 185.81,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BN",
+      "rangeLow": 35.95,
+      "rangeHigh": 49.17,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BNPQY",
+      "rangeLow": 46.25,
+      "rangeHigh": 64.97,
+      "sessions": 250,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BNS",
+      "rangeLow": 67.39,
+      "rangeHigh": 96.43,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BNTX",
+      "rangeLow": 80.96,
+      "rangeHigh": 119.34,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Avoid",
+      "confirmed": 2,
+      "forming": 4
+    },
+    {
+      "symbol": "BP",
+      "rangeLow": 33.67,
+      "rangeHigh": 51.32,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BR",
+      "rangeLow": 135.44,
+      "rangeHigh": 228.19,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BRO",
+      "rangeLow": 54.38,
+      "rangeHigh": 80.86,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BSP",
+      "rangeLow": 31.78,
+      "rangeHigh": 55.77,
+      "sessions": 124,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": null,
+      "forming": null
+    },
+    {
+      "symbol": "BTI",
+      "rangeLow": 52.64,
+      "rangeHigh": 66.7,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "BUD",
+      "rangeLow": 63.14,
+      "rangeHigh": 86.48,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CAH",
+      "rangeLow": 182.5,
+      "rangeHigh": 283.85,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CARR",
+      "rangeLow": 49.09,
+      "rangeHigh": 76.0,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 3,
+      "forming": 4
+    },
+    {
+      "symbol": "CASY",
+      "rangeLow": 552.71,
+      "rangeHigh": 916.28,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CBRE",
+      "rangeLow": 121.65,
+      "rangeHigh": 171.61,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CCEP",
+      "rangeLow": 85.43,
+      "rangeHigh": 122.39,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CCI",
+      "rangeLow": 66.12,
+      "rangeHigh": 94.49,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CCJ",
+      "rangeLow": 58.0,
+      "rangeHigh": 134.09,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "CDW",
+      "rangeLow": 99.3,
+      "rangeHigh": 188.06,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CFG",
+      "rangeLow": 52.76,
+      "rangeHigh": 74.73,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "CHD",
+      "rangeLow": 82.64,
+      "rangeHigh": 114.74,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CHKP",
+      "rangeLow": 112.47,
+      "rangeHigh": 192.67,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CHT",
+      "rangeLow": 41.4,
+      "rangeHigh": 52.71,
+      "sessions": 251,
+      "display": "unavailable",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CIB",
+      "rangeLow": 63.16,
+      "rangeHigh": 103.26,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CIEN",
+      "rangeLow": 225.21,
+      "rangeHigh": 627.0,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 3
+    },
+    {
+      "symbol": "CINF",
+      "rangeLow": 153.68,
+      "rangeHigh": 193.12,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CL",
+      "rangeLow": 76.93,
+      "rangeHigh": 100.99,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CLF",
+      "rangeLow": 7.82,
+      "rangeHigh": 15.09,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CLS",
+      "rangeLow": 188.73,
+      "rangeHigh": 472.4,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "CM",
+      "rangeLow": 90.4,
+      "rangeHigh": 123.74,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CMI",
+      "rangeLow": 403.61,
+      "rangeHigh": 727.59,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "CMS",
+      "rangeLow": 62.6,
+      "rangeHigh": 79.94,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CNC",
+      "rangeLow": 31.8,
+      "rangeHigh": 76.01,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CNH",
+      "rangeLow": 9.22,
+      "rangeHigh": 14.4,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CNI",
+      "rangeLow": 95.68,
+      "rangeHigh": 130.58,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CNP",
+      "rangeLow": 36.62,
+      "rangeHigh": 45.04,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CNQ",
+      "rangeLow": 30.59,
+      "rangeHigh": 56.11,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "COHR",
+      "rangeLow": 169.76,
+      "rangeHigh": 426.89,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "COR",
+      "rangeLow": 252.74,
+      "rangeHigh": 372.65,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CP",
+      "rangeLow": 70.21,
+      "rangeHigh": 96.69,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CPAY",
+      "rangeLow": 284.38,
+      "rangeHigh": 471.49,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CPNG",
+      "rangeLow": 13.75,
+      "rangeHigh": 24.46,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CPRT",
+      "rangeLow": 26.27,
+      "rangeHigh": 41.54,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CRH",
+      "rangeLow": 79.2,
+      "rangeHigh": 131.38,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 3
+    },
+    {
+      "symbol": "CRM",
+      "rangeLow": 150.12,
+      "rangeHigh": 266.23,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 4
+    },
+    {
+      "symbol": "CSX",
+      "rangeLow": 35.05,
+      "rangeHigh": 53.23,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CTAS",
+      "rangeLow": 163.55,
+      "rangeHigh": 229.03,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CTSH",
+      "rangeLow": 38.73,
+      "rangeHigh": 86.7,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CVE",
+      "rangeLow": 15.85,
+      "rangeHigh": 33.92,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CVX",
+      "rangeLow": 150.02,
+      "rangeHigh": 235.52,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "CW",
+      "rangeLow": 433.87,
+      "rangeHigh": 792.77,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "D",
+      "rangeLow": 57.08,
+      "rangeHigh": 71.69,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "DB",
+      "rangeLow": 28.37,
+      "rangeHigh": 41.56,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "DD",
+      "rangeLow": 120.60000000000001,
+      "rangeHigh": 160.72,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "DGX",
+      "rangeLow": 173.49,
+      "rangeHigh": 271.81,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "DHI",
+      "rangeLow": 128.23,
+      "rangeHigh": 167.78,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 3
+    },
+    {
+      "symbol": "DLTR",
+      "rangeLow": 86.8,
+      "rangeHigh": 154.65,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "DNNGY",
+      "rangeLow": 6.16,
+      "rangeHigh": 8.95,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "DOV",
+      "rangeLow": 186.09,
+      "rangeHigh": 233.31,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "DRI",
+      "rangeLow": 184.02,
+      "rangeHigh": 245.37,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "DTE",
+      "rangeLow": 120.83,
+      "rangeHigh": 154.43,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "DVN",
+      "rangeLow": 34.47,
+      "rangeHigh": 52.15,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "DXCM",
+      "rangeLow": 57.56,
+      "rangeHigh": 92.34,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EADSY",
+      "rangeLow": 45.2,
+      "rangeHigh": 64.09,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EBAY",
+      "rangeLow": 79.41,
+      "rangeHigh": 125.15,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ECHO",
+      "rangeLow": 83.89,
+      "rangeHigh": 141.8,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ECL",
+      "rangeLow": 245.73,
+      "rangeHigh": 315.01,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ED",
+      "rangeLow": 98.5,
+      "rangeHigh": 121.88,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EFX",
+      "rangeLow": 137.24,
+      "rangeHigh": 226.96,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EIX",
+      "rangeLow": 51.47,
+      "rangeHigh": 80.38,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EL",
+      "rangeLow": 67.23,
+      "rangeHigh": 119.61,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EME",
+      "rangeLow": 595.32,
+      "rangeHigh": 943.75,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "ENB",
+      "rangeLow": 45.23,
+      "rangeHigh": 58.04,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ENTG",
+      "rangeLow": 84.25,
+      "rangeHigh": 184.0,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EPD",
+      "rangeLow": 31.7,
+      "rangeHigh": 39.8,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EQNR",
+      "rangeLow": 23.04,
+      "rangeHigh": 48.82,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EQT",
+      "rangeLow": 45.47,
+      "rangeHigh": 67.93,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 3
+    },
+    {
+      "symbol": "ERIC",
+      "rangeLow": 9.15,
+      "rangeHigh": 13.74,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ES",
+      "rangeLow": 63.28,
+      "rangeHigh": 76.21,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ESLT",
+      "rangeLow": 571.09,
+      "rangeHigh": 1014.33,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ESS",
+      "rangeLow": 239.61,
+      "rangeHigh": 298.33,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ET",
+      "rangeLow": 16.25,
+      "rangeHigh": 21.73,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ETR",
+      "rangeLow": 91.19,
+      "rangeHigh": 117.91,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EVRG",
+      "rangeLow": 72.31,
+      "rangeHigh": 88.78,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EW",
+      "rangeLow": 75.87,
+      "rangeHigh": 107.88,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EXE",
+      "rangeLow": 80.2,
+      "rangeHigh": 113.92,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 3,
+      "forming": 3
+    },
+    {
+      "symbol": "EXPD",
+      "rangeLow": 138.83,
+      "rangeHigh": 207.94,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "EXR",
+      "rangeLow": 128.28,
+      "rangeHigh": 161.78,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FANG",
+      "rangeLow": 140.45,
+      "rangeHigh": 213.69,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FAST",
+      "rangeLow": 40.13,
+      "rangeHigh": 55.55,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FCNCA",
+      "rangeLow": 1766.01,
+      "rangeHigh": 2382.5,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FDXF",
+      "rangeLow": 107.95,
+      "rangeHigh": 188.46,
+      "sessions": 149,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": null,
+      "forming": null
+    },
+    {
+      "symbol": "FE",
+      "rangeLow": 43.02,
+      "rangeHigh": 51.91,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FER",
+      "rangeLow": 48.86,
+      "rangeHigh": 74.38,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FERG",
+      "rangeLow": 214.26,
+      "rangeHigh": 267.71,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FFIV",
+      "rangeLow": 255.26,
+      "rangeHigh": 479.83,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FISV",
+      "rangeLow": 44.36,
+      "rangeHigh": 69.85,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 3
+    },
+    {
+      "symbol": "FITB",
+      "rangeLow": 43.4,
+      "rangeHigh": 59.37,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "FIX",
+      "rangeLow": 933.29,
+      "rangeHigh": 2066.51,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "FLEX",
+      "rangeLow": 58.83,
+      "rangeHigh": 162.07,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FLS",
+      "rangeLow": 64.39,
+      "rangeHigh": 92.04,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FNV",
+      "rangeLow": 198.14,
+      "rangeHigh": 280.82,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FOX",
+      "rangeLow": 44.39,
+      "rangeHigh": 67.76,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FOXA",
+      "rangeLow": 48.79,
+      "rangeHigh": 76.11,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FTAI",
+      "rangeLow": 150.02,
+      "rangeHigh": 310.04,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Avoid",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "FTI",
+      "rangeLow": 44.56,
+      "rangeHigh": 80.08,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FTS",
+      "rangeLow": 51.17,
+      "rangeHigh": 61.18,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FTV",
+      "rangeLow": 52.7,
+      "rangeHigh": 68.43,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "FWONK",
+      "rangeLow": 81.42,
+      "rangeHigh": 112.65,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "GAP",
+      "rangeLow": 18.35,
+      "rangeHigh": 29.13,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 3
+    },
+    {
+      "symbol": "GD",
+      "rangeLow": 312.53,
+      "rangeHigh": 395.97,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "GEHC",
+      "rangeLow": 59.485,
+      "rangeHigh": 88.16,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "GEN",
+      "rangeLow": 17.89,
+      "rangeHigh": 32.82,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "GFI",
+      "rangeLow": 31.25,
+      "rangeHigh": 61.51,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "GFS",
+      "rangeLow": 34.92,
+      "rangeHigh": 89.96,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "GH",
+      "rangeLow": 78.6,
+      "rangeHigh": 187.22,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "GLW",
+      "rangeLow": 85.23,
+      "rangeHigh": 255.69,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 3,
+      "forming": 3
+    },
+    {
+      "symbol": "GMAB",
+      "rangeLow": 23.85,
+      "rangeHigh": 59.94,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "GOOG",
+      "rangeLow": 258.92,
+      "rangeHigh": 399.04,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "GPN",
+      "rangeLow": 62.47,
+      "rangeHigh": 101.59,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "GRAB",
+      "rangeLow": 2.67,
+      "rangeHigh": 5.27,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "GRMN",
+      "rangeLow": 198.69,
+      "rangeHigh": 313.16,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "GSK",
+      "rangeLow": 46.27,
+      "rangeHigh": 61.18,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "GWW",
+      "rangeLow": 1003.81,
+      "rangeHigh": 1502.61,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "HBAN",
+      "rangeLow": 12.63,
+      "rangeHigh": 19.27,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "HDB",
+      "rangeLow": 21.36,
+      "rangeHigh": 36.54,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "HEI",
+      "rangeLow": 260.99,
+      "rangeHigh": 374.67,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "HEINY",
+      "rangeLow": 37.5,
+      "rangeHigh": 47.88,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "HIG",
+      "rangeLow": 122.36,
+      "rangeHigh": 145.68,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "HLN",
+      "rangeLow": 8.57,
+      "rangeHigh": 11.27,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "HMC",
+      "rangeLow": 23.49,
+      "rangeHigh": 36.26,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "HONA",
+      "rangeLow": 149.59,
+      "rangeHigh": 269.95,
+      "sessions": 135,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": null,
+      "forming": null
+    },
+    {
+      "symbol": "HPE",
+      "rangeLow": 20.0,
+      "rangeHigh": 73.46,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "HSBC",
+      "rangeLow": 74.28,
+      "rangeHigh": 107.86,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "HSY",
+      "rangeLow": 157.61,
+      "rangeHigh": 236.28,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "HUBB",
+      "rangeLow": 403.66,
+      "rangeHigh": 557.85,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "HWM",
+      "rangeLow": 185.91,
+      "rangeHigh": 292.65,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "IBN",
+      "rangeLow": 25.2,
+      "rangeHigh": 37.89,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "IDXX",
+      "rangeLow": 504.7,
+      "rangeHigh": 732.14,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "IFF",
+      "rangeLow": 66.62,
+      "rangeHigh": 94.63,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ILMN",
+      "rangeLow": 114.44,
+      "rangeHigh": 293.69,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "IMO",
+      "rangeLow": 85.57,
+      "rangeHigh": 138.33,
+      "sessions": 251,
+      "display": "unavailable",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "INCY",
+      "rangeLow": 90.3,
+      "rangeHigh": 129.93,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "INFY",
+      "rangeLow": 10.49,
+      "rangeHigh": 19.35,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "INSM",
+      "rangeLow": 91.88,
+      "rangeHigh": 177.88,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Avoid",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "IOT",
+      "rangeLow": 24.25,
+      "rangeHigh": 44.92,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "IQV",
+      "rangeLow": 156.66,
+      "rangeHigh": 279.36,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "IR",
+      "rangeLow": 68.54,
+      "rangeHigh": 98.76,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "IRM",
+      "rangeLow": 81.99,
+      "rangeHigh": 133.06,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ITT",
+      "rangeLow": 173.51,
+      "rangeHigh": 232.93,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ITUB",
+      "rangeLow": 6.47,
+      "rangeHigh": 10.16,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "ITW",
+      "rangeLow": 245.81,
+      "rangeHigh": 299.6,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "JBHT",
+      "rangeLow": 194.34,
+      "rangeHigh": 298.41,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "JBL",
+      "rangeLow": 221.81,
+      "rangeHigh": 385.63,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "JCI",
+      "rangeLow": 110.85,
+      "rangeHigh": 158.76,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "JD",
+      "rangeLow": 24.9,
+      "rangeHigh": 33.77,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "KDP",
+      "rangeLow": 25.31,
+      "rangeHigh": 38.25,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "KEY",
+      "rangeLow": 17.35,
+      "rangeHigh": 23.99,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 3
+    },
+    {
+      "symbol": "KEYS",
+      "rangeLow": 203.19,
+      "rangeHigh": 388.03,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "KGC",
+      "rangeLow": 17.32,
+      "rangeHigh": 38.07,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 3
+    },
+    {
+      "symbol": "KHC",
+      "rangeLow": 21.21,
+      "rangeHigh": 27.62,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "KMB",
+      "rangeLow": 93.05,
+      "rangeHigh": 114.74,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "KO",
+      "rangeLow": 67.54,
+      "rangeHigh": 99.48,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "KR",
+      "rangeLow": 55.53,
+      "rangeHigh": 75.6,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "L",
+      "rangeLow": 101.86,
+      "rangeHigh": 119.4,
+      "sessions": 251,
+      "display": "unavailable",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "LH",
+      "rangeLow": 250.39,
+      "rangeHigh": 386.38,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "LHX",
+      "rangeLow": 233.63,
+      "rangeHigh": 378.48,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "LITE",
+      "rangeLow": 324.25,
+      "rangeHigh": 1133.4,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "LNG",
+      "rangeLow": 189.31,
+      "rangeHigh": 330.32,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "LNT",
+      "rangeLow": 63.21,
+      "rangeHigh": 78.03,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "LPLA",
+      "rangeLow": 235.73,
+      "rangeHigh": 393.25,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 3,
+      "forming": 4
+    },
+    {
+      "symbol": "LRLCY",
+      "rangeLow": 79.24,
+      "rangeHigh": 101.72,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "LSCC",
+      "rangeLow": 73.58,
+      "rangeHigh": 190.08,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "LVMUY",
+      "rangeLow": 76.5,
+      "rangeHigh": 152.07,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "LVS",
+      "rangeLow": 34.24,
+      "rangeHigh": 66.2,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 3,
+      "forming": 4
+    },
+    {
+      "symbol": "LYV",
+      "rangeLow": 138.14,
+      "rangeHigh": 197.5,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MCK",
+      "rangeLow": 725.17,
+      "rangeHigh": 1105.04,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MDLN",
+      "rangeLow": 31.64,
+      "rangeHigh": 49.99,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MDLZ",
+      "rangeLow": 51.51,
+      "rangeHigh": 67.81,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MEDP",
+      "rangeLow": 393.42,
+      "rangeHigh": 692.68,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MFC",
+      "rangeLow": 33.4,
+      "rangeHigh": 45.99,
+      "sessions": 251,
+      "display": "unavailable",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MKL",
+      "rangeLow": 1712.45,
+      "rangeHigh": 2191.8999,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MLM",
+      "rangeLow": 471.1,
+      "rangeHigh": 708.11,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MMM",
+      "rangeLow": 141.2,
+      "rangeHigh": 193.95,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MNST",
+      "rangeLow": 35.66,
+      "rangeHigh": 49.97,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MO",
+      "rangeLow": 54.72,
+      "rangeHigh": 79.28,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MPLX",
+      "rangeLow": 52.22,
+      "rangeHigh": 60.51,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MPWR",
+      "rangeLow": 906.36,
+      "rangeHigh": 1689.89,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MRSH",
+      "rangeLow": 157.32,
+      "rangeHigh": 218.04,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MSCI",
+      "rangeLow": 511.84,
+      "rangeHigh": 674.3,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MSI",
+      "rangeLow": 377.04,
+      "rangeHigh": 568.7,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MT",
+      "rangeLow": 45.49,
+      "rangeHigh": 78.74,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MTB",
+      "rangeLow": 184.28,
+      "rangeHigh": 254.09,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 3
+    },
+    {
+      "symbol": "MTD",
+      "rangeLow": 1025.53,
+      "rangeHigh": 1762.28,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "MTSI",
+      "rangeLow": 167.66,
+      "rangeHigh": 409.68,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NBIX",
+      "rangeLow": 123.1,
+      "rangeHigh": 185.5,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NDAQ",
+      "rangeLow": 76.85,
+      "rangeHigh": 116.02,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NDSN",
+      "rangeLow": 240.43,
+      "rangeHigh": 338.59,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NI",
+      "rangeLow": 39.0,
+      "rangeHigh": 49.08,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NOK",
+      "rangeLow": 6.29,
+      "rangeHigh": 16.85,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "NRG",
+      "rangeLow": 80.55,
+      "rangeHigh": 184.03,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 3,
+      "forming": 3
+    },
+    {
+      "symbol": "NSC",
+      "rangeLow": 278.19,
+      "rangeHigh": 352.98,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NSRGY",
+      "rangeLow": 89.72,
+      "rangeHigh": 109.04,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NTAP",
+      "rangeLow": 94.11,
+      "rangeHigh": 239.18,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NTDOY",
+      "rangeLow": 10.19,
+      "rangeHigh": 17.15,
+      "sessions": 251,
+      "display": "unavailable",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NTES",
+      "rangeLow": 99.85,
+      "rangeHigh": 147.56,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "NTNX",
+      "rangeLow": 34.41,
+      "rangeHigh": 74.63,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NTR",
+      "rangeLow": 58.99,
+      "rangeHigh": 83.94,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NTRA",
+      "rangeLow": 182.65,
+      "rangeHigh": 436.0,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NTRS",
+      "rangeLow": 134.87,
+      "rangeHigh": 191.47,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NVS",
+      "rangeLow": 137.16,
+      "rangeHigh": 168.62,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "NVT",
+      "rangeLow": 98.38,
+      "rangeHigh": 184.34,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ODFL",
+      "rangeLow": 156.8,
+      "rangeHigh": 248.73,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "OKE",
+      "rangeLow": 70.72,
+      "rangeHigh": 97.51,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "OMC",
+      "rangeLow": 67.27,
+      "rangeHigh": 94.92,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ONC",
+      "rangeLow": 260.27,
+      "rangeHigh": 452.62,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ORLY",
+      "rangeLow": 82.73,
+      "rangeHigh": 101.37,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "OTIS",
+      "rangeLow": 64.05,
+      "rangeHigh": 93.62,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "P",
+      "rangeLow": 56.99,
+      "rangeHigh": 156.97,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PAYX",
+      "rangeLow": 85.57,
+      "rangeHigh": 127.34,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PBA",
+      "rangeLow": 36.52,
+      "rangeHigh": 52.54,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PBR",
+      "rangeLow": 11.54,
+      "rangeHigh": 26.16,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PCAR",
+      "rangeLow": 101.91,
+      "rangeHigh": 138.21,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "PCG",
+      "rangeLow": 11.95,
+      "rangeHigh": 19.11,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PDD",
+      "rangeLow": 73.3,
+      "rangeHigh": 122.66,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PEG",
+      "rangeLow": 66.56,
+      "rangeHigh": 86.95,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PEP",
+      "rangeLow": 123.73,
+      "rangeHigh": 170.49,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PFG",
+      "rangeLow": 85.07,
+      "rangeHigh": 118.51,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PFGC",
+      "rangeLow": 81.03,
+      "rangeHigh": 116.65,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PG",
+      "rangeLow": 138.04,
+      "rangeHigh": 177.08,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PH",
+      "rangeLow": 823.3,
+      "rangeHigh": 1073.87,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PHM",
+      "rangeLow": 109.35,
+      "rangeHigh": 142.56,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "PKG",
+      "rangeLow": 202.73,
+      "rangeHigh": 259.17,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PM",
+      "rangeLow": 153.25,
+      "rangeHigh": 211.28,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PPG",
+      "rangeLow": 97.22,
+      "rangeHigh": 131.56,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PPL",
+      "rangeLow": 31.97,
+      "rangeHigh": 39.81,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 3
+    },
+    {
+      "symbol": "PRU",
+      "rangeLow": 92.0,
+      "rangeHigh": 126.63,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "PTC",
+      "rangeLow": 112.33,
+      "rangeHigh": 196.94,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "Q",
+      "rangeLow": 81.65,
+      "rangeHigh": 175.64,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "QSR",
+      "rangeLow": 66.14,
+      "rangeHigh": 81.67,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RACE",
+      "rangeLow": 314.63,
+      "rangeHigh": 436.54,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RBRK",
+      "rangeLow": 43.81,
+      "rangeHigh": 142.82,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RCI",
+      "rangeLow": 29.78,
+      "rangeHigh": 40.97,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RELX",
+      "rangeLow": 27.73,
+      "rangeHigh": 43.24,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "REPYY",
+      "rangeLow": 18.16,
+      "rangeHigh": 35.73,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RF",
+      "rangeLow": 23.35,
+      "rangeHigh": 32.4,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 3
+    },
+    {
+      "symbol": "RGLD",
+      "rangeLow": 187.36,
+      "rangeHigh": 304.29,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RHHBY",
+      "rangeLow": 47.39,
+      "rangeHigh": 61.32,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RIO",
+      "rangeLow": 72.73,
+      "rangeHigh": 112.04,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "RIVN",
+      "rangeLow": 10.33,
+      "rangeHigh": 20.9,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Avoid",
+      "confirmed": 3,
+      "forming": 3
+    },
+    {
+      "symbol": "RJF",
+      "rangeLow": 140.89,
+      "rangeHigh": 181.18,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RKT",
+      "rangeLow": 10.53,
+      "rangeHigh": 23.44,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RL",
+      "rangeLow": 320.69,
+      "rangeHigh": 414.25,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RMD",
+      "rangeLow": 182.82,
+      "rangeHigh": 275.96,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ROIV",
+      "rangeLow": 21.14,
+      "rangeHigh": 47.19,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ROK",
+      "rangeLow": 348.51,
+      "rangeHigh": 495.08,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ROL",
+      "rangeLow": 29.69,
+      "rangeHigh": 65.6,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "ROP",
+      "rangeLow": 315.53,
+      "rangeHigh": 492.57,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RPRX",
+      "rangeLow": 38.64,
+      "rangeHigh": 72.76,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RS",
+      "rangeLow": 288.87,
+      "rangeHigh": 448.08,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RSG",
+      "rangeLow": 197.73,
+      "rangeHigh": 255.56,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RVMD",
+      "rangeLow": 78.33,
+      "rangeHigh": 221.15,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Avoid",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RVTY",
+      "rangeLow": 82.26,
+      "rangeHigh": 165.78,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RY",
+      "rangeLow": 157.85,
+      "rangeHigh": 217.87,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RYAAY",
+      "rangeLow": 51.33,
+      "rangeHigh": 73.82,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "RYCEY",
+      "rangeLow": 14.57,
+      "rangeHigh": 21.12,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SAFRY",
+      "rangeLow": 75.76,
+      "rangeHigh": 104.53,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SAN",
+      "rangeLow": 10.53,
+      "rangeHigh": 15.05,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "SBAC",
+      "rangeLow": 158.02,
+      "rangeHigh": 223.75,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SBGSY",
+      "rangeLow": 47.45,
+      "rangeHigh": 71.54,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Buy",
+      "confirmed": 3,
+      "forming": 3
+    },
+    {
+      "symbol": "SCCO",
+      "rangeLow": 133.0,
+      "rangeHigh": 217.3957,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "SHEL",
+      "rangeLow": 70.31,
+      "rangeHigh": 108.69,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SHW",
+      "rangeLow": 293.0,
+      "rangeHigh": 372.6,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SKHY",
+      "rangeLow": 103.57,
+      "rangeHigh": 198.63,
+      "sessions": 119,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": null,
+      "forming": null
+    },
+    {
+      "symbol": "SKYD",
+      "rangeLow": 6.2,
+      "rangeHigh": 13.59,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "SLF",
+      "rangeLow": 61.37,
+      "rangeHigh": 84.07,
+      "sessions": 251,
+      "display": "unavailable",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SMERY",
+      "rangeLow": 7.8256000000000006,
+      "rangeHigh": 44.339,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "SMMT",
+      "rangeLow": 9.95,
+      "rangeHigh": 29.05,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Avoid",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SMR",
+      "rangeLow": 2.65,
+      "rangeHigh": 20.64,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Avoid",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "SN",
+      "rangeLow": 97.62,
+      "rangeHigh": 264.23,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SNA",
+      "rangeLow": 334.25,
+      "rangeHigh": 419.31,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "SNDK",
+      "rangeLow": 29.6725,
+      "rangeHigh": 291.875,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "SNX",
+      "rangeLow": 146.29,
+      "rangeHigh": 290.14,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SNY",
+      "rangeLow": 39.12,
+      "rangeHigh": 54.65,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SONY",
+      "rangeLow": 19.32,
+      "rangeHigh": 28.49,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SPCX",
+      "rangeLow": 108.27,
+      "rangeHigh": 201.8,
+      "sessions": 136,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": null,
+      "forming": null
+    },
+    {
+      "symbol": "SSNC",
+      "rangeLow": 62.05,
+      "rangeHigh": 89.62,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "STE",
+      "rangeLow": 199.4,
+      "rangeHigh": 268.65,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "STM",
+      "rangeLow": 25.94,
+      "rangeHigh": 79.91,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "STT",
+      "rangeLow": 120.22,
+      "rangeHigh": 194.26,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "STZ",
+      "rangeLow": 112.77,
+      "rangeHigh": 166.68,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SU",
+      "rangeLow": 43.11,
+      "rangeHigh": 79.48,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SUNB",
+      "rangeLow": 63.09,
+      "rangeHigh": 86.06,
+      "sessions": 208,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": null,
+      "forming": null
+    },
+    {
+      "symbol": "SW",
+      "rangeLow": 35.62,
+      "rangeHigh": 51.84,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "SWKS",
+      "rangeLow": 52.5,
+      "rangeHigh": 91.45,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "SYF",
+      "rangeLow": 59.35,
+      "rangeHigh": 88.47,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 2,
+      "forming": 4
+    },
+    {
+      "symbol": "SYY",
+      "rangeLow": 69.3,
+      "rangeHigh": 91.16,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TAK",
+      "rangeLow": 15.03,
+      "rangeHigh": 23.12,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TCEHY",
+      "rangeLow": 42.5,
+      "rangeHigh": 82.4,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "TCOM",
+      "rangeLow": 37.96,
+      "rangeHigh": 78.96,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 3,
+      "forming": 3
+    },
+    {
+      "symbol": "TD",
+      "rangeLow": 91.37,
+      "rangeHigh": 128.2,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TDG",
+      "rangeLow": 1076.01,
+      "rangeHigh": 1450.0,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TDY",
+      "rangeLow": 510.73,
+      "rangeHigh": 691.3,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TECK",
+      "rangeLow": 45.36,
+      "rangeHigh": 71.97,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "TEL",
+      "rangeLow": 195.84,
+      "rangeHigh": 247.66,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TEVA",
+      "rangeLow": 28.35,
+      "rangeHigh": 44.5,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TFC",
+      "rangeLow": 40.27,
+      "rangeHigh": 55.81,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 4
+    },
+    {
+      "symbol": "THC",
+      "rangeLow": 161.37,
+      "rangeHigh": 311.39,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TLN",
+      "rangeLow": 282.15,
+      "rangeHigh": 439.32,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TM",
+      "rangeLow": 166.5,
+      "rangeHigh": 248.29,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TOST",
+      "rangeLow": 22.33,
+      "rangeHigh": 36.97,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TPL",
+      "rangeLow": 251.4,
+      "rangeHigh": 539.79,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "TPR",
+      "rangeLow": 110.37,
+      "rangeHigh": 164.78,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TRGP",
+      "rangeLow": 174.55,
+      "rangeHigh": 316.52,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TRI",
+      "rangeLow": 76.55,
+      "rangeHigh": 133.22,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TROW",
+      "rangeLow": 86.19,
+      "rangeHigh": 121.68,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "TRP",
+      "rangeLow": 53.1,
+      "rangeHigh": 70.91,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TSCO",
+      "rangeLow": 29.14,
+      "rangeHigh": 55.73,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TSN",
+      "rangeLow": 50.47,
+      "rangeHigh": 68.75,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TT",
+      "rangeLow": 376.43,
+      "rangeHigh": 503.46,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 2,
+      "forming": 3
+    },
+    {
+      "symbol": "TTE",
+      "rangeLow": 62.74,
+      "rangeHigh": 95.33,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "TW",
+      "rangeLow": 91.5,
+      "rangeHigh": 132.74,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "UBS",
+      "rangeLow": 36.41,
+      "rangeHigh": 55.72,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "UI",
+      "rangeLow": 514.2,
+      "rangeHigh": 1084.5,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "UL",
+      "rangeLow": 55.05,
+      "rangeHigh": 74.59,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ULTA",
+      "rangeLow": 450.75,
+      "rangeHigh": 706.82,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "UMC",
+      "rangeLow": 7.77,
+      "rangeHigh": 28.01,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 2
+    },
+    {
+      "symbol": "URI",
+      "rangeLow": 710.47,
+      "rangeHigh": 1198.6801,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "USFD",
+      "rangeLow": 74.64,
+      "rangeHigh": 114.16,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "UTHR",
+      "rangeLow": 464.93,
+      "rangeHigh": 608.49,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VALE",
+      "rangeLow": 9.37,
+      "rangeHigh": 17.82,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 4,
+      "forming": 4
+    },
+    {
+      "symbol": "VEEV",
+      "rangeLow": 151.43,
+      "rangeHigh": 323.04,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VG",
+      "rangeLow": 6.82,
+      "rangeHigh": 17.53,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VICI",
+      "rangeLow": 22.53,
+      "rangeHigh": 30.36,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 2,
+      "forming": 3
+    },
+    {
+      "symbol": "VIK",
+      "rangeLow": 67.8,
+      "rangeHigh": 108.26,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VLTO",
+      "rangeLow": 82.23,
+      "rangeHigh": 120.33,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VMC",
+      "rangeLow": 240.83,
+      "rangeHigh": 330.37,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VMRK",
+      "rangeLow": 57.98,
+      "rangeHigh": 70.15,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VRSK",
+      "rangeLow": 156.84,
+      "rangeHigh": 224.87,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VRSN",
+      "rangeLow": 211.49,
+      "rangeHigh": 342.37,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VTR",
+      "rangeLow": 74.9,
+      "rangeHigh": 100.53,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VTRS",
+      "rangeLow": 12.32,
+      "rangeHigh": 21.06,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "VWDRY",
+      "rangeLow": 7.25,
+      "rangeHigh": 11.27,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Buy",
+      "confirmed": 2,
+      "forming": 2
+    },
+    {
+      "symbol": "VYLR",
+      "rangeLow": 66.61,
+      "rangeHigh": 76.94,
+      "sessions": 60,
+      "display": "analyst-band",
+      "entry": "Review",
+      "confirmed": null,
+      "forming": null
+    },
+    {
+      "symbol": "WAB",
+      "rangeLow": 213.45,
+      "rangeHigh": 305.79,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "WAT",
+      "rangeLow": 283.32,
+      "rangeHigh": 487.0,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "WCN",
+      "rangeLow": 149.02,
+      "rangeHigh": 197.3,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "WEC",
+      "rangeLow": 100.78,
+      "rangeHigh": 119.33,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "WIT",
+      "rangeLow": 1.61,
+      "rangeHigh": 3.03,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "WMG",
+      "rangeLow": 23.65,
+      "rangeHigh": 34.72,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "WPM",
+      "rangeLow": 103.45,
+      "rangeHigh": 165.72,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "WRB",
+      "rangeLow": 63.54,
+      "rangeHigh": 79.34,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "WSM",
+      "rangeLow": 168.64,
+      "rangeHigh": 270.08,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 1,
+      "forming": 3
+    },
+    {
+      "symbol": "WST",
+      "rangeLow": 230.95,
+      "rangeHigh": 417.8,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "WTW",
+      "rangeLow": 242.12,
+      "rangeHigh": 360.07,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "WWD",
+      "rangeLow": 302.32,
+      "rangeHigh": 436.44,
+      "sessions": 251,
+      "display": "analyst-band",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "XEL",
+      "rangeLow": 69.39,
+      "rangeHigh": 83.91,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Review",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "XIACY",
+      "rangeLow": 13.83,
+      "rangeHigh": 26.22,
+      "sessions": 251,
+      "display": "unavailable",
+      "entry": "Review",
+      "confirmed": 3,
+      "forming": 3
+    },
+    {
+      "symbol": "XPO",
+      "rangeLow": 135.91,
+      "rangeHigh": 228.37,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "XYL",
+      "rangeLow": 88.23,
+      "rangeHigh": 146.13,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 3,
+      "forming": 3
+    },
+    {
+      "symbol": "ZBH",
+      "rangeLow": 79.58,
+      "rangeHigh": 110.43,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Buy",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ZM",
+      "rangeLow": 72.72,
+      "rangeHigh": 111.88,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Watch",
+      "confirmed": 1,
+      "forming": 1
+    },
+    {
+      "symbol": "ZTS",
+      "rangeLow": 69.1,
+      "rangeHigh": 131.1,
+      "sessions": 251,
+      "display": "atlas",
+      "entry": "Wait",
+      "confirmed": 2,
+      "forming": 2
+    }
+  ]
+}

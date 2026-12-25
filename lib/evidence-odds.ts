@@ -1,3 +1,4 @@
+import { closingWindow } from "./price-reference.ts";
 import type { Research } from "./types";
 import {
   EVIDENCE_TABLE,
@@ -11,6 +12,8 @@ export type EvidenceOdds = {
   trend: "up" | "down";
   /** Percent below the highest close of the past year. */
   offHigh: number;
+  windowSessions: number;
+  average200: number;
   cell: EvidenceCell;
   /** A narrower state that also applies, when it changes the picture. */
   modifier: { label: string; cell: EvidenceCell } | null;
@@ -47,15 +50,17 @@ export function businessState(b: Numbers): BusinessState | null {
 export function evidenceOdds(r: Research, b: Numbers): EvidenceOdds | null {
   if (r.company.assetType !== "stock") return null;
   const business = businessState(b);
-  const closes = [...r.history]
+  const bars = [...r.history]
     .filter((x) => num(x.close) && x.close > 0)
-    .sort((a, c) => a.time.localeCompare(c.time))
-    .map((x) => x.close);
+    .sort((a, c) => a.time.localeCompare(c.time));
+  const closes = bars.map((x) => x.close);
   if (!business || closes.length < 200) return null;
   const last = closes.at(-1)!;
   const average = closes.slice(-200).reduce((a, x) => a + x, 0) / 200;
   const trend = last > average ? "up" : "down";
-  const offHigh = (1 - last / Math.max(...closes.slice(-252))) * 100;
+  const year = closingWindow(bars);
+  if (!year.length) return null;
+  const offHigh = (1 - last / Math.max(...year.map((b) => b.close))) * 100;
   const cell = EVIDENCE_TABLE[`${business}:${trend}`],
     all = EVIDENCE_TABLE.all;
   if (!cell || !all) return null;
@@ -85,6 +90,8 @@ export function evidenceOdds(r: Research, b: Numbers): EvidenceOdds | null {
     business,
     trend,
     offHigh,
+    windowSessions: year.length,
+    average200: average,
     cell,
     modifier,
     all,

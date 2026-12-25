@@ -38,6 +38,11 @@ if(!main.includes('valuationDisplay:')){
  modules.set('main.ts',main);
 }
 if(!main.includes('primaryMethod:m.primaryMethod')){main=main.replace('reasons:m.reasons,assumptions:', 'primaryMethod:m.primaryMethod,reasons:m.reasons,assumptions:');modules.set('main.ts',main);}
+if(!main.includes('closeMultiples:')){
+ main=main.replace('valuationDisplay: () =>', 'closeMultiples: () => load("lib/price-reference.ts").settledEarningsRatios(r),\n        valuationDisplay: () =>');
+ assert(main.includes('closeMultiples:'));
+ modules.set('main.ts',main);
+}
 const next=original.slice(0,starts[0].index)+[...modules].map(([id,body])=>JSON.stringify(id)+':function(module,exports,load){\n'+body+'\n}').join(',\n')+original.slice(end);
 vm.runInNewContext(next);
 if(process.argv.includes('--write'))fs.writeFileSync(dest,next);else assert.equal(next,original,'Native bundle not synchronized');
