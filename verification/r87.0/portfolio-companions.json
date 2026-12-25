@@ -1,0 +1,21 @@
+{
+  "day": "2026-12-24",
+  "provider": "Archived EODHD daily OHLC and split records",
+  "instruments": 19,
+  "etfs": 16,
+  "cryptoPairs": 3,
+  "priceHistories": 19,
+  "barsChecked": 29692,
+  "splitEvents": 6,
+  "paceReadings": 19,
+  "availableETF": 16,
+  "availableCrypto": 3,
+  "researchOverviews": 19,
+  "portfolioLedgerLinks": 19,
+  "commonPortfolioChartPoints": 60,
+  "iosEmbeddedCalculations": 19,
+  "iosPortfolioChartPoints": 60,
+  "passed": true,
+  "scope": "Price normalization, split adjustment, route round trip, 50/200-session averages, Wilder RSI, Fibonacci levels, closing drawdown, Pace policy and freshness, USD quote handling, portfolio calculations, server-rendered Research overview, portfolio ledger and day summary.",
+  "limits": "Actual archived daily prices. Simulated quote clocks, company metadata, lot quantities and costs. iOS uses the bundled JavaScript engine under Node. No account totals, live feed, ETF constituent look-through, corporate valuation, device or trade performance checks."
+}

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { useProduct } from "./Session";
 import type { Evidence } from "@/lib/report";
@@ -11,6 +11,7 @@ type Answer = {
   insights?: string[];
   move?: { delta: number; currency: string };
   recordsOnly?: boolean;
+  recordNotice?: string;
   paceNote?: string;
   calculation?: string;
   publicNewsSearch?: { status: string; days: number; observations: number };
@@ -34,18 +35,38 @@ function readableLabel(label: string) {
     ...parts.filter((v) => !/^\d{4}-\d{2}-\d{2}$/.test(v) && v !== "instant"),
   ].join(" · ");
 }
-export default function AskAurynQuestion({
-  symbol,
-  allowWeb = false,
-  initialQuestion = "",
-  screen = "Research",
-}: {
+type QuestionProps = {
   symbol: string;
   allowWeb?: boolean;
   initialQuestion?: string;
   screen?: string;
-}) {
+};
+export default function AskAurynQuestion(props: QuestionProps) {
+  const { owner } = useProduct();
+  // A sign-out, account switch or company change must not show a previous
+  // session's question or response.
+  return (
+    <QuestionPane
+      key={JSON.stringify([owner, props.symbol, props.initialQuestion])}
+      {...props}
+    />
+  );
+}
+function QuestionPane({
+  symbol,
+  allowWeb = false,
+  initialQuestion = "",
+  screen = "Research",
+}: QuestionProps) {
   const { demo, workspace, owner } = useProduct();
+  const pending = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      pending.current?.abort();
+      pending.current = null;
+    },
+    [],
+  );
   const [question, setQuestion] = useState(initialQuestion),
     [busy, setBusy] = useState(false),
     [answer, setAnswer] = useState<Answer | null>(null),
@@ -92,8 +113,8 @@ export default function AskAurynQuestion({
       </button>
       {includeWeb && (
         <small>
-          Only {symbol} goes to the data provider for headlines and SEC filing
-          records.
+          Only {symbol} goes to market data sources for headlines and filing
+          records. Available SEC filing excerpts are checked too.
         </small>
       )}
     </div>
@@ -129,24 +150,32 @@ export default function AskAurynQuestion({
               ? "What can we tell from the options data?"
               : "How well does operating cash flow support earnings?";
   async function submit(q: string, history: string[]) {
-    if (busy || demo) return;
+    if (pending.current || busy || demo) return;
+    const controller = new AbortController();
+    pending.current = controller;
     setBusy(true);
     setError("");
     setReveal(false);
     try {
-      const result = await api<Answer>(`ask/${encodeURIComponent(symbol)}`, {
-        question:
-          q.trim().toUpperCase() === symbol
-            ? "What is the investment case for " + symbol + "?"
-            : !history.length &&
-                /^(explain( this)?|why|what does this mean|what about this)[?!.]*$/i.test(
-                  q.trim(),
-                )
-              ? context
-              : q,
-        ...(history.length ? { previous: history } : {}),
-        ...(includeWeb && canCheck ? { webResearch: true } : {}),
-      });
+      const result = await api<Answer>(
+        `ask/${encodeURIComponent(symbol)}`,
+        {
+          question:
+            q.trim().toUpperCase() === symbol
+              ? "What is the investment case for " + symbol + "?"
+              : !history.length &&
+                  /^(explain( this)?|why|what does this mean|what about this)[?!.]*$/i.test(
+                    q.trim(),
+                  )
+                ? context
+                : q,
+          ...(history.length ? { previous: history } : {}),
+          ...(includeWeb && canCheck ? { webResearch: true } : {}),
+        },
+        controller.signal,
+        owner || undefined,
+      );
+      if (controller.signal.aborted || pending.current !== controller) return;
       if (
         result.webResearch &&
         (!includeWeb ||
@@ -162,11 +191,15 @@ export default function AskAurynQuestion({
       setFollow("");
       setAnswer(result);
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Question could not be answered.",
-      );
+      if (!controller.signal.aborted && pending.current === controller)
+        setError(
+          e instanceof Error ? e.message : "Question could not be answered.",
+        );
     } finally {
-      setBusy(false);
+      if (pending.current === controller) {
+        pending.current = null;
+        setBusy(false);
+      }
     }
   }
   return (
@@ -246,7 +279,22 @@ export default function AskAurynQuestion({
       </form>
       {demo && <p>AI questions are disabled in this design preview.</p>}
       {busy && (
-        <p role="status">Reviewing the available evidence for {symbol}…</p>
+        <div className={styles.busyRow}>
+          <p role="status">Reviewing available evidence for {symbol}…</p>
+          <button
+            type="button"
+            onClick={() => {
+              pending.current?.abort();
+              pending.current = null;
+              setBusy(false);
+              setError(
+                "Question canceled. If AI had already started, the attempt may count toward your allowance.",
+              );
+            }}
+          >
+            Cancel
+          </button>
+        </div>
       )}
       {error && <p role="alert">{error}</p>}
       {answer && (
@@ -319,20 +367,24 @@ export default function AskAurynQuestion({
             <div role="status">
               <strong>What the records show</strong>
               <p>
-                {answer.paceNote ||
-                (!answer.calculation && answer.insights?.length)
-                  ? "Figures calculated by AURYN. AI commentary couldn’t be verified."
-                  : answer.calculation
-                    ? answer.calculation +
-                      " Calculated from the reported figures. AI commentary unavailable."
-                    : answer.limitations[0]?.startsWith(
-                          "The latest quarter lacks",
-                        )
-                      ? answer.limitations[0]
-                      : "I couldn’t verify an AI answer for " +
-                        symbol +
-                        ". Check the available records or ask about one metric."}
+                {answer.recordNotice ??
+                  (answer.paceNote ||
+                  (!answer.calculation && answer.insights?.length)
+                    ? "Figures calculated by AURYN. AI commentary couldn’t be verified."
+                    : answer.calculation
+                      ? answer.calculation +
+                        " Calculated from the reported figures. AI commentary unavailable."
+                      : answer.limitations[0]?.startsWith(
+                            "The latest quarter lacks",
+                          )
+                        ? answer.limitations[0]
+                        : "I couldn’t verify an AI answer for " +
+                          symbol +
+                          ". Check the available records or ask about one metric.")}
               </p>
+              {answer.recordNotice && answer.calculation && (
+                <p className={styles.metric}>{answer.calculation}</p>
+              )}
             </div>
           )}
           {answer.publicNewsSearch && (
@@ -465,16 +517,24 @@ export default function AskAurynQuestion({
                   <span>{item.passage} ↗</span>
                 </a>
               ))}
+              {web.excerpts && web.excerpts !== "available" && (
+                <small>
+                  Direct SEC filing excerpts were unavailable. Only filing
+                  metadata was included.
+                </small>
+              )}
               {!!web.items.length && (
                 <small>
-                  Headlines and filing records only. Open a source for the full
-                  text.
+                  Headlines, filing records and labeled excerpts. Open the
+                  original source for the full text.
                 </small>
               )}
             </section>
           )}
           {!!sources.length && (
-            <details>
+            <details
+              open={answer.recordsOnly && !web?.items.length ? true : undefined}
+            >
               <summary>Sources ({sources.length})</summary>
               <dl className={styles.facts}>
                 {sources.map((f) => (

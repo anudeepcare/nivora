@@ -1,0 +1,13 @@
+{
+  "checkedDate": "2026-12-25",
+  "scope": "Read-only connected positive, noncash holdings; ticker set comparison only",
+  "queriedHoldingRows": 86,
+  "equityHoldingRows": 70,
+  "etfHoldingRows": 16,
+  "distinctEquities": 64,
+  "distinctETFs": 16,
+  "equitiesInArchivedResearch": 64,
+  "etfsInArchivedPriceSet": 16,
+  "additionalArchivedCompanies": 600,
+  "qualifications": "Connected query returned no more rows. Not proof of live ownership, valuation accuracy or coverage of unconnected accounts; quote histories are archived December 24 data. No holding amounts, account IDs or attributable symbol list included."
+}

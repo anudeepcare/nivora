@@ -514,6 +514,8 @@ test("actual Ask route enforces selected topics before acquisition and carries d
         cursor < states.length ? states[cursor++] : initial,
         () => {},
       ],
+      useRef: (value) => ({ current: value }),
+      useEffect: () => {},
       useProduct: () => ({ demo: false }),
       api: async () => {},
       styles: new Proxy({}, { get: (_, k) => String(k) }),

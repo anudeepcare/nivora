@@ -1,0 +1,20 @@
+{
+  "day": "2026-12-24",
+  "passed": true,
+  "companies": 64,
+  "etfs": 16,
+  "cryptoPairs": 3,
+  "distinctInstruments": 83,
+  "simulatedLots": 166,
+  "pricedHoldings": 83,
+  "dailyChangesChecked": 83,
+  "groupedHoldings": 83,
+  "desktopResearchLinks": 83,
+  "phoneResearchLinks": 83,
+  "missingQuoteCases": 3,
+  "repricedCommonDates": 224,
+  "iosAndWebMatchedDates": 129,
+  "iosAndWebMatchedContributions": 83,
+  "scope": "All portfolio instruments in one mixed-asset basket. Market value, daily move, allocation weights, combined and individual P/L, grouped weighted costs, date alignment, missing-quote handling, rendered desktop and phone holdings markup, six-month charts and holding contributions.",
+  "limits": "Archived EODHD prices and company metadata. Simulated lot quantities and costs, ETF and crypto labels and quote clocks. The iOS calculation bundle ran under Node. No live account balances or device interaction."
+}

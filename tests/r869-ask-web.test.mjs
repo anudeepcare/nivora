@@ -273,7 +273,7 @@ test("the web control defaults off and licensed readers get linked records even 
     const exports = {};
     let i = 0;
     const imports = {
-      react: { useState: (x) => [++i === 3 ? answer : x, () => {}] },
+      react: { useState: (x) => [++i === 3 ? answer : x, () => {}], useRef: (value) => ({ current: value }), useEffect: () => {} },
       "./Session": { useProduct: () => ({ demo: false, owner: "u" }) },
       "./AskAurynQuestion.module.css": { default: {} },
     };

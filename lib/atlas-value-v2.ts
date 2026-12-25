@@ -2433,6 +2433,37 @@ function computeAtlasV2(r: Research) {
   }
   const includesCash = methods.some((m) => m.name === "Cash-flow proxy");
   const includesEarnings = methods.some((m) => m.name === "Earnings model");
+  if (includesCash) {
+    // Under U.S. GAAP operating cash flow is after cash interest, but cash
+    // after capex is not full free cash flow to equity: net borrowing is
+    // absent. Do not add/subtract a change in book debt as if it were cash.
+    const cashMethod = methods.find((m) => m.name === "Cash-flow proxy")!;
+    cashMethod.inputs +=
+      " Cash after reported capex is a proxy for cash available to equity, assuming zero net borrowing. Debt issuance, repayment and refinancing are not forecast.";
+  }
+  if (
+    methods.length &&
+    coverage.family === "operating-company" &&
+    finite(p.operatingIncome) &&
+    p.operatingIncome <= 0 &&
+    positive(p.netIncome)
+  ) {
+    basisRisk = true;
+    reasons.unshift(
+      "Reported net income is positive but operating income is not. Reconcile non-operating income, tax and financing effects before treating earnings or cash generation as recurring.",
+    );
+  }
+  if (
+    includesCash &&
+    positive(p.interestExpense) &&
+    finite(p.operatingIncome) &&
+    p.operatingIncome / p.interestExpense < 3
+  ) {
+    basisRisk = true;
+    reasons.unshift(
+      "Operating income covers reported interest expense less than 3×. The cash-flow proxy omits net borrowing and debt maturities; financing assumptions need review before relying on valuation for entry.",
+    );
+  }
   // Only dated history can support a price-implied narrative. It never
   // selects the method, changes a multiple or qualifies an entry.
   const newer =

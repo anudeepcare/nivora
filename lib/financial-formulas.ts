@@ -27,13 +27,17 @@ export function ratio(
   b: number | null | undefined,
   scale = 1,
 ) {
-  return a != null &&
-    b != null &&
-    Number.isFinite(a) &&
-    Number.isFinite(b) &&
-    b > 0
-    ? (a / b) * scale
-    : null;
+  if (
+    a == null ||
+    b == null ||
+    !Number.isFinite(a) ||
+    !Number.isFinite(b) ||
+    !Number.isFinite(scale) ||
+    b <= 0
+  )
+    return null;
+  const value = (a / b) * scale;
+  return Number.isFinite(value) ? value : null;
 }
 export function withFinancialRatios(p: FinancialPeriod): FinancialPeriod {
   return {

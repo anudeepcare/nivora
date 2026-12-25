@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.1.0-rc.2";
+export const APP_VERSION = "1.1.0-rc.3";
 export type Release = {
   version: string;
   date: string;
@@ -11,21 +11,21 @@ export const releases: Release[] = [
     version: APP_VERSION,
     date: "2026-12-25",
     status: "candidate",
-    title: "From a daily alert to the full picture",
+    title: "Better evidence, clearer research",
     groups: {
-      "R86.9 · Sources and assumptions": [
+      "R87.0 · Research and portfolio": [
+        "Tax scenarios estimate a hypothetical stock-lot gain or loss from your entered adjusted basis, price, fees and dates. They do not determine tax liability.",
+        "Heatmap breadth uses the latest dated observation per asset group. Older-session and undated changes are not counted.",
         "Ask AURYN can check recent company headlines and SEC filing records for one question. Open the dated links to review the sources.",
         "Review statement differences in Financials. See how dividend payments, the timing of cash flow and forward sales affect Atlas.",
       ],
       "Research and accounts": [
-        "Monthly plans combine fractional lots before rounding. Switching accounts clears prior results and separates saved comparisons.",
         "Compare the operating model with a dated price and test how corporate cash taxes affect the estimate.",
       ],
       "Today & alerts": [
         "Find alerts and reviews on Today. Open a saved note or mark an alert as read for up to three highlighted companies.",
       ],
       "Search & research": [
-        "Exact ticker matches appear first. Reopen search to revisit companies from this session.",
         "Check the 52-week closing range above the research tabs. Expand it to see more context for the price.",
       ],
       Portfolio: [

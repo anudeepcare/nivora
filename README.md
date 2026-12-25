@@ -1,14 +1,14 @@
-# AURYN Web and PWA · R86.9
+# AURYN Web and PWA · R87.0
 
-Private source for local review, 25 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261225-hotfix9-r86-9`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
+Private source for local review, 25 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261225-r87-0`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
 
-## R86.9
+## R87.0
 
-Read the [current changes and checks](verification/r86.9/README.md). Use this API alongside iOS build 57.
+Read the [consolidated verification report](verification/r87.0/README.md) and [production deployment instructions](R87.0-DEPLOYMENT.md). Use the matching API with iOS build 58. Historical reports (including R86.9) apply to their original snapshots only.
 
 ## Private build
 
-Open the [R86.3 connected-provider audit](verification/r86.3/README.md). R86.3 screenshots are in `verification/r86.3/screens`. Older review folders may reference historical screenshots omitted from the compact ZIP. Verify the extracted files before installing packages with `shasum -a 256 -c R86.9-SHA256.txt` on macOS or `sha256sum -c R86.9-SHA256.txt` on Linux.
+Open the [R86.3 connected-provider audit](verification/r86.3/README.md). R86.3 screenshots are in `verification/r86.3/screens`. Older review folders may reference historical screenshots omitted from the compact ZIP. Verify the extracted files before installing packages with `shasum -a 256 -c R87.0-SHA256.txt` on macOS or `sha256sum -c R87.0-SHA256.txt` on Linux.
 
 ## See the workspace
 
@@ -27,7 +27,7 @@ AURYN_ENABLE_PREVIEW=true npm run dev -- --hostname 127.0.0.1
 
 Open [APP research](http://127.0.0.1:3000/preview/research/APP) to see Pace and the three Atlas estimates. Try [IREN](http://127.0.0.1:3000/preview/research/IREN) to see how the interface handles gaps in the sample. Choose a move such as ±20%, then open Valuation. Both views retain that assumption. Prices and financials in local preview are illustrative. The preview disables account actions and connected feeds.
 
-The [portfolio](http://127.0.0.1:3000/preview/portfolio), [heatmap](http://127.0.0.1:3000/preview/research?view=heatmap) and [public home page](http://127.0.0.1:3000/) use the same local server. Turn preview off for connected use. See [environment setup](ENVIRONMENTS.md) for authentication, server access and account separation. No credentials are packaged.
+The [portfolio](http://127.0.0.1:3000/preview/portfolio) contains **Tax scenarios**, a manual stock lot calculator; the [heatmap](http://127.0.0.1:3000/preview/research?view=heatmap) and [public home page](http://127.0.0.1:3000/) use the same local server. Turn preview off for connected use. See [environment setup](ENVIRONMENTS.md) for authentication, server access and account separation. No credentials are packaged.
 
 ## Local value comparison
 

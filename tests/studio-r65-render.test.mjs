@@ -17,6 +17,7 @@ import * as engine from "../lib/engine.ts";
 import * as depth from "../lib/research-depth.ts";
 import * as pace from "../lib/pace-presentation.ts";
 import * as format from "../lib/format.ts";
+import * as heatmapObservations from "../lib/heatmap-observations.ts";
 import { demoData } from "./fixtures/demo.ts";
 import * as risk from "../lib/price-risk-scenarios.ts";
 const modules = {
@@ -35,6 +36,7 @@ const modules = {
   "@/lib/research-depth": depth,
   "@/lib/pace-presentation": pace,
   "@/lib/format": format,
+  "@/lib/heatmap-observations": heatmapObservations,
   "next/link": {
     __esModule: true,
     default: ({ children, ...props }) =>

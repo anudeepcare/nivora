@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useState, useMemo } from "react";
 import { api } from "@/lib/client";
 import { amount, percent, visibleMove, dateLabel } from "@/lib/format";
+import {
+  alignHeatmapObservations,
+  heatmapBreadth,
+  heatmapDate,
+} from "@/lib/heatmap-observations";
 import type { ScreenRow } from "@/lib/stock-screener";
 import { researchLink } from "@/lib/approved-workspace";
 import { useProduct } from "./Session";
@@ -101,14 +106,19 @@ export default function StudioHeatmap() {
       setBusy(false);
     }
   }
-  const universe: Tile[] = useMemo(() => {
+  const rawUniverse: Tile[] = useMemo(() => {
     if (scope === "market")
       return (result?.results ?? []).map((r) => ({
         symbol: r.ticker,
         move: period === "year" ? r.return1Y : r.changePercent,
         size: size === "cap" ? r.marketCap : 1,
         sector: "Returned market screen",
-        date: r.priceAsOf ? new Date(r.priceAsOf).toISOString() : null,
+        date:
+          r.priceAsOf &&
+          Number.isFinite(r.priceAsOf) &&
+          Number.isFinite(new Date(r.priceAsOf).getTime())
+            ? new Date(r.priceAsOf).toISOString()
+            : null,
       }));
     const quantities = new Map<string, number>();
     if (scope === "portfolio") {
@@ -137,6 +147,10 @@ export default function StudioHeatmap() {
       date: quotes.data[symbol]?.quote?.asOf ?? null,
     }));
   }, [scope, period, size, result, workspace, quotes.data]);
+  const universe = useMemo(
+    () => alignHeatmapObservations(rawUniverse),
+    [rawUniverse],
+  );
   const sectors = [...new Set(universe.map((t) => t.sector))].sort();
   const chosen = sectors.includes(sector) ? sector : "";
   const tiles = chosen ? universe.filter((t) => t.sector === chosen) : universe;
@@ -158,9 +172,7 @@ export default function StudioHeatmap() {
   const observed = valid.filter(
     (t) => t.move != null && Number.isFinite(t.move),
   );
-  const advancing = observed.filter((t) => t.move! > 0).length;
-  const declining = observed.filter((t) => t.move! < 0).length;
-  const unchanged = observed.length - advancing - declining;
+  const datedBreadth = heatmapBreadth(observed);
   return (
     <section className={styles.panel} aria-label="Market heatmap">
       <header>
@@ -175,7 +187,9 @@ export default function StudioHeatmap() {
               <p>
                 Counts cover the visible tiles with measured changes. The table
                 includes missing prices and positions without a usable size.
-                Gray indicates missing changes.
+                Gray indicates missing or older-session changes. Equity and
+                crypto breadth use separate dated observations. Crypto changes
+                may use a rolling period.
               </p>
               <p>
                 Position size uses priced USD holdings and excludes cash. The
@@ -327,13 +341,20 @@ export default function StudioHeatmap() {
       )}
       {scope === "market" && error && <p role="alert">{error}</p>}
       {size === "position" && (
-        <small>Priced USD holdings · Excludes cash</small>
+        <small>
+          Latest available USD prices · Excludes cash · Price dates may differ
+        </small>
       )}
-      {observed.length > 0 && (
+      {datedBreadth.map(({ kind, date, advancing, declining, unchanged }) => (
         <div
+          key={kind + date}
           className={styles.breadth}
-          aria-label="Breadth of returned observations"
+          aria-label={kind + " breadth"}
         >
+          <small>
+            {kind} · {dateLabel(date)}
+            {kind === "Crypto" ? " · rolling change" : ""}
+          </small>
           <div className={styles.breadthNumbers}>
             <span>
               <strong>{advancing}</strong> advancing
@@ -356,7 +377,10 @@ export default function StudioHeatmap() {
                   <i
                     key={String(fill)}
                     style={{
-                      width: (Number(count) / observed.length) * 100 + "%",
+                      width:
+                        (Number(count) / (advancing + declining + unchanged)) *
+                          100 +
+                        "%",
                       background: String(fill),
                     }}
                   />
@@ -364,7 +388,7 @@ export default function StudioHeatmap() {
             )}
           </div>
         </div>
-      )}
+      ))}
       {tiles.length > 0 && (
         <div className={styles.meta}>
           <span>
@@ -375,7 +399,7 @@ export default function StudioHeatmap() {
           </span>
           {observed.length < valid.length && (
             <span>
-              <i style={{ background: color(null) }} /> No change data
+              <i style={{ background: color(null) }} /> No comparable change
             </span>
           )}
         </div>
@@ -398,7 +422,11 @@ export default function StudioHeatmap() {
                       : inspectedTile.sector}
               </span>
               {inspectedTile.date && (
-                <span>{dateLabel(inspectedTile.date)}</span>
+                <span>
+                  {dateLabel(
+                    heatmapDate(inspectedTile.symbol, inspectedTile.date),
+                  )}
+                </span>
               )}
             </>
           ) : (
@@ -580,7 +608,9 @@ export default function StudioHeatmap() {
                             )}
                       </td>
                     )}
-                    <td>{t.date ? dateLabel(t.date) : "—"}</td>
+                    <td>
+                      {t.date ? dateLabel(heatmapDate(t.symbol, t.date)) : "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>

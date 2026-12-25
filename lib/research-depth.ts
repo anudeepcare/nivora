@@ -6,33 +6,68 @@ import {
   compareFinancialPeriods,
 } from "./financial-period-selection.ts";
 const DAY = 86400000;
+const knownQuarterDates = new Set<string>();
+function validDate(value: string | null | undefined): value is string {
+  if (typeof value !== "string") return false;
+  if (knownQuarterDates.has(value)) return true;
+  const valid =
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value;
+  if (valid) {
+    if (knownQuarterDates.size >= 2048) knownQuarterDates.clear();
+    knownQuarterDates.add(value);
+  }
+  return valid;
+}
+
 export function quarterFacts(facts: Fact[], asOf: string): Fact[] {
-  const day = asOf.slice(0, 10),
-    latest = new Map<string, Fact>();
-  const rows = facts
-    .filter(
-      (f) =>
-        f?.start &&
-        f.filed >= f.end &&
-        f.filed <= day &&
-        Number.isFinite(f.value),
-    )
-    .sort((a, b) => compareFinancialFacts(b, a));
-  for (const f of rows)
-    latest.set(
-      [f.metric, f.start, f.end, f.unit, f.currency, f.basis].join("|"),
-      f,
+  const day = asOf.slice(0, 10);
+  if (!validDate(day)) return [];
+  const byWindow = new Map<string, Fact[]>();
+  const key = (f: Fact) =>
+    [f.metric, f.start, f.end, f.unit, f.currency, f.basis].join("|");
+  const rows = facts.filter(
+    (f) =>
+      f &&
+      validDate(f.start) &&
+      validDate(f.end) &&
+      validDate(f.filed) &&
+      f.start <= f.end &&
+      f.filed >= f.end &&
+      f.filed <= day &&
+      Number.isFinite(f.value),
+  );
+  for (const f of rows) {
+    const k = key(f);
+    const list = byWindow.get(k);
+    if (list) list.push(f);
+    else byWindow.set(k, [f]);
+  }
+  for (const list of byWindow.values())
+    list.sort(
+      (a, b) =>
+        b.filed.localeCompare(a.filed) ||
+        // Q1 cumulative and standalone observations can share the exact
+        // window. Prefer the explicit quarterly scope for equal vintages.
+        Number(b.scope === "quarterly") - Number(a.scope === "quarterly") ||
+        compareFinancialFacts(a, b),
     );
-  const known = [...latest.values()],
-    result = known.filter((f) => f.scope === "quarterly");
+  const known = [...byWindow.values()].map((list) => list[0]);
+  const result = known.filter((f) => f.scope === "quarterly");
+  const ambiguous = (f: Fact) =>
+    byWindow
+      .get(key(f))!
+      .some((x) => x.filed === f.filed && x.value !== f.value);
   for (const f of known) {
     if (
       !["ytd", "annual"].includes(f.scope) ||
       !f.start ||
-      ["eps", "shares", "weightedShares"].includes(f.metric)
+      ["eps", "shares", "weightedShares"].includes(f.metric) ||
+      ambiguous(f)
     )
       continue;
-    const previous = known
+    const latestPrevious = known
       .filter(
         (p) =>
           p.metric === f.metric &&
@@ -40,17 +75,32 @@ export function quarterFacts(facts: Fact[], asOf: string): Fact[] {
           p.end < f.end &&
           p.unit === f.unit &&
           p.currency === f.currency &&
-          p.basis === f.basis &&
-          p.filed <= f.filed,
+          p.basis === f.basis,
       )
       .sort((a, b) => a.end.localeCompare(b.end))
       .at(-1);
-    if (!previous || !previous.start) continue;
+    if (!latestPrevious || ambiguous(latestPrevious)) continue;
+    // Only subtract a predecessor already known at this report's release.
+    // A subsequent amendment with a different amount is not comparable to
+    // the old cumulative total. Wait for a coherent revision, rather than
+    // mixing vintages or manufacturing a new quarterly observation.
+    const previous = byWindow
+      .get(key(latestPrevious))!
+      .find((p) => p.filed <= f.filed);
+    if (
+      !previous ||
+      !previous.start ||
+      previous.value !== latestPrevious.value ||
+      ambiguous(previous)
+    )
+      continue;
     const start = new Date(Date.parse(previous.end) + DAY)
         .toISOString()
         .slice(0, 10),
-      duration = (Date.parse(f.end) - Date.parse(start)) / DAY;
+      duration = (Date.parse(f.end) - Date.parse(start)) / DAY,
+      value = f.value - previous.value;
     if (
+      !Number.isFinite(value) ||
       duration < 60 ||
       duration > 110 ||
       result.some(
@@ -68,7 +118,7 @@ export function quarterFacts(facts: Fact[], asOf: string): Fact[] {
       ...f,
       id: `derived:${f.id}:${previous.id}`,
       start,
-      value: f.value - previous.value,
+      value,
       scope: "quarterly",
       accession: `derived:${f.accession}:${previous.accession}`,
       derivedFrom: [f.id, previous.id],
@@ -148,6 +198,12 @@ export function ttmPeriods(facts: Fact[], asOf: string): FinancialPeriod[] {
         withFinancialRatios({
           ...last,
           start: four[0].start,
+          // Earlier quarters can be restated after the fourth report. A
+          // TTM assembled with those amendments was not known until then.
+          filed: four.reduce(
+            (date, row) => (row.filed > date ? row.filed : date),
+            last.filed,
+          ),
           revenue,
           netIncome: sum("netIncome"),
           operatingIncome: op,

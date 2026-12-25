@@ -292,8 +292,11 @@ test("custom question is never sent as public news search", async () => {
   const state = [];
   let index = 0,
     sent;
+  const requestRef = { current: null };
   const hooks = {
     ...React,
+    useRef: () => requestRef,
+    useEffect: () => {},
     useState: (initial) => {
       const i = index++;
       if (!(i in state)) state[i] = initial;
@@ -324,7 +327,8 @@ test("custom question is never sent as public news search", async () => {
   }).default;
   const render = (symbol) => {
     index = 0;
-    return View({ symbol });
+    const element = View({ symbol });
+    return element.type(element.props);
   };
   const find = (node, predicate) => {
     if (!node || typeof node !== "object") return null;

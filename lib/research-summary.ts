@@ -1,8 +1,21 @@
 import type { Research, FinancialPeriod } from "./types";
 import { ratio } from "./financial-formulas.ts";
-/** Resolve the actual denominator date, which can differ from the financial period. */
-function reportedOutstandingShares(r: Research, p?: FinancialPeriod | null) {
-  const day = r.retrievedAt.slice(0, 10);
+const validDay = (day: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+  Number.isFinite(Date.parse(day)) &&
+  new Date(day).toISOString().slice(0, 10) === day;
+
+/** Resolve the actual denominator date, which can differ from the financial period.
+ * Never use an outstanding count published after the valuation cutoff. */
+function reportedOutstandingShares(
+  r: Research,
+  p?: FinancialPeriod | null,
+  now = Date.parse(r.retrievedAt),
+) {
+  const cut = Math.min(now, Date.parse(r.retrievedAt));
+  if (!Number.isFinite(cut)) return null;
+  const day = new Date(cut).toISOString().slice(0, 10);
+  const split = r.evidence?.lastSplitDate;
   const candidates = r.facts
     .filter(
       (f) =>
@@ -10,10 +23,12 @@ function reportedOutstandingShares(r: Research, p?: FinancialPeriod | null) {
         f.scope === "instant" &&
         f.unit === "shares" &&
         Number.isFinite(f.value) &&
-        Number.isFinite(Date.parse(f.end)) &&
-        Number.isFinite(Date.parse(f.filed)) &&
+        validDay(f.end) &&
+        validDay(f.filed) &&
         f.end <= day &&
+        f.filed >= f.end &&
         f.filed <= day &&
+        (!split || !validDay(split) || split > day || f.end >= split) &&
         (!p ||
           ((!f.basis || f.basis === p.basis) &&
             (f.currency == null || f.currency === p.currency))),
@@ -63,6 +78,7 @@ export function marketMultiples(r: Research, p?: FinancialPeriod | null) {
   )
     return empty;
   const marketCap = r.quote.price * share.value;
+  if (!Number.isFinite(marketCap) || marketCap <= 0) return empty;
   return {
     marketCap,
     pe: ratio(marketCap, p.netIncome),
@@ -88,6 +104,7 @@ export function earningsScenario(
     multiple <= 0 ||
     discount <= 0 ||
     dilution < 0 ||
+    !Number.isInteger(years) ||
     years < 1 ||
     years > 10
   )
@@ -97,11 +114,14 @@ export function earningsScenario(
     (_, i) => eps * ((1 + growth / 100) / (1 + dilution / 100)) ** (i + 1),
   );
   const exitPrice = annual.at(-1)! * multiple;
-  return {
-    annual,
-    exitPrice,
-    presentValue: exitPrice / (1 + discount / 100) ** years,
-  };
+  const presentValue = exitPrice / (1 + discount / 100) ** years;
+  return annual.every((x) => Number.isFinite(x) && x > 0) &&
+    Number.isFinite(exitPrice) &&
+    exitPrice > 0 &&
+    Number.isFinite(presentValue) &&
+    presentValue > 0
+    ? { annual, exitPrice, presentValue }
+    : null;
 }
 export type CaseFactor = {
   key: string;
@@ -277,20 +297,26 @@ export function reportedCashPerShare(
   now = Date.parse(r.priceObservedAt ?? r.retrievedAt),
 ) {
   const empty = { cash: null as number | null, sbc: null as number | null };
+  const cut = Math.min(now, Date.parse(r.retrievedAt));
   if (
+    !Number.isFinite(cut) ||
     !p ||
+    !validDay(p.end) ||
+    !validDay(p.filed) ||
+    p.filed < p.end ||
+    Date.parse(p.filed) > cut ||
     r.company.assetType !== "stock" ||
     r.company.foreignListing ||
     p.currency !== r.company.currency ||
     p.currency !== r.quote.currency ||
-    now - Date.parse(p.end) > 550 * 86400000
+    cut - Date.parse(p.end) > 550 * 86400000
   )
     return empty;
-  const share = reportedOutstandingShares(r, p);
+  const share = reportedOutstandingShares(r, p, cut);
   if (
     !share ||
     /^(20-F|40-F)/.test(share.form) ||
-    now - Date.parse(share.end) > 180 * 86400000
+    cut - Date.parse(share.end) > 180 * 86400000
   )
     return empty;
   return {

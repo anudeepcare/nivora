@@ -204,24 +204,30 @@ export function financialPeriods(
         op = value("operatingIncome");
       const compatible =
         byEndAndBasis.get(`${anchor.end}|${anchor.basis}`) ?? [];
+      const selectedBalances = balanceFields.map(
+        (k) =>
+          [
+            k,
+            compatible.find(
+              (f) =>
+                f.metric === k &&
+                f.scope === "instant" &&
+                f.currency === anchor.currency &&
+                f.unit === anchor.currency,
+            ),
+          ] as const,
+      );
       const balance = Object.fromEntries(
-        balanceFields.map((k) => [
-          k,
-          compatible.find(
-            (f) =>
-              f.metric === k &&
-              f.scope === "instant" &&
-              f.currency === anchor.currency &&
-              f.unit === anchor.currency,
-          )?.value ?? null,
-        ]),
+        selectedBalances.map(([key, fact]) => [key, fact?.value ?? null]),
       );
       const weight = compatible.find(
         (f) =>
           f.metric === "weightedShares" &&
           f.start === anchor.start &&
           f.scope === scope &&
-          f.unit === "shares",
+          f.unit === "shares" &&
+          (f.currency == null || f.currency === anchor.currency) &&
+          f.value > 0,
       );
       const flows = Object.fromEntries(flowFields.map((k) => [k, value(k)]));
       // Derive gross profit only from matching currency, period and accession.
@@ -231,7 +237,8 @@ export function financialPeriods(
         flows.grossProfit == null &&
         revenueFact &&
         costFact &&
-        revenueFact.accession === costFact.accession
+        revenueFact.accession === costFact.accession &&
+        revenueFact.filed === costFact.filed
       )
         flows.grossProfit = revenueFact.value - costFact.value;
       return withFinancialRatios({
@@ -239,13 +246,21 @@ export function financialPeriods(
         start: anchor.start!,
         currency: anchor.currency!,
         basis: anchor.basis,
-        filed: anchor.filed,
+        // Keep the full period availability no earlier than its newest
+        // component (including amended balance-sheet/share observations).
+        filed: [
+          anchor.filed,
+          ...selectedBalances.map(([, fact]) => fact?.filed ?? anchor.filed),
+          weight?.filed ?? anchor.filed,
+        ]
+          .sort()
+          .at(-1)!,
         sourceUrl: anchor.sourceUrl,
         revenue,
         netIncome: value("netIncome"),
         operatingIncome: op,
         operatingCashFlow: cfo?.value ?? null,
-        capex: capex?.value ?? null,
+        capex: capex ? Math.abs(capex.value) : null,
         fcf: cfo && capex ? cfo.value - Math.abs(capex.value) : null,
         margin:
           revenue != null && revenue > 0 && op != null

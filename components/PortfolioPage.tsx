@@ -30,6 +30,7 @@ import Link from "next/link";
 
 import { useRef, useState } from "react";
 import { FeatureGate } from "./Access";
+import TaxLotScenario from "./TaxLotScenario";
 import AccountBalances from "./AccountBalances";
 import ApprovedPortfolioChart from "./ApprovedPortfolioChart";
 import { PositionEditor } from "./ApprovedWorkspaceForms";
@@ -463,6 +464,7 @@ export function Portfolio() {
             </Empty>
           )}
           <div className="approved-holding-tools">
+            <TaxLotScenario />
             {positions.length > 0 && (
               <button
                 className="text-link"

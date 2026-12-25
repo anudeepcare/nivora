@@ -526,3 +526,18 @@
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
+
+.busyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.busyRow p {
+  margin: 0;
+  min-width: 0;
+}
+.busyRow button {
+  min-height: 44px;
+  flex: none;
+}
