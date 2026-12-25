@@ -16,6 +16,8 @@ export function navigateSelection(event: KeyboardEvent<HTMLElement>) {
     event.currentTarget.querySelectorAll<HTMLButtonElement>(
       ":scope > button:not(:disabled)",
     ),
+  ).filter(
+    (button) => !button.getClientRects || button.getClientRects().length,
   );
   const index = buttons.indexOf(event.target as HTMLButtonElement);
   const next = nextSelectionIndex(event.key, index, buttons.length);

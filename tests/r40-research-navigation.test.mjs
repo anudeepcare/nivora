@@ -69,7 +69,7 @@ test("Research separates major destinations from evidence rails without changing
   assert.equal(secondary.border, "0");
 });
 
-test("company sections wrap as full labels with direct keyboard and touch access", () => {
+test("company sections wrap on desktop and provide a one-row mobile picker with keyboard access", () => {
   const signature = postcss.parse(read("app/core/signature.css"));
   const chooser = rules(
     signature,
@@ -92,9 +92,25 @@ test("company sections wrap as full labels with direct keyboard and touch access
   const narrow = chooser.nodes.find(
     (n) => n.type === "atrule" && n.params.includes("570px"),
   );
+  assert.equal(props(narrow).display, "flex");
+  assert.equal(props(narrow)["flex-wrap"], "nowrap");
   assert.equal(
-    props(narrow)["grid-template-columns"],
-    "repeat(3, minmax(0, 1fr))",
+    props(rules(narrow, (r) => r.selector.includes("nth-child(n + 4)"))[0])
+      .display,
+    "none",
+  );
+  const picker = rules(
+    narrow,
+    (r) => r.selector === "& > [data-research-picker]",
+  )[0];
+  assert.equal(props(picker).display, "inline-flex");
+  assert.equal(props(picker)["min-height"], "44px");
+  assert.ok(rules(picker, (r) => r.selector.includes(":focus-within")).length);
+  assert.equal(
+    props(
+      chooser.nodes.find((r) => r.selector === "& > [data-research-picker]"),
+    ).display,
+    "none",
   );
   const page = read("components/Research.tsx");
   assert.match(

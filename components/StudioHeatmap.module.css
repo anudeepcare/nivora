@@ -441,3 +441,124 @@
     }
   }
 }
+
+/* Narrow screens use a single named grid. Desktop retains proportional area
+   and sector groupings. The order and amounts remain readable without hover. */
+.sectorPicker,
+.mobileOrder,
+.tile > small,
+.equal > a > small {
+  display: none;
+}
+.basis {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.unweighted > a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.unweighted > a > span {
+  color: var(--muted);
+}
+@container (max-width: 620px) {
+  :global(#auryn-app main#content) .panel .sectorRail {
+    display: none;
+  }
+  .sectorPicker {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-width: 0;
+    width: 100%;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .sectorPicker > select {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 550;
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 0;
+    border-radius: 12px;
+    color: var(--signature-deep);
+    background-color: color-mix(in srgb, var(--signature) 8%, var(--card));
+  }
+  .sectorPicker > select:focus-visible {
+    outline: 2px solid var(--signature);
+    outline-offset: 2px;
+  }
+  .mobileOrder {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 570;
+  }
+  .sectors,
+  .map {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr));
+    width: 100%;
+    gap: 6px;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .sectors > div,
+  .sectors .equal {
+    display: contents;
+  }
+  .sectors h3 {
+    display: none;
+  }
+  .map > .tile,
+  .sectors .equal > a {
+    position: static;
+    container-type: normal;
+    width: auto !important;
+    height: auto !important;
+    padding: 10px 5px;
+    gap: 4px;
+    min-height: 72px;
+    border-radius: 11px;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+    box-shadow: none;
+  }
+  .map > .tile > b,
+  .sectors .equal > a > b {
+    display: block;
+    font-size: 15px;
+    font-weight: 680;
+  }
+  .map > .tile > span,
+  .sectors .equal > a > span {
+    display: block;
+    font-size: 13px;
+    font-weight: 560;
+  }
+  .map > .tile > small,
+  .sectors .equal > a > small {
+    display: block;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 480;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .map > .tile:focus-visible,
+  .sectors .equal > a:focus-visible {
+    outline: 2px solid var(--signature);
+    outline-offset: 1px;
+  }
+}

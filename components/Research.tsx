@@ -375,6 +375,38 @@ export default function Research({ symbol }: { symbol: string }) {
     supportsResearchSection(section, r?.company.assetType),
   );
   const tab = visible.includes(selectedTab) ? selectedTab : "Snapshot";
+  const destinations = (
+    [
+      ["Snapshot", "Overview"],
+      ["Pace", "Pace"],
+      ["Valuation", "Valuation"],
+      ["Financials", "Financials"],
+      ["Analysts", "Forecasts"],
+      ["Technicals", "Charts"],
+      ["Thesis", "Ownership"],
+      ["News", "Activity"],
+      ["Options", "Options"],
+    ] as const
+  ).filter(
+    ([section]) =>
+      visible.includes(section) ||
+      (section === "Technicals" && visible.includes("Advanced")),
+  );
+  const activeSection = tab === "Advanced" ? "Technicals" : tab;
+  const secondarySection = destinations
+    .slice(3)
+    .find(([value]) => value === activeSection);
+  const openSection = (value: string) => {
+    const destination = destinations.find(
+      ([section]) => section === value,
+    )?.[0];
+    if (destination)
+      switchTab(
+        destination === "Technicals" && !visible.includes("Technicals")
+          ? "Advanced"
+          : destination,
+      );
+  };
   const fiscalEnd = useSyncExternalStore(
     subscribePeriod,
     () => selectedEnds.get(symbol) ?? "",
@@ -1077,52 +1109,47 @@ export default function Research({ symbol }: { symbol: string }) {
         data-selection-navigation=""
         onKeyDown={(event) => navigateSelection(event)}
       >
-        {(
-          [
-            ["Snapshot", "Overview"],
-            ["Pace", "Pace"],
-            ["Valuation", "Valuation"],
-            ["Financials", "Financials"],
-            ["Analysts", "Forecasts"],
-            ["Technicals", "Charts"],
-            ["Thesis", "Ownership"],
-            ["News", "Activity"],
-            ["Options", "Options"],
-          ] as const
-        )
-          .filter(
-            ([section]) =>
-              visible.includes(section) ||
-              (section === "Technicals" && visible.includes("Advanced")),
-          )
-          .map(([section, label]) => (
-            <button
-              key={section}
-              type="button"
-              data-section={section}
-              aria-current={
-                tab === section ||
-                (section === "Technicals" && tab === "Advanced")
-                  ? "page"
-                  : undefined
-              }
-              aria-controls={
-                section === "Snapshot"
-                  ? "research-overview"
-                  : "research-content"
-              }
-              onClick={() =>
-                switchTab(
-                  section === "Technicals" && !visible.includes("Technicals")
-                    ? "Advanced"
-                    : section,
-                )
-              }
+        {destinations.map(([section, label]) => (
+          <button
+            key={section}
+            type="button"
+            data-section={section}
+            aria-current={
+              tab === section ||
+              (section === "Technicals" && tab === "Advanced")
+                ? "page"
+                : undefined
+            }
+            aria-controls={
+              section === "Snapshot" ? "research-overview" : "research-content"
+            }
+            onClick={() => openSection(section)}
+          >
+            <ResearchTabIcon section={section} />
+            {label}
+          </button>
+        ))}
+        {destinations.length > 3 && (
+          <label
+            data-research-picker=""
+            data-active={Boolean(secondarySection)}
+          >
+            <span aria-hidden="true">
+              {secondarySection?.[1] ?? "Sections"}
+            </span>
+            <select
+              aria-label="All research sections"
+              value={activeSection}
+              onChange={(event) => openSection(event.currentTarget.value)}
             >
-              <ResearchTabIcon section={section} />
-              {label}
-            </button>
-          ))}
+              {destinations.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </nav>
       {(tab === "Technicals" || tab === "Advanced") &&
         visible.includes("Technicals") &&

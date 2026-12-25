@@ -86,7 +86,28 @@ test("Technical chart precedes interpretation and supplementary facts", () => {
     source.indexOf('data-research-nav="primary"'),
     source.indexOf("</nav>", source.indexOf('data-research-nav="primary"')),
   );
-  assert.doesNotMatch(navigation, /<select|Research tools/);
+  // R87.1 retains direct desktop buttons and exposes the same catalog in a
+  // single labeled mobile picker rather than a clipped or duplicated rail.
+  assert.doesNotMatch(navigation, /Research tools/);
+  assert.match(navigation, /destinations\.map\(\(\[section, label\]\)/);
+  assert.match(navigation, /aria-label="All research sections"/);
+  assert.match(navigation, /destinations\.map\(\(\[value, label\]\)/);
+  const catalog = source.slice(
+    source.indexOf("const destinations ="),
+    source.indexOf(
+      "const activeSection =",
+      source.indexOf("const destinations ="),
+    ),
+  );
+  const responsive = fs.readFileSync("app/core/signature.css", "utf8");
+  assert.match(
+    responsive,
+    /& > \[data-research-picker\] \{\s*display: none !important/,
+  );
+  assert.match(
+    responsive,
+    /@media \(max-width: 570px\)[\s\S]*?nth-child\(n \+ 4\)[\s\S]*?display: none !important/,
+  );
   for (const section of [
     "Snapshot",
     "Analysts",
@@ -98,12 +119,12 @@ test("Technical chart precedes interpretation and supplementary facts", () => {
     "Technicals",
     "Options",
   ]) {
-    assert.ok(navigation.includes('["' + section + '",'), section);
+    assert.ok(catalog.includes('["' + section + '",'), section);
   }
   // The explicit indicator view still has its original destination, but it
   // now shares the Charts & indicators primary item instead of taking a tab.
-  assert.ok(navigation.includes('["Technicals", "Charts"]'));
-  assert.doesNotMatch(navigation, /\["Advanced",/);
+  assert.ok(catalog.includes('["Technicals", "Charts"]'));
+  assert.doesNotMatch(catalog, /\["Advanced",/);
   assert.match(source, /aria-label="Chart and indicator views"/);
   assert.match(source, /onClick=\{\(\) => switchTab\("Advanced"\)\}/);
   assert.match(source, /<IndicatorsLens/);

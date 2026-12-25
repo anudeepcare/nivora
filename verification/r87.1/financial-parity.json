@@ -1,0 +1,72 @@
+{
+  "records": 210,
+  "atlasRawParity": 210,
+  "atlasPublicationParity": 210,
+  "atlasDisplayParity": 210,
+  "financialPeriodParity": 210,
+  "validCashIdentities": 209,
+  "unavailableCashIdentities": 1,
+  "invalidCashIdentities": 0,
+  "amendedFilingDates": 0,
+  "latestCoreFinancialChanges": 0,
+  "previousPublished": 207,
+  "published": 207,
+  "valueChanges": 82,
+  "changedStatuses": 15,
+  "previousSensitive": 168,
+  "sensitive": 183,
+  "nonOperatingProfitFlags": 2,
+  "limitedInterestCoverageFlags": 4,
+  "observations": {
+    "APP": {
+      "previousCases": [
+        208.90364688146425,
+        458.6759689568265,
+        714.0754397320034
+      ],
+      "cases": [
+        203.83416534122568,
+        442.0123445729747,
+        686.7551920306538
+      ],
+      "priorStatus": "High sensitivity",
+      "status": "High sensitivity",
+      "period": "2026-09-30",
+      "methods": [
+        {
+          "name": "Cash-flow proxy",
+          "base": 453.219774288934
+        },
+        {
+          "name": "Earnings model",
+          "base": 430.8049148570154
+        }
+      ]
+    },
+    "META": {
+      "previousCases": [
+        344.67777470830924,
+        675.4273417220335,
+        1041.203299624362
+      ],
+      "cases": [
+        344.67777470830924,
+        499.2649822538739,
+        744.6804317331876
+      ],
+      "priorStatus": "High sensitivity",
+      "status": "High sensitivity",
+      "period": "2026-09-30",
+      "methods": [
+        {
+          "name": "Cash-flow proxy",
+          "base": 335.33130218115883
+        },
+        {
+          "name": "Earnings model",
+          "base": 663.1986623265889
+        }
+      ]
+    }
+  }
+}

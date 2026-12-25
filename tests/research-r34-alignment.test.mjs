@@ -87,7 +87,14 @@ test("all nine shipped research controls SSR with a unique active section and ma
   assert.ok(nav);
   assert.ok(ticker);
   const js = ts.transpileModule(
-    "return <>" + ticker.getText(ast) + nav.getText(ast) + "</>",
+    file.slice(
+      file.indexOf("const destinations ="),
+      file.indexOf("const fiscalEnd ="),
+    ) +
+      "return <>" +
+      ticker.getText(ast) +
+      nav.getText(ast) +
+      "</>",
     {
       compilerOptions: {
         jsx: ts.JsxEmit.React,
@@ -152,7 +159,20 @@ test("all nine shipped research controls SSR with a unique active section and ma
       /data-rail-edge|Show (earlier|later) research sections/,
     );
     assert.equal((html.match(/<button /g) || []).length, 9);
-    assert.equal((html.match(/<select /g) || []).length, 1);
+    assert.equal((html.match(/<select /g) || []).length, 2);
+    const picker = html.match(
+      /<select aria-label="All research sections"[^>]*>([\s\S]*?)<\/select>/,
+    )?.[1];
+    assert.ok(picker);
+    assert.equal((picker.match(/<option /g) || []).length, 9);
+    assert.match(
+      picker,
+      new RegExp(
+        'value="' + (tab === "Advanced" ? "Technicals" : tab) + '" selected=""',
+      ),
+    );
+    for (const name of Object.values(labels))
+      assert.ok(picker.includes(">" + name + "</option>"));
     for (const [section, label] of Object.entries(labels)) {
       const button = html.match(
         new RegExp(

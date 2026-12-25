@@ -2,13 +2,17 @@
 import ListingMark from "./ListingMark";
 import { Help } from "./Ui";
 import Link from "next/link";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { api } from "@/lib/client";
-import { amount, percent, visibleMove, dateLabel } from "@/lib/format";
+import { amount, percent, dateLabel } from "@/lib/format";
 import {
   alignHeatmapObservations,
   heatmapBreadth,
   heatmapDate,
+  heatmapPrice,
+  cachedHeatmapHistory,
+  recoverHeatmapCloses,
+  closedSessionDay,
 } from "@/lib/heatmap-observations";
 import type { ScreenRow } from "@/lib/stock-screener";
 import { researchLink } from "@/lib/approved-workspace";
@@ -21,6 +25,7 @@ type Tile = {
   size: number | null;
   sector: string;
   date: string | null;
+  basis?: string;
 };
 type Result = {
   matched: number;
@@ -74,7 +79,7 @@ function color(move: number | null) {
     : `hsl(348 60% ${47 - strength * 15}%)`;
 }
 export default function StudioHeatmap() {
-  const { workspace, demo } = useProduct();
+  const { workspace, demo, cache, owner } = useProduct();
   const quotes = useWorkspaceQuotes();
   const prefix = demo && demo.routePrefix !== "" ? "/preview" : "";
   const [scope, setScope] = useState("watchlist");
@@ -106,11 +111,30 @@ export default function StudioHeatmap() {
       setBusy(false);
     }
   }
+  const [recovery, setRecovery] = useState(0);
+  const checked = useRef("");
+  const reference = demo
+    ? Date.parse(Object.values(demo.research)[0]?.retrievedAt ?? "")
+    : Date.now();
+  const closed = closedSessionDay(reference);
   const rawUniverse: Tile[] = useMemo(() => {
+    // Re-evaluate cached daily histories once an eligible batch arrives.
+    void recovery;
     if (scope === "market")
       return (result?.results ?? []).map((r) => ({
         symbol: r.ticker,
-        move: period === "year" ? r.return1Y : r.changePercent,
+        move:
+          r.currentPrice == null
+            ? null
+            : period === "year"
+              ? r.return1Y
+              : r.changePercent,
+        basis: !r.priceAsOf
+          ? "No date"
+          : r.currentPrice != null &&
+              Number.isFinite(period === "year" ? r.return1Y : r.changePercent)
+            ? "Older session"
+            : "No return",
         size: size === "cap" ? r.marketCap : 1,
         sector: "Returned market screen",
         date:
@@ -133,20 +157,75 @@ export default function StudioHeatmap() {
       scope === "portfolio"
         ? Array.from(quantities.keys())
         : workspace?.watchlist.map((w) => w.symbol);
-    return Array.from(new Set(source ?? [])).map((symbol) => ({
-      symbol,
-      move: visibleMove(symbol, quotes.data[symbol]?.quote) ?? null,
-      size:
-        size === "position" && scope === "portfolio"
-          ? quotes.data[symbol]?.quote?.currency === "USD"
-            ? (quantities.get(symbol) ?? 0) *
-              (quotes.data[symbol]?.quote?.price ?? 0)
-            : null
-          : 1,
-      sector: quotes.data[symbol]?.company?.sector ?? "Unclassified",
-      date: quotes.data[symbol]?.quote?.asOf ?? null,
-    }));
-  }, [scope, period, size, result, workspace, quotes.data]);
+    return Array.from(new Set(source ?? [])).map((symbol) => {
+      const row = quotes.data[symbol];
+      const observation = heatmapPrice(
+        symbol,
+        row,
+        reference,
+        closed
+          ? cachedHeatmapHistory(symbol, cache, demo?.research[symbol])
+          : [],
+      );
+      return {
+        symbol,
+        ...observation,
+        size:
+          size === "position" && scope === "portfolio"
+            ? observation.price != null
+              ? (quantities.get(symbol) ?? 0) * observation.price
+              : null
+            : 1,
+        sector: row?.company?.sector?.trim() || "Unclassified",
+      };
+    });
+  }, [
+    scope,
+    period,
+    size,
+    result,
+    workspace,
+    quotes.data,
+    reference,
+    closed,
+    cache,
+    demo,
+    recovery,
+  ]);
+  const missing =
+    !demo && !quotes.loading && closed && scope !== "market"
+      ? rawUniverse
+          .filter(
+            (t) =>
+              t.move == null &&
+              !t.symbol.includes("/") &&
+              t.basis !== "Check listing",
+          )
+          .map((t) => t.symbol)
+          .sort()
+          .slice(0, 6)
+          .join(",")
+      : "";
+  useEffect(() => {
+    if (!missing || !cache || !owner) return;
+    const key = [owner, closed, scope].join("|");
+    if (checked.current === key) return;
+    let active = true;
+    void recoverHeatmapCloses(
+      missing.split(","),
+      cache,
+      (path) => api(path, undefined, undefined, owner),
+      () => active,
+    ).then(() => {
+      if (active) {
+        checked.current = key;
+        setRecovery((rev) => rev + 1);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [cache, closed, missing, owner, scope]);
   const universe = useMemo(
     () => alignHeatmapObservations(rawUniverse),
     [rawUniverse],
@@ -173,6 +252,23 @@ export default function StudioHeatmap() {
     (t) => t.move != null && Number.isFinite(t.move),
   );
   const datedBreadth = heatmapBreadth(observed);
+  const moveText = (t: Tile) =>
+    t.move != null
+      ? percent(t.move, true)
+      : t.date &&
+          t.basis &&
+          [
+            "Regular close",
+            "Daily closes",
+            "Daily quote",
+            "Rolling",
+            "Day change",
+          ].includes(t.basis)
+        ? "Older session"
+        : (t.basis ?? "Unavailable");
+  const weightLabel =
+    size === "position" ? "Holding value" : size === "cap" ? "Market cap" : "";
+  const weighted = weightLabel !== "";
   return (
     <section className={styles.panel} aria-label="Market heatmap">
       <header>
@@ -193,7 +289,10 @@ export default function StudioHeatmap() {
               </p>
               <p>
                 Position size uses priced USD holdings and excludes cash. The
-                large-cap screen covers companies worth at least $10B.
+                large-cap screen covers companies worth at least $10B. At the
+                end of trading, comparable equity returns use the last two
+                completed sessions where available. Small screens show holdings
+                and market caps in descending order with their values.
               </p>
             </Help>
           </div>
@@ -226,32 +325,52 @@ export default function StudioHeatmap() {
       {(scope !== "watchlist" || sectors.length > 1) && (
         <div className={styles.toolbar}>
           {scope !== "market" && sectors.length > 1 && (
-            <div
-              className={styles.sectorRail}
-              role="group"
-              aria-label="Filter by sector"
-            >
-              {["", ...sectors].map((item) => (
-                <button
-                  type="button"
-                  key={item}
-                  aria-pressed={chosen === item}
-                  onClick={(e) => {
-                    setSector(item);
+            <>
+              <label className={styles.sectorPicker}>
+                <span>Sector</span>
+                <select
+                  value={chosen}
+                  aria-label="Filter by sector"
+                  onChange={(event) => {
+                    setSector(event.currentTarget.value);
                     setInspected("");
-                    const target = e.currentTarget,
-                      rail = target.parentElement;
-                    if (rail && rail.scrollWidth > rail.clientWidth)
-                      rail.scrollLeft +=
-                        target.getBoundingClientRect().left -
-                        rail.getBoundingClientRect().left -
-                        (rail.clientWidth - target.offsetWidth) / 2;
                   }}
                 >
-                  {item || "All sectors"}
-                </button>
-              ))}
-            </div>
+                  <option value="">All sectors</option>
+                  {sectors.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div
+                className={styles.sectorRail}
+                role="group"
+                aria-label="Filter by sector"
+              >
+                {["", ...sectors].map((item) => (
+                  <button
+                    type="button"
+                    key={item}
+                    aria-pressed={chosen === item}
+                    onClick={(e) => {
+                      setSector(item);
+                      setInspected("");
+                      const target = e.currentTarget,
+                        rail = target.parentElement;
+                      if (rail && rail.scrollWidth > rail.clientWidth)
+                        rail.scrollLeft +=
+                          target.getBoundingClientRect().left -
+                          rail.getBoundingClientRect().left -
+                          (rail.clientWidth - target.offsetWidth) / 2;
+                    }}
+                  >
+                    {item || "All sectors"}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
           {scope === "portfolio" && (
             <div
@@ -404,6 +523,11 @@ export default function StudioHeatmap() {
           )}
         </div>
       )}
+      {weighted && valid.length > 0 && (
+        <small className={styles.mobileOrder}>
+          Largest first · {weightLabel}
+        </small>
+      )}
       {valid.length > 0 && (
         <div className={styles.readout}>
           {inspectedTile ? (
@@ -465,15 +589,12 @@ export default function StudioHeatmap() {
                 height: t.h + "%",
                 background: color(t.move),
               }}
-              aria-label={`${t.symbol} ${percent(t.move, true)}, ${size === "position" ? "holding value" : "market cap"} ${amount(t.size, "USD", true)}`}
+              aria-label={`${t.symbol} ${moveText(t)}, ${size === "position" ? "holding value" : "market cap"} ${amount(t.size, "USD", true)}`}
               title={`${t.symbol} · ${percent(t.move, true)} · ${amount(t.size, "USD", true)} · ${t.date ?? "Date unavailable"}`}
             >
-              {t.w * t.h > 40 && (
-                <>
-                  <b>{t.symbol}</b>
-                  {t.w * t.h > 100 && <span>{percent(t.move, true)}</span>}
-                </>
-              )}
+              <b>{t.symbol}</b>
+              <span>{moveText(t)}</span>
+              <small>{amount(t.size, "USD", true)}</small>
             </Link>
           ))}
         </div>
@@ -503,12 +624,26 @@ export default function StudioHeatmap() {
                       title={t.date ?? "Date unavailable"}
                     >
                       <b>{t.symbol}</b>
-                      <span>{percent(t.move, true)}</span>
+                      <span>{moveText(t)}</span>
+                      {!chosen && groups.length > 1 && <small>{group}</small>}
                     </Link>
                   ))}
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {weighted && valid.length < tiles.length && (
+        <div className={styles.unweighted}>
+          <h3>{weightLabel} unavailable</h3>
+          {tiles
+            .filter((t) => !valid.includes(t))
+            .map((t) => (
+              <Link key={t.symbol} href={researchLink(t.symbol, prefix)}>
+                <strong>{t.symbol}</strong>
+                <span>{moveText(t)}</span>
+              </Link>
+            ))}
         </div>
       )}
       {!valid.length && !(scope === "market" && error) && (
@@ -586,7 +721,7 @@ export default function StudioHeatmap() {
                               : "down"
                         }
                       >
-                        {percent(t.move, true)}
+                        {moveText(t)}
                       </span>
                     </td>
                     {size === "position" && (
@@ -610,6 +745,9 @@ export default function StudioHeatmap() {
                     )}
                     <td>
                       {t.date ? dateLabel(heatmapDate(t.symbol, t.date)) : "—"}
+                      {scope !== "market" && t.move != null && t.basis && (
+                        <small className={styles.basis}>{t.basis}</small>
+                      )}
                     </td>
                   </tr>
                 ))}

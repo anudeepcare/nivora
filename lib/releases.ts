@@ -1,4 +1,4 @@
-export const APP_VERSION = "1.1.0-rc.3";
+export const APP_VERSION = "1.1.0-rc.4";
 export type Release = {
   version: string;
   date: string;
@@ -11,13 +11,13 @@ export const releases: Release[] = [
     version: APP_VERSION,
     date: "2026-12-25",
     status: "candidate",
-    title: "Better evidence, clearer research",
+    title: "Cleaner mobile research, refined Atlas",
     groups: {
-      "R87.0 · Research and portfolio": [
+      "R87.1 · Research and portfolio": [
         "Tax scenarios estimate a hypothetical stock-lot gain or loss from your entered adjusted basis, price, fees and dates. They do not determine tax liability.",
-        "Heatmap breadth uses the latest dated observation per asset group. Older-session and undated changes are not counted.",
+        "Heatmap uses dated, validated closing comparisons and compact sectors. Older or undated changes are not represented as zero.",
         "Ask AURYN can check recent company headlines and SEC filing records for one question. Open the dated links to review the sources.",
-        "Review statement differences in Financials. See how dividend payments, the timing of cash flow and forward sales affect Atlas.",
+        "Atlas fades share issuance over time and accounts for recurring stock-based compensation when supported by evidence. Review statement differences in Financials. See how dividend payments, the timing of cash flow and forward sales affect Atlas.",
       ],
       "Research and accounts": [
         "Compare the operating model with a dated price and test how corporate cash taxes affect the estimate.",

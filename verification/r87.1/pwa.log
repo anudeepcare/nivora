@@ -1,0 +1,14 @@
+✔ PWA mounted with an already-open keyboard hides navigation and restores it after dismissal (256.484727ms)
+✔ installed status surface exists before account shell and cannot collapse at a zero safe-area inset (25.013323ms)
+✔ current shell reserves notch space and shares browser chrome colors in both themes (7.681817ms)
+✔ final mobile header cascade retains safe-area reservation after reference spacing (32.563701ms)
+✔ PWA never caches private API responses and supplies a navigation-only offline fallback (22.623435ms)
+✔ an installed update waits for explicit activation instead of interrupting work (9.808208ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1839.005501

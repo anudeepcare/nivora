@@ -1,14 +1,14 @@
-# AURYN Web and PWA · R87.0
+# AURYN Web and PWA · R87.1
 
-Private source for local review, 25 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261225-r87-0`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
+Private source for local review, 25 December 2026. This package uses the app root directly. The layout identifier in `public/auryn-release.json` is `auryn-studio-20261225-r87-1`. Earlier release notes and audit files in this repository describe their original builds. No hosted environment or native app has been changed.
 
-## R87.0
+## R87.1
 
-Read the [consolidated verification report](verification/r87.0/README.md) and [production deployment instructions](R87.0-DEPLOYMENT.md). Use the matching API with iOS build 58. Historical reports (including R86.9) apply to their original snapshots only.
+Read the [consolidated verification report](verification/r87.1/README.md) and [production deployment instructions](R87.1-DEPLOYMENT.md). Use the matching API with iOS build 59. Historical reports (including R86.9) apply to their original snapshots only.
 
 ## Private build
 
-Open the [R86.3 connected-provider audit](verification/r86.3/README.md). R86.3 screenshots are in `verification/r86.3/screens`. Older review folders may reference historical screenshots omitted from the compact ZIP. Verify the extracted files before installing packages with `shasum -a 256 -c R87.0-SHA256.txt` on macOS or `sha256sum -c R87.0-SHA256.txt` on Linux.
+Open the [R86.3 connected-provider audit](verification/r86.3/README.md). R86.3 screenshots are in `verification/r86.3/screens`. Older review folders may reference historical screenshots omitted from the compact ZIP. Verify the extracted files before installing packages with `shasum -a 256 -c R87.1-SHA256.txt` on macOS or `sha256sum -c R87.1-SHA256.txt` on Linux.
 
 ## See the workspace
 

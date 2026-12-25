@@ -252,6 +252,54 @@ function multipleTest(future: number, years: number, base: number): Triple {
   return [future / 1.09 ** years, base, future / 1.11 ** years];
 }
 
+/** Half-life of one year for the transitory component, normalized to the
+ * same endpoint as the ten-year growth fade. A constant path is unchanged.
+ * The steady-state rate is an assumption, never an observed terminal fact. */
+export function netIssuancePath(initial: number, stable: number, year: number) {
+  if (
+    !finite(initial) ||
+    !finite(stable) ||
+    initial < 0 ||
+    stable < 0 ||
+    stable > initial ||
+    !Number.isInteger(year) ||
+    year < 1
+  )
+    return NaN;
+  if (year >= 10) return stable;
+  const remaining = (2 ** (1 - year) - 2 ** -9) / (1 - 2 ** -9);
+  return stable + (initial - stable) * remaining;
+}
+
+/** Convert an equity-paid operating expense into equivalent cash pay, on
+ * the same share basis. A capital-spending fade applies only to pre-stock-pay
+ * FCF, not the employee cost that tracks sales. Do not combine this path with
+ * a deduction for the same awards in projected net share issuance. */
+export function economicCashFlow(
+  grossPerShare: number,
+  compensationToCash: number,
+  grossMarginRatio: number,
+  matureCompensationToCash = compensationToCash,
+) {
+  if (
+    !positive(grossPerShare) ||
+    !finite(compensationToCash) ||
+    compensationToCash < 0 ||
+    compensationToCash >= 1 ||
+    !positive(grossMarginRatio) ||
+    !finite(matureCompensationToCash) ||
+    matureCompensationToCash < 0 ||
+    grossMarginRatio <= matureCompensationToCash
+  )
+    return null;
+  const cashPerShare = grossPerShare * (1 - compensationToCash);
+  const marginRatio =
+    (grossMarginRatio - matureCompensationToCash) / (1 - compensationToCash);
+  return positive(cashPerShare) && positive(marginRatio)
+    ? { cashPerShare, marginRatio }
+    : null;
+}
+
 /** Explicit cash-to-equity present value. Percentages are decimal fractions.
  * Starting cash is reported trailing cash after capital expenditure, not a target-derived input.
  * Future share dilution is applied once, to company cash flows per existing share.
@@ -265,6 +313,7 @@ export function atlasDiscountedCashValue(
   firstYearGrowth = initialGrowth,
   matureMarginRatio = 1,
   advance = 0,
+  stableDilution = dilution,
 ): number | null {
   if (
     ![
@@ -275,6 +324,7 @@ export function atlasDiscountedCashValue(
       dilution,
       firstYearGrowth,
       matureMarginRatio,
+      stableDilution,
     ].every(finite) ||
     cashPerShare <= 0 ||
     matureMarginRatio <= 0 ||
@@ -284,6 +334,8 @@ export function atlasDiscountedCashValue(
     terminalGrowth <= -1 ||
     discount <= 0 ||
     dilution < 0 ||
+    stableDilution < 0 ||
+    stableDilution > dilution ||
     discount <= terminalGrowth
   )
     return null;
@@ -294,7 +346,10 @@ export function atlasDiscountedCashValue(
       year === 1
         ? firstYearGrowth
         : initialGrowth + ((terminalGrowth - initialGrowth) * (year - 1)) / 9;
-    cash *= (1 + growth) / (1 + dilution);
+    // The first-year observation is preserved. Transitory net issuance
+    // decays toward a stable rate; reach that rate in year ten.
+    cash *=
+      (1 + growth) / (1 + netIssuancePath(dilution, stableDilution, year));
     // Cash is still expressed at the starting margin. Apply the annual
     // level once, without compounding margin changes into sales growth.
     const shareOfFade = (year - 1) / 9;
@@ -302,7 +357,7 @@ export function atlasDiscountedCashValue(
       (cash * (1 + shareOfFade * (matureMarginRatio - 1))) /
       (1 + discount) ** year;
   }
-  const g = (1 + terminalGrowth) / (1 + dilution) - 1;
+  const g = (1 + terminalGrowth) / (1 + stableDilution) - 1;
   if (discount <= g) return null;
   const value =
     present +
@@ -1047,6 +1102,66 @@ export function matureCashMargin(
   return { ratio, target, margin, years: margins.length };
 }
 
+/** A one-year stock-pay spike/decline is not a permanent sales margin.
+ * Normalize only an outlier outside both the observed range and the Tukey
+ * fence, using comparable already-filed annual observations. Otherwise
+ * retain current compensation as a fraction of sales. Do not infer a zero
+ * charge from a missing fact. */
+export function matureStockPayMargin(
+  periods: FinancialPeriod[],
+  current: FinancialPeriod,
+  day: string,
+) {
+  if (
+    !positive(current.revenue) ||
+    !finite(current.stockCompensation) ||
+    current.stockCompensation < 0 ||
+    current.stockCompensation > current.revenue
+  )
+    return null;
+  const margin = current.stockCompensation / current.revenue;
+  const history = periods
+    .filter((x) => x.end < current.start)
+    .sort((a, b) => b.end.localeCompare(a.end))
+    .slice(0, 5);
+  const margins: number[] = [];
+  let next = current.start;
+  for (const p of history) {
+    const gap = (Date.parse(next) - Date.parse(p.end)) / 86400000;
+    const length = (Date.parse(p.end) - Date.parse(p.start)) / 86400000 + 1;
+    if (
+      p.currency !== current.currency ||
+      p.basis !== current.basis ||
+      !realDay(p.filed) ||
+      !realDay(p.start) ||
+      !realDay(p.end) ||
+      p.filed < p.end ||
+      p.filed > day ||
+      gap < 1 ||
+      gap > (margins.length ? 35 : 366) ||
+      length < 330 ||
+      length > 400 ||
+      !positive(p.revenue) ||
+      !finite(p.stockCompensation) ||
+      p.stockCompensation < 0 ||
+      p.stockCompensation > p.revenue
+    )
+      return null;
+    margins.push(p.stockCompensation / p.revenue);
+    next = p.start;
+  }
+  if (margins.length < 3 || !margins.every(positive)) return null;
+  const q1 = quantile(margins, 0.25),
+    q3 = quantile(margins, 0.75),
+    iqr = q3 - q1;
+  const lo = Math.min(...margins, q1 - 1.5 * iqr),
+    hi = Math.max(...margins, q3 + 1.5 * iqr);
+  const target = clamp(margin, Math.max(0, lo), Math.min(1, hi));
+  return Math.abs(target - margin) > 1e-10
+    ? { margin, target, years: margins.length }
+    : null;
+}
+
 // For a questionable P/E history use the central sales path for the base
 // payout ceiling. Upper sales and optimistic rates belong in sensitivity.
 export function basePayoutMultiple(sales: number, discount = 0.1) {
@@ -1103,6 +1218,7 @@ export function requiredCashGrowth(
   dilution: number,
   marginRatio = 1,
   advance = 0,
+  stableDilution = dilution,
 ) {
   if (
     !positive(price) ||
@@ -1126,6 +1242,7 @@ export function requiredCashGrowth(
       g,
       marginRatio,
       advance,
+      stableDilution,
     );
   let lo = -0.9,
     hi = 1;
@@ -1627,6 +1744,9 @@ function computeAtlasV2(r: Research) {
   const checks: string[] = [];
   let compensationAlternative: number | undefined;
   let cashFade = 1;
+  let cashProjectionPerShare: number | null = null;
+  let stockPayRatio = 0;
+  let beforeStockPay: number | null = null;
   let concentratedEarnings = false;
   let limitedGrowth = false;
   let historicalCash: number | null = null;
@@ -1865,6 +1985,25 @@ function computeAtlasV2(r: Research) {
     !r.evidence?.statementReview?.unresolved
       ? cashTiming(r, q, day, yearGap)
       : 0;
+  const observedDilution =
+    positive(weighted) &&
+    positive(q?.weightedShares) &&
+    (!split || q.end >= split)
+      ? Math.max(0, weighted / q.weightedShares - 1)
+      : null;
+  const fiscalDilution =
+    observedDilution == null ? fiscalShareDilution(r, p, q, now, split) : null;
+  const dilution = observedDilution ?? fiscalDilution ?? 0.01;
+  const dilutionBasis =
+    observedDilution != null
+      ? "observed"
+      : fiscalDilution != null
+        ? "year-over-year fiscal-end share proxy for"
+        : "assumed";
+  // Observed one-year net issuance is not a permanent company attribute.
+  // Retain the model's previous 1% assumption as a long-run upper bound on
+  // the base path, while preserving zero and sub-1% observed rates.
+  const stableDilution = Math.min(dilution, 0.01);
   const cashPV = (
     cash: number,
     g: number,
@@ -1883,22 +2022,8 @@ function computeAtlasV2(r: Research) {
       first,
       margin,
       advance,
+      Math.min(dil, stableDilution + Math.max(0, dil - dilution)),
     );
-  const observedDilution =
-    positive(weighted) &&
-    positive(q?.weightedShares) &&
-    (!split || q.end >= split)
-      ? Math.max(0, weighted / q.weightedShares - 1)
-      : null;
-  const fiscalDilution =
-    observedDilution == null ? fiscalShareDilution(r, p, q, now, split) : null;
-  const dilution = observedDilution ?? fiscalDilution ?? 0.01;
-  const dilutionBasis =
-    observedDilution != null
-      ? "observed"
-      : fiscalDilution != null
-        ? "year-over-year fiscal-end share proxy for"
-        : "assumed";
   const cashGrowth =
     positive(p.fcf) && positive(q?.fcf) ? p.fcf / q.fcf - 1 : null;
   // Fast growth alone should not discard observed free cash flow. For these
@@ -1993,17 +2118,78 @@ function computeAtlasV2(r: Research) {
         )
           marginRisk = true;
         stepEvidence +=
-          ` Cash margin stress only. Current ${(100 * margin).toFixed(1)}%, median of ${historic.years} previous years ${(100 * historic.median).toFixed(1)}%.` +
+          ` Reported cash margin stress before stock-pay adjustment. Current ${(100 * margin).toFixed(1)}%, median of ${historic.years} previous years ${(100 * historic.median).toFixed(1)}%.` +
           (positive(stress)
             ? ` At the median margin and ${(100 * outlook.rate).toFixed(1)}% first-year sales growth, then a fade from zero, value is ${stress.toFixed(2)} per share at 10%.`
             : " No positive normalized cash value.");
       }
     }
-    const annualCash = cashPerShare;
+    let annualCash = cashPerShare;
     const mature = matureCashMargin(annualRows(r), p, day);
-    const transition = mature?.ratio ?? 1;
+    const grossTransition = mature?.ratio ?? 1;
+    let transition = grossTransition;
+    let stockPayWithheld = false;
+    if (dilution === 0 && positive(p.stockCompensation)) {
+      if (
+        metricEvidence(r, ["stockCompensation"]).status === "Conflicting" ||
+        !positive(p.revenue) ||
+        p.stockCompensation > p.revenue
+      ) {
+        basisRisk = true;
+        reasons.unshift(
+          "Stock compensation records disagree or have an implausible scale. Reconcile the filing before relying on cash value.",
+        );
+      } else {
+        const ratio = p.stockCompensation / p.fcf;
+        const stockPayMature = matureStockPayMargin(annualRows(r), p, day);
+        const matureRatio = stockPayMature
+          ? stockPayMature.target / (p.fcf / p.revenue)
+          : ratio;
+        const economic = economicCashFlow(
+          annualCash,
+          ratio,
+          grossTransition,
+          matureRatio,
+        );
+        // Flat or falling observed share counts may hide recurring stock
+        // awards offset by repurchases. Use equivalent cash pay rather than
+        // assuming zero employee cost. A nonpositive cash path cannot
+        // support a standalone positive margin-based cash model.
+        if (economic) {
+          stockPayRatio = ratio;
+          beforeStockPay = cashPV(
+            annualCash,
+            growth,
+            0.1,
+            0.025,
+            dilution,
+            firstYear,
+            grossTransition,
+          );
+          annualCash = economic.cashPerShare;
+          transition = economic.marginRatio;
+          stepEvidence += ` Stock-based compensation is treated as an economic cash cost at ${(100 * ratio).toFixed(1)}% of trailing reported free cash flow (flat/falling observed shares). The charge tracks its own sales margin, not the capital-spending recovery; no base-case additional dilution is charged for these awards. Before compensation, cash value is ${beforeStockPay?.toFixed(2) ?? "unavailable"} per share.`;
+          if (stockPayMature) {
+            stepEvidence += ` The stock-pay share of sales fades from ${(100 * stockPayMature.margin).toFixed(1)}% to ${(100 * stockPayMature.target).toFixed(1)}% by year ten. This only removes the exceptional portion beyond the ordinary variation in ${stockPayMature.years} comparable years; it never assumes awards cease.`;
+          }
+          if (ratio > 0.1 || stockPayMature) {
+            basisRisk = true;
+            reasons.push(
+              "Stock compensation materially affects cash available to owners. Review the actual award and repurchase costs.",
+            );
+          }
+        } else {
+          basisRisk = true;
+          stockPayWithheld = true;
+          reasons.push(
+            "The reported cash flow cannot support a positive current and mature cash margin after stock compensation. The cash model is excluded; eligible earnings evidence remains separate.",
+          );
+        }
+      }
+    }
+    cashProjectionPerShare = annualCash;
     cashFade = transition;
-    if (mature) {
+    if (mature && !stockPayWithheld) {
       const flat = cashPV(annualCash, growth, 0.1, 0.025, dilution, firstYear);
       const adjusted = cashPV(
         annualCash,
@@ -2017,13 +2203,13 @@ function computeAtlasV2(r: Research) {
       if (positive(flat) && positive(adjusted)) {
         flatCashBase = flat;
         stepEvidence +=
-          " Cash margin fades from " +
+          " Reported cash margin before the stock-pay adjustment fades from " +
           (100 * mature.margin).toFixed(1) +
           "% in year one to " +
           (100 * mature.target).toFixed(1) +
           "% in year ten, allowing only exceptional investment beyond the usual variation in " +
           mature.years +
-          " prior cash-positive years to normalize toward the central margin range. Holding the current margin gives " +
+          " prior cash-positive years to normalize toward the central margin range. Holding the cash margin flat gives " +
           flat.toFixed(2) +
           " per share at 10%.";
         if (Math.abs(adjusted / flat - 1) > 0.1) {
@@ -2032,6 +2218,34 @@ function computeAtlasV2(r: Research) {
             "The cash value changes by more than 10% if the margin stays flat. Check investment spending and operating cash flow.",
           );
         }
+      }
+    }
+    if (stableDilution < dilution) {
+      const unchanged = atlasDiscountedCashValue(
+        annualCash,
+        growth,
+        0.1,
+        0.025,
+        dilution,
+        firstYear,
+        transition,
+        advance,
+      );
+      stepEvidence += ` Net share issuance starts at ${(100 * dilution).toFixed(1)}%, its excess above the stable ${(100 * stableDilution).toFixed(1)}% rate decays with a one-year half-life, and it reaches that stable rate in year ten. The constant dilution assumption gives ${unchanged?.toFixed(2) ?? "unavailable"} per share.`;
+      const faded = cashPV(
+        annualCash,
+        growth,
+        0.1,
+        0.025,
+        dilution,
+        firstYear,
+        transition,
+      );
+      if (positive(faded) && positive(unchanged) && faded / unchanged > 1.1) {
+        basisRisk = true;
+        reasons.push(
+          "A sustained share-issuance rate changes modeled value materially. Verify the financing plan before relying on this valuation.",
+        );
       }
     }
     const values = [
@@ -2055,7 +2269,7 @@ function computeAtlasV2(r: Research) {
         Math.max(1, transition),
       ),
     ].map((n) => n ?? NaN);
-    if (ordered(values)) {
+    if (!stockPayWithheld && ordered(values)) {
       const cashModel: Method = {
         name: "Cash-flow proxy",
         values,
@@ -2081,7 +2295,7 @@ function computeAtlasV2(r: Research) {
           ) ?? NaN,
         ],
         basis: "present-value",
-        inputs: `Trailing cash/share ${annualCash.toFixed(2)} (${denominator}); year one ${(firstYear * 100).toFixed(1)}% growth, 10-year fade based on ${(growth * 100).toFixed(1)}% sales growth after limits; assumed discount 13% / 10% / 9%; terminal growth 1.5% / 2.5% / 3%; ${dilutionBasis} base dilution ${(dilution * 100).toFixed(1)}%.${stepEvidence}${accelerated ? " Fast revenue growth. Used only alongside dated earnings." : ""}`,
+        inputs: `Trailing cash/share ${cashPerShare.toFixed(2)} (${denominator}); year one ${(firstYear * 100).toFixed(1)}% growth, 10-year fade based on ${(growth * 100).toFixed(1)}% sales growth after limits; assumed discount 13% / 10% / 9%; terminal growth 1.5% / 2.5% / 3%; ${dilutionBasis} base dilution ${(dilution * 100).toFixed(1)}%.${stepEvidence}${accelerated ? " Fast revenue growth. Used only alongside dated earnings." : ""}`,
       };
       if (limitedGrowth) {
         historicalCash = cashPV(
@@ -2439,7 +2653,17 @@ function computeAtlasV2(r: Research) {
     // absent. Do not add/subtract a change in book debt as if it were cash.
     const cashMethod = methods.find((m) => m.name === "Cash-flow proxy")!;
     cashMethod.inputs +=
-      " Cash after reported capex is a proxy for cash available to equity, assuming zero net borrowing. Debt issuance, repayment and refinancing are not forecast.";
+      " Cash after reported capex is a proxy for cash available to equity, assuming zero net borrowing. Debt issuance, repayment and refinancing are not forecast. The bear case includes a separate +2 percentage-point net issuance stress.";
+    if (dilution > 0 && positive(p.stockCompensation)) {
+      cashMethod.inputs +=
+        " Stock pay is not deducted in addition to net share issuance because existing records cannot allocate issuance to compensation versus other financing. Repurchases may obscure the employee cost.";
+      if (positive(p.fcf) && p.stockCompensation / p.fcf > 0.1) {
+        basisRisk = true;
+        reasons.push(
+          "Net issuance and stock compensation may overlap. A separately reconciled award and repurchase schedule is needed for a precise owner-cash estimate.",
+        );
+      }
+    }
   }
   if (
     methods.length &&
@@ -2483,7 +2707,7 @@ function computeAtlasV2(r: Research) {
   }
   if (
     includesCash &&
-    positive(cashPerShare) &&
+    positive(cashProjectionPerShare) &&
     positive(p.fcf) &&
     positive(p.revenue)
   ) {
@@ -2496,14 +2720,17 @@ function computeAtlasV2(r: Research) {
         (rate) =>
           requiredCashGrowth(
             price,
-            cashPerShare,
+            cashProjectionPerShare,
             rate,
             dilution,
             cashFade,
             advance,
+            stableDilution,
           ),
-        "First-year growth before margin changes needed to support the reference price using cash after capital spending. Growth fades to 2.5% in year ten. Annual share growth is " +
+        "First-year growth before margin changes needed to support the reference price using cash after capital spending and modeled stock pay if applicable. Growth fades to 2.5% in year ten. Initial annual share growth is " +
           (dilution * 100).toFixed(1) +
+          "%, stable rate " +
+          (stableDilution * 100).toFixed(1) +
           "%. " +
           (cashFade === 1
             ? "The cash margin stays flat."
@@ -2519,7 +2746,27 @@ function computeAtlasV2(r: Research) {
               "% over the last comparable year.",
       );
     }
-    if (dilution === 0 && positive(p.stockCompensation)) {
+    if (stockPayRatio > 0 && positive(beforeStockPay)) {
+      const before =
+        earnings == null
+          ? beforeStockPay
+          : blendedPresentValue(earnings, beforeStockPay);
+      const after =
+        earnings == null
+          ? cash.values[1]
+          : blendedPresentValue(earnings, cash.values[1]);
+      const band = (v: number) =>
+        v / price < 0.9 ? -1 : v / price > 1.1 ? 1 : 0;
+      const changedBand = band(before) !== band(after);
+      const note =
+        `Stock-pay treatment: base ${after.toFixed(2)} versus ${before.toFixed(2)} per share before deducting economic compensation. The cash-flow model does not deduct the same stock awards twice.` +
+        (changedBand ? " The treatment changes the valuation band." : "");
+      checks.push(note);
+      if (changedBand) {
+        basisRisk = true;
+        reasons.unshift(note);
+      }
+    } else if (dilution === 0 && positive(p.stockCompensation)) {
       if (metricEvidence(r, ["stockCompensation"]).status === "Conflicting") {
         basisRisk = true;
         const msg =
@@ -2640,8 +2887,10 @@ function computeAtlasV2(r: Research) {
     !(positive(revenueGrowth) && datedSales && datedSales.rate < 0)
   ) {
     const normal = precedingCashMargin(annualRows(r), p, day);
-    const margin = p.fcf / p.revenue;
-    if (normal && margin > 2 * normal.median) {
+    const compensationMargin = (stockPayRatio * p.fcf) / p.revenue;
+    const margin = p.fcf / p.revenue - compensationMargin;
+    const historicalMargin = normal ? normal.median - compensationMargin : null;
+    if (normal && historicalMargin !== null && margin > 2 * historicalMargin) {
       const cash = methods.find((m) => m.name === "Cash-flow proxy")!;
       const earnings = methods.find((m) => m.name === "Earnings model")
         ?.values[1];
@@ -2650,8 +2899,10 @@ function computeAtlasV2(r: Research) {
       const estimate = blend(cash.values[1]);
       const flatCash = flatCashBase ?? cash.values[1];
       const stress =
-        normal.median > 0 ? blend((flatCash * normal.median) / margin) : null;
-      const stressCash = (flatCash * normal.median) / margin;
+        historicalMargin > 0
+          ? blend((flatCash * historicalMargin) / margin)
+          : null;
+      const stressCash = (flatCash * historicalMargin) / margin;
       if (
         estimate > price * 1.1 &&
         (!positive(stress) ||
@@ -2659,7 +2910,7 @@ function computeAtlasV2(r: Research) {
           (cash.values[1] > price * 1.1 && stressCash < price * 0.9))
       )
         marginRisk = true;
-      cash.inputs += ` Cash margin stress only. Current ${(100 * margin).toFixed(1)}%, median of ${normal.years} previous years ${(100 * normal.median).toFixed(1)}%. ${positive(stress) ? "At the prior margin with other assumptions fixed, the base would be " + stress.toFixed(2) + " per share." : "The historical margin cannot support a positive cash model."}`;
+      cash.inputs += ` Cash margin stress only. Current ${(100 * margin).toFixed(1)}%, median of ${normal.years} previous years ${(100 * historicalMargin).toFixed(1)}% on the same current stock-pay basis. ${positive(stress) ? "At the prior margin with other assumptions fixed, the base would be " + stress.toFixed(2) + " per share." : "The historical margin cannot support a positive cash model."}`;
       if (positive(stressCash))
         cash.inputs += ` Cash alone at that margin is ${stressCash.toFixed(2)} per share.`;
     }

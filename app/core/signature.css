@@ -1270,8 +1270,8 @@ html[data-theme="dark"]
   }
 }
 
-/* Every company section is directly visible. Give short screens their full
-   reading height once the visitor has moved below the section chooser. */
+/* Keep the full desktop rail. On phones the first three views and a native
+   chooser share one row, including the previously selected detail view. */
 #auryn-app
   .product[data-shell][data-edition][data-rail]
   main#content
@@ -1335,20 +1335,70 @@ html[data-theme="dark"]
       grid-column: span 5;
     }
   }
+  & > [data-research-picker] {
+    display: none !important;
+  }
   @media (max-width: 570px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    padding: 3px !important;
+    gap: 2px !important;
     & > button[data-section]:nth-child(n) {
-      grid-column: auto;
-      padding-inline: 1px !important;
+      flex: 1 1 auto !important;
+      padding-inline: 2px !important;
+      font-size: max(12px, 0.8125rem) !important;
+      overflow-wrap: normal;
     }
-    &:has(> button:nth-child(5):last-child) {
-      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-      & > button[data-section] {
-        grid-column: span 2;
+    & > button[data-section]:nth-child(n + 4) {
+      display: none !important;
+    }
+    & > [data-research-picker] {
+      position: relative;
+      display: inline-flex !important;
+      flex: 1 1 auto;
+      justify-content: center;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 5px;
+      gap: 6px;
+      border-radius: 10px;
+      font-size: max(12px, 0.8125rem);
+      font-weight: 620;
+      color: var(--signature-deep);
+      background: var(--signature-selection);
+      &::after {
+        content: "";
+        display: block;
+        width: 6px;
+        height: 6px;
+        transform: translateY(-2px) rotate(45deg);
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
       }
-      & > button[data-section]:nth-child(n + 4) {
-        grid-column: span 3;
+      &[data-active="true"] {
+        color: white;
+        background: var(--signature-action);
       }
+      &:focus-within {
+        outline: 2px solid var(--signature);
+        outline-offset: 1px;
+      }
+      & > select {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        opacity: 0;
+        cursor: pointer;
+        font-size: 16px;
+      }
+    }
+  }
+  @media (max-width: 355px) {
+    & > button[data-section]:nth-child(n),
+    & > [data-research-picker] {
+      font-size: max(12px, 0.75rem) !important;
     }
   }
   @media (min-width: 960px) and (min-height: 680px) {

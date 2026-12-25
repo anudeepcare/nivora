@@ -1,0 +1,5282 @@
+{
+  "date": "2026-12-24",
+  "benchmarkSource": "R86.9 archived external public reference panel, not fresh quotations from each publisher",
+  "replay": "EODHD statements and split-adjusted history retrieved Dec 25 2026; both models receive identical inputs, closes verified against archived anchors",
+  "method": "median absolute relative deviation = median(100 * abs(Atlas base / provider median - 1)); model agreement, not observed future accuracy",
+  "results": {
+    "six": {
+      "n": 30,
+      "oldMedian": 21.30071409156119,
+      "newMedian": 14.897982324976589,
+      "oldMean": 21.37469984767417,
+      "newMean": 20.020994888710675,
+      "closer": 7,
+      "wider": 6,
+      "unchanged": 17,
+      "oldWithin10": 8,
+      "newWithin10": 9
+    },
+    "strict": {
+      "n": 101,
+      "oldMedian": 21.521421397155727,
+      "newMedian": 21.9217719425323,
+      "oldMean": 27.664145552897622,
+      "newMean": 28.208872088256875,
+      "closer": 12,
+      "wider": 22,
+      "unchanged": 67,
+      "oldWithin10": 19,
+      "newWithin10": 17
+    },
+    "match": {
+      "n": 188,
+      "oldMedian": 18.85118531666882,
+      "newMedian": 20.918038172917072,
+      "oldMean": 23.32996634661973,
+      "newMean": 24.315118181433682,
+      "closer": 24,
+      "wider": 47,
+      "unchanged": 117,
+      "oldWithin10": 47,
+      "newWithin10": 43
+    },
+    "broad": {
+      "n": 207,
+      "oldMedian": 18.783937757001578,
+      "newMedian": 19.02175809918427,
+      "oldMean": 23.570306208066896,
+      "newMean": 24.335087018632407,
+      "closer": 29,
+      "wider": 46,
+      "unchanged": 132,
+      "oldWithin10": 58,
+      "newWithin10": 53
+    }
+  },
+  "sixSourceIndividualResults": {
+    "Alpha Spread": {
+      "n": 30,
+      "oldMedian": 26.835053655348382,
+      "newMedian": 28.270940474342083,
+      "oldMean": 32.58727863852957,
+      "newMean": 31.460675473626544,
+      "closer": 4,
+      "wider": 9,
+      "unchanged": 17,
+      "oldWithin10": 6,
+      "newWithin10": 6
+    },
+    "Equity Rank": {
+      "n": 30,
+      "oldMedian": 26.51590884713764,
+      "newMedian": 26.28504020365086,
+      "oldMean": 36.17400780385287,
+      "newMean": 33.88752064995846,
+      "closer": 8,
+      "wider": 5,
+      "unchanged": 17,
+      "oldWithin10": 4,
+      "newWithin10": 5
+    },
+    "GuruFocus": {
+      "n": 30,
+      "oldMedian": 26.547623916264023,
+      "newMedian": 25.52266833876373,
+      "oldMean": 31.40639859774447,
+      "newMean": 31.75322898877829,
+      "closer": 3,
+      "wider": 10,
+      "unchanged": 17,
+      "oldWithin10": 6,
+      "newWithin10": 5
+    },
+    "Intrinsic Alpha": {
+      "n": 30,
+      "oldMedian": 34.33662743471275,
+      "newMedian": 35.82016188101585,
+      "oldMean": 1142.1248711559413,
+      "newMean": 1140.7922673170278,
+      "closer": 6,
+      "wider": 7,
+      "unchanged": 17,
+      "oldWithin10": 5,
+      "newWithin10": 4
+    },
+    "Simply Wall St": {
+      "n": 30,
+      "oldMedian": 39.986731721420355,
+      "newMedian": 40.140476633740825,
+      "oldMean": 38.50822531750238,
+      "newMean": 39.63904124430532,
+      "closer": 3,
+      "wider": 10,
+      "unchanged": 17,
+      "oldWithin10": 4,
+      "newWithin10": 3
+    },
+    "ValueInvesting.io": {
+      "n": 30,
+      "oldMedian": 21.899702708420484,
+      "newMedian": 23.851923815175944,
+      "oldMean": 25.127076203237703,
+      "newMean": 25.171416688390106,
+      "closer": 4,
+      "wider": 9,
+      "unchanged": 17,
+      "oldWithin10": 8,
+      "newWithin10": 8
+    }
+  },
+  "rows": [
+    {
+      "symbol": "AAPL",
+      "referenceClose": 345.67,
+      "closeDate": "2026-12-24",
+      "r870Base": 259.6060875278211,
+      "r871Base": 249.48928063641,
+      "r870Published": 259.6060875278211,
+      "r871Published": 249.48928063641,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 9.728258813906375,
+        "newGap": 5.452166463675545
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 18.330866278235614,
+        "newGap": 13.719531718132094
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 9.728258813906375,
+        "newGap": 5.452166463675545
+      },
+      "broad": {
+        "refCount": 8,
+        "oldGap": 3.850743070574092,
+        "newGap": 0.19630344971197644
+      }
+    },
+    {
+      "symbol": "ABNB",
+      "referenceClose": 184.62,
+      "closeDate": "2026-12-24",
+      "r870Base": 198.25401082705088,
+      "r871Base": 163.50164243842906,
+      "r870Published": 198.25401082705088,
+      "r871Published": 163.50164243842906,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 25.656162780574164,
+        "newGap": 3.6296260107298917
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 0.7951654009105136,
+        "newGap": 16.87343411539526
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 25.656162780574164,
+        "newGap": 3.6296260107298917
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 25.656162780574164,
+        "newGap": 3.6296260107298917
+      }
+    },
+    {
+      "symbol": "ADI",
+      "referenceClose": 359.32,
+      "closeDate": "2026-12-24",
+      "r870Base": 389.0441454112202,
+      "r871Base": 363.2541360384683,
+      "r870Published": 389.0441454112202,
+      "r871Published": 363.2541360384683,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 21.928745721607832,
+        "newGap": 13.8460036162245
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 21.928745721607832,
+        "newGap": 13.8460036162245
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 21.928745721607832,
+        "newGap": 13.8460036162245
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 21.928745721607832,
+        "newGap": 13.8460036162245
+      }
+    },
+    {
+      "symbol": "ANET",
+      "referenceClose": 234.54,
+      "closeDate": "2026-12-24",
+      "r870Base": 172.87237028637622,
+      "r871Base": 166.16767805588984,
+      "r870Published": 172.87237028637622,
+      "r871Published": 166.16767805588984,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 13.132666003322013,
+        "newGap": 8.744921995935883
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 18.37735493982691,
+        "newGap": 13.78620060662843
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 13.132666003322013,
+        "newGap": 8.744921995935883
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 2.155099453035869,
+        "newGap": 5.949921861053975
+      }
+    },
+    {
+      "symbol": "BA",
+      "referenceClose": 162.22,
+      "closeDate": "2026-12-24",
+      "r870Base": 137.48719952241828,
+      "r871Base": 137.48719952241828,
+      "r870Published": 137.48719952241828,
+      "r871Published": 137.48719952241828,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 26.09208465398829,
+        "newGap": 26.09208465398829
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 14.778900686531781,
+        "newGap": 14.778900686531781
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 26.09208465398829,
+        "newGap": 26.09208465398829
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 26.09208465398829,
+        "newGap": 26.09208465398829
+      }
+    },
+    {
+      "symbol": "BIIB",
+      "referenceClose": 304.43,
+      "closeDate": "2026-12-24",
+      "r870Base": 220.22256615601583,
+      "r871Base": 221.36296254675966,
+      "r870Published": 220.22256615601583,
+      "r871Published": 221.36296254675966,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 10.797729197984518,
+        "newGap": 10.33580583815632
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 41.15472259619073,
+        "newGap": 40.84999931948492
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 10.797729197984518,
+        "newGap": 10.33580583815632
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 10.797729197984518,
+        "newGap": 10.33580583815632
+      }
+    },
+    {
+      "symbol": "CCL",
+      "referenceClose": 30.51,
+      "closeDate": "2026-12-24",
+      "r870Base": 35.414674968567795,
+      "r871Base": 34.28845262227518,
+      "r870Published": 35.414674968567795,
+      "r871Published": 34.28845262227518,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 2.919718013855843,
+        "newGap": 0.35323271643363796
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 1.4747133769850818,
+        "newGap": 1.752284749927846
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 2.919718013855843,
+        "newGap": 0.35323271643363796
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 2.919718013855843,
+        "newGap": 0.35323271643363796
+      }
+    },
+    {
+      "symbol": "DAL",
+      "referenceClose": 84.25,
+      "closeDate": "2026-12-24",
+      "r870Base": 97.32405371857257,
+      "r871Base": 97.32405371857257,
+      "r870Published": 97.32405371857257,
+      "r871Published": 97.32405371857257,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 13.969264849900531,
+        "newGap": 13.969264849900531
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 3.1890443463915563,
+        "newGap": 3.1890443463915563
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 13.969264849900531,
+        "newGap": 13.969264849900531
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 13.969264849900531,
+        "newGap": 13.969264849900531
+      }
+    },
+    {
+      "symbol": "DECK",
+      "referenceClose": 76.37,
+      "closeDate": "2026-12-24",
+      "r870Base": 103.2328044089561,
+      "r871Base": 101.81945116739328,
+      "r870Published": 103.2328044089561,
+      "r871Published": 101.81945116739328,
+      "r870Status": "Undervalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 24.484982693422985,
+        "newGap": 25.51885361369862
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 42.111364095241356,
+        "newGap": 42.90391343722689
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 24.484982693422985,
+        "newGap": 25.51885361369862
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 24.484982693422985,
+        "newGap": 25.51885361369862
+      }
+    },
+    {
+      "symbol": "DIS",
+      "referenceClose": 136.27,
+      "closeDate": "2026-12-24",
+      "r870Base": 111.88188980545831,
+      "r871Base": 104.01006690978525,
+      "r870Published": 111.88188980545831,
+      "r871Published": 104.01006690978525,
+      "r870Status": "Overvalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 15.627698951428437,
+        "newGap": 21.563993130134417
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 15.109154516136181,
+        "newGap": 21.08193261520903
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 15.627698951428437,
+        "newGap": 21.563993130134417
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 10.494488155633352,
+        "newGap": 16.791946472171805
+      }
+    },
+    {
+      "symbol": "DOW",
+      "referenceClose": 26.06,
+      "closeDate": "2026-12-24",
+      "r870Base": 29.050838398030717,
+      "r871Base": 29.050838398030717,
+      "r870Published": 29.050838398030717,
+      "r871Published": 29.050838398030717,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 47.14665987804836,
+        "newGap": 47.14665987804836
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 58.36199168979401,
+        "newGap": 58.36199168979401
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 47.14665987804836,
+        "newGap": 47.14665987804836
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 47.14665987804836,
+        "newGap": 47.14665987804836
+      }
+    },
+    {
+      "symbol": "DUK",
+      "referenceClose": 129.14,
+      "closeDate": "2026-12-24",
+      "r870Base": 125.51447081631851,
+      "r871Base": 125.51447081631851,
+      "r870Published": 125.51447081631851,
+      "r871Published": 125.51447081631851,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 10.746433860959549,
+        "newGap": 10.746433860959549
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 22.060168060214448,
+        "newGap": 22.060168060214448
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 10.746433860959549,
+        "newGap": 10.746433860959549
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 10.746433860959549,
+        "newGap": 10.746433860959549
+      }
+    },
+    {
+      "symbol": "HCA",
+      "referenceClose": 515.47,
+      "closeDate": "2026-12-24",
+      "r870Base": 435.2372604066543,
+      "r871Base": 420.5407879022172,
+      "r870Published": 435.2372604066543,
+      "r871Published": 420.5407879022172,
+      "r870Status": "Overvalued",
+      "r871Status": "Overvalued",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 20.672682461514547,
+        "newGap": 23.351294444242843
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 26.95829487616458,
+        "newGap": 29.424663242757767
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 20.672682461514547,
+        "newGap": 23.351294444242843
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 20.672682461514547,
+        "newGap": 23.351294444242843
+      }
+    },
+    {
+      "symbol": "HIMS",
+      "referenceClose": 13.26,
+      "closeDate": "2026-12-24",
+      "r870Base": 30.457148057001188,
+      "r871Base": 30.457148057001188,
+      "r870Published": 30.457148057001188,
+      "r871Published": 30.457148057001188,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 4.087079020622941,
+        "newGap": 4.087079020622941
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 118.17441301576781,
+        "newGap": 118.17441301576781
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 4.087079020622941,
+        "newGap": 4.087079020622941
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 4.087079020622941,
+        "newGap": 4.087079020622941
+      }
+    },
+    {
+      "symbol": "LULU",
+      "referenceClose": 96.18,
+      "closeDate": "2026-12-24",
+      "r870Base": 93.13228549781809,
+      "r871Base": 93.13228549781809,
+      "r870Published": 93.13228549781809,
+      "r871Published": 93.13228549781809,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 57.88251645095846,
+        "newGap": 57.88251645095846
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 37.862099347599354,
+        "newGap": 37.862099347599354
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 57.88251645095846,
+        "newGap": 57.88251645095846
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 57.304228901197405,
+        "newGap": 57.304228901197405
+      }
+    },
+    {
+      "symbol": "MPC",
+      "referenceClose": 366.14,
+      "closeDate": "2026-12-24",
+      "r870Base": 478.9073796495639,
+      "r871Base": 478.9073796495639,
+      "r870Published": 478.9073796495639,
+      "r871Published": 478.9073796495639,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 1.4226009973874687,
+        "newGap": 1.4226009973874687
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 23.883123712960817,
+        "newGap": 23.883123712960817
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 1.4226009973874687,
+        "newGap": 1.4226009973874687
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 1.4226009973874687,
+        "newGap": 1.4226009973874687
+      }
+    },
+    {
+      "symbol": "NEM",
+      "referenceClose": 108.69,
+      "closeDate": "2026-12-24",
+      "r870Base": 132.20375663524015,
+      "r871Base": 132.20375663524015,
+      "r870Published": 132.20375663524015,
+      "r871Published": 132.20375663524015,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 22.303304163226944,
+        "newGap": 22.303304163226944
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 22.303304163226944,
+        "newGap": 22.303304163226944
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 22.303304163226944,
+        "newGap": 22.303304163226944
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 22.303304163226944,
+        "newGap": 22.303304163226944
+      }
+    },
+    {
+      "symbol": "NFLX",
+      "referenceClose": 65.59,
+      "closeDate": "2026-12-24",
+      "r870Base": 50.585036831383405,
+      "r871Base": 50.585036831383405,
+      "r870Published": 50.585036831383405,
+      "r871Published": 50.585036831383405,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 38.58057694101093,
+        "newGap": 38.58057694101093
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 36.049258114559535,
+        "newGap": 36.049258114559535
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 38.58057694101093,
+        "newGap": 38.58057694101093
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 37.301640020595684,
+        "newGap": 37.301640020595684
+      }
+    },
+    {
+      "symbol": "NKE",
+      "referenceClose": 33.29,
+      "closeDate": "2026-12-24",
+      "r870Base": 26.6413807157263,
+      "r871Base": 26.6413807157263,
+      "r870Published": 26.6413807157263,
+      "r871Published": 26.6413807157263,
+      "r870Status": "Overvalued",
+      "r871Status": "Overvalued",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 48.0725451403834,
+        "newGap": 48.0725451403834
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 47.96605328959708,
+        "newGap": 47.96605328959708
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 48.0725451403834,
+        "newGap": 48.0725451403834
+      },
+      "broad": {
+        "refCount": 9,
+        "oldGap": 47.96605328959708,
+        "newGap": 47.96605328959708
+      }
+    },
+    {
+      "symbol": "ORCL",
+      "referenceClose": 120.04,
+      "closeDate": "2026-12-24",
+      "r870Base": 126.70805141231344,
+      "r871Base": 126.70805141231344,
+      "r870Published": 126.70805141231344,
+      "r871Published": 126.70805141231344,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 30.366800531798187,
+        "newGap": 30.366800531798187
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 20.369500117952843,
+        "newGap": 20.369500117952843
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 30.366800531798187,
+        "newGap": 30.366800531798187
+      },
+      "broad": {
+        "refCount": 8,
+        "oldGap": 27.62021511920859,
+        "newGap": 27.62021511920859
+      }
+    },
+    {
+      "symbol": "QCOM",
+      "referenceClose": 164.86,
+      "closeDate": "2026-12-24",
+      "r870Base": 132.77448809718106,
+      "r871Base": 110.80103941988632,
+      "r870Published": 132.77448809718106,
+      "r871Published": 110.80103941988632,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 25.969061557189256,
+        "newGap": 38.22077534436224
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 31.92273792028043,
+        "newGap": 43.189150962706016
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 25.969061557189256,
+        "newGap": 38.22077534436224
+      },
+      "broad": {
+        "refCount": 8,
+        "oldGap": 24.645579967547636,
+        "newGap": 37.11632269018937
+      }
+    },
+    {
+      "symbol": "RTX",
+      "referenceClose": 211.38,
+      "closeDate": "2026-12-24",
+      "r870Base": 149.39699880195553,
+      "r871Base": 149.39699880195553,
+      "r870Published": 149.39699880195553,
+      "r871Published": 149.39699880195553,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 28.846713117921784,
+        "newGap": 28.846713117921784
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 21.320308193619375,
+        "newGap": 21.320308193619375
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 28.846713117921784,
+        "newGap": 28.846713117921784
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 28.846713117921784,
+        "newGap": 28.846713117921784
+      }
+    },
+    {
+      "symbol": "SBUX",
+      "referenceClose": 106.66,
+      "closeDate": "2026-12-24",
+      "r870Base": 80.14352959910471,
+      "r871Base": 80.14352959910471,
+      "r870Published": 80.14352959910471,
+      "r871Published": 80.14352959910471,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 0.3065933584964431,
+        "newGap": 0.3065933584964431
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 12.096691515637037,
+        "newGap": 12.096691515637037
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 0.3065933584964431,
+        "newGap": 0.3065933584964431
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 0.3065933584964431,
+        "newGap": 0.3065933584964431
+      }
+    },
+    {
+      "symbol": "TMUS",
+      "referenceClose": 172.89,
+      "closeDate": "2026-12-24",
+      "r870Base": 240.8269824914001,
+      "r871Base": 237.79121088605012,
+      "r870Published": 240.8269824914001,
+      "r871Published": 237.79121088605012,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 9.587602541099594,
+        "newGap": 10.72730618285056
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 8.420358789443638,
+        "newGap": 9.574776253545991
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 9.587602541099594,
+        "newGap": 10.72730618285056
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 10.83784432010364,
+        "newGap": 11.961787898537546
+      }
+    },
+    {
+      "symbol": "UAL",
+      "referenceClose": 108.29,
+      "closeDate": "2026-12-24",
+      "r870Base": 95.01393178383756,
+      "r871Base": 95.01393178383756,
+      "r870Published": 95.01393178383756,
+      "r871Published": 95.01393178383756,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 3.676062668453406,
+        "newGap": 3.676062668453406
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 11.636625289434344,
+        "newGap": 11.636625289434344
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 3.676062668453406,
+        "newGap": 3.676062668453406
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 3.676062668453406,
+        "newGap": 3.676062668453406
+      }
+    },
+    {
+      "symbol": "VLO",
+      "referenceClose": 365.52,
+      "closeDate": "2026-12-24",
+      "r870Base": 499.3958167567184,
+      "r871Base": 499.3958167567184,
+      "r870Published": 499.3958167567184,
+      "r871Published": 499.3958167567184,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 14.004026595137354,
+        "newGap": 14.004026595137354
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 14.004026595137354,
+        "newGap": 14.004026595137354
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 14.004026595137354,
+        "newGap": 14.004026595137354
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 14.004026595137354,
+        "newGap": 14.004026595137354
+      }
+    },
+    {
+      "symbol": "WMB",
+      "referenceClose": 74.81,
+      "closeDate": "2026-12-24",
+      "r870Base": 73.80348635373657,
+      "r871Base": 73.80348635373657,
+      "r870Published": 73.80348635373657,
+      "r871Published": 73.80348635373657,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 7.647517545221072,
+        "newGap": 7.647517545221072
+      },
+      "strict": {
+        "refCount": 4,
+        "oldGap": 0.5611878823274408,
+        "newGap": 0.5611878823274408
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 7.647517545221072,
+        "newGap": 7.647517545221072
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 7.647517545221072,
+        "newGap": 7.647517545221072
+      }
+    },
+    {
+      "symbol": "XOM",
+      "referenceClose": 160.16,
+      "closeDate": "2026-12-24",
+      "r870Base": 238.55744273837732,
+      "r871Base": 238.55744273837732,
+      "r870Published": 238.55744273837732,
+      "r871Published": 238.55744273837732,
+      "r870Status": "Undervalued",
+      "r871Status": "Undervalued",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 38.446661678589344,
+        "newGap": 38.446661678589344
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 23.464156266627324,
+        "newGap": 23.464156266627324
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 38.446661678589344,
+        "newGap": 38.446661678589344
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 24.242197145136892,
+        "newGap": 24.242197145136892
+      }
+    },
+    {
+      "symbol": "XYZ",
+      "referenceClose": 74.35,
+      "closeDate": "2026-12-24",
+      "r870Base": 101.34858006528364,
+      "r871Base": 84.58601074904297,
+      "r870Published": 101.34858006528364,
+      "r871Published": 84.58601074904297,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 38.73864485322878,
+        "newGap": 15.791938054815823
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 117.16001728151623,
+        "newGap": 81.24279140570594
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 38.73864485322878,
+        "newGap": 15.791938054815823
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 38.73864485322878,
+        "newGap": 15.791938054815823
+      }
+    },
+    {
+      "symbol": "YUM",
+      "referenceClose": 167.88,
+      "closeDate": "2026-12-24",
+      "r870Base": 120.41397204582238,
+      "r871Base": 118.56928164578837,
+      "r870Published": 120.41397204582238,
+      "r871Published": 118.56928164578837,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "six": {
+        "refCount": 6,
+        "oldGap": 28.399600388986258,
+        "newGap": 29.496487797955485
+      },
+      "strict": {
+        "refCount": 3,
+        "oldGap": 28.01651599364994,
+        "newGap": 29.119272091231252
+      },
+      "match": {
+        "refCount": 6,
+        "oldGap": 28.399600388986258,
+        "newGap": 29.496487797955485
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 28.399600388986258,
+        "newGap": 29.496487797955485
+      }
+    },
+    {
+      "symbol": "AEP",
+      "referenceClose": 126.73,
+      "closeDate": "2026-12-24",
+      "r870Base": 130.00618490709417,
+      "r871Base": 130.00618490709417,
+      "r870Published": 130.00618490709417,
+      "r871Published": 130.00618490709417,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 12.501025360932982,
+        "newGap": 12.501025360932982
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 1.393062632268105,
+        "newGap": 1.393062632268105
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 6.658614248169803,
+        "newGap": 6.658614248169803
+      }
+    },
+    {
+      "symbol": "AFRM",
+      "referenceClose": 68.82,
+      "closeDate": "2026-12-24",
+      "r870Base": 50.8648332901797,
+      "r871Base": 50.8648332901797,
+      "r870Published": 50.8648332901797,
+      "r871Published": 50.8648332901797,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 6.377998729652667,
+        "newGap": 6.377998729652667
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 16.21671340770927,
+        "newGap": 16.21671340770927
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 16.21671340770927,
+        "newGap": 16.21671340770927
+      }
+    },
+    {
+      "symbol": "AIG",
+      "referenceClose": 77.43,
+      "closeDate": "2026-12-24",
+      "r870Base": 81.74382362575815,
+      "r871Base": 81.74382362575815,
+      "r870Published": 81.74382362575815,
+      "r871Published": 81.74382362575815,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 43.99573607443262,
+        "newGap": 43.99573607443262
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 13.388616628779237,
+        "newGap": 13.388616628779237
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 13.388616628779237,
+        "newGap": 13.388616628779237
+      }
+    },
+    {
+      "symbol": "ALL",
+      "referenceClose": 264.27,
+      "closeDate": "2026-12-24",
+      "r870Base": 186.7902696863397,
+      "r871Base": 186.7902696863397,
+      "r870Published": 186.7902696863397,
+      "r871Published": 186.7902696863397,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 77.45358677002912,
+        "newGap": 77.45358677002912
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 46.44620841012079,
+        "newGap": 46.44620841012079
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 46.44620841012079,
+        "newGap": 46.44620841012079
+      }
+    },
+    {
+      "symbol": "ALNY",
+      "referenceClose": 172,
+      "closeDate": "2026-12-24",
+      "r870Base": 96.03667152080794,
+      "r871Base": 111.45711986979722,
+      "r870Published": 96.03667152080794,
+      "r871Published": 111.45711986979722,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 55.89995338163754,
+        "newGap": 48.81888236681029
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 55.89995338163754,
+        "newGap": 48.81888236681029
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 55.89995338163754,
+        "newGap": 48.81888236681029
+      }
+    },
+    {
+      "symbol": "APD",
+      "referenceClose": 296.16,
+      "closeDate": "2026-12-24",
+      "r870Base": 301.8369844810689,
+      "r871Base": 301.8369844810689,
+      "r870Published": 301.8369844810689,
+      "r871Published": 301.8369844810689,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 19.520465859297097,
+        "newGap": 19.520465859297097
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 38.08361978181476,
+        "newGap": 38.08361978181476
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 38.08361978181476,
+        "newGap": 38.08361978181476
+      }
+    },
+    {
+      "symbol": "APP",
+      "referenceClose": 505.65,
+      "closeDate": "2026-12-24",
+      "r870Base": 458.6759689568265,
+      "r871Base": 442.0123445729747,
+      "r870Published": 458.6759689568265,
+      "r871Published": 442.0123445729747,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 25.573445681049755,
+        "newGap": 28.27735046196944
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 23.604935217050873,
+        "newGap": 26.380355667392617
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 2.4093683070581906,
+        "newGap": 5.954820303622399
+      }
+    },
+    {
+      "symbol": "BKNG",
+      "referenceClose": 153,
+      "closeDate": "2026-12-24",
+      "r870Base": 185.77705391058896,
+      "r871Base": 185.77705391058896,
+      "r870Published": 185.77705391058896,
+      "r871Published": 185.77705391058896,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 37.72140331525681,
+        "newGap": 37.72140331525681
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 37.72140331525681,
+        "newGap": 37.72140331525681
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 24.685995901167967,
+        "newGap": 24.685995901167967
+      }
+    },
+    {
+      "symbol": "BNY",
+      "referenceClose": 142.04,
+      "closeDate": "2026-12-24",
+      "r870Base": 147.7397227710167,
+      "r871Base": 147.7397227710167,
+      "r870Published": 147.7397227710167,
+      "r871Published": 147.7397227710167,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 4,
+        "oldGap": 12.166209445406139,
+        "newGap": 12.166209445406139
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 12.166209445406139,
+        "newGap": 12.166209445406139
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 12.166209445406139,
+        "newGap": 12.166209445406139
+      }
+    },
+    {
+      "symbol": "CMCSA",
+      "referenceClose": 27.36,
+      "closeDate": "2026-12-24",
+      "r870Base": 53.69534728270319,
+      "r871Base": 53.69534728270319,
+      "r870Published": 53.69534728270319,
+      "r871Published": 53.69534728270319,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 46.44389858098626,
+        "newGap": 46.44389858098626
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 46.44389858098626,
+        "newGap": 46.44389858098626
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 46.44389858098626,
+        "newGap": 46.44389858098626
+      }
+    },
+    {
+      "symbol": "CME",
+      "referenceClose": 321.96,
+      "closeDate": "2026-12-24",
+      "r870Base": 298.15902664580284,
+      "r871Base": 298.15902664580284,
+      "r870Published": 298.15902664580284,
+      "r871Published": 298.15902664580284,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 3.1585048769341872,
+        "newGap": 3.1585048769341872
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 3.1585048769341872,
+        "newGap": 3.1585048769341872
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 8.64072096259827,
+        "newGap": 8.64072096259827
+      }
+    },
+    {
+      "symbol": "CMG",
+      "referenceClose": 37.17,
+      "closeDate": "2026-12-24",
+      "r870Base": 28.811555966346212,
+      "r871Base": 27.98636843002128,
+      "r870Published": 28.811555966346212,
+      "r871Published": 27.98636843002128,
+      "r870Status": "Overvalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 7.298725977007036,
+        "newGap": 9.95376953017606
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 8.766447224996154,
+        "newGap": 11.379453989799615
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 8.766447224996154,
+        "newGap": 11.379453989799615
+      }
+    },
+    {
+      "symbol": "COF",
+      "referenceClose": 171.88,
+      "closeDate": "2026-12-24",
+      "r870Base": 215.91332696702446,
+      "r871Base": 215.91332696702446,
+      "r870Published": 215.91332696702446,
+      "r871Published": 215.91332696702446,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 1.7369831306492167,
+        "newGap": 1.7369831306492167
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 1.7369831306492167,
+        "newGap": 1.7369831306492167
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 1.7369831306492167,
+        "newGap": 1.7369831306492167
+      }
+    },
+    {
+      "symbol": "COP",
+      "referenceClose": 136.24,
+      "closeDate": "2026-12-24",
+      "r870Base": 161.50890015406026,
+      "r871Base": 161.50890015406026,
+      "r870Published": 161.50890015406026,
+      "r871Published": 161.50890015406026,
+      "r870Status": "Undervalued",
+      "r871Status": "Undervalued",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 12.489759344354,
+        "newGap": 12.489759344354
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 5.262259412212423,
+        "newGap": 5.262259412212423
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 9.01932167977677,
+        "newGap": 9.01932167977677
+      }
+    },
+    {
+      "symbol": "CSCO",
+      "referenceClose": 133.23,
+      "closeDate": "2026-12-24",
+      "r870Base": 99.06791040099955,
+      "r871Base": 87.48623112916117,
+      "r870Published": 99.06791040099955,
+      "r871Published": 87.48623112916117,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 25.864019755294798,
+        "newGap": 34.53099518883397
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 21.69163670777049,
+        "newGap": 30.846390697050698
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 17.443407999167036,
+        "newGap": 27.094807392365695
+      }
+    },
+    {
+      "symbol": "CVS",
+      "referenceClose": 80.43,
+      "closeDate": "2026-12-24",
+      "r870Base": 81.14551149133366,
+      "r871Base": 81.14551149133366,
+      "r870Published": 81.14551149133366,
+      "r871Published": 81.14551149133366,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 66.30589565613352,
+        "newGap": 66.30589565613352
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 66.30589565613352,
+        "newGap": 66.30589565613352
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 66.30589565613352,
+        "newGap": 66.30589565613352
+      }
+    },
+    {
+      "symbol": "EMR",
+      "referenceClose": 164.39,
+      "closeDate": "2026-12-24",
+      "r870Base": 131.67241396680785,
+      "r871Base": 128.43868515453437,
+      "r870Published": 131.67241396680785,
+      "r871Published": 128.43868515453437,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 19.955979351484586,
+        "newGap": 21.9217719425323
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 11.983680503470683,
+        "newGap": 14.145263934134778
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 11.983680503470683,
+        "newGap": 14.145263934134778
+      }
+    },
+    {
+      "symbol": "EOG",
+      "referenceClose": 147.72,
+      "closeDate": "2026-12-24",
+      "r870Base": 188.38433258855252,
+      "r871Base": 188.38433258855252,
+      "r870Published": 188.38433258855252,
+      "r871Published": 188.38433258855252,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 23.97726691341706,
+        "newGap": 23.97726691341706
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 2.734235549074493,
+        "newGap": 2.734235549074493
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 2.734235549074493,
+        "newGap": 2.734235549074493
+      }
+    },
+    {
+      "symbol": "F",
+      "referenceClose": 12.75,
+      "closeDate": "2026-12-24",
+      "r870Base": 12.478916108250957,
+      "r871Base": 12.478916108250957,
+      "r870Published": 12.478916108250957,
+      "r871Published": 12.478916108250957,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 1.818126606994841,
+        "newGap": 1.818126606994841
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 1.818126606994841,
+        "newGap": 1.818126606994841
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 1.818126606994841,
+        "newGap": 1.818126606994841
+      }
+    },
+    {
+      "symbol": "FTNT",
+      "referenceClose": 202.14,
+      "closeDate": "2026-12-24",
+      "r870Base": 133.20131001663736,
+      "r871Base": 127.6023018209923,
+      "r870Published": 133.20131001663736,
+      "r871Published": 127.6023018209923,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 15.186189914075898,
+        "newGap": 10.34443256744404
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 27.599683893703777,
+        "newGap": 22.236135473697004
+      },
+      "broad": {
+        "refCount": 8,
+        "oldGap": 21.0755897074375,
+        "newGap": 15.986276254140153
+      }
+    },
+    {
+      "symbol": "GS",
+      "referenceClose": 819.19,
+      "closeDate": "2026-12-24",
+      "r870Base": 870.361176266016,
+      "r871Base": 870.361176266016,
+      "r870Published": 870.361176266016,
+      "r871Published": 870.361176266016,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 17.859458638541337,
+        "newGap": 17.859458638541337
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 20.785520117041713,
+        "newGap": 20.785520117041713
+      }
+    },
+    {
+      "symbol": "HAL",
+      "referenceClose": 31.01,
+      "closeDate": "2026-12-24",
+      "r870Base": 32.452961586719134,
+      "r871Base": 32.452961586719134,
+      "r870Published": 32.452961586719134,
+      "r871Published": 32.452961586719134,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 42.63220507916009,
+        "newGap": 42.63220507916009
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 31.504935443817782,
+        "newGap": 31.504935443817782
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 31.504935443817782,
+        "newGap": 31.504935443817782
+      }
+    },
+    {
+      "symbol": "HD",
+      "referenceClose": 332.4,
+      "closeDate": "2026-12-24",
+      "r870Base": 265.69692139450103,
+      "r871Base": 265.69692139450103,
+      "r870Published": 265.69692139450103,
+      "r871Published": 265.69692139450103,
+      "r870Status": "Overvalued",
+      "r871Status": "Overvalued",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 9.44517180924269,
+        "newGap": 9.44517180924269
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 18.977549661665282,
+        "newGap": 18.977549661665282
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 18.613964316388888,
+        "newGap": 18.613964316388888
+      }
+    },
+    {
+      "symbol": "HLT",
+      "referenceClose": 357.28,
+      "closeDate": "2026-12-24",
+      "r870Base": 262.40560378961317,
+      "r871Base": 258.99411069310855,
+      "r870Published": 262.40560378961317,
+      "r871Published": 258.99411069310855,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 11.933457232271106,
+        "newGap": 10.478228338142959
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 5.185234212375511,
+        "newGap": 3.8177378815523078
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 5.185234212375511,
+        "newGap": 3.8177378815523078
+      }
+    },
+    {
+      "symbol": "HUBS",
+      "referenceClose": 160.99,
+      "closeDate": "2026-12-24",
+      "r870Base": 318.96022658420054,
+      "r871Base": 206.12853329941913,
+      "r870Published": 318.96022658420054,
+      "r871Published": 206.12853329941913,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 14.258003606397708,
+        "newGap": 44.58910395176905
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 14.258003606397708,
+        "newGap": 44.58910395176905
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 14.258003606397708,
+        "newGap": 44.58910395176905
+      }
+    },
+    {
+      "symbol": "HUM",
+      "referenceClose": 435.11,
+      "closeDate": "2026-12-24",
+      "r870Base": 307.1486340492935,
+      "r871Base": 307.1486340492935,
+      "r870Published": 307.1486340492935,
+      "r871Published": 307.1486340492935,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 61.11698073888907,
+        "newGap": 61.11698073888907
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 49.78646949830493,
+        "newGap": 49.78646949830493
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 49.78646949830493,
+        "newGap": 49.78646949830493
+      }
+    },
+    {
+      "symbol": "IBM",
+      "referenceClose": 284.53,
+      "closeDate": "2026-12-24",
+      "r870Base": 241.27454205658444,
+      "r871Base": 241.27454205658444,
+      "r870Published": 241.27454205658444,
+      "r871Published": 241.27454205658444,
+      "r870Status": "Overvalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 21.521421397155727,
+        "newGap": 21.521421397155727
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 13.082408567821446,
+        "newGap": 13.082408567821446
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 9.151840478731666,
+        "newGap": 9.151840478731666
+      }
+    },
+    {
+      "symbol": "JNJ",
+      "referenceClose": 257.76,
+      "closeDate": "2026-12-24",
+      "r870Base": 186.7487158047214,
+      "r871Base": 186.7487158047214,
+      "r870Published": 186.7487158047214,
+      "r871Published": 186.7487158047214,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 30.124704106592304,
+        "newGap": 30.124704106592304
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 30.124704106592304,
+        "newGap": 30.124704106592304
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 19.435411645935552,
+        "newGap": 19.435411645935552
+      }
+    },
+    {
+      "symbol": "KKR",
+      "referenceClose": 94.18,
+      "closeDate": "2026-12-24",
+      "r870Base": 116.99807000897269,
+      "r871Base": 116.99807000897269,
+      "r870Published": 116.99807000897269,
+      "r871Published": 116.99807000897269,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 68.77967398870845,
+        "newGap": 68.77967398870845
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 68.77967398870845,
+        "newGap": 68.77967398870845
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 68.77967398870845,
+        "newGap": 68.77967398870845
+      }
+    },
+    {
+      "symbol": "KLAC",
+      "referenceClose": 138.6,
+      "closeDate": "2026-12-24",
+      "r870Base": 76.88050513446699,
+      "r871Base": 76.88050513446699,
+      "r870Published": 76.88050513446699,
+      "r871Published": 76.88050513446699,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 20.38058706041116,
+        "newGap": 20.38058706041116
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 20.38058706041116,
+        "newGap": 20.38058706041116
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 20.38058706041116,
+        "newGap": 20.38058706041116
+      }
+    },
+    {
+      "symbol": "KMI",
+      "referenceClose": 34.06,
+      "closeDate": "2026-12-24",
+      "r870Base": 27.61296188571398,
+      "r871Base": 27.61296188571398,
+      "r870Published": 27.61296188571398,
+      "r871Published": 27.61296188571398,
+      "r870Status": "Overvalued",
+      "r871Status": "Overvalued",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 11.666788593365396,
+        "newGap": 11.666788593365396
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 18.785406218488298,
+        "newGap": 18.785406218488298
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 18.785406218488298,
+        "newGap": 18.785406218488298
+      }
+    },
+    {
+      "symbol": "LMT",
+      "referenceClose": 624.79,
+      "closeDate": "2026-12-24",
+      "r870Base": 640.6277304107556,
+      "r871Base": 627.5475246103624,
+      "r870Published": 640.6277304107556,
+      "r871Published": 627.5475246103624,
+      "r870Status": "Near fair value",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 23.786510295304907,
+        "newGap": 25.342621719742276
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 18.7092859250123,
+        "newGap": 20.369063076838046
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 7.433102083495092,
+        "newGap": 9.323114047659576
+      }
+    },
+    {
+      "symbol": "LOW",
+      "referenceClose": 219.4,
+      "closeDate": "2026-12-24",
+      "r870Base": 205.7111084025878,
+      "r871Base": 202.45993817005862,
+      "r870Published": 205.7111084025878,
+      "r871Published": 202.45993817005862,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 20.028337129188746,
+        "newGap": 21.292252781534582
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 20.028337129188746,
+        "newGap": 21.292252781534582
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 20.028337129188746,
+        "newGap": 21.292252781534582
+      }
+    },
+    {
+      "symbol": "MAR",
+      "referenceClose": 403.45,
+      "closeDate": "2026-12-24",
+      "r870Base": 323.8731987318018,
+      "r871Base": 316.15339631107383,
+      "r870Published": 323.8731987318018,
+      "r871Published": 316.15339631107383,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 9.254216277088712,
+        "newGap": 6.650045982685815
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 5.685494772981503,
+        "newGap": 3.166388093024586
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 5.685494772981503,
+        "newGap": 3.166388093024586
+      }
+    },
+    {
+      "symbol": "MCD",
+      "referenceClose": 287.03,
+      "closeDate": "2026-12-24",
+      "r870Base": 224.50526406081087,
+      "r871Base": 222.4081949991451,
+      "r870Published": 224.50526406081087,
+      "r871Published": 222.4081949991451,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 1.0056526120532983,
+        "newGap": 0.062174382123147964
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 10.984788842309634,
+        "newGap": 11.816266207071447
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 10.984788842309634,
+        "newGap": 11.816266207071447
+      }
+    },
+    {
+      "symbol": "MCHP",
+      "referenceClose": 67.3,
+      "closeDate": "2026-12-24",
+      "r870Base": 67.83962841387714,
+      "r871Base": 70.27599366373295,
+      "r870Published": 67.83962841387714,
+      "r871Published": 70.27599366373295,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 5.834053687795859,
+        "newGap": 9.634935512843912
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 5.834053687795859,
+        "newGap": 9.634935512843912
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 5.834053687795859,
+        "newGap": 9.634935512843912
+      }
+    },
+    {
+      "symbol": "MDT",
+      "referenceClose": 94.26,
+      "closeDate": "2026-12-24",
+      "r870Base": 90.63962688025515,
+      "r871Base": 90.63962688025515,
+      "r870Published": 90.63962688025515,
+      "r871Published": 90.63962688025515,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 13.610725428655023,
+        "newGap": 13.610725428655023
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 14.635875983937519,
+        "newGap": 14.635875983937519
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 15.758513982754629,
+        "newGap": 15.758513982754629
+      }
+    },
+    {
+      "symbol": "MET",
+      "referenceClose": 92.18,
+      "closeDate": "2026-12-24",
+      "r870Base": 100.19075985527985,
+      "r871Base": 100.19075985527985,
+      "r870Published": 100.19075985527985,
+      "r871Published": 100.19075985527985,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 34.48158523719601,
+        "newGap": 34.48158523719601
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 25.949179707849346,
+        "newGap": 25.949179707849346
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 25.949179707849346,
+        "newGap": 25.949179707849346
+      }
+    },
+    {
+      "symbol": "MS",
+      "referenceClose": 168.66,
+      "closeDate": "2026-12-24",
+      "r870Base": 185.036453508969,
+      "r871Base": 185.036453508969,
+      "r870Published": 185.036453508969,
+      "r871Published": 185.036453508969,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 7.27372804740507,
+        "newGap": 7.27372804740507
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 7.27372804740507,
+        "newGap": 7.27372804740507
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 7.27372804740507,
+        "newGap": 7.27372804740507
+      }
+    },
+    {
+      "symbol": "NEE",
+      "referenceClose": 83.95,
+      "closeDate": "2026-12-24",
+      "r870Base": 84.23665040638387,
+      "r871Base": 84.23665040638387,
+      "r870Published": 84.23665040638387,
+      "r871Published": 84.23665040638387,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 17.534045495163774,
+        "newGap": 17.534045495163774
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 17.534045495163774,
+        "newGap": 17.534045495163774
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 17.534045495163774,
+        "newGap": 17.534045495163774
+      }
+    },
+    {
+      "symbol": "NET",
+      "referenceClose": 396.92,
+      "closeDate": "2026-12-24",
+      "r870Base": 101.41465799973692,
+      "r871Base": 101.41465799973692,
+      "r870Published": 101.41465799973692,
+      "r871Published": 101.41465799973692,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 55.11235426913783,
+        "newGap": 55.11235426913783
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 36.14088659420885,
+        "newGap": 36.14088659420885
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 55.11235426913783,
+        "newGap": 55.11235426913783
+      }
+    },
+    {
+      "symbol": "OXY",
+      "referenceClose": 52.54,
+      "closeDate": "2026-12-24",
+      "r870Base": 51.5381984364457,
+      "r871Base": 55.468900895984056,
+      "r870Published": 51.5381984364457,
+      "r871Published": 55.468900895984056,
+      "r870Status": "Near fair value",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 57.25099665191963,
+        "newGap": 53.990626330471095
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 29.39972816925247,
+        "newGap": 24.01520425207664
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 46.15452286846816,
+        "newGap": 42.047849453080445
+      }
+    },
+    {
+      "symbol": "PGR",
+      "referenceClose": 230.46,
+      "closeDate": "2026-12-24",
+      "r870Base": 162.76115990193125,
+      "r871Base": 162.76115990193125,
+      "r870Published": 162.76115990193125,
+      "r871Published": 162.76115990193125,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 56.569228332284325,
+        "newGap": 56.569228332284325
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 53.92465395557502,
+        "newGap": 53.92465395557502
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 50.93713151807704,
+        "newGap": 50.93713151807704
+      }
+    },
+    {
+      "symbol": "PGY",
+      "referenceClose": 14.89,
+      "closeDate": "2026-12-24",
+      "r870Base": 20.635052194904162,
+      "r871Base": 20.635052194904162,
+      "r870Published": 20.635052194904162,
+      "r871Published": 20.635052194904162,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 48.77097270381291,
+        "newGap": 48.77097270381291
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 44.25218912628891,
+        "newGap": 44.25218912628891
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 44.25218912628891,
+        "newGap": 44.25218912628891
+      }
+    },
+    {
+      "symbol": "PINS",
+      "referenceClose": 20.61,
+      "closeDate": "2026-12-24",
+      "r870Base": 34.78680026688372,
+      "r871Base": 26.759077128372095,
+      "r870Published": 34.78680026688372,
+      "r871Published": 26.759077128372095,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 39.258249926866206,
+        "newGap": 53.27557686682016
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 4.115765526781356,
+        "newGap": 26.24289655906259
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 4.115765526781356,
+        "newGap": 26.24289655906259
+      }
+    },
+    {
+      "symbol": "PNC",
+      "referenceClose": 203,
+      "closeDate": "2026-12-24",
+      "r870Base": 232.21270204105937,
+      "r871Base": 232.21270204105937,
+      "r870Published": 232.21270204105937,
+      "r871Published": 232.21270204105937,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 15.386714020893688,
+        "newGap": 15.386714020893688
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 10.606624433214872,
+        "newGap": 10.606624433214872
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 10.606624433214872,
+        "newGap": 10.606624433214872
+      }
+    },
+    {
+      "symbol": "PSX",
+      "referenceClose": 252.81,
+      "closeDate": "2026-12-24",
+      "r870Base": 345.55296069802563,
+      "r871Base": 345.55296069802563,
+      "r870Published": 345.55296069802563,
+      "r871Published": 345.55296069802563,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 27.453610871257638,
+        "newGap": 27.453610871257638
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 11.907163438019264,
+        "newGap": 11.907163438019264
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 11.907163438019264,
+        "newGap": 11.907163438019264
+      }
+    },
+    {
+      "symbol": "PYPL",
+      "referenceClose": 57.17,
+      "closeDate": "2026-12-24",
+      "r870Base": 55.89991778959024,
+      "r871Base": 55.89991778959024,
+      "r870Published": 55.89991778959024,
+      "r871Published": 55.89991778959024,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 58.06457780225789,
+        "newGap": 58.06457780225789
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 56.807357603469136,
+        "newGap": 56.807357603469136
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 44.69187910399699,
+        "newGap": 44.69187910399699
+      }
+    },
+    {
+      "symbol": "RDDT",
+      "referenceClose": 115.27,
+      "closeDate": "2026-12-24",
+      "r870Base": 137.6791777306438,
+      "r871Base": 137.6791777306438,
+      "r870Published": 137.6791777306438,
+      "r871Published": 137.6791777306438,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 28.888395366642328,
+        "newGap": 28.888395366642328
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 14.72333370663127,
+        "newGap": 14.72333370663127
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 14.72333370663127,
+        "newGap": 14.72333370663127
+      }
+    },
+    {
+      "symbol": "SCHW",
+      "referenceClose": 95.54,
+      "closeDate": "2026-12-24",
+      "r870Base": 106.6245591901137,
+      "r871Base": 106.6245591901137,
+      "r870Published": 106.6245591901137,
+      "r871Published": 106.6245591901137,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 12.149164381549237,
+        "newGap": 12.149164381549237
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 10.150367245206283,
+        "newGap": 10.150367245206283
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 0.47072715205060955,
+        "newGap": 0.47072715205060955
+      }
+    },
+    {
+      "symbol": "SO",
+      "referenceClose": 94.38,
+      "closeDate": "2026-12-24",
+      "r870Base": 87.72776843198066,
+      "r871Base": 87.72776843198066,
+      "r870Published": 87.72776843198066,
+      "r871Published": 87.72776843198066,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 5.075779652629864,
+        "newGap": 5.075779652629864
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 6.23368059856706,
+        "newGap": 6.23368059856706
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 6.23368059856706,
+        "newGap": 6.23368059856706
+      }
+    },
+    {
+      "symbol": "SRE",
+      "referenceClose": 79.34,
+      "closeDate": "2026-12-24",
+      "r870Base": 76.15875453484688,
+      "r871Base": 76.15875453484688,
+      "r870Published": 76.15875453484688,
+      "r871Published": 76.15875453484688,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 20.25699437051458,
+        "newGap": 20.25699437051458
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 2.9172358579011792,
+        "newGap": 2.9172358579011792
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 2.9172358579011792,
+        "newGap": 2.9172358579011792
+      }
+    },
+    {
+      "symbol": "TER",
+      "referenceClose": 220.35,
+      "closeDate": "2026-12-24",
+      "r870Base": 272.773879510037,
+      "r871Base": 272.773879510037,
+      "r870Published": 272.773879510037,
+      "r871Published": 272.773879510037,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 11.532027440011849,
+        "newGap": 11.532027440011849
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 45.72811171601505,
+        "newGap": 45.72811171601505
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 45.72811171601505,
+        "newGap": 45.72811171601505
+      }
+    },
+    {
+      "symbol": "TMO",
+      "referenceClose": 728.27,
+      "closeDate": "2026-12-24",
+      "r870Base": 507.03893660888804,
+      "r871Base": 499.2331822308163,
+      "r870Published": 507.03893660888804,
+      "r871Published": 499.2331822308163,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 18.767192699399516,
+        "newGap": 20.017754136496468
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 21.54864745882191,
+        "newGap": 22.75638900360255
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 18.767192699399516,
+        "newGap": 20.017754136496468
+      }
+    },
+    {
+      "symbol": "TRV",
+      "referenceClose": 385.98,
+      "closeDate": "2026-12-24",
+      "r870Base": 292.7823425984318,
+      "r871Base": 292.7823425984318,
+      "r870Published": 292.7823425984318,
+      "r871Published": 292.7823425984318,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 60.651765589932296,
+        "newGap": 60.651765589932296
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 47.82365495269776,
+        "newGap": 47.82365495269776
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 47.82365495269776,
+        "newGap": 47.82365495269776
+      }
+    },
+    {
+      "symbol": "TTD",
+      "referenceClose": 15.33,
+      "closeDate": "2026-12-24",
+      "r870Base": 19.082029972590334,
+      "r871Base": 12.676478387673225,
+      "r870Published": 19.082029972590334,
+      "r871Published": 12.676478387673225,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 6.962311201412319,
+        "newGap": 38.19366948964786
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 6.962311201412319,
+        "newGap": 38.19366948964786
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 6.962311201412319,
+        "newGap": 38.19366948964786
+      }
+    },
+    {
+      "symbol": "U",
+      "referenceClose": 53.49,
+      "closeDate": "2026-12-24",
+      "r870Base": 41.31527588181998,
+      "r871Base": 41.31527588181998,
+      "r870Published": 41.31527588181998,
+      "r871Published": 41.31527588181998,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 54.97102731365333,
+        "newGap": 54.97102731365333
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 60.01268738117729,
+        "newGap": 60.01268738117729
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 60.01268738117729,
+        "newGap": 60.01268738117729
+      }
+    },
+    {
+      "symbol": "UBER",
+      "referenceClose": 61.67,
+      "closeDate": "2026-12-24",
+      "r870Base": 95.60829633893135,
+      "r871Base": 84.15476295049763,
+      "r870Published": 95.60829633893135,
+      "r871Published": 84.15476295049763,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 7.031995002983904,
+        "newGap": 18.16923089216489
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 7.031995002983904,
+        "newGap": 18.16923089216489
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 3.450344520140014,
+        "newGap": 15.016649380966808
+      }
+    },
+    {
+      "symbol": "UNH",
+      "referenceClose": 350.35,
+      "closeDate": "2026-12-24",
+      "r870Base": 423.61051687696136,
+      "r871Base": 423.61051687696136,
+      "r870Published": 423.61051687696136,
+      "r871Published": 423.61051687696136,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 4,
+        "oldGap": 35.51369814629909,
+        "newGap": 35.51369814629909
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 10.856372711077157,
+        "newGap": 10.856372711077157
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 37.61902059037193,
+        "newGap": 37.61902059037193
+      }
+    },
+    {
+      "symbol": "UNP",
+      "referenceClose": 290.1,
+      "closeDate": "2026-12-24",
+      "r870Base": 252.86923028741083,
+      "r871Base": 252.86923028741083,
+      "r870Published": 252.86923028741083,
+      "r871Published": 252.86923028741083,
+      "r870Status": "Overvalued",
+      "r871Status": "Overvalued",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 8.496750393554986,
+        "newGap": 8.496750393554986
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 8.496750393554986,
+        "newGap": 8.496750393554986
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 6.521300400203012,
+        "newGap": 6.521300400203012
+      }
+    },
+    {
+      "symbol": "UPST",
+      "referenceClose": 18.38,
+      "closeDate": "2026-12-24",
+      "r870Base": 32.36452677927724,
+      "r871Base": 32.36452677927724,
+      "r870Published": 32.36452677927724,
+      "r871Published": 32.36452677927724,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 45.19751807661392,
+        "newGap": 45.19751807661392
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 1.3926277546279398,
+        "newGap": 1.3926277546279398
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 1.3926277546279398,
+        "newGap": 1.3926277546279398
+      }
+    },
+    {
+      "symbol": "USB",
+      "referenceClose": 53.56,
+      "closeDate": "2026-12-24",
+      "r870Base": 62.874254757407954,
+      "r871Base": 62.874254757407954,
+      "r870Published": 62.874254757407954,
+      "r871Published": 62.874254757407954,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 15.183792314301957,
+        "newGap": 15.183792314301957
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 2.1336216710904354,
+        "newGap": 2.1336216710904354
+      }
+    },
+    {
+      "symbol": "VRT",
+      "referenceClose": 185.55,
+      "closeDate": "2026-12-24",
+      "r870Base": 272.3677037631503,
+      "r871Base": 272.3677037631503,
+      "r870Published": 272.3677037631503,
+      "r871Published": 272.3677037631503,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 50.38799832320153,
+        "newGap": 50.38799832320153
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 50.38799832320153,
+        "newGap": 50.38799832320153
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 56.3669109068808,
+        "newGap": 56.3669109068808
+      }
+    },
+    {
+      "symbol": "VST",
+      "referenceClose": 148.74,
+      "closeDate": "2026-12-24",
+      "r870Base": 135.8083743491039,
+      "r871Base": 135.8083743491039,
+      "r870Published": 135.8083743491039,
+      "r871Published": 135.8083743491039,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 32.767987436801135,
+        "newGap": 32.767987436801135
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 17.184965943591745,
+        "newGap": 17.184965943591745
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 17.184965943591745,
+        "newGap": 17.184965943591745
+      }
+    },
+    {
+      "symbol": "VZ",
+      "referenceClose": 51.29,
+      "closeDate": "2026-12-24",
+      "r870Base": 59.35234508920831,
+      "r871Base": 59.35234508920831,
+      "r870Published": 59.35234508920831,
+      "r871Published": 59.35234508920831,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 42.398733414976405,
+        "newGap": 42.398733414976405
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 9.70280680175215,
+        "newGap": 9.70280680175215
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 9.70280680175215,
+        "newGap": 9.70280680175215
+      }
+    },
+    {
+      "symbol": "WFC",
+      "referenceClose": 79.84,
+      "closeDate": "2026-12-24",
+      "r870Base": 85.4514798889708,
+      "r871Base": 85.4514798889708,
+      "r870Published": 85.4514798889708,
+      "r871Published": 85.4514798889708,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 25.649108249394594,
+        "newGap": 25.649108249394594
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 18.783937757001578,
+        "newGap": 18.783937757001578
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 18.783937757001578,
+        "newGap": 18.783937757001578
+      }
+    },
+    {
+      "symbol": "WMT",
+      "referenceClose": 124.71,
+      "closeDate": "2026-12-24",
+      "r870Base": 96.40762406033926,
+      "r871Base": 96.40762406033926,
+      "r870Published": 96.40762406033926,
+      "r871Published": 96.40762406033926,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 19.820561844816396,
+        "newGap": 19.820561844816396
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 16.786946166370996,
+        "newGap": 16.786946166370996
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 19.02175809918427,
+        "newGap": 19.02175809918427
+      }
+    },
+    {
+      "symbol": "ZETA",
+      "referenceClose": 37.25,
+      "closeDate": "2026-12-24",
+      "r870Base": 35.22138595135924,
+      "r871Base": 35.22138595135924,
+      "r870Published": 35.22138595135924,
+      "r871Published": 35.22138595135924,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 35.1031298479449,
+        "newGap": 35.1031298479449
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 35.1031298479449,
+        "newGap": 35.1031298479449
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 35.1031298479449,
+        "newGap": 35.1031298479449
+      }
+    },
+    {
+      "symbol": "KO",
+      "referenceClose": 94.07,
+      "closeDate": "2026-12-24",
+      "r870Base": 64.24069528640257,
+      "r871Base": 63.85005735325839,
+      "r870Published": 64.24069528640257,
+      "r871Published": 63.85005735325839,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 4,
+        "oldGap": 15.887796679014643,
+        "newGap": 16.399270241232877
+      },
+      "match": {
+        "refCount": 5,
+        "oldGap": 14.64164856975476,
+        "newGap": 15.16069976978689
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 14.64164856975476,
+        "newGap": 15.16069976978689
+      }
+    },
+    {
+      "symbol": "CRM",
+      "referenceClose": 156.67,
+      "closeDate": "2026-12-24",
+      "r870Base": 231.58048379139393,
+      "r871Base": 214.15915276948684,
+      "r870Published": 231.58048379139393,
+      "r871Published": 214.15915276948684,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 38.19411145443061,
+        "newGap": 42.843643339964544
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 41.7304974985799,
+        "newGap": 46.113994220494966
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 41.7304974985799,
+        "newGap": 46.113994220494966
+      }
+    },
+    {
+      "symbol": "CVX",
+      "referenceClose": 209.73,
+      "closeDate": "2026-12-24",
+      "r870Base": 189.30551497132114,
+      "r871Base": 257.5745639557522,
+      "r870Published": 189.30551497132114,
+      "r871Published": 257.5745639557522,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "strict": {
+        "refCount": 3,
+        "oldGap": 27.510811804969883,
+        "newGap": 1.3691120215384989
+      },
+      "match": {
+        "refCount": 4,
+        "oldGap": 17.337445975581346,
+        "newGap": 12.473064039016712
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 17.337445975581346,
+        "newGap": 12.473064039016712
+      }
+    },
+    {
+      "symbol": "ABBV",
+      "referenceClose": 292.62,
+      "closeDate": "2026-12-24",
+      "r870Base": 259.3446595192936,
+      "r871Base": 259.3446595192936,
+      "r870Published": 259.3446595192936,
+      "r871Published": 259.3446595192936,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 16.92730083625561,
+        "newGap": 16.92730083625561
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 16.92730083625561,
+        "newGap": 16.92730083625561
+      }
+    },
+    {
+      "symbol": "ABT",
+      "referenceClose": 108.03,
+      "closeDate": "2026-12-24",
+      "r870Base": 89.86550095536619,
+      "r871Base": 85.85151454595481,
+      "r870Published": 89.86550095536619,
+      "r871Published": 85.85151454595481,
+      "r870Status": "Overvalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 29.189582416384685,
+        "newGap": 32.352443033681496
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 22.02559570033302,
+        "newGap": 25.508447248629228
+      }
+    },
+    {
+      "symbol": "ACN",
+      "referenceClose": 225.76,
+      "closeDate": "2026-12-24",
+      "r870Base": 247.5622565107754,
+      "r871Base": 218.8738155823904,
+      "r870Published": 247.5622565107754,
+      "r871Published": 218.8738155823904,
+      "r870Status": "Near fair value",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 18.259866108406253,
+        "newGap": 27.732218783157382
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 11.962213189624682,
+        "newGap": 22.16436145718691
+      }
+    },
+    {
+      "symbol": "ADSK",
+      "referenceClose": 218.67,
+      "closeDate": "2026-12-24",
+      "r870Base": 304.55012131368085,
+      "r871Base": 265.5985703151695,
+      "r870Published": 304.55012131368085,
+      "r871Published": 265.5985703151695,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 2.9523377424021002,
+        "newGap": 15.364603248675323
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 2.9523377424021002,
+        "newGap": 15.364603248675323
+      }
+    },
+    {
+      "symbol": "AMAT",
+      "referenceClose": 297.52,
+      "closeDate": "2026-12-24",
+      "r870Base": 352.731005331918,
+      "r871Base": 338.15302102249626,
+      "r870Published": 352.731005331918,
+      "r871Published": 338.15302102249626,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 42.63283676988192,
+        "newGap": 36.73797857763699
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 41.613539959819335,
+        "newGap": 35.76080818311236
+      }
+    },
+    {
+      "symbol": "AMD",
+      "referenceClose": 481.1,
+      "closeDate": "2026-12-24",
+      "r870Base": 370.7962282180589,
+      "r871Base": 370.7962282180589,
+      "r870Published": 370.7962282180589,
+      "r871Published": 370.7962282180589,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 40.775727792121685,
+        "newGap": 40.775727792121685
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 70.1446465461657,
+        "newGap": 70.1446465461657
+      }
+    },
+    {
+      "symbol": "AMGN",
+      "referenceClose": 476.44,
+      "closeDate": "2026-12-24",
+      "r870Base": 377.5857291825705,
+      "r871Base": 377.5857291825705,
+      "r870Published": 377.5857291825705,
+      "r871Published": 377.5857291825705,
+      "r870Status": "Overvalued",
+      "r871Status": "Overvalued",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 27.00624816444116,
+        "newGap": 27.00624816444116
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 18.569361171780606,
+        "newGap": 18.569361171780606
+      }
+    },
+    {
+      "symbol": "AMZN",
+      "referenceClose": 274.21,
+      "closeDate": "2026-12-24",
+      "r870Base": 276.48736969073525,
+      "r871Base": 276.48736969073525,
+      "r870Published": 276.48736969073525,
+      "r871Published": 276.48736969073525,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 5.012484215403257,
+        "newGap": 5.012484215403257
+      },
+      "broad": {
+        "refCount": 9,
+        "oldGap": 4.197237494153083,
+        "newGap": 4.197237494153083
+      }
+    },
+    {
+      "symbol": "ARM",
+      "referenceClose": 184.79,
+      "closeDate": "2026-12-24",
+      "r870Base": 81.33243168143136,
+      "r871Base": 81.33243168143136,
+      "r870Published": 81.33243168143136,
+      "r871Published": 81.33243168143136,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 111.06119548833884,
+        "newGap": 111.06119548833884
+      }
+    },
+    {
+      "symbol": "AVGO",
+      "referenceClose": 398.38,
+      "closeDate": "2026-12-24",
+      "r870Base": 394.817373099016,
+      "r871Base": 360.98097766694445,
+      "r870Published": 394.817373099016,
+      "r871Published": 360.98097766694445,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 16.204010675874482,
+        "newGap": 23.385442962243697
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 2.4612448492968952,
+        "newGap": 10.82045119152516
+      }
+    },
+    {
+      "symbol": "AXP",
+      "referenceClose": 306.66,
+      "closeDate": "2026-12-24",
+      "r870Base": 346.00072269036076,
+      "r871Base": 346.00072269036076,
+      "r870Published": 346.00072269036076,
+      "r871Published": 346.00072269036076,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 0.24773029742237718,
+        "newGap": 0.24773029742237718
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 0.24773029742237718,
+        "newGap": 0.24773029742237718
+      }
+    },
+    {
+      "symbol": "BAC",
+      "referenceClose": 47.45,
+      "closeDate": "2026-12-24",
+      "r870Base": 55.07943838913788,
+      "r871Base": 55.07943838913788,
+      "r870Published": 55.07943838913788,
+      "r871Published": 55.07943838913788,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 7.070291228044745,
+        "newGap": 7.070291228044745
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 7.070291228044745,
+        "newGap": 7.070291228044745
+      }
+    },
+    {
+      "symbol": "BLK",
+      "referenceClose": 1142.03,
+      "closeDate": "2026-12-24",
+      "r870Base": 1181.922158151071,
+      "r871Base": 1181.922158151071,
+      "r870Published": 1181.922158151071,
+      "r871Published": 1181.922158151071,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 4.196272280205049,
+        "newGap": 4.196272280205049
+      }
+    },
+    {
+      "symbol": "BMY",
+      "referenceClose": 56.53,
+      "closeDate": "2026-12-24",
+      "r870Base": 59.46791891868922,
+      "r871Base": 59.46791891868922,
+      "r870Published": 59.46791891868922,
+      "r871Published": 59.46791891868922,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 36.883974826269124,
+        "newGap": 36.883974826269124
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 34.11851889581872,
+        "newGap": 34.11851889581872
+      }
+    },
+    {
+      "symbol": "BSX",
+      "referenceClose": 47.05,
+      "closeDate": "2026-12-24",
+      "r870Base": 40.53867334609565,
+      "r871Base": 38.560777494376694,
+      "r870Published": 40.53867334609565,
+      "r871Published": 38.560777494376694,
+      "r870Status": "Overvalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 37.333941341636034,
+        "newGap": 40.39143995304267
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 31.833406177743985,
+        "newGap": 35.15927779657526
+      }
+    },
+    {
+      "symbol": "BX",
+      "referenceClose": 115.67,
+      "closeDate": "2026-12-24",
+      "r870Base": 135.26127333693316,
+      "r871Base": 135.26127333693316,
+      "r870Published": 135.26127333693316,
+      "r871Published": 135.26127333693316,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 18.72835052616473,
+        "newGap": 18.72835052616473
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 23.289830769239963,
+        "newGap": 23.289830769239963
+      }
+    },
+    {
+      "symbol": "C",
+      "referenceClose": 112.22,
+      "closeDate": "2026-12-24",
+      "r870Base": 140.1667353991697,
+      "r871Base": 140.1667353991697,
+      "r870Published": 140.1667353991697,
+      "r871Published": 140.1667353991697,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 7.821428778659934,
+        "newGap": 7.821428778659934
+      }
+    },
+    {
+      "symbol": "CAT",
+      "referenceClose": 588.78,
+      "closeDate": "2026-12-24",
+      "r870Base": 627.2975374779598,
+      "r871Base": 627.2975374779598,
+      "r870Published": 627.2975374779598,
+      "r871Published": 627.2975374779598,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 4.3017052032494725,
+        "newGap": 4.3017052032494725
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 16.446544918871318,
+        "newGap": 16.446544918871318
+      }
+    },
+    {
+      "symbol": "CB",
+      "referenceClose": 362.98,
+      "closeDate": "2026-12-24",
+      "r870Base": 325.6903907397767,
+      "r871Base": 325.6903907397767,
+      "r870Published": 325.6903907397767,
+      "r871Published": 325.6903907397767,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 28.49669789901497,
+        "newGap": 28.49669789901497
+      }
+    },
+    {
+      "symbol": "CDNS",
+      "referenceClose": 279.62,
+      "closeDate": "2026-12-24",
+      "r870Base": 267.95781459544196,
+      "r871Base": 267.95781459544196,
+      "r870Published": 267.95781459544196,
+      "r871Published": 267.95781459544196,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 46.78196411790525,
+        "newGap": 46.78196411790525
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 46.433037103361904,
+        "newGap": 46.433037103361904
+      }
+    },
+    {
+      "symbol": "CEG",
+      "referenceClose": 280.655,
+      "closeDate": "2026-12-24",
+      "r870Base": 266.11317408330274,
+      "r871Base": 266.11317408330274,
+      "r870Published": 266.11317408330274,
+      "r871Published": 266.11317408330274,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 15.75617857688404,
+        "newGap": 15.75617857688404
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 15.885537270446171,
+        "newGap": 15.885537270446171
+      }
+    },
+    {
+      "symbol": "CHTR",
+      "referenceClose": 184.47,
+      "closeDate": "2026-12-24",
+      "r870Base": 298.9052255314883,
+      "r871Base": 298.9052255314883,
+      "r870Published": 298.9052255314883,
+      "r871Published": 298.9052255314883,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 5,
+        "oldGap": 52.92534560736293,
+        "newGap": 52.92534560736293
+      }
+    },
+    {
+      "symbol": "CI",
+      "referenceClose": 264.71,
+      "closeDate": "2026-12-24",
+      "r870Base": 285.2768643512948,
+      "r871Base": 285.2768643512948,
+      "r870Published": 285.2768643512948,
+      "r871Published": 285.2768643512948,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 60.62811538549832,
+        "newGap": 60.62811538549832
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 48.62930791578074,
+        "newGap": 48.62930791578074
+      }
+    },
+    {
+      "symbol": "COST",
+      "referenceClose": 1051.81,
+      "closeDate": "2026-12-24",
+      "r870Base": 741.6804827967612,
+      "r871Base": 741.6804827967612,
+      "r870Published": 741.6804827967612,
+      "r871Published": 741.6804827967612,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 6,
+        "oldGap": 14.619596154534387,
+        "newGap": 14.619596154534387
+      }
+    },
+    {
+      "symbol": "CRDO",
+      "referenceClose": 94.15,
+      "closeDate": "2026-12-24",
+      "r870Base": 105.13266529053537,
+      "r871Base": 116.9666246867535,
+      "r870Published": 105.13266529053537,
+      "r871Published": 116.9666246867535,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 30.18615758646964,
+        "newGap": 22.327761015503356
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 22.872375254540845,
+        "newGap": 14.190723580989284
+      }
+    },
+    {
+      "symbol": "CRWD",
+      "referenceClose": 259.64,
+      "closeDate": "2026-12-24",
+      "r870Base": 49.66039665893639,
+      "r871Base": 49.66039665893639,
+      "r870Published": null,
+      "r871Published": null,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": false
+    },
+    {
+      "symbol": "DASH",
+      "referenceClose": 177.34,
+      "closeDate": "2026-12-24",
+      "r870Base": 179.49141568705815,
+      "r871Base": 189.32327825129374,
+      "r870Published": 179.49141568705815,
+      "r871Published": 189.32327825129374,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 53.500235570249565,
+        "newGap": 50.95315390958828
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 53.500235570249565,
+        "newGap": 50.95315390958828
+      }
+    },
+    {
+      "symbol": "DDOG",
+      "referenceClose": 196.83,
+      "closeDate": "2026-12-24",
+      "r870Base": 104.73447724067086,
+      "r871Base": 110.38973956643527,
+      "r870Published": 104.73447724067086,
+      "r871Published": 110.38973956643527,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 12.476933739463615,
+        "newGap": 7.751021964287574
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 12.476933739463615,
+        "newGap": 7.751021964287574
+      }
+    },
+    {
+      "symbol": "DE",
+      "referenceClose": 641.24,
+      "closeDate": "2026-12-24",
+      "r870Base": 262.9090414321987,
+      "r871Base": 251.8270208080849,
+      "r870Published": 262.9090414321987,
+      "r871Published": 251.8270208080849,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 47.66104446723231,
+        "newGap": 49.86721197481986
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 47.240921208821895,
+        "newGap": 49.464797558178496
+      }
+    },
+    {
+      "symbol": "DELL",
+      "referenceClose": 369.71,
+      "closeDate": "2026-12-24",
+      "r870Base": 401.99513484032036,
+      "r871Base": 401.99513484032036,
+      "r870Published": 401.99513484032036,
+      "r871Published": 401.99513484032036,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 24.798171406062906,
+        "newGap": 24.798171406062906
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 6.018811698620574,
+        "newGap": 6.018811698620574
+      }
+    },
+    {
+      "symbol": "DG",
+      "referenceClose": 139.51,
+      "closeDate": "2026-12-24",
+      "r870Base": 126.12898177581994,
+      "r871Base": 126.12898177581994,
+      "r870Published": 126.12898177581994,
+      "r871Published": 126.12898177581994,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 27.8500232955868,
+        "newGap": 27.8500232955868
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 31.36584764878928,
+        "newGap": 31.36584764878928
+      }
+    },
+    {
+      "symbol": "DHR",
+      "referenceClose": 239.49,
+      "closeDate": "2026-12-24",
+      "r870Base": 184.02258789083913,
+      "r871Base": 179.2003587501108,
+      "r870Published": 184.02258789083913,
+      "r871Published": 179.2003587501108,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 21.101617265117845,
+        "newGap": 23.16911389551072
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 16.330550199673034,
+        "newGap": 18.523070496448668
+      }
+    },
+    {
+      "symbol": "DOCU",
+      "referenceClose": 80.84,
+      "closeDate": "2026-12-24",
+      "r870Base": 109.78791297592562,
+      "r871Base": 81.7137980367381,
+      "r870Published": 109.78791297592562,
+      "r871Published": 81.7137980367381,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 10.991193014775124,
+        "newGap": 33.75183587762933
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 10.991193014775124,
+        "newGap": 33.75183587762933
+      }
+    },
+    {
+      "symbol": "ELV",
+      "referenceClose": 387.53,
+      "closeDate": "2026-12-24",
+      "r870Base": 396.5424656817937,
+      "r871Base": 396.5424656817937,
+      "r870Published": 396.5424656817937,
+      "r871Published": 396.5424656817937,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 45.741919876062134,
+        "newGap": 45.741919876062134
+      }
+    },
+    {
+      "symbol": "ETN",
+      "referenceClose": 335.28,
+      "closeDate": "2026-12-24",
+      "r870Base": 326.15800572481527,
+      "r871Base": 326.15800572481527,
+      "r870Published": 326.15800572481527,
+      "r871Published": 326.15800572481527,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 1.3904924770552718,
+        "newGap": 1.3904924770552718
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 9.183364540903916,
+        "newGap": 9.183364540903916
+      }
+    },
+    {
+      "symbol": "EXC",
+      "referenceClose": 44.05,
+      "closeDate": "2026-12-24",
+      "r870Base": 47.00893045147563,
+      "r871Base": 47.00893045147563,
+      "r870Published": 47.00893045147563,
+      "r871Published": 47.00893045147563,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 11.435179451168963,
+        "newGap": 11.435179451168963
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 11.435179451168963,
+        "newGap": 11.435179451168963
+      }
+    },
+    {
+      "symbol": "EXPE",
+      "referenceClose": 235.88,
+      "closeDate": "2026-12-24",
+      "r870Base": 404.24082330463756,
+      "r871Base": 404.24082330463756,
+      "r870Published": 404.24082330463756,
+      "r871Published": 404.24082330463756,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 58.64401840769104,
+        "newGap": 58.64401840769104
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 49.17185995964337,
+        "newGap": 49.17185995964337
+      }
+    },
+    {
+      "symbol": "FCX",
+      "referenceClose": 51.18,
+      "closeDate": "2026-12-24",
+      "r870Base": 55.6147292212126,
+      "r871Base": 55.6147292212126,
+      "r870Published": 55.6147292212126,
+      "r871Published": 55.6147292212126,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 0.7695764109668435,
+        "newGap": 0.7695764109668435
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 0.7695764109668435,
+        "newGap": 0.7695764109668435
+      }
+    },
+    {
+      "symbol": "FDX",
+      "referenceClose": 311.5,
+      "closeDate": "2026-12-24",
+      "r870Base": 351.1907644687796,
+      "r871Base": 351.1907644687796,
+      "r870Published": 351.1907644687796,
+      "r871Published": 351.1907644687796,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 9.214692271669245,
+        "newGap": 9.214692271669245
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 9.214692271669245,
+        "newGap": 9.214692271669245
+      }
+    },
+    {
+      "symbol": "GE",
+      "referenceClose": 360.12,
+      "closeDate": "2026-12-24",
+      "r870Base": 279.0065139278426,
+      "r871Base": 279.0065139278426,
+      "r870Published": 279.0065139278426,
+      "r871Published": 279.0065139278426,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 4.53809356832976,
+        "newGap": 4.53809356832976
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 4.53809356832976,
+        "newGap": 4.53809356832976
+      }
+    },
+    {
+      "symbol": "GEV",
+      "referenceClose": 813.74,
+      "closeDate": "2026-12-24",
+      "r870Base": 1191.4177073872224,
+      "r871Base": 1191.4177073872224,
+      "r870Published": 1191.4177073872224,
+      "r871Published": 1191.4177073872224,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 142.03262686762397,
+        "newGap": 142.03262686762397
+      }
+    },
+    {
+      "symbol": "GILD",
+      "referenceClose": 163.33,
+      "closeDate": "2026-12-24",
+      "r870Base": 140.37596145330878,
+      "r871Base": 140.37596145330878,
+      "r870Published": 140.37596145330878,
+      "r871Published": 140.37596145330878,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 23.04160442240685,
+        "newGap": 23.04160442240685
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 23.04160442240685,
+        "newGap": 23.04160442240685
+      }
+    },
+    {
+      "symbol": "GM",
+      "referenceClose": 91.67,
+      "closeDate": "2026-12-24",
+      "r870Base": 99.86275077043774,
+      "r871Base": 99.86275077043774,
+      "r870Published": 99.86275077043774,
+      "r871Published": 99.86275077043774,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 9.675514860313184,
+        "newGap": 9.675514860313184
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 9.675514860313184,
+        "newGap": 9.675514860313184
+      }
+    },
+    {
+      "symbol": "GOOGL",
+      "referenceClose": 292.91,
+      "closeDate": "2026-12-24",
+      "r870Base": 220.4589865453965,
+      "r871Base": 220.4589865453965,
+      "r870Published": 220.4589865453965,
+      "r871Published": 220.4589865453965,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 27.32041455002917,
+        "newGap": 27.32041455002917
+      },
+      "broad": {
+        "refCount": 9,
+        "oldGap": 31.42159873537298,
+        "newGap": 31.42159873537298
+      }
+    },
+    {
+      "symbol": "HON",
+      "referenceClose": 234.48,
+      "closeDate": "2026-12-24",
+      "r870Base": 20.22967993716304,
+      "r871Base": 20.22967993716304,
+      "r870Published": null,
+      "r871Published": null,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": false
+    },
+    {
+      "symbol": "HOOD",
+      "referenceClose": 76.64,
+      "closeDate": "2026-12-24",
+      "r870Base": 100.730148785161,
+      "r871Base": 100.730148785161,
+      "r870Published": 100.730148785161,
+      "r871Published": 100.730148785161,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 77.15467602033242,
+        "newGap": 77.15467602033242
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 101.299258163791,
+        "newGap": 101.299258163791
+      }
+    },
+    {
+      "symbol": "HPQ",
+      "referenceClose": 32.94,
+      "closeDate": "2026-12-24",
+      "r870Base": 62.74534575774665,
+      "r871Base": 53.40741988987476,
+      "r870Published": 62.74534575774665,
+      "r871Published": 53.40741988987476,
+      "r870Status": "Undervalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 32.68205911978568,
+        "newGap": 12.9359693167155
+      }
+    },
+    {
+      "symbol": "ICE",
+      "referenceClose": 181.88,
+      "closeDate": "2026-12-24",
+      "r870Base": 172.9258181323085,
+      "r871Base": 172.9258181323085,
+      "r870Published": 172.9258181323085,
+      "r871Published": 172.9258181323085,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 10.046911083901112,
+        "newGap": 10.046911083901112
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 1.9609776723517047,
+        "newGap": 1.9609776723517047
+      }
+    },
+    {
+      "symbol": "INTC",
+      "referenceClose": 57.07,
+      "closeDate": "2026-12-24",
+      "r870Base": 32.62688600528029,
+      "r871Base": 32.62688600528029,
+      "r870Published": 32.62688600528029,
+      "r871Published": 32.62688600528029,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 4.038570572705025,
+        "newGap": 4.038570572705025
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 29.317820076418123,
+        "newGap": 29.317820076418123
+      }
+    },
+    {
+      "symbol": "INTU",
+      "referenceClose": 284.41,
+      "closeDate": "2026-12-24",
+      "r870Base": 382.7523806389144,
+      "r871Base": 382.7523806389144,
+      "r870Published": 382.7523806389144,
+      "r871Published": 382.7523806389144,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 42.9336781436356,
+        "newGap": 42.9336781436356
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 24.40280450737906,
+        "newGap": 24.40280450737906
+      }
+    },
+    {
+      "symbol": "ISRG",
+      "referenceClose": 438.28,
+      "closeDate": "2026-12-24",
+      "r870Base": 382.72281775766646,
+      "r871Base": 347.9958483822227,
+      "r870Published": 382.72281775766646,
+      "r871Published": 347.9958483822227,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 17.901470958831666,
+        "newGap": 25.350812810162992
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 17.837140087660963,
+        "newGap": 25.29231910387869
+      }
+    },
+    {
+      "symbol": "JPM",
+      "referenceClose": 311.5,
+      "closeDate": "2026-12-24",
+      "r870Base": 351.1791243727926,
+      "r871Base": 351.1791243727926,
+      "r870Published": 351.1791243727926,
+      "r871Published": 351.1791243727926,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 4.656388463390815,
+        "newGap": 4.656388463390815
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 2.8493555052841124,
+        "newGap": 2.8493555052841124
+      }
+    },
+    {
+      "symbol": "KTOS",
+      "referenceClose": 33.605,
+      "closeDate": "2026-12-24",
+      "r870Base": 47.55098576001153,
+      "r871Base": 47.55098576001153,
+      "r870Published": 47.55098576001153,
+      "r871Published": 47.55098576001153,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 44.84004191291968,
+        "newGap": 44.84004191291968
+      }
+    },
+    {
+      "symbol": "LIN",
+      "referenceClose": 508.25,
+      "closeDate": "2026-12-24",
+      "r870Base": 340.24076600999456,
+      "r871Base": 340.24076600999456,
+      "r870Published": 340.24076600999456,
+      "r871Published": 340.24076600999456,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 3.270686115367205,
+        "newGap": 3.270686115367205
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 5.132640981983916,
+        "newGap": 5.132640981983916
+      }
+    },
+    {
+      "symbol": "LLY",
+      "referenceClose": 1349.81,
+      "closeDate": "2026-12-24",
+      "r870Base": 1193.4981374384693,
+      "r871Base": 1179.5168902756986,
+      "r870Published": 1193.4981374384693,
+      "r871Published": 1179.5168902756986,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 7.244201301111419,
+        "newGap": 8.330790133309085
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 3.6558063790299133,
+        "newGap": 2.4415292860200166
+      }
+    },
+    {
+      "symbol": "LRCX",
+      "referenceClose": 179.05,
+      "closeDate": "2026-12-24",
+      "r870Base": 229.93206201010514,
+      "r871Base": 224.6153336385376,
+      "r870Published": 229.93206201010514,
+      "r871Published": 224.6153336385376,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 23.3971406392278,
+        "newGap": 20.543823564299558
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 26.6180577714723,
+        "newGap": 23.690263299395696
+      }
+    },
+    {
+      "symbol": "LUV",
+      "referenceClose": 43.65,
+      "closeDate": "2026-12-24",
+      "r870Base": 51.24930848768952,
+      "r871Base": 51.24930848768952,
+      "r870Published": 51.24930848768952,
+      "r871Published": 51.24930848768952,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 60.25424792898535,
+        "newGap": 60.25424792898535
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 21.12812216423898,
+        "newGap": 21.12812216423898
+      }
+    },
+    {
+      "symbol": "MA",
+      "referenceClose": 685.49,
+      "closeDate": "2026-12-24",
+      "r870Base": 673.5535608177072,
+      "r871Base": 673.5535608177072,
+      "r870Published": 673.5535608177072,
+      "r871Published": 673.5535608177072,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 2.005767041390405,
+        "newGap": 2.005767041390405
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 0.4172254873548775,
+        "newGap": 0.4172254873548775
+      }
+    },
+    {
+      "symbol": "MCO",
+      "referenceClose": 485.5,
+      "closeDate": "2026-12-24",
+      "r870Base": 496.6566950860836,
+      "r871Base": 496.6566950860836,
+      "r870Published": 496.6566950860836,
+      "r871Published": 496.6566950860836,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 5.798820941362193,
+        "newGap": 5.798820941362193
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 22.691871315732115,
+        "newGap": 22.691871315732115
+      }
+    },
+    {
+      "symbol": "MDB",
+      "referenceClose": 282.11,
+      "closeDate": "2026-12-24",
+      "r870Base": 205.54513143496655,
+      "r871Base": 211.29025070033708,
+      "r870Published": 205.54513143496655,
+      "r871Published": 211.29025070033708,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 34.810212786099925,
+        "newGap": 38.578245359963994
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 12.500476167482633,
+        "newGap": 10.054807926296416
+      }
+    },
+    {
+      "symbol": "MELI",
+      "referenceClose": 1529.8,
+      "closeDate": "2026-12-24",
+      "r870Base": 1843.120560429699,
+      "r871Base": 1843.120560429699,
+      "r870Published": 1843.120560429699,
+      "r871Published": 1843.120560429699,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 41.39791454989519,
+        "newGap": 41.39791454989519
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 39.11165787054397,
+        "newGap": 39.11165787054397
+      }
+    },
+    {
+      "symbol": "META",
+      "referenceClose": 736.89,
+      "closeDate": "2026-12-24",
+      "r870Base": 675.4273417220335,
+      "r871Base": 499.2649822538739,
+      "r870Published": 675.4273417220335,
+      "r871Published": 499.2649822538739,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 19.451022417560072,
+        "newGap": 40.45949670806365
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 2.315842051076966,
+        "newGap": 27.793448129429333
+      }
+    },
+    {
+      "symbol": "MRK",
+      "referenceClose": 138.86,
+      "closeDate": "2026-12-24",
+      "r870Base": 133.3624647904325,
+      "r871Base": 130.70868545892006,
+      "r870Published": 133.3624647904325,
+      "r871Published": 130.70868545892006,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 17.7282758849892,
+        "newGap": 19.365400703935798
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 14.653484711101672,
+        "newGap": 16.351794791424513
+      }
+    },
+    {
+      "symbol": "MRVL",
+      "referenceClose": 160.61,
+      "closeDate": "2026-12-24",
+      "r870Base": 163.23422255154998,
+      "r871Base": 163.23422255154998,
+      "r870Published": 163.23422255154998,
+      "r871Published": 163.23422255154998,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 17.91398313399788,
+        "newGap": 17.91398313399788
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 17.629330944404376,
+        "newGap": 17.629330944404376
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "referenceClose": 466.63,
+      "closeDate": "2026-12-24",
+      "r870Base": 429.2527996562362,
+      "r871Base": 406.07182756520467,
+      "r870Published": 429.2527996562362,
+      "r871Published": 406.07182756520467,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 20.816675953470543,
+        "newGap": 25.09281911728377
+      },
+      "broad": {
+        "refCount": 9,
+        "oldGap": 20.816675953470543,
+        "newGap": 25.09281911728377
+      }
+    },
+    {
+      "symbol": "MU",
+      "referenceClose": 760.19,
+      "closeDate": "2026-12-24",
+      "r870Base": 1298.646260274163,
+      "r871Base": 1298.646260274163,
+      "r870Published": 1298.646260274163,
+      "r871Published": 1298.646260274163,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 18.4274910766854,
+        "newGap": 18.4274910766854
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 55.871843038368006,
+        "newGap": 55.871843038368006
+      }
+    },
+    {
+      "symbol": "NCLH",
+      "referenceClose": 18.45,
+      "closeDate": "2026-12-24",
+      "r870Base": 12.462942588501738,
+      "r871Base": 12.462942588501738,
+      "r870Published": 12.462942588501738,
+      "r871Published": 12.462942588501738,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 56.80837779067151,
+        "newGap": 56.80837779067151
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 55.64789114412193,
+        "newGap": 55.64789114412193
+      }
+    },
+    {
+      "symbol": "NOC",
+      "referenceClose": 582.24,
+      "closeDate": "2026-12-24",
+      "r870Base": 473.9300334733051,
+      "r871Base": 466.7204667366956,
+      "r870Published": 473.9300334733051,
+      "r871Published": 466.7204667366956,
+      "r870Status": "Overvalued",
+      "r871Status": "Overvalued",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 28.644338361091105,
+        "newGap": 29.729822226400138
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 26.96296237061673,
+        "newGap": 28.07402383505747
+      }
+    },
+    {
+      "symbol": "NOW",
+      "referenceClose": 80.26,
+      "closeDate": "2026-12-24",
+      "r870Base": 114.55702094014245,
+      "r871Base": 114.55702094014245,
+      "r870Published": 114.55702094014245,
+      "r871Published": 114.55702094014245,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 49.808525700954064,
+        "newGap": 49.808525700954064
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 25.80023256678382,
+        "newGap": 25.80023256678382
+      }
+    },
+    {
+      "symbol": "NU",
+      "referenceClose": 13.41,
+      "closeDate": "2026-12-24",
+      "r870Base": 15.628206885107021,
+      "r871Base": 15.628206885107021,
+      "r870Published": 15.628206885107021,
+      "r871Published": 15.628206885107021,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 11.854445092458988,
+        "newGap": 11.854445092458988
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 5.453487753758579,
+        "newGap": 5.453487753758579
+      }
+    },
+    {
+      "symbol": "NUE",
+      "referenceClose": 275.76,
+      "closeDate": "2026-12-24",
+      "r870Base": 324.5905145438328,
+      "r871Base": 324.5905145438328,
+      "r870Published": 324.5905145438328,
+      "r871Published": 324.5905145438328,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 23.498274376529626,
+        "newGap": 23.498274376529626
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 36.10235839818559,
+        "newGap": 36.10235839818559
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "referenceClose": 141.83,
+      "closeDate": "2026-12-24",
+      "r870Base": 260.3740171236561,
+      "r871Base": 254.07749089121592,
+      "r870Published": 260.3740171236561,
+      "r871Published": 254.07749089121592,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 11.563746646404438,
+        "newGap": 13.702367063645172
+      },
+      "broad": {
+        "refCount": 8,
+        "oldGap": 10.01099253154305,
+        "newGap": 7.350638368774676
+      }
+    },
+    {
+      "symbol": "NXPI",
+      "referenceClose": 267.52,
+      "closeDate": "2026-12-24",
+      "r870Base": 290.9898239961457,
+      "r871Base": 271.9851293582402,
+      "r870Published": 290.9898239961457,
+      "r871Published": 271.9851293582402,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 24.37322847269705,
+        "newGap": 16.25034913693937
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 24.37322847269705,
+        "newGap": 16.25034913693937
+      }
+    },
+    {
+      "symbol": "OKTA",
+      "referenceClose": 230.47,
+      "closeDate": "2026-12-24",
+      "r870Base": 100.8260212475092,
+      "r871Base": 103.73435639707802,
+      "r870Published": 100.8260212475092,
+      "r871Published": 103.73435639707802,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 26.123958640453402,
+        "newGap": 23.992997950558326
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 26.123958640453402,
+        "newGap": 23.992997950558326
+      }
+    },
+    {
+      "symbol": "ON",
+      "referenceClose": 68.99,
+      "closeDate": "2026-12-24",
+      "r870Base": 82.16567656244015,
+      "r871Base": 79.14724431250119,
+      "r870Published": 82.16567656244015,
+      "r871Published": 79.14724431250119,
+      "r870Status": "Undervalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 18.916964414849335,
+        "newGap": 14.548439557856852
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 18.916964414849335,
+        "newGap": 14.548439557856852
+      }
+    },
+    {
+      "symbol": "PANW",
+      "referenceClose": 500.95,
+      "closeDate": "2026-12-24",
+      "r870Base": 190.84315804138294,
+      "r871Base": 190.84315804138294,
+      "r870Published": 190.84315804138294,
+      "r871Published": 190.84315804138294,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 20.33264118497895,
+        "newGap": 20.33264118497895
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 21.942346091299058,
+        "newGap": 21.942346091299058
+      }
+    },
+    {
+      "symbol": "PATH",
+      "referenceClose": 9.28,
+      "closeDate": "2026-12-24",
+      "r870Base": 12.897340055573684,
+      "r871Base": 10.352957443226703,
+      "r870Published": 12.897340055573684,
+      "r871Published": 10.352957443226703,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 21.333698959599367,
+        "newGap": 36.85295856525342
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 11.375993571448051,
+        "newGap": 10.596222424639867
+      }
+    },
+    {
+      "symbol": "PFE",
+      "referenceClose": 26.71,
+      "closeDate": "2026-12-24",
+      "r870Base": 24.999094811481406,
+      "r871Base": 24.999094811481406,
+      "r870Published": 24.999094811481406,
+      "r871Published": 24.999094811481406,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 17.221540359333087,
+        "newGap": 17.221540359333087
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 16.02588239341146,
+        "newGap": 16.02588239341146
+      }
+    },
+    {
+      "symbol": "PLTR",
+      "referenceClose": 208.16,
+      "closeDate": "2026-12-24",
+      "r870Base": 78.89570912625007,
+      "r871Base": 78.89570912625007,
+      "r870Published": 78.89570912625007,
+      "r871Published": 78.89570912625007,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 10.599763029744969,
+        "newGap": 10.599763029744969
+      },
+      "broad": {
+        "refCount": 8,
+        "oldGap": 17.239369425941398,
+        "newGap": 17.239369425941398
+      }
+    },
+    {
+      "symbol": "PWR",
+      "referenceClose": 667.85,
+      "closeDate": "2026-12-24",
+      "r870Base": 683.3654162007804,
+      "r871Base": 683.3654162007804,
+      "r870Published": 683.3654162007804,
+      "r871Published": 683.3654162007804,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 48.78734921308552,
+        "newGap": 48.78734921308552
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 55.96964810352407,
+        "newGap": 55.96964810352407
+      }
+    },
+    {
+      "symbol": "RBLX",
+      "referenceClose": 77.61,
+      "closeDate": "2026-12-24",
+      "r870Base": 57.658648298668396,
+      "r871Base": 57.658648298668396,
+      "r870Published": 57.658648298668396,
+      "r871Published": 57.658648298668396,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 1.4135050543811367,
+        "newGap": 1.4135050543811367
+      }
+    },
+    {
+      "symbol": "RCL",
+      "referenceClose": 309.44,
+      "closeDate": "2026-12-24",
+      "r870Base": 231.26506829085386,
+      "r871Base": 231.26506829085386,
+      "r870Published": 231.26506829085386,
+      "r871Published": 231.26506829085386,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 25.893207200034006,
+        "newGap": 25.893207200034006
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 25.893207200034006,
+        "newGap": 25.893207200034006
+      }
+    },
+    {
+      "symbol": "REGN",
+      "referenceClose": 1049.51,
+      "closeDate": "2026-12-24",
+      "r870Base": 1002.3275578497686,
+      "r871Base": 873.9113466191352,
+      "r870Published": 1002.3275578497686,
+      "r871Published": 873.9113466191352,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 5,
+        "oldGap": 24.3674782420228,
+        "newGap": 34.057366356855624
+      }
+    },
+    {
+      "symbol": "ROST",
+      "referenceClose": 193.74,
+      "closeDate": "2026-12-24",
+      "r870Base": 187.01091064071807,
+      "r871Base": 180.90062205772435,
+      "r870Published": 187.01091064071807,
+      "r871Published": 180.90062205772435,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 9.990242988218245,
+        "newGap": 6.396484080414266
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 10.663891733663554,
+        "newGap": 7.048122408263402
+      }
+    },
+    {
+      "symbol": "SE",
+      "referenceClose": 76.81,
+      "closeDate": "2026-12-24",
+      "r870Base": 90.38765628654605,
+      "r871Base": 109.10131527285057,
+      "r870Published": 90.38765628654605,
+      "r871Published": 109.10131527285057,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 37.434999455564444,
+        "newGap": 24.48168112905754
+      }
+    },
+    {
+      "symbol": "SHOP",
+      "referenceClose": 179.99,
+      "closeDate": "2026-12-24",
+      "r870Base": 97.65661889041948,
+      "r871Base": 90.73802057164323,
+      "r870Published": 97.65661889041948,
+      "r871Published": 90.73802057164323,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 26.163149183109415,
+        "newGap": 31.394207945226647
+      },
+      "broad": {
+        "refCount": 7,
+        "oldGap": 20.758991487812818,
+        "newGap": 26.372914174258977
+      }
+    },
+    {
+      "symbol": "SLB",
+      "referenceClose": 47.03,
+      "closeDate": "2026-12-24",
+      "r870Base": 42.143659430659085,
+      "r871Base": 48.59597502414303,
+      "r870Published": 42.143659430659085,
+      "r871Published": 48.59597502414303,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 40.508668223236754,
+        "newGap": 31.400374048358238
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 29.84241812775248,
+        "newGap": 19.101090354348216
+      }
+    },
+    {
+      "symbol": "SMCI",
+      "referenceClose": 27.68,
+      "closeDate": "2026-12-24",
+      "r870Base": 36.13120907544573,
+      "r871Base": 36.13120907544573,
+      "r870Published": 36.13120907544573,
+      "r871Published": 36.13120907544573,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 44.077992454038494,
+        "newGap": 44.077992454038494
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 39.61021381339507,
+        "newGap": 39.61021381339507
+      }
+    },
+    {
+      "symbol": "SNAP",
+      "referenceClose": 5.85,
+      "closeDate": "2026-12-24",
+      "r870Base": 6.0543148111020155,
+      "r871Base": 6.0543148111020155,
+      "r870Published": 6.0543148111020155,
+      "r871Published": 6.0543148111020155,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 49.293845803165695,
+        "newGap": 49.293845803165695
+      }
+    },
+    {
+      "symbol": "SNOW",
+      "referenceClose": 298.45,
+      "closeDate": "2026-12-24",
+      "r870Base": 325.04641492146806,
+      "r871Base": 325.04641492146806,
+      "r870Published": 325.04641492146806,
+      "r871Published": 325.04641492146806,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 5,
+        "oldGap": 46.009529656575346,
+        "newGap": 46.009529656575346
+      }
+    },
+    {
+      "symbol": "SOFI",
+      "referenceClose": 13.36,
+      "closeDate": "2026-12-24",
+      "r870Base": 21.883142987297802,
+      "r871Base": 21.883142987297802,
+      "r870Published": 21.883142987297802,
+      "r871Published": 21.883142987297802,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 50.6584715132379,
+        "newGap": 50.6584715132379
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 41.73020069493396,
+        "newGap": 41.73020069493396
+      }
+    },
+    {
+      "symbol": "STLD",
+      "referenceClose": 222.76,
+      "closeDate": "2026-12-24",
+      "r870Base": 258.3509902649417,
+      "r871Base": 251.5968818609325,
+      "r870Published": 258.3509902649417,
+      "r871Published": 251.5968818609325,
+      "r870Status": "Undervalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 8.163094657255499,
+        "newGap": 10.564000547097551
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 8.163094657255499,
+        "newGap": 10.564000547097551
+      }
+    },
+    {
+      "symbol": "STX",
+      "referenceClose": 601.03,
+      "closeDate": "2026-12-24",
+      "r870Base": 656.3469711801597,
+      "r871Base": 733.4057367044949,
+      "r870Published": 656.3469711801597,
+      "r871Published": 733.4057367044949,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 53.06777625209244,
+        "newGap": 71.03878000081507
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 23.248389075029063,
+        "newGap": 37.7184317993944
+      }
+    },
+    {
+      "symbol": "SYK",
+      "referenceClose": 298.98,
+      "closeDate": "2026-12-24",
+      "r870Base": 256.26760720409095,
+      "r871Base": 251.33538645244815,
+      "r870Published": 256.26760720409095,
+      "r871Published": 251.33538645244815,
+      "r870Status": "Overvalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 22.017038766937212,
+        "newGap": 23.517927559963436
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 19.40256409482609,
+        "newGap": 20.95377203030313
+      }
+    },
+    {
+      "symbol": "T",
+      "referenceClose": 24.44,
+      "closeDate": "2026-12-24",
+      "r870Base": 31.077506620627414,
+      "r871Base": 31.077506620627414,
+      "r870Published": 31.077506620627414,
+      "r871Published": 31.077506620627414,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 54.50185693488411,
+        "newGap": 54.50185693488411
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 48.784596867786064,
+        "newGap": 48.784596867786064
+      }
+    },
+    {
+      "symbol": "TDOC",
+      "referenceClose": 8.53,
+      "closeDate": "2026-12-24",
+      "r870Base": 6.018439276770557,
+      "r871Base": 6.018439276770557,
+      "r870Published": 6.018439276770557,
+      "r871Published": 6.018439276770557,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 4,
+        "oldGap": 50.96994479209322,
+        "newGap": 50.96994479209322
+      }
+    },
+    {
+      "symbol": "TEAM",
+      "referenceClose": 128.68,
+      "closeDate": "2026-12-24",
+      "r870Base": 193.99235728360912,
+      "r871Base": 129.66243648452763,
+      "r870Published": 193.99235728360912,
+      "r871Published": 129.66243648452763,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 16.160357290399496,
+        "newGap": 43.962470996595435
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 16.160357290399496,
+        "newGap": 43.962470996595435
+      }
+    },
+    {
+      "symbol": "TGT",
+      "referenceClose": 157.95,
+      "closeDate": "2026-12-24",
+      "r870Base": 144.83511632128693,
+      "r871Base": 144.83511632128693,
+      "r870Published": 144.83511632128693,
+      "r871Published": 144.83511632128693,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 23.702725427336603,
+        "newGap": 23.702725427336603
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 19.656561645705374,
+        "newGap": 19.656561645705374
+      }
+    },
+    {
+      "symbol": "TJX",
+      "referenceClose": 139.58,
+      "closeDate": "2026-12-24",
+      "r870Base": 112.6008083562938,
+      "r871Base": 110.56308554127648,
+      "r870Published": 112.6008083562938,
+      "r871Published": 110.56308554127648,
+      "r870Status": "Overvalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 16.505406824637557,
+        "newGap": 18.01639808595843
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 4.599840416594258,
+        "newGap": 6.326285231486506
+      }
+    },
+    {
+      "symbol": "TSLA",
+      "referenceClose": 393.52,
+      "closeDate": "2026-12-24",
+      "r870Base": 78.99184159056368,
+      "r871Base": 78.99184159056368,
+      "r870Published": null,
+      "r871Published": null,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": false
+    },
+    {
+      "symbol": "TTWO",
+      "referenceClose": 211.25,
+      "closeDate": "2026-12-24",
+      "r870Base": 158.79750342990855,
+      "r871Base": 158.79750342990855,
+      "r870Published": 158.79750342990855,
+      "r871Published": 158.79750342990855,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 6.35423175266796,
+        "newGap": 6.35423175266796
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 6.35423175266796,
+        "newGap": 6.35423175266796
+      }
+    },
+    {
+      "symbol": "TWLO",
+      "referenceClose": 176.22,
+      "closeDate": "2026-12-24",
+      "r870Base": 201.60463321516994,
+      "r871Base": 169.67903141134946,
+      "r870Published": 201.60463321516994,
+      "r871Published": 169.67903141134946,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 50.88473091731463,
+        "newGap": 26.99100506032215
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 58.981652247590844,
+        "newGap": 33.80571832769454
+      }
+    },
+    {
+      "symbol": "TXN",
+      "referenceClose": 293.69,
+      "closeDate": "2026-12-24",
+      "r870Base": 283.9598552963912,
+      "r871Base": 283.9598552963912,
+      "r870Published": 283.9598552963912,
+      "r871Published": 283.9598552963912,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 42.46073262079078,
+        "newGap": 42.46073262079078
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 35.629095262527734,
+        "newGap": 35.629095262527734
+      }
+    },
+    {
+      "symbol": "UPS",
+      "referenceClose": 115.13,
+      "closeDate": "2026-12-24",
+      "r870Base": 107.3699349694054,
+      "r871Base": 107.3699349694054,
+      "r870Published": 107.3699349694054,
+      "r871Published": 107.3699349694054,
+      "r870Status": "Near fair value",
+      "r871Status": "Near fair value",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 13.173269473228688,
+        "newGap": 13.173269473228688
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 10.222053623140258,
+        "newGap": 10.222053623140258
+      }
+    },
+    {
+      "symbol": "VRTX",
+      "referenceClose": 525.41,
+      "closeDate": "2026-12-24",
+      "r870Base": 384.69340710142706,
+      "r871Base": 365.07025317984807,
+      "r870Published": 384.69340710142706,
+      "r871Published": 365.07025317984807,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 29.436711679474094,
+        "newGap": 33.03613460267839
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 23.730960744378937,
+        "newGap": 27.621433180703804
+      }
+    },
+    {
+      "symbol": "WDAY",
+      "referenceClose": 167.04,
+      "closeDate": "2026-12-24",
+      "r870Base": 224.4018247199205,
+      "r871Base": 156.80982374132796,
+      "r870Published": 224.4018247199205,
+      "r871Published": 156.80982374132796,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 5,
+        "oldGap": 28.989011512319063,
+        "newGap": 50.37820836640361
+      },
+      "broad": {
+        "refCount": 5,
+        "oldGap": 28.989011512319063,
+        "newGap": 50.37820836640361
+      }
+    },
+    {
+      "symbol": "WDC",
+      "referenceClose": 359.77,
+      "closeDate": "2026-12-24",
+      "r870Base": 338.49801239989915,
+      "r871Base": 377.88272402519146,
+      "r870Published": 338.49801239989915,
+      "r871Published": 377.88272402519146,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "broad": {
+        "refCount": 5,
+        "oldGap": 2.178825283717445,
+        "newGap": 14.067472840253403
+      }
+    },
+    {
+      "symbol": "WM",
+      "referenceClose": 241.52,
+      "closeDate": "2026-12-24",
+      "r870Base": 193.2885626408331,
+      "r871Base": 191.75907168686086,
+      "r870Published": 193.2885626408331,
+      "r871Published": 191.75907168686086,
+      "r870Status": "Overvalued",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 23.640594698047202,
+        "newGap": 24.244826102452944
+      },
+      "broad": {
+        "refCount": 6,
+        "oldGap": 11.164370511612686,
+        "newGap": 11.867326184915495
+      }
+    },
+    {
+      "symbol": "ZS",
+      "referenceClose": 289.42,
+      "closeDate": "2026-12-24",
+      "r870Base": 256.78437611851524,
+      "r871Base": 256.78437611851524,
+      "r870Published": 256.78437611851524,
+      "r871Published": 256.78437611851524,
+      "r870Status": "High sensitivity",
+      "r871Status": "High sensitivity",
+      "originalBenchmarkEligible": true,
+      "match": {
+        "refCount": 4,
+        "oldGap": 5.427453089941192,
+        "newGap": 5.427453089941192
+      },
+      "broad": {
+        "refCount": 4,
+        "oldGap": 5.427453089941192,
+        "newGap": 5.427453089941192
+      }
+    }
+  ]
+}
